@@ -20,6 +20,7 @@ import {
   itemKind,
   withWaterloggedVariants,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -195,7 +196,10 @@ async function lowerSample(sample: Sample, bundle = builtInTargets[0]): Promise<
   const files: OutputFile[] = [];
   for (const entry of sample.elements) {
     files.push(
-      ...(await sample.kind.lower(element(sample.kind.id, entry.id, entry.data), bundle.target)),
+      ...(await lowerOn(
+        bundle.target,
+        sample.kind.lower(element(sample.kind.id, entry.id, entry.data), bundle.target),
+      )),
     );
   }
   return files;

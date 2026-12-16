@@ -6,6 +6,7 @@ import { builtInTargets } from '@msm/targets';
 import type { NbtCompound } from 'deepslate/nbt';
 import { describe, expect, it } from 'vitest';
 import {
+  paletteKeys,
   processorListKind,
   readNbt,
   structureKind,
@@ -15,6 +16,7 @@ import {
   structureTemplateKind,
   templatePoolKind,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, indexesFor, sortedJson } from './support';
 
 /** Set `UPDATE_GOLDENS=1` to rewrite the expected files instead of comparing. */
@@ -198,8 +200,15 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       '%s',
       async (_label, sample) => {
         const indexes = await indexesFor(bundle);
-        expect(blockingProblems(indexes, sample.kind.schema, sample.data)).toEqual([]);
-        const files = await sample.kind.lower(element(sample), bundle.target);
+        // Element data is written in the current formats: on an older target (one that converts
+        // its lowered files, ADR 0158 A5) only the converted files are in the target's shape.
+        if (bundle.target.convertLowered === undefined) {
+          expect(blockingProblems(indexes, sample.kind.schema, sample.data)).toEqual([]);
+        }
+        const files = await lowerOn(
+          bundle.target,
+          sample.kind.lower(element(sample), bundle.target),
+        );
         expect(files).toHaveLength(1);
         const [file] = files as [OutputFile];
         expect(file.layer).toBe('datapack');
@@ -212,9 +221,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           const bytes = file.contents as Uint8Array;
           expect([bytes[0], bytes[1]]).toEqual([0x1f, 0x8b]);
           // Deterministic: lowering twice gives the same bytes.
-          expect((await sample.kind.lower(element(sample), bundle.target))[0]?.contents).toEqual(
-            bytes,
-          );
+          expect(
+            (await lowerOn(bundle.target, sample.kind.lower(element(sample), bundle.target)))[0]
+              ?.contents,
+          ).toEqual(bytes);
           const url = new URL(
             `${targetId}/expected/${sample.kind.folder}/${sample.name}.nbt`,
             fixturesRoot,
@@ -223,10 +233,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           const { root } = readNbt(new Uint8Array(await readFile(url)));
           expect(root.getNumber('DataVersion')).toBe(bundle.target.dataVersion);
           // Every current target reads palette entries as id/properties at its own data version;
-          // Name/Properties there places as air (spike B547, Y12).
+          // Name/Properties there places as air (spike B547, Y12). An older target reads Name/Properties, as `paletteKeys` gives for its data version.
+          const keys = paletteKeys(bundle.target.dataVersion);
           root.getList('palette', 10).forEach((entry) => {
-            expect((entry as NbtCompound).has('id')).toBe(true);
-            expect((entry as NbtCompound).has('Name')).toBe(false);
+            expect((entry as NbtCompound).has(keys.name)).toBe(true);
+            expect((entry as NbtCompound).has(keys.name === 'id' ? 'Name' : 'id')).toBe(false);
           });
           expect(structureTemplateFromNbt(root).data).toEqual(sample.data);
           return;

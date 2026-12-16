@@ -9,6 +9,7 @@
 
 import type { Target } from '@msm/plugin-api';
 import featureOrder from '../vendor/worldgen/feature-order.json' with { type: 'json' };
+import { convertLowered } from './formats/index';
 import { identity } from './identity';
 import { SOUND_TYPES } from './sound-types';
 
@@ -1731,4 +1732,7 @@ export const target: Target = {
   // criterion's `entity` as a list of conditions or an entity predicate, entity predicates by
   // field rather than by sub-predicate key). The kill pairs and stories that fill them refuse on
   // this target until the forms are measured on a 1.21.11 server (verify at implementation).
+  // convertLowered (ADR 0158 A5, B1377): the 26.x formats this version reads differently,
+  // converted, dropped or refused in `./formats/` (its README lists each).
+  convertLowered,
 };

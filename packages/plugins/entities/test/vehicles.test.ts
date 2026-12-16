@@ -22,6 +22,7 @@ import plugin, {
   vehicleItemPicture,
   vehicleKind,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, sortedJson } from './support';
 import { vehicleIndexesFor } from './vehicle-support';
 
@@ -282,7 +283,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   (targetId, bundle) => {
     it.each(SAMPLES.map((sample) => [sample.name, sample] as const))('%s', async (name, sample) => {
       const created = element(vehicleKind.id, sample.id, sample.data);
-      const files = await vehicleKind.lower(created, bundle.target);
+      const files = await lowerOn(bundle.target, vehicleKind.lower(created, bundle.target));
       const indexes = await vehicleIndexesFor(bundle);
       if (name !== 'default') {
         expect(blockingProblems(indexes, vehicleKind.schema, sample.data)).toEqual([]);
@@ -293,7 +294,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           );
         }
       }
-      expect(await vehicleKind.lower(created, bundle.target)).toEqual(files);
+      expect(await lowerOn(bundle.target, vehicleKind.lower(created, bundle.target))).toEqual(
+        files,
+      );
       const actual = sortedJson(files.map(recorded));
       const url = fixtureUrl(targetId, sample);
       if (UPDATE) {

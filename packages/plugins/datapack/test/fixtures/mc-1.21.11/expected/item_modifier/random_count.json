@@ -1,0 +1,19 @@
+{
+  "contents": {
+    "conditions": [
+      {
+        "condition": "minecraft:reference",
+        "name": "example:sneaking"
+      }
+    ],
+    "count": {
+      "max": 3,
+      "min": 1,
+      "type": "minecraft:uniform"
+    },
+    "function": "minecraft:set_count"
+  },
+  "layer": "datapack",
+  "path": "data/example/item_modifier/random_count.json",
+  "schema": "resource:item_modifier"
+}

@@ -22,6 +22,7 @@ import {
   FORMAT_SOUND_TYPES,
   soundSetOf,
 } from '../src/lowering/sounds';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -196,7 +197,10 @@ const recorded = (file: OutputFile): Record<string, unknown> => ({
 
 async function lowerSample(item: Sample, bundle = builtInTargets[0]): Promise<OutputFile[]> {
   if (bundle === undefined) throw new Error('no built-in target');
-  return item.kind.lower(element(item.kind.id, item.id, item.data), bundle.target);
+  return lowerOn(
+    bundle.target,
+    item.kind.lower(element(item.kind.id, item.id, item.data), bundle.target),
+  );
 }
 
 const byName = (name: string): Sample => {

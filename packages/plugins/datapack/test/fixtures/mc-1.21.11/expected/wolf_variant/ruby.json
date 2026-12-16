@@ -1,0 +1,21 @@
+{
+  "contents": {
+    "assets": {
+      "angry": "example:entity/wolf/ruby_angry",
+      "tame": "example:entity/wolf/ruby_tame",
+      "wild": "example:entity/wolf/ruby"
+    },
+    "spawn_conditions": [
+      {
+        "condition": {
+          "biomes": "#minecraft:is_taiga",
+          "type": "minecraft:biome"
+        },
+        "priority": 1
+      }
+    ]
+  },
+  "layer": "datapack",
+  "path": "data/example/wolf_variant/ruby.json",
+  "schema": "resource:wolf_variant"
+}

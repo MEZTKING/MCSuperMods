@@ -1,12 +1,16 @@
-import type { ElementKind, Target } from '@msm/plugin-api';
+import type { ElementKind, Json, OutputFile, Problem, Target } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import {
   createElement,
   createEmptyProject,
   ElementKindRegistry,
+  inTargetFormats,
+  type LoweringTarget,
   lowerProject,
+  lowerProjectAsync,
   type Project,
   type ResourceLocation,
+  renamedDataPath,
 } from '../src/index';
 import { fixedNow } from './helpers/kinds';
 
@@ -240,5 +244,129 @@ describe('lowerProject', () => {
     const result = lowerProject(project([{ id: 'a:x', kind: 'test:both' }]), kinds, target);
     expect(result.problems).toEqual([]);
     expect(result.files.map((file) => file.layer)).toEqual(['datapack', 'resourcepack']);
+  });
+});
+
+/** A kind lowering to a feature, its tag and a model: three layers and a renamed folder. */
+const featureKind: ElementKind = {
+  id: 'test:feature',
+  schema: '::test::Feature',
+  folder: 'feature',
+  lower: (element) => {
+    const [namespace, path] = element.id.split(':') as [string, string];
+    return [
+      {
+        path: `data/${namespace}/worldgen/feature/${path}.json`,
+        contents: element.data,
+        layer: 'datapack',
+      },
+      {
+        path: `data/${namespace}/tags/worldgen/feature/${path}.json`,
+        contents: { values: [element.id] },
+        layer: 'datapack',
+      },
+      {
+        path: `assets/${namespace}/models/${path}.json`,
+        contents: element.data,
+        layer: 'resourcepack',
+      },
+    ];
+  },
+};
+
+/**
+ * A made-up older target (ADR 0158 A4, A5): its features in `worldgen/configured_feature`, and a
+ * conversion that wraps every JSON file, drops nothing on models, and refuses a feature named
+ * `refused`.
+ */
+const olderTarget: LoweringTarget = {
+  ...target,
+  id: 'mc-older',
+  folders: {
+    ...target.folders,
+    dataRenamed: {
+      'worldgen/feature': 'worldgen/configured_feature',
+      'tags/worldgen/feature': 'tags/worldgen/configured_feature',
+    },
+  },
+  convertLowered: (files) => {
+    const out: OutputFile[] = [];
+    const problems: Problem[] = [];
+    for (const file of files) {
+      if (file.path === 'data/a/worldgen/configured_feature/refused.json') {
+        problems.push({ severity: 'error', code: 'test.refused', file: file.path, message: 'No.' });
+      } else if (file.layer === 'resourcepack') {
+        out.push(file);
+        problems.push({
+          severity: 'warning',
+          code: 'test.dropped',
+          file: file.path,
+          message: 'Less.',
+        });
+      } else out.push({ ...file, contents: { older: file.contents as Json } });
+    }
+    return { files: out, problems };
+  },
+};
+
+function featureRegistry(): ElementKindRegistry {
+  const result = new ElementKindRegistry();
+  result.register(featureKind);
+  return result;
+}
+
+describe('lowering on an older target (ADR 0158 A4, A5)', () => {
+  const elements = [
+    { id: 'a:ore' as ResourceLocation, kind: 'test:feature' },
+    { id: 'a:refused' as ResourceLocation, kind: 'test:feature' },
+  ];
+
+  it('renames the data paths, then converts, with the problems in the element', async () => {
+    for (const result of [
+      lowerProject(project(elements), featureRegistry(), olderTarget),
+      await lowerProjectAsync(project(elements), featureRegistry(), olderTarget),
+    ]) {
+      expect(result.files.map((file) => file.path)).toEqual([
+        'data/a/tags/worldgen/configured_feature/ore.json',
+        'data/a/tags/worldgen/configured_feature/refused.json',
+        'data/a/worldgen/configured_feature/ore.json',
+        'assets/a/models/ore.json',
+        'assets/a/models/refused.json',
+      ]);
+      const ore = result.files.find(
+        (file) => file.path === 'data/a/worldgen/configured_feature/ore.json',
+      );
+      expect(ore?.contents).toEqual({ older: { v: 'a:ore' } });
+      expect(
+        result.problems.map((problem) => [problem.code, problem.elementId, problem.elementKind]),
+      ).toEqual([
+        ['test.dropped', 'a:ore', 'test:feature'],
+        ['test.refused', 'a:refused', 'test:feature'],
+        ['test.dropped', 'a:refused', 'test:feature'],
+      ]);
+    }
+  });
+
+  it('changes nothing on a target with neither hook', () => {
+    const files = lowerProject(project(elements), featureRegistry(), target).files;
+    expect(files.map((file) => file.path)).toContain('data/a/worldgen/feature/ore.json');
+    expect(
+      files.find((file) => file.path === 'data/a/worldgen/feature/ore.json')?.contents,
+    ).toEqual({ v: 'a:ore' });
+    expect(inTargetFormats(files, target)).toEqual({ files, problems: [] });
+  });
+
+  it('renames whole folders under data/<ns>/ only, the longest first', () => {
+    const renamed = { 'worldgen/feature': 'worldgen/configured_feature', worldgen: 'old' };
+    expect(renamedDataPath('data/a/worldgen/feature/x/y.json', renamed)).toBe(
+      'data/a/worldgen/configured_feature/x/y.json',
+    );
+    expect(renamedDataPath('data/a/worldgen/features/y.json', renamed)).toBe(
+      'data/a/old/features/y.json',
+    );
+    expect(renamedDataPath('data/a/worldgenx/y.json', renamed)).toBe('data/a/worldgenx/y.json');
+    expect(renamedDataPath('assets/a/worldgen/feature/y.json', renamed)).toBe(
+      'assets/a/worldgen/feature/y.json',
+    );
   });
 });

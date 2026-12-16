@@ -41,6 +41,7 @@ import plugin, {
   worldSetupTemplates,
   worldSetupValidators,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { placesWhileGenerating, startsWhileGenerating } from './targets-with';
 import { WORLD_SETUP_CASES as CASES } from './world-setup-samples';
 
@@ -135,6 +136,9 @@ async function contextFor(bundle: TargetBundle): Promise<Context> {
     bundle,
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...(bundle.target.folders.dataRenamed !== undefined && {
+        dataRenamed: bundle.target.folders.dataRenamed,
+      }),
     }),
     vanilla,
     mcfunction: await createMcfunctionService(
@@ -210,8 +214,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     );
 
     it.each(cases)('%s equals its golden, validates and passes the checker', async (name) => {
-      const files = await worldSetupKind.lower(setup(name), bundle.target);
-      expect(files).toEqual(lowerWorldSetup(setup(name), bundle.target));
+      const files = await lowerOn(bundle.target, worldSetupKind.lower(setup(name), bundle.target));
+      expect(files).toEqual(
+        await lowerOn(bundle.target, lowerWorldSetup(setup(name), bundle.target)),
+      );
       const golden = join(here, 'fixtures', targetId, 'world-setup', `${name}.json`);
       const actual = `${JSON.stringify(goldenOf(files), null, 2)}\n`;
       if (update) {
@@ -226,7 +232,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     });
 
     it.each(cases)('%s names every id its files define', async (name) => {
-      const files = await worldSetupKind.lower(setup(name), bundle.target);
+      const files = await lowerOn(bundle.target, worldSetupKind.lower(setup(name), bundle.target));
       const fromFiles = projectIds(files, bundle.target);
       for (const fixed of ['structure', 'advancement', 'worldgen/world_preset']) {
         const list = (fromFiles[fixed] ?? []).filter(
@@ -246,7 +252,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     });
 
     it('writes the world type, its name, the load tag and the first-join advancement', async () => {
-      const files = await worldSetupKind.lower(setup('skyblock'), bundle.target);
+      const files = await lowerOn(
+        bundle.target,
+        worldSetupKind.lower(setup('skyblock'), bundle.target),
+      );
       const folders = bundle.target.folders;
       const paths = files.map((file) => file.path);
       expect(paths).toContain(`data/sky/${folders.data.worldgen}/world_preset/skyblock.json`);
@@ -484,7 +493,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           problems.filter((problem) => problem.severity === 'error'),
           template.id,
         ).toEqual([]);
-        const files = lowerWorldSetup(element, bundle.target);
+        const files = await lowerOn(bundle.target, lowerWorldSetup(element, bundle.target));
         const ids = projectIds(files, bundle.target);
         const withProject = createRegistryIndex({ vanilla: context.vanilla, project: ids });
         expect(schemaProblems(files, context, withProject), template.id).toEqual([]);
@@ -512,7 +521,9 @@ describe.each(
       problems.map((problem) => [problem.severity, problem.code, problem.path]),
     ).toContainEqual(['error', 'games.world-setup.no-origin-placement', '/start/when']);
     await expect(
-      Promise.resolve().then(() => worldSetupKind.lower(setup('void_worldgen'), bundle.target)),
+      Promise.resolve().then(() =>
+        lowerOn(bundle.target, worldSetupKind.lower(setup('void_worldgen'), bundle.target)),
+      ),
     ).rejects.toThrow(/has no minecraft:dimension_origin placement/);
   });
 });

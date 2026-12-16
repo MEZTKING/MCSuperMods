@@ -17,6 +17,7 @@ import { gameKind, gamesGeneratedIds, gamesKinds, LOBBY_2_LISTED } from '../../s
 import { lobbyFiles, readyObjective } from '../../src/lowering/game/lobby';
 import { rolesFiles } from '../../src/lowering/game/roles';
 import { roundFiles } from '../../src/lowering/game/round';
+import { lowerOn } from '../on-target';
 import { projectIdsOf, textOf, toolsFor } from '../pieces-support';
 import { LOBBY_PIECES, LOBBY_SAMPLES, lobbyElement } from './lobby-samples';
 import { type GameSample, PIECES, SAMPLE_EXTRA_IDS } from './samples';
@@ -48,7 +49,7 @@ async function allFiles(bundle: TargetBundle): Promise<OutputFile[]> {
   for (const sample of [...LOBBY_SAMPLES, ...PIECES, ...LOBBY_PIECES]) {
     const kind = gamesKinds.find((entry) => entry.id === sample.kind);
     if (kind === undefined) throw new Error(`no kind ${sample.kind}`);
-    out.push(...(await kind.lower(lobbyElement(sample), bundle.target)));
+    out.push(...(await lowerOn(bundle.target, kind.lower(lobbyElement(sample), bundle.target))));
   }
   return out;
 }
@@ -178,7 +179,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       'gamesGeneratedIds lists every id %s defines and no other',
       async (_name, sample) => {
         const element = lobbyElement(sample);
-        const files = await gameKind.lower(element, bundle.target);
+        const files = await lowerOn(bundle.target, gameKind.lower(element, bundle.target));
         const ids = projectIdsOf(files, bundle.target.folders.data);
         expect(gamesGeneratedIds(element)).toEqual(
           Object.fromEntries(Object.entries(ids).sort(([a], [b]) => (a < b ? -1 : 1))),

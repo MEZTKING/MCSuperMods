@@ -1,0 +1,23 @@
+{
+  "contents": {
+    "period_ticks": 48000,
+    "tracks": {
+      "minecraft:gameplay/surface_slime_spawn_chance": {
+        "ease": "constant",
+        "keyframes": [
+          {
+            "ticks": 0,
+            "value": 0.5
+          },
+          {
+            "ticks": 24000,
+            "value": 0.25
+          }
+        ]
+      }
+    }
+  },
+  "layer": "datapack",
+  "path": "data/example/timeline/ruby.json",
+  "schema": "resource:timeline"
+}

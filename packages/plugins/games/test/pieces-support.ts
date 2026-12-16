@@ -13,6 +13,7 @@ import {
 } from '@msm/schemas';
 import { createMcfunctionService, type McfunctionService } from '@msm/schemas/mcfunction';
 import { readVendoredJson, type TargetBundle } from '@msm/targets';
+import { registriesOn } from './on-target';
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
 
@@ -54,8 +55,11 @@ export function toolsFor(bundle: TargetBundle): Promise<TargetTools> {
     return {
       schemas: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
         mcVersion: bundle.target.mcVersion,
+        ...(bundle.target.folders.dataRenamed !== undefined && {
+          dataRenamed: bundle.target.folders.dataRenamed,
+        }),
       }),
-      registries: createRegistryIndex({ vanilla }),
+      registries: createRegistryIndex({ vanilla: registriesOn(bundle.target, vanilla) }),
       vanilla,
       mcfunction: await createMcfunctionService(
         { commands, blocks, registries: vanilla },

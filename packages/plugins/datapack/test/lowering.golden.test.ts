@@ -18,6 +18,7 @@ import {
   TAG_REGISTRIES,
   tagKinds,
 } from '../src/index';
+import { onTarget } from './on-target';
 import { blockingProblems, indexesFor, sortedJson } from './support';
 
 /** Set `UPDATE_GOLDENS=1` to rewrite the expected files instead of comparing. */
@@ -517,7 +518,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it.each(SAMPLES.map((sample) => [`${sample.kind.id} ${sample.name}`, sample] as const))(
       '%s',
       async (_label, sample) => {
-        const files = await sample.kind.lower(element(sample), bundle.target);
+        const { files, problems: converted } = onTarget(
+          bundle.target,
+          await sample.kind.lower(element(sample), bundle.target),
+        );
+        expect(converted.filter((problem) => problem.severity === 'error')).toEqual([]);
         expect(files).toHaveLength(1);
         const [file] = files;
         if (file === undefined) throw new Error('no output');
@@ -531,8 +536,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           expect(file.schema).toBeUndefined();
           expect(file.contents).toBeInstanceOf(Uint8Array);
         }
-        // The element data itself passes the kind schema (for functions, `msm:function`).
-        expect(blockingProblems(indexes, sample.kind.schema, sample.data)).toEqual([]);
+        // The element data itself passes the kind schema (for functions, `msm:function`). An
+        // element is written in the current formats; on an older target (one that converts its
+        // lowered files, ADR 0158 A5) only the converted file is in the target's shape.
+        if (bundle.target.convertLowered === undefined) {
+          expect(blockingProblems(indexes, sample.kind.schema, sample.data)).toEqual([]);
+        }
 
         const actual = sortedJson(recorded(file));
         const url = fixtureUrl(targetId, sample);

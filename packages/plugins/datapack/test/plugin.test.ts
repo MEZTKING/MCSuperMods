@@ -18,6 +18,7 @@ import plugin, {
   VERSIONED_DATA_REGISTRIES,
   versionedGenericKinds,
 } from '../src/index';
+import { onTarget as inTargetFormats } from './on-target';
 import { blockingProblems, indexesFor } from './support';
 
 const TIER_A = [
@@ -188,6 +189,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const indexes = await indexesFor(bundle);
       for (const kind of kinds()) {
         if (!onTarget(kind, bundle.target)) continue;
+        // Defaults are written in the current formats: on an older target (one that converts its
+        // lowered files, ADR 0158 A5) the converted file is checked below instead.
+        if (bundle.target.convertLowered !== undefined) continue;
         expect(blockingProblems(indexes, kind.schema, kind.defaultData ?? {}), kind.id).toEqual([]);
       }
     });
@@ -245,13 +249,23 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(
         blockingProblems(indexes, 'resource:trial_spawner', two).map((problem) => problem.path),
       ).toEqual(['/spawn_potentials/0/data/entity/IsBaby']);
-      // Plain JSON booleans outside NBT still reject numbers.
-      const recipe = {
-        type: 'minecraft:crafting_shapeless',
-        ingredients: ['minecraft:stick'],
-        result: { id: 'minecraft:stick' },
-        show_notification: 1,
-      };
+      // Plain JSON booleans outside NBT still reject numbers. An older target (one that converts
+      // its lowered files, ADR 0158 A5) has `show_notification` on shaped recipes only.
+      const recipe =
+        bundle.target.convertLowered === undefined
+          ? {
+              type: 'minecraft:crafting_shapeless',
+              ingredients: ['minecraft:stick'],
+              result: { id: 'minecraft:stick' },
+              show_notification: 1,
+            }
+          : {
+              type: 'minecraft:crafting_shaped',
+              pattern: ['#'],
+              key: { '#': 'minecraft:stick' },
+              result: { id: 'minecraft:stick' },
+              show_notification: 1,
+            };
       expect(
         blockingProblems(indexes, recipeKind.schema, recipe).map((problem) => [
           problem.path,
@@ -263,10 +277,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it('lowers every default to a valid file', async () => {
       const indexes = await indexesFor(bundle);
       for (const kind of kinds()) {
-        const files = await kind.lower(
-          element(kind.id, 'example:thing', kind.defaultData ?? {}),
+        const { files, problems } = inTargetFormats(
           bundle.target,
+          await kind.lower(
+            element(kind.id, 'example:thing', kind.defaultData ?? {}),
+            bundle.target,
+          ),
         );
+        expect(problems, kind.id).toEqual([]);
         // A folder only newer targets have: no file on the others (a validator says why).
         expect(files, kind.id).toHaveLength(onTarget(kind, bundle.target) ? 1 : 0);
         const [file] = files;

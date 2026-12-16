@@ -28,6 +28,7 @@ import { CANDLE_TAGS } from '../src/lowering/types/candle';
 import { CROP_BLOCK_TAGS, CROP_ITEM_TAGS } from '../src/lowering/types/crop';
 import { POTTED_PLANT_BLOCK_TAGS } from '../src/lowering/types/potted-plant';
 import { VINE_BLOCK_TAGS } from '../src/lowering/types/vine';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -239,7 +240,12 @@ const recorded = (file: OutputFile): Record<string, unknown> => ({
 const firstBundle = builtInTargets[0] as TargetBundle;
 
 const lower = (plant: Sample, bundle: TargetBundle = firstBundle): Promise<OutputFile[]> =>
-  Promise.resolve(blockKind.lower(element(blockKind.id, plant.id, plant.data), bundle.target));
+  Promise.resolve(
+    lowerOn(
+      bundle.target,
+      blockKind.lower(element(blockKind.id, plant.id, plant.data), bundle.target),
+    ),
+  );
 
 const byName = (name: string): Sample => {
   const found = SAMPLES.find((entry) => entry.name === `plant2-${name}`);

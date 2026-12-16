@@ -28,6 +28,7 @@ import plugin, {
   villagerTypeKind,
   villagerTypeTextureId,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, PROJECT_IDS, sortedJson } from './support';
 
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -190,7 +191,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           )
         ).flat();
         expect(problems).toEqual([]);
-        const files = await kind.lower(created, bundle.target);
+        const files = await lowerOn(bundle.target, kind.lower(created, bundle.target));
         for (const file of files) {
           if (file.schema === undefined) continue;
           expect(

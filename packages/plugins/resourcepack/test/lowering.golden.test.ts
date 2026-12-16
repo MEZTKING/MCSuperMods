@@ -19,6 +19,7 @@ import {
   soundsKind,
   waypointStyleKind,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { indexesFor, schemaErrors, sortedJson } from './support';
 
 /** Set `UPDATE_GOLDENS=1` to rewrite the expected files instead of comparing. */
@@ -196,7 +197,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it.each(SAMPLES.map((sample) => [`${sample.kind.id} ${sample.name}`, sample] as const))(
       '%s',
       async (_label, sample) => {
-        const files = await sample.kind.lower(element(sample), bundle.target);
+        const files = await lowerOn(
+          bundle.target,
+          sample.kind.lower(element(sample), bundle.target),
+        );
         // `pack.mcmeta` lowers to one file per pack; every other kind to one resource file.
         const layers =
           sample.kind.id === packMcmetaKind.id ? ['resourcepack', 'datapack'] : ['resourcepack'];

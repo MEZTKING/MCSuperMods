@@ -51,7 +51,6 @@ import dataPackPlugin from '@msm/plugin-datapack';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
 import scriptingPlugin, { MSM_RUNTIME_TYPINGS } from '@msm/plugin-scripting';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   MSM_SCHEMA_REFS,
   parseVanillaMcdocSymbols,
@@ -71,6 +70,7 @@ import {
   SCRIPT_RUNTIME_MINIMUM,
   type ScriptTranspileResult,
 } from '../src/index';
+import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 const update = process.env.UPDATE_GOLDENS === '1';
@@ -778,8 +778,9 @@ async function contextFor(bundle: TargetBundle, project: Project): Promise<Targe
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
-    registries: createRegistryIndex({
+    registries: registryIndexOn({
       vanilla: vanilla as Record<string, string[]>,
       project: projectIds(project),
     }),

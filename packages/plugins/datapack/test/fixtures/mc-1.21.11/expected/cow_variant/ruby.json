@@ -1,0 +1,14 @@
+{
+  "contents": {
+    "asset_id": "example:entity/cow/ruby",
+    "model": "warm",
+    "spawn_conditions": [
+      {
+        "priority": 0
+      }
+    ]
+  },
+  "layer": "datapack",
+  "path": "data/example/cow_variant/ruby.json",
+  "schema": "resource:cow_variant"
+}

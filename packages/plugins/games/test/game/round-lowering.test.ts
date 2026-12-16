@@ -20,6 +20,7 @@ import { GAME_HOOKS } from '../../src/lowering/game/names';
 import { rolesFiles } from '../../src/lowering/game/roles';
 import { roundFiles } from '../../src/lowering/game/round';
 import { itemArgument, snbtOf } from '../../src/lowering/kit';
+import { lowerOn } from '../on-target';
 import { projectIdsOf, textOf, toolsFor } from '../pieces-support';
 import {
   GAME_SAMPLES,
@@ -55,7 +56,7 @@ async function engineFiles(sample: GameSample, bundle: TargetBundle): Promise<Ou
     };
     return [...roundFiles(context), ...lobbyFiles(context), ...rolesFiles(context)];
   }
-  return kitKind.lower(element, bundle.target);
+  return lowerOn(bundle.target, kitKind.lower(element, bundle.target));
 }
 
 /** Every sample, kit and piece lowered whole by its kind. */
@@ -64,7 +65,7 @@ async function allFiles(bundle: TargetBundle): Promise<OutputFile[]> {
   for (const sample of [...GAME_SAMPLES, ...KIT_SAMPLES, ...PIECES]) {
     const kind = gamesKinds.find((entry) => entry.id === sample.kind);
     if (kind === undefined) throw new Error(`no kind ${sample.kind}`);
-    out.push(...(await kind.lower(sampleElement(sample), bundle.target)));
+    out.push(...(await lowerOn(bundle.target, kind.lower(sampleElement(sample), bundle.target))));
   }
   return out;
 }
@@ -189,7 +190,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       async (_name, sample) => {
         const element = sampleElement(sample);
         const kind = sample.kind === gameKind.id ? gameKind : kitKind;
-        const files = await kind.lower(element, bundle.target);
+        const files = await lowerOn(bundle.target, kind.lower(element, bundle.target));
         const folders = bundle.target.folders.data;
         const ids = projectIdsOf(files, folders);
         expect(gamesGeneratedIds(element)).toEqual(

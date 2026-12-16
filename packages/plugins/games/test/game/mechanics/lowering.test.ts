@@ -22,6 +22,7 @@ import { heartsGeneratedIds } from '../../../src/lowering/game/mechanics/hearts'
 import { lowerMechanic } from '../../../src/lowering/game/mechanics/index';
 import { generatedIdsOf, type MechanicIds } from '../../../src/lowering/game/mechanics/kill-pair';
 import { trackerGeneratedIds } from '../../../src/lowering/game/mechanics/tracker';
+import { lowerOn } from '../../on-target';
 import { projectIdsOf, textOf, toolsFor } from '../../pieces-support';
 import { wantsDataForms } from '../../targets-with';
 import { type GameSample, PIECES, sampleElement } from '../samples';
@@ -76,7 +77,7 @@ async function allFiles(bundle: TargetBundle): Promise<OutputFile[]> {
   for (const sample of [...MECHANIC_SAMPLES, ...PIECES]) {
     const kind = gamesKinds.find((entry) => entry.id === sample.kind);
     if (kind === undefined) throw new Error(`no kind ${sample.kind}`);
-    out.push(...(await kind.lower(sampleElement(sample), bundle.target)));
+    out.push(...(await lowerOn(bundle.target, kind.lower(sampleElement(sample), bundle.target))));
   }
   return out;
 }

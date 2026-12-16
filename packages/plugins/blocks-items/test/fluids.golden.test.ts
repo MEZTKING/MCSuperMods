@@ -24,6 +24,7 @@ import {
   fluidRegistryIds,
   fluidSpreadDistance,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -146,7 +147,7 @@ const byName = (name: string): FluidSample => {
 };
 
 const lowerFor = async (fluid: FluidSample, target: TargetFacts): Promise<OutputFile[]> =>
-  fluidKind.lower(element(FLUID_KIND, fluid.id, fluid.data), target);
+  lowerOn(target, fluidKind.lower(element(FLUID_KIND, fluid.id, fluid.data), target));
 
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
   'fluid lowering for %s',

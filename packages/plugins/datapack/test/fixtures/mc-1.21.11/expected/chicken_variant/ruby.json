@@ -1,0 +1,14 @@
+{
+  "contents": {
+    "asset_id": "example:entity/chicken/ruby",
+    "model": "cold",
+    "spawn_conditions": [
+      {
+        "priority": 0
+      }
+    ]
+  },
+  "layer": "datapack",
+  "path": "data/example/chicken_variant/ruby.json",
+  "schema": "resource:chicken_variant"
+}

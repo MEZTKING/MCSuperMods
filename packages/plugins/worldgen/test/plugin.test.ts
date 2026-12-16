@@ -13,6 +13,7 @@ import plugin, {
   worldgenTemplates,
   worldgenValidators,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, indexesFor } from './support';
 
 /** The fourteen kinds of ADR 0022 D4, in order: tier A, then tier B. */
@@ -168,9 +169,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const startData = (
           kind.defaultDataFor ? await kind.defaultDataFor(bundle.target) : kind.defaultData
         ) as Json;
-        const files = await kind.lower(
-          element(kind.id, 'demo:nested/sample', startData),
+        const files = await lowerOn(
           bundle.target,
+          kind.lower(element(kind.id, 'demo:nested/sample', startData), bundle.target),
         );
         expect(files).toHaveLength(1);
         const [file] = files;
@@ -180,12 +181,19 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const folder = registry.startsWith('worldgen/')
           ? `${data.worldgen}/${registry.slice('worldgen/'.length)}`
           : data.dimension;
-        expect(file.path).toBe(`data/demo/${folder}/nested/sample.json`);
+        // An older target reads some folders under older names (`folders.dataRenamed`) and
+        // converts the lowered files to its formats (ADR 0158 A4, A5).
+        const renamed = bundle.target.folders.dataRenamed?.[folder] ?? folder;
+        expect(file.path).toBe(`data/demo/${renamed}/nested/sample.json`);
         expect(file.layer).toBe('datapack');
         expect(file.schema).toBe(kind.schema);
-        expect(file.contents).toEqual(startData);
+        if (bundle.target.convertLowered === undefined) expect(file.contents).toEqual(startData);
         const indexes = await indexesFor(bundle);
-        expect(blockingProblems(indexes, kind.schema, startData)).toEqual([]);
+        // Element data is written in the current formats: on an older target (one that converts its
+        // lowered files, ADR 0158 A5) only the converted files are in the target's shape.
+        if (bundle.target.convertLowered === undefined) {
+          expect(blockingProblems(indexes, kind.schema, startData)).toEqual([]);
+        }
         expect(blockingProblems(indexes, file.schema ?? '', file.contents as Json)).toEqual([]);
       },
     );

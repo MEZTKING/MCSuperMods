@@ -26,6 +26,7 @@ import {
 } from '../src/lowering/types/flower-pot';
 import type { TypeContext } from '../src/lowering/types/models';
 import { WEATHERING_BLOCK_TYPES } from '../src/lowering/weathering';
+import { onTarget as inTargetFormats, lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -153,7 +154,12 @@ const recorded = (file: OutputFile): Record<string, unknown> => ({
 
 const firstBundle = builtInTargets[0] as TargetBundle;
 const lower = (entry: Sample, bundle: TargetBundle = firstBundle): Promise<OutputFile[]> =>
-  Promise.resolve(blockKind.lower(element(blockKind.id, entry.id, entry.data), bundle.target));
+  Promise.resolve(
+    lowerOn(
+      bundle.target,
+      blockKind.lower(element(blockKind.id, entry.id, entry.data), bundle.target),
+    ),
+  );
 
 const byName = (name: string): Sample => {
   const found = SAMPLES.find((entry) => entry.name === name);
@@ -265,8 +271,16 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const indexes = withSampleIds(await indexesFor(bundle), entry, files);
       for (const companion of companionOutputs(entry)) {
         expect(blockingProblems(indexes, BLOCK_STATE_SCHEMA, companion.blockstate)).toEqual([]);
+        // The loot table as the target's game reads it (an older target converts it, ADR 0158 A5).
+        const [loot] = inTargetFormats(bundle.target, [
+          {
+            path: 'data/demo/loot_table/companion.json',
+            layer: 'datapack',
+            contents: companion.loot as Json,
+          },
+        ]).files;
         expect(
-          blockingProblems(indexes, LOOT_TABLE_SCHEMA, companion.loot as Json).map(
+          blockingProblems(indexes, LOOT_TABLE_SCHEMA, loot?.contents as Json).map(
             (p) => p.message,
           ),
         ).toEqual([]);

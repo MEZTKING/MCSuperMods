@@ -38,6 +38,7 @@ import { LADDER_BLOCK_TAGS } from '../src/lowering/types/ladder';
 import { SCAFFOLDING_BLOCK_TAGS } from '../src/lowering/types/scaffolding';
 import { SIGN_TAGS } from '../src/lowering/types/sign';
 import { ATTACHED_STEM_BLOCK_TAGS, STEM_BLOCK_TAGS } from '../src/lowering/types/stem';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -224,7 +225,12 @@ const recorded = (file: OutputFile): Record<string, unknown> => ({
 const firstBundle = builtInTargets[0] as TargetBundle;
 
 const lower = (entry: Sample, bundle: TargetBundle = firstBundle): Promise<OutputFile[]> =>
-  Promise.resolve(blockKind.lower(element(blockKind.id, entry.id, entry.data), bundle.target));
+  Promise.resolve(
+    lowerOn(
+      bundle.target,
+      blockKind.lower(element(blockKind.id, entry.id, entry.data), bundle.target),
+    ),
+  );
 
 const byName = (name: string): Sample => {
   const found = SAMPLES.find((entry) => entry.name === `furniture-${name}`);

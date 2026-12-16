@@ -15,6 +15,7 @@ import plugin, {
   structureTemplates,
   structureValidators,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, indexesFor } from './support';
 
 /** The first target's facts without its hooks: a template context is plain data. */
@@ -157,16 +158,23 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const kind = kindOf(template);
         const context = contextFor(template, 'demo', bundle.target);
         const data = await template.data(context);
-        expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
-        const files = await kind.lower(
-          {
-            formatVersion: 1,
-            id: context.id,
-            kind: kind.id,
-            data,
-            meta: { createdAt: '2026-01-01T00:00:00.000Z' },
-          },
+        // Template data is written in the current formats: on an older target (one that converts
+        // its lowered files, ADR 0158 A5) only the converted files are in the target's shape.
+        if (bundle.target.convertLowered === undefined) {
+          expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+        }
+        const files = await lowerOn(
           bundle.target,
+          kind.lower(
+            {
+              formatVersion: 1,
+              id: context.id,
+              kind: kind.id,
+              data,
+              meta: { createdAt: '2026-01-01T00:00:00.000Z' },
+            },
+            bundle.target,
+          ),
         );
         expect(files).toHaveLength(1);
         const [file] = files;

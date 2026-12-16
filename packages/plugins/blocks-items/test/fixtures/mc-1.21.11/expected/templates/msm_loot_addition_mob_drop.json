@@ -1,0 +1,37 @@
+[
+  {
+    "contents": {
+      "format": 1,
+      "pools": [
+        {
+          "conditions": [
+            {
+              "condition": "minecraft:all_of",
+              "terms": [
+                {
+                  "condition": "minecraft:killed_by_player"
+                },
+                {
+                  "chance": 0.1,
+                  "condition": "minecraft:random_chance"
+                }
+              ]
+            }
+          ],
+          "entries": [
+            {
+              "name": "minecraft:emerald",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "tables": [
+        "minecraft:entities/zombie"
+      ]
+    },
+    "layer": "msm",
+    "path": "msm/demo/loot_addition/sample.json"
+  }
+]

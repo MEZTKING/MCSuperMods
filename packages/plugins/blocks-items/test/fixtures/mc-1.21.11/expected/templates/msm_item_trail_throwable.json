@@ -1,0 +1,64 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:throwable": {
+          "after_throw": "consume",
+          "damage": 1,
+          "on_hit_block": {
+            "event": "demo:smoke_ball_hit"
+          },
+          "on_hit_entity": {
+            "event": "demo:smoke_ball_hit"
+          },
+          "sound": "minecraft:entity.snowball.throw",
+          "speed": 1.5,
+          "trail": {
+            "particle": "minecraft:smoke",
+            "rate": 2,
+            "spread": [
+              0.05,
+              0.05,
+              0.05
+            ]
+          }
+        }
+      },
+      "creative_tab": "minecraft:combat",
+      "events": {
+        "demo:smoke_ball_hit": {
+          "actions": [
+            {
+              "count": 10,
+              "particle": "minecraft:crit",
+              "spread": 0.3,
+              "type": "spawn_particle"
+            }
+          ]
+        }
+      },
+      "format": 1,
+      "max_stack_size": 16
+    },
+    "layer": "msm",
+    "path": "msm/demo/item/smoke_ball.json"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "minecraft:item/fire_charge",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/items/smoke_ball.json"
+  },
+  {
+    "contents": {
+      "item.demo.smoke_ball": "Smoke Ball"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  }
+]

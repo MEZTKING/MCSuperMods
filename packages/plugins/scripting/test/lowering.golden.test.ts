@@ -11,6 +11,7 @@ import type { Json, ResourceLocation } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { scriptKind } from '../src/index';
+import { lowerOn } from './on-target';
 import { element, sortedJson, syntaxErrors } from './support';
 
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -54,9 +55,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it.each(SAMPLES.map((sample) => [sample.name, sample] as const))(
       '%s matches the golden',
       async (name, sample) => {
-        const files = await scriptKind.lower(
-          element('msm:script', sample.id, sample.data),
+        const files = await lowerOn(
           bundle.target,
+          scriptKind.lower(element('msm:script', sample.id, sample.data), bundle.target),
         );
         const actual = sortedJson(
           files.map((file) => {

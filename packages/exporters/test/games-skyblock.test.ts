@@ -27,7 +27,6 @@ import resourcePackPlugin from '@msm/plugin-resourcepack';
 import structuresPlugin from '@msm/plugin-structures';
 import worldgenPlugin from '@msm/plugin-worldgen';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   parseVanillaMcdocSymbols,
   type RegistryIndex,
@@ -44,6 +43,7 @@ import {
   runExport,
   vanillaSafeExporter,
 } from '../src/index';
+import { registryIndexOn, renamedOf } from './on-target';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -195,6 +195,7 @@ async function contextFor(bundle: TargetBundle): Promise<Context> {
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
     vanilla,
     mcfunction: await createMcfunctionService(
@@ -253,7 +254,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const context = await contextFor(bundle);
       const project = await built();
       const ids = projectIds(project);
-      const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
+      const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
 
       // Every element against its schema.
       for (const element of project.namespaces.flatMap((namespace) => namespace.elements)) {

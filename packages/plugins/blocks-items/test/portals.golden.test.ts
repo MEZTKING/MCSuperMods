@@ -23,6 +23,7 @@ import {
   PORTAL_MODEL_PARENTS,
   TYPE_BLOCK_TAGS,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -146,16 +147,16 @@ const byName = (name: string): PortalSample => {
 const lower = async (portal: PortalSample): Promise<OutputFile[]> => {
   const target = builtInTargets[0]?.target;
   if (target === undefined) throw new Error('no built-in target');
-  return blockKind.lower(element(blockKind.id, portal.id, portal.data), target);
+  return lowerOn(target, blockKind.lower(element(blockKind.id, portal.id, portal.data), target));
 };
 
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
   'portal lowering for %s',
   (targetId, bundle) => {
     it.each(SAMPLES.map((portal) => [portal.name, portal] as const))('%s', async (_, portal) => {
-      const files = await blockKind.lower(
-        element(blockKind.id, portal.id, portal.data),
+      const files = await lowerOn(
         bundle.target,
+        blockKind.lower(element(blockKind.id, portal.id, portal.data), bundle.target),
       );
       const indexes = withSampleIds(await indexesFor(bundle), portal, files);
       const problems = (schema: string, value: Json) => blockingProblems(indexes, schema, value);

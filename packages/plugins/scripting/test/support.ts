@@ -19,6 +19,7 @@ import {
 import { readVendoredJson, type TargetBundle } from '@msm/targets';
 import ts from 'typescript';
 import { MSM_RUNTIME_TYPINGS } from '../src/index';
+import { registriesOn } from './on-target';
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
 
@@ -33,12 +34,17 @@ async function build(bundle: TargetBundle): Promise<TargetIndexes> {
   const symbols = parseVanillaMcdocSymbols(
     await readVendoredJson(bundle, 'vanillaMcdocSymbols', nodeReadFile),
   );
-  const vanilla = (await readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile)) as Record<
-    string,
-    string[]
-  >;
+  const vanilla = registriesOn(
+    bundle.target,
+    (await readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile)) as Record<string, string[]>,
+  );
   return {
-    schemaIndex: createSchemaIndex(symbols, { mcVersion: bundle.target.mcVersion }),
+    schemaIndex: createSchemaIndex(symbols, {
+      mcVersion: bundle.target.mcVersion,
+      ...(bundle.target.folders.dataRenamed !== undefined && {
+        dataRenamed: bundle.target.folders.dataRenamed,
+      }),
+    }),
     registries: createRegistryIndex({ vanilla }),
   };
 }

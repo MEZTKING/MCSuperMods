@@ -1,0 +1,54 @@
+[
+  {
+    "contents": {
+      "background": "minecraft:gui/container/furnace",
+      "bars": [
+        {
+          "picture": "minecraft:gui/sprites/container/furnace/burn_progress",
+          "source": "progress",
+          "x": 79,
+          "y": 34
+        },
+        {
+          "picture": "minecraft:gui/sprites/container/furnace/lit_progress",
+          "source": "fuel",
+          "x": 56,
+          "y": 36
+        }
+      ],
+      "format": 1,
+      "size": {
+        "height": 166,
+        "width": 176
+      },
+      "slots": [
+        {
+          "index": 0,
+          "role": "input",
+          "x": 56,
+          "y": 17
+        },
+        {
+          "index": 1,
+          "role": "input",
+          "x": 34,
+          "y": 17
+        },
+        {
+          "index": 2,
+          "role": "fuel",
+          "x": 56,
+          "y": 53
+        },
+        {
+          "index": 3,
+          "role": "output",
+          "x": 116,
+          "y": 35
+        }
+      ]
+    },
+    "layer": "msm",
+    "path": "msm/demo/screen/alloy_furnace_screen.json"
+  }
+]

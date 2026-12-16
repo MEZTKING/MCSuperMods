@@ -1,0 +1,177 @@
+[
+  {
+    "contents": {
+      "berry": "minecraft:sweet_berries",
+      "format": 1,
+      "hurts": false,
+      "type": "berry_bush"
+    },
+    "layer": "msm",
+    "path": "msm/example/block/thorn_bush.json",
+    "schema": "msm:block_definition"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/cross",
+      "textures": {
+        "cross": "example:block/thorn_bush_young"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/block/thorn_bush_stage0.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/cross",
+      "textures": {
+        "cross": "example:block/thorn_bush_ripe"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/block/thorn_bush_stage1.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "variants": {
+        "age=0": {
+          "model": "example:block/thorn_bush_stage0"
+        },
+        "age=1": {
+          "model": "example:block/thorn_bush_stage0"
+        },
+        "age=2": {
+          "model": "example:block/thorn_bush_stage1"
+        },
+        "age=3": {
+          "model": "example:block/thorn_bush_stage1"
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/blockstates/thorn_bush.json",
+    "schema": "::java::assets::block_state_definition::BlockStateDefinition"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "example:block/thorn_bush_ripe"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/item/thorn_bush.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "example:item/thorn_bush",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/items/thorn_bush.json",
+    "schema": "::java::assets::item_definition::ItemDefinition"
+  },
+  {
+    "contents": {
+      "values": [
+        "example:thorn_bush"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/block/bee_growables.json",
+    "schema": "tag:block"
+  },
+  {
+    "contents": {
+      "functions": [
+        {
+          "function": "minecraft:explosion_decay"
+        }
+      ],
+      "pools": [
+        {
+          "conditions": [
+            {
+              "block": "example:thorn_bush",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "age": "3"
+              }
+            }
+          ],
+          "entries": [
+            {
+              "name": "minecraft:sweet_berries",
+              "type": "minecraft:item"
+            }
+          ],
+          "functions": [
+            {
+              "count": {
+                "max": 3,
+                "min": 2,
+                "type": "minecraft:uniform"
+              },
+              "function": "minecraft:set_count"
+            },
+            {
+              "enchantment": "minecraft:fortune",
+              "formula": "minecraft:uniform_bonus_count",
+              "function": "minecraft:apply_bonus",
+              "parameters": {
+                "bonusMultiplier": 1
+              }
+            }
+          ],
+          "rolls": 1
+        },
+        {
+          "conditions": [
+            {
+              "block": "example:thorn_bush",
+              "condition": "minecraft:block_state_property",
+              "properties": {
+                "age": "2"
+              }
+            }
+          ],
+          "entries": [
+            {
+              "name": "minecraft:sweet_berries",
+              "type": "minecraft:item"
+            }
+          ],
+          "functions": [
+            {
+              "count": {
+                "max": 2,
+                "min": 1,
+                "type": "minecraft:uniform"
+              },
+              "function": "minecraft:set_count"
+            },
+            {
+              "enchantment": "minecraft:fortune",
+              "formula": "minecraft:uniform_bonus_count",
+              "function": "minecraft:apply_bonus",
+              "parameters": {
+                "bonusMultiplier": 1
+              }
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "example:blocks/thorn_bush",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/example/loot_table/blocks/thorn_bush.json",
+    "schema": "resource:loot_table"
+  }
+]

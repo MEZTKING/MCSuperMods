@@ -19,12 +19,13 @@ import {
 } from '@msm/core';
 import type { Problem, Project } from '@msm/plugin-api';
 import dataPackPlugin from '@msm/plugin-datapack';
-import { createRegistryIndex, createSchemaIndex, parseVanillaMcdocSymbols } from '@msm/schemas';
+import { createSchemaIndex, parseVanillaMcdocSymbols } from '@msm/schemas';
 import { collectProjectObjectives, createMcfunctionService } from '@msm/schemas/mcfunction';
 import { builtInTargets, readVendoredJson, type TargetBundle } from '@msm/targets';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { createZipSink, dataPackExporter, runExport } from '../src/index';
+import { registryIndexOn, renamedOf } from './on-target';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtureRoot = join(here, '..', '..', '..', 'fixtures', 'live-views');
@@ -135,8 +136,9 @@ async function exportData(bundle: TargetBundle): Promise<Record<string, Uint8Arr
     target: bundle.target,
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
-    registries: createRegistryIndex({
+    registries: registryIndexOn({
       vanilla: vanilla as Record<string, string[]>,
       project: ids,
     }),

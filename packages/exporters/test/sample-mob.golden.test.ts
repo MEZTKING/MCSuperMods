@@ -61,7 +61,6 @@ import { placeholderPng, placeholderSkinPng, type Rgb } from '@msm/plugin-librar
 import modelsAnimPlugin from '@msm/plugin-models-anim';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   MSM_SCHEMA_REFS,
   parseVanillaMcdocSymbols,
@@ -81,6 +80,7 @@ import {
   nestedRuntimePath,
   runExport,
 } from '../src/index';
+import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 const update = process.env.UPDATE_GOLDENS === '1';
@@ -620,8 +620,9 @@ async function contextFor(bundle: TargetBundle, project: Project): Promise<Targe
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
-    registries: createRegistryIndex({
+    registries: registryIndexOn({
       vanilla: vanilla as Record<string, string[]>,
       project: ids,
     }),
@@ -872,6 +873,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     });
 
     it('validates every element with zero problems', async () => {
+      // Element data is written in the current formats: on an older target (one that converts
+
+      // its lowered files, ADR 0158 A5) the exported files, checked below, are its game's.
+
+      if (bundle.target.convertLowered !== undefined) return;
       const problems: string[] = [];
       for (const element of elementsOf(await loadSample())) {
         const kind = registry.get(element.kind);

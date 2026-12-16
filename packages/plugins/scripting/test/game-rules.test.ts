@@ -37,6 +37,7 @@ import plugin, {
   statNameKey,
   statPath,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, sortedJson } from './support';
 
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -203,9 +204,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       async (label, sample) => {
         const indexes = await indexesFor(bundle);
         expect(blockingProblems(indexes, sample.kind.schema, sample.data)).toEqual([]);
-        const files = await sample.kind.lower(
-          element(sample.kind.id, sample.id, sample.data),
+        const files = await lowerOn(
           bundle.target,
+          sample.kind.lower(element(sample.kind.id, sample.id, sample.data), bundle.target),
         );
         for (const file of files) {
           expect(
@@ -330,6 +331,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       async (_id, template: ElementTemplate) => {
         // A template context is plain data: the target's facts without its hooks.
         const {
+          convertLowered: _convertLowered,
           javaProject: _javaProject,
           loadJavaProject: _loadJavaProject,
           migrateFrom: _migrateFrom,
@@ -356,7 +358,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
         const created = element(kind.id, id, data);
         expect(await validate([created])).toEqual([]);
-        const files = await kind.lower(created, bundle.target);
+        const files = await lowerOn(bundle.target, kind.lower(created, bundle.target));
         expect(files.map((file) => file.path)).toEqual([
           `msm/demo/${kind.folder}/${template.defaultName}.json`,
           'assets/demo/lang/en_us.json',

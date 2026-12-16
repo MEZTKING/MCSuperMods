@@ -25,6 +25,7 @@ import { describe, expect, it } from 'vitest';
 import plugin, { BLOCK_TYPE_MODEL_SLOTS, blockGeneratedBlockIds, blockKind } from '../src/index';
 import { BAMBOO_BLOCK_TAGS } from '../src/lowering/types/column-plant';
 import { BERRIES_PLANT_TAGS, CLIMBABLE_TAG } from '../src/lowering/types/growing-plant';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -216,7 +217,12 @@ const recorded = (file: OutputFile): Record<string, unknown> => ({
 const firstBundle = builtInTargets[0] as TargetBundle;
 
 const lower = (plant: Sample, bundle: TargetBundle = firstBundle): Promise<OutputFile[]> =>
-  Promise.resolve(blockKind.lower(element(blockKind.id, plant.id, plant.data), bundle.target));
+  Promise.resolve(
+    lowerOn(
+      bundle.target,
+      blockKind.lower(element(blockKind.id, plant.id, plant.data), bundle.target),
+    ),
+  );
 
 const byName = (name: string): Sample => {
   const found = SAMPLES.find((entry) => entry.name === `plant3-${name}`);

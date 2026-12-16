@@ -1,0 +1,92 @@
+[
+  {
+    "contents": {
+      "behaves_like": "water",
+      "flow": {
+        "drop_off": 1,
+        "infinite": true,
+        "slope_distance": 4,
+        "tick_delay": 5
+      },
+      "fog": {
+        "colour": 3099164,
+        "end": 6,
+        "start": 0
+      },
+      "format": 1,
+      "tint": 4877098
+    },
+    "layer": "msm",
+    "path": "msm/demo/fluid/bog_water.json"
+  },
+  {
+    "contents": {
+      "variants": {
+        "": {
+          "model": "demo:block/bog_water"
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/blockstates/bog_water.json"
+  },
+  {
+    "contents": {
+      "textures": {
+        "flowing": "minecraft:block/water_flow",
+        "overlay": "minecraft:block/water_overlay",
+        "particle": "minecraft:block/water_still",
+        "still": "minecraft:block/water_still"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/bog_water.json"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "demo:item/bog_water_bucket",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/items/bog_water_bucket.json"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "minecraft:item/water_bucket"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/item/bog_water_bucket.json"
+  },
+  {
+    "contents": {
+      "block.demo.bog_water": "Bog Water"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  },
+  {
+    "contents": {
+      "item.demo.bog_water_bucket": "Bog Water Bucket"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:bog_water",
+        "demo:flowing_bog_water"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/fluid/water.json"
+  }
+]

@@ -16,6 +16,7 @@ import { BLOCK_TYPE_MODEL_SLOTS, blockKind } from '../src/index';
 import { CROP_BLOCK_TAGS, CROP_ITEM_TAGS, stageModelIndex } from '../src/lowering/types/crop';
 import { LEAVES_BLOCK_TAGS, LEAVES_ITEM_TAGS, opaqueArgb } from '../src/lowering/types/leaves';
 import { SAPLING_TAGS } from '../src/lowering/types/sapling';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -188,7 +189,7 @@ const recorded = (file: OutputFile): Record<string, unknown> => ({
 const lower = async (plant: PlantSample, targetIndex = 0): Promise<OutputFile[]> => {
   const target = builtInTargets[targetIndex]?.target;
   if (target === undefined) throw new Error('no built-in target');
-  return blockKind.lower(element(blockKind.id, plant.id, plant.data), target);
+  return lowerOn(target, blockKind.lower(element(blockKind.id, plant.id, plant.data), target));
 };
 
 const byName = (name: string): PlantSample => {
@@ -204,9 +205,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   'plant lowering for %s',
   (targetId, bundle) => {
     it.each(SAMPLES.map((plant) => [plant.name, plant] as const))('%s', async (_label, plant) => {
-      const files = await blockKind.lower(
-        element(blockKind.id, plant.id, plant.data),
+      const files = await lowerOn(
         bundle.target,
+        blockKind.lower(element(blockKind.id, plant.id, plant.data), bundle.target),
       );
       const indexes = withSampleIds(await indexesFor(bundle), plant, files);
       const problems = (schema: string, value: Json) => blockingProblems(indexes, schema, value);

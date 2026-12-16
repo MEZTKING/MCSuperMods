@@ -72,7 +72,6 @@ import {
 import modelsAnimPlugin from '@msm/plugin-models-anim';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   MSM_SCHEMA_REFS,
   parseVanillaMcdocSymbols,
@@ -92,6 +91,7 @@ import {
   nestedRuntimePath,
   runExport,
 } from '../src/index';
+import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 const update = process.env.UPDATE_GOLDENS === '1';
@@ -727,8 +727,9 @@ async function contextFor(bundle: TargetBundle, project: Project): Promise<Targe
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
-    registries: createRegistryIndex({
+    registries: registryIndexOn({
       vanilla: vanilla as Record<string, string[]>,
       project: ids,
     }),

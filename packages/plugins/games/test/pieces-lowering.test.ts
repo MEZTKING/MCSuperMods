@@ -19,6 +19,7 @@ import {
   GamesLoweringError,
   sharedFunctionFiles,
 } from '../src/lowering/shared-functions';
+import { lowerOn } from './on-target';
 import { PIECE_KINDS, SAMPLE_PROJECT_IDS, SAMPLES, type Sample } from './pieces-samples';
 import { element, projectIdsOf, textOf, toolsFor } from './pieces-support';
 
@@ -39,7 +40,10 @@ const sorted = (value: unknown): unknown => {
 async function lowerSample(sample: Sample, bundle: TargetBundle): Promise<OutputFile[]> {
   const kind = PIECE_KINDS[sample.kind];
   if (kind === undefined) throw new Error(`no kind ${sample.kind}`);
-  return kind.lower(element(sample.kind, sample.id, sample.data), bundle.target);
+  return lowerOn(
+    bundle.target,
+    kind.lower(element(sample.kind, sample.id, sample.data), bundle.target),
+  );
 }
 
 const [firstBundle] = builtInTargets;

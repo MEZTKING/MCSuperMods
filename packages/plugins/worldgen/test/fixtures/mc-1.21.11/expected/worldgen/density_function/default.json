@@ -1,0 +1,9 @@
+{
+  "contents": {
+    "argument": 0,
+    "type": "minecraft:constant"
+  },
+  "layer": "datapack",
+  "path": "data/example/worldgen/density_function/sample.json",
+  "schema": "resource:worldgen/density_function"
+}

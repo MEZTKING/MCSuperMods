@@ -31,6 +31,7 @@ import {
   TYPE_BLOCK_TAGS,
   TYPE_ITEM_TAGS,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -1122,15 +1123,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it.each(SAMPLES.map((sample) => [`${sample.kind.id} ${sample.name}`, sample] as const))(
       '%s',
       async (_label, sample) => {
-        const files = await sample.kind.lower(
-          element(sample.kind.id, sample.id, sample.data),
+        const files = await lowerOn(
           bundle.target,
+          sample.kind.lower(element(sample.kind.id, sample.id, sample.data), bundle.target),
         );
         const indexes = withOutputIds(await indexesFor(bundle), sample, files, bundle.target);
         const problems = (schema: string, value: Json) => blockingProblems(indexes, schema, value);
-        expect(problems(sample.kind.schema, sample.data)).toEqual([]);
+        // Element data is written in the current formats: on an older target (one that converts
+        // its lowered files, ADR 0158 A5) only the converted files are in the target's shape.
+        const current = bundle.target.convertLowered === undefined;
+        if (current) expect(problems(sample.kind.schema, sample.data)).toEqual([]);
         // Loot addition pools are `any` in the format: check them against vanilla's pool.
-        if (sample.kind === lootAdditionKind) {
+        if (current && sample.kind === lootAdditionKind) {
           for (const pool of (sample.data as { pools: Json[] }).pools) {
             expect(problems('::java::data::loot::LootPool', pool)).toEqual([]);
           }
@@ -1140,7 +1144,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           expect(problems(file.schema, file.contents as Json), file.path).toEqual([]);
         }
         expect(
-          await sample.kind.lower(element(sample.kind.id, sample.id, sample.data), bundle.target),
+          await lowerOn(
+            bundle.target,
+            sample.kind.lower(element(sample.kind.id, sample.id, sample.data), bundle.target),
+          ),
         ).toEqual(files);
 
         const actual = sortedJson(files.map(recorded));

@@ -27,6 +27,7 @@ import plugin, {
   vehicleKind,
   vehicleTemplates,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, sortedJson } from './support';
 import { ownIds, registryWith } from './vehicle-support';
 
@@ -233,7 +234,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           )
         ).flat();
         expect(alone.map((problem) => problem.code)).toEqual(['vehicles.unknown-geometry']);
-        const files = await vehicleKind.lower(created, bundle.target);
+        const files = await lowerOn(bundle.target, vehicleKind.lower(created, bundle.target));
         for (const file of files) {
           if (file.schema === undefined) continue;
           expect(blockingProblems(indexes, file.schema, file.contents as Json), file.path).toEqual(

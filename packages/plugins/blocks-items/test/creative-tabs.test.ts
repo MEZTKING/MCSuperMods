@@ -23,6 +23,7 @@ import plugin, {
   lowerCreativeTab,
   projectItemIds,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { element, indexesFor, sortedJson, type TargetIndexes } from './support';
 
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -187,9 +188,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       async (name, sample) => {
         const indexes = await indexesFor(bundle);
         expect(blocking(indexes, creativeTabKind.schema, sample.data)).toEqual([]);
-        const files = await creativeTabKind.lower(
-          element('msm:creative_tab', sample.id, sample.data),
+        const files = await lowerOn(
           bundle.target,
+          creativeTabKind.lower(element('msm:creative_tab', sample.id, sample.data), bundle.target),
         );
         for (const file of files) {
           expect(

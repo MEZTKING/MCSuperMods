@@ -8,1097 +8,84 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 
 | Brief | Open tests | By package |
 |---|---:|---|
-| B1377 | 686 | `@msm/app` 24, `@msm/exporters` 67, `@msm/plugin-blocks-items` 328, `@msm/plugin-controls` 7, `@msm/plugin-datapack` 83, `@msm/plugin-entities` 54, `@msm/plugin-games` 42, `@msm/plugin-models-anim` 5, `@msm/plugin-resourcepack` 14, `@msm/plugin-scripting` 13, `@msm/plugin-structures` 7, `@msm/plugin-worldgen` 42 |
-| B1378 | 0 | |
-| B1379 | 0 | |
-| B1382 | 105 | `@msm/app` 7, `@msm/exporters` 76, `@msm/plugin-blocks-items` 5, `@msm/plugin-rules` 17 |
+| B1377b | 19 | `@msm/app` 19 |
+| B1382 | 146 | `@msm/app` 7, `@msm/exporters` 109, `@msm/plugin-blocks-items` 13, `@msm/plugin-rules` 17 |
 | B1384 | 7 | `@msm/app` 7 |
-| B1394 | 513 | `@msm/app` 6, `@msm/exporters` 478, `@msm/plugin-blocks-items` 1, `@msm/plugin-datapack` 16, `@msm/plugin-entities` 2, `@msm/plugin-library` 1, `@msm/plugin-worldgen` 9 |
-| All | 1311 | |
+| B1394 | 560 | `@msm/app` 11, `@msm/exporters` 487, `@msm/plugin-blocks-items` 17, `@msm/plugin-datapack` 27, `@msm/plugin-entities` 4, `@msm/plugin-library` 1, `@msm/plugin-worldgen` 13 |
+| All | 732 | |
 
-The section "Added by B1375c (sim, interop)" at the end holds 17 more: B1377 2, B1382 8, B1383 1, reserve B1390 6.
+The section "Added by B1375c (sim, interop)" at the end holds 17 more: B1377b 2, B1382 8, B1383 1, reserve B1390 6.
 
 ## B1377, the 1.21.11 formats and the lowered files
+
+None left (B1377, 2026-12-16): each case passes, or was moved to the brief that owns what still fails, with the reason in its row.
+
+## B1378, coverage and the live views on 1.21.11
+
+None left (B1378, 2026-12-16).
+
+## B1379, the app on an older target
+
+None left (B1379, 2026-12-16): 19 pass; the rest moved to B1377b.
+
+## B1377b, an older target's elements in the app, the lowering's leftovers and the sizes
+
+The app checks and shows an element's data with the target's schema, while element data is always in the current formats (the plugins are version-free; B1377 converts the lowered files). B1377b makes the app and `tools/check-project` read an older target's elements with the schema of the target it is converted from, and the lowered files with the older target's own.
 
 ### `@msm/app`, `app/test/components/ai-schema-summary.test.ts` (1)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
-| kind_schema for batch 2 (ADRs 0098 to 0100, B484) renders every environment attribute of minecraft:dimension_type on mc-1.21.11 | the test reads 26.x's dimension type fields (`default_clock`); 1.21.11's dimension type differs |
+| kind_schema for batch 2 (ADRs 0098 to 0100, B484) renders every environment attribute of minecraft:dimension_type on mc-1.21.11 | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
 
 ### `@msm/app`, `app/test/components/form-coverage.test.tsx` (3)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
-| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/biome within 0 JSON fallbacks | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/feature within 0 JSON fallbacks | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/placed_feature within 0 JSON fallbacks | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/app`, `app/test/components/showcase/example-files.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| exampleFiles lowers the wood set for the showcase namespace with no problem on both targets | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence |
-
-### `@msm/app`, `app/test/components/showcase/flow-clips.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| every flow clip flow-custom_ore validates and plays to its end on mc-1.21.11 | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence |
-| every flow clip flow-tree validates and plays to its end on mc-1.21.11 | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence |
-
-### `@msm/app`, `app/test/components/showcase/showcases.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| every clip crop plays to its end on mc-1.21.11 | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence |
-| every clip wood-set plays to its end on mc-1.21.11 | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence |
+| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/biome within 0 JSON fallbacks | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/feature within 0 JSON fallbacks | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/placed_feature within 0 JSON fallbacks | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
 
 ### `@msm/app`, `app/test/components/studios/blocks-items/addition-studios.test.tsx` (1)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
-| additions model finds the simple pool shape in every built-in target | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
+| additions model finds the simple pool shape in every built-in target | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
 
-### `@msm/app`, `app/test/components/studios/worldgen/plain-split.test.tsx` (4)
+### `@msm/app`, `app/test/components/studios/worldgen/plain-split.test.tsx` (7)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
-| B1193: no field lost with every More options open Tree on 1.21.11 | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| B1193: the default view is plain Tree on 1.21.11 | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| B1193: no field lost with every More options open Biome on 1.21.11 | moved from B1379 (2026-12-16): the Biome Studio reads its Spawns and Colours sections from the target's schema, where 1.21.11 keeps spawns and colours in other places (`spawners`, `effects`) than 26.x's `attributes`; the element stays in 26.x's shape (A5), so the 26.3 record's spawn and colour fields are missing on 1.21.11 |
-| B1193: no field lost with every More options open Placed feature on 1.21.11 | moved from B1379 (2026-12-16): the block state provider's `state` field falls back to JSON on 1.21.11 (`label:state (JSON)` for `label:state` and `label:state variant`), as `form-coverage`'s placed feature case above |
+| B1193: no field lost with every More options open Tree on 1.21.11 | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| B1193: the default view is plain Tree on 1.21.11 | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
 
 ### `@msm/app`, `app/test/components/studios/worldgen/tree-feature-studio.test.tsx` (9)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
-| Tree Feature Studio for mc-1.21.11 adds a decorator of a vendored type | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| Tree Feature Studio for mc-1.21.11 edits and removes an existing decorator | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| Tree Feature Studio for mc-1.21.11 fills in the leaf state when the leaves block is project leaves | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| Tree Feature Studio for mc-1.21.11 offers See it on the map and Walk in it (B587) | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| Tree Feature Studio for mc-1.21.11 offers exactly the vendored placer types | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| Tree Feature Studio for mc-1.21.11 offers to fill in a missing leaf state | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| Tree Feature Studio for mc-1.21.11 replaces the trunk placer with the new type and its required settings | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| Tree Feature Studio for mc-1.21.11 shows the below-trunk reference and switches it to one block | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| Tree Feature Studio for mc-1.21.11 switches a block provider to a registered provider from the registry | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
+| Tree Feature Studio for mc-1.21.11 adds a decorator of a vendored type | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| Tree Feature Studio for mc-1.21.11 edits and removes an existing decorator | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| Tree Feature Studio for mc-1.21.11 fills in the leaf state when the leaves block is project leaves | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| Tree Feature Studio for mc-1.21.11 offers See it on the map and Walk in it (B587) | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| Tree Feature Studio for mc-1.21.11 offers exactly the vendored placer types | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| Tree Feature Studio for mc-1.21.11 offers to fill in a missing leaf state | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| Tree Feature Studio for mc-1.21.11 replaces the trunk placer with the new type and its required settings | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| Tree Feature Studio for mc-1.21.11 shows the below-trunk reference and switches it to one block | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
+| Tree Feature Studio for mc-1.21.11 switches a block provider to a registered provider from the registry | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
 
 ### `@msm/app`, `app/test/surprise.test.ts` (1)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
-| Home tiles: the library starters they add (ADR 0086 D8) adds each tile starter to a mod with no errors on mc-1.21.11, one undo step each | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
+| Home tiles: the library starters they add (ADR 0086 D8) adds each tile starter to a mod with no errors on mc-1.21.11, one undo step each | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/block-item-id.test.ts` (1)
 
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| block item ids in the vanilla data pack leaves out files naming the seeds and makes tag entries optional (mc-1.21.11) | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/games-skyblock.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| a void Skyblock on mc-1.21.11 validates and exports its vanilla packs with zero problems | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/live-views-fixture.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| live views parity fixture mc-1.21.11 exports exactly the committed lowered data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/particle-vanilla-pack.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| particles in the vanilla packs exports a project without particles byte for byte as before (mc-1.21.11) | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| particles in the vanilla packs leaves out what names the particle and keeps the function (mc-1.21.11) | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/portal-vanilla-pack.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| portals in the vanilla data pack keeps the dimension and the way in, makes the tag entry optional (mc-1.21.11) | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-client.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample client export (mc-1.21.11) holds the definitions, screens, models and the script, all valid | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample client export (mc-1.21.11) validates every element with zero problems | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-community-games.golden.test.ts` (17)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample community games export (mc-1.21.11) capture-the-flag exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) duels exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) game-night exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) hide-and-seek exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) king-of-the-hill exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) lifesteal exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) murder-mystery exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) one-block exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) prison exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) sky-battles exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) sky-battles validates every element with zero problems | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) skyblock exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) skyblock validates every element with zero problems | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) spleef exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) survival-games exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) survival-games validates every element with zero problems | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample community games export (mc-1.21.11) tnt-run exports the vanilla data pack with no problem above info | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-creatures.golden.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample creatures export (mc-1.21.11) holds the definitions, models, functions and the saddle tag, all valid | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-machines.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample machines export (mc-1.21.11) holds the definitions, recipes, loot tables, models and functions, all valid | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample machines export (mc-1.21.11) leaves the machine recipes and block loot out of the vanilla data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample machines export (mc-1.21.11) validates every element with zero problems | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-mob.golden.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample mob export (mc-1.21.11) validates every element with zero problems | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-mobs-and-commands.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample mobs and commands export (mc-1.21.11) holds the definitions (valid), the script and the companions of the fluids, mobs and boat | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample mobs and commands export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample mobs and commands export (mc-1.21.11) keeps the trades, the dialog and the vanilla tags in the vanilla data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-mod.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample mod export (mc-1.21.11) holds the expected files, and every msm definition validates | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample mod export (mc-1.21.11) validates every element with zero problems | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-particles.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample particles export (mc-1.21.11) holds the definitions (valid), the descriptions, the frames and the script | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample particles export (mc-1.21.11) keeps the descriptions and frames in the vanilla resource pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample particles export (mc-1.21.11) keeps the function with a warning and leaves out the loot tables in the vanilla data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-plants-and-storage.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample plants and storage export (mc-1.21.11) holds the definitions (valid), the companions and the pictures | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample plants and storage export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample plants and storage export (mc-1.21.11) leaves out the loot tables and the runtime layer in the vanilla data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-portals.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample portals export (mc-1.21.11) holds the definitions, portal states and models, tags and the dimension, all valid | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample portals export (mc-1.21.11) keeps the dimension and the functions in the vanilla data pack, portals optional | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-rules.golden.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample rules export (mc-1.21.11) compiles plain rules to actions and the others to three type-checked scripts | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample rules export (mc-1.21.11) expands with no problems and passes every project validator with no problems at all | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample rules export (mc-1.21.11) holds the definitions (valid) with the rules events and the generated scripts | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample rules export (mc-1.21.11) leaves the rules and the loot tables out of the vanilla data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample rules export (mc-1.21.11) leaves the rules out of the vanilla resource pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-script.golden.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample script export (mc-1.21.11) holds the definitions and every script as ES5 JavaScript | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-vanilla-blocks.golden.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample vanilla blocks export (mc-1.21.11) compiles the rules (the /greet one into its event) and type-checks both scripts | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample vanilla blocks export (mc-1.21.11) expands with no problems and passes every project validator with no problems at all | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample vanilla blocks export (mc-1.21.11) holds the definitions (valid), the companions, the pictures and the tab | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample vanilla blocks export (mc-1.21.11) keeps the pictures and the writing-screen pictures in the vanilla resource pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample vanilla blocks export (mc-1.21.11) leaves out the loot tables and keeps the macro function in the vanilla data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-vehicles.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample vehicles export (mc-1.21.11) carries no vehicle, key or HUD definition in the vanilla resource pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample vehicles export (mc-1.21.11) holds the definitions (valid), the models, the pictures, the keys and the script | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample vehicles export (mc-1.21.11) leaves the mod items out of the vanilla data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample villagers and fluids export (mc-1.21.11) expands with no problems and passes every project validator with no problems at all | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample villagers and fluids export (mc-1.21.11) holds the definitions (valid), the profession pictures, the liquid models and the fluid tags | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample villagers and fluids export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample villagers and fluids export (mc-1.21.11) keeps the trades, sets, tags and the Glow Moon in the vanilla data pack | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/exporters`, `packages/exporters/test/sample-worldgen.golden.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample worldgen export (mc-1.21.11) data zip has the recorded SHA-256 in two time zones | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample worldgen export (mc-1.21.11) exports structure templates that read back with the same block counts | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample worldgen export (mc-1.21.11) fails the chain walk on a copy with a pool removed | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample worldgen export (mc-1.21.11) resolves every link of the worldgen chain | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| sample worldgen export (mc-1.21.11) validates every element with zero problems | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-
-### `@msm/exporters`, `packages/exporters/test/vanilla-parity-3.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| vanilla parity 3, batch 1, in the vanilla data pack leaves out what names the new blocks and keeps the rest (mc-1.21.11) | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/boats-cauldrons.golden.test.ts` (6)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| boat and cauldron lowering for mc-1.21.11 boat-chest | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| boat and cauldron lowering for mc-1.21.11 boat-plain | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| boat and cauldron lowering for mc-1.21.11 bottle-only | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| boat and cauldron lowering for mc-1.21.11 cauldron-lava-full | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| boat and cauldron lowering for mc-1.21.11 cauldron-levels-bottle | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| boat and cauldron lowering for mc-1.21.11 raft-chest | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/client-batch.golden.test.ts` (10)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the client batch for mc-1.21.11 client-container-shelf | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| the client batch for mc-1.21.11 client-display-model | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| the client batch for mc-1.21.11 client-fluid-fog | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the client batch for mc-1.21.11 client-item-held-particles | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the client batch for mc-1.21.11 client-item-trail | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the client batch for mc-1.21.11 client-machine-press | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| the client batch for mc-1.21.11 client-portal-overlay | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the client batch for mc-1.21.11 client-screen-crate | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the client batch for mc-1.21.11 client-screen-no-inventory | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the client batch for mc-1.21.11 client-screen-press | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/creative-tabs.test.ts` (6)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| creative tabs on mc-1.21.11 by_hand lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| creative tabs on mc-1.21.11 by_name lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| creative tabs on mc-1.21.11 items_unused lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| creative tabs on mc-1.21.11 my_mod lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| creative tabs on mc-1.21.11 no_name lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| creative tabs on mc-1.21.11 own_title lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/fluids.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| fluid lowering for mc-1.21.11 lava-like | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| fluid lowering for mc-1.21.11 minimal | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| fluid lowering for mc-1.21.11 no-tag | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| fluid lowering for mc-1.21.11 water-like | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/furniture.golden.test.ts` (23)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| furniture lowering for mc-1.21.11 furniture-bed | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-bed-item-picture | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-chain | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-hanging-sign | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-ladder | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-lantern | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-rod | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-scaffolding | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-sign | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-sign-models | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| furniture lowering for mc-1.21.11 furniture-stem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 furniture-torch | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of bed with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of chain with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of hanging_sign with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of ladder with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of lantern with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of rod with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of scaffolding with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of sign with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of stem with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of torch with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| furniture lowering for mc-1.21.11 parents every generated block model on a template the target lists | 1.21.11 draws beds and signs as block entities, with no bed or sign model template (`blocks.modelTemplates`) |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/lowering.golden.test.ts` (75)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering for mc-1.21.11 msm:biome_addition default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:biome_addition ruby_ore_overworld | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block ambient_particles | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block chime_block | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block container-crate-keep | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block container-directional-hopper | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block container-holder-models | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block container-pillar-no-open | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block default | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block glow_stone_no_item | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block loot_id_no_model | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block machine-block-lit-model | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block machine-directional-lit | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block machine-fuel-recipes | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block ruby_glass | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block ruby_log_fuel_compost | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence |
-| golden lowering for mc-1.21.11 msm:block ruby_ore | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block ruby_post_custom | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block ruby_slab | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block ruby_sprout | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block trigger_block | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-block-item-id | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-button | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-button-wood | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-directional | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-directional-model | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-door | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-door-iron-models | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-fence | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-fence-gate | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-fence-not-wooden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-horizontal | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-pane | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-pillar | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-pillar-model | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-pressure-plate | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-pressure-plate-stone | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-pressure-plate-weighted | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-slab | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-slab-item-id | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-stairs | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-stairs-models | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:block type-trapdoor | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:block type-wall | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:creative_tab default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:effect default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:effect frost | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:effect withering_no_name | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:fluid default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item adventure_pick | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item fuel_only | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:item ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item ruby_charm | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item ruby_coal_fuel_compost | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence |
-| golden lowering for mc-1.21.11 msm:item ruby_crossbow | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item ruby_dart | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item ruby_helmet | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item ruby_horse_armor | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item ruby_mace | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item ruby_pickaxe | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item trigger_item | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:item wand | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:loot_addition default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:loot_addition zombie_ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:particle default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:particle default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:particle ember_range | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:particle spark_full | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:potion brews_haste_no_splash | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:potion default | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:potion drinkable_only | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:potion frost_potion | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 msm:screen default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:vanilla_block_rules default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plants-2.golden.test.ts` (25)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of berry_bush with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of cake with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of candle with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of carpet with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of cocoa with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of layers with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of potted_plant with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of sea_pickle with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of tall_plant with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 lowers and validates the defaults of vine with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-berry-bush | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-berry-bush-two-stages | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-cake | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-cake-models | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| plant and food lowering for mc-1.21.11 plant2-candle | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-candle-models | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| plant and food lowering for mc-1.21.11 plant2-carpet | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-cocoa | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-crop-soil | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-layers | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-potted-plant | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-potted-plant-vanilla | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-sea-pickle | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-tall-plant | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant and food lowering for mc-1.21.11 plant2-vine | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plants-3.golden.test.ts` (15)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| growing plant lowering for mc-1.21.11 lowers and validates the defaults of column_plant with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 lowers and validates the defaults of dripleaf with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 lowers and validates the defaults of growing_plant with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 lowers and validates the defaults of multiface with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-column-bamboo | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-column-bamboo-stalk | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| growing plant lowering for mc-1.21.11 plant3-column-cactus | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-column-cane | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-dripleaf-big | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-dripleaf-small | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-growing-berries | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-growing-kelp | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-growing-models | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| growing plant lowering for mc-1.21.11 plant3-growing-vine | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| growing plant lowering for mc-1.21.11 plant3-multiface | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plants.golden.test.ts` (10)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| plant lowering for mc-1.21.11 plant-crop | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant lowering for mc-1.21.11 plant-crop-models | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant lowering for mc-1.21.11 plant-crop-no-item | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant lowering for mc-1.21.11 plant-crop-produce | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant lowering for mc-1.21.11 plant-leaves | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant lowering for mc-1.21.11 plant-leaves-colour | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant lowering for mc-1.21.11 plant-leaves-grass | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| plant lowering for mc-1.21.11 plant-leaves-untinted | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant lowering for mc-1.21.11 plant-sapling | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| plant lowering for mc-1.21.11 plant-sapling-models | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plugin.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| vanilla facts for mc-1.21.11 has every vanilla data component the conflict check names | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| vanilla facts for mc-1.21.11 has loot addition pools in the default and the template that the vanilla pool schema accepts | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| vanilla facts for mc-1.21.11 msm:block default data validates | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| vanilla facts for mc-1.21.11 msm:potion default data validates | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/portals.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| portal lowering for mc-1.21.11 portal-full | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| portal lowering for mc-1.21.11 portal-minimal | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| portal lowering for mc-1.21.11 portal-quiet | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| portal lowering for mc-1.21.11 portal-textured | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/potion.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| msm:potion recipes on mc-1.21.11 accepts a tag as the ingredient and rejects an unknown potion | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| msm:potion recipes on mc-1.21.11 validates every recipe of every combination as resource:recipe | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/pots-weathering-2.golden.test.ts` (10)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| pots and weathering 2 lowering for mc-1.21.11 pot-clay | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| pots and weathering 2 lowering for mc-1.21.11 pot-defaults | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| pots and weathering 2 lowering for mc-1.21.11 potted-plant-project-pot | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| pots and weathering 2 lowering for mc-1.21.11 weathering2-button | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| pots and weathering 2 lowering for mc-1.21.11 weathering2-fence | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| pots and weathering 2 lowering for mc-1.21.11 weathering2-fence-gate | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| pots and weathering 2 lowering for mc-1.21.11 weathering2-pressure-plate | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| pots and weathering 2 lowering for mc-1.21.11 weathering2-rod | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| pots and weathering 2 lowering for mc-1.21.11 weathering2-wall | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| pots and weathering 2 lowering for mc-1.21.11 writes valid companion block states and loot tables | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/storage-sounds.golden.test.ts` (10)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 rules-every-kind | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 sounds-own | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 sounds-own-door | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 sounds-own-plate | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 sounds-partial-high | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 storage2-ageing-chest | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 storage2-double-chest | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 storage2-double-chest-wet | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 storage2-per-player | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| storage 2, own sounds and vanilla block rules for mc-1.21.11 storage2-wet-machine | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/templates.test.ts` (115)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| templates for mc-1.21.11 msm_biome_addition_overworld_ore validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_block_alloy_furnace validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_ambient_particles validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_bamboo_stalk validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_berry_bush validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_berry_vine validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_bounce_pad validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_button validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_cactus validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_candle validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_cane validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_chain validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_cocoa_pod validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_copper_block validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_copper_rod validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_crop validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_crusher validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_dispenser_box validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_door validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_door_own_sounds validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_double_chest validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_facing validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_fast_furnace validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_fence validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_fence_gate validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_flower_pot validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_glass_like validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_block_glow_rod validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_glowing_lichen validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_glowing_ore validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_grinder_machine validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_half validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_hanging_sign validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_hanging_strand validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_hopper_box validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_interactive validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_item_holder validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_lantern validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_leaves validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_lid_chest validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_log validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_melon_stem validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_observer_like validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_own_sounds validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_pane validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_block_pedestal validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_pie validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_plant validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_player_chest validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_portal_end validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_block_portal_nether validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_block_portal_own_overlay validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_block_portal_trigger_lit validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_block_potted_sapling validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_pressure_plate validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_redstone_machine validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_rope_ladder validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_rug validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_sapling validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_scaffold validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_sea_pickle validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_simple validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_slab validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_sleeping_bag validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_small_crate validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_snow_layers validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_stairs validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_storage_crate validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_tall_flower validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_tipping_leaf validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_torch validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_trapdoor validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_vine validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_wall validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_water_strand validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_waterlogged_lamp validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_weighted_pressure_plate validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_block_wooden_sign validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_effect_damage_over_time validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_effect_stat_boost validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_effect_status validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_fluid_cauldron_bottle validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_fluid_foggy validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_fluid_lava_like validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_fluid_mixing validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_fluid_water_like validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_armor_helmet validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_boat validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_bow validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_drink validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_food validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_fuel validates, passes the validators and lowers cleanly | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence |
-| templates for mc-1.21.11 msm_item_life_steal_sword validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_pouch validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_quiver_bundle validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_satchel validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_shield validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_sparkling_wand validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_spear validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_throwable validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_tool validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_tool_custom_material validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_totem validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_trail_throwable validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_item_wand validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_loot_addition_mob_drop validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_particle_falling_petal validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_particle_glowing_spark validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_particle_smoke_puff validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_potion_custom_effect validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_potion_long_strong validates, passes the validators and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| templates for mc-1.21.11 msm_screen_alloy_furnace validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_screen_crate validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_screen_crusher validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_vanilla_block_rules validates, passes the validators and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/waterlog-weathering-inventory.golden.test.ts` (9)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| waterlogging, weathering, bags and bundles for mc-1.21.11 bag-chest | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| waterlogging, weathering, bags and bundles for mc-1.21.11 bag-hopper | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| waterlogging, weathering, bags and bundles for mc-1.21.11 bundle | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| waterlogging, weathering, bags and bundles for mc-1.21.11 bundle-model-only | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| waterlogging, weathering, bags and bundles for mc-1.21.11 waterlog-block | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| waterlogging, weathering, bags and bundles for mc-1.21.11 waterlog-container | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| waterlogging, weathering, bags and bundles for mc-1.21.11 waterlog-horizontal | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| waterlogging, weathering, bags and bundles for mc-1.21.11 weathering-stairs-bare-next | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| waterlogging, weathering, bags and bundles for mc-1.21.11 weathering-tin-set | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-controls`, `packages/plugins/controls/test/lowering.golden.test.ts` (7)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering for mc-1.21.11 msm:hud bar_sprites | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:hud default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:hud icons | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:hud text_score | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:key_bind dash_full | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:key_bind default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:key_bind named_unbound | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-datapack`, `packages/plugins/datapack/test/lowering.golden.test.ts` (55)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering for mc-1.21.11 minecraft:advancement root | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:banner_pattern ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:cat_variant ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:chat_type ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:chicken_variant ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:cow_variant ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:damage_type ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:dialog ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:dimension_type ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:enchantment ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:enchantment_provider ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:frog_variant ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:function greet | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:instrument ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:item_modifier random_count | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:jukebox_song ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:loot_table block | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:painting_variant ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:pig_variant ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:predicate sneaking | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:recipe shaped | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:recipe shapeless | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:recipe smelting | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:sulfur_cube_archetype ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:tag/banner_pattern mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/block mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/damage_type mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/dialog mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/enchantment mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/entity_type mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/fluid mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/function mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/game_event mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/instrument mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/item mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/painting_variant mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/point_of_interest_type mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/potion mixed | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:tag/timeline mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/villager_trade mixed | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:tag/worldgen/biome mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/worldgen/feature mixed | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| golden lowering for mc-1.21.11 minecraft:tag/worldgen/flat_level_generator_preset mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/worldgen/structure mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:tag/worldgen/world_preset mixed | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:test_environment ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:test_instance ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:timeline ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:trial_spawner ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:trim_material ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:trim_pattern ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:villager_trade ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:wolf_sound_variant ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:wolf_variant ruby | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:zombie_nautilus_variant ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-datapack`, `packages/plugins/datapack/test/plugin.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| target mc-1.21.11 accepts NBT booleans as 0 and 1 in trial spawner entities, as vanilla writes them | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| target mc-1.21.11 has defaults that validate with no errors and no unknown ids | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| target mc-1.21.11 lowers every default to a valid file | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| target mc-1.21.11 tag:worldgen/feature accepts a vanilla id and flags an unknown one (ADR 0064 D3) | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-
-### `@msm/plugin-datapack`, `packages/plugins/datapack/test/templates.test.ts` (24)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| data pack templates for mc-1.21.11 advancement_killed_entity validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 advancement_location validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 advancement_recipe_crafted validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 cat_variant validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 dimension_type validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 item_modifier validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 item_modifier_set_enchantments validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 item_modifier_set_lore validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 item_modifier_set_name validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 loot_table_block validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 loot_table_chest validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 loot_table_entity validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 predicate validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 predicate_in_biome validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 predicate_night validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 predicate_raining validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 predicate_sneaking validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 recipe_brewing validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 recipe_brewing_splash validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 sulfur_cube_archetype validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 test_environment validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 trim_material validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 wolf_sound_variant validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| data pack templates for mc-1.21.11 wolf_variant validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/client-templates.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| client batch mob templates for mc-1.21.11 msm_entity_bow_archer validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| client batch mob templates for mc-1.21.11 msm_entity_model_variants validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/lowering.golden.test.ts` (7)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering for mc-1.21.11 client-knight | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 moth_no_egg | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 mx-saddled_mount | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 mx-unsaddled_swimmer | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 ruby_golem | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 shade_egg_without_texture | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/mobs-2-templates.test.ts` (10)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_barterer validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_bucket_fish validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_collector validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_dash_mount validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_digger validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_hovering validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_phasing validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_roosting validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_entity_swooping validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| ADR 0109 and villager look templates for mc-1.21.11 msm_villager_type validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/mobs-2.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering of ADR 0107 and 0109 for mc-1.21.11 bucket_dry matches the golden and validates | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering of ADR 0107 and 0109 for mc-1.21.11 bucket_fish matches the golden and validates | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering of ADR 0107 and 0109 for mc-1.21.11 habits matches the golden and validates | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering of ADR 0107 and 0109 for mc-1.21.11 villager_type matches the golden and validates | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering of ADR 0107 and 0109 for mc-1.21.11 villager_type_plain matches the golden and validates | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/templates.test.ts` (10)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| templates for mc-1.21.11 msm_entity_ambient validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_archer validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_boss validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_creature validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_farm_animal validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_fish validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_flying validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_monster validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_mount validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| templates for mc-1.21.11 msm_entity_pet validates, lowers to a valid definition and reports only the missing model files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/vehicle-templates.test.ts` (8)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| vehicle templates for mc-1.21.11 msm_vehicle_biplane has zero problems with its geometry and pictures, and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| vehicle templates for mc-1.21.11 msm_vehicle_car has zero problems with its geometry and pictures, and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| vehicle templates for mc-1.21.11 msm_vehicle_go_kart has zero problems with its geometry and pictures, and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| vehicle templates for mc-1.21.11 msm_vehicle_helicopter has zero problems with its geometry and pictures, and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| vehicle templates for mc-1.21.11 msm_vehicle_hovercraft has zero problems with its geometry and pictures, and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| vehicle templates for mc-1.21.11 msm_vehicle_motorboat has zero problems with its geometry and pictures, and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| vehicle templates for mc-1.21.11 msm_vehicle_raft has zero problems with its geometry and pictures, and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| vehicle templates for mc-1.21.11 msm_vehicle_tank has zero problems with its geometry and pictures, and lowers cleanly | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/vehicles.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden vehicle lowering for mc-1.21.11 car | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden vehicle lowering for mc-1.21.11 default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden vehicle lowering for mc-1.21.11 tank | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/villager-templates.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| villager templates for mc-1.21.11 msm_entity_fair_trader validates, reports no problems and lowers to valid files | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| villager templates for mc-1.21.11 msm_entity_pack_mule validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| villager templates for mc-1.21.11 msm_entity_shoulder_pet validates, reports no problems and lowers to valid files | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| villager templates for mc-1.21.11 msm_entity_wandering_merchant validates, reports no problems and lowers to valid files | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-entities`, `packages/plugins/entities/test/villagers.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden villager lowering for mc-1.21.11 pack_mule | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden villager lowering for mc-1.21.11 profession_own_sets | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden villager lowering for mc-1.21.11 shoulder_pet | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden villager lowering for mc-1.21.11 trader | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden villager lowering for mc-1.21.11 trader_own_sound | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-games`, `packages/plugins/games/test/game/held.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the lines of a held game in a series (B883) every function line passes the checker on mc-1.21.11 | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-games`, `packages/plugins/games/test/game/lobby-lowering.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the lobby 2 lowered for mc-1.21.11 duel matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the lobby 2 lowered for mc-1.21.11 race matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-games`, `packages/plugins/games/test/game/mechanics/batch3-team.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the mechanics of B884 lowered for mc-1.21.11 every JSON file passes its schema with no error and no unknown id | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-games`, `packages/plugins/games/test/game/mechanics/lowering-b726.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the mechanics of B726 lowered for mc-1.21.11 bases matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the mechanics of B726 lowered for mc-1.21.11 beds matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the mechanics of B726 lowered for mc-1.21.11 layers matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the mechanics of B726 lowered for mc-1.21.11 pattern matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the mechanics of B726 lowered for mc-1.21.11 spleef matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-games`, `packages/plugins/games/test/game/mechanics/lowering.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the mechanics hearts, tracker and head start lowered for mc-1.21.11 hunt matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the mechanics hearts, tracker and head start lowered for mc-1.21.11 spin matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-games`, `packages/plugins/games/test/game/round-lowering.test.ts` (8)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the round engine and kits lowered for mc-1.21.11 battle matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the round engine and kits lowered for mc-1.21.11 captain matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the round engine and kits lowered for mc-1.21.11 endless matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the round engine and kits lowered for mc-1.21.11 every JSON file passes its schema with no error and no unknown id | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| the round engine and kits lowered for mc-1.21.11 floor matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the round engine and kits lowered for mc-1.21.11 hunt matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the round engine and kits lowered for mc-1.21.11 hunter matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| the round engine and kits lowered for mc-1.21.11 runner matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-games`, `packages/plugins/games/test/pieces-lowering.test.ts` (18)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| game pieces lowered for mc-1.21.11 area/arena_reset matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 area/default matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 area/nether matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 every JSON file passes its schema with no error and no unknown id | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| game pieces lowered for mc-1.21.11 objective/default matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 objective/hearts_blank_hidden matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 objective/kills matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 objective/mined_fixed_team_sidebar matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 objective/points matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 one_block/always_chest_no_loop matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 one_block/classic matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 one_block/default matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 team/default matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 team/red matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 timer/default matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 timer/hidden matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 timer/repeat_world_start matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game pieces lowered for mc-1.21.11 timer/stopwatch matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-games`, `packages/plugins/games/test/world-setup.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| world setup on mc-1.21.11 flat equals its golden, validates and passes the checker | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| world setup on mc-1.21.11 offers templates that validate and lower with no problem | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| world setup on mc-1.21.11 preset equals its golden, validates and passes the checker | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| world setup on mc-1.21.11 skyblock equals its golden, validates and passes the checker | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| world setup on mc-1.21.11 vanilla equals its golden, validates and passes the checker | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-models-anim`, `packages/plugins/models-anim/test/lowering.golden.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering for mc-1.21.11 msm:animation default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:animation golem_animations | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:geo_model default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:geo_model golem | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 msm:geo_model numeric_format_version | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
+### `@msm/app`, `app/test/components/studios/worldgen/plain-split.test.tsx` (4)
 
-### `@msm/plugin-resourcepack`, `packages/plugins/resourcepack/test/lowering.golden.test.ts` (14)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering for mc-1.21.11 minecraft:atlas blocks | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:block_definition ruby_ore | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:equipment ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:font icons | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:item_definition ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:lang en_us | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:model block_model | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:model item_model | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:pack_mcmeta pack | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:particle flame | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:post_effect spider | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:shader glow | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:sounds sounds | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:waypoint_style ruby | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-scripting`, `packages/plugins/scripting/test/commands.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| commands on mc-1.21.11 default lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| commands on mc-1.21.11 every_argument lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| commands on mc-1.21.11 new_arguments lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| commands on mc-1.21.11 places_and_things lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-scripting`, `packages/plugins/scripting/test/game-rules.test.ts` (6)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| game rules and statistics on mc-1.21.11 game_rule/default lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game rules and statistics on mc-1.21.11 game_rule/integer lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game rules and statistics on mc-1.21.11 game_rule/no_texts lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game rules and statistics on mc-1.21.11 stat/default lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game rules and statistics on mc-1.21.11 stat/no_name lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| game rules and statistics on mc-1.21.11 stat/time lowers to the golden, valid against the schemas | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-scripting`, `packages/plugins/scripting/test/lowering.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| script lowering for mc-1.21.11 default matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| script lowering for mc-1.21.11 empty matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| script lowering for mc-1.21.11 ore_glow matches the golden | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-structures`, `packages/plugins/structures/test/lowering.golden.test.ts` (5)
-
 | Test | Why it fails on 1.21.11 today |
 |---|---|
-| golden lowering for mc-1.21.11 minecraft:structure_template hut | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:worldgen/processor_list weathered | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:worldgen/structure village | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:worldgen/structure_set village | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:worldgen/template_pool streets | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-structures`, `packages/plugins/structures/test/templates.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| structures templates for mc-1.21.11 processor_list_block_ignore validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| structures templates for mc-1.21.11 processor_list_mossify_rot validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/lowering.golden.test.ts` (16)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering for mc-1.21.11 minecraft:dimension default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:dimension ruby_realm | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:worldgen/biome default | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:worldgen/biome ruby_grove | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:worldgen/carver default | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| golden lowering for mc-1.21.11 minecraft:worldgen/density_function default | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:worldgen/density_function ruby_hills | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:worldgen/feature default | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| golden lowering for mc-1.21.11 minecraft:worldgen/feature ruby_ore | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| golden lowering for mc-1.21.11 minecraft:worldgen/flat_level_generator_preset default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:worldgen/multi_noise_biome_source_parameter_list default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:worldgen/noise default | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:worldgen/noise_settings default | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:worldgen/placed_feature default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-| golden lowering for mc-1.21.11 minecraft:worldgen/placed_feature ruby_ore | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| golden lowering for mc-1.21.11 minecraft:worldgen/world_preset default | no 1.21.11 golden yet: the lowered files on 1.21.11, recorded once the formats are converted |
-
-### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/plugin.test.ts` (6)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| default data for mc-1.21.11 minecraft:worldgen/biome lowers to its folder and validates | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| default data for mc-1.21.11 minecraft:worldgen/carver lowers to its folder and validates | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| default data for mc-1.21.11 minecraft:worldgen/density_function lowers to its folder and validates | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| default data for mc-1.21.11 minecraft:worldgen/feature lowers to its folder and validates | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| default data for mc-1.21.11 minecraft:worldgen/noise lowers to its folder and validates | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| default data for mc-1.21.11 minecraft:worldgen/noise_settings lowers to its folder and validates | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/templates.test.ts` (20)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| worldgen templates for mc-1.21.11 biome_desert validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 biome_temperate_forest validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 carver validates and lowers cleanly | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| worldgen templates for mc-1.21.11 dimension_type_moon validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 dimension_type_nether_like validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 feature_flower_patch validates and lowers cleanly | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| worldgen templates for mc-1.21.11 feature_ore_vein validates and lowers cleanly | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| worldgen templates for mc-1.21.11 feature_sapling_tree validates and lowers cleanly | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| worldgen templates for mc-1.21.11 feature_single_block validates and lowers cleanly | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| worldgen templates for mc-1.21.11 feature_tree validates and lowers cleanly | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
-| worldgen templates for mc-1.21.11 noise settings default data and template carry default_block exactly where the schema has it | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 noise validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 noise_settings validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 noise_settings_caves validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 noise_settings_empty validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 noise_settings_islands validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 noise_settings_mountains validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 placed_feature_ore validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 placed_feature_patch validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-| worldgen templates for mc-1.21.11 placed_feature_tree validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-## B1379, the app on an older target
-
-None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java project's words 1, the structure Studios' records 7, the worldgen Studios' records 3) and moved two worldgen records to B1377 with their reasons.
+| B1193: no field lost with every More options open Biome on 1.21.11 | moved from B1379 (2026-12-16): the Biome Studio reads its Spawns and Colours sections from the target's schema, where 1.21.11 keeps spawns and colours in other places (`spawners`, `effects`) than 26.x's `attributes`; the element stays in 26.x's shape (A5), so the 26.3 record's spawn and colour fields are missing on 1.21.11 |
+| B1193: no field lost with every More options open Placed feature on 1.21.11 | moved from B1379 (2026-12-16): the block state provider's `state` field falls back to JSON on 1.21.11 (`label:state (JSON)` for `label:state` and `label:state variant`), as `form-coverage`'s placed feature case above |
 
 ## B1382, Fabric mods on 1.21.11
 
@@ -1178,11 +165,12 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 |---|---|
 | rideable mob, vanilla data pack (mc-1.21.11) keeps the plain entry in the Fabric mod jar | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-client.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-client.golden.test.ts` (2)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample client export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample client export (mc-1.21.11) holds the definitions, screens, models and the script, all valid | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
 ### `@msm/exporters`, `packages/exporters/test/sample-community-games.golden.test.ts` (38)
 
@@ -1227,17 +215,20 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 | sample community games export (mc-1.21.11) uhc content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
 | sample community games export (mc-1.21.11) uhc exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
 
-### `@msm/exporters`, `packages/exporters/test/sample-creatures.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-creatures.golden.test.ts` (2)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample creatures export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample creatures export (mc-1.21.11) holds the definitions, models, functions and the saddle tag, all valid | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-machines.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-machines.golden.test.ts` (3)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample machines export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample machines export (mc-1.21.11) holds the definitions, recipes, loot tables, models and functions, all valid | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample machines export (mc-1.21.11) leaves the machine recipes and block loot out of the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
 ### `@msm/exporters`, `packages/exporters/test/sample-mob.golden.test.ts` (2)
 
@@ -1246,65 +237,94 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 | sample mob export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
 | sample mob export (mc-1.21.11) exports the content jar without GeckoLib, drawn by the vanilla renderer (ADR 0072 D5) | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
 
-### `@msm/exporters`, `packages/exporters/test/sample-mobs-and-commands.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-mobs-and-commands.golden.test.ts` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample mobs and commands export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample mobs and commands export (mc-1.21.11) holds the definitions (valid), the script and the companions of the fluids, mobs and boat | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample mobs and commands export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample mobs and commands export (mc-1.21.11) keeps the trades, the dialog and the vanilla tags in the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-mod.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-mod.golden.test.ts` (2)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample mod export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample mod export (mc-1.21.11) holds the expected files, and every msm definition validates | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-particles.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-particles.golden.test.ts` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample particles export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample particles export (mc-1.21.11) holds the definitions (valid), the descriptions, the frames and the script | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample particles export (mc-1.21.11) keeps the descriptions and frames in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample particles export (mc-1.21.11) keeps the function with a warning and leaves out the loot tables in the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-plants-and-storage.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-plants-and-storage.golden.test.ts` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample plants and storage export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample plants and storage export (mc-1.21.11) holds the definitions (valid), the companions and the pictures | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample plants and storage export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample plants and storage export (mc-1.21.11) leaves out the loot tables and the runtime layer in the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-portals.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-portals.golden.test.ts` (3)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample portals export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample portals export (mc-1.21.11) holds the definitions, portal states and models, tags and the dimension, all valid | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample portals export (mc-1.21.11) keeps the dimension and the functions in the vanilla data pack, portals optional | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-rules.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-rules.golden.test.ts` (6)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
+| sample rules export (mc-1.21.11) compiles plain rules to actions and the others to three type-checked scripts | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
 | sample rules export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample rules export (mc-1.21.11) expands with no problems and passes every project validator with no problems at all | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
+| sample rules export (mc-1.21.11) holds the definitions (valid) with the rules events and the generated scripts | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
+| sample rules export (mc-1.21.11) leaves the rules and the loot tables out of the vanilla data pack | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
+| sample rules export (mc-1.21.11) leaves the rules out of the vanilla resource pack | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-script.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-script.golden.test.ts` (2)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample script export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample script export (mc-1.21.11) holds the definitions and every script as ES5 JavaScript | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-vanilla-blocks.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-vanilla-blocks.golden.test.ts` (6)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
+| sample vanilla blocks export (mc-1.21.11) compiles the rules (the /greet one into its event) and type-checks both scripts | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
 | sample vanilla blocks export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample vanilla blocks export (mc-1.21.11) expands with no problems and passes every project validator with no problems at all | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
+| sample vanilla blocks export (mc-1.21.11) holds the definitions (valid), the companions, the pictures and the tab | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
+| sample vanilla blocks export (mc-1.21.11) keeps the pictures and the writing-screen pictures in the vanilla resource pack | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
+| sample vanilla blocks export (mc-1.21.11) leaves out the loot tables and keeps the macro function in the vanilla data pack | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-vehicles.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-vehicles.golden.test.ts` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
+| sample vehicles export (mc-1.21.11) carries no vehicle, key or HUD definition in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 | sample vehicles export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample vehicles export (mc-1.21.11) holds the definitions (valid), the models, the pictures, the keys and the script | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample vehicles export (mc-1.21.11) leaves the mod items out of the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample villagers and fluids export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
+| sample villagers and fluids export (mc-1.21.11) holds the definitions (valid), the profession pictures, the liquid models and the fluid tags | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample villagers and fluids export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
+| sample villagers and fluids export (mc-1.21.11) keeps the trades, sets, tags and the Glow Moon in the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
 
 ### `@msm/exporters`, `packages/exporters/test/take-out-filter.test.ts` (4)
 
@@ -1315,25 +335,38 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 | a filter in the exports (mc-1.21.11) re-anchors 1.5.32’s rules in the jar too | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
 | a filter in the exports (mc-1.21.11) writes the filter into the Fabric mod jar’s pack.mcmeta | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
 
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/lowering.golden.test.ts` (2)
+### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/lowering.golden.test.ts` (5)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | golden lowering for mc-1.21.11 msm:mod default | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
 | golden lowering for mc-1.21.11 msm:mod full | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
+| golden lowering for mc-1.21.11 msm:potion brews_haste_no_splash | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
+| golden lowering for mc-1.21.11 msm:potion default | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
+| golden lowering for mc-1.21.11 msm:potion frost_potion | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
 
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plugin.test.ts` (2)
+### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plugin.test.ts` (3)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | vanilla facts for mc-1.21.11 has the folders lowering uses | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
 | vanilla facts for mc-1.21.11 msm:mod default data validates | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
+| vanilla facts for mc-1.21.11 msm:potion default data validates | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
 
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/templates.test.ts` (1)
+### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/potion.test.ts` (2)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| msm:potion recipes on mc-1.21.11 accepts a tag as the ingredient and rejects an unknown potion | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
+| msm:potion recipes on mc-1.21.11 validates every recipe of every combination as resource:recipe | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
+
+### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/templates.test.ts` (3)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | templates for mc-1.21.11 msm_mod validates, passes the validators and lowers cleanly | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
+| templates for mc-1.21.11 msm_potion_custom_effect validates, passes the validators and lowers cleanly | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
+| templates for mc-1.21.11 msm_potion_long_strong validates, passes the validators and lowers cleanly | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
 
 ### `@msm/plugin-rules`, `packages/plugins/rules/test/copy.test.ts` (1)
 
@@ -1434,10 +467,25 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 |---|---|
 | kind_schema for batch 2 (ADRs 0098 to 0100, B484) renders the trade data kinds within the defaults on mc-1.21.11 | writes `trade_set`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 
-### `@msm/app`, `app/test/components/showcase/showcases.test.ts` (5)
+### `@msm/app`, `app/test/components/showcase/example-files.test.ts` (1)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
+| exampleFiles lowers the wood set for the showcase namespace with no problem on both targets | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the kind lowering throws for want of the fact (`lowering/fuel.ts`) before any file is converted; refused in words or left to the runtime by the plugin, not a format (moved from B1377) |
+
+### `@msm/app`, `app/test/components/showcase/flow-clips.test.ts` (2)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| every flow clip flow-custom_ore validates and plays to its end on mc-1.21.11 | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the kind lowering throws for want of the fact (`lowering/fuel.ts`) before any file is converted; refused in words or left to the runtime by the plugin, not a format (moved from B1377) |
+| every flow clip flow-tree validates and plays to its end on mc-1.21.11 | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the kind lowering throws for want of the fact (`lowering/fuel.ts`) before any file is converted; refused in words or left to the runtime by the plugin, not a format (moved from B1377) |
+
+### `@msm/app`, `app/test/components/showcase/showcases.test.ts` (7)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| every clip crop plays to its end on mc-1.21.11 | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the kind lowering throws for want of the fact (`lowering/fuel.ts`) before any file is converted; refused in words or left to the runtime by the plugin, not a format (moved from B1377) |
+| every clip wood-set plays to its end on mc-1.21.11 | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the kind lowering throws for want of the fact (`lowering/fuel.ts`) before any file is converted; refused in words or left to the runtime by the plugin, not a format (moved from B1377) |
 | every clip world-caves plays to its end on mc-1.21.11 | the showcase lists what the library offers on 1.21.11: examples needing Fabric or the World designer are offered, or missing, by the library's supports |
 | every clip world-designer plays to its end on mc-1.21.11 | the showcase lists what the library offers on 1.21.11: examples needing Fabric or the World designer are offered, or missing, by the library's supports |
 | every clip world-islands plays to its end on mc-1.21.11 | the showcase lists what the library offers on 1.21.11: examples needing Fabric or the World designer are offered, or missing, by the library's supports |
@@ -1926,11 +974,28 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 | library content (mc-1.21.11) wizard world_designer alternative 4 loads, validates and exports with zero problems | a library starter or example on 1.21.11: offered where it cannot be made, or its files fail there (the library's 1.21.11 counts; the move down is B1396) |
 | library content (mc-1.21.11) wizard world_designer minimums loads, validates and exports with zero problems | a library starter or example on 1.21.11: offered where it cannot be made, or its files fail there (the library's 1.21.11 counts; the move down is B1396) |
 
-### `@msm/exporters`, `packages/exporters/test/sample-datapack.golden.test.ts` (3)
+### `@msm/exporters`, `packages/exporters/test/live-views-fixture.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| live views parity fixture mc-1.21.11 exports exactly the committed lowered data pack | the fixture writes `block_transformer`, a folder 1.21.11 lacks, and two loot tables that count with the 26.x number provider `sum` (refused with a sentence by B1377); refused or left out where the target cannot take them (moved from B1377) |
+
+### `@msm/exporters`, `packages/exporters/test/sample-community-games.golden.test.ts` (5)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| sample community games export (mc-1.21.11) duels exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button` and others), left out of 1.21.11's facts (B1375): a fact for 1.21.11, not a format (moved from B1377) |
+| sample community games export (mc-1.21.11) game-night exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button` and others), left out of 1.21.11's facts (B1375): a fact for 1.21.11, not a format (moved from B1377) |
+| sample community games export (mc-1.21.11) hide-and-seek exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button` and others), left out of 1.21.11's facts (B1375): a fact for 1.21.11, not a format (moved from B1377) |
+| sample community games export (mc-1.21.11) lifesteal exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button` and others), left out of 1.21.11's facts (B1375): a fact for 1.21.11, not a format (moved from B1377) |
+| sample community games export (mc-1.21.11) murder-mystery exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button` and others), left out of 1.21.11's facts (B1375): a fact for 1.21.11, not a format (moved from B1377) |
+
+### `@msm/exporters`, `packages/exporters/test/sample-datapack.golden.test.ts` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | sample data pack export (mc-1.21.11) data zip has the recorded SHA-256 in two time zones | the 1.21.11 goldens of the vanilla packs and the sample data and resource packs |
+| sample data pack export (mc-1.21.11) exports a resource pack holding only its pack.mcmeta and manifest | the sample has a brewing recipe as data (refused with a sentence on 1.21.11 by B1377) and a wolf look with a baby look (dropped with a sentence); every export lowers the whole project, so the resource pack export carries those problems too: the sample on 1.21.11, with the other sample data pack rows (found by B1377) |
 | sample data pack export (mc-1.21.11) exports every data pack file the in-game check needs | the 1.21.11 goldens of the vanilla packs and the sample data and resource packs |
 | sample data pack export (mc-1.21.11) resources zip has the recorded SHA-256 in two time zones | the 1.21.11 goldens of the vanilla packs and the sample data and resource packs |
 
@@ -1946,11 +1011,38 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 |---|---|
 | sample resource pack export (mc-1.21.11) produces a zip whose SHA-256 matches the recorded golden | the 1.21.11 goldens of the vanilla packs and the sample data and resource packs |
 
-### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (1)
+### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (2)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
+| sample villagers and fluids export (mc-1.21.11) expands with no problems and passes every project validator with no problems at all | the sample's traders and trade sets are 26.x data (`trade_set`, `villager_trade`), refused on 1.21.11 by folder (ADR 0158 A7), not a format (moved from B1377) |
 | sample villagers and fluids export (mc-1.21.11) validates every element with zero problems | writes `trade_set`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+
+### `@msm/exporters`, `packages/exporters/test/vanilla-parity-3.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| vanilla parity 3, batch 1, in the vanilla data pack leaves out what names the new blocks and keeps the rest (mc-1.21.11) | the fixture writes `block_transformer`, a folder 1.21.11 lacks, and two loot tables that count with the 26.x number provider `sum` (refused with a sentence by B1377); refused or left out where the target cannot take them (moved from B1377) |
+
+### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/furniture.golden.test.ts` (8)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| furniture lowering for mc-1.21.11 furniture-bed | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| furniture lowering for mc-1.21.11 furniture-bed-item-picture | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| furniture lowering for mc-1.21.11 furniture-hanging-sign | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| furniture lowering for mc-1.21.11 furniture-sign | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| furniture lowering for mc-1.21.11 lowers and validates the defaults of bed with no problem | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| furniture lowering for mc-1.21.11 lowers and validates the defaults of hanging_sign with no problem | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| furniture lowering for mc-1.21.11 lowers and validates the defaults of sign with no problem | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| furniture lowering for mc-1.21.11 parents every generated block model on a template the target lists | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+
+### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/lowering.golden.test.ts` (2)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| golden lowering for mc-1.21.11 msm:block ruby_log_fuel_compost | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the kind lowering throws for want of the fact (`lowering/fuel.ts`) before any file is converted; refused in words or left to the runtime by the plugin, not a format (moved from B1377) |
+| golden lowering for mc-1.21.11 msm:item ruby_coal_fuel_compost | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the kind lowering throws for want of the fact (`lowering/fuel.ts`) before any file is converted; refused in words or left to the runtime by the plugin, not a format (moved from B1377) |
 
 ### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plants-3.golden.test.ts` (1)
 
@@ -1958,7 +1050,23 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 |---|---|
 | growing plant lowering for mc-1.21.11 names only tags the target has, the soils as its plant facts | `blocks.stemTags` and `plantSoils` wait for B1394 (1.21.11 has no such tags; a soil is the block's code) |
 
-### `@msm/plugin-datapack`, `packages/plugins/datapack/test/lowering.golden.test.ts` (10)
+### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plugin.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| vanilla facts for mc-1.21.11 has every vanilla data component the conflict check names | refers to vanilla content 1.21.11 lacks, not a format (moved from B1377): the conflict check names `cooking_fuel` and other 26.x-only data components; the cocoa template names the block tag `#minecraft:supports_cocoa` |
+
+### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/templates.test.ts` (5)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| templates for mc-1.21.11 msm_block_cocoa_pod validates, passes the validators and lowers cleanly | refers to vanilla content 1.21.11 lacks, not a format (moved from B1377): the conflict check names `cooking_fuel` and other 26.x-only data components; the cocoa template names the block tag `#minecraft:supports_cocoa` |
+| templates for mc-1.21.11 msm_block_hanging_sign validates, passes the validators and lowers cleanly | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| templates for mc-1.21.11 msm_block_sleeping_bag validates, passes the validators and lowers cleanly | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| templates for mc-1.21.11 msm_block_wooden_sign validates, passes the validators and lowers cleanly | stands on 26.x-only vanilla content, not a format (moved from B1377): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers; the lowering says so in words or draws them another way |
+| templates for mc-1.21.11 msm_item_fuel validates, passes the validators and lowers cleanly | a compost chance is a context provider on 26.x and code on 1.21.11 (`items.compostProviders` left out): the kind lowering throws for want of the fact (`lowering/fuel.ts`) before any file is converted; refused in words or left to the runtime by the plugin, not a format (moved from B1377) |
+
+### `@msm/plugin-datapack`, `packages/plugins/datapack/test/lowering.golden.test.ts` (15)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
@@ -1970,29 +1078,42 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 | golden lowering for mc-1.21.11 minecraft:cow_sound_variant ruby | writes `cow_sound_variant`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | golden lowering for mc-1.21.11 minecraft:decorated_pot_pattern ruby | writes `decorated_pot_pattern`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | golden lowering for mc-1.21.11 minecraft:pig_sound_variant ruby | writes `pig_sound_variant`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+| golden lowering for mc-1.21.11 minecraft:sulfur_cube_archetype ruby | refers to vanilla content 1.21.11 lacks, not a format (moved from B1377): the sulfur cube and its item tags are 26.x only; the kind or its sample is offered only where the target has them |
+| golden lowering for mc-1.21.11 minecraft:tag/potion mixed | refers to vanilla content 1.21.11 lacks, not a format (moved from B1377): the sample names the potion tag `#minecraft:douses_fire`, which 1.21.11 has not got (a warning) |
+| golden lowering for mc-1.21.11 minecraft:tag/villager_trade mixed | refers to vanilla content 1.21.11 lacks, not a format (moved from B1377): the villager trades are data on 26.x only, so the tag names ids 1.21.11 has not got |
+| golden lowering for mc-1.21.11 minecraft:tag/worldgen/feature mixed | refers to vanilla content 1.21.11 lacks, not a format (found by B1377, whose registry index now knows the feature tag registry under both names): the sample names the feature tag `#minecraft:can_spawn_from_bone_meal`, and 1.21.11 has no feature tags |
 | golden lowering for mc-1.21.11 minecraft:trade_set ruby | writes `trade_set`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+| golden lowering for mc-1.21.11 minecraft:trim_material ruby | refused with a sentence on 1.21.11 by B1377: the sample's trim material has a palette of its own (`example:trim/ruby`), and 1.21.11 finds trim palettes by name in vanilla's armour trim pictures; offered only where the target can take it |
 | golden lowering for mc-1.21.11 minecraft:world_clock ruby | writes `world_clock`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 
-### `@msm/plugin-datapack`, `packages/plugins/datapack/test/plugin.test.ts` (1)
+### `@msm/plugin-datapack`, `packages/plugins/datapack/test/plugin.test.ts` (2)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
+| target mc-1.21.11 lowers every default to a valid file | `trade_set` and the other kinds whose folder 1.21.11 lacks still lower there (moved from B1377, every other kind converts cleanly): refused through `dataSince` |
 | target mc-1.21.11 resolves every kind schema | kinds whose folder 1.21.11 lacks (`trade_set` and others) have no schema there: refused through `dataSince` |
 
-### `@msm/plugin-datapack`, `packages/plugins/datapack/test/templates.test.ts` (5)
+### `@msm/plugin-datapack`, `packages/plugins/datapack/test/templates.test.ts` (10)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | data pack templates for mc-1.21.11 block_transformer validates and lowers cleanly | writes `block_transformer`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+| data pack templates for mc-1.21.11 cat_variant validates and lowers cleanly | refers to vanilla content 1.21.11 names differently, not a format (moved from B1377): the template names the cat texture `entity/cat/cat_tabby`, which 1.21.11 calls by its older name (a warning) |
 | data pack templates for mc-1.21.11 context_float_provider validates and lowers cleanly | writes `context_float_provider`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | data pack templates for mc-1.21.11 context_int_provider validates and lowers cleanly | writes `context_int_provider`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | data pack templates for mc-1.21.11 decorated_pot_pattern validates and lowers cleanly | writes `decorated_pot_pattern`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+| data pack templates for mc-1.21.11 recipe_brewing validates and lowers cleanly | refused with a sentence on 1.21.11 by B1377 (brewing recipes as data are 26.x only; moved from B1377): the template is to be offered only where the target can take it |
+| data pack templates for mc-1.21.11 recipe_brewing_splash validates and lowers cleanly | refused with a sentence on 1.21.11 by B1377 (brewing recipes as data are 26.x only; moved from B1377): the template is to be offered only where the target can take it |
+| data pack templates for mc-1.21.11 sulfur_cube_archetype validates and lowers cleanly | refers to vanilla content 1.21.11 lacks, not a format (moved from B1377): the sulfur cube and its item tags are 26.x only; the kind or its sample is offered only where the target has them |
+| data pack templates for mc-1.21.11 test_environment validates and lowers cleanly | refused with a sentence on 1.21.11 by B1377 (the `difficulty` test environment is 26.x only; moved from B1377): the template is to be offered only where the target can take it |
 | data pack templates for mc-1.21.11 trade_set validates and lowers cleanly | writes `trade_set`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 
-### `@msm/plugin-entities`, `packages/plugins/entities/test/villager-templates.test.ts` (1)
+### `@msm/plugin-entities`, `packages/plugins/entities/test/villager-templates.test.ts` (3)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
+| villager templates for mc-1.21.11 msm_entity_fair_trader validates, reports no problems and lowers to valid files | the trader templates name vanilla trade sets (`minecraft:wandering_trader/common`), data 1.21.11 has not got (the data-driven traders are left out there, ADR 0158 A7), not a format (moved from B1377) |
+| villager templates for mc-1.21.11 msm_entity_wandering_merchant validates, reports no problems and lowers to valid files | the trader templates name vanilla trade sets (`minecraft:wandering_trader/common`), data 1.21.11 has not got (the data-driven traders are left out there, ADR 0158 A7), not a format (moved from B1377) |
 | villager templates for mc-1.21.11 msm_villager_profession validates, reports no problems and lowers to valid files | writes `trade_set`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 
 ### `@msm/plugin-entities`, `packages/plugins/entities/test/villagers.test.ts` (1)
@@ -2007,29 +1128,33 @@ None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java projec
 |---|---|
 | an example for every flow names examples that are in the gallery and offered wherever their flow is | a library starter or example on 1.21.11: offered where it cannot be made, or its files fail there (the library's 1.21.11 counts; the move down is B1396) |
 
-### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/lowering.golden.test.ts` (3)
+### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/lowering.golden.test.ts` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | golden lowering for mc-1.21.11 minecraft:worldgen/block_state_provider default | writes `block_state_provider`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+| golden lowering for mc-1.21.11 minecraft:worldgen/carver default | refused with a sentence on 1.21.11 by B1377: a 26.x cave carver (count, thickness, room size) has no 1.21.11 form, whose carvers need `yScale` and `lava_level` that 26.x has not got; the kind and its template are to be offered only where the target can take them (moved from B1377) |
 | golden lowering for mc-1.21.11 minecraft:worldgen/material_condition default | writes `material_condition`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | golden lowering for mc-1.21.11 minecraft:worldgen/material_rule default | writes `material_rule`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 
-### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/plugin.test.ts` (3)
+### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/plugin.test.ts` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | default data for mc-1.21.11 minecraft:worldgen/block_state_provider lowers to its folder and validates | writes `block_state_provider`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+| default data for mc-1.21.11 minecraft:worldgen/carver lowers to its folder and validates | refused with a sentence on 1.21.11 by B1377: a 26.x cave carver (count, thickness, room size) has no 1.21.11 form, whose carvers need `yScale` and `lava_level` that 26.x has not got; the kind and its template are to be offered only where the target can take them (moved from B1377) |
 | default data for mc-1.21.11 minecraft:worldgen/material_condition lowers to its folder and validates | writes `material_condition`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | default data for mc-1.21.11 minecraft:worldgen/material_rule lowers to its folder and validates | writes `material_rule`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 
-### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/templates.test.ts` (3)
+### `@msm/plugin-worldgen`, `packages/plugins/worldgen/test/templates.test.ts` (5)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | worldgen templates for mc-1.21.11 block_state_provider validates and lowers cleanly | writes `block_state_provider`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+| worldgen templates for mc-1.21.11 carver validates and lowers cleanly | refused with a sentence on 1.21.11 by B1377: a 26.x cave carver (count, thickness, room size) has no 1.21.11 form, whose carvers need `yScale` and `lava_level` that 26.x has not got; the kind and its template are to be offered only where the target can take them (moved from B1377) |
 | worldgen templates for mc-1.21.11 material_condition validates and lowers cleanly | writes `material_condition`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | worldgen templates for mc-1.21.11 material_rule validates and lowers cleanly | writes `material_rule`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+| worldgen templates for mc-1.21.11 placed_feature_patch validates and lowers cleanly | refused with a sentence on 1.21.11 by B1377: the template spreads its patch with the int provider `trapezoid`, which 1.21.11 has not got; the template is to be offered only where the target can take it (moved from B1377) |
 
 ## Added by B1375c (sim, interop)
 
@@ -2037,13 +1162,13 @@ B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B13
 
 | Brief | Open | By package |
 |---|---:|---|
-| B1377 | 2 | `@msm/sim` 2 |
+| B1377b | 2 | `@msm/sim` 2 |
 | B1382 | 8 | `@msm/sim` 3 tests and 4 suites, `@msm/interop` 1 |
 | B1383 | 1 | `@msm/sim` 1 |
 | reserve B1390 | 6 | `@msm/sim` 6 |
 | All | 17 | |
 
-### B1377, the 1.21.11 formats and the lowered files
+### B1377b, the lowering's leftovers
 
 #### `@msm/sim`, `packages/sim/test/blocks/sample-mod.test.ts` (2)
 
@@ -2112,3 +1237,4 @@ B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B13
 | the type lists of mc-1.21.11 has every condition type handled or said | the test asks for at least 20 condition types, 26.x's count; 1.21.11 lists 19, with `block_state_property`, `reference` and `value_check` where 26.x has others |
 | the type lists of mc-1.21.11 has every whole and decimal number type handled or said | 1.21.11 has no `context_int_provider_type` or `context_float_provider_type` list |
 | the type lists of mc-1.21.11 handles no condition type the target does not list | the engine handles `match_block`, `int_value_check` and `float_value_check`, which 1.21.11 lacks |
+

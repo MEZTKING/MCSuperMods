@@ -18,6 +18,7 @@ import plugin, {
   entitiesValidators,
   entityKind,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, sortedJson } from './support';
 
 /** The first target's facts without its hooks: a template context is plain data. */
@@ -223,7 +224,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           )
         ).flat();
         expect(problems.map((problem) => problem.code)).toEqual(EXPECTED_CODES);
-        const files = await entityKind.lower(created, bundle.target);
+        const files = await lowerOn(bundle.target, entityKind.lower(created, bundle.target));
         const definition = files[0];
         expect(definition?.schema).toBe(MSM_SCHEMA_REFS.entityDefinition);
         for (const file of files) {

@@ -15,6 +15,7 @@ import { createRegistryIndex } from '@msm/schemas';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { blockKind, fluidKind, itemKind, screenKind } from '../src/index';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -241,7 +242,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   'the client batch for %s',
   (targetId, bundle) => {
     it.each(SAMPLES.map((entry) => [entry.name, entry] as const))('%s', async (_label, item) => {
-      const files = await item.kind.lower(element(item.kind.id, item.id, item.data), bundle.target);
+      const files = await lowerOn(
+        bundle.target,
+        item.kind.lower(element(item.kind.id, item.id, item.data), bundle.target),
+      );
       const indexes = withSampleIds(await indexesFor(bundle), item, files);
       const problems = (schema: string, value: Json) => blockingProblems(indexes, schema, value);
       expect(problems(item.kind.schema, item.data), item.id).toEqual([]);
@@ -269,9 +273,9 @@ describe('machine recipes with several inputs and results (ADR 0142 D3)', () => 
     const press = SAMPLES.find((entry) => entry.name === 'client-machine-press') as Sample;
     const bundle = builtInTargets[0];
     if (bundle === undefined) throw new Error('no built-in target');
-    const files = await press.kind.lower(
-      element(press.kind.id, press.id, press.data),
+    const files = await lowerOn(
       bundle.target,
+      press.kind.lower(element(press.kind.id, press.id, press.data), bundle.target),
     );
     const recipe = files.find((file) => file.path.endsWith('/iron_block.json'))
       ?.contents as JsonObject;

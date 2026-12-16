@@ -1,0 +1,264 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:breakable": {
+          "hardness": 0.2,
+          "resistance": 0.2
+        },
+        "msm:flammable": {
+          "burn_odds": 30,
+          "ignite_odds": 60
+        }
+      },
+      "format": 1,
+      "item": {
+        "creative_tab": "minecraft:natural_blocks"
+      },
+      "sound_type": "grass",
+      "tint": "foliage",
+      "type": "leaves"
+    },
+    "layer": "msm",
+    "path": "msm/demo/block/sample.json"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:block/leaves",
+      "textures": {
+        "all": "minecraft:block/oak_leaves"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/sample.json"
+  },
+  {
+    "contents": {
+      "variants": {
+        "": {
+          "model": "demo:block/sample"
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/blockstates/sample.json"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "demo:block/sample",
+        "tints": [
+          {
+            "type": "minecraft:constant",
+            "value": -12012264
+          }
+        ],
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/items/sample.json"
+  },
+  {
+    "contents": {
+      "block.demo.sample": "Sample"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:sample"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/block/leaves.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:sample"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/block/mineable/hoe.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:sample"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/item/leaves.json"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "entries": [
+            {
+              "children": [
+                {
+                  "conditions": [
+                    {
+                      "condition": "minecraft:any_of",
+                      "terms": [
+                        {
+                          "condition": "minecraft:reference",
+                          "name": "minecraft:tool/can_shear"
+                        },
+                        {
+                          "condition": "minecraft:reference",
+                          "name": "minecraft:tool/can_silk_touch"
+                        }
+                      ]
+                    }
+                  ],
+                  "name": "demo:sample",
+                  "type": "minecraft:item"
+                },
+                {
+                  "conditions": [
+                    {
+                      "condition": "minecraft:all_of",
+                      "terms": [
+                        {
+                          "condition": "minecraft:survives_explosion"
+                        },
+                        {
+                          "chances": [
+                            0.05,
+                            0.0625,
+                            0.083333336,
+                            0.1
+                          ],
+                          "condition": "minecraft:table_bonus",
+                          "enchantment": "minecraft:fortune"
+                        }
+                      ]
+                    }
+                  ],
+                  "name": "minecraft:oak_sapling",
+                  "type": "minecraft:item"
+                }
+              ],
+              "type": "minecraft:alternatives"
+            }
+          ],
+          "rolls": 1
+        },
+        {
+          "conditions": [
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "minecraft:any_of",
+                "terms": [
+                  {
+                    "condition": "minecraft:reference",
+                    "name": "minecraft:tool/can_shear"
+                  },
+                  {
+                    "condition": "minecraft:reference",
+                    "name": "minecraft:tool/can_silk_touch"
+                  }
+                ]
+              }
+            }
+          ],
+          "entries": [
+            {
+              "conditions": [
+                {
+                  "chances": [
+                    0.02,
+                    0.022222223,
+                    0.025,
+                    0.033333335,
+                    0.1
+                  ],
+                  "condition": "minecraft:table_bonus",
+                  "enchantment": "minecraft:fortune"
+                }
+              ],
+              "functions": [
+                {
+                  "count": {
+                    "max": 2,
+                    "min": 1,
+                    "type": "minecraft:uniform"
+                  },
+                  "function": "minecraft:set_count"
+                },
+                {
+                  "function": "minecraft:explosion_decay"
+                }
+              ],
+              "name": "minecraft:stick",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        },
+        {
+          "conditions": [
+            {
+              "condition": "minecraft:inverted",
+              "term": {
+                "condition": "minecraft:any_of",
+                "terms": [
+                  {
+                    "condition": "minecraft:reference",
+                    "name": "minecraft:tool/can_shear"
+                  },
+                  {
+                    "condition": "minecraft:reference",
+                    "name": "minecraft:tool/can_silk_touch"
+                  }
+                ]
+              }
+            }
+          ],
+          "entries": [
+            {
+              "conditions": [
+                {
+                  "condition": "minecraft:all_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:survives_explosion"
+                    },
+                    {
+                      "chances": [
+                        0.005,
+                        0.0055555557,
+                        0.00625,
+                        0.008333334,
+                        0.025
+                      ],
+                      "condition": "minecraft:table_bonus",
+                      "enchantment": "minecraft:fortune"
+                    }
+                  ]
+                }
+              ],
+              "name": "minecraft:apple",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "demo:blocks/sample",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/demo/loot_table/blocks/sample.json"
+  }
+]

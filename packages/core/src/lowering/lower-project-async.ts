@@ -5,10 +5,11 @@
  * @packageDocumentation
  */
 
-import type { Element, OutputFile, Problem, Project, TargetFacts } from '@msm/plugin-api';
+import type { Element, OutputFile, Problem, Project } from '@msm/plugin-api';
 import type { ElementKindRegistry } from '../registry/element-kind-registry';
 import { expandProject } from './expand-project';
 import {
+  elementFilesOnTarget,
   elementsInLoweringOrder,
   finishLowering,
   type LowerProjectOptions,
@@ -18,6 +19,7 @@ import {
   withExpansion,
 } from './lower-project';
 import type { MergeEntry } from './merge-outputs';
+import type { LoweringTarget } from './target-formats';
 
 /**
  * Lowers every element of a project with its kind's `lower` function, awaiting each result.
@@ -28,7 +30,8 @@ import type { MergeEntry } from './merge-outputs';
  * and the same merge of files that share a layer and path. Elements are lowered one after
  * another, so output order and problem order do not depend on timing. With `options.plugins`
  * the project is expanded first with `expandProject` (expanders are awaited), as in
- * `lowerProject`.
+ * `lowerProject`. On an older target each element's files are moved and converted into the
+ * target's own formats before the merge, as in `lowerProject` (ADR 0158 A5).
  *
  * @param project - The project to lower; never changed.
  * @param registry - The kind registry.
@@ -39,7 +42,7 @@ import type { MergeEntry } from './merge-outputs';
 export async function lowerProjectAsync(
   project: Project,
   registry: ElementKindRegistry,
-  target: TargetFacts,
+  target: LoweringTarget,
   options: LowerProjectOptions = {},
 ): Promise<LowerResult> {
   if (options.plugins !== undefined) {
@@ -65,7 +68,7 @@ export async function lowerProjectAsync(
 async function lowerElement(
   element: Element,
   registry: ElementKindRegistry,
-  target: TargetFacts,
+  target: LoweringTarget,
   problems: Problem[],
 ): Promise<OutputFile[]> {
   const kind = registry.get(element.kind);
@@ -74,7 +77,7 @@ async function lowerElement(
     return [];
   }
   try {
-    return await kind.lower(element, target);
+    return elementFilesOnTarget(element, await kind.lower(element, target), target, problems);
   } catch (error) {
     problems.push(loweringFailedProblem(element, error));
     return [];

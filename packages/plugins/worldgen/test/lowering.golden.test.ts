@@ -12,6 +12,7 @@ import type {
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { kindFor, worldgenKinds } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, indexesFor, sortedJson } from './support';
 
 /** Set `UPDATE_GOLDENS=1` to rewrite the expected files instead of comparing. */
@@ -151,13 +152,20 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       '%s',
       async (_label, sample) => {
         const data = await dataFor(sample, bundle.target);
-        const files = await sample.kind.lower(element(sample, data), bundle.target);
+        const files = await lowerOn(
+          bundle.target,
+          sample.kind.lower(element(sample, data), bundle.target),
+        );
         expect(files).toHaveLength(1);
         const [file] = files;
         if (file === undefined) throw new Error('no output');
         expect(file.schema).toBe(sample.kind.schema);
         const indexes = await indexesFor(bundle);
-        expect(blockingProblems(indexes, sample.kind.schema, data)).toEqual([]);
+        // Element data is written in the current formats: on an older target (one that converts its
+        // lowered files, ADR 0158 A5) only the converted files are in the target's shape.
+        if (bundle.target.convertLowered === undefined) {
+          expect(blockingProblems(indexes, sample.kind.schema, data)).toEqual([]);
+        }
         expect(blockingProblems(indexes, file.schema ?? '', file.contents as Json)).toEqual([]);
 
         const actual = sortedJson(recorded(file));

@@ -28,7 +28,6 @@ import blocksItemsPlugin, { blockItemId } from '@msm/plugin-blocks-items';
 import dataPackPlugin from '@msm/plugin-datapack';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
 import worldgenPlugin from '@msm/plugin-worldgen';
-import { createRegistryIndex } from '@msm/schemas';
 import { builtInTargets, readVendoredJson } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
@@ -42,6 +41,7 @@ import {
   vanillaSafeExporter,
 } from '../src/index';
 import { indexesFor } from './helpers';
+import { registryIndexOn } from './on-target';
 
 const NOW = '2026-11-14T00:00:00.000Z';
 const meta = {
@@ -155,7 +155,7 @@ describe('portals in the vanilla data pack', () => {
         string[]
       >;
       const ids = runtimeIds(project());
-      const registries = createRegistryIndex({
+      const registries = registryIndexOn({
         vanilla,
         project: {
           ...ids,

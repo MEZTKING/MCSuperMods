@@ -19,6 +19,7 @@ import { builtInTargets } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { GAMES_KIND_IDS, gamesGeneratedIds, gamesKinds } from '../../src/index';
 import { ENDING_SECONDS, GAME_STATES } from '../../src/lowering/game/names';
+import { lowerOn } from '../on-target';
 import { projectIdsOf, textOf, toolsFor } from '../pieces-support';
 import { type Play, play, warmUp } from './mechanics/sim-support';
 
@@ -34,6 +35,11 @@ function jsonFiles(dir: string): string[] {
 }
 
 const KINDS = new Set<string>(GAMES_KIND_IDS);
+/** The project's own loot tables (its chests'), which the game's lines name. */
+const LOOT_TABLES: readonly string[] = jsonFiles(FOLDER)
+  .map((path) => JSON.parse(readFileSync(path, 'utf8')) as Element)
+  .filter((one) => one.kind === 'minecraft:loot_table')
+  .map((one) => one.id);
 const ELEMENTS: readonly Element[] = jsonFiles(FOLDER)
   .map((path) => JSON.parse(readFileSync(path, 'utf8')) as Element)
   .filter((one) => KINDS.has(one.kind));
@@ -199,7 +205,7 @@ describe('the lines of a held game in a series (B883)', () => {
       for (const one of ELEMENTS.map((each) => (each.id === game.id ? game : each))) {
         const kind = gamesKinds.find((entry) => entry.id === one.kind);
         if (kind === undefined) throw new Error(`no kind ${one.kind}`);
-        files.push(...(await kind.lower(one, bundle.target)));
+        files.push(...(await lowerOn(bundle.target, kind.lower(one, bundle.target))));
       }
       const paths = files.map((file) => file.path);
       for (const name of ['choose', 'release', 'match_over']) {
@@ -211,6 +217,9 @@ describe('the lines of a held game in a series (B883)', () => {
       for (const [category, ids] of Object.entries(gamesGeneratedIds(game))) {
         extra[category] = [...ids];
       }
+      // The project's loot tables are its own elements, not lowered here; the checker on an older
+      // target looks up the ones the lines name.
+      extra.loot_table = [...LOOT_TABLES];
       const projectIds = projectIdsOf(files, folders, extra);
       const found: string[] = [];
       let lines = 0;

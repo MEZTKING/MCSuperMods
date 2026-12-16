@@ -1,0 +1,62 @@
+[
+  {
+    "contents": {
+      "behaves_like": "none",
+      "fog": {
+        "colour": 3355443,
+        "end": 12,
+        "start": -8
+      },
+      "format": 1
+    },
+    "layer": "msm",
+    "path": "msm/example/fluid/murk.json",
+    "schema": "msm:fluid_definition"
+  },
+  {
+    "contents": {
+      "variants": {
+        "": {
+          "model": "example:block/murk"
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/blockstates/murk.json",
+    "schema": "::java::assets::block_state_definition::BlockStateDefinition"
+  },
+  {
+    "contents": {
+      "textures": {
+        "flowing": "example:block/murk_flow",
+        "particle": "example:block/murk_still",
+        "still": "example:block/murk_still"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/block/murk.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "example:item/murk_bucket",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/items/murk_bucket.json",
+    "schema": "::java::assets::item_definition::ItemDefinition"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "example:item/murk_bucket"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/item/murk_bucket.json",
+    "schema": "::java::assets::model::Model"
+  }
+]

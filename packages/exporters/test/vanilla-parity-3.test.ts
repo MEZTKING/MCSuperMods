@@ -27,7 +27,6 @@ import type { Element, Json, ResourceLocation } from '@msm/plugin-api';
 import blocksItemsPlugin, { blockGeneratedBlockIds } from '@msm/plugin-blocks-items';
 import dataPackPlugin from '@msm/plugin-datapack';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
-import { createRegistryIndex } from '@msm/schemas';
 import { builtInTargets, readVendoredJson } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
@@ -43,6 +42,7 @@ import {
   vanillaSafeExporter,
 } from '../src/index';
 import { indexesFor } from './helpers';
+import { registryIndexOn } from './on-target';
 import { engineModWrapper, writeTree } from './sample-java';
 
 const NOW = '2026-11-22T00:00:00.000Z';
@@ -253,7 +253,7 @@ describe('vanilla parity 3, batch 1, in the vanilla data pack', () => {
       const ids = registryIds();
       expect(ids.block).toContain('demo:clay_pot_poppy');
       expect(ids.block).toContain('demo:glow_vine_plant');
-      const registries = createRegistryIndex({ vanilla, project: ids });
+      const registries = registryIndexOn({ vanilla, project: ids });
       const sink = createMemorySink();
       const report = await runExport({
         project: project([...BLOCKS, RULES, TRANSFORMER]),

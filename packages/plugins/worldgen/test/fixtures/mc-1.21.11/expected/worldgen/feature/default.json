@@ -1,0 +1,16 @@
+{
+  "contents": {
+    "config": {
+      "to_place": {
+        "state": {
+          "Name": "minecraft:short_grass"
+        },
+        "type": "minecraft:simple_state_provider"
+      }
+    },
+    "type": "minecraft:simple_block"
+  },
+  "layer": "datapack",
+  "path": "data/example/worldgen/configured_feature/sample.json",
+  "schema": "resource:worldgen/feature"
+}

@@ -33,6 +33,7 @@ import {
   villagerTypeTextureId,
   villagerTypeTexturePaths,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, PROJECT_IDS, sortedJson } from './support';
 
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -239,15 +240,18 @@ describe('both shoulders (ADR 0109 D2)', () => {
     expect(SHOULDER_SIDES).toEqual(['left', 'right', 'either']);
     expect(shoulderDefinition({ sides: 'right', stray: 1 })).toEqual({ sides: 'right' });
     expect(shoulderDefinition({ sides: 3 })).toEqual({});
-    const files = await entityKind.lower(
-      element('msm:entity', 'demo:x', {
-        format: 1,
-        components: {
-          'msm:shoulder_riding': { sides: 'either' },
-          'msm:animated_model': model('demo:entity/x'),
-        },
-      }),
+    const files = await lowerOn(
       firstTarget,
+      entityKind.lower(
+        element('msm:entity', 'demo:x', {
+          format: 1,
+          components: {
+            'msm:shoulder_riding': { sides: 'either' },
+            'msm:animated_model': model('demo:entity/x'),
+          },
+        }),
+        firstTarget,
+      ),
     );
     expect(
       ((files[0] as OutputFile).contents as { components: Record<string, Json> }).components[
@@ -344,9 +348,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           ...indexes,
           registries: createRegistryIndex({ vanilla: indexes.vanilla, project: SAMPLE_IDS }),
         };
-        const files = await sample.kind.lower(
-          element(sample.kind.id, sample.id, sample.data),
+        const files = await lowerOn(
           bundle.target,
+          sample.kind.lower(element(sample.kind.id, sample.id, sample.data), bundle.target),
         );
         for (const file of files) {
           if (file.schema === undefined) continue;

@@ -1,0 +1,93 @@
+[
+  {
+    "contents": {
+      "category": "monster",
+      "components": {
+        "msm:animated_model": {
+          "animations": "example:entity/knight_animations",
+          "hands": {
+            "left": "left_arm",
+            "right": "right_arm"
+          },
+          "idle": "idle",
+          "model": "example:entity/knight",
+          "texture": "example:entity/knight"
+        },
+        "msm:held_items": {
+          "drop_chance": 0.085,
+          "main_hand": {
+            "id": "minecraft:iron_sword"
+          },
+          "off_hand": {
+            "id": "minecraft:shield"
+          }
+        },
+        "msm:particles": {
+          "bone": "head",
+          "emitters": [
+            {
+              "offset": [
+                0,
+                0.2,
+                0
+              ],
+              "particle": "minecraft:flame",
+              "rate": 0.25,
+              "when": "moving"
+            },
+            {
+              "particle": {
+                "color": [
+                  0.2,
+                  0.4,
+                  1
+                ],
+                "scale": 1,
+                "type": "minecraft:dust"
+              },
+              "rate": 1,
+              "spread": [
+                0.2,
+                0.2,
+                0.2
+              ]
+            }
+          ]
+        },
+        "msm:variants": {
+          "variants": [
+            {
+              "id": "plain",
+              "texture": "example:entity/ruby_golem"
+            },
+            {
+              "animations": "example:entity/squire_animations",
+              "geometry": "example:entity/squire",
+              "id": "squire",
+              "scale": 0.75,
+              "texture": "example:entity/ruby_golem"
+            }
+          ]
+        }
+      },
+      "format": 1,
+      "size": {
+        "height": 1.9,
+        "width": 0.6
+      },
+      "spawn_egg": false
+    },
+    "layer": "msm",
+    "path": "msm/example/entity/knight.json",
+    "schema": "msm:entity_definition"
+  },
+  {
+    "contents": {
+      "entity.example.knight": "Knight"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/example/lang/en_us.json",
+    "schema": "::java::assets::lang::Lang"
+  }
+]

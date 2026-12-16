@@ -53,6 +53,8 @@ export type { MergeEntry, MergeOptions, MergeOutputResult } from './lowering/mer
 export { mergeOutputFiles } from './lowering/merge-outputs';
 export { isPaperOnlyFile, PAPER_FOLDER, paperFilePath } from './lowering/paper-files';
 export { AsyncResultError, requireSyncResult } from './lowering/sync-result';
+export type { LoweringTarget } from './lowering/target-formats';
+export { inTargetFormats, renamedDataPath } from './lowering/target-formats';
 export * from './model/index';
 export type {
   Modpack,

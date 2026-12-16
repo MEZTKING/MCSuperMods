@@ -1,0 +1,111 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:durability": {
+          "max": 465
+        },
+        "msm:ranged_weapon": {
+          "draw_speed": 1.5,
+          "inaccuracy": 0.5,
+          "type": "crossbow"
+        }
+      },
+      "format": 1,
+      "max_stack_size": 1
+    },
+    "layer": "msm",
+    "path": "msm/example/item/ruby_crossbow.json",
+    "schema": "msm:item_definition"
+  },
+  {
+    "contents": {
+      "model": {
+        "cases": [
+          {
+            "model": {
+              "model": "minecraft:item/crossbow_arrow",
+              "type": "minecraft:model"
+            },
+            "when": "arrow"
+          },
+          {
+            "model": {
+              "model": "minecraft:item/crossbow_firework",
+              "type": "minecraft:model"
+            },
+            "when": "rocket"
+          }
+        ],
+        "fallback": {
+          "on_false": {
+            "model": "minecraft:item/crossbow",
+            "type": "minecraft:model"
+          },
+          "on_true": {
+            "entries": [
+              {
+                "model": {
+                  "model": "minecraft:item/crossbow_pulling_1",
+                  "type": "minecraft:model"
+                },
+                "threshold": 0.3867
+              },
+              {
+                "model": {
+                  "model": "minecraft:item/crossbow_pulling_2",
+                  "type": "minecraft:model"
+                },
+                "threshold": 0.6667
+              }
+            ],
+            "fallback": {
+              "model": "minecraft:item/crossbow_pulling_0",
+              "type": "minecraft:model"
+            },
+            "property": "minecraft:crossbow/pull",
+            "type": "minecraft:range_dispatch"
+          },
+          "property": "minecraft:using_item",
+          "type": "minecraft:condition"
+        },
+        "property": "minecraft:charge_type",
+        "type": "minecraft:select"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/items/ruby_crossbow.json",
+    "schema": "::java::assets::item_definition::ItemDefinition"
+  },
+  {
+    "contents": {
+      "item.example.ruby_crossbow": "Ruby Crossbow"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/example/lang/en_us.json",
+    "schema": "::java::assets::lang::Lang"
+  },
+  {
+    "contents": {
+      "values": [
+        "example:ruby_crossbow"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/item/enchantable/crossbow.json",
+    "schema": "tag:item"
+  },
+  {
+    "contents": {
+      "values": [
+        "example:ruby_crossbow"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/item/enchantable/durability.json",
+    "schema": "tag:item"
+  }
+]

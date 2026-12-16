@@ -34,6 +34,7 @@ import { generatedIdsOf, type MechanicIds } from '../../../src/lowering/game/mec
 import { kitOnGeneratedIds } from '../../../src/lowering/game/mechanics/kit-on';
 import { shopGeneratedIds } from '../../../src/lowering/game/mechanics/shop';
 import { teamBaseGeneratedIds } from '../../../src/lowering/game/mechanics/team-base';
+import { lowerOn } from '../../on-target';
 import { projectIdsOf, textOf, toolsFor } from '../../pieces-support';
 import { KIT_SAMPLES, PIECES, sampleElement } from '../samples';
 import { B726_EXTRA_IDS, B726_PIECES, B726_SAMPLES, expandedSamples } from './samples-b726';
@@ -95,7 +96,7 @@ async function allFiles(bundle: TargetBundle): Promise<OutputFile[]> {
   for (const element of [...GAMES, ...OTHERS]) {
     const kind = gamesKinds.find((entry) => entry.id === element.kind);
     if (kind === undefined) throw new Error(`no kind ${element.kind}`);
-    out.push(...(await kind.lower(element, bundle.target)));
+    out.push(...(await lowerOn(bundle.target, kind.lower(element, bundle.target))));
   }
   return out;
 }

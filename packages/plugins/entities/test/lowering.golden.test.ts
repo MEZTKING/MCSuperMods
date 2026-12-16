@@ -11,6 +11,7 @@ import type { Json, OutputFile, ResourceLocation } from '@msm/plugin-api';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { entityKind } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, sortedJson } from './support';
 
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -376,9 +377,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it.each(SAMPLES.map((sample) => [sample.name, sample] as const))(
       '%s',
       async (_label, sample) => {
-        const files = await entityKind.lower(
-          element(entityKind.id, sample.id, sample.data),
+        const files = await lowerOn(
           bundle.target,
+          entityKind.lower(element(entityKind.id, sample.id, sample.data), bundle.target),
         );
         const indexes = await indexesFor(bundle);
         const problems = (schema: string, value: Json) => blockingProblems(indexes, schema, value);
@@ -388,7 +389,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           expect(problems(file.schema, file.contents as Json), file.path).toEqual([]);
         }
         expect(
-          await entityKind.lower(element(entityKind.id, sample.id, sample.data), bundle.target),
+          await lowerOn(
+            bundle.target,
+            entityKind.lower(element(entityKind.id, sample.id, sample.data), bundle.target),
+          ),
         ).toEqual(files);
 
         const actual = sortedJson(files.map(recorded));

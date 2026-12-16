@@ -86,7 +86,6 @@ import modelsAnimPlugin from '@msm/plugin-models-anim';
 import resourcePackPlugin from '@msm/plugin-resourcepack';
 import scriptingPlugin, { MSM_RUNTIME_TYPINGS } from '@msm/plugin-scripting';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   MSM_SCHEMA_REFS,
   parseVanillaMcdocSymbols,
@@ -114,6 +113,7 @@ import {
   type ScriptTranspileResult,
   vanillaSafeExporter,
 } from '../src/index';
+import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 // Expanding and exporting a project with twelve mobs and a script takes a few seconds; under
@@ -1243,8 +1243,9 @@ async function contextFor(bundle: TargetBundle, project: Project): Promise<Targe
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
-    registries: createRegistryIndex({
+    registries: registryIndexOn({
       vanilla: vanilla as Record<string, string[]>,
       project: ids,
     }),

@@ -52,16 +52,24 @@ export function chainWalk(
   const errors: string[] = [];
   const visited = new Set<string>();
   const structureBlocks: Record<string, number> = {};
+  // A target that reads some folders under older names (`folders.dataRenamed`, ADR 0158 A4):
+  // its files are there, and its vanilla registries are named so.
+  const renamed = target.folders.dataRenamed ?? {};
+  const folderOf = (folder: string): string => renamed[folder] ?? folder;
+  const registryOf = (registry: string): string =>
+    registry.startsWith('tag/')
+      ? `tag/${folderOf(`tags/${registry.slice(4)}`).slice('tags/'.length)}`
+      : folderOf(registry);
 
   /** The file path of `id` in `registry`, or undefined for a registry the walk does not know. */
   const pathOf = (registry: string, id: string): string => {
     const [namespace, path] = namespaced(id).split(':') as [string, string];
     if (registry === 'structure') return `data/${namespace}/${folders.structure}/${path}.nbt`;
     if (registry.startsWith('tag/')) {
-      return `data/${namespace}/${folders.tags}/${registry.slice(4)}/${path}.json`;
+      return `data/${namespace}/${folders.tags}/${folderOf(`tags/${registry.slice(4)}`).slice('tags/'.length)}/${path}.json`;
     }
     if (registry.startsWith('worldgen/')) {
-      return `data/${namespace}/${folders.worldgen}/${registry.slice(9)}/${path}.json`;
+      return `data/${namespace}/${folders.worldgen}/${folderOf(registry).slice('worldgen/'.length)}/${path}.json`;
     }
     const folder = (folders as Record<string, string>)[registry] ?? registry;
     return `data/${namespace}/${folder}/${path}.json`;
@@ -75,7 +83,7 @@ export function chainWalk(
   const isVanilla = (registry: string, id: string): boolean => {
     const full = namespaced(id);
     if (!full.startsWith('minecraft:')) return false;
-    return (vanilla[registry] ?? []).includes(full.slice('minecraft:'.length));
+    return (vanilla[registryOf(registry)] ?? []).includes(full.slice('minecraft:'.length));
   };
 
   /**

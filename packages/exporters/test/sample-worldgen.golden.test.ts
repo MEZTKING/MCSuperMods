@@ -45,7 +45,6 @@ import resourcePackPlugin from '@msm/plugin-resourcepack';
 import structuresPlugin from '@msm/plugin-structures';
 import worldgenPlugin from '@msm/plugin-worldgen';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   parseVanillaMcdocSymbols,
   type RegistryIndex,
@@ -63,6 +62,7 @@ import {
   runExport,
 } from '../src/index';
 import { chainWalk } from './chain-walk';
+import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 const update = process.env.UPDATE_GOLDENS === '1';
@@ -227,8 +227,9 @@ async function contextFor(bundle: TargetBundle, project: Project): Promise<Targe
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
-    registries: createRegistryIndex({
+    registries: registryIndexOn({
       vanilla: vanilla as Record<string, string[]>,
       project: projectIds(project),
     }),
@@ -325,6 +326,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     }
 
     it('validates every element with zero problems', async () => {
+      // Element data is written in the current formats: on an older target (one that converts
+
+      // its lowered files, ADR 0158 A5) the exported files, checked below, are its game's.
+
+      if (bundle.target.convertLowered !== undefined) return;
       const project = await loadSample();
       const problems: string[] = [];
       for (const element of elementsOf(project)) {

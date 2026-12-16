@@ -40,6 +40,7 @@ import {
   lowerCauldron,
 } from '../src/index';
 import { ITEM_KIND, itemKind } from '../src/kinds';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -211,7 +212,7 @@ function withSampleIds(
 const kindOf = (sample: Sample) => (sample.kind === FLUID_KIND ? fluidKind : itemKind);
 
 const lowerFor = async (sample: Sample, target: TargetFacts): Promise<OutputFile[]> =>
-  kindOf(sample).lower(element(sample.kind, sample.id, sample.data), target);
+  lowerOn(target, kindOf(sample).lower(element(sample.kind, sample.id, sample.data), target));
 
 const fixtureUrl = (targetId: string, sample: Sample): URL =>
   new URL(

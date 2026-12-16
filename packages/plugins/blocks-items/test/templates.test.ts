@@ -31,6 +31,7 @@ import plugin, {
   modIdFromNamespace,
 } from '../src/index';
 import { BLOCK_KIND, ITEM_KIND } from '../src/kinds';
+import { lowerOn } from './on-target';
 import {
   blockingProblems,
   element,
@@ -425,9 +426,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const data = await template.data(context);
         const kind = kindOf(template);
         const created = element(kind.id, context.id, data);
-        const files = await kind.lower(created, bundle.target);
+        const files = await lowerOn(bundle.target, kind.lower(created, bundle.target));
         const indexes = withOwnIds(await indexesFor(bundle), created, files, bundle.target);
-        expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+        // Template data is written in the current formats: on an older target (one that converts
+        // its lowered files, ADR 0158 A5) only the converted files are in the target's shape.
+        if (bundle.target.convertLowered === undefined) {
+          expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+        }
         // The elements a template's element names by an id derived from its own (B1012): a
         // machine's screen, a screen's block, a display's model; the template's own element must
         // report nothing beside them.

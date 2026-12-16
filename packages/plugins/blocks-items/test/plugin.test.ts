@@ -43,6 +43,7 @@ import plugin, {
   WEAPON_ITEM_TAGS,
   weaponItemTags,
 } from '../src/index';
+import { onTarget as inTargetFormats, lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, PROJECT_IDS } from './support';
 
 const KIND_IDS = [
@@ -383,9 +384,12 @@ describe('fuel and compost lowering (ADR 0060 D4)', () => {
   });
 
   it('lowers additions to the msm layer only', async () => {
-    const files = await lootAdditionKind.lower(
-      element('msm:loot_addition', 'demo:extra/zombie', lootAdditionKind.defaultData as Json),
+    const files = await lowerOn(
       firstTarget,
+      lootAdditionKind.lower(
+        element('msm:loot_addition', 'demo:extra/zombie', lootAdditionKind.defaultData as Json),
+        firstTarget,
+      ),
     );
     expect(files.map((file) => [file.path, file.layer, file.schema])).toEqual([
       [
@@ -616,7 +620,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         ...created.pools,
       ];
       expect(pools.length).toBe(2);
-      for (const pool of pools) {
+      // Pools are written in the current formats: an older target (one that converts its lowered
+      // files, ADR 0158 A5) reads them as its conversion of a loot table gives them.
+      const [converted] = inTargetFormats(bundle.target, [
+        {
+          path: 'data/demo/loot_table/sample.json',
+          layer: 'datapack',
+          contents: { type: 'minecraft:entity', pools },
+        },
+      ]).files;
+      if (converted === undefined) throw new Error('the loot table did not come');
+      for (const pool of (converted.contents as { pools: Json[] }).pools) {
         expect(blockingProblems(indexes, '::java::data::loot::LootPool', pool)).toEqual([]);
       }
       expect(
@@ -648,13 +662,16 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             }
           : shared;
       expect(blockingProblems(indexes, kind.schema, kind.defaultData as Json)).toEqual([]);
-      const files = await kind.lower(
-        element(
-          kind.id,
-          kindId === 'msm:mod' ? 'demo:mod' : 'demo:sample',
-          kind.defaultData as Json,
-        ),
+      const files = await lowerOn(
         bundle.target,
+        kind.lower(
+          element(
+            kind.id,
+            kindId === 'msm:mod' ? 'demo:mod' : 'demo:sample',
+            kind.defaultData as Json,
+          ),
+          bundle.target,
+        ),
       );
       expect(files.length).toBeGreaterThan(0);
       for (const file of files) {

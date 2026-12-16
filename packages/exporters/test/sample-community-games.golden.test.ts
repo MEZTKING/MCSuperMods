@@ -77,7 +77,6 @@ import structuresPlugin from '@msm/plugin-structures';
 import { chainTemplateData } from '@msm/plugin-structures/command-blocks';
 import worldgenPlugin from '@msm/plugin-worldgen';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   parseVanillaMcdocSymbols,
   type RegistryIndex,
@@ -103,6 +102,7 @@ import {
   runExport,
 } from '../src/index';
 import { createPaperPluginExporter, PAPER_INDEX_PATH } from '../src/paper-plugin/index';
+import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -836,7 +836,7 @@ interface TargetContext {
 function gameContextOf(project: Project, vanilla: Record<string, string[]>): GameContext {
   const ids = projectIds(project);
   return {
-    registries: createRegistryIndex({ vanilla, project: ids }),
+    registries: registryIndexOn({ vanilla, project: ids }),
     checkerIds: checkerIdsOf(project, ids),
   };
 }
@@ -860,6 +860,7 @@ async function contextFor(bundle: TargetBundle): Promise<TargetContext> {
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
     mcfunction: await createMcfunctionService(
       { commands, blocks, registries: vanilla as Record<string, string[]> },
@@ -1051,6 +1052,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 
     describe.each(GAMES.map((game) => [game.folder, game] as const))('%s', (_folder, game) => {
       it('validates every element with zero problems', async () => {
+        // Element data is written in the current formats: on an older target (one that converts
+        // its lowered files, ADR 0158 A5) the exported files, checked below, are its game's.
+        if (bundle.target.convertLowered !== undefined) return;
         const problems: string[] = [];
         for (const element of elementsOf(await loadGame(game))) {
           const kind = registry.get(element.kind);

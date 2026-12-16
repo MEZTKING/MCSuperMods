@@ -11,13 +11,13 @@ import type {
   ResourceLocation,
 } from '@msm/plugin-api';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   parseVanillaMcdocSymbols,
   type RegistryIndex,
   type SchemaIndex,
 } from '@msm/schemas';
 import { readVendoredJson, type TargetBundle } from '@msm/targets';
+import { registryIndexOn, renamedOf } from './on-target';
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
 
@@ -38,8 +38,11 @@ export function indexesFor(
         string[]
       >;
       return {
-        schemaIndex: createSchemaIndex(symbols, { mcVersion: bundle.target.mcVersion }),
-        registries: createRegistryIndex({ vanilla }),
+        schemaIndex: createSchemaIndex(symbols, {
+          mcVersion: bundle.target.mcVersion,
+          ...renamedOf(bundle.target),
+        }),
+        registries: registryIndexOn({ vanilla }),
       };
     })();
     cache.set(bundle.target.id, entry);

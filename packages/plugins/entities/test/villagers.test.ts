@@ -30,6 +30,7 @@ import {
   storageDefinition,
   traderDefinition,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, sortedJson } from './support';
 
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -187,7 +188,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       '%s',
       async (_label, sample) => {
         const created = element(sample.kind.id, sample.id, sample.data);
-        const files = await sample.kind.lower(created, bundle.target);
+        const files = await lowerOn(bundle.target, sample.kind.lower(created, bundle.target));
         const indexes = await indexesFor(bundle);
         const problems = (schema: string, value: Json) =>
           blockingProblems(indexes, schema, value).filter(
@@ -200,7 +201,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           expect(file.schema, file.path).toBeDefined();
           expect(problems(file.schema as string, file.contents as Json), file.path).toEqual([]);
         }
-        expect(await sample.kind.lower(created, bundle.target)).toEqual(files);
+        expect(await lowerOn(bundle.target, sample.kind.lower(created, bundle.target))).toEqual(
+          files,
+        );
         const actual = sortedJson(files.map(recorded));
         const url = new URL(
           `./fixtures/${targetId}/expected/villagers/${sample.name}.json`,
@@ -249,17 +252,20 @@ describe('trader, storage and shoulder components', () => {
     expect(shoulderDefinition()).toEqual({});
     expect(SHOULDER_MAX_WIDTH).toBe(0.7);
     const lowered = async (value: Json) => {
-      const files = await entityKind.lower(
-        element('msm:entity', 'demo:x', {
-          format: 1,
-          category: 'creature',
-          size: { width: 0.5, height: 0.5 },
-          components: {
-            'msm:shoulder_riding': value,
-            'msm:animated_model': model('demo:entity/x'),
-          },
-        }),
+      const files = await lowerOn(
         firstTarget,
+        entityKind.lower(
+          element('msm:entity', 'demo:x', {
+            format: 1,
+            category: 'creature',
+            size: { width: 0.5, height: 0.5 },
+            components: {
+              'msm:shoulder_riding': value,
+              'msm:animated_model': model('demo:entity/x'),
+            },
+          }),
+          firstTarget,
+        ),
       );
       return ((files[0] as OutputFile).contents as { components: Record<string, Json> }).components[
         'msm:shoulder_riding'
@@ -272,7 +278,10 @@ describe('trader, storage and shoulder components', () => {
   it('does not change the element data while lowering components', async () => {
     const data = SAMPLES.find((sample) => sample.name === 'pack_mule')?.data as Json;
     const before = structuredClone(data);
-    await entityKind.lower(element('msm:entity', 'example:shade', data), firstTarget);
+    await lowerOn(
+      firstTarget,
+      entityKind.lower(element('msm:entity', 'example:shade', data), firstTarget),
+    );
     expect(data).toEqual(before);
   });
 });

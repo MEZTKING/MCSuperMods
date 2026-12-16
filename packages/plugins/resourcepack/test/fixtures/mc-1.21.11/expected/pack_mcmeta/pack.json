@@ -1,0 +1,40 @@
+[
+  {
+    "contents": {
+      "pack": {
+        "description": "Example resources",
+        "max_format": [
+          75,
+          0
+        ],
+        "min_format": [
+          75,
+          0
+        ],
+        "pack_format": 75
+      }
+    },
+    "layer": "resourcepack",
+    "path": "pack.mcmeta",
+    "schema": "::java::pack::Pack"
+  },
+  {
+    "contents": {
+      "pack": {
+        "description": "Example resources",
+        "max_format": [
+          94,
+          1
+        ],
+        "min_format": [
+          94,
+          1
+        ],
+        "pack_format": 94
+      }
+    },
+    "layer": "datapack",
+    "path": "pack.mcmeta",
+    "schema": "::java::pack::Pack"
+  }
+]

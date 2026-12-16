@@ -19,6 +19,7 @@ import {
   keyBindNameKey,
   keyCategoryKey,
 } from '../src/index';
+import { lowerOn } from './on-target';
 import { blockingProblems, element, indexesFor, sortedJson } from './support';
 
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -152,7 +153,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       '%s',
       async (_label, sample) => {
         const created = element(sample.kind.id, sample.id, sample.data);
-        const files = await sample.kind.lower(created, bundle.target);
+        const files = await lowerOn(bundle.target, sample.kind.lower(created, bundle.target));
         const indexes = await indexesFor(bundle);
         expect(blockingProblems(indexes, sample.kind.schema, sample.data)).toEqual([]);
         for (const file of files) {
@@ -161,7 +162,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             [],
           );
         }
-        expect(await sample.kind.lower(created, bundle.target)).toEqual(files);
+        expect(await lowerOn(bundle.target, sample.kind.lower(created, bundle.target))).toEqual(
+          files,
+        );
         const actual = sortedJson(files.map(recorded));
         const url = fixtureUrl(targetId, sample);
         if (UPDATE) {
@@ -178,21 +181,27 @@ describe('lowering details', () => {
   const target = (builtInTargets[0] as (typeof builtInTargets)[number]).target;
 
   it('strips the element-only fields of key binds and keeps the rest', async () => {
-    const [definition] = await keyBindKind.lower(
-      element('msm:key_bind', 'demo:x', {
-        display_name: 'X',
-        category_name: 'Group',
-        default_key: 'key.keyboard.k',
-      }),
+    const [definition] = await lowerOn(
       target,
+      keyBindKind.lower(
+        element('msm:key_bind', 'demo:x', {
+          display_name: 'X',
+          category_name: 'Group',
+          default_key: 'key.keyboard.k',
+        }),
+        target,
+      ),
     );
     expect(definition?.contents).toEqual({ default_key: 'key.keyboard.k', format: 1 });
   });
 
   it('writes no language file without names', async () => {
-    const files = await keyBindKind.lower(
-      element('msm:key_bind', 'demo:x', { default_key: 'key.keyboard.k' }),
+    const files = await lowerOn(
       target,
+      keyBindKind.lower(
+        element('msm:key_bind', 'demo:x', { default_key: 'key.keyboard.k' }),
+        target,
+      ),
     );
     expect(files.map((file) => file.path)).toEqual(['msm/demo/key_bind/x.json']);
   });
@@ -215,11 +224,11 @@ describe('lowering details', () => {
   });
 
   it('refuses unsafe ids and data that is not an object', () => {
-    expect(() => keyBindKind.lower(element('msm:key_bind', 'demo:../x', {}), target)).toThrow(
-      ControlsLoweringError,
-    );
-    expect(() => hudKind.lower(element('msm:hud', 'demo:x', [] as Json), target)).toThrow(
-      ControlsLoweringError,
-    );
+    expect(() =>
+      lowerOn(target, keyBindKind.lower(element('msm:key_bind', 'demo:../x', {}), target)),
+    ).toThrow(ControlsLoweringError);
+    expect(() =>
+      lowerOn(target, hudKind.lower(element('msm:hud', 'demo:x', [] as Json), target)),
+    ).toThrow(ControlsLoweringError);
   });
 });

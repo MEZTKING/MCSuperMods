@@ -30,6 +30,7 @@ import { lowerMechanic, MECHANIC_LISTED } from '../../../src/lowering/game/mecha
 import { generatedIdsOf } from '../../../src/lowering/game/mechanics/kill-pair';
 import { FLAG_PROBLEM_CODES } from '../../../src/validators-mechanics/flag';
 import { HILL_PROBLEM_CODES } from '../../../src/validators-mechanics/hill';
+import { lowerOn } from '../../on-target';
 import { element, projectIdsOf, textOf, toolsFor } from '../../pieces-support';
 import { BED_STATES, BEDS_TAG, play, warmUp } from './sim-support';
 
@@ -138,7 +139,7 @@ async function allFiles(bundle: TargetBundle): Promise<OutputFile[]> {
   for (const one of [...GAMES, ...PIECES]) {
     const kind = gamesKinds.find((entry) => entry.id === one.kind);
     if (kind === undefined) throw new Error(`no kind ${one.kind}`);
-    out.push(...(await kind.lower(one, bundle.target)));
+    out.push(...(await lowerOn(bundle.target, kind.lower(one, bundle.target))));
   }
   return out;
 }

@@ -1,0 +1,12 @@
+{
+  "contents": {
+    "amplitudes": [
+      1,
+      1
+    ],
+    "firstOctave": -7
+  },
+  "layer": "datapack",
+  "path": "data/example/worldgen/noise/sample.json",
+  "schema": "resource:worldgen/noise"
+}

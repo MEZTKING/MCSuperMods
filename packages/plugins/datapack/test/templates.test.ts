@@ -14,6 +14,7 @@ import {
 import { builtInTargets, readVendoredJson, type TargetBundle } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import plugin, { dataPackKinds, dataPackTemplates } from '../src/index';
+import { onTarget } from './on-target';
 import { blockingProblems, indexesFor, PROJECT_IDS } from './support';
 
 /** The first target's facts without its hooks: a template context is plain data. */
@@ -367,18 +368,26 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const kind = kindOf(template);
       const context = contextFor(template, bundle.target);
       const data = await template.data(context);
-      expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+      // Templates are written in the current formats; on an older target (one that converts its
+      // lowered files, ADR 0158 A5) the converted file below is what the target's schema reads.
+      if (bundle.target.convertLowered === undefined) {
+        expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+      }
 
-      const files = await kind.lower(
-        {
-          formatVersion: 1,
-          id: context.id,
-          kind: kind.id,
-          data,
-          meta: { createdAt: '2026-01-01T00:00:00.000Z' },
-        },
+      const { files, problems } = onTarget(
         bundle.target,
+        await kind.lower(
+          {
+            formatVersion: 1,
+            id: context.id,
+            kind: kind.id,
+            data,
+            meta: { createdAt: '2026-01-01T00:00:00.000Z' },
+          },
+          bundle.target,
+        ),
       );
+      expect(problems.filter((problem) => problem.severity === 'error')).toEqual([]);
       expect(files).toHaveLength(1);
       const [file] = files;
       if (file === undefined) throw new Error('no output');

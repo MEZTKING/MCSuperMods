@@ -1,0 +1,14 @@
+{
+  "contents": {
+    "condition": "minecraft:entity_properties",
+    "entity": "this",
+    "predicate": {
+      "flags": {
+        "is_sneaking": true
+      }
+    }
+  },
+  "layer": "datapack",
+  "path": "data/example/predicate/sneaking.json",
+  "schema": "resource:predicate"
+}

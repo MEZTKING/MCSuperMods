@@ -4,7 +4,7 @@
  * @packageDocumentation
  */
 
-import type { Element, OutputFile, Plugin, Problem, Project, TargetFacts } from '@msm/plugin-api';
+import type { Element, OutputFile, Plugin, Problem, Project } from '@msm/plugin-api';
 import { compareElements } from '../model/element-ref';
 import { ProblemCodes } from '../problems/codes';
 import type { ElementKindRegistry } from '../registry/element-kind-registry';
@@ -14,6 +14,7 @@ import {
   mapProblemsToOrigins,
 } from './expand-project';
 import { type MergeEntry, mergeOutputFiles } from './merge-outputs';
+import { inTargetFormats, type LoweringTarget } from './target-formats';
 
 /** The result of {@link lowerProject}. */
 export interface LowerResult {
@@ -97,6 +98,32 @@ export function loweringFailedProblem(element: Element, error: unknown): Problem
   };
 }
 
+/**
+ * One element's lowered files in the target's own formats (ADR 0158 A5, `inTargetFormats`):
+ * unchanged on a target that renames no folder and converts nothing; otherwise moved and
+ * converted, each conversion problem pushed onto `problems` with the element named.
+ */
+export function elementFilesOnTarget(
+  element: Element,
+  files: OutputFile[],
+  target: LoweringTarget,
+  problems: Problem[],
+): OutputFile[] {
+  // `folders` read defensively: callers and tests may lower on a partial target's facts.
+  if (target.folders?.dataRenamed === undefined && target.convertLowered === undefined) {
+    return files;
+  }
+  const converted = inTargetFormats(files, target);
+  for (const problem of converted.problems) {
+    problems.push({
+      ...problem,
+      elementId: problem.elementId ?? element.id,
+      elementKind: problem.elementKind ?? element.kind,
+    });
+  }
+  return converted.files;
+}
+
 /** Merges the lowered entries and appends the merge problems to `problems`. */
 export function finishLowering(entries: MergeEntry[], problems: Problem[]): LowerResult {
   const merged = mergeOutputFiles(entries);
@@ -119,18 +146,22 @@ export function finishLowering(entries: MergeEntry[], problems: Problem[]): Lowe
  * (including `schema`) or merged, sorted by layer then path; merge problems follow the
  * per-element problems. With `options.plugins` the project is expanded first
  * ({@link LowerProjectOptions.plugins}); an expander returning a Promise is then a
- * `core.expansion-failed` error.
+ * `core.expansion-failed` error. On an older target (ADR 0158 A5) each element's files are
+ * moved to the folders the target names (`folders.dataRenamed`) and converted by the target's
+ * `convertLowered` before they are merged, so `onLowered`, the merge, validation and the
+ * exporters see the target's own formats; the conversion's problems follow the element's.
  *
  * @param project - The project to lower; never changed.
  * @param registry - The kind registry.
- * @param target - The Minecraft target to lower for.
+ * @param target - The Minecraft target to lower for: the whole target, so that an older
+ *   target's `convertLowered` runs (its facts alone only move the files).
  * @param options - The plugins whose project expanders run first.
  * @returns The output files and the problems found.
  */
 export function lowerProject(
   project: Project,
   registry: ElementKindRegistry,
-  target: TargetFacts,
+  target: LoweringTarget,
   options: LowerProjectOptions = {},
 ): LowerResult {
   if (options.plugins !== undefined) {
@@ -153,7 +184,7 @@ export function lowerProject(
 function lowerElement(
   element: Element,
   registry: ElementKindRegistry,
-  target: TargetFacts,
+  target: LoweringTarget,
   problems: Problem[],
 ): OutputFile[] {
   const kind = registry.get(element.kind);
@@ -175,7 +206,7 @@ function lowerElement(
       });
       return [];
     }
-    return result;
+    return elementFilesOnTarget(element, result, target, problems);
   } catch (error) {
     problems.push(loweringFailedProblem(element, error));
     return [];

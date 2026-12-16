@@ -1,0 +1,22 @@
+[
+  {
+    "contents": {
+      "biomes": [
+        "minecraft:plains"
+      ],
+      "format": 1,
+      "spawns": [
+        {
+          "category": "creature",
+          "entity": "minecraft:sheep",
+          "max_group": 3,
+          "min_group": 2,
+          "weight": 4
+        }
+      ]
+    },
+    "layer": "msm",
+    "path": "msm/demo/biome_addition/sample.json",
+    "schema": "msm:biome_addition_definition"
+  }
+]

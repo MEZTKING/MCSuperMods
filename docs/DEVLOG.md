@@ -23259,3 +23259,22 @@ Next
 **Next**
 - Play without mods on 1.21.11 needs a world MSM can make without Play my game (which needs Fabric): a decision for the orchestrator. The Plain instance's recipe already carries Java 21, and the local server's Java search already finds `java-runtime-delta`.
 - B1377: the Biome Studio's spawns and colours and the placed feature's state field on 1.21.11; the recipe starter's unlock advancement on 1.21.11.
+
+## 2026-12-16 — executor — B1377: the 1.21.11 formats and the lowered files
+
+**What**
+- `packages/targets/mc-1.21.11/src/formats/`: a down and an up converter for each 26.x format 1.21.11 reads differently (loot, predicates, entity predicates, item modifiers, advancement triggers, recipes, item components, configured and placed features, noises, density functions, noise settings, surface rules, biomes, dimensions, world presets, processor lists, template pools, trims, mob looks and sounds, timelines, test environments, item model definitions, texture metadata), each part classified converted, dropped with a sentence (`older-target.dropped`, a warning) or refused with a sentence (`older-target.refused`, an error); the table is the folder's `README.md`. `convertLowered` is the target's hook; `convertRaised` the inverse for B1381.
+- `@msm/core`'s lowering driver (`lowerProject`, `lowerProjectAsync`) renames data paths by `folders.dataRenamed` and then runs `convertLowered` after every element's lowering, the problems carrying the element; nothing changes on a target with neither (`target-formats.ts`, `inTargetFormats`, `renamedDataPath`).
+- Tests: `mc-1.21.11/test/formats.test.ts` (each converter down, already-older input unchanged, round trip where converted; made-up inputs only); the driver on a made-up older target in `core/test/lower-project.test.ts`. The plugin and exporter tests lower through a test copy of the driver's step (`test/on-target.ts`, plugins may not depend on `@msm/core`), give their schema index `dataRenamed`, and know a renamed folder's registry under both names; 1.21.11 goldens recorded, no 26.3 or 26.4 golden or `examples/` file changed.
+- `docs/reference/older-versions-open-tests.md`: B1377's 684 rows down to 0: passing, or moved with a reason (B1394: compost, bed and sign models, vanilla content 1.21.11 lacks, refused templates, data forms, trades; B1382: the mod and content jar, potions' brewing, rules needing a script; B1379: the app's forms and checks of element data on an older target).
+- check-project over `examples/` on mc-1.21.11: 0 of 193 pass before and after (Fabric and the script runtime); 96 then 127 would pass but for those; 1,346 errors then 576, schema-shape and conversion errors 1,123 then 307 (what is left checks element data, in the current formats, against 1.21.11's schema).
+
+**Decisions**
+- Refused parts are errors and their file does not come; dropped parts are warnings and the rest of the file comes.
+- An element stays in the current formats; tests check element and template data against the target's schema only where the target converts nothing, and check the converted files everywhere.
+- A carver of 26.x, the int provider `trapezoid`, brewing recipes as data, a trim palette of the mod's own and a surface rule by id are refused (no 1.21.11 form from the mcdoc alone); vanilla's soil chooser by id becomes dirt with `force_dirt` off.
+
+**Next**
+- The app shows and checks an older target's elements with its gated schema while templates, starters and defaults are in the current formats (rows under B1379, the Biome Studio and placed feature `state` items the orchestrator named): convert on create, or the current schema in the Studio.
+- `app/src/renderer/src/session/plain-problems.ts` needs `asSaid` entries for `older-target.dropped` and `older-target.refused`; app spots calling `kind.lower` directly skip the conversion.
+- Sizes: the converters are about 39 KB minified in the lazily loaded target chunk (over the plan's 30 KB); the driver's step adds about 0.6 KB to first paint; app.asar not measured (needs `dist:dir`).

@@ -10,6 +10,7 @@ import type {
 import { builtInTargets, type TargetBundle } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import plugin, { lowerJsonData, worldgenKinds, worldgenTemplates } from '../src/index';
+import { lowerOn } from './on-target';
 import { vanillaFeatureOrder, vanillaOrderProblems } from './reference-pack';
 import { blockingProblems, indexesFor, NOISE_SETTINGS_SCHEMA, schemaHasField } from './support';
 
@@ -369,7 +370,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const fromTemplate = await template.data(contextFor(template, bundle.target));
       for (const data of [fromKind, fromTemplate]) {
         expect(Object.hasOwn(data as object, 'default_block')).toBe(hasField);
-        expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+        // Current formats: an older target (ADR 0158 A5) checks the converted file instead.
+        if (bundle.target.convertLowered === undefined) {
+          expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+        }
       }
       // `defaultData` keeps the shape with the field; it is not mutated by defaultDataFor.
       expect(kind.defaultData).toHaveProperty('default_block');
@@ -382,16 +386,23 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const kind = kindOf(template);
         const context = contextFor(template, bundle.target);
         const data = await template.data(context);
-        expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
-        const files = await kind.lower(
-          {
-            formatVersion: 1,
-            id: context.id,
-            kind: kind.id,
-            data,
-            meta: { createdAt: '2026-01-01T00:00:00.000Z' },
-          },
+        // Template data is written in the current formats: on an older target (one that converts
+        // its lowered files, ADR 0158 A5) only the converted files are in the target's shape.
+        if (bundle.target.convertLowered === undefined) {
+          expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+        }
+        const files = await lowerOn(
           bundle.target,
+          kind.lower(
+            {
+              formatVersion: 1,
+              id: context.id,
+              kind: kind.id,
+              data,
+              meta: { createdAt: '2026-01-01T00:00:00.000Z' },
+            },
+            bundle.target,
+          ),
         );
         expect(files).toHaveLength(1);
         const [file] = files;
