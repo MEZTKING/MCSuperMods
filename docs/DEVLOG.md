@@ -23722,3 +23722,20 @@ Next
 
 **Next**
 - Wave N1: B1403 and B1404 at once (no file in common); B1406 and B1407 as soon as B1403 merges; B1405 after B1404.
+
+## 2026-12-16 — executor — B1403: plugin API 1.55.0 and the NeoForge facts
+
+**What**
+- `@msm/plugin-api` 1.55.0 (ADR 0159 D1, D5), every member `@experimental` and "Since 1.55.0": `TargetFacts.neoforge?: NeoForgeChannel` (`'stable' | 'beta'`, the only NeoForge fact at first paint) and `Target.loadNeoForgeFacts?(): Promise<NeoForgeFacts>` (`version`, `channel`, `maven`, `buildTool`, `modsToml` with the `minecraft` and `neoforge` ranges and a content jar's `loaderVersion`, `installer` with URL, SHA-256 and bytes, `launchers`, `geckolib?`, `fml`), `NeoForgeLaunchersFacts`, `NeoForgeLauncherFacts` (`uid`, `offersPinned`, `newest?`), `NeoForgeOfficialLauncherFacts`, `NeoForgeGeckolibFacts` (with `file` as `ModrinthFileFacts` and Modrinth's `version_type` as `channel`), and `ElementKind.neoforgeLeftOut?` (a sentence, or a function of the element and the target's facts; no kind sets it). Changelog, the kit's and the app's stability tables, `test/neoforge.test.ts`.
+- `mc-26.3`: `neoforge: 'stable'` with the facts of `26.3.0.119`; `mc-26.4`: `neoforge: 'beta'` with NeoForge's test build `26.4.0.34-beta` (D-f). The facts are in each target's `src/neoforge-facts.ts`, loaded by the hook set in `src/index.ts` (not enumerable, every bundle, like `loadPackHistory`). Every value from the spike B1400's readings of 2026-12-16 (`docs/reference/spikes/b1400/`); GeckoLib's NeoForge files (SHA-1, SHA-512) read again on the Modrinth API the same day. A "NeoForge (B1403, 2026-12-16)" table in each `CHANGES.md`; a `VERIFY.md` line in mc-26.4 for the move to a stable build. `mc-1.21.11` has none (B1417).
+- `packages/targets/all/test/neoforge.test.ts`: the facts on the targets that have them (the build named for its version, `beta` exactly when the build ends `-beta`, the ranges and the installer URL from the facts, the launchers, GeckoLib's build beside the Fabric one), and a made-up `mc-99.0` without them through the registry.
+- `tools/new-target`: a new target's copy leaves `neoforge`, the hook and `src/neoforge-facts.ts` out (the base's pin names the base's version) and `VERIFY.md` section 2 says how to set it; a re-pin's says to read it again; an older target leaves it out with the other measured facts (section 0, automatically); `neoforge` in `FACT_CLASSES`.
+
+**Decisions**
+- Only the channel at first paint, the facts by a hook like `loadPreviewFacts`; a host says "NeoForge's test build" from the channel alone.
+- Left out with a `VERIFY.md` step, not blanks: a blank string would pass the types but not the facts' own rules (a SHA-256, a range).
+- `offersPinned` with an optional `newest` per launcher, one `checked` date for all three; the official launcher's route as the installer argument and the profile file.
+
+**Next**
+- The facts behind a lazy hook (the coordinator's decision after a first version put them in `TargetFacts` and added 2,546 bytes to first paint): first paint 5,704,606 bytes (+340 on the plan's 5,704,266, the channel markers and the hooks; stop line 5,767,168); `app.asar` 35,578,759 bytes (+8,132 on B1401's 35,570,627: the facts' lazy chunk in main and the plugin API's code).
+- B1406, B1407 and B1409 read the facts; B1408 adds `neoforge_version` to `engine-mod/versions/` and check 6. Notes for the plan: `packages/plugin-api/CLAUDE.md` and `packages/targets/CLAUDE.md` still say 1.54.0 and name no `neoforge` facts (orchestrator files); B1403 also touched `packages/plugin-kit/src/api-stability.ts`, the app's copy of it and `packages/core/test/registry.test.ts` (the version pin), as B1373 did.

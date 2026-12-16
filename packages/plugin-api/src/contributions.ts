@@ -160,6 +160,25 @@ export interface ElementKind<D extends Json = Json> {
    * @experimental
    */
   bedrockLeftOut?: string;
+  /**
+   * What a NeoForge jar leaves out of elements of this kind (ADR 0159 D5): one plain sentence when
+   * the whole kind is left out on every NeoForge version, or a function of the element and the
+   * target's facts giving the sentence for that element on that target, or `undefined` when
+   * nothing of it is left out there, so a part one NeoForge version lacks is said on that version
+   * only. British English, no ids. Absent means nothing is left out, which is every kind's case
+   * today: lowering writes the same files for Fabric and NeoForge. Since 1.55.0.
+   *
+   * @example
+   * ```ts
+   * neoforgeLeftOut: (element, facts) =>
+   *   facts.neoforge === 'beta' && element.data.glows === true
+   *     ? "NeoForge's test build for this version cannot make it glow yet."
+   *     : undefined,
+   * ```
+   *
+   * @experimental
+   */
+  neoforgeLeftOut?: string | ((element: Element<D>, facts: TargetFacts) => string | undefined);
 }
 
 /**

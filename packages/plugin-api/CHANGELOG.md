@@ -2,6 +2,17 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.55.0 — 2026-12-16
+
+NeoForge as a third host of a target (ADR 0159 D1 and D5 with its amendment after the spike B1400; plan brief B1403 of `PLAN-neoforge.md`, wave N1). `API_VERSION` is `1.55.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: nothing reads them yet (B1406 to B1409 do), and no kind sets `neoforgeLeftOut`, so no output changes. Both current built-in targets give the facts, from the spike's readings of 2026-12-16; 26.4's pin is NeoForge's test build (`channel: 'beta'`); the older target gives none.
+
+- `TargetFacts.neoforge?: NeoForgeChannel`: the channel of NeoForge's pinned build for the target, the one NeoForge fact a host holds at start-up (whether the target runs on NeoForge, and "NeoForge's test build" for a `beta` one); absent when NeoForge has no build for the version. NeoForge is a host of the target, not a new target.
+- `Target.loadNeoForgeFacts?(): Promise<NeoForgeFacts>`: a hook like `loadPreviewFacts` (1.47.0), set exactly when `TargetFacts.neoforge` is, its facts' `channel` equal to it; the built-in targets set it as a property that is not enumerable, in every bundle, and load the facts through a dynamic `import()`, so none of them reaches a host's start-up bundle.
+- `NeoForgeFacts` (loaded by the hook): `version` (the pinned build), `channel` (`NeoForgeChannel`, `'stable' | 'beta'`; `beta` exactly when the version ends with `-beta`), `maven` (`repository`, `group`, `artifact`), `buildTool` (`pluginId`, `version`: the Gradle plugin), `modsToml` (the `minecraft` and `neoforge` dependency ranges and a content jar's `loaderVersion`, in Maven range syntax), `installer` (`url`, `sha256`, `bytes`), `launchers`, `geckolib?` and `fml` (FancyModLoader's version, for the record).
+- `NeoForgeLaunchersFacts` (`checked` as `YYYY-MM-DD`, `prism`, `multimc`, `polymc`, `official`), `NeoForgeLauncherFacts` (`uid`, `offersPinned`, `newest?`: a launcher's component uid and whether its metadata offered the pinned build) and `NeoForgeOfficialLauncherFacts` (`installClientArgument`, `profileFile`: the pinned installer's client install).
+- `NeoForgeGeckolibFacts` (`version`, `channel` as Modrinth's `version_type`, `modId`, `dependency` as a Maven range, `file` as `ModrinthFileFacts`): GeckoLib's NeoForge build.
+- `ElementKind.neoforgeLeftOut?: string | ((element, facts: TargetFacts) => string | undefined)`: what a NeoForge jar leaves out of a kind, a sentence for the whole kind or a function giving one for an element on a target (so a part one NeoForge version lacks is said there only). Absent means nothing is left out, every kind's case today.
+
 ## 1.54.0 — 2026-12-16
 
 Older Minecraft versions (ADR 0158 D3, D6, D7 and its amendment A2 and A4 to A8; plan brief B1373, wave D1; the plan folded into ADR 0158 at its close, B1385). `API_VERSION` is `1.54.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. No migration note: nothing breaks. No built-in target is older yet and neither current target gives a new hook, so no output changes; the two current targets gain only the fifteen `folders.dataSince` entries, naming the folders `folders.data` already names.

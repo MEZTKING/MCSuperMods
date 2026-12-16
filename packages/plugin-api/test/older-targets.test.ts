@@ -1,24 +1,19 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import {
-  API_VERSION,
-  type LoweredConversion,
-  type MigrationReport,
-  type OutputFile,
-  type Project,
-  type Target,
-  type TargetChangeSet,
-  type TargetChangeSetFile,
-  type TargetFacts,
-  type VersionedDataFolderKey,
+import type {
+  LoweredConversion,
+  MigrationReport,
+  OutputFile,
+  Project,
+  Target,
+  TargetChangeSet,
+  TargetChangeSetFile,
+  TargetFacts,
+  VersionedDataFolderKey,
 } from '../src/index';
 import { testTarget } from './target-fixture';
 
 /** Plugin API 1.54.0: older Minecraft versions (ADR 0158 D3, D6 and A4 to A8). */
 describe('1.54.0 additions (ADR 0158)', () => {
-  it('is 1.54.0', () => {
-    expect(API_VERSION).toBe('1.54.0');
-  });
-
   it('marks an older target with an optional support fact beside its channel', () => {
     expectTypeOf<TargetFacts['support']>().toEqualTypeOf<'older' | undefined>();
     const older: TargetFacts = { ...testTarget, support: 'older' };

@@ -48,6 +48,9 @@ export const FACT_CLASSES: Readonly<Record<string, 'D' | 'D+H' | 'U' | 'H' | 'M'
   'geckolib.sha512': 'U',
   'geckolib.url': 'U',
   'geckolib.version': 'U',
+  // NeoForge (ADR 0159 D1; plugin API 1.55.0, B1403): the pinned build's channel; the facts the
+  // hook loads are read from NeoForge's Maven, the launchers' metadata and Modrinth.
+  neoforge: 'U',
   'worldgen.biomeAttributes': 'D',
   'worldgen.featureSteps': 'D',
   'worldgen.environmentAttributes': 'D',
@@ -380,6 +383,8 @@ export interface VerifyInput {
   changeSet?: ChangeSetSummary;
   /** A new target's runtime overlay record, when the base has a Java generator. */
   overlay?: OverlayState;
+  /** Whether a new target's copy had the base's `neoforge` facts taken out (ADR 0159 D1). */
+  neoforgeLeftOut?: boolean;
   /** The test files of the target folder (`test/*.test.ts`). */
   tests: readonly string[];
   /** The repository's sample projects (`fixtures/sample-*`) and parity fixtures (`*-parity`). */
@@ -393,6 +398,22 @@ function draftRow(name: string, d: DraftValue): string {
   const value =
     d.value === undefined ? `not read (${cell(d.problem ?? 'no value')})` : code(d.value);
   return `| ${code(name)} | ${value} (verify at implementation) | ${cell(d.source)} |`;
+}
+
+/** What NeoForge's facts need (ADR 0159 D1), read on the same services every time. */
+const NEOFORGE_READ =
+  "read NeoForge's Maven metadata (`maven.neoforged.net`, `net.neoforged:neoforge`) for the newest build of this version (a `beta` one only when no stable one exists, so `channel: 'beta'` and the app says \"NeoForge's test build\"), ModDevGradle's newest version, the installer's SHA-256 and size against the `.sha256` published beside it, Prism's, MultiMC's and PolyMC's metadata for each uid and whether it offers the pin, and GeckoLib's NeoForge build on Modrinth (its file, hashes and `version_type`); set them in `src/neoforge-facts.ts` with the channel as `neoforge` in `src/target.ts` and the `loadNeoForgeFacts` hook in `src/index.ts` (as the base has them), write each value in `CHANGES.md` with its date and source, and the same version in `engine-mod/versions/<line>.properties` once the NeoForge build reads it (ADR 0159 D1)";
+
+/** The `neoforge` line of section 2, for a new or re-pinned target. */
+export function neoforgeLine(
+  input: Pick<VerifyInput, 'mode' | 'base' | 'neoforgeLeftOut'>,
+): string {
+  if (input.mode === 'repin') {
+    return `- [ ] \`neoforge\`: still the pin of ${input.base.version}, whose build names that version; ${NEOFORGE_READ}. A \`beta\` pin moves to NeoForge's first stable build when one exists.`;
+  }
+  return input.neoforgeLeftOut === true
+    ? `- [ ] \`neoforge\`: left out of the copy (${input.base.id}'s pin names its own version); ${NEOFORGE_READ}. Without a build, leave it out: the app then says NeoForge has no build for this version.`
+    : `- [ ] \`neoforge\`: ${input.base.id} has none; ${NEOFORGE_READ}. Without a build, leave it out: the app then says NeoForge has no build for this version.`;
 }
 
 /** The text of `VERIFY.md`. */
@@ -522,6 +543,7 @@ export function verifyText(input: VerifyInput): string {
     input.older !== undefined
       ? '- [ ] `geckolib`: left out (section 0); a build for this version and the bridge behind a seam are a reserve, never part of making the target.'
       : '- [ ] `geckolib`: whether Modrinth lists a GeckoLib build for this version (never for a test version); set the fact, or leave it out so `renderer: geckolib` mobs report `export.no-geckolib-target`.',
+    ...(input.older !== undefined ? [] : [neoforgeLine(input)]),
     '',
   );
 

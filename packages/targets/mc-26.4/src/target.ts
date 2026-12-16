@@ -2468,6 +2468,9 @@ export const target: Target = {
       '6b7b6d1f380c758d0d7091d7921736d51442c9abc15750c59585120c0c965c4263c24f5b40275fac5009ef1259ae662d9d36775f0380dee31fa00165b64ac7a5',
     modrinthVersionId: 'L2ekeT1K',
   },
+  // NeoForge (ADR 0159 D1; plugin API 1.55.0, B1403): the channel of the pinned build; the facts
+  // load with `loadNeoForgeFacts` (`./neoforge-facts.ts`, set in `./index.ts`).
+  neoforge: 'beta',
   // Moving a project from mc-26.3: removed ids and known renames (ADR 0037 D3), and noise
   // settings reshaped without default_block (ADR 0036 D8).
   migrateFrom: createMigrateFrom(migrationTables(ID, MC_VERSION, NOISE_SETTINGS_DEFAULT_BLOCK)),

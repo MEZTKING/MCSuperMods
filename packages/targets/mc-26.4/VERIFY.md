@@ -52,6 +52,7 @@ Drafted values are also in `drafts/engine-mod.properties`; copy that file to `en
 - [ ] `fabric.apiModrinth`: the Modrinth version of that Fabric API build (version id, file name, URL, SHA-1, SHA-512 equal to the Fabric Maven `.sha512`, size).
 - [ ] `fabric.gradle`: equal to `engine-mod/gradle/wrapper/gradle-wrapper.properties`.
 - [ ] `geckolib`: whether Modrinth lists a GeckoLib build for this version (never for a test version); set the fact, or leave it out so `renderer: geckolib` mobs report `export.no-geckolib-target`.
+- [ ] `neoforge`: set 2026-12-16 (B1403) on NeoForge's test build `26.4.0.34-beta` (`channel: 'beta'`), every value in `CHANGES.md` ("NeoForge (B1403, 2026-12-16)"). When NeoForge publishes its first stable 26.4 build, read its Maven metadata, the installer's SHA-256 and size against the `.sha256` beside it, ModDevGradle's newest version, Prism's, MultiMC's and PolyMC's metadata (MultiMC lagged 30 builds and PolyMC had no 26.4 build) and GeckoLib's NeoForge build on Modrinth again, and move the pin in `src/neoforge-facts.ts` with `channel: 'stable'` and `neoforge: 'stable'` in `src/target.ts` (ADR 0159 D1, the plan's D-f).
 
 ## 3. Hand-verified facts to read again (every row of mc-26.4's `CHANGES.md`)
 

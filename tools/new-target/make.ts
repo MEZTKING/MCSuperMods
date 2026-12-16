@@ -635,6 +635,7 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
     let overlay: OverlayState | undefined;
     let leftOut: LeftOut[] = [];
     let deleted: string[] = [];
+    let neoforgeLeftOut = false;
     if (making) {
       const targetPath = join(work, 'src', 'target.ts');
       const rewritten = rewriteTargetSource(await readFile(targetPath, 'utf8'), facts, {
@@ -648,6 +649,28 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
       notApplied = rewritten.notApplied;
       if (older && java === undefined) notApplied.push('java');
       let targetText = rewritten.text;
+      // NeoForge's pin names the base's version, its installer and its launchers' answers (ADR 0159
+      // D1): a new target starts without it and `VERIFY.md` says how to set it. An older target
+      // leaves it out with the other measured facts (section 0).
+      if (!older && /^ {2}neoforge: /m.test(targetText)) {
+        const next = removeMember(targetText, 'neoforge');
+        if (next === undefined) notApplied.push('left out: neoforge');
+        else {
+          targetText = next;
+          neoforgeLeftOut = true;
+          // The hook and its module go with the channel (plugin API 1.55.0: one is set exactly
+          // when the other is).
+          const indexPath = join(work, 'src', 'index.ts');
+          const indexText = await readFile(indexPath, 'utf8');
+          await write(
+            work,
+            'src/index.ts',
+            removeHookBlocks(indexText, ['loadNeoForgeFacts']),
+            written,
+          );
+          await rm(join(work, 'src', 'neoforge-facts.ts'), { force: true });
+        }
+      }
       if (older) {
         const apiSource = await readFile(join(root, PLUGIN_API_TARGET), 'utf8');
         const indexPath = join(work, 'src', 'index.ts');
@@ -907,6 +930,7 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
         notApplied,
         ...(changeSet === undefined ? {} : { changeSet }),
         ...(overlay === undefined ? {} : { overlay }),
+        ...(neoforgeLeftOut ? { neoforgeLeftOut } : {}),
         ...(older
           ? {
               older: {

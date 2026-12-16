@@ -60,6 +60,7 @@ import {
   FACT_CLASSES,
   factPaths,
   hasWord,
+  neoforgeLine,
   STOP_WORDS,
   subjectWords,
   verifyText,
@@ -461,6 +462,22 @@ describe('VERIFY.md', () => {
     expect(text).toContain('no date of its own (the section says');
     expect(text).not.toContain('### Facts not classified');
     expect(text).not.toContain('### Wiring a new target');
+  });
+
+  it('says how to set the NeoForge facts of a new or re-pinned target (ADR 0159 D1)', () => {
+    const base = { id: 'mc-26.4', version: '26.4' };
+    const left = neoforgeLine({ mode: 'new', base, neoforgeLeftOut: true });
+    expect(left).toMatch(/^- \[ \] `neoforge`: left out of the copy \(mc-26\.4's pin/);
+    expect(left).toContain('the newest build of this version');
+    expect(left).toContain('NeoForge has no build for this version');
+    expect(neoforgeLine({ mode: 'new', base })).toMatch(/^- \[ \] `neoforge`: mc-26\.4 has none;/);
+    const repin = neoforgeLine({ mode: 'repin', base });
+    expect(repin).toMatch(/^- \[ \] `neoforge`: still the pin of 26\.4,/);
+    expect(repin).toContain("NeoForge's first stable build");
+    // Every NeoForge fact path is classified, so none shows as not classified.
+    for (const path of factPaths(plainFacts(target264)).filter((p) => p.startsWith('neoforge'))) {
+      expect(FACT_CLASSES[path], path).toBeDefined();
+    }
   });
 
   it('takes the terms of a change subject that may flag a row, four letters or more and no stop words (F11)', () => {

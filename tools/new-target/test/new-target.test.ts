@@ -347,6 +347,7 @@ describe('--repin', () => {
     expect(list.added).toContain(PLANTED_FILES.added);
     const verify = await readFile(join(folder, 'VERIFY.md'), 'utf8');
     expect(verify).toContain('Re-pinned by `tools/new-target`');
+    expect(verify).toMatch(/- \[ \] `neoforge`: still the pin of 26\.4, /);
     // The fixture fetcher knows no Fabric build for this version: said, and the run went on.
     expect(verify).toMatch(/`fabric\.loader` \| not read/);
   }, 120_000);
@@ -377,6 +378,15 @@ describe('--dry-run', () => {
       expect(await readFile(join(result.folder, 'drafts/engine-mod.properties'), 'utf8')).toContain(
         'minecraft_dependency=>=99.1- <99.2-',
       );
+      // NeoForge's pin names the base's version (ADR 0159 D1): left out, with a VERIFY.md step.
+      expect(source).not.toMatch(/^ {2}neoforge: /m);
+      expect(await readFile(join(result.folder, 'src/index.ts'), 'utf8')).not.toContain(
+        'loadNeoForgeFacts',
+      );
+      await expect(stat(join(result.folder, 'src/neoforge-facts.ts'))).rejects.toThrow();
+      expect(source).toContain('geckolib: {');
+      const verify = await readFile(join(result.folder, 'VERIFY.md'), 'utf8');
+      expect(verify).toContain("- [ ] `neoforge`: left out of the copy (mc-26.4's pin names");
     } finally {
       await rm(out, { recursive: true, force: true });
     }

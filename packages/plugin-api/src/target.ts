@@ -3474,6 +3474,230 @@ export interface PaperFacts {
   sha256: string;
 }
 
+/**
+ * The channel of a NeoForge build: `stable`, or `beta` while NeoForge may still make breaking
+ * changes (its version then ends with `-beta`). A host says "NeoForge's test build" for a `beta`
+ * one. Since 1.55.0 (ADR 0159 D1).
+ *
+ * @experimental
+ */
+export type NeoForgeChannel = 'stable' | 'beta';
+
+/**
+ * One launcher's NeoForge component, as read from its metadata service on the date in
+ * {@link NeoForgeLaunchersFacts.checked}. Since 1.55.0 (ADR 0159 D6).
+ *
+ * @experimental
+ */
+export interface NeoForgeLauncherFacts {
+  /**
+   * The component uid an instance's `mmc-pack.json` names NeoForge by, for example
+   * `net.neoforged`.
+   *
+   * @experimental
+   */
+  uid: string;
+  /**
+   * Whether the launcher's metadata offered the pinned build ({@link NeoForgeFacts.version}) on
+   * the date checked. A host refuses this launcher for the target in words when it did not.
+   *
+   * @experimental
+   */
+  offersPinned: boolean;
+  /**
+   * The newest build the metadata offered for this game version when it did not offer the pinned
+   * one; absent when it offered none for the version or when it offered the pinned one.
+   *
+   * @experimental
+   */
+  newest?: string;
+}
+
+/**
+ * How the official Minecraft launcher gets NeoForge: the pinned installer
+ * ({@link NeoForgeFacts.installer}) run with an argument naming the game folder, which must hold
+ * the launcher's profile file. Since 1.55.0 (ADR 0159 D6).
+ *
+ * @experimental
+ */
+export interface NeoForgeOfficialLauncherFacts {
+  /**
+   * The installer's argument that installs the client into a folder, followed by the folder, for
+   * example `--install-client`.
+   *
+   * @experimental
+   */
+  installClientArgument: string;
+  /**
+   * The file the game folder must hold for the installer to add its profile, for example
+   * `launcher_profiles.json`.
+   *
+   * @experimental
+   */
+  profileFile: string;
+}
+
+/**
+ * The launchers that run a NeoForge instance of a target, each read on one date. Since 1.55.0
+ * (ADR 0159 D6).
+ *
+ * @experimental
+ */
+export interface NeoForgeLaunchersFacts {
+  /**
+   * The date the launchers' metadata was read, as `YYYY-MM-DD`.
+   *
+   * @experimental
+   */
+  checked: string;
+  /** Prism Launcher. @experimental */
+  prism: NeoForgeLauncherFacts;
+  /** MultiMC. @experimental */
+  multimc: NeoForgeLauncherFacts;
+  /** PolyMC, whose uid differs from Prism's and MultiMC's. @experimental */
+  polymc: NeoForgeLauncherFacts;
+  /** The official launcher, through the pinned installer. @experimental */
+  official: NeoForgeOfficialLauncherFacts;
+}
+
+/**
+ * GeckoLib's NeoForge build of a target, as published on Modrinth. Since 1.55.0 (ADR 0159 D5).
+ *
+ * @experimental
+ */
+export interface NeoForgeGeckolibFacts {
+  /**
+   * GeckoLib's version, for example `<major>.<minor>.<patch>`.
+   *
+   * @experimental
+   */
+  version: string;
+  /**
+   * Modrinth's `version_type` of the build: `release`, or GeckoLib's own test builds `beta` and
+   * `alpha`.
+   *
+   * @experimental
+   */
+  channel: 'release' | 'beta' | 'alpha';
+  /**
+   * GeckoLib's mod id, the key of its `[[dependencies.<mod id>]]` entry in `neoforge.mods.toml`.
+   *
+   * @experimental
+   */
+  modId: string;
+  /**
+   * The Maven version range written as that dependency's `versionRange`, for example
+   * `[<version>,)`.
+   *
+   * @experimental
+   */
+  dependency: string;
+  /**
+   * The jar as published on Modrinth.
+   *
+   * @experimental
+   */
+  file: ModrinthFileFacts;
+}
+
+/**
+ * NeoForge facts of a target, loaded by {@link Target.loadNeoForgeFacts}: NeoForge is a third host
+ * of the same Minecraft version, beside Fabric and Paper (ADR 0159 D1). Used by the NeoForge
+ * content jar exporter, the NeoForge runtime's build, the host's NeoForge instances and its local
+ * NeoForge server. A target has them only when NeoForge publishes a build for its version; a
+ * `beta` build may be pinned when no stable one exists, and the host says so. Since 1.55.0.
+ *
+ * @experimental
+ */
+export interface NeoForgeFacts {
+  /**
+   * The pinned NeoForge build, for example `<mc minor>.<mc patch>.<build>` or
+   * `<mc major>.<mc minor>.<mc patch>.<build>-beta`.
+   *
+   * @experimental
+   */
+  version: string;
+  /**
+   * The pinned build's channel; `beta` exactly when {@link NeoForgeFacts.version} ends with
+   * `-beta`.
+   *
+   * @experimental
+   */
+  channel: NeoForgeChannel;
+  /**
+   * Where NeoForge is published: the Maven repository and the coordinates of its artifact,
+   * `<group>:<artifact>:<version>`.
+   *
+   * @experimental
+   */
+  maven: {
+    /** The repository's URL. @experimental */
+    repository: string;
+    /** The group id, for example `net.neoforged`. @experimental */
+    group: string;
+    /** The artifact id, for example `neoforge`. @experimental */
+    artifact: string;
+  };
+  /**
+   * The Gradle plugin the NeoForge runtime and an ejected project build with.
+   *
+   * @experimental
+   */
+  buildTool: {
+    /** The plugin's id, for example `net.neoforged.moddev`. @experimental */
+    pluginId: string;
+    /** Its version. @experimental */
+    version: string;
+  };
+  /**
+   * The ranges written into an exported jar's `META-INF/neoforge.mods.toml`, in Maven range
+   * syntax.
+   *
+   * @experimental
+   */
+  modsToml: {
+    /** The `minecraft` dependency's `versionRange`, for example `[<mc>,<next>)`. @experimental */
+    minecraft: string;
+    /** The `neoforge` dependency's `versionRange`, from the pinned build up. @experimental */
+    neoforge: string;
+    /** A content jar's `loaderVersion` (its `lowcodefml` loader), for example `[1,)`. @experimental */
+    loaderVersion: string;
+  };
+  /**
+   * The pinned build's installer jar, which installs a server (and, for the official launcher, a
+   * client): its download URL, SHA-256 as 64 lower-case hex characters, compared before the jar is
+   * first run, and its size in bytes.
+   *
+   * @experimental
+   */
+  installer: {
+    /** @experimental */
+    url: string;
+    /** @experimental */
+    sha256: string;
+    /** @experimental */
+    bytes: number;
+  };
+  /**
+   * The launchers that run a NeoForge instance, read on one date.
+   *
+   * @experimental
+   */
+  launchers: NeoForgeLaunchersFacts;
+  /**
+   * GeckoLib's NeoForge build; absent when GeckoLib has none for the version.
+   *
+   * @experimental
+   */
+  geckolib?: NeoForgeGeckolibFacts;
+  /**
+   * The FancyModLoader version under the pinned build, for the record (nothing reads it).
+   *
+   * @experimental
+   */
+  fml: string;
+}
+
 /** One file of a Modrinth project version. Since 1.3.0 (ADR 0046). */
 export interface ModrinthFileFacts {
   /** The Modrinth version id (8 characters). */
@@ -3982,6 +4206,17 @@ export interface TargetFacts {
    * @experimental
    */
   paper?: PaperFacts;
+  /**
+   * The channel of NeoForge's pinned build for this target, when NeoForge publishes one: all a
+   * host needs at start-up to say whether the target runs on NeoForge, and "NeoForge's test
+   * build" for a `beta` one. The facts themselves load with {@link Target.loadNeoForgeFacts}, which
+   * a target sets exactly when it sets this. Absent: NeoForge has no build for the version, and a
+   * host says so in words. NeoForge is a third host of the target, not a new target (ADR 0159 D1).
+   * Since 1.55.0.
+   *
+   * @experimental
+   */
+  neoforge?: NeoForgeChannel;
   /**
    * GeckoLib facts, used by the content jar exporter and the host's GeckoLib download when a
    * project has animated entities. Optional, since a target may lack a GeckoLib build; the
@@ -5385,6 +5620,23 @@ export interface Target extends TargetFacts {
    * @experimental
    */
   loadPreviewFacts?(): Promise<PreviewFacts>;
+  /**
+   * Loads the target's NeoForge facts (ADR 0159 D1, D5) on first use, so a host keeps them out of
+   * its start-up bundle: the NeoForge content jar exporter, the NeoForge runtime's build, the
+   * host's NeoForge instances and its local NeoForge server read them. A target sets it exactly
+   * when it sets {@link TargetFacts.neoforge}, and the facts' `channel` equals that member. Every
+   * call resolves to the same facts; the promise rejects when they cannot be loaded. The hook is
+   * not part of {@link TargetFacts}. Since 1.55.0.
+   *
+   * @example
+   * ```ts
+   * loadNeoForgeFacts: () => import('./neoforge-facts').then((m) => m.loadNeoForgeFacts()),
+   * ```
+   *
+   * @returns The target's NeoForge facts.
+   * @experimental
+   */
+  loadNeoForgeFacts?(): Promise<NeoForgeFacts>;
   /**
    * Loads the pack history (ADR 0151 D5 and D15) on first use, so a host keeps it out of its
    * start-up bundle: which releases read which pack formats, up to this target's own, and the
