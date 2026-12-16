@@ -29,10 +29,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.BlockHitResult;
@@ -68,7 +68,7 @@ public class MsmPlantGameTest {
 
     /** Farmland (wet) or another soil at {@code floor}, glowstone beside the plant for light, and nothing at the plant. */
     private static BlockPos soil(GameTestHelper helper, BlockPos floor, Block soil) {
-        BlockState state = soil == Blocks.FARMLAND ? Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7)
+        BlockState state = soil == Blocks.FARMLAND ? Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7)
                 : soil.defaultBlockState();
         helper.setBlock(floor, state);
         helper.setBlock(floor.above().east(), Blocks.GLOWSTONE);

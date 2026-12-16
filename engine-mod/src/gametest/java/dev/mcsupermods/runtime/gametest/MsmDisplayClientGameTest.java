@@ -140,10 +140,10 @@ public class MsmDisplayClientGameTest implements FabricClientGameTest {
         server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
         fly(server);
         context.waitTicks(5);
-        context.getInput().lookAt(yaw, pitch);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.lookAt(context, yaw, pitch);
+        ClientTestCalls.waitForChunksRender(world);
         context.waitTicks(10);
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
     }
 
     /** Which slots of the client copy of the container at {@code pos} hold an item; empty without one. */
@@ -223,11 +223,11 @@ public class MsmDisplayClientGameTest implements FabricClientGameTest {
         out.add(time(context, "no_displays", 0));
         place(server, false);
         context.waitTicks(10);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.waitForChunksRender(world);
         out.add(time(context, "displays_empty", 200));
         place(server, true);
         context.waitTicks(10);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.waitForChunksRender(world);
         int withItem = context.computeOnClient(mc -> {
             int n = 0;
             for (int i = 0; i < 200; i++) {

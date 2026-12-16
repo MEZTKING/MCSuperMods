@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -159,7 +158,7 @@ public class MsmThrowableGameTest {
     public void entityHitDealsDamageAndFiresOnHitEntity(GameTestHelper helper) {
         Player player = thrower(helper);
         player.setHealth(10);
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, LANDING);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, LANDING);
         float full = cow.getHealth();
         Recorder r = new Recorder(id("ruby_ball"), player);
         MsmThrownItem entity = new MsmThrownItem(helper.getLevel(), player, new ItemStack(item("ruby_ball")));

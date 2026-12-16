@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.gametest;
 import dev.mcsupermods.runtime.goals.RestockAtWorkSiteGoal;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import dev.mcsupermods.runtime.registry.PoiTypes;
+import dev.mcsupermods.runtime.registry.inventory.BagMenus.Click;
 import dev.mcsupermods.runtime.registry.mob.MobTrader;
 import dev.mcsupermods.runtime.registry.mob.TraderReputation;
 import java.util.ArrayList;
@@ -27,12 +28,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -103,7 +102,7 @@ public class MsmTrader2GameTest {
 
     private static void use(ServerPlayer player, Entity mob, ItemStack held) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        player.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        TestCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
     }
 
     private static MerchantMenu open(GameTestHelper helper, ServerPlayer player, PathfinderMob mob) {
@@ -152,7 +151,7 @@ public class MsmTrader2GameTest {
 
     // Reputation (D1)
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.TRADERS)
     public void aHitRaisesThePricesForThatPlayerOnly(GameTestHelper helper) {
         PathfinderMob mob = helper.spawnWithNoFreeWill(type("trader_market"), MID);
         TraderReputation reputation = reputation(helper, mob);
@@ -179,7 +178,7 @@ public class MsmTrader2GameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.TRADERS)
     public void tradesAndGiftsLowerThePricesUpToTheirCaps(GameTestHelper helper) {
         PathfinderMob mob = helper.spawnWithNoFreeWill(type("trader_market"), MID);
         TraderReputation reputation = reputation(helper, mob);
@@ -191,7 +190,7 @@ public class MsmTrader2GameTest {
             menu.setSelectionHint(bread);
             menu.getSlot(0).set(new ItemStack(Items.EMERALD, 64));
             menu.slotsChanged(menu.getSlot(0).container);
-            menu.clicked(2, 0, ContainerInput.QUICK_MOVE, ann);
+            TestCalls.click(menu, 2, 0, Click.QUICK_MOVE, ann);
             helper.assertValueEqual(offers.get(bread).getUses(), 6, "bread trades from 64 emeralds: " + describe(offers));
             helper.assertValueEqual(reputation.standing(ann.getUUID()).trading(), 12, "trade part after six trades (2 each)");
             menu.getSlot(0).set(ItemStack.EMPTY);
@@ -227,7 +226,7 @@ public class MsmTrader2GameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.TRADERS)
     public void theStandingIsSavedAndFadesEachDay(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PathfinderMob mob = helper.spawnWithNoFreeWill(type("trader_market"), MID);
@@ -268,7 +267,7 @@ public class MsmTrader2GameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.TRADERS)
     public void aPriceStepMovesPricesOneItemPerStep(GameTestHelper helper) {
         PathfinderMob mob = helper.spawnWithNoFreeWill(type("trader_stepped"), MID);
         TraderReputation reputation = reputation(helper, mob);
@@ -294,7 +293,7 @@ public class MsmTrader2GameTest {
 
     // Demand (D2)
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.TRADERS)
     public void demandRaisesPricesAfterHeavyTradingAndSettles(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PathfinderMob mob = helper.spawnWithNoFreeWill(type("trader_market"), MID);
@@ -328,7 +327,7 @@ public class MsmTrader2GameTest {
 
     // Work site (D3)
 
-    @GameTest(structure = ARENA, maxTicks = 600)
+    @GameTest(structure = ARENA, maxTicks = 600, manualOnly = LeftOut.TRADERS)
     public void aTraderWalksToItsWorkSiteAndRestocksThere(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos site = new BlockPos(9, 1, 9);
@@ -352,7 +351,7 @@ public class MsmTrader2GameTest {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 200)
+    @GameTest(structure = ARENA, maxTicks = 200, manualOnly = LeftOut.TRADERS)
     public void withoutItsWorkSiteATraderWaits(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         helper.setBlock(new BlockPos(9, 1, 9), Blocks.FLETCHING_TABLE); // another trader's site
@@ -392,7 +391,7 @@ public class MsmTrader2GameTest {
         MinecraftServer server = level.getServer();
         Block bed = BuiltInRegistries.BLOCK.getValue(id("furniture_bed"));
         Holder<PoiType> home = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(
-                Blocks.BED.red().defaultBlockState().setValue(BedBlock.PART, BedPart.HEAD)).orElseThrow();
+                TestVanilla.RED_BED.defaultBlockState().setValue(BedBlock.PART, BedPart.HEAD)).orElseThrow();
         for (BlockState state : bed.getStateDefinition().getPossibleStates()) {
             Optional<Holder<PoiType>> poi = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state);
             if (state.getValue(BedBlock.PART) == BedPart.HEAD) {
@@ -410,7 +409,7 @@ public class MsmTrader2GameTest {
         helper.setBlock(foot, footState);
         helper.setBlock(head, footState.setValue(BedBlock.PART, BedPart.HEAD));
         helper.assertValueEqual(level.getPoiManager().getType(helper.absolutePos(head)), Optional.of(home), "no home recorded at the head");
-        Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
+        Villager villager = helper.spawn(TestEntityTypes.VILLAGER, new BlockPos(2, 1, 2));
         boolean[] night = {false};
         helper.onEachTick(() -> {
             Optional<GlobalPos> claimed = villager.getBrain().getMemory(MemoryModuleType.HOME);

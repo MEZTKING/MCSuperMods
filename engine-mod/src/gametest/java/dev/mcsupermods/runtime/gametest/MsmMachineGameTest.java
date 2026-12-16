@@ -6,6 +6,7 @@ import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.registry.MsmBlock;
 import dev.mcsupermods.runtime.registry.container.MsmContainerBlock;
+import dev.mcsupermods.runtime.registry.inventory.BagMenus.Click;
 import dev.mcsupermods.runtime.registry.machine.MsmFurnaceMenu;
 import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
 import dev.mcsupermods.runtime.registry.machine.MsmMachineResultSlot;
@@ -28,7 +29,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.BlastFurnaceMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SmokerMenu;
@@ -439,7 +439,7 @@ public class MsmMachineGameTest {
             helper.assertTrue(menu instanceof FurnaceMenu, "not a furnace menu: " + menu);
             helper.assertTrue(menu.getSlot(AbstractFurnaceMenu.RESULT_SLOT) instanceof MsmMachineResultSlot slot
                     && slot.index == AbstractFurnaceMenu.RESULT_SLOT, "result slot: " + menu.getSlot(AbstractFurnaceMenu.RESULT_SLOT));
-            menu.clicked(AbstractFurnaceMenu.RESULT_SLOT, 0, ContainerInput.QUICK_MOVE, player);
+            TestCalls.click(menu, AbstractFurnaceMenu.RESULT_SLOT, 0, Click.QUICK_MOVE, player);
             helper.assertValueEqual(player.getInventory().countItem(Items.GRAVEL), 1, "gravel taken");
             helper.assertValueEqual(be.storedExperience(), 0.0f, "experience left in the machine");
             helper.assertTrue(orbs(helper, player.position()) > 0, "no experience orb at the player");

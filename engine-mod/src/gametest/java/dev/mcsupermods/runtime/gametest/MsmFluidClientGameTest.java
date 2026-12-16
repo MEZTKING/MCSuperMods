@@ -20,14 +20,12 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotComparisonAlgorithm;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotComparisonOptions;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -109,7 +107,7 @@ public class MsmFluidClientGameTest implements FabricClientGameTest {
             server.runCommand("weather clear");
             server.runOnServer(s -> player(s.getPlayerList().getPlayers()).setGameMode(GameType.CREATIVE));
             build(server);
-            world.getConnection().waitForChunksRender();
+            ClientTestCalls.waitForChunksRender(world);
             for (int i = 0; i < POOLS.size(); i++) {
                 still(context, world, i);
             }
@@ -128,8 +126,8 @@ public class MsmFluidClientGameTest implements FabricClientGameTest {
         Map<Identifier, FluidClient.Pictures> pictures = FluidClient.pictures();
         for (String path : POOLS) {
             MsmFluids.Fluids fluids = entry(path).fluids();
-            check(FluidRenderingRegistry.get(fluids.still()) != null, path + " still fluid has no renderer");
-            check(FluidRenderingRegistry.get(fluids.flowing()) != null, path + " flowing fluid has no renderer");
+            check(ClientTestCalls.hasFluidRenderer(fluids.still()), path + " still fluid has no renderer");
+            check(ClientTestCalls.hasFluidRenderer(fluids.flowing()), path + " flowing fluid has no renderer");
             check(pictures.containsKey(id(path)), path + " has no pictures: " + pictures);
         }
         check(pictures.get(id("fluid_water")).equals(new FluidClient.Pictures(id("block/fluid_water_still"), id("block/fluid_water_flow"),
@@ -184,10 +182,10 @@ public class MsmFluidClientGameTest implements FabricClientGameTest {
         server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 0 90", x, y, z));
         fly(server);
         context.waitTicks(10);
-        context.getInput().lookAt(0, 90);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.lookAt(context, 0, 90);
+        ClientTestCalls.waitForChunksRender(world);
         context.waitTicks(10);
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
     }
 
     private static NativeImage solid(int r, int g, int b) {
@@ -322,7 +320,7 @@ public class MsmFluidClientGameTest implements FabricClientGameTest {
         AtomicReference<UUID> spawned = new AtomicReference<>();
         server.runOnServer(s -> {
             ServerLevel level = s.overworld();
-            Villager villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            Villager villager = TestEntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
             check(villager != null, "no villager");
             villager.snapTo(VILLAGER_X, Y, VILLAGER_Z, 0f, 0f);
             villager.setYHeadRot(0f);
@@ -336,10 +334,10 @@ public class MsmFluidClientGameTest implements FabricClientGameTest {
         server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f 180 10", VILLAGER_X, (double) Y, VILLAGER_Z + 3));
         fly(server);
         context.waitTicks(10);
-        context.getInput().lookAt(180, 10);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.lookAt(context, 180, 10);
+        ClientTestCalls.waitForChunksRender(world);
         context.waitTicks(10);
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
         int before = magenta(context.takeScreenshot("msm_villager_no_job"));
         server.runOnServer(s -> {
             Villager villager = (Villager) s.overworld().getEntity(spawned.get());

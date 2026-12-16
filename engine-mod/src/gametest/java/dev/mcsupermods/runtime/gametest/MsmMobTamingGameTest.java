@@ -4,6 +4,7 @@ import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.registry.MsmAnimal;
+import dev.mcsupermods.runtime.registry.MsmMob;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -16,7 +17,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
@@ -61,11 +61,11 @@ public class MsmMobTamingGameTest {
 
     private static void use(ServerPlayer player, MsmAnimal mob, ItemStack held) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        player.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        TestCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
     }
 
     private static List<Goal> goals(MsmAnimal mob) {
-        return mob.getGoalSelector().getAvailableGoals().stream().map(WrappedGoal::getGoal).toList();
+        return ((MsmMob) mob).driver().goals().goalSelector().getAvailableGoals().stream().map(WrappedGoal::getGoal).toList();
     }
 
     /** Records the events fired with {@code entity} as self; other tests run at the same time. */
@@ -230,7 +230,7 @@ public class MsmMobTamingGameTest {
     public void petAttacksWhatHurtItsOwner(GameTestHelper helper) {
         MsmAnimal pet = helper.spawn(type("tb_pet"), new BlockPos(2, 1, 5));
         MsmAnimal sibling = helper.spawnWithNoFreeWill(type("tb_pet"), new BlockPos(2, 1, 8));
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(8, 1, 5));
+        Zombie zombie = helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, new BlockPos(8, 1, 5));
         ServerPlayer owner = player(helper, new BlockPos(5, 1, 5));
         pet.tame(owner);
         sibling.tame(owner);

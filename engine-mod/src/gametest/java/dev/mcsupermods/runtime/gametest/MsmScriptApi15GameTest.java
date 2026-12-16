@@ -22,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -149,8 +148,8 @@ public class MsmScriptApi15GameTest {
         ServerPlayer driver = player(helper);
         ServerPlayer rider = player(helper);
         helper.assertTrue(driver.startRiding(kart) && rider.startRiding(kart), "both get in");
-        Minecart cart = helper.spawn(EntityTypes.MINECART, new BlockPos(1, 1, 1));
-        Sheep sheep = helper.spawn(EntityTypes.SHEEP, new BlockPos(1, 1, 1));
+        Minecart cart = helper.spawn(TestEntityTypes.MINECART, new BlockPos(1, 1, 1));
+        Sheep sheep = helper.spawn(TestEntityTypes.SHEEP, new BlockPos(1, 1, 1));
         sheep.setNoAi(true);
         helper.assertTrue(sheep.startRiding(cart, true, true), "the sheep rides the minecart");
         run(helper, "api15_riding", EventContext.forEntity(helper.getLevel(), kart, driver, sheep));

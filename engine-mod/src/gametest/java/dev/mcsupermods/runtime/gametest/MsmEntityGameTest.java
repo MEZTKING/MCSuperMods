@@ -21,7 +21,6 @@ import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -29,14 +28,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.util.random.Weighted;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -55,7 +51,6 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -301,8 +296,8 @@ public class MsmEntityGameTest {
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(eggId), "spawn egg " + eggId + " not registered");
             Item egg = BuiltInRegistries.ITEM.getValue(eggId);
             helper.assertTrue(egg instanceof SpawnEggItem, "egg is not a SpawnEggItem: " + egg);
-            helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(egg), type(path)), "the spawn egg does not spawn " + path);
-            helper.assertTrue(SpawnEggItem.byId(type(path)).map(Holder::value).orElse(null) == egg, "SpawnEggItem.byId does not find the egg");
+            helper.assertTrue(TestCalls.spawnsEntity(new ItemStack(egg), type(path)), "the spawn egg does not spawn " + path);
+            helper.assertTrue(TestCalls.spawnEgg(type(path)) == egg, "SpawnEggItem.byId does not find the egg");
             helper.assertTrue(MsmRuntime.report().items().contains(eggId), "the egg is not counted as an item");
         }
         helper.assertFalse(MsmRuntime.report().warnings().stream().anyMatch(w -> w.contains("unknown creative_tab") && w.contains("/entity/")),
@@ -317,7 +312,7 @@ public class MsmEntityGameTest {
         }
         helper.assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(id("no_egg")), "no_egg not registered");
         helper.assertFalse(BuiltInRegistries.ITEM.containsKey(id("no_egg_spawn_egg")), "\"spawn_egg\": false registered an egg");
-        helper.assertTrue(SpawnEggItem.byId(type("no_egg")).isEmpty(), "an egg spawns no_egg");
+        helper.assertTrue(TestCalls.spawnEgg(type("no_egg")) == null, "an egg spawns no_egg");
         helper.succeed();
     }
 
@@ -426,7 +421,7 @@ public class MsmEntityGameTest {
         if (withoutGeckolib(helper, "brawler")) {
             return;
         }
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MID.east(3));
+        Pig pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MID.east(3));
         MsmEntity mob = helper.spawn(type("brawler"), MID.west(2));
         float start = pig.getHealth();
         helper.succeedWhen(() -> {
@@ -440,7 +435,7 @@ public class MsmEntityGameTest {
         if (withoutGeckolib(helper, "brawler")) {
             return;
         }
-        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, MID.east(3));
+        Cow cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, MID.east(3));
         MsmEntity mob = helper.spawn(type("brawler"), MID.west(2));
         // HurtByTargetGoal ignores a hurt whose timestamp equals its own (0 at first), and the mob's tick
         // count is 0 when spawned: hurt it a few ticks later.
@@ -521,7 +516,7 @@ public class MsmEntityGameTest {
         }
         helper.assertBlockPresent(Blocks.GOLD_BLOCK, MID.above());
         helper.succeedWhen(() -> {
-            List<ItemEntity> drops = helper.getEntities(EntityTypes.ITEM, MID, 3.0);
+            List<ItemEntity> drops = helper.getEntities(TestEntityTypes.ITEM, MID, 3.0);
             helper.assertTrue(drops.stream().anyMatch(i -> i.getItem().is(Items.EMERALD)), "loot_table did not drop an emerald: " + drops);
         });
     }
@@ -536,7 +531,7 @@ public class MsmEntityGameTest {
         player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(MID.east())));
         InteractionResult result;
         try (Recorder r = new Recorder("kitchen_sink")) {
-            result = mob.interact(player, InteractionHand.MAIN_HAND, mob.position());
+            result = TestCalls.interact(mob, player, InteractionHand.MAIN_HAND, mob.position());
             helper.assertValueEqual(r.events, List.of("pat@1", "ouch@2"), "events fired");
             helper.assertTrue(r.contexts.getFirst().player() == player, "context player");
         }
@@ -602,28 +597,26 @@ public class MsmEntityGameTest {
         }
         var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
         for (ResourceKey<Biome> key : List.of(Biomes.PLAINS, Biomes.FOREST, Biomes.BIRCH_FOREST)) {
-            Weighted<MobSpawnSettings.SpawnerData> entry = spawn(biomes.getOrThrow(key).value(), MobCategory.CREATURE, type("kitchen_sink"));
+            NaturalSpawn entry = spawn(biomes.getOrThrow(key).value(), MobCategory.CREATURE, type("kitchen_sink"));
             helper.assertTrue(entry != null, key.identifier() + " has no natural spawn for kitchen_sink");
             helper.assertValueEqual(entry.weight(), 6, key.identifier() + " spawn weight");
         }
         helper.assertTrue(spawn(biomes.getOrThrow(Biomes.DESERT).value(), MobCategory.CREATURE, type("kitchen_sink")) == null,
                 "desert must not spawn kitchen_sink");
-        Weighted<MobSpawnSettings.SpawnerData> monster = spawn(biomes.getOrThrow(Biomes.DESERT).value(), MobCategory.MONSTER, type("monster_spawn"));
+        NaturalSpawn monster = spawn(biomes.getOrThrow(Biomes.DESERT).value(), MobCategory.MONSTER, type("monster_spawn"));
         helper.assertTrue(monster != null, "desert has no monster spawn for monster_spawn");
         helper.assertValueEqual(monster.weight(), 9, "monster spawn weight");
-        helper.assertValueEqual(monster.value().count().minInclusive(), 2, "min_group");
-        helper.assertValueEqual(monster.value().count().maxInclusive(), 4, "max_group");
+        helper.assertValueEqual(monster.minGroup(), 2, "min_group");
+        helper.assertValueEqual(monster.maxGroup(), 4, "max_group");
         helper.assertValueEqual(SpawnPlacements.getHeightmapType(type("monster_spawn")), Heightmap.Types.WORLD_SURFACE, "heightmap");
         helper.assertValueEqual(SpawnPlacements.getPlacementType(type("monster_spawn")), SpawnPlacementTypes.ON_GROUND, "placement");
         MsmRuntime.LOGGER.info("[msm_runtime] entity: desert natural_mob_spawns has {} (weight {}, count {}-{})", id("monster_spawn"),
-                monster.weight(), monster.value().count().minInclusive(), monster.value().count().maxInclusive());
+                monster.weight(), monster.minGroup(), monster.maxGroup());
         helper.succeed();
     }
 
-    private static Weighted<MobSpawnSettings.SpawnerData> spawn(Biome biome, MobCategory category, EntityType<?> type) {
-        MobSpawnSettings spawns = biome.getAttributes().applyModifier(EnvironmentAttributes.NATURAL_MOB_SPAWNS,
-                EnvironmentAttributes.NATURAL_MOB_SPAWNS.defaultValue());
-        return spawns.getMobsInCategory(category).unwrap().stream().filter(w -> w.value().type() == type).findFirst().orElse(null);
+    private static NaturalSpawn spawn(Biome biome, MobCategory category, EntityType<?> type) {
+        return TestCalls.naturalSpawns(biome, category).stream().filter(w -> w.type() == type).findFirst().orElse(null);
     }
 
     @GameTest

@@ -24,7 +24,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -358,10 +357,10 @@ public class MsmFluid2GameTest {
         helper.setBlock(g, cauldron("mix_goo").defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
         helper.setBlock(l, cauldron("mix_lava"));
         // Husks: narrow enough to stand inside the walls, and never set on fire by daylight.
-        Mob pig = helper.spawn(EntityTypes.HUSK, Vec3.atBottomCenterOf(g).add(0, 0.3, 0));
+        Mob pig = helper.spawn(TestEntityTypes.HUSK, Vec3.atBottomCenterOf(g).add(0, 0.3, 0));
         pig.setNoAi(true);
         pig.igniteForSeconds(10);
-        Mob cow = helper.spawn(EntityTypes.HUSK, Vec3.atBottomCenterOf(l).add(0, 0.3, 0));
+        Mob cow = helper.spawn(TestEntityTypes.HUSK, Vec3.atBottomCenterOf(l).add(0, 0.3, 0));
         cow.setNoAi(true);
         helper.succeedWhen(() -> {
             helper.assertFalse(pig.isOnFire(), "the first husk still burns");

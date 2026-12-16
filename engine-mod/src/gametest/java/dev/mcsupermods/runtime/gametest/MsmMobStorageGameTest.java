@@ -93,7 +93,7 @@ public class MsmMobStorageGameTest {
     private static void use(ServerPlayer player, Entity mob, ItemStack held, boolean sneaking) {
         player.setShiftKeyDown(sneaking);
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        player.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        TestCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
         player.setShiftKeyDown(false);
     }
 
@@ -191,7 +191,7 @@ public class MsmMobStorageGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.TRADERS)
     public void aChestAddsTheStoreAndPlainUseStillTrades(GameTestHelper helper) {
         PathfinderMob crate = helper.spawnWithNoFreeWill(type("storage_crate"), MID);
         ServerPlayer player = player(helper, MID.east());

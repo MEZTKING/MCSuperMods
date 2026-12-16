@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.client.HudRegistration;
 import dev.mcsupermods.runtime.client.emitter.EmitterClient;
 import dev.mcsupermods.runtime.client.emitter.EmitterMath;
@@ -132,10 +133,10 @@ public class MsmClientBatchClientGameTest implements FabricClientGameTest {
         });
         server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
         context.waitTicks(5);
-        context.getInput().lookAt(yaw, pitch);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.lookAt(context, yaw, pitch);
+        ClientTestCalls.waitForChunksRender(world);
         context.waitTicks(10);
-        context.runOnClient(client -> client.gui.toastManager().clear());
+        context.runOnClient(client -> ClientTestCalls.clearToasts(client));
     }
 
     private static BlockPos grid(int i) {
@@ -173,7 +174,7 @@ public class MsmClientBatchClientGameTest implements FabricClientGameTest {
             server.runCommand(String.format(Locale.ROOT, "summon msm_test:em_smoker %.1f %d %.1f {NoAI:1b,Silent:1b}", X + 5.5 + i, Y, 2.5));
         }
         context.waitTicks(10);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.waitForChunksRender(world);
         EmitterClient.Stats before = context.computeOnClient(m -> EmitterClient.stats());
         int full = frames(context);
         EmitterClient.Stats after = context.computeOnClient(m -> EmitterClient.stats());
@@ -210,8 +211,8 @@ public class MsmClientBatchClientGameTest implements FabricClientGameTest {
     }
 
     private static MsmScreen screen(Minecraft mc) {
-        check(mc.gui.screen() instanceof MsmScreen, "the open screen is " + mc.gui.screen());
-        return (MsmScreen) mc.gui.screen();
+        check(ClientCalls.screen(mc) instanceof MsmScreen, "the open screen is " + ClientCalls.screen(mc));
+        return (MsmScreen) ClientCalls.screen(mc);
     }
 
     /** A shift-click on the kiln's output moves its iron to the player's last hotbar slot. */
@@ -227,7 +228,7 @@ public class MsmClientBatchClientGameTest implements FabricClientGameTest {
             p.getInventory().setSelectedSlot(0);
         });
         stand(context, world, KILN.getX() + 0.5, Y, KILN.getZ() + 2.5, 180f, 30f);
-        context.getInput().lookAt(KILN);
+        ClientTestCalls.lookAt(context, KILN);
         context.waitTicks(2);
         context.getInput().pressKey(o -> o.keyUse);
         context.waitForScreen(MsmScreen.class);

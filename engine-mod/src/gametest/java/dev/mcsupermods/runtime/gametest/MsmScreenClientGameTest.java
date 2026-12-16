@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.gametest;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.client.hud.HudLayout;
 import dev.mcsupermods.runtime.client.screen.DrawnSlot;
 import dev.mcsupermods.runtime.client.screen.MsmScreen;
@@ -112,8 +113,8 @@ public class MsmScreenClientGameTest implements FabricClientGameTest {
             });
             server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %d %.2f 180 30", 6.5, Y, 7.5));
             context.waitTicks(10);
-            world.getConnection().waitForChunksRender();
-            context.runOnClient(client -> client.gui.toastManager().clear());
+            ClientTestCalls.waitForChunksRender(world);
+            context.runOnClient(client -> ClientTestCalls.clearToasts(client));
             kiln(context, server, mc);
             satchel(context, mc);
             bare(context, mc);
@@ -124,7 +125,7 @@ public class MsmScreenClientGameTest implements FabricClientGameTest {
 
     /** Looks at {@code pos}, presses the use key and waits for our screen of {@code screenId}. */
     private static void open(ClientGameTestContext context, BlockPos pos, String screenId) {
-        context.getInput().lookAt(pos);
+        ClientTestCalls.lookAt(context, pos);
         context.waitTicks(2);
         context.getInput().pressKey(o -> o.keyUse);
         context.waitForScreen(MsmScreen.class);
@@ -141,8 +142,8 @@ public class MsmScreenClientGameTest implements FabricClientGameTest {
     }
 
     private static MsmScreen screen(Minecraft mc) {
-        check(mc.gui.screen() instanceof MsmScreen, "the open screen is " + mc.gui.screen());
-        return (MsmScreen) mc.gui.screen();
+        check(ClientCalls.screen(mc) instanceof MsmScreen, "the open screen is " + ClientCalls.screen(mc));
+        return (MsmScreen) ClientCalls.screen(mc);
     }
 
     /** The section 26.4 gives a slot of {@code role} (B1000 CS3). */
@@ -346,7 +347,7 @@ public class MsmScreenClientGameTest implements FabricClientGameTest {
         for (int scale : new int[] {1, 2}) {
             context.runOnClient(c -> {
                 c.options.guiScale().set(scale);
-                c.resizeGui();
+                ClientTestCalls.resizeGui(c);
             });
             context.waitTicks(3);
             context.runOnClient(c -> {
@@ -356,7 +357,7 @@ public class MsmScreenClientGameTest implements FabricClientGameTest {
         }
         context.runOnClient(c -> {
             c.options.guiScale().set(original);
-            c.resizeGui();
+            ClientTestCalls.resizeGui(c);
         });
         context.waitTicks(3);
     }

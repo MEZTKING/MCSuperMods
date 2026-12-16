@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.gametest;
 
+import dev.mcsupermods.runtime.client.RenderCalls;
 import dev.mcsupermods.runtime.client.controls.RuntimeKeys;
 import dev.mcsupermods.runtime.client.vehicle.EngineSound;
 import dev.mcsupermods.runtime.client.vehicle.LocalTurret;
@@ -16,7 +17,7 @@ import java.nio.file.Path;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
@@ -73,15 +74,15 @@ public class MsmVehicleClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
-            try (TestDedicatedServerConnection connection = server.connect()) {
+            try (var connection = server.connect()) {
                 // Set directly, not by command: the command's chat line would cover the screenshots.
                 server.runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
                 server.runCommand("time set noon");
                 server.runCommand("weather clear");
                 pad(server);
-                connection.waitForChunksRender();
+                ClientTestCalls.waitForChunksRender(connection);
                 context.waitTicks(10);
-                context.runOnClient(mc -> mc.gui.toastManager().clear());
+                context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
 
                 drawing(context, server);
                 driving(context, server);
@@ -225,7 +226,7 @@ public class MsmVehicleClientGameTest implements FabricClientGameTest {
             p.connection.teleport(t.getX() + 3.5, t.getY(), t.getZ() - 3.5, 45, 20);
         });
         context.waitTicks(20);
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
         context.waitFor(mc -> Math.abs(renderState(mc, tank).turretYaw - 50) < 0.5f, 100);
         Path shot = context.takeScreenshot("msm_vehicle_ingame");
         check(shot.toFile().isFile(), "no screenshot at " + shot);
@@ -259,13 +260,13 @@ public class MsmVehicleClientGameTest implements FabricClientGameTest {
         context.getInput().holdKey(o -> o.keyRight);
         context.waitTicks(10);
         float steer = context.computeOnClient(mc -> VehicleClient.motion(clientVehicle(mc, car)).steer);
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
         context.takeScreenshot("msm_vehicle_driving");
         context.getInput().releaseKey(o -> o.keyUp);
         context.getInput().releaseKey(o -> o.keyRight);
         context.waitTicks(20);
         // Measured standing still: while moving, the frame's camera and the tick's eye position are a step apart.
-        double camera = context.computeOnClient(mc -> mc.gameRenderer.mainCamera().position().distanceTo(mc.player.getEyePosition()));
+        double camera = context.computeOnClient(mc -> RenderCalls.mainCamera(mc.gameRenderer).position().distanceTo(mc.player.getEyePosition()));
 
         Vec3 end = server.computeOnServer(s -> serverVehicle(s, car).position());
         float endYaw = server.computeOnServer(s -> serverVehicle(s, car).getYRot());
@@ -318,7 +319,7 @@ public class MsmVehicleClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(25);
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
         context.waitTicks(10);
         context.takeScreenshot("msm_vehicle_dashboard");
 
@@ -339,7 +340,7 @@ public class MsmVehicleClientGameTest implements FabricClientGameTest {
         check(context.computeOnClient(mc -> VehicleInput.predicted()) == predicted + 1, "the shot was not predicted");
         check(context.computeOnClient(mc -> VehicleInput.sounds()) == sounds + 1, "the shooter's client did not play the cannon");
         check(context.computeOnClient(mc -> VehicleInput.flashes()) == flashes + 1, "no muzzle flash");
-        server.waitFor(s -> serverVehicle(s, ship).ammo(0) == 3, 40);
+        ClientTestCalls.waitFor(context, server, s -> serverVehicle(s, ship).ammo(0) == 3, 40);
         check(server.computeOnServer(s -> !player(s).level().getEntitiesOfClass(Projectile.class, player(s).getBoundingBox().inflate(48),
                 p -> p.getOwner() == player(s)).isEmpty()), "no projectile owned by the player");
         context.waitTicks(10);

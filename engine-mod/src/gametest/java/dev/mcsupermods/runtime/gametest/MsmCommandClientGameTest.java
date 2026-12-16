@@ -35,7 +35,7 @@ public class MsmCommandClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            world.getConnection().waitForChunksRender();
+            ClientTestCalls.waitForChunksRender(world);
             context.waitTicks(20);
             check(connected(context), "the client left the world after it was sent the command tree");
             CompletableFuture<Suggestions> future = context.computeOnClient(mc -> ClientCommandTree.suggest(mc, "msm_k"));

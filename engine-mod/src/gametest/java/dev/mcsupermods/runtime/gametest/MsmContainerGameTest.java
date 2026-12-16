@@ -431,7 +431,7 @@ public class MsmContainerGameTest {
         ItemStack crate = crates.getFirst().getItem().copy();
         crates.getFirst().discard();
         ItemContainerContents contents = crate.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        helper.assertValueEqual(contents.nonEmptyItemCopyStream().mapToInt(ItemStack::getCount).sum(), 11, "items in the crate item");
+        helper.assertValueEqual(TestCalls.containerItems(contents).mapToInt(ItemStack::getCount).sum(), 11, "items in the crate item");
         // Placing the item restores the contents.
         BlockPos floor = AT.below();
         helper.setBlock(floor, Blocks.STONE);
@@ -455,7 +455,7 @@ public class MsmContainerGameTest {
         List<ItemEntity> crates = dropped(helper, AT, item("container_crate"));
         helper.assertValueEqual(crates.size(), 1, "crate items dropped in creative");
         ItemContainerContents contents = crates.getFirst().getItem().getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        helper.assertValueEqual(contents.nonEmptyItemCopyStream().mapToInt(ItemStack::getCount).sum(), 3, "diamonds in the crate item");
+        helper.assertValueEqual(TestCalls.containerItems(contents).mapToInt(ItemStack::getCount).sum(), 3, "diamonds in the crate item");
         // An empty crate drops nothing in creative.
         crates.getFirst().discard();
         place(helper, AT, "container_crate");

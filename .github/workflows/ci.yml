@@ -102,8 +102,10 @@ jobs:
       fail-fast: false
       matrix:
         # One entry per engine-mod/versions/<mc>.properties: that folder is the source of these
-        # literals (check-deps does not scan workflow files). The 26.3 entry runs everything.
-        mc: ["26.3", "26.4"]
+        # literals (check-deps does not scan workflow files). The 26.3 entry runs everything. An
+        # older version (1.21.11, ADR 0158 D8; B1395) builds and runs its GameTests and client
+        # GameTests with the game on Java 21; its target's facts skip what it lacks (below).
+        mc: ["26.3", "26.4", "1.21.11"]
     env:
       CI: true
       # The exporter golden tests export the samples for this target (B153).
@@ -126,9 +128,24 @@ jobs:
           fi
           minecraft=$(sed -n 's/^minecraft_version=//p' "$file" | tr -d '[:space:]')
           geckolib_id=$(sed -n 's/^geckolib_modrinth_version_id=//p' "$file" | tr -d '[:space:]')
+          game_java=$(sed -n 's/^java_release=//p' "$file" | tr -d '[:space:]')
           echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
+          echo "game_java=$game_java" >> "$GITHUB_OUTPUT"
           if [ -n "$geckolib_id" ]; then echo "geckolib=true" >> "$GITHUB_OUTPUT"; else echo "geckolib=false" >> "$GITHUB_OUTPUT"; fi
-          echo "Minecraft $minecraft, GeckoLib id '${geckolib_id}'"
+          # The target's facts (packages/targets/mc-<mc>/src/target.ts): Fabric facts make the content
+          # jars, so the exports, server checks and parity run (B1382 gives 1.21.11 its own); a Java
+          # project generator makes the ejected builds run.
+          target="packages/targets/mc-${{ matrix.mc }}/src/target.ts"
+          if grep -qE '^  fabric: \{' "$target"; then echo "content=true" >> "$GITHUB_OUTPUT"; else echo "content=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qE '^  loadJavaProject:' "$target"; then echo "eject=true" >> "$GITHUB_OUTPUT"; else echo "eject=false" >> "$GITHUB_OUTPUT"; fi
+          echo "Minecraft $minecraft on Java $game_java, GeckoLib id '${geckolib_id}'"
+      # The game's own Java when it is not the build's (Java 21 for 1.21.11): installed first, so
+      # JDK 25 stays the default; Gradle finds it through JAVA_HOME_<n>_X64 (build.gradle.kts).
+      - if: steps.facts.outputs.game_java != '25'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ steps.facts.outputs.game_java }}
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -143,7 +160,7 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-mc${{ matrix.mc }}-
       - name: Build msm_runtime (JUnit and GameTests)
         working-directory: engine-mod
-        run: ./gradlew build -Pmc=${{ matrix.mc }} --no-daemon
+        run: ./gradlew build -Pmc=${{ matrix.mc }} --no-daemon ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
       # The headless client GameTests (B356, ADR 0081 D6 (c); MsmParticleClientGameTest): a real
       # client in a singleplayer world draws the test particles. Xvfb's GLX has no sRGB config, so
       # the client's SDL3 OpenGL backend goes through Mesa's EGL (software rendering) on a 24-bit
@@ -155,7 +172,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends xvfb libegl1 libegl-mesa0 libgl1-mesa-dri
           SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
-            ./gradlew runClientGameTest -Pmc=${{ matrix.mc }} --no-daemon
+            ./gradlew runClientGameTest -Pmc=${{ matrix.mc }} --no-daemon ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
       - if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -163,22 +180,27 @@ jobs:
           path: engine-mod/build/run/clientGameTest/screenshots
           if-no-files-found: ignore
       - uses: pnpm/action-setup@v6
+        if: steps.facts.outputs.content == 'true'
       - uses: actions/setup-node@v7
+        if: steps.facts.outputs.content == 'true'
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        if: steps.facts.outputs.content == 'true'
       # Restored before the exports: the sample-mob export downloads GeckoLib into this cache
       # (from the target's GeckoLib facts, SHA-512 checked) when it is missing.
       # The key names GeckoLib so caches saved before it was added are not reused.
       # The key names the vanilla server too (B241), so a cache saved before the data pack check
       # is not reused without it.
       - name: Cache Fabric server, vanilla server and GeckoLib downloads
+        if: steps.facts.outputs.content == 'true'
         uses: actions/cache@v6
         with:
           path: ~/.cache/msm-fabric-server
           key: fabric-server-geckolib-vanilla-mc${{ matrix.mc }}-${{ hashFiles('packages/targets/*/src/target.ts') }}
       - name: Find the msm_runtime jar
+        if: steps.facts.outputs.content == 'true'
         run: |
           mapfile -t jars < <(ls "$GITHUB_WORKSPACE"/engine-mod/build/libs/msm_runtime-*+mc${{ matrix.mc }}.jar | grep -v -e '-sources\.jar$' -e '-dev\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -188,6 +210,7 @@ jobs:
           echo "Runtime jar: ${jars[0]}"
           echo "MSM_RUNTIME_JAR=${jars[0]}" >> "$GITHUB_ENV"
       - name: Export the sample mod with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_MOD_OUT="$RUNNER_TEMP/sample-mod" \
             pnpm --filter @msm/exporters exec vitest run test/sample-mod.golden.test.ts
@@ -196,6 +219,7 @@ jobs:
       # The facts file comes from the target (MSM_TARGET_ID); its game version must be the one
       # this runtime was built against, or the server below would start the wrong game.
       - name: Check the facts name this Minecraft version
+        if: steps.facts.outputs.content == 'true'
         run: |
           actual=$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).minecraft' "$RUNNER_TEMP/sample-mod/fabric-facts.json")
           if [ "$actual" != "${{ steps.facts.outputs.minecraft }}" ]; then
@@ -207,6 +231,7 @@ jobs:
       # renderer and the jar nests the runtime alone (ADR 0072, B288, B306), so the sample mob is
       # exported, served and parity-run everywhere.
       - name: Export the sample mob with the real runtime (and GeckoLib where the version has it)
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_GECKOLIB_JAR="$HOME/.cache/msm-fabric-server/geckolib.jar" MSM_SAMPLE_MOB_OUT="$RUNNER_TEMP/sample-mob" \
             pnpm --filter @msm/exporters exec vitest run test/sample-mob.golden.test.ts
@@ -214,6 +239,7 @@ jobs:
           cat "$RUNNER_TEMP/sample-mob/fabric-facts.json"
       # The mob expansion's sample (ADRs 0070-0073, B302): six creatures, one per feature.
       - name: Export the sample creatures with the real runtime (and GeckoLib where the version has it)
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_GECKOLIB_JAR="$HOME/.cache/msm-fabric-server/geckolib.jar" MSM_SAMPLE_CREATURES_OUT="$RUNNER_TEMP/sample-creatures" \
             pnpm --filter @msm/exporters exec vitest run test/sample-creatures.golden.test.ts
@@ -221,6 +247,7 @@ jobs:
           cat "$RUNNER_TEMP/sample-creatures/fabric-facts.json"
       # Containers and machines (ADRs 0074-0076, B323): six containers and three machines.
       - name: Export the sample machines with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_MACHINES_OUT="$RUNNER_TEMP/sample-machines" \
             pnpm --filter @msm/exporters exec vitest run test/sample-machines.golden.test.ts
@@ -229,6 +256,7 @@ jobs:
       # Custom portal blocks (ADRs 0077, 0078, B341): three portals, a frame block, a key, a
       # beacon and the project dimension sky_realm.
       - name: Export the sample portals with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_PORTALS_OUT="$RUNNER_TEMP/sample-portals" \
             pnpm --filter @msm/exporters exec vitest run test/sample-portals.golden.test.ts
@@ -237,6 +265,7 @@ jobs:
       # Custom particles (ADRs 0080, 0081, B358): three particle types, two blocks with ambient
       # particles, three items, an effect, a function and a script.
       - name: Export the sample particles with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_PARTICLES_OUT="$RUNNER_TEMP/sample-particles" \
             pnpm --filter @msm/exporters exec vitest run test/sample-particles.golden.test.ts
@@ -246,6 +275,7 @@ jobs:
       # plain rules compile to actions, the others to three generated scripts. The Sentinel uses
       # the runtime's vanilla renderer, so the content jar needs no GeckoLib on any version.
       - name: Export the sample rules with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_RULES_OUT="$RUNNER_TEMP/sample-rules" \
             pnpm --filter @msm/exporters exec vitest run test/sample-rules.golden.test.ts
@@ -255,6 +285,7 @@ jobs:
       # repair kit, the flare and status keys, four HUD elements and the flares script. The export
       # also writes expect-lines.txt with the three registration lines the server check pins.
       - name: Export the sample vehicles with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_VEHICLES_OUT="$RUNNER_TEMP/sample-vehicles" \
             pnpm --filter @msm/exporters exec vitest run test/sample-vehicles.golden.test.ts
@@ -265,6 +296,7 @@ jobs:
       # types with their companions, a waterloggable lamp, tin that ages with waxed copies, three
       # bags, a bundle, two commands and two creative tabs (as_listed and by_name).
       - name: Export the sample vanilla blocks with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_VANILLA_BLOCKS_OUT="$RUNNER_TEMP/sample-vanilla-blocks" \
             pnpm --filter @msm/exporters exec vitest run test/sample-vanilla-blocks.golden.test.ts
@@ -275,6 +307,7 @@ jobs:
       # pet, a water-like and a lava-like fluid, and the Glow Moon dimension with its own type. The
       # mobs use the runtime's vanilla renderer, so the content jar needs no GeckoLib on any version.
       - name: Export the sample villagers and fluids with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_VILLAGERS_OUT="$RUNNER_TEMP/sample-villagers" \
             pnpm --filter @msm/exporters exec vitest run test/sample-villagers-and-fluids.golden.test.ts
@@ -285,6 +318,7 @@ jobs:
       # weathering types, double, per-player, waterlogged and ageing chests, own block and door
       # sounds, flatten and till, and the rules for vanilla blocks.
       - name: Export the sample plants and storage with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_PLANTS_OUT="$RUNNER_TEMP/sample-plants" \
             pnpm --filter @msm/exporters exec vitest run test/sample-plants-and-storage.golden.test.ts
@@ -298,6 +332,7 @@ jobs:
       # rules, two statistics, a hand-ordered tab and a Script API 1.7 script. The mobs use the
       # runtime's vanilla renderer, so the content jar needs no GeckoLib on any version.
       - name: Export the sample mobs and commands with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_MOBS_COMMANDS_OUT="$RUNNER_TEMP/sample-mobs-commands" \
             pnpm --filter @msm/exporters exec vitest run test/sample-mobs-and-commands.golden.test.ts
@@ -310,6 +345,7 @@ jobs:
       # block's. Besides the content jar the export writes the vanilla data pack with packs.json
       # and the same pack as a mod of its own for the parity run "as a vanilla pack".
       - name: Export the sample game modes with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_GAME_MODES_OUT="$RUNNER_TEMP/sample-game-modes" \
             pnpm --filter @msm/exporters exec vitest run test/sample-game-modes.golden.test.ts
@@ -329,7 +365,7 @@ jobs:
       # B891), which the parity steps run too. Every community games step runs only once the
       # golden test exists.
       - name: Export the sample community games with the real runtime
-        if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
+        if: steps.facts.outputs.content == 'true' && (hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != '')
         run: |
           MSM_SAMPLE_COMMUNITY_GAMES_OUT="$RUNNER_TEMP/sample-community-games" \
             pnpm --filter @msm/exporters exec vitest run test/sample-community-games.golden.test.ts
@@ -345,6 +381,7 @@ jobs:
           cat "$RUNNER_TEMP/sample-community-games/packs.json"
       # The sample mod's potion and its long and strong versions (ADR 0063, B255) must register.
       - name: Headless Fabric server check (sample mod)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-mod/msm_sample_mod.jar"
@@ -355,6 +392,7 @@ jobs:
       # The start-up lines are pinned as they end in the server log (the facts already require
       # the block, item and entity counts).
       - name: Headless Fabric server check (sample mob)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-mob/msm_sample_mob.jar"
@@ -365,6 +403,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
       - name: Headless Fabric server check (sample creatures)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-creatures/msm_sample_creatures.jar"
@@ -376,6 +415,7 @@ jobs:
       # Each container and machine registers a block entity type under its block id, and each
       # machine its own recipe type (ADR 0075 D2).
       - name: Headless Fabric server check (sample machines)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-machines/msm_sample_machines.jar"
@@ -387,6 +427,7 @@ jobs:
       # The three portals register, and the project dimension is a level of this world: a
       # portal whose destination is not one logs "is not a level of this world" at start.
       - name: Headless Fabric server check (sample portals)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-portals/msm_sample_portals.jar"
@@ -400,6 +441,7 @@ jobs:
       # particle providers and ambient particles are client code, ADR 0080 D4, D6). The facts'
       # expectScripts makes the script load required.
       - name: Headless Fabric server check (sample particles)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-particles/msm_sample_particles.jar"
@@ -416,6 +458,7 @@ jobs:
       # lines may appear and the server writes nothing into msm-dev/. "msm-dev" itself is not
       # forbidden (Java echoes JAVA_TOOL_OPTIONS); the folder is removed again afterwards.
       - name: Headless Fabric server check (sample rules, dev mode stays off on a dedicated server)
+        if: steps.facts.outputs.content == 'true'
         run: |
           dev="$RUNNER_TEMP/fabric-server-mob/msm-dev"
           trap 'rm -rf "$dev"' EXIT
@@ -442,6 +485,7 @@ jobs:
       # dedicated server loads no client class (the vehicle renderer, model, engine sound, input
       # and HUD drawing are client code, B416, B418).
       - name: Headless Fabric server check (sample vehicles)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-vehicles/msm_sample_vehicles.jar"
@@ -460,6 +504,7 @@ jobs:
       # at the first explosion, which the script's World.explode at server.started makes, so a plain
       # start applies it too.
       - name: Headless Fabric server check (sample vanilla blocks)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-vanilla-blocks/msm_sample_vanilla_blocks.jar"
@@ -480,6 +525,7 @@ jobs:
       # fluid Mixin applies, and a dedicated server loads no client class (the fluid renderers are
       # client code, B475).
       - name: Headless Fabric server check (sample villagers and fluids)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-villagers/msm_sample_villagers.jar"
@@ -499,6 +545,7 @@ jobs:
       # plants, the rules file its six rules, and on 26.4 every own sound has its block_sound_set
       # entry (a missing one is logged at each world start); a dedicated server loads no client class.
       - name: Headless Fabric server check (sample plants and storage)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-plants/msm_sample_plants.jar"
@@ -517,6 +564,7 @@ jobs:
       # The sample game modes (B559): the lucky block and its item, the two rule books' scripts and
       # the function bridge's signal command; the games kinds are plain data pack files.
       - name: Headless Fabric server check (sample game modes)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-game-modes/msm_sample_game_modes.jar"
@@ -529,7 +577,7 @@ jobs:
       # night's menu variant shares the game night's namespace and is left out (its parity runs
       # load it alone).
       - name: Headless Fabric server check (sample community games)
-        if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
+        if: steps.facts.outputs.content == 'true' && (hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != '')
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-community-games/msm_sample_lifesteal.jar"
@@ -560,6 +608,7 @@ jobs:
       # boat and its chest boat, two game rules, two statistics, two commands and the tab; a
       # dedicated server loads no client class (the boat and fluid renderers are client code).
       - name: Headless Fabric server check (sample mobs and commands)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-mobs-commands/msm_sample_mobs.jar"
@@ -581,6 +630,7 @@ jobs:
       # Phase 6 (B139): scripts on a real server, the Java project eject built with Gradle, and
       # the behaviour-parity GameTests run against both the content jar and the ejected jar.
       - name: Export the sample script with the real runtime
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_SCRIPT_OUT="$RUNNER_TEMP/sample-script" \
             pnpm --filter @msm/exporters exec vitest run test/sample-script.golden.test.ts
@@ -591,6 +641,7 @@ jobs:
       # on one world (ADR 0062): the start_counter script counts the starts in msm.storage,
       # saved with the world, so the second start must log "start counter: 2".
       - name: Headless Fabric server check (sample script, scripts loaded, two starts)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-script/msm_sample_script.jar"
@@ -603,6 +654,7 @@ jobs:
       # fluid with its own fog, a portal with its own overlay, a script and a key bind. On a
       # version with GeckoLib the jar nests it (MSM_GECKOLIB_JAR).
       - name: Export the sample client with the real runtime (and GeckoLib where the version has it)
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_GECKOLIB_JAR="$HOME/.cache/msm-fabric-server/geckolib.jar" MSM_SAMPLE_CLIENT_OUT="$RUNNER_TEMP/sample-client" \
             pnpm --filter @msm/exporters exec vitest run test/sample-client.golden.test.ts
@@ -612,6 +664,7 @@ jobs:
       # counts and "loaded 1 script(s); 0 error(s)" required; no client class may load on a
       # dedicated server (the screens, displays, emitters, fog and overlay are client code).
       - name: Headless Fabric server check (sample client)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-client/msm_sample_client.jar"
@@ -629,11 +682,13 @@ jobs:
       # recipe of vanilla potions with no load error, and finds a wolf of the variant and a horn
       # of the call again by their ids (so both are in their registries).
       - name: Export the sample data pack
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_DATAPACK_OUT="$RUNNER_TEMP/sample-datapack" \
             pnpm --filter @msm/exporters exec vitest run test/sample-datapack.golden.test.ts
           cat "$RUNNER_TEMP/sample-datapack/server-facts.json"
       - name: Headless vanilla server check (sample data pack, villager trade, wolf variant, goat horn)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/vanilla-datapack.ts
           --facts "$RUNNER_TEMP/sample-datapack/server-facts.json"
@@ -645,11 +700,13 @@ jobs:
       # come from the elements, not the exported files). Templates written with the palette keys of
       # an older data version loaded but placed as air; this caught it on both versions.
       - name: Export the sample worldgen data pack and its template facts
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_SAMPLE_WORLDGEN_OUT="$RUNNER_TEMP/sample-worldgen" \
             pnpm --filter @msm/exporters exec vitest run test/sample-worldgen.golden.test.ts
           node -e 'const f = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); console.log(`${f.templates.length} templates for Minecraft ${f.minecraft} in ${f.zip}`); if (f.templates.length === 0) process.exit(1);' "$RUNNER_TEMP/sample-worldgen/template-facts.json"
       - name: Headless vanilla server check (structure templates placed and read back)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/vanilla-templates.ts
           --facts "$RUNNER_TEMP/sample-worldgen/template-facts.json"
@@ -664,11 +721,13 @@ jobs:
       # A failure is bisected down to the pack, its source and its files
       # (tools/run-fabric-server/vanilla-packs.ts).
       - name: Export the library's vanilla data packs
+        if: steps.facts.outputs.content == 'true'
         run: |
           MSM_LIBRARY_PACKS_OUT="$RUNNER_TEMP/library-packs" \
             pnpm --filter @msm/exporters exec vitest run test/library.test.ts -t "vanilla server data packs"
           node -e 'const f = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")); console.log(`${f.packs.length} packs (${f.packs.filter((p) => p.mod).length} with mod content) for Minecraft ${f.minecraft}`); if (f.packs.length === 0) process.exit(1);' "$RUNNER_TEMP/library-packs/packs.json"
       - name: Headless vanilla server check (library data packs)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/vanilla-packs.ts
           --packs "$RUNNER_TEMP/library-packs/packs.json"
@@ -679,6 +738,7 @@ jobs:
       # ones expected to fail to load (packs.json's skippedFunctions); the lucky block's recipe is
       # left out by the vanilla pack safety rule.
       - name: Headless vanilla server check (sample game modes data pack)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/vanilla-packs.ts
           --packs "$RUNNER_TEMP/sample-game-modes/packs.json"
@@ -687,13 +747,14 @@ jobs:
       # The sample community games' vanilla data packs (ADR 0132, B736, B749, B891) on a vanilla
       # server: all nineteen play without mods, so every function loads.
       - name: Headless vanilla server check (sample community games data pack)
-        if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
+        if: steps.facts.outputs.content == 'true' && (hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != '')
         run: >-
           node tools/run-fabric-server/vanilla-packs.ts
           --packs "$RUNNER_TEMP/sample-community-games/packs.json"
           --work "$RUNNER_TEMP/vanilla-packs-community-games"
           --cache ~/.cache/msm-fabric-server
       - name: Build the parity GameTests
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         run: |
           ./gradlew -p parity build -Pmc=${{ matrix.mc }} --no-daemon
@@ -709,6 +770,7 @@ jobs:
       # with the runtime's renderer copied into the project (ADR 0157 D5 as amended, G2), so
       # GeckoLib beside it is loaded but unused.
       - name: Export the sample mod, the sample mob, the sample creatures, the sample machines, the sample portals, the sample particles and the sample rules as Java projects
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           MSM_SAMPLE_MOD_JAVA_OUT="$RUNNER_TEMP/java/sample-mod" \
             pnpm --filter @msm/exporters exec vitest run test/sample-mod.java.golden.test.ts
@@ -735,29 +797,37 @@ jobs:
       # version's artefacts. Loom's "(kSxHvs99) is not valid semver" line for the nested GeckoLib
       # (26.3) is harmless.
       - name: Build the ejected sample mod
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-mod
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample mob
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-mob
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample creatures
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-creatures
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample machines
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-machines
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample portals
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-portals
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample particles
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-particles
         run: ./gradlew build --no-daemon
       # The plain rules only (Chime Block, Sentinel): the generated scripts and their run_script
       # events are left out of the eject (export.scripts-not-ejected).
       - name: Build the ejected sample rules
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-rules
         run: ./gradlew build --no-daemon
       - name: Find the ejected jars
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           for sample in mod mob creatures machines portals particles rules; do
             mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-$sample"/build/libs/msm_sample_$sample-*.jar | grep -v -e '-sources\.jar$')
@@ -771,14 +841,17 @@ jobs:
       # The sample vanilla blocks as a Java project (B457, B464): the twenty types' drivers, the
       # companions, waxing, the bags, the commands and the tab, generated and built for this version.
       - name: Export the sample vanilla blocks as a Java project
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           MSM_SAMPLE_VANILLA_BLOCKS_JAVA_OUT="$RUNNER_TEMP/java/sample-vanilla-blocks" \
             pnpm --filter @msm/exporters exec vitest run test/sample-vanilla-blocks.java.golden.test.ts
           test -x "$RUNNER_TEMP/java/sample-vanilla-blocks/gradlew"
       - name: Build the ejected sample vanilla blocks
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-vanilla-blocks
         run: ./gradlew build --no-daemon
       - name: Find the ejected sample vanilla blocks jar
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-vanilla-blocks"/build/libs/msm_sample_vanilla_blocks-*.jar | grep -v -e '-sources\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -789,6 +862,7 @@ jobs:
           echo "MSM_EJECTED_VANILLA_BLOCKS_JAR=${jars[0]}" >> "$GITHUB_ENV"
       # The ejected jar starts without msm_runtime; no client class may load on a dedicated server.
       - name: Headless Fabric server check (ejected sample vanilla blocks)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_VANILLA_BLOCKS_JAR"
@@ -800,14 +874,17 @@ jobs:
       # bronze on the six types with lightning, the chests, own sounds and set types, flatten and
       # till, generated and built for this version. The rules for vanilla blocks are not ejected yet.
       - name: Export the sample plants and storage as a Java project
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           MSM_SAMPLE_PLANTS_JAVA_OUT="$RUNNER_TEMP/java/sample-plants" \
             pnpm --filter @msm/exporters exec vitest run test/sample-plants-and-storage.java.golden.test.ts
           test -x "$RUNNER_TEMP/java/sample-plants/gradlew"
       - name: Build the ejected sample plants and storage
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-plants
         run: ./gradlew build --no-daemon
       - name: Find the ejected sample plants and storage jar
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-plants"/build/libs/msm_sample_plants-*.jar | grep -v -e '-sources\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -818,6 +895,7 @@ jobs:
           echo "MSM_EJECTED_PLANTS_JAR=${jars[0]}" >> "$GITHUB_ENV"
       # The ejected jar starts without msm_runtime; no client class may load on a dedicated server.
       - name: Headless Fabric server check (ejected sample plants and storage)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PLANTS_JAR"
@@ -831,6 +909,7 @@ jobs:
       # and built for this version. The mobs draw with GeckoLib in a 26.3 Java project and with the
       # runtime's copied renderer in a 26.4 one.
       - name: Export batch 2 as Java projects
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           MSM_SAMPLE_VILLAGERS_JAVA_OUT="$RUNNER_TEMP/java/sample-villagers" \
             pnpm --filter @msm/exporters exec vitest run test/sample-villagers-and-fluids.java.golden.test.ts
@@ -842,15 +921,19 @@ jobs:
           test -x "$RUNNER_TEMP/java/sample-mobs-commands/gradlew"
           test -x "$RUNNER_TEMP/java/vanilla-parity-3-batch-2/gradlew"
       - name: Build the ejected sample villagers and fluids
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-villagers
         run: ./gradlew build --no-daemon
       - name: Build the ejected sample mobs and commands
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-mobs-commands
         run: ./gradlew build --no-daemon
       - name: Build the ejected batch 2 test project
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/vanilla-parity-3-batch-2
         run: ./gradlew build --no-daemon
       - name: Find the ejected batch 2 jars
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           for pair in sample-villagers:VILLAGERS sample-mobs-commands:MOBS_COMMANDS vanilla-parity-3-batch-2:BATCH_2; do
             folder="${pair%%:*}"
@@ -866,6 +949,7 @@ jobs:
       # beside them (cached by the mob export): 26.3's ejected mobs draw with it, 26.4's only in a
       # project with a "geckolib" mob; no client class may load on a dedicated server.
       - name: Headless Fabric server check (ejected sample villagers and fluids)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_VILLAGERS_JAR"
@@ -875,6 +959,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
       - name: Headless Fabric server check (ejected sample mobs and commands)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOBS_COMMANDS_JAR"
@@ -884,6 +969,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
       - name: Headless Fabric server check (ejected batch 2 test project)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_BATCH_2_JAR"
@@ -895,6 +981,7 @@ jobs:
       # The ejected portals start without msm_runtime and load sky_realm: the generated mod logs
       # "[msm_sample_portals] portal ...: dimension ... is not a level of this world" otherwise.
       - name: Headless Fabric server check (ejected sample portals)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PORTALS_JAR"
@@ -905,6 +992,7 @@ jobs:
       # The ejected particles' client classes (ModParticle, its provider, ambient particles) must
       # never load on a dedicated server (B355).
       - name: Headless Fabric server check (ejected sample particles)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PARTICLES_JAR"
@@ -916,6 +1004,7 @@ jobs:
       # with GeckoLib, so GeckoLib (cached by the mob export) goes into mods/ beside it; on 26.4
       # with the runtime's copied renderer (GeckoLib beside it too since B1219, loaded but unused).
       - name: Headless Fabric server check (ejected sample rules)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_RULES_JAR"
@@ -930,14 +1019,17 @@ jobs:
       # The sample script as a Java project (B1013, B1015): its scripts run in the ejected mod on
       # the runtime's script engine (copied), Rhino nested; built and served for this version.
       - name: Export the sample script as a Java project
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           MSM_SAMPLE_SCRIPT_JAVA_OUT="$RUNNER_TEMP/java/sample-script" \
             pnpm --filter @msm/exporters exec vitest run test/sample-script.java.golden.test.ts
           test -x "$RUNNER_TEMP/java/sample-script/gradlew"
       - name: Build the ejected sample script
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         working-directory: ${{ runner.temp }}/java/sample-script
         run: ./gradlew build --no-daemon
       - name: Find the ejected sample script jar
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: |
           mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-script"/build/libs/msm_sample_script-*.jar | grep -v -e '-sources\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -947,6 +1039,7 @@ jobs:
           echo "Ejected sample-script jar: ${jars[0]}"
           echo "MSM_EJECTED_SCRIPT_JAR=${jars[0]}" >> "$GITHUB_ENV"
       - name: Headless Fabric server check (ejected sample script)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_SCRIPT_JAR"
@@ -961,17 +1054,17 @@ jobs:
       # The ejected ModDisplays logs the runtime's display warnings at start; the sample leaves no
       # display item out on purpose, so none is allowed here.
       - name: Export the sample client as a Java project
-        if: env.SAMPLE_CLIENT_EJECT == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true' && (env.SAMPLE_CLIENT_EJECT == 'true')
         run: |
           MSM_SAMPLE_CLIENT_JAVA_OUT="$RUNNER_TEMP/java/sample-client" \
             pnpm --filter @msm/exporters exec vitest run test/sample-client.java.golden.test.ts
           test -x "$RUNNER_TEMP/java/sample-client/gradlew"
       - name: Build the ejected sample client
-        if: env.SAMPLE_CLIENT_EJECT == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true' && (env.SAMPLE_CLIENT_EJECT == 'true')
         working-directory: ${{ runner.temp }}/java/sample-client
         run: ./gradlew build --no-daemon
       - name: Find the ejected sample client jar
-        if: env.SAMPLE_CLIENT_EJECT == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true' && (env.SAMPLE_CLIENT_EJECT == 'true')
         run: |
           mapfile -t jars < <(ls "$RUNNER_TEMP/java/sample-client"/build/libs/msm_sample_client-*.jar | grep -v -e '-sources\.jar$')
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -981,7 +1074,7 @@ jobs:
           echo "Ejected sample-client jar: ${jars[0]}"
           echo "MSM_EJECTED_CLIENT_JAR=${jars[0]}" >> "$GITHUB_ENV"
       - name: Headless Fabric server check (ejected sample client)
-        if: env.SAMPLE_CLIENT_EJECT == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true' && (env.SAMPLE_CLIENT_EJECT == 'true')
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_CLIENT_JAR"
@@ -992,6 +1085,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-mob"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mod, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-mod/msm_sample_mod.jar"
@@ -1001,6 +1095,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mod, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOD_JAR"
@@ -1010,6 +1105,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mob, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-mob/msm_sample_mob.jar"
@@ -1019,6 +1115,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mob, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOB_JAR"
@@ -1031,6 +1128,7 @@ jobs:
       # movement, ranged attacks, variants and the boss bar, black-box, on the content jar of
       # every version (GeckoLib nested on both since B1219) and on the ejected jar.
       - name: Parity GameTests (sample creatures, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-creatures/msm_sample_creatures.jar"
@@ -1040,6 +1138,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample creatures, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_CREATURES_JAR"
@@ -1053,6 +1152,7 @@ jobs:
       # redstone machines, the furnace menu, experience and the event lines, black-box, on the
       # content jar of every version and on the ejected jar.
       - name: Parity GameTests (sample machines, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-machines/msm_sample_machines.jar"
@@ -1062,6 +1162,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample machines, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MACHINES_JAR"
@@ -1078,6 +1179,7 @@ jobs:
       # sky_realm is missing and the tests check that nobody goes there; --allow-line lets only
       # that warning pass (the ejected mod logs it under its own id, which is not checked).
       - name: Parity GameTests (sample portals, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-portals/msm_sample_portals.jar"
@@ -1088,6 +1190,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample portals, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PORTALS_JAR"
@@ -1104,6 +1207,7 @@ jobs:
       # content jar only: sample_particles_* matches both classes, sample_particles_parity_test_*
       # only the first.
       - name: Parity GameTests (sample particles, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-particles/msm_sample_particles.jar"
@@ -1113,6 +1217,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample particles, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PARTICLES_JAR"
@@ -1129,6 +1234,7 @@ jobs:
       # day but not at night) on the content jar only: sample_rules_* matches both classes,
       # sample_rules_parity_test_* only the first. The welcome title has no server readback.
       - name: Parity GameTests (sample rules, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-rules/msm_sample_rules.jar"
@@ -1138,6 +1244,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample rules, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_RULES_JAR"
@@ -1154,6 +1261,7 @@ jobs:
       # actions and the HUD sync, black-box, on the content jar of every version only (vehicles are
       # not ejected, ADR 0091 D7). The test's spectator press is dropped with the one warning allowed.
       - name: Parity GameTests (sample vehicles, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-vehicles/msm_sample_vehicles.jar"
@@ -1176,6 +1284,7 @@ jobs:
       # scripts are not ejected: sample_vanilla_blocks_* matches both classes,
       # sample_vanilla_blocks_parity_test_* only the first.
       - name: Parity GameTests (sample vanilla blocks, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-vanilla-blocks/msm_sample_vanilla_blocks.jar"
@@ -1188,6 +1297,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample vanilla blocks, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_VANILLA_BLOCKS_JAR"
@@ -1209,6 +1319,7 @@ jobs:
       # jar (the eject covers professions, fluids and storage since B537 and B537b, traders and
       # shoulder pets since the eject of 2c).
       - name: Parity GameTests (sample villagers and fluids, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-villagers/msm_sample_villagers.jar"
@@ -1221,6 +1332,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample villagers and fluids, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_VILLAGERS_JAR"
@@ -1240,6 +1352,7 @@ jobs:
       # on both too since B541 (the eject writes the rules since B537): sample_plants_and_storage_*
       # matches both classes.
       - name: Parity GameTests (sample plants and storage, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-plants/msm_sample_plants.jar"
@@ -1252,6 +1365,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample plants and storage, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_PLANTS_JAR"
@@ -1272,6 +1386,7 @@ jobs:
       # content jar of every version and, since scripts are ejected (B1013), on the ejected jar
       # (sample_mobs_and_commands_* matches both classes; GeckoLib is nested by the 26.3 ejected build).
       - name: Parity GameTests (sample mobs and commands, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-mobs-commands/msm_sample_mobs.jar"
@@ -1284,6 +1399,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample mobs and commands, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_MOBS_COMMANDS_JAR"
@@ -1302,6 +1418,7 @@ jobs:
       # server makes its own world and reads no datapacks folder), where the rules' effects are
       # checked absent and the lucky block unregistered. No ejected run: games are data pack files.
       - name: Parity GameTests (sample game modes, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-game-modes/msm_sample_game_modes.jar"
@@ -1311,6 +1428,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample game modes, vanilla data pack)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-game-modes/msm_sample_game_modes_pack.jar"
@@ -1328,6 +1446,7 @@ jobs:
       # passes at once (its name matches the filter sample_rules_* above), so each run must also
       # log its count with every scenario green. The `paper` column is engine-paper.yml's (B1106).
       - name: Parity GameTests (sample rules for Paper)
+        if: steps.facts.outputs.content == 'true'
         shell: bash
         run: |
           out="$RUNNER_TEMP/sample-rules-paper"
@@ -1363,7 +1482,7 @@ jobs:
       # types of batch 3, the game night chosen by its pads and by the menu, seven more costs).
       # No ejected run: games are data pack files.
       - name: Parity GameTests (sample community games, content jar)
-        if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
+        if: steps.facts.outputs.content == 'true' && (hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != '')
         run: |
           while read -r folder namespace tests; do
             node tools/run-fabric-server/index.ts \
@@ -1376,7 +1495,7 @@ jobs:
               --cache ~/.cache/msm-fabric-server < /dev/null
           done < <(cat "$RUNNER_TEMP/sample-community-games/games.txt" "$RUNNER_TEMP/sample-community-games/variants.txt")
       - name: Parity GameTests (sample community games, vanilla data pack)
-        if: hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != ''
+        if: steps.facts.outputs.content == 'true' && (hashFiles('packages/exporters/test/sample-community-games.golden.test.ts') != '')
         run: |
           while read -r folder namespace tests; do
             node tools/run-fabric-server/index.ts \
@@ -1392,6 +1511,7 @@ jobs:
       # behaviour (ADR 0065) on every version; since B1013 the scripts are ejected too, so the
       # ejected jar runs the same tests.
       - name: Parity GameTests (sample script, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-script/msm_sample_script.jar"
@@ -1401,6 +1521,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample script, ejected jar)
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_SCRIPT_JAR"
@@ -1417,6 +1538,7 @@ jobs:
       # called from chat, the fluid, the portal's transition, the thrown item) on the content jar of
       # every version and on the ejected jar once the eject carries the client features (B1014).
       - name: Parity GameTests (sample client, content jar)
+        if: steps.facts.outputs.content == 'true'
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$RUNNER_TEMP/sample-client/msm_sample_client.jar"
@@ -1429,7 +1551,7 @@ jobs:
           --work "$RUNNER_TEMP/fabric-server-parity"
           --cache ~/.cache/msm-fabric-server
       - name: Parity GameTests (sample client, ejected jar)
-        if: env.SAMPLE_CLIENT_EJECT == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true' && (env.SAMPLE_CLIENT_EJECT == 'true')
         run: >-
           node tools/run-fabric-server/index.ts
           --jar "$MSM_EJECTED_CLIENT_JAR"
@@ -1447,6 +1569,7 @@ jobs:
       # against twin levels without carvers: 3 to 5 minutes a version on the cloud machine (the
       # fixture's README), so bounded at 15.
       - name: Worldgen parity GameTest (fixtures/worldgen-parity)
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         timeout-minutes: 15
         run: ./gradlew -p parity worldgenParity -Pmc=${{ matrix.mc }} --no-daemon
@@ -1461,6 +1584,7 @@ jobs:
       # `-PupdateWorldDesignerParity` rewrites the file. 10 to 13 minutes a version on the cloud
       # machine (README of the fixture; about 6 to 8 on CI's runner by B928's factor), bounded at 35.
       - name: World designer parity GameTest (fixtures/world-designer-parity)
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         timeout-minutes: 35
         run: ./gradlew -p parity worldDesignerParity -Pmc=${{ matrix.mc }} --no-daemon
@@ -1472,6 +1596,7 @@ jobs:
       # Also, with the same jar, the carved-cell gates of parity.test.ts (fixtures/worldgen-parity)
       # and carvers-parity.test.ts (B1030's datasets), which skip without a jar elsewhere.
       - name: World designer parity through the preview engine
+        if: steps.facts.outputs.content == 'true'
         timeout-minutes: 30
         run: pnpm --filter @msm/terrain exec vitest run test/design-parity.test.ts test/parity.test.ts test/carvers-parity.test.ts
       # Live views parity (B607, ADR 0120 D9): LiveViewsDataParityTest rolls each loot table of
@@ -1481,6 +1606,7 @@ jobs:
       # pack as a mod jar of its own, and compares with expectations.json (rates within B600's 2L1
       # tolerance). `-PupdateLiveViewsParity` rewrites the file. Under a minute a version.
       - name: Live views parity GameTest (fixtures/live-views)
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         run: ./gradlew -p parity liveViewsParity -Pmc=${{ matrix.mc }} --no-daemon
       # Structures parity (B639, ADR 0122 D9): StructuresParityTest asks the real server for 450
@@ -1490,6 +1616,7 @@ jobs:
       # expectations.json (B634's 4S8 tolerance). `-PupdateStructuresParity` rewrites the file.
       # About a minute a version.
       - name: Structures parity GameTest (fixtures/structures-parity)
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         run: ./gradlew -p parity structuresParity -Pmc=${{ matrix.mc }} --no-daemon
       # Redstone parity (B909, ADR 0138 D2): RedstoneParityTest builds every case of
@@ -1502,6 +1629,7 @@ jobs:
       # (fixtures/redstone-parity/record.sh). 163 cases in about two minutes a version (2 min 14 s
       # measured by B1086 off CI); bounded at 12.
       - name: Redstone parity GameTest (fixtures/redstone-parity)
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         timeout-minutes: 12
         run: ./gradlew -p parity redstoneParity -Pmc=${{ matrix.mc }} -PruntimeJar="$MSM_RUNTIME_JAR" --no-daemon
@@ -1511,6 +1639,7 @@ jobs:
       # fixtures/redstone-parity/write_sweep.ts from @msm/targets). Under half a minute a version
       # off CI (22 s and 29 s); bounded at 6.
       - name: Piston sweep GameTest (fixtures/redstone-parity)
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         timeout-minutes: 6
         run: ./gradlew -p parity pistonSweepParity -Pmc=${{ matrix.mc }} -PruntimeJar="$MSM_RUNTIME_JAR" --no-daemon
@@ -1520,6 +1649,7 @@ jobs:
       # and entity with expectations.json; keep (two parts) twice at once; the cottage's four over
       # land not loaded. About a minute a version off CI; bounded at 6.
       - name: Sample buildings parity GameTest (fixtures/sample-buildings)
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         timeout-minutes: 6
         run: ./gradlew -p parity sampleBuildingsParity -Pmc=${{ matrix.mc }} --no-daemon
@@ -1529,6 +1659,7 @@ jobs:
       # villagers claim the beds and bells, then Take it back out (tools/run-fabric-server/
       # vanilla-buildings.ts). Three server starts, about three minutes; bounded at 10.
       - name: Headless vanilla server check (a building written into a save)
+        if: steps.facts.outputs.content == 'true'
         timeout-minutes: 10
         run: >-
           node tools/run-fabric-server/vanilla-buildings.ts
@@ -1541,88 +1672,90 @@ jobs:
       # committed, and @msm/terrain's vanilla-parity test plays it through the engine with this
       # version's Loom cache client jar. It prints every rate and fails only below D13's floor.
       - name: Live worldgen against vanilla settings (measure)
+        if: steps.facts.outputs.content == 'true'
         working-directory: engine-mod
         run: ./gradlew -p parity worldgenVanilla -Pmc=${{ matrix.mc }} --no-daemon
       - name: Live worldgen against vanilla settings (compare)
+        if: steps.facts.outputs.content == 'true'
         env:
           MSM_WORLDGEN_VANILLA: ${{ github.workspace }}/engine-mod/parity/build/worldgen-vanilla/measured.json
         run: |
           test -f "$MSM_WORLDGEN_VANILLA"
           pnpm --filter @msm/terrain exec vitest run test/vanilla-parity.test.ts
       # Artifact names carry the version: matrix jobs may not upload the same name twice.
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-mod-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-mod/msm_sample_mod.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-mob-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-mob/msm_sample_mob.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-creatures-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-creatures/msm_sample_creatures.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-machines-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-machines/msm_sample_machines.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-portals-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-portals/msm_sample_portals.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-particles-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-particles/msm_sample_particles.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-rules-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-rules/msm_sample_rules.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-vehicles-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-vehicles/msm_sample_vehicles.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-vanilla-blocks-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-vanilla-blocks/msm_sample_vanilla_blocks.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-villagers-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-villagers/msm_sample_villagers.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-plants-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-plants/msm_sample_plants.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-mobs-commands-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-mobs-commands/msm_sample_mobs.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-game-modes-mc${{ matrix.mc }}
@@ -1630,7 +1763,7 @@ jobs:
             ${{ runner.temp }}/sample-game-modes/msm_sample_game_modes.jar
             ${{ runner.temp }}/sample-game-modes/msm_sample_game_modes.zip
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-community-games-mc${{ matrix.mc }}
@@ -1649,19 +1782,19 @@ jobs:
             ${{ runner.temp }}/sample-community-games/msm_sample_hide_and_seek.jar
             ${{ runner.temp }}/sample-community-games/msm_sample_build_battle.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-script-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-script/msm_sample_script.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-sample-client-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/sample-client/msm_sample_client.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && steps.facts.outputs.eject == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: msm-ejected-jars-mc${{ matrix.mc }}
@@ -1680,13 +1813,13 @@ jobs:
             ${{ runner.temp }}/java/sample-script/build/libs/*.jar
             ${{ runner.temp }}/java/sample-client/build/libs/*.jar
           if-no-files-found: ignore
-      - if: always()
+      - if: steps.facts.outputs.content == 'true' && (always())
         uses: actions/upload-artifact@v7
         with:
           name: parity-gametest-reports-mc${{ matrix.mc }}
           path: ${{ runner.temp }}/parity-reports
           if-no-files-found: ignore
-      - if: failure()
+      - if: steps.facts.outputs.content == 'true' && (failure())
         uses: actions/upload-artifact@v7
         with:
           name: engine-mod-logs-mc${{ matrix.mc }}

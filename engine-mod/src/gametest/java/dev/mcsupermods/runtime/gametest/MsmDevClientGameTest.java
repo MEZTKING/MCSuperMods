@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.gametest;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.client.dev.DevClient;
 import dev.mcsupermods.runtime.client.dev.DevWorldSettings;
 import dev.mcsupermods.runtime.dev.DevMode;
@@ -238,7 +239,7 @@ public class MsmDevClientGameTest implements FabricClientGameTest {
 
     private static void waitForWorld(ClientGameTestContext context) {
         context.waitFor(mc -> mc.level != null && mc.player != null && mc.getSingleplayerServer() != null
-                && !(mc.gui.screen() instanceof LevelLoadingScreen), OPEN_TICKS);
+                && !(ClientCalls.screen(mc) instanceof LevelLoadingScreen), OPEN_TICKS);
     }
 
     private static JsonObject status(Path dev) {

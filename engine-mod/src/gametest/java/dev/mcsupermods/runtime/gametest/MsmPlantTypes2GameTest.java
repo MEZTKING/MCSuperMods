@@ -36,7 +36,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -44,7 +43,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CakeBlock;
@@ -269,7 +267,7 @@ public class MsmPlantTypes2GameTest {
         // Bone meal ages the young bush by one.
         ServerLevel level = helper.getLevel();
         BlockPos abs = helper.absolutePos(at);
-        ((MsmBerryBushBlock) bush).performBonemeal(level, RandomSource.create(445L), abs, level.getBlockState(abs), BonemealSource.INTERACTION);
+        TestCalls.performBonemeal((MsmBerryBushBlock) bush, level, RandomSource.create(445L), abs, level.getBlockState(abs));
         helper.assertValueEqual(level.getBlockState(abs).getValue(SweetBerryBushBlock.AGE), 1, "age after bone meal");
         helper.succeed();
     }
@@ -304,8 +302,8 @@ public class MsmPlantTypes2GameTest {
         helper.setBlock(soft.below(), Blocks.GRASS_BLOCK);
         helper.setBlock(at, block("plant2_berry_bush").defaultBlockState().setValue(SweetBerryBushBlock.AGE, 2));
         helper.setBlock(soft, block("plant2_berry_bush_soft").defaultBlockState().setValue(SweetBerryBushBlock.AGE, 2));
-        Zombie hurt = helper.spawn(EntityTypes.ZOMBIE, at);
-        Zombie spared = helper.spawn(EntityTypes.ZOMBIE, soft);
+        Zombie hurt = helper.spawn(TestEntityTypes.ZOMBIE, at);
+        Zombie spared = helper.spawn(TestEntityTypes.ZOMBIE, soft);
         ServerLevel level = helper.getLevel();
         for (Zombie z : List.of(hurt, spared)) {
             z.setNoAi(true);
@@ -335,16 +333,15 @@ public class MsmPlantTypes2GameTest {
         ServerLevel level = helper.getLevel();
         BlockPos lower = helper.absolutePos(floor.above());
         collectDrops(helper, floor);
-        helper.assertTrue(((MsmTallPlantBlock) tall).isValidBonemealTarget(level, lower, level.getBlockState(lower), BonemealSource.INTERACTION),
+        helper.assertTrue(TestCalls.isValidBonemealTarget((MsmTallPlantBlock) tall, level, lower, level.getBlockState(lower)),
                 "drop_copy takes no bone meal");
-        ((MsmTallPlantBlock) tall).performBonemeal(level, RandomSource.create(1L), lower, level.getBlockState(lower), BonemealSource.INTERACTION);
+        TestCalls.performBonemeal((MsmTallPlantBlock) tall, level, RandomSource.create(1L), lower, level.getBlockState(lower));
         helper.assertValueEqual(collectDrops(helper, floor), Map.of(id("plant2_tall_plant").toString(), 1), "bone meal copy");
         Block grass = block("plant2_tall_grass");
         helper.setBlock(new BlockPos(3, 1, 1), Blocks.GRASS_BLOCK);
         BlockPos grassLower = helper.absolutePos(new BlockPos(3, 2, 1));
         DoublePlantBlock.placeAt(level, grass.defaultBlockState(), grassLower, Block.UPDATE_ALL);
-        helper.assertFalse(((MsmTallPlantBlock) grass).isValidBonemealTarget(level, grassLower, level.getBlockState(grassLower),
-                BonemealSource.INTERACTION), "bonemeal none takes bone meal");
+        helper.assertFalse(TestCalls.isValidBonemealTarget((MsmTallPlantBlock) grass, level, grassLower, level.getBlockState(grassLower)), "bonemeal none takes bone meal");
         // Breaking the upper half takes the lower one too.
         level.destroyBlock(helper.absolutePos(floor.above(2)), false);
         helper.assertBlockNotPresent(tall, floor.above());
@@ -439,7 +436,7 @@ public class MsmPlantTypes2GameTest {
         helper.assertTrue(spread > 1, "the vine did not spread: " + spread);
         helper.assertValueEqual(stillCount, 1, "the still vine spread");
         // Climbing comes from #minecraft:climbable.
-        Zombie climber = helper.spawn(EntityTypes.ZOMBIE, still);
+        Zombie climber = helper.spawn(TestEntityTypes.ZOMBIE, still);
         climber.setNoAi(true);
         helper.succeedWhen(() -> helper.assertTrue(climber.onClimbable(), "not climbing the vine at " + climber.blockPosition()));
     }
@@ -471,7 +468,7 @@ public class MsmPlantTypes2GameTest {
         BlockPos centre = new BlockPos(4, 2, 4);
         helper.setBlock(centre, pickle.defaultBlockState().setValue(SeaPickleBlock.WATERLOGGED, true));
         BlockPos abs = helper.absolutePos(centre);
-        ((MsmSeaPickleBlock) pickle).performBonemeal(level, RandomSource.create(445L), abs, level.getBlockState(abs), BonemealSource.INTERACTION);
+        TestCalls.performBonemeal((MsmSeaPickleBlock) pickle, level, RandomSource.create(445L), abs, level.getBlockState(abs));
         helper.assertValueEqual(level.getBlockState(abs).getValue(SeaPickleBlock.PICKLES), 4, "the clump after bone meal");
         int ours = 0;
         for (BlockPos p : BlockPos.betweenClosed(helper.absolutePos(new BlockPos(2, 1, 2)), helper.absolutePos(new BlockPos(6, 3, 6)))) {
@@ -540,8 +537,7 @@ public class MsmPlantTypes2GameTest {
         helper.setBlock(support, Blocks.OAK_LOG);
         helper.setBlock(at, westLogs);
         BlockPos abs = helper.absolutePos(at);
-        ((MsmCocoaBlock) block("plant2_cocoa_logs")).performBonemeal(level, RandomSource.create(1L), abs, level.getBlockState(abs),
-                BonemealSource.INTERACTION);
+        TestCalls.performBonemeal((MsmCocoaBlock) block("plant2_cocoa_logs"), level, RandomSource.create(1L), abs, level.getBlockState(abs));
         helper.assertValueEqual(level.getBlockState(abs).getValue(CocoaBlock.AGE), 1, "age after bone meal");
         RandomSource random = RandomSource.create(445L);
         helper.succeedWhen(() -> {

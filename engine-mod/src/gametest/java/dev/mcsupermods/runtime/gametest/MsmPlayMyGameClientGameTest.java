@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.gametest;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.client.dev.DevClient;
 import dev.mcsupermods.runtime.client.dev.DevWorldSettings;
 import dev.mcsupermods.runtime.dev.DevFiles;
@@ -98,8 +99,8 @@ public class MsmPlayMyGameClientGameTest implements FabricClientGameTest {
             check(server.getWorldData().getDifficulty() == Difficulty.HARD, "difficulty " + server.getWorldData().getDifficulty());
             check(!server.getWorldData().isHardcore(), "hardcore");
             check(server.getWorldData().isAllowCommands(), "commands are off");
-            check(server.getWorldGenSettings().options().generateStructures(), "structures are off");
-            check(!server.getWorldGenSettings().options().generateBonusChest(), "a bonus chest");
+            check(TestCalls.worldOptions(server).generateStructures(), "structures are off");
+            check(!TestCalls.worldOptions(server).generateBonusChest(), "a bonus chest");
             long seed = server.overworld().getSeed();
             check(seed != DevWorldSettings.SEED, "the test world's fixed seed");
             check(server.overworld().getChunkSource().getGenerator() instanceof FlatLevelSource,
@@ -250,7 +251,7 @@ public class MsmPlayMyGameClientGameTest implements FabricClientGameTest {
 
     private static void waitForWorld(ClientGameTestContext context) {
         context.waitFor(mc -> mc.level != null && mc.player != null && mc.getSingleplayerServer() != null
-                && !(mc.gui.screen() instanceof LevelLoadingScreen), OPEN_TICKS);
+                && !(ClientCalls.screen(mc) instanceof LevelLoadingScreen), OPEN_TICKS);
     }
 
     private static JsonObject status(Path dev) {

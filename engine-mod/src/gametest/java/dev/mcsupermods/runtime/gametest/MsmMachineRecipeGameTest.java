@@ -83,7 +83,7 @@ public class MsmMachineRecipeGameTest {
         helper.assertFalse(r.matches(new MachineInput(new ItemStack(Items.ANDESITE)), level), "matched one andesite (count 2)");
         helper.assertTrue(r.matches(new MachineInput(new ItemStack(Items.ANDESITE, 2)), level), "did not match two andesite");
         helper.assertFalse(r.matches(new MachineInput(new ItemStack(Items.GRANITE, 2)), level), "matched granite");
-        helper.assertTrue(r.assemble(new MachineInput(new ItemStack(Items.ANDESITE, 2))).is(Items.DIORITE), "result");
+        helper.assertTrue(TestCalls.assemble(r, new MachineInput(new ItemStack(Items.ANDESITE, 2)), level).is(Items.DIORITE), "result");
         Optional<RecipeHolder<?>> gravel = level.recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, id("machine/grinder/gravel")));
         helper.assertTrue(gravel.isPresent() && gravel.get().value() instanceof MsmMachineRecipe g && g.time().isEmpty()
                 && g.experience() == 2.0f && g.count() == 1, "gravel recipe defaults: " + gravel);
@@ -92,7 +92,7 @@ public class MsmMachineRecipeGameTest {
 
     private static DataResult<Recipe<?>> decode(GameTestHelper helper, String json) {
         RegistryOps<JsonElement> ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
-        return Recipe.DIRECT_CODEC.parse(ops, JsonParser.parseString(json));
+        return TestCalls.recipeCodec().parse(ops, JsonParser.parseString(json));
     }
 
     /** The format's rules with vanilla's ingredient and result codecs (the corpus cases the JUnit stand-ins cannot prove). */

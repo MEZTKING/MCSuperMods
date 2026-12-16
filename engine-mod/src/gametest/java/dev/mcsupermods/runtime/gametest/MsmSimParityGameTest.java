@@ -11,6 +11,7 @@ import dev.mcsupermods.runtime.events.Action;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
+import dev.mcsupermods.runtime.registry.inventory.BagMenus.Click;
 import dev.mcsupermods.runtime.registry.weathering.Weathering;
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -45,7 +46,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -136,7 +136,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>With {@code -PupdateSimParity} ({@code msm.sim.parity.update}) nothing is compared: each scenario writes the
  * values it saw back into the file, keeping the positions and the property names listed.
  */
-public class MsmSimParityGameTest {
+public class MsmSimParityGameTest extends SimParityLightTests {
     private static final String NS = "sim_parity";
     private static final int MAX_TICKS = 200;
     /** A source scenario's limit: the longest waits a furnace's three items (610 ticks). */
@@ -726,32 +726,32 @@ public class MsmSimParityGameTest {
 
     // Source scenarios (B1175)
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightTorchInAClosedRoom(GameTestHelper helper) {
         play(helper, "light_torch_in_a_closed_room");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightTwoSourcesMeet(GameTestHelper helper) {
         play(helper, "light_two_sources_meet");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightLampSwitchedOnAndOff(GameTestHelper helper) {
         play(helper, "light_lamp_switched_on_and_off");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightGoesWhenTheTorchIsBroken(GameTestHelper helper) {
         play(helper, "light_goes_when_the_torch_is_broken");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightThroughABottomSlabInAWall(GameTestHelper helper) {
         play(helper, "light_through_a_bottom_slab_in_a_wall");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightSkyThroughAGlassRoof(GameTestHelper helper) {
         play(helper, "light_sky_through_a_glass_roof");
     }
@@ -821,42 +821,42 @@ public class MsmSimParityGameTest {
         play(helper, "portal_frame_too_narrow_is_refused");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightTorchInTheOpen(GameTestHelper helper) {
         play(helper, "light_torch_in_the_open");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightFlowsOutOfABrokenWall(GameTestHelper helper) {
         play(helper, "light_flows_out_of_a_broken_wall");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightSkyUnderLeaves(GameTestHelper helper) {
         play(helper, "light_sky_under_leaves");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightSkyDownAWaterColumn(GameTestHelper helper) {
         play(helper, "light_sky_down_a_water_column");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightSkyUnderAStoneRoof(GameTestHelper helper) {
         play(helper, "light_sky_under_a_stone_roof");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightFromTheLightBlock(GameTestHelper helper) {
         play(helper, "light_from_the_light_block");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightThroughStairsInATunnel(GameTestHelper helper) {
         play(helper, "light_through_stairs_in_a_tunnel");
     }
 
-    @GameTest(maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void lightSkyThroughThinBlocks(GameTestHelper helper) {
         play(helper, "light_sky_through_thin_blocks");
     }
@@ -999,10 +999,13 @@ public class MsmSimParityGameTest {
             helper.assertTrue(inFile.add(name), "scenario " + name + " is listed twice");
         }
         TreeSet<String> tests = new TreeSet<>();
-        for (Method method : MsmSimParityGameTest.class.getDeclaredMethods()) {
-            if (method.isAnnotationPresent(GameTest.class) && !method.getName().equals("everyScenarioHasAGameTest")
-                    && !method.getName().equals("fixtureModIsLoaded")) {
-                tests.add(snakeCase(method.getName()));
+        // The light scenarios' tests are declared by the version's SimParityLightTests (their annotation is a seam).
+        for (Class<?> type = MsmSimParityGameTest.class; type != Object.class; type = type.getSuperclass()) {
+            for (Method method : type.getDeclaredMethods()) {
+                if (method.isAnnotationPresent(GameTest.class) && !method.getName().equals("everyScenarioHasAGameTest")
+                        && !method.getName().equals("fixtureModIsLoaded")) {
+                    tests.add(snakeCase(method.getName()));
+                }
             }
         }
         helper.assertValueEqual(tests, inFile, "GameTests against the scenarios of scenarios.json");
@@ -1359,8 +1362,8 @@ public class MsmSimParityGameTest {
                     AbstractContainerMenu menu = openMenu(where);
                     boolean shift = step.has("shift") && step.get("shift").getAsBoolean();
                     int button = step.has("button") && step.get("button").getAsString().equals("right") ? 1 : 0;
-                    menu.clicked(menuSlot(menu, step.get("where").getAsString(), step.get("slot"), where), button,
-                            shift ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP, player);
+                    TestCalls.click(menu, menuSlot(menu, step.get("where").getAsString(), step.get("slot"), where), button,
+                            shift ? Click.QUICK_MOVE : Click.PICKUP, player);
                     menu.broadcastChanges();
                 }
                 case "close" -> player.closeContainer();

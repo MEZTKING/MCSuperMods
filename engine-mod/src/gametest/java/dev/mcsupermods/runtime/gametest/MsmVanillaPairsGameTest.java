@@ -122,7 +122,7 @@ public class MsmVanillaPairsGameTest {
         helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "honeycomb left");
         tool(helper, block("vp_waxed"), new ItemStack(Items.IRON_AXE), Blocks.CALCITE);
         // Vanilla copper still waxes as vanilla's.
-        tool(helper, Blocks.COPPER_BLOCK.weathering().unaffected(), new ItemStack(Items.HONEYCOMB), Blocks.COPPER_BLOCK.waxed().unaffected());
+        tool(helper, TestVanilla.COPPER_BLOCK, new ItemStack(Items.HONEYCOMB), TestVanilla.WAXED_COPPER_BLOCK);
         helper.succeed();
     }
 
@@ -183,7 +183,7 @@ public class MsmVanillaPairsGameTest {
     @GameTest(maxTicks = 40)
     public void aVanillaCopperBlockAgesIntoTheNextStageWhereTheVersionAllows(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockState grate = Blocks.COPPER_GRATE.weathering().oxidized().defaultBlockState();
+        BlockState grate = TestVanilla.OXIDIZED_COPPER_GRATE.defaultBlockState();
         if (!VanillaPairs.agesVanillaBlocks()) {
             helper.assertFalse(grate.isRandomlyTicking(), "26.4: the last copper stage ticks");
             helper.succeed();

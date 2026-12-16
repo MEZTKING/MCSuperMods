@@ -11,14 +11,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -75,7 +73,7 @@ public class MsmScriptApi14GameTest {
     @GameTest
     public void weatherAndTimeOfDay(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();
-        WeatherData weather = server.getWeatherData();
+        WeatherView weather = TestCalls.weather(server);
         ServerLevel level = helper.getLevel();
         try {
             run(helper, "api14_rain");
@@ -83,8 +81,7 @@ public class MsmScriptApi14GameTest {
             helper.assertValueEqual(weather.getRainTime(), 600, "rain time (30 s)");
             helper.assertValueEqual(weather.getClearWeatherTime(), 0, "clear time while raining");
             run(helper, "api14_report");
-            long day = Math.floorMod(level.dimensionType().defaultClock().isPresent() ? level.getDefaultClockTime()
-                    : level.getOverworldClockTime(), 24000L);
+            long day = Math.floorMod(TestCalls.dayTime(level), 24000L);
             String nether = server.getLevel(Level.NETHER) == null ? "none" : "false false";
             helper.assertValueEqual(logged(helper, "report "), "report true false " + day + " nether " + nether, "report in rain");
 
@@ -104,7 +101,7 @@ public class MsmScriptApi14GameTest {
             long dayTime = Long.parseLong(parts[3]);
             helper.assertTrue(dayTime >= 0 && dayTime < 24000, "dayTime " + dayTime + " is 0 to 23999");
         } finally {
-            server.setWeatherParameters(6000, 0, false, false);
+            TestCalls.setWeather(server, 6000, 0, false, false);
         }
         helper.succeed();
     }
@@ -114,7 +111,7 @@ public class MsmScriptApi14GameTest {
         BlockPos side = AT.east();
         helper.setBlock(AT, Blocks.DIRT);
         helper.setBlock(side, Blocks.DIRT);
-        Sheep sheep = helper.spawn(EntityTypes.SHEEP, AT.west().above());
+        Sheep sheep = helper.spawn(TestEntityTypes.SHEEP, AT.west().above());
         sheep.setNoAi(true);
         float before = sheep.getHealth();
         run(helper, "api14_explode_soft");
@@ -158,7 +155,7 @@ public class MsmScriptApi14GameTest {
 
     @GameTest
     public void removeDiscardsMobsButNotPlayers(GameTestHelper helper) {
-        Sheep sheep = helper.spawn(EntityTypes.SHEEP, AT);
+        Sheep sheep = helper.spawn(TestEntityTypes.SHEEP, AT);
         sheep.setNoAi(true);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         run(helper, "api14_remove", EventContext.forEntity(helper.getLevel(), sheep, player));

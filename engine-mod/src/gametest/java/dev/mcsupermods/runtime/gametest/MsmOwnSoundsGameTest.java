@@ -26,7 +26,6 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -293,7 +292,7 @@ public class MsmOwnSoundsGameTest {
             helper.assertFalse(helper.getBlockState(plate).getValue(BlockStateProperties.POWERED),
                     "an item pressed a plate only mobs press (plate_sensitivity: mobs over a wooden base)");
             item.discard();
-            Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, plate);
+            Pig pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, plate);
             helper.runAfterDelay(20, () -> {
                 helper.assertTrue(helper.getBlockState(plate).getValue(BlockStateProperties.POWERED), "a mob did not press the plate");
                 pig.discard();

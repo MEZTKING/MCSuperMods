@@ -1,0 +1,5 @@
+{
+  "setup": "msm_runtime_gametest:b528_normal_setup",
+  "teardown": "msm_runtime_gametest:difficulty_teardown",
+  "type": "minecraft:function"
+}

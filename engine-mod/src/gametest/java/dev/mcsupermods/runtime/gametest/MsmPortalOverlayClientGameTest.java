@@ -71,7 +71,7 @@ public class MsmPortalOverlayClientGameTest implements FabricClientGameTest {
             build(server);
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setGameMode(GameType.SURVIVAL));
             stand(context, world, VANILLA_X + 1.0, Z - 2.5);
-            world.getConnection().waitForChunksRender();
+            ClientTestCalls.waitForChunksRender(world);
             vanillaMaximum(context, world);
             own(context, world);
             tint(context, world);
@@ -109,7 +109,7 @@ public class MsmPortalOverlayClientGameTest implements FabricClientGameTest {
 
     private static void stand(ClientGameTestContext context, TestSingleplayerContext world, double x, double z) {
         world.getServer().runCommand(String.format(Locale.ROOT, "tp @a %.2f %d %.2f 0 0", x, Y, z));
-        context.getInput().lookAt(0, 0);
+        ClientTestCalls.lookAt(context, 0, 0);
     }
 
     private static float vanillaIntensity(Minecraft mc) {

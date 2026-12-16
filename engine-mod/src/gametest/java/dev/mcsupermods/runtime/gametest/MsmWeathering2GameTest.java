@@ -20,7 +20,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -120,7 +119,7 @@ public class MsmWeathering2GameTest {
     public void eachNewTypeAgesAtVanillaCoppersRateAndKeepsItsState(GameTestHelper helper) {
         int n = 20000;
         BlockState[] into = new BlockState[1];
-        double copper = rate(helper, Blocks.COPPER_BLOCK.weathering().unaffected().defaultBlockState(), n, into);
+        double copper = rate(helper, TestVanilla.COPPER_BLOCK.defaultBlockState(), n, into);
         Map<String, Double> rates = new LinkedHashMap<>();
         rates.put("copper", copper);
         for (String type : TYPES) {
@@ -256,7 +255,7 @@ public class MsmWeathering2GameTest {
     }
 
     private static void strike(GameTestHelper helper, BlockPos rel) {
-        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+        LightningBolt bolt = TestEntityTypes.LIGHTNING_BOLT.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         bolt.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(rel)));
         helper.getLevel().addFreshEntity(bolt);
     }
@@ -267,7 +266,7 @@ public class MsmWeathering2GameTest {
      */
     @GameTest(structure = ARENA, maxTicks = 600)
     public void aBoltScrapesProjectBlocksAsItScrapesVanillaCopper(GameTestHelper helper) {
-        BlockState copper = Blocks.COPPER_BLOCK.weathering().oxidized().defaultBlockState();
+        BlockState copper = TestVanilla.OXIDIZED_COPPER.defaultBlockState();
         BlockState bronze = block("weathering2_oxidized_bronze").defaultBlockState();
         int strikes = 12;
         List<Map<String, String>> vanilla = new ArrayList<>();
@@ -340,10 +339,10 @@ public class MsmWeathering2GameTest {
                     "a scraped cell " + changed));
             // Vanilla's lightning rod on the floor: the floor around the block it stands on is scraped too.
             floor(helper, weathered);
-            helper.getLevel().setBlock(helper.absolutePos(rod), Blocks.LIGHTNING_ROD.weathering().unaffected().defaultBlockState(), 2 | 16);
+            helper.getLevel().setBlock(helper.absolutePos(rod), TestVanilla.LIGHTNING_ROD.defaultBlockState(), 2 | 16);
             strike(helper, rod.above());
             helper.runAfterDelay(12, () -> {
-                helper.assertTrue(helper.getBlockState(rod).is(Blocks.LIGHTNING_ROD.weathering().unaffected()), "vanilla's rod is "
+                helper.assertTrue(helper.getBlockState(rod).is(TestVanilla.LIGHTNING_ROD), "vanilla's rod is "
                         + helper.getBlockState(rod));
                 helper.assertFalse(changes(helper, weathered).isEmpty(), "nothing under vanilla's rod was scraped");
                 helper.succeed();
@@ -373,7 +372,7 @@ public class MsmWeathering2GameTest {
         Map<String, String> stone = changes(helper, oxidized);
         helper.assertValueEqual(stone, Map.of("0,0", "stone"), "struck stone in a project floor");
         // Vanilla copper struck in a project floor: the project neighbours are scraped.
-        level.setBlock(helper.absolutePos(MIDDLE), Blocks.COPPER_BLOCK.weathering().oxidized().defaultBlockState(), 2 | 16);
+        level.setBlock(helper.absolutePos(MIDDLE), TestVanilla.OXIDIZED_COPPER.defaultBlockState(), 2 | 16);
         Lightning.strike(level, helper.absolutePos(MIDDLE), random);
         Map<String, String> mixed = changes(helper, oxidized);
         helper.assertTrue(mixed.size() >= 2 && mixed.entrySet().stream().allMatch(e -> e.getKey().equals("0,0")

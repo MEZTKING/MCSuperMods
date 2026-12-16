@@ -23,7 +23,6 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -196,7 +195,7 @@ public class MsmMixinEventGameTest {
                 }
             }
         }
-        return helper.spawnWithNoFreeWill(EntityTypes.PIG, MID.add(2, 0, 0));
+        return helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MID.add(2, 0, 0));
     }
 
     private static int dirt(GameTestHelper helper) {
@@ -220,7 +219,7 @@ public class MsmMixinEventGameTest {
     }
 
     private static PrimedTnt tnt(GameTestHelper helper, String name) {
-        PrimedTnt tnt = helper.spawn(EntityTypes.TNT, MID);
+        PrimedTnt tnt = helper.spawn(TestEntityTypes.TNT, MID);
         tnt.setFuse(2);
         tnt.setCustomName(Component.literal(name));
         return tnt;
@@ -255,7 +254,7 @@ public class MsmMixinEventGameTest {
     @GameTest(maxTicks = 80)
     public void cancelStopsACreeper(GameTestHelper helper) {
         Mob pig = arena(helper);
-        Creeper creeper = (Creeper) helper.spawnWithNoFreeWill(EntityTypes.CREEPER, MID);
+        Creeper creeper = (Creeper) helper.spawnWithNoFreeWill(TestEntityTypes.CREEPER, MID);
         creeper.setCustomName(Component.literal("msm-cancel"));
         creeper.ignite();
         afterExplosion(helper, creeper, "minecraft:creeper", "3", pig, false);

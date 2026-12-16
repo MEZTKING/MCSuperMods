@@ -67,7 +67,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
@@ -372,7 +371,7 @@ public class MsmScriptGameTest {
     public void entityInteractCancels(GameTestHelper helper) {
         ScriptHost host = host(helper);
         ServerPlayer player = survivalPlayer(helper);
-        Mob cow = named(helper.spawnWithNoFreeWill(EntityTypes.COW, AT), "msm-interact");
+        Mob cow = named(helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT), "msm-interact");
         InteractionResult result = interactEntity(helper, player, cow);
         helper.assertTrue(result instanceof InteractionResult.Fail, "cancel() did not return FAIL: " + result);
         assertLogged(helper, host, EVENTS + "entity.interact main minecraft:cow by " + player.getName().getString());
@@ -383,7 +382,7 @@ public class MsmScriptGameTest {
     public void entityHurtCancelKeepsHealth(GameTestHelper helper) {
         ScriptHost host = host(helper);
         ServerPlayer player = survivalPlayer(helper);
-        Mob pig = named(helper.spawnWithNoFreeWill(EntityTypes.PIG, AT), "msm-hurt");
+        Mob pig = named(helper.spawnWithNoFreeWill(TestEntityTypes.PIG, AT), "msm-hurt");
         float before = pig.getHealth();
         boolean hurt = pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 4);
         helper.assertFalse(hurt, "a cancelled entity.hurt still hurt the pig");
@@ -396,7 +395,7 @@ public class MsmScriptGameTest {
     public void entityDeathNamesTheAttacker(GameTestHelper helper) {
         ScriptHost host = host(helper);
         ServerPlayer player = survivalPlayer(helper);
-        Mob zombie = named(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT), "msm-death");
+        Mob zombie = named(helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, AT), "msm-death");
         zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1000);
         helper.assertFalse(zombie.isAlive(), "zombie survived");
         assertLogged(helper, host, EVENTS + "entity.death minecraft:zombie attacker minecraft:player isPlayer=true");
@@ -412,7 +411,7 @@ public class MsmScriptGameTest {
     public void entityDeathNamesTheKillCredit(GameTestHelper helper) {
         ScriptHost host = host(helper);
         ServerPlayer player = survivalPlayer(helper);
-        Mob zombie = named(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT), "msm-kill-credit");
+        Mob zombie = named(helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, AT), "msm-kill-credit");
         // What a hit records (a mock player is invulnerable just after it joins, and the test world may be peaceful).
         player.setLastHurtByMob(zombie);
         helper.assertTrue(player.getKillCredit() == zombie, "kill credit after the hit: " + player.getKillCredit());
@@ -456,7 +455,7 @@ public class MsmScriptGameTest {
     public void entityApi(GameTestHelper helper) {
         ScriptHost host = host(helper);
         ServerPlayer player = survivalPlayer(helper);
-        Mob cow = named(helper.spawnWithNoFreeWill(EntityTypes.COW, AT), "msm-api");
+        Mob cow = named(helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT), "msm-api");
         double x = cow.getX();
         InteractionResult result = interactEntity(helper, player, cow);
         helper.assertTrue(result instanceof InteractionResult.Fail, "cancel() did not return FAIL: " + result);
@@ -466,7 +465,7 @@ public class MsmScriptGameTest {
         helper.assertTrue(speed != null && speed.getAmplifier() == 1, "speed effect: " + speed);
         helper.assertTrue(Math.abs(cow.getX() - (x + 1)) < 1e-6, "teleported by +1 x: " + x + " -> " + cow.getX());
 
-        Mob doomed = named(helper.spawnWithNoFreeWill(EntityTypes.COW, AT.east()), "msm-kill");
+        Mob doomed = named(helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT.east()), "msm-kill");
         interactEntity(helper, player, doomed);
         helper.assertFalse(doomed.isAlive(), "kill()");
         assertLogged(helper, host, "msm_test:entity: killed minecraft:cow alive=false");
@@ -568,9 +567,9 @@ public class MsmScriptGameTest {
     public void worldRunCommandRunsAtTheSpawnPointOrAt(GameTestHelper helper) {
         ScriptHost host = host(helper);
         helper.setBlock(AT, Blocks.AMETHYST_BLOCK);
-        Entity spawnMarker = helper.spawn(EntityTypes.MARKER, AT.east());
+        Entity spawnMarker = helper.spawn(TestEntityTypes.MARKER, AT.east());
         spawnMarker.addTag("msm_cmd_spawn");
-        Entity atMarker = helper.spawn(EntityTypes.MARKER, AT.west());
+        Entity atMarker = helper.spawn(TestEntityTypes.MARKER, AT.west());
         atMarker.addTag("msm_cmd_at");
         ServerPlayer player = survivalPlayer(helper);
         Vec3 spawn = helper.getLevel().getServer().createCommandSourceStack().getPosition();
@@ -601,15 +600,15 @@ public class MsmScriptGameTest {
     public void entityRunCommandRunsAsAndAtTheEntity(GameTestHelper helper) {
         ScriptHost host = host(helper);
         ServerPlayer player = survivalPlayer(helper);
-        Mob cow = named(helper.spawnWithNoFreeWill(EntityTypes.COW, AT), "msm-cmd");
+        Mob cow = named(helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT), "msm-cmd");
         cow.setYRot(-90); // facing east (+x)
         cow.setXRot(0);
         long time = helper.getLevel().getGameTime();
         InteractionResult result = interactEntity(helper, player, cow);
         helper.assertTrue(result instanceof InteractionResult.Fail, "cancel() did not return FAIL: " + result);
         assertLogged(helper, host, "msm_test:commands: entity 1 | 1 | 1 | 1 | true | false time " + time);
-        helper.assertTrue(cow.entityTags().contains("msm_cmd"), "tag @s from Entity.runCommand: " + cow.entityTags());
-        helper.assertTrue(cow.entityTags().contains("msm_ran"), "tag @s from Entity.runFunction: " + cow.entityTags());
+        helper.assertTrue(TestCalls.entityTags(cow).contains("msm_cmd"), "tag @s from Entity.runCommand: " + TestCalls.entityTags(cow));
+        helper.assertTrue(TestCalls.entityTags(cow).contains("msm_ran"), "tag @s from Entity.runFunction: " + TestCalls.entityTags(cow));
         helper.assertBlockPresent(Blocks.GOLD_BLOCK, AT.above(2));
         helper.assertBlockPresent(Blocks.DIAMOND_BLOCK, AT.above(3));
         helper.assertBlockPresent(Blocks.LAPIS_BLOCK, AT.east(2));
@@ -727,8 +726,8 @@ public class MsmScriptGameTest {
     @GameTest
     public void cancelledEntityInteractResyncsInventory(GameTestHelper helper) {
         Recorded r = recordingPlayer(helper);
-        Mob cancelled = named(helper.spawnWithNoFreeWill(EntityTypes.COW, AT), "msm-interact");
-        Mob other = named(helper.spawnWithNoFreeWill(EntityTypes.COW, AT.east(2)), "msm-resync-control");
+        Mob cancelled = named(helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT), "msm-interact");
+        Mob other = named(helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT.east(2)), "msm-resync-control");
         InteractionResult result = interactEntity(helper, r.player(), cancelled);
         helper.assertTrue(result instanceof InteractionResult.Fail, "cancel() did not return FAIL: " + result);
         helper.assertValueEqual(r.connection().resync(), List.of("inventory 0"), "resync after a cancelled entity.interact");
@@ -831,7 +830,7 @@ public class MsmScriptGameTest {
     public void dataOnMobPlayerAndStorage(GameTestHelper helper) {
         ScriptHost host = host(helper);
         ServerPlayer player = survivalPlayer(helper);
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
         EventContext ctx = EventContext.forEntity(helper.getLevel(), cow, player);
         act(host, "msm_test:data_write", ctx);
         assertLogged(helper, host, DATA + "write [[\"mob\"],[\"visits\"],true]");
@@ -848,7 +847,7 @@ public class MsmScriptGameTest {
     @GameTest
     public void dataValuesAreCopiedAndChecked(GameTestHelper helper) {
         ScriptHost host = host(helper);
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
         act(host, "msm_test:data_values", EventContext.forEntity(helper.getLevel(), cow, null));
         String key64 = "k".repeat(64);
         assertLogged(helper, host, DATA + "values {\"list\":[1,2,{\"x\":\"y\"}],\"n\":null,\"f\":1.5} true true true false true true "
@@ -877,7 +876,7 @@ public class MsmScriptGameTest {
     @GameTest
     public void namespacesDoNotSeeEachOther(GameTestHelper helper) {
         ScriptHost host = host(helper);
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
         EventContext ctx = EventContext.forEntity(helper.getLevel(), cow, null);
         act(host, "msm_test:data_ns", ctx);
         act(host, "msm_test_b:data_ns", ctx);
@@ -896,13 +895,13 @@ public class MsmScriptGameTest {
     public void mobDataSurviveSaveAndLoad(GameTestHelper helper) {
         ScriptHost host = host(helper);
         ServerLevel level = helper.getLevel();
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
         act(host, "msm_test:data_write", EventContext.forEntity(level, cow, survivalPlayer(helper)));
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
         cow.saveWithoutId(out);
         CompoundTag tag = out.buildResult();
         helper.assertTrue(tag.toString().contains("msm_runtime:script_data"), "saved tag has the attachment: " + tag);
-        Mob copy = EntityTypes.COW.create(level, EntitySpawnReason.LOAD);
+        Mob copy = TestEntityTypes.COW.create(level, EntitySpawnReason.LOAD);
         helper.assertTrue(copy != null, "no cow");
         helper.assertFalse(ScriptDataAttachment.get(copy).texts().containsKey("msm_test"), "a new cow has no data");
         copy.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
@@ -916,7 +915,7 @@ public class MsmScriptGameTest {
         ScriptHost host = host(helper);
         ServerLevel level = helper.getLevel();
         ServerPlayer player = survivalPlayer(helper);
-        act(host, "msm_test:data_write", EventContext.forEntity(level, helper.spawnWithNoFreeWill(EntityTypes.COW, AT), player));
+        act(host, "msm_test:data_write", EventContext.forEntity(level, helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT), player));
         ServerPlayer respawned = level.getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
         helper.assertTrue(respawned != player, "respawn made a new player");
         helper.assertValueEqual(ScriptDataAttachment.get(respawned).texts(), Map.of("msm_test", "{\"visits\":1}"), "respawned player data");
@@ -932,7 +931,7 @@ public class MsmScriptGameTest {
         ServerLevel level = helper.getLevel();
         ServerLevel nether = level.getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no nether");
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
         act(host, "msm_test:data_write", EventContext.forEntity(level, cow, survivalPlayer(helper)));
         Entity moved = cow.teleport(new TeleportTransition(nether, new Vec3(0.5, 80, 0.5), Vec3.ZERO, 0f, 0f, TeleportTransition.DO_NOTHING));
         helper.assertTrue(moved != null && moved != cow && moved.level() == nether, "the cow moved to the nether: " + moved);
@@ -1031,7 +1030,7 @@ public class MsmScriptGameTest {
         ScriptHost host = host(helper);
         ServerPlayer player = survivalPlayer(helper);
         player.getInventory().setSelectedSlot(0);
-        Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT);
+        Mob zombie = helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, AT);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             zombie.setItemSlot(slot, ItemStack.EMPTY);
         }
@@ -1125,7 +1124,7 @@ public class MsmScriptGameTest {
     public void bossBars(GameTestHelper helper) {
         ScriptHost host = host(helper);
         Recorded r = recordingPlayer(helper, "msm-api-bar");
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
         api(host, "api_bossbar", EventContext.forEntity(helper.getLevel(), cow, r.player()));
         assertLogged(helper, host, API + "bossbar 1 true true true 0 colour:TypeError style:TypeError noTitle:TypeError "
                 + "badId:TypeError notPlayer:TypeError 33rd:RangeError replace:ok true 0");
@@ -1167,9 +1166,9 @@ public class MsmScriptGameTest {
         ScriptHost host = host(helper);
         ServerLevel level = helper.getLevel();
         ServerPlayer player = survivalPlayer(helper);
-        Mob credited = helper.spawnWithNoFreeWill(EntityTypes.BREEZE, AT);
-        Mob plain = helper.spawnWithNoFreeWill(EntityTypes.BREEZE, AT.east(5));
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, AT.south(5));
+        Mob credited = helper.spawnWithNoFreeWill(TestEntityTypes.BREEZE, AT);
+        Mob plain = helper.spawnWithNoFreeWill(TestEntityTypes.BREEZE, AT.east(5));
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, AT.south(5));
         api(host, "api_damage_by_player", EventContext.forEntity(level, credited, player));
         helper.assertFalse(credited.isAlive(), "breeze killed by the script");
         helper.assertTrue(credited.getLastHurtByPlayer() == player, "kill credit: " + credited.getLastHurtByPlayer());
@@ -1196,7 +1195,7 @@ public class MsmScriptGameTest {
         helper.setBlock(AT.east(3), Blocks.STONE);
         helper.setBlock(AT.east(3).above(), Blocks.STONE);
         helper.setBlock(AT.south(6), Blocks.STONE);
-        helper.spawnWithNoFreeWill(EntityTypes.PIG, AT.south(3));
+        helper.spawnWithNoFreeWill(TestEntityTypes.PIG, AT.south(3));
         ServerPlayer player = survivalPlayer(helper);
         Vec3 stand = Vec3.atBottomCenterOf(helper.absolutePos(AT.west()));
         player.snapTo(stand.x, stand.y, stand.z, -90f, 0f);
@@ -1218,7 +1217,7 @@ public class MsmScriptGameTest {
         ScriptHost host = host(helper);
         ServerLevel level = helper.getLevel();
         Recorded r = recordingPlayer(helper, "msm-api-teleport");
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
         api(host, "api_teleport", EventContext.forEntity(level, cow, r.player()));
         assertLogged(helper, host, API + "teleport minecraft:the_nether true 120 minecraft:cow minecraft:the_nether 1.5 "
                 + "minecraft:the_end 100 unknownDimension:TypeError badDimension:TypeError minecraft:the_nether true true true true");
@@ -1346,7 +1345,7 @@ public class MsmScriptGameTest {
         ScriptHost host = host(helper);
         ServerLevel level = helper.getLevel();
         ServerPlayer player = survivalPlayer(helper);
-        Mob zombie = named(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT), "msm-ev-damaged");
+        Mob zombie = named(helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, AT), "msm-ev-damaged");
         zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
         float before = zombie.getHealth();
         zombie.hurtServer(level, level.damageSources().playerAttack(player), 10);
@@ -1366,8 +1365,8 @@ public class MsmScriptGameTest {
         helper.assertTrue(Math.abs(seen[0] - taken) < 1e-4 && Math.abs(seen[1] - zombie.getHealth()) < 1e-4,
                 "final amount " + seen[0] + " and health " + seen[1] + ", expected " + taken + " and " + zombie.getHealth());
 
-        Mob pig = named(helper.spawnWithNoFreeWill(EntityTypes.PIG, AT.east(3)), "msm-ev-hurt");
-        Arrow arrow = helper.spawn(EntityTypes.ARROW, AT.east(3).above(2));
+        Mob pig = named(helper.spawnWithNoFreeWill(TestEntityTypes.PIG, AT.east(3)), "msm-ev-hurt");
+        Arrow arrow = helper.spawn(TestEntityTypes.ARROW, AT.east(3).above(2));
         pig.hurtServer(level, level.damageSources().arrow(arrow, player), 1);
         assertLogged(helper, host, PLAYER_EVENTS + "entity.hurt minecraft:pig source minecraft:arrow attacker minecraft:player "
                 + "direct minecraft:arrow");
@@ -1392,7 +1391,7 @@ public class MsmScriptGameTest {
         ServerPlayer player = survivalPlayer(helper);
         String tail = " source minecraft:player_attack attacker minecraft:player direct minecraft:player";
 
-        Mob killed = named(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT), "msm-ev-dmg-kill");
+        Mob killed = named(helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, AT), "msm-ev-dmg-kill");
         killed.setHealth(5);
         killed.hurtServer(level, level.damageSources().playerAttack(player), 20);
         helper.assertFalse(killed.isAlive(), "the killing blow did not kill");
@@ -1404,7 +1403,7 @@ public class MsmScriptGameTest {
         int deathAt = logs.indexOf(PLAYER_EVENTS + "entity.death msm-ev-dmg-kill");
         helper.assertTrue(damagedAt >= 0 && deathAt > damagedAt, "entity.damaged at " + damagedAt + ", entity.death at " + deathAt);
 
-        Mob hit = named(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT.east(2)), "msm-ev-dmg-hit");
+        Mob hit = named(helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, AT.east(2)), "msm-ev-dmg-hit");
         hit.hurtServer(level, level.damageSources().playerAttack(player), 2);
         helper.assertTrue(hit.isAlive(), "a 2-point hit killed the zombie");
         List<String> hitLines = startingWith(host, PLAYER_EVENTS + "entity.damaged msm-ev-dmg-hit ");
@@ -1412,7 +1411,7 @@ public class MsmScriptGameTest {
         helper.assertTrue(hitLines.get(0).endsWith(tail), "normal hit: " + hitLines.get(0));
         helper.assertValueEqual(logged(host, PLAYER_EVENTS + "entity.death msm-ev-dmg-hit"), 0L, "entity.death for a survivor");
 
-        Mob saved = named(helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT.east(4)), "msm-ev-dmg-totem");
+        Mob saved = named(helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, AT.east(4)), "msm-ev-dmg-totem");
         saved.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TOTEM_OF_UNDYING));
         saved.setHealth(5);
         saved.hurtServer(level, level.damageSources().playerAttack(player), 20);

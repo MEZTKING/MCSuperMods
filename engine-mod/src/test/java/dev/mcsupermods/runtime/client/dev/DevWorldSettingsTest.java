@@ -11,20 +11,26 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** The test world of ADR 0084 D2 and the dev client's timings (B366's numbers). */
 class DevWorldSettingsTest {
+    @BeforeAll
+    static void prepare() {
+        TestLevelSettings.prepare();
+    }
+
     @Test
     void levelSettingsAreCreativeEasyWithCommands() {
         LevelSettings settings = DevWorldSettings.levelSettings("msm-test-ruby");
         assertEquals("MCSuperMods test (ruby)", settings.levelName());
         assertEquals(GameType.CREATIVE, settings.gameType());
-        assertEquals(Difficulty.EASY, settings.difficultySettings().difficulty());
-        assertFalse(settings.difficultySettings().hardcore());
-        assertFalse(settings.difficultySettings().locked());
+        assertEquals(Difficulty.EASY, TestLevelSettings.difficulty(settings));
+        assertFalse(TestLevelSettings.hardcore(settings));
+        assertFalse(TestLevelSettings.locked(settings));
         assertTrue(settings.allowCommands());
-        assertEquals(WorldDataConfiguration.DEFAULT, settings.dataConfiguration());
+        assertEquals(WorldDataConfiguration.DEFAULT, TestLevelSettings.dataConfiguration(settings));
     }
 
     @Test
@@ -90,11 +96,11 @@ class DevWorldSettingsTest {
         LevelSettings settings = DevWorldSettings.gameLevelSettings("msm-game-ruby", SKY);
         assertEquals("MCSuperMods game (ruby)", settings.levelName());
         assertEquals(GameType.ADVENTURE, settings.gameType());
-        assertEquals(Difficulty.HARD, settings.difficultySettings().difficulty());
-        assertFalse(settings.difficultySettings().hardcore());
-        assertFalse(settings.difficultySettings().locked());
+        assertEquals(Difficulty.HARD, TestLevelSettings.difficulty(settings));
+        assertFalse(TestLevelSettings.hardcore(settings));
+        assertFalse(TestLevelSettings.locked(settings));
         assertTrue(settings.allowCommands());
-        assertEquals(WorldDataConfiguration.DEFAULT, settings.dataConfiguration());
+        assertEquals(WorldDataConfiguration.DEFAULT, TestLevelSettings.dataConfiguration(settings));
     }
 
     @Test

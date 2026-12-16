@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.gametest;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.registry.container.MsmStorageBlockEntity;
 import dev.mcsupermods.runtime.registry.container.SlotRole;
+import dev.mcsupermods.runtime.registry.inventory.BagMenus.Click;
 import dev.mcsupermods.runtime.registry.machine.MsmFurnaceMenu;
 import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
 import dev.mcsupermods.runtime.registry.screen.MsmScreenMenu;
@@ -20,7 +21,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -189,7 +189,7 @@ public class MsmScreenGameTest {
                 machine.setItem(i, ItemStack.EMPTY);
             }
             menu.getSlot(row.from()).set(new ItemStack(row.item()));
-            menu.clicked(row.from(), 0, ContainerInput.QUICK_MOVE, player);
+            TestCalls.click(menu, row.from(), 0, Click.QUICK_MOVE, player);
             helper.assertTrue(holds(menu.getSlot(row.to()), row.item(), 1), row.what() + " did not land in slot " + row.to() + ": "
                     + describe(menu));
             helper.assertTrue(menu.getSlot(row.from()).getItem().isEmpty(), row.what() + " stayed");
@@ -199,13 +199,13 @@ public class MsmScreenGameTest {
         machine.setItem(0, new ItemStack(Items.SAND, 64));
         machine.setItem(1, new ItemStack(Items.CLAY_BALL, 64));
         menu.getSlot(SORTER_INVENTORY).set(new ItemStack(Items.SAND, 3));
-        menu.clicked(SORTER_INVENTORY, 0, ContainerInput.QUICK_MOVE, player);
+        TestCalls.click(menu, SORTER_INVENTORY, 0, Click.QUICK_MOVE, player);
         helper.assertTrue(holds(menu.getSlot(SORTER_INVENTORY), Items.SAND, 3), "sand moved with the inputs full: " + describe(menu));
         // Stacks are topped up first: 60 sand and 10 more from the hotbar make 64 in the input and 6 left.
         machine.setItem(0, new ItemStack(Items.SAND, 60));
         machine.setItem(1, ItemStack.EMPTY);
         menu.getSlot(SORTER_HOTBAR).set(new ItemStack(Items.SAND, 10));
-        menu.clicked(SORTER_HOTBAR, 0, ContainerInput.QUICK_MOVE, player);
+        TestCalls.click(menu, SORTER_HOTBAR, 0, Click.QUICK_MOVE, player);
         helper.assertTrue(holds(menu.getSlot(0), Items.SAND, 64), "input 0 not topped up: " + describe(menu));
         helper.assertTrue(holds(menu.getSlot(1), Items.SAND, 6), "the rest not in input 1: " + describe(menu));
         player.closeContainer();
@@ -253,16 +253,16 @@ public class MsmScreenGameTest {
         // A three-row chest's screen is 168 high (not 166): its inventory is one pixel lower than the furnace's.
         at(helper, vanilla.getSlot(27), 8, 85, "the chest's first inventory slot");
         at(helper, vanilla.getSlot(54), 8, 143, "the chest's first hotbar slot");
-        vanilla.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
+        TestCalls.click(vanilla, 0, 0, Click.QUICK_MOVE, player);
         helper.assertTrue(player.getInventory().getItem(8).is(Items.DIRT), "the chest's dirt did not land in hotbar 8: " + describe(vanilla));
         player.closeContainer();
         player.getInventory().clearContent();
         MsmStorageBlockEntity crate = (MsmStorageBlockEntity) place(helper, "screen_crate");
         crate.setItem(0, new ItemStack(Items.DIRT));
         MsmScreenMenu ours = screenMenu(helper, use(helper, player), "screen_crate");
-        ours.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
+        TestCalls.click(ours, 0, 0, Click.QUICK_MOVE, player);
         helper.assertTrue(player.getInventory().getItem(8).is(Items.DIRT), "our dirt did not land in hotbar 8: " + describe(ours));
-        ours.clicked(27 + 27 + 8, 0, ContainerInput.QUICK_MOVE, player);
+        TestCalls.click(ours, 27 + 27 + 8, 0, Click.QUICK_MOVE, player);
         helper.assertTrue(crate.getItem(0).is(Items.DIRT), "dirt did not go back to the crate's first slot");
         player.closeContainer();
         helper.succeed();

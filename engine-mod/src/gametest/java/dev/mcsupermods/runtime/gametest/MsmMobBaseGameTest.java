@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -70,7 +69,7 @@ public class MsmMobBaseGameTest {
     }
 
     private static List<Goal> goals(Mob mob, Predicate<WrappedGoal> filter) {
-        return mob.getGoalSelector().getAvailableGoals().stream().filter(filter).map(WrappedGoal::getGoal).toList();
+        return ((MsmMob) mob).driver().goals().goalSelector().getAvailableGoals().stream().filter(filter).map(WrappedGoal::getGoal).toList();
     }
 
     private static List<String> errorsOf(String path) {
@@ -195,7 +194,7 @@ public class MsmMobBaseGameTest {
     @GameTest(structure = ARENA, maxTicks = 200)
     public void panicRunsAfterAHit(GameTestHelper helper) {
         MsmEntity mob = helper.spawn(type("mx_panicker"), MID);
-        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, MID.east(3));
+        Cow cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, MID.east(3));
         helper.assertFalse(goals(mob, WrappedGoal::isRunning).stream().anyMatch(g -> g instanceof PanicGoal), "panicking before a hit");
         helper.runAfterDelay(5, () -> helper.hurt(mob, helper.getLevel().damageSources().mobAttack(cow), 1.0f));
         helper.succeedWhen(() -> helper.assertTrue(goals(mob, WrappedGoal::isRunning).stream().anyMatch(g -> g instanceof PanicGoal),

@@ -22,11 +22,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -111,7 +109,7 @@ public class MsmScriptApi19GameTest {
         for (int i = 0; i < 250; i++) {
             p.connection.chunkSender.sendNextChunks(p);
             p.connection.chunkSender.onChunkBatchReceivedByClient(64f);
-            if (i > 50 && !p.connection.chunkSender.isPending(ChunkPos.containing(p.blockPosition()).pack())) {
+            if (i > 50 && !p.connection.chunkSender.isPending(TestCalls.chunkKey(p.blockPosition()))) {
                 break;
             }
         }
@@ -132,7 +130,7 @@ public class MsmScriptApi19GameTest {
                 "api19_variant on the golem");
         helper.assertTrue(Math.abs(mob.getAttributeValue(Attributes.SCALE) - variantScale(variant(mob))) < 1e-4,
                 "the random variant's size: " + variant(mob) + " at " + mob.getAttributeValue(Attributes.SCALE));
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MOB.east(3));
+        Pig pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MOB.east(3));
         run(helper, "api19_variant", EventContext.forEntity(helper.getLevel(), pig, null, null));
         eq(helper, logged(helper, "variant "),
                 "type:minecraft:pig before:undefined big:false now:undefined purple:false still:undefined random:false "
@@ -201,7 +199,7 @@ public class MsmScriptApi19GameTest {
         helper.assertTrue(seen.size() >= 3 && Set.of("plain", "horned", "big", "aiming", "lost").containsAll(seen),
                 "random variants over 60 firings: " + seen);
         EventRunner.fire(owner, events, id("big"), EventContext.forBlock(helper.getLevel(), helper.absolutePos(FAN), null));
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MOB.east(3));
+        Pig pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MOB.east(3));
         EventRunner.fire(owner, events, id("big"), EventContext.forEntity(helper.getLevel(), pig, null, null));
         helper.assertTrue(pig.isAlive(), "the pig is untouched");
         mob.discard();
@@ -236,7 +234,7 @@ public class MsmScriptApi19GameTest {
             eq(helper, sent, List.of("1,1,1 wave", "1,1,1 spin"), "the fan's animations sent");
             sent.clear();
             EventRunner.fire(owner, events, id("wave"), EventContext.forBlock(helper.getLevel(), helper.absolutePos(FAN.east(1)), null));
-            Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MOB);
+            Pig pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MOB);
             EventRunner.fire(owner, events, id("wave"), EventContext.forEntity(helper.getLevel(), pig, null, null));
             eq(helper, sent, List.of(), "nothing sent for the pedestal or an event without a block");
             pig.discard();

@@ -22,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -134,9 +133,9 @@ public class MsmTriggerGameTest {
     public void onHitFiresForPlayerAndMob(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = player(helper, GameType.SURVIVAL);
-        Mob vindicator = helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, AT);
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT.east());
-        Mob cow2 = helper.spawnWithNoFreeWill(EntityTypes.COW, AT.south());
+        Mob vindicator = helper.spawnWithNoFreeWill(TestEntityTypes.VINDICATOR, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT.east());
+        Mob cow2 = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT.south());
         try (Recorder r = new Recorder(ctx -> ctx.other() == cow || ctx.other() == cow2)) {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("trigger_sword")));
             player.attack(cow);
@@ -214,7 +213,7 @@ public class MsmTriggerGameTest {
         ServerPlayer main = player(helper, GameType.SURVIVAL);
         ServerPlayer off = player(helper, GameType.SURVIVAL);
         ServerPlayer backpack = player(helper, GameType.SURVIVAL);
-        Mob vindicator = helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, AT);
+        Mob vindicator = helper.spawnWithNoFreeWill(TestEntityTypes.VINDICATOR, AT);
         main.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("held_main")));
         off.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item("held_main")));
         backpack.getInventory().setItem(9, new ItemStack(item("held_main")));
@@ -266,7 +265,7 @@ public class MsmTriggerGameTest {
         ServerPlayer worn = player(helper, GameType.SURVIVAL);
         ServerPlayer held = player(helper, GameType.SURVIVAL);
         ServerPlayer backpack = player(helper, GameType.SURVIVAL);
-        Mob vindicator = helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, AT);
+        Mob vindicator = helper.spawnWithNoFreeWill(TestEntityTypes.VINDICATOR, AT);
         worn.setItemSlot(EquipmentSlot.HEAD, new ItemStack(item("worn_cap")));
         held.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item("worn_cap")));
         backpack.getInventory().setItem(12, new ItemStack(item("worn_cap")));
@@ -384,7 +383,7 @@ public class MsmTriggerGameTest {
     public void onEntityInsideForMobAndItemWithCooldown(GameTestHelper helper) {
         helper.setBlock(AT.below(), Blocks.STONE);
         helper.setBlock(AT, block("inside_block"));
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
         ItemEntity drop = helper.spawnItem(Items.STICK, Vec3.atBottomCenterOf(AT).add(0, 0.05, 0));
         drop.setNeverPickUp();
         Recorder r = new Recorder(ctx -> ctx.entity() == cow || ctx.entity() == drop);
@@ -472,8 +471,8 @@ public class MsmTriggerGameTest {
         }
         Mob spawned = type.spawn(helper.getLevel(), helper.absolutePos(AT), EntitySpawnReason.SPAWN_ITEM_USE);
         helper.assertTrue(spawned != null, "no ticker spawned");
-        helper.assertTrue(spawned.entityTags().contains("msm_arrived"), "on_spawn function did not run as the mob: "
-                + spawned.entityTags());
+        helper.assertTrue(TestCalls.entityTags(spawned).contains("msm_arrived"), "on_spawn function did not run as the mob: "
+                + TestCalls.entityTags(spawned));
         spawned.setPersistenceRequired(); // as GameTestHelper.spawn: a far player of another test would despawn it
         Mob still = helper.spawn(type, AT.east(2));
         still.setNoAi(true);
@@ -481,9 +480,9 @@ public class MsmTriggerGameTest {
         helper.runAfterDelay(12, () -> {
             int pulses = r.of("pulse", ctx -> true).size();
             r.close();
-            helper.assertTrue(spawned.entityTags().contains("msm_pulsed"), "on_tick function did not run as the mob: "
-                    + spawned.entityTags() + " after " + pulses + " pulse(s), removed " + spawned.getRemovalReason());
-            helper.assertFalse(still.entityTags().contains("msm_pulsed"), "on_tick ran for the NoAI ticker");
+            helper.assertTrue(TestCalls.entityTags(spawned).contains("msm_pulsed"), "on_tick function did not run as the mob: "
+                    + TestCalls.entityTags(spawned) + " after " + pulses + " pulse(s), removed " + spawned.getRemovalReason());
+            helper.assertFalse(TestCalls.entityTags(still).contains("msm_pulsed"), "on_tick ran for the NoAI ticker");
             spawned.discard();
             helper.succeed();
         });

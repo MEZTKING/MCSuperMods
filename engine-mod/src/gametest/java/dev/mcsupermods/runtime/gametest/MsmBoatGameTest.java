@@ -17,7 +17,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.boat.Boat;
@@ -136,10 +135,10 @@ public class MsmBoatGameTest {
         helper.assertTrue(type("bt_reed_raft").create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND) instanceof Raft, "reed is no Raft");
         helper.assertTrue(type("bt_reed_chest_raft").create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND) instanceof ChestRaft,
                 "reed chest is no ChestRaft");
-        sameSize(helper, type("bt_maple_boat"), EntityTypes.OAK_BOAT);
-        sameSize(helper, type("bt_maple_chest_boat"), EntityTypes.OAK_CHEST_BOAT);
-        sameSize(helper, type("bt_reed_raft"), EntityTypes.BAMBOO_RAFT);
-        sameSize(helper, type("bt_reed_chest_raft"), EntityTypes.BAMBOO_CHEST_RAFT);
+        sameSize(helper, type("bt_maple_boat"), TestEntityTypes.OAK_BOAT);
+        sameSize(helper, type("bt_maple_chest_boat"), TestEntityTypes.OAK_CHEST_BOAT);
+        sameSize(helper, type("bt_reed_raft"), TestEntityTypes.BAMBOO_RAFT);
+        sameSize(helper, type("bt_reed_chest_raft"), TestEntityTypes.BAMBOO_CHEST_RAFT);
         for (String path : List.of("bt_maple_boat", "bt_maple_chest_boat", "bt_reed_raft", "bt_reed_chest_raft", "bt_plain_boat")) {
             helper.assertValueEqual(new ItemStack(item(path)).getMaxStackSize(), 1, path + " stacks to");
             helper.assertTrue(DispenseCheck.placesBoat(item(path)), path + " has no boat dispenser behaviour");
@@ -175,21 +174,21 @@ public class MsmBoatGameTest {
         AbstractBoat chest = place(helper, "bt_maple_chest_boat", "bt_maple_chest_boat", new Vec3(11.5, 3.0, 11.5));
         ServerPlayer first = player(helper, new Vec3(6.5, 2.0, 7.5), 0f);
         ServerPlayer second = player(helper, new Vec3(4.5, 2.0, 7.5), 0f);
-        helper.assertTrue(first.interactOn(boat, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction(), "the first player did not get in");
-        helper.assertTrue(second.interactOn(boat, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction(), "the second player did not get in");
+        helper.assertTrue(TestCalls.interactOn(first, boat, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction(), "the first player did not get in");
+        helper.assertTrue(TestCalls.interactOn(second, boat, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction(), "the second player did not get in");
         helper.assertTrue(first.getVehicle() == boat && second.getVehicle() == boat, "riders: " + boat.getPassengers());
         helper.assertValueEqual(boat.getControllingPassenger(), first, "the boat's driver");
 
         ServerPlayer sneaker = player(helper, new Vec3(11.5, 2.0, 13.5), 0f);
         sneaker.setShiftKeyDown(true);
-        helper.assertTrue(sneaker.interactOn(chest, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction(), "the chest boat did not open");
+        helper.assertTrue(TestCalls.interactOn(sneaker, chest, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction(), "the chest boat did not open");
         helper.assertTrue(sneaker.containerMenu instanceof ChestMenu menu && menu.getContainer() == chest,
                 "the open menu is " + sneaker.containerMenu);
         helper.assertValueEqual(((ChestBoat) chest).getContainerSize(), 27, "the chest boat holds");
         helper.assertFalse(sneaker.isPassenger(), "sneaking got into the chest boat");
         sneaker.closeContainer();
         sneaker.setShiftKeyDown(false);
-        helper.assertTrue(sneaker.interactOn(chest, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction() && sneaker.getVehicle() == chest,
+        helper.assertTrue(TestCalls.interactOn(sneaker, chest, InteractionHand.MAIN_HAND, Vec3.ZERO).consumesAction() && sneaker.getVehicle() == chest,
                 "not sneaking did not ride the chest boat");
         leave(helper, first, second, sneaker);
         helper.succeed();

@@ -1,0 +1,6 @@
+{
+  "rules": {
+    "minecraft:command_blocks_work": false
+  },
+  "type": "minecraft:game_rules"
+}

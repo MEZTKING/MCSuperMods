@@ -1,6 +1,9 @@
 package dev.mcsupermods.runtime.gametest;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -17,5 +20,10 @@ final class ClimateReference {
 
     static Climate.Sampler sampler(HolderGetter<NormalNoise> noises, long seed, NoiseGeneratorSettings settings) {
         return RandomState.create(noises, seed, settings).createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+    }
+
+    /** The biome {@code source} itself gives at the quart position, with the level's own random state. */
+    static Holder<Biome> levelBiome(BiomeSource source, RandomState state, int qx, int qy, int qz) {
+        return source.createUncachedResolver(state).getNoiseBiome(qx, qy, qz);
     }
 }

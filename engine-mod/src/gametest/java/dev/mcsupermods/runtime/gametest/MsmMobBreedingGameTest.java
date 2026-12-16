@@ -4,6 +4,7 @@ import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.registry.MsmAnimal;
+import dev.mcsupermods.runtime.registry.MsmMob;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -62,7 +63,7 @@ public class MsmMobBreedingGameTest {
 
     private static void use(ServerPlayer player, MsmAnimal mob, ItemStack held) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        player.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        TestCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
     }
 
     private static void assertNear(GameTestHelper helper, double actual, double expected, String what) {
@@ -105,7 +106,7 @@ public class MsmMobBreedingGameTest {
     @GameTest
     public void breedableAddsBreedTemptAndFollowParentGoals(GameTestHelper helper) {
         MsmAnimal mob = helper.spawn(type("tb_farm"), MID);
-        List<Goal> goals = mob.getGoalSelector().getAvailableGoals().stream().map(WrappedGoal::getGoal).toList();
+        List<Goal> goals = ((MsmMob) mob).driver().goals().goalSelector().getAvailableGoals().stream().map(WrappedGoal::getGoal).toList();
         helper.assertTrue(goals.stream().anyMatch(g -> g instanceof BreedGoal), "no BreedGoal: " + goals);
         helper.assertTrue(goals.stream().anyMatch(g -> g instanceof TemptGoal), "no TemptGoal: " + goals);
         helper.assertTrue(goals.stream().anyMatch(g -> g instanceof FollowParentGoal), "no FollowParentGoal: " + goals);

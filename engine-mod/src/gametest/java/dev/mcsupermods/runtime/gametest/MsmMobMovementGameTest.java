@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.gametest;
 
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.registry.MsmEntity;
+import dev.mcsupermods.runtime.registry.MsmMob;
 import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
-import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
@@ -54,7 +54,7 @@ public class MsmMobMovementGameTest {
     }
 
     private static List<Goal> goals(Mob mob, Predicate<WrappedGoal> filter) {
-        return mob.getGoalSelector().getAvailableGoals().stream().filter(filter).map(WrappedGoal::getGoal).toList();
+        return ((MsmMob) mob).driver().goals().goalSelector().getAvailableGoals().stream().filter(filter).map(WrappedGoal::getGoal).toList();
     }
 
     private static boolean hasGoal(Mob mob, Class<?> type) {
@@ -68,7 +68,7 @@ public class MsmMobMovementGameTest {
     /** A mob with AI but no goals, so only the test steers its navigation. */
     private static MsmEntity steerable(GameTestHelper helper, String path, BlockPos pos) {
         MsmEntity mob = helper.spawn(type(path), pos);
-        mob.getGoalSelector().removeAllGoals(g -> true);
+        ((MsmMob) mob).driver().goals().goalSelector().removeAllGoals(g -> true);
         mob.setPersistenceRequired();
         return mob;
     }
@@ -167,7 +167,7 @@ public class MsmMobMovementGameTest {
         mob.setPersistenceRequired();
         helper.assertFalse(mob.canBreatheUnderwater(), "breathes_air breathes water");
         helper.assertTrue(mob.getNavigation() instanceof WaterBoundPathNavigation, "navigation: " + mob.getNavigation().getClass());
-        helper.assertTrue(hasGoal(mob, BreathAirGoal.class) && hasGoal(mob, TryFindLiquidGoal.class), "goals: " + goals(mob, g -> true));
+        helper.assertTrue(hasGoal(mob, BreathAirGoal.class) && hasGoal(mob, TestCalls.findWaterGoal()), "goals: " + goals(mob, g -> true));
         helper.assertFalse(hasGoal(mob, FloatGoal.class), "a swim mob has the float goal");
         int full = mob.getAirSupply();
         helper.runAfterDelay(20, () -> {

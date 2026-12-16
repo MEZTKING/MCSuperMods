@@ -5,6 +5,7 @@ import com.mojang.serialization.JsonOps;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.events.Events;
+import dev.mcsupermods.runtime.registry.inventory.BagMenus.Click;
 import dev.mcsupermods.runtime.scripting.ScriptHost;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,15 +20,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.AbstractBedBlock;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -124,18 +123,18 @@ public class MsmScriptApi17GameTest {
             AbstractContainerMenu menu = p.containerMenu;
             helper.assertTrue(menu != p.inventoryMenu, "the crafting table did not open");
             menu.getSlot(1).set(new ItemStack(Items.OAK_LOG, 1));
-            menu.clicked(0, 0, ContainerInput.PICKUP, p);
+            TestCalls.click(menu, 0, 0, Click.PICKUP, p);
             eq(helper, lines(helper, "crafted ", p), List.of("minecraft:oak_planks 4 4 true"), "a click on the result");
             menu.setCarried(ItemStack.EMPTY);
             menu.getSlot(1).set(new ItemStack(Items.OAK_LOG, 3));
-            menu.clicked(0, 0, ContainerInput.QUICK_MOVE, p);
+            TestCalls.click(menu, 0, 0, Click.QUICK_MOVE, p);
             eq(helper, p.getInventory().countItem(Items.OAK_PLANKS), 12, "planks in the inventory after the shift-click");
             eq(helper, lines(helper, "crafted ", p).size(), 4, "one event per craft of the shift-click: " + lines(helper, "crafted ", p));
             p.closeContainer();
             AbstractContainerMenu inventory = p.inventoryMenu;
             inventory.getSlot(1).set(new ItemStack(Items.OAK_PLANKS, 1));
             inventory.getSlot(3).set(new ItemStack(Items.OAK_PLANKS, 1));
-            inventory.clicked(0, 0, ContainerInput.PICKUP, p);
+            TestCalls.click(inventory, 0, 0, Click.PICKUP, p);
             eq(helper, lines(helper, "crafted ", p).getLast(), "minecraft:stick 4 4 true", "the inventory grid");
             eq(helper, lines(helper, "crafted ", p).size(), 5, "events in all");
             inventory.setCarried(ItemStack.EMPTY);
@@ -234,16 +233,16 @@ public class MsmScriptApi17GameTest {
     public void sleepingInABedFiresSleptAndWoke(GameTestHelper helper) {
         BlockPos foot = new BlockPos(2, 1, 2);
         BlockPos head = foot.south();
-        BlockState footState = Blocks.BED.red().defaultBlockState().setValue(AbstractBedBlock.FACING, Direction.SOUTH)
-                .setValue(AbstractBedBlock.PART, BedPart.FOOT);
+        BlockState footState = TestVanilla.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH)
+                .setValue(BedBlock.PART, BedPart.FOOT);
         helper.setBlock(foot, footState);
-        helper.setBlock(head, footState.setValue(AbstractBedBlock.PART, BedPart.HEAD));
+        helper.setBlock(head, footState.setValue(BedBlock.PART, BedPart.HEAD));
         RecordingPlayers.Recorded r = RecordingPlayers.join(helper, "b533sleep", new Vec3(1.5, 1, 2.5), GameType.SURVIVAL);
         ServerPlayer p = r.player();
         BlockPos abs = helper.absolutePos(head);
         String at = abs.getX() + " " + abs.getY() + " " + abs.getZ();
         // Above 100 no number of sleepers skips the night (vanilla's rule), so the test never fast-forwards the server.
-        var rules = helper.getLevel().getServer().getGameRules();
+        var rules = TestCalls.gameRules(helper.getLevel().getServer());
         int percentage = rules.get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
         rules.set(GameRules.PLAYERS_SLEEPING_PERCENTAGE, 101, helper.getLevel().getServer());
         helper.runAfterDelay(2, () -> {
@@ -256,7 +255,7 @@ public class MsmScriptApi17GameTest {
                         .filter(s -> s.contains("ActionBar") || s.contains("SystemChat") || s.contains("translation"))
                         .collect(java.util.stream.Collectors.joining("; "));
                 helper.fail("the player did not lie down: dark outside " + helper.getLevel().isDarkOutside()
-                        + ", day time " + helper.getLevel().getOverworldClockTime() + ", player at " + p.position()
+                        + ", day time " + TestCalls.dayTime(helper.getLevel()) + ", player at " + p.position()
                         + ", alive " + p.isAlive() + ", told [" + said + "]");
             }
             eq(helper, lines(helper, "slept ", p), List.of(at), "player.slept at the bed");
@@ -425,7 +424,7 @@ public class MsmScriptApi17GameTest {
             EventRunner.fire(owner, events, id("go"), EventContext.forBlock(helper.getLevel(), pos, r.player()));
             eq(helper, dialogsSent(r), List.of("msm_test:b533_hello", "minecraft:server_links"), "dialogs sent to the event's player");
             EventRunner.fire(owner, events, id("go"), EventContext.forBlock(helper.getLevel(), pos, null));
-            Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+            Pig pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, new BlockPos(3, 1, 3));
             EventRunner.fire(owner, events, id("go"), EventContext.forEntity(helper.getLevel(), pig, null, null));
             eq(helper, dialogsSent(r), List.of(), "no dialog without a player target");
         }

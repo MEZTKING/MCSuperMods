@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -91,8 +90,8 @@ public class MsmScriptApi16GameTest {
      */
     @GameTest
     public void rideAndDismountAMobWithVehicleAndPassengers(GameTestHelper helper) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MID);
-        Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, MID);
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MID);
+        Mob zombie = helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, MID);
         run(helper, "api16_ride", EventContext.forEntity(helper.getLevel(), pig, null, zombie));
         eq(helper, logged(helper, "ride "), "ride:true minecraft:pig 1 true true again:true self:false loop:false dismount:true true 0"
                 + " twice:false soon:false notEntity:TypeError missing:TypeError", "ride");
@@ -103,8 +102,8 @@ public class MsmScriptApi16GameTest {
     /** A ride that took: the game sees the zombie on the pig after the script returns. */
     @GameTest
     public void rideReachesTheGame(GameTestHelper helper) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MID);
-        Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, MID);
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MID);
+        Mob zombie = helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, MID);
         run(helper, "api16_ride_only", EventContext.forEntity(helper.getLevel(), pig, null, zombie));
         helper.assertTrue(zombie.getVehicle() == pig && pig.getPassengers().equals(List.of(zombie)), "the zombie rides the pig");
         zombie.stopRiding();
@@ -114,8 +113,8 @@ public class MsmScriptApi16GameTest {
     /** A mob that rides something and is told to ride another gets off the first and on the second. */
     @GameTest
     public void rideWhileRidingSwitchesMounts(GameTestHelper helper) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MID);
-        Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, MID);
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MID);
+        Mob zombie = helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, MID);
         helper.assertTrue(zombie.startRiding(pig), "the zombie rides the pig");
         run(helper, "api16_switch", EventContext.forEntity(helper.getLevel(), pig, null, zombie));
         eq(helper, logged(helper, "switch "), "true minecraft:cow 0 1", "switch");
@@ -127,7 +126,7 @@ public class MsmScriptApi16GameTest {
     public void playersRideMobsButNotPlayers(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         ServerPlayer other = player(helper);
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MID);
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MID);
         run(helper, "api16_players", EventContext.forEntity(helper.getLevel(), pig, player, other));
         eq(helper, logged(helper, "players "), "onPlayer:false onMob:true true 1 mobOnPlayer:false off:true", "players");
         helper.assertFalse(other.isVehicle(), "nobody rides the other player");
@@ -181,15 +180,14 @@ public class MsmScriptApi16GameTest {
         bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5), ItemStack.EMPTY,
                 new ItemStack(Items.APPLE, 3))));
         ItemStack bundle = new ItemStack(BuiltInRegistries.ITEM.getValue(id("bag_bundle")));
-        bundle.set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY.copyWithContents(Stream.of(new ItemStack(Items.ARROW, 7),
-                new ItemStack(Items.FEATHER))));
+        bundle.set(DataComponents.BUNDLE_CONTENTS, TestCalls.bundleOf(new ItemStack(Items.ARROW, 7), new ItemStack(Items.FEATHER)));
         player.getInventory().setSelectedSlot(0);
         player.setItemInHand(InteractionHand.MAIN_HAND, bag);
         player.setItemInHand(InteractionHand.OFF_HAND, bundle);
         player.getInventory().setItem(1, new ItemStack(Items.STICK));
         run(helper, "api16_contents", EventContext.forItem(helper.getLevel(), player));
-        String bundleContents = "msm_test:bag_bundle[" + BundleContents.EMPTY.copyWithContents(Stream.of(new ItemStack(Items.ARROW, 7),
-                new ItemStack(Items.FEATHER))).itemCopies().map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()) + "x" + s.getCount())
+        String bundleContents = "msm_test:bag_bundle[" + TestCalls.bundleItems(TestCalls.bundleOf(new ItemStack(Items.ARROW, 7),
+                new ItemStack(Items.FEATHER))).map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()) + "x" + s.getCount())
                 .reduce((a, b) -> a + "," + b).orElse("") + "]";
         eq(helper, logged(helper, "contents "), "msm_test:bag_chest[minecraft:diamondx5,minecraft:applex3] " + bundleContents
                 + " minecraft:stick[] assign:TypeError", "contents");

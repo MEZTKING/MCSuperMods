@@ -6,6 +6,7 @@ import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.registry.MsmAnimal;
 import dev.mcsupermods.runtime.registry.MsmMob;
+import dev.mcsupermods.runtime.registry.inventory.BagMenus.Click;
 import dev.mcsupermods.runtime.registry.mob.MobTrader;
 import dev.mcsupermods.runtime.registry.mob.TradeSets;
 import java.util.ArrayList;
@@ -30,12 +31,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.flag.FeatureFlags;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -94,7 +93,7 @@ public class MsmTraderGameTest {
 
     private static void use(ServerPlayer player, Entity mob) {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        player.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        TestCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
     }
 
     private static MerchantMenu open(GameTestHelper helper, ServerPlayer player, PathfinderMob mob) {
@@ -122,7 +121,7 @@ public class MsmTraderGameTest {
         menu.setSelectionHint(i);
         menu.getSlot(0).set(new ItemStack(cost, count));
         menu.slotsChanged(menu.getSlot(0).container);
-        menu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
+        TestCalls.click(menu, 2, 0, Click.QUICK_MOVE, player);
         return menu.getOffers().get(i);
     }
 
@@ -185,7 +184,7 @@ public class MsmTraderGameTest {
             player.closeContainer();
             helper.assertTrue(trader.getTradingPlayer() == null, "closing the menu left a trading player");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
-            player.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            TestCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
             helper.assertTrue(player.containerMenu instanceof MerchantMenu, "an item that does nothing else did not open the menu");
         } finally {
             leave(helper, player);
@@ -242,7 +241,7 @@ public class MsmTraderGameTest {
             helper.assertValueEqual(trader.resends(), resends + 1, "the open menu was not sent the restocked offers");
             menu.getSlot(0).set(new ItemStack(Items.DIRT, 1));
             menu.slotsChanged(menu.getSlot(0).container);
-            menu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
+            TestCalls.click(menu, 2, 0, Click.QUICK_MOVE, player);
             helper.assertValueEqual(dirt.getUses(), 1, "a trade after the restock");
             helper.assertFalse(trader.restockIfDue(level, (half + 1) * MobTrader.HALF_DAY + 600), "a second restock in one half day");
             helper.assertTrue(trader.restockIfDue(level, (half + 2) * MobTrader.HALF_DAY), "no second restock in the day");
@@ -316,7 +315,7 @@ public class MsmTraderGameTest {
 
             PathfinderMob angry = helper.spawnWithNoFreeWill(type("trader_basic"), MID.north(2));
             // A chicken: a player is no valid target on a peaceful GameTest world, so getTarget() would not keep it.
-            angry.setTarget(helper.spawnWithNoFreeWill(EntityTypes.CHICKEN, MID.north(3)));
+            angry.setTarget(helper.spawnWithNoFreeWill(TestEntityTypes.CHICKEN, MID.north(3)));
             helper.assertTrue(angry.getTarget() != null, "the target did not stick");
             use(player, angry);
             helper.assertFalse(player.containerMenu instanceof MerchantMenu, "an angry mob traded");
@@ -324,7 +323,7 @@ public class MsmTraderGameTest {
             angry.setTarget(null);
 
             PathfinderMob ridden = helper.spawnWithNoFreeWill(type("trader_basic"), MID.east(3));
-            Entity rider = helper.spawnWithNoFreeWill(EntityTypes.CHICKEN, MID.east(3));
+            Entity rider = helper.spawnWithNoFreeWill(TestEntityTypes.CHICKEN, MID.east(3));
             helper.assertTrue(rider.startRiding(ridden, true, true), "the chicken did not mount");
             use(player, ridden);
             helper.assertFalse(player.containerMenu instanceof MerchantMenu, "a ridden mob traded");
@@ -375,7 +374,7 @@ public class MsmTraderGameTest {
             scaledMenu.setSelectionHint(dirt);
             scaledMenu.getSlot(0).set(new ItemStack(Items.DIRT, 1));
             scaledMenu.slotsChanged(scaledMenu.getSlot(0).container);
-            scaledMenu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
+            TestCalls.click(scaledMenu, 2, 0, Click.QUICK_MOVE, player);
             helper.assertValueEqual(scaled.xp(), 10, "XP after one trade");
             helper.assertValueEqual(scaled.traderLevel(), 1, "levelled up before xp_to_next 20");
             helper.assertValueEqual(scaled.getVillagerXp(), 5, "half way to 20 shows half of vanilla's 0..10");
@@ -419,7 +418,7 @@ public class MsmTraderGameTest {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
         PathfinderMob mob = helper.spawnWithNoFreeWill(type("trader_basic"), MID);
-        Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, MID.east(2));
+        Villager villager = helper.spawnWithNoFreeWill(TestEntityTypes.VILLAGER, MID.east(2));
         boolean rebalance = server.getWorldData().enabledFeatures().contains(FeatureFlags.TRADE_REBALANCE);
         List<String> packs = List.copyOf(server.getPackRepository().getSelectedIds());
         TradeSet armourer = tradeSet(level, Identifier.withDefaultNamespace("armorer/level_5"));

@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.item.Item;
@@ -413,7 +412,7 @@ public class MsmPortalBlockGameTest {
         GameRules rules = level.getGameRules();
         ServerPlayer survival = player(helper, GameType.SURVIVAL);
         ServerPlayer creative = player(helper, GameType.CREATIVE);
-        Cow cow = helper.spawn(EntityTypes.COW, new BlockPos(1, 1, 1));
+        Cow cow = helper.spawn(TestEntityTypes.COW, new BlockPos(1, 1, 1));
         int before = rules.get(GameRules.PLAYERS_NETHER_PORTAL_DEFAULT_DELAY);
         try {
             helper.assertValueEqual(portal("portal_basic").getPortalTransitionTime(level, survival), before, "gamerule delay");
@@ -436,8 +435,8 @@ public class MsmPortalBlockGameTest {
     public void playersOnlyKeepsACowOut(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos at = helper.absolutePos(new BlockPos(3, 1, 3));
-        Cow free = helper.spawn(EntityTypes.COW, new BlockPos(1, 1, 1));
-        Cow kept = helper.spawn(EntityTypes.COW, new BlockPos(5, 1, 5));
+        Cow free = helper.spawn(TestEntityTypes.COW, new BlockPos(1, 1, 1));
+        Cow kept = helper.spawn(TestEntityTypes.COW, new BlockPos(5, 1, 5));
         block("portal_basic").defaultBlockState().entityInside(level, at, free, InsideBlockEffectApplier.NOOP, true);
         block("portal_quiet").defaultBlockState().entityInside(level, at, kept, InsideBlockEffectApplier.NOOP, true);
         helper.assertTrue(free.portalProcess != null && free.portalProcess.isSamePortal(portal("portal_basic")), "a cow did not enter");

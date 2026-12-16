@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.gametest;
 import dev.mcsupermods.runtime.components.EntityComponents;
 import dev.mcsupermods.runtime.components.Goal;
 import dev.mcsupermods.runtime.goals.RoostGoal;
+import dev.mcsupermods.runtime.registry.BucketableBody;
 import dev.mcsupermods.runtime.registry.MsmAnimal;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import dev.mcsupermods.runtime.registry.mob.MobBuckets;
@@ -28,11 +29,9 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -95,7 +94,7 @@ public class MsmMob2GameTest {
 
     private static InteractionResult use(ServerPlayer player, Entity mob, ItemStack held) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        return player.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        return TestCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
     }
 
     private static CompoundTag save(ServerLevel level, Entity mob) {
@@ -137,7 +136,7 @@ public class MsmMob2GameTest {
             }
         }
         PathfinderMob fish = helper.spawn(type("mob2_fish"), new BlockPos(7, 1, 7));
-        helper.assertTrue(fish instanceof Bucketable && msm(fish).driver().buckets().enabled(), "mob2_fish is not bucketable");
+        helper.assertTrue(fish instanceof BucketableBody && msm(fish).driver().buckets().enabled(), "mob2_fish is not bucketable");
         Item bucketItem = MobBuckets.bucketOf(fish.getType()).orElseThrow(() -> helper.assertionException("no bucket item"));
         helper.assertValueEqual(BuiltInRegistries.ITEM.getKey(bucketItem), EntityComponents.Bucketable.itemId(id("mob2_fish")), "bucket id");
         helper.assertValueEqual(new ItemStack(bucketItem).getMaxStackSize(), 1, "the bucket stacks to");
@@ -168,10 +167,10 @@ public class MsmMob2GameTest {
         helper.assertValueEqual(back.getCustomName() == null ? null : back.getCustomName().getString(), "Finn", "the name");
         helper.assertTrue(Math.abs(back.getHealth() - 3.0f) < 1.0e-4, "the health: " + back.getHealth());
         helper.assertValueEqual(msm(back).driver().variants().id().orElse(""), "silver", "the variant");
-        helper.assertTrue(((Bucketable) back).fromBucket() && back.requiresCustomPersistence(), "not marked as from a bucket");
+        helper.assertTrue(((BucketableBody) back).fromBucket() && back.requiresCustomPersistence(), "not marked as from a bucket");
         CompoundTag tag = save(level, back);
         helper.assertTrue(tag.getBooleanOr("FromBucket", false), "FromBucket was not saved: " + tag.keySet());
-        helper.assertTrue(((Bucketable) load(helper, "mob2_fish", tag)).fromBucket(), "FromBucket was not loaded");
+        helper.assertTrue(((BucketableBody) load(helper, "mob2_fish", tag)).fromBucket(), "FromBucket was not loaded");
         leave(helper, catcher, releaser);
         helper.succeed();
     }
@@ -200,7 +199,7 @@ public class MsmMob2GameTest {
         List<PathfinderMob> back = level.getEntitiesOfClass(PathfinderMob.class, new AABB(helper.absolutePos(new BlockPos(8, 1, 8))).inflate(1.0),
                 e -> e.getType() == fish.getType());
         helper.assertValueEqual(back.size(), 1, "fish put back");
-        helper.assertTrue(((Bucketable) back.getFirst()).fromBucket(), "not marked as from a bucket");
+        helper.assertTrue(((BucketableBody) back.getFirst()).fromBucket(), "not marked as from a bucket");
         leave(helper, player);
         helper.succeed();
     }
@@ -310,7 +309,7 @@ public class MsmMob2GameTest {
                 helper.setBlock(new BlockPos(8, y, z), Blocks.STONE);
             }
         }
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(12, 1, 8));
+        LivingEntity pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, new BlockPos(12, 1, 8));
         PathfinderMob mob = helper.spawn(type("mob2_phase"), new BlockPos(4, 2, 8));
         mob.setTarget(pig);
         float health = mob.getMaxHealth();
@@ -332,7 +331,7 @@ public class MsmMob2GameTest {
 
     @GameTest(structure = YARD, maxTicks = 400)
     public void aSwoopingMobCirclesHighThenDivesAtItsTarget(GameTestHelper helper) {
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(8, 1, 8));
+        LivingEntity pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, new BlockPos(8, 1, 8));
         PathfinderMob mob = helper.spawn(type("mob2_swooper"), new BlockPos(3, 3, 3));
         mob.setTarget(pig);
         double[] highest = {-Double.MAX_VALUE};
@@ -453,7 +452,7 @@ public class MsmMob2GameTest {
         }
         PathfinderMob mob = helper.spawn(type("mob2_digger"), new BlockPos(4, 1, 4));
         MobHabits habits = msm(mob).driver().habits();
-        helper.assertTrue(habits.isDigBlock(Blocks.MOSS_BLOCK.defaultBlockState()) && habits.isDigBlock(Blocks.WOOL.red().defaultBlockState())
+        helper.assertTrue(habits.isDigBlock(Blocks.MOSS_BLOCK.defaultBlockState()) && habits.isDigBlock(TestVanilla.RED_WOOL.defaultBlockState())
                 && !habits.isDigBlock(Blocks.STONE.defaultBlockState()), "dig_blocks: an id and a tag");
         Vec3 moss = helper.absoluteVec(new Vec3(12, 1, 12));
         helper.succeedWhen(() -> {
@@ -468,7 +467,7 @@ public class MsmMob2GameTest {
         ServerLevel level = helper.getLevel();
         PathfinderMob mob = helper.spawn(type("mob2_dead"), new BlockPos(8, 1, 8));
         PathfinderMob other = helper.spawn(type("mob2_dead"), new BlockPos(4, 1, 4));
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(12, 1, 12));
+        LivingEntity pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, new BlockPos(12, 1, 12));
         MobHabits habits = msm(mob).driver().habits();
         helper.assertTrue(TargetingConditions.forCombat().test(level, pig, mob), "seen as an enemy before");
         other.hurtServer(level, level.damageSources().generic(), 2.0f);

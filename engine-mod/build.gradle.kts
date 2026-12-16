@@ -133,8 +133,13 @@ fabricApi {
 // version (fixtures/sim-parity/mod/mc-<mc>, a mod folder) as an extra mod, and MsmSimParityGameTest plays
 // fixtures/sim-parity/scenarios.json; `-PupdateSimParity` writes the values the runtime produced back into the file.
 val simParity = layout.projectDirectory.dir("../fixtures/sim-parity")
+// A version whose target cannot lower the fixture yet has no folder (1.21.11 until its target has Fabric facts, B1382);
+// its list leaves MsmSimParityGameTest out (B1395).
 loomExtension.runs.named("gameTest") {
-    vmArg("-Dfabric.addMods=${simParity.dir("mod/mc-$mc").asFile.absolutePath}")
+    val simParityMod = simParity.dir("mod/mc-$mc").asFile
+    if (simParityMod.isDirectory) {
+        vmArg("-Dfabric.addMods=${simParityMod.absolutePath}")
+    }
     property("msm.sim.parity.scenarios", simParity.file("scenarios.json").asFile.absolutePath)
     if (providers.gradleProperty("updateSimParity").isPresent) {
         property("msm.sim.parity.update", "true")
@@ -189,13 +194,120 @@ tasks.processResources {
     }
 }
 
-// Version overlays (ADR 0038 D2): src/mc/<mc>/java joins the main source set and src/mc/<mc>/gametest the
-// gametest source set. They hold only the seams (one implementation per version of each, same class name);
-// the shared code never names a class that exists in one version only.
-for ((sourceSet, overlay) in listOf("main" to "java", "gametest" to "gametest")) {
+// Version overlays (ADR 0038 D2): src/mc/<mc>/java joins the main source set, src/mc/<mc>/gametest the
+// gametest source set and src/mc/<mc>/test the unit tests (B1395). They hold only the seams (one implementation per
+// version of each, same class name); the shared code never names a class that exists in one version only.
+for ((sourceSet, overlay) in listOf("main" to "java", "gametest" to "gametest", "test" to "test")) {
     val dir = layout.projectDirectory.dir("src/mc/$mc/$overlay")
     require(dir.asFile.isDirectory) { "No engine-mod/src/mc/$mc/$overlay: every version provides its seams" }
     sourceSets.named(sourceSet) { java.srcDir(dir) }
+}
+// The gametest mod's data that differs by version (B1395): src/mc/<mc>/gametest-resources (the test environments,
+// whose types differ: 26.x's `clock_time` and `difficulty`, 1.21.11's `time_of_day` and a function).
+sourceSets.named("gametest") { resources.srcDir(layout.projectDirectory.dir("src/mc/$mc/gametest-resources")) }
+
+// GameTests left out on a version (ADR 0158 D8; B1395): src/mc/<mc>/gametest-left-out.properties names each reason
+// (`reason.<KEY> = why`), each test it leaves out (`<TestClass>.<method> = <KEY>`; the test says
+// `manualOnly = LeftOut.<KEY>` in its @GameTest) and each test class that cannot compile on that version
+// (`class.<TestClass> = <KEY>`: its source and its entrypoint are left out of the gametest mod). The build generates
+// LeftOut with every key any version names, true where this version's list has it, so a version without a list (26.x)
+// runs every test as before, and refuses lists that do not match the tests' annotations: the lists stay the one place
+// that says what is left out and why.
+fun loadLeftOut(file: File): Properties = Properties().also { it.load(StringReader(file.readText())) }
+val leftOutLists: List<File> = layout.projectDirectory.dir("src/mc").asFile.listFiles().orEmpty()
+    .map { it.resolve("gametest-left-out.properties") }.filter { it.isFile }.sortedBy { it.parentFile.name }
+val leftOutClasses: Set<String> = leftOutLists.filter { it.parentFile.name == mc }.flatMap { file ->
+    loadLeftOut(file).stringPropertyNames().filter { it.startsWith("class.") }.map { it.removePrefix("class.") }
+}.toSortedSet()
+val leftOutDir = layout.buildDirectory.dir("generated/sources/leftOut/java")
+val generateLeftOut = tasks.register("generateLeftOut") {
+    val lists = leftOutLists
+    val classes = leftOutClasses
+    val sources = fileTree("src/gametest/java") { include("**/*.java") }
+    val overlaySources = fileTree("src/mc/$mc/gametest") { include("**/*.java") }
+    val selected = mc
+    val outDir = leftOutDir
+    inputs.files(lists).withPropertyName("leftOutLists")
+    inputs.files(sources).withPropertyName("gametestSources")
+    inputs.files(overlaySources).withPropertyName("overlaySources")
+    inputs.property("mc", selected)
+    outputs.dir(outDir)
+    doLast {
+        fun load(file: File): Properties = Properties().also { it.load(StringReader(file.readText())) }
+        val reasons = sortedMapOf<String, String>()
+        val listed = sortedMapOf<String, String>()
+        var thisVersion = Properties()
+        for (file in lists) {
+            val list = load(file)
+            if (file.parentFile.name == selected) thisVersion = list
+            for (name in list.stringPropertyNames()) {
+                val value = list.getProperty(name).trim()
+                if (name.startsWith("reason.")) {
+                    reasons.putIfAbsent(name.removePrefix("reason."), value)
+                } else {
+                    require(value.isNotEmpty()) { "$file: $name names no reason key" }
+                    if (name.startsWith("class.")) continue
+                    val earlier = listed.putIfAbsent(name, value)
+                    require(earlier == null || earlier == value) { "$file: $name is left out for $value and elsewhere for $earlier" }
+                }
+            }
+        }
+        for (list in lists.map { load(it) }) {
+            for (name in list.stringPropertyNames().filterNot { it.startsWith("reason.") }) {
+                val key = list.getProperty(name).trim()
+                require(key in reasons) { "a left-out list names $name under $key, which has no reason.$key" }
+            }
+        }
+        // Every `manualOnly = LeftOut.<KEY>` in the shared GameTests, by class and method, and each class's tests.
+        val annotated = sortedMapOf<String, String>()
+        val testsByClass = mutableMapOf<String, Int>()
+        val pattern = Regex("""@GameTest\(([^)]*)\)\s*(?:(?:@\w+(?:\([^)]*\))?|//[^\n]*)\s*)*(?:(?:public|protected|private|static|final)\s+)*void\s+(\w+)""")
+        val keyPattern = Regex("""manualOnly\s*=\s*LeftOut\.(\w+)""")
+        // A class's tests count its superclass's in the overlay too (the light tests' seam, B1395).
+        val superclasses = mutableMapOf<String, String>()
+        overlaySources.forEach { file -> testsByClass[file.nameWithoutExtension] = Regex("""@GameTest\b""").findAll(file.readText()).count() }
+        sources.forEach { file ->
+            val text = file.readText()
+            testsByClass[file.nameWithoutExtension] = Regex("""@GameTest\b""").findAll(text).count()
+            Regex("""class\s+${file.nameWithoutExtension}\s+extends\s+(\w+)""").find(text)?.let { superclasses[file.nameWithoutExtension] = it.groupValues[1] }
+            for (match in pattern.findAll(text)) {
+                val found = keyPattern.find(match.groupValues[1]) ?: continue
+                annotated["${file.nameWithoutExtension}.${match.groupValues[2]}"] = found.groupValues[1]
+            }
+        }
+        require(annotated == listed) {
+            "The left-out lists (src/mc/*/gametest-left-out.properties) and the tests' `manualOnly = LeftOut.<KEY>` differ: " +
+                "only listed ${listed - annotated.keys}, only annotated ${annotated - listed.keys}"
+        }
+        for (name in classes) require(name in testsByClass) { "the left-out list of $selected names class.$name, which is not a GameTest source" }
+        val keys = thisVersion.stringPropertyNames().filter { it.startsWith("reason.") }.map { it.removePrefix("reason.") }.toSet()
+        val constants = reasons.entries.joinToString("\n\n") { (name, why) ->
+            "    /** ${why.replace("*/", "* /")} */\n    static final boolean $name = ${name in keys};"
+        }
+        val out = outDir.get().file("dev/mcsupermods/runtime/gametest/LeftOut.java").asFile
+        out.parentFile.mkdirs()
+        out.writeText(
+            "package dev.mcsupermods.runtime.gametest;\n\n" +
+                "/** Generated by engine-mod/build.gradle.kts from src/mc/<version>/gametest-left-out.properties for Minecraft $selected. */\n" +
+                "final class LeftOut {\n    private LeftOut() {}\n\n$constants\n}\n",
+        )
+        val methods = thisVersion.stringPropertyNames().count { !it.startsWith("reason.") && !it.startsWith("class.") }
+        val count = methods + classes.sumOf { testsByClass.getValue(it) + (superclasses[it]?.let { up -> testsByClass[up] } ?: 0) }
+        logger.lifecycle("GameTests left out on Minecraft $selected: $count" + if (count == 0) "" else " (${keys.sorted().joinToString()})")
+    }
+}
+sourceSets.named("gametest") {
+    java.srcDir(files(leftOutDir).builtBy(generateLeftOut))
+    java.exclude(leftOutClasses.map { "dev/mcsupermods/runtime/gametest/$it.java" })
+}
+tasks.named<ProcessResources>("processGametestResources") {
+    val entrypoints = leftOutClasses.map { "\"dev.mcsupermods.runtime.gametest.$it\"" }.toSet()
+    inputs.property("leftOutClasses", entrypoints.sorted())
+    // The left-out classes' entrypoints out of the gametest mod; the line before keeps its comma, so a left-out class
+    // is never the last of its list (the build fails on the JSON otherwise, when Loader reads it).
+    filesMatching("fabric.mod.json") {
+        filter { line -> if (line.trim().trimEnd(',') in entrypoints) null else line }
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -207,4 +319,18 @@ java {
     withSourcesJar()
     sourceCompatibility = JavaVersion.toVersion(javaRelease)
     targetCompatibility = JavaVersion.toVersion(javaRelease)
+}
+
+// The game runs on the Java its jar is compiled for (ADR 0158 D8; B1395): when that is not the Java running Gradle
+// (Java 21 for 1.21.11 under the JDK 25 build), runClient, runServer, runGameTest and runClientGameTest start the
+// game on a Java toolchain of that version, which Gradle finds among the installed JDKs (CI passes setup-java's with
+// -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64; locally -Porg.gradle.java.installations.paths=<jdk>).
+// On 26.x the build's own Java 25 runs the game as before.
+if (javaRelease != JavaVersion.current().majorVersion.toInt()) {
+    val gameJava = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaRelease) }
+    tasks.withType<JavaExec>().configureEach {
+        if (name.startsWith("run")) {
+            javaLauncher = gameJava
+        }
+    }
 }

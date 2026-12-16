@@ -22,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -183,7 +182,7 @@ public class MsmGearGameTest {
         ItemStack ours = new ItemStack(item("ruby_spear"));
         ItemStack vanilla = new ItemStack(Items.IRON_SPEAR);
         List<DataComponentType<?>> same = List.of(DataComponents.KINETIC_WEAPON, DataComponents.PIERCING_WEAPON, DataComponents.ATTACK_RANGE,
-                DataComponents.MINIMUM_ATTACK_CHARGE, DataComponents.ATTACK_ANIMATION, DataComponents.WEAPON, DataComponents.DAMAGE_TYPE,
+                DataComponents.MINIMUM_ATTACK_CHARGE, TestCalls.attackAnimation(), DataComponents.WEAPON, DataComponents.DAMAGE_TYPE,
                 DataComponents.MAX_DAMAGE, DataComponents.ENCHANTABLE, DataComponents.REPAIRABLE);
         for (DataComponentType<?> type : same) {
             helper.assertValueEqual(ours.get(type), vanilla.get(type), "component " + BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type));
@@ -272,7 +271,7 @@ public class MsmGearGameTest {
 
     @GameTest
     public void totemProtects(GameTestHelper helper) {
-        Mob holder = helper.spawnWithNoFreeWill(EntityTypes.COW, AT); // not undead: those ignore poison and regeneration
+        Mob holder = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT); // not undead: those ignore poison and regeneration
         holder.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(item("ruby_totem")));
         holder.addEffect(new MobEffectInstance(MobEffects.POISON, 400));
         holder.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000.0f);
@@ -293,8 +292,8 @@ public class MsmGearGameTest {
         helper.assertValueEqual(equippable.slot(), EquipmentSlot.BODY, "body slot");
         helper.assertValueEqual(equippable.assetId().map(k -> k.identifier()), Optional.of(Identifier.fromNamespaceAndPath("msm_test", "ruby")),
                 "equipment asset");
-        helper.assertTrue(equippable.canBeEquippedBy(EntityTypes.HORSE.builtInRegistryHolder()), "a horse cannot wear it");
-        helper.assertFalse(equippable.canBeEquippedBy(EntityTypes.WOLF.builtInRegistryHolder()), "a wolf can wear horse armour");
+        helper.assertTrue(TestCalls.canBeEquippedBy(equippable, TestEntityTypes.HORSE), "a horse cannot wear it");
+        helper.assertFalse(TestCalls.canBeEquippedBy(equippable, TestEntityTypes.WOLF), "a wolf can wear horse armour");
         assertClose(helper, modifier(horse, EquipmentSlot.BODY, Attributes.ARMOR), 9, "horse armour uses the chestplate defence");
         helper.assertValueEqual(horse.getMaxStackSize(), 1, "horse armour stacks to 1");
 
@@ -320,7 +319,7 @@ public class MsmGearGameTest {
     public void passthroughDelayedHolders(GameTestHelper helper) {
         ItemStack disc = new ItemStack(item("ruby_disc"));
         helper.assertTrue(disc.has(DataComponents.JUKEBOX_PLAYABLE), "jukebox_playable is decoded once data packs are loaded");
-        helper.assertValueEqual(disc.get(DataComponents.JUKEBOX_PLAYABLE).song().unwrapKey().map(k -> k.identifier()),
+        helper.assertValueEqual(TestCalls.jukeboxSong(disc.get(DataComponents.JUKEBOX_PLAYABLE)),
                 Optional.of(Identifier.withDefaultNamespace("13")), "jukebox song");
         helper.assertTrue(disc.has(DataComponents.PROVIDES_TRIM_MATERIAL), "provides_trim_material is decoded once data packs are loaded");
         helper.succeed();

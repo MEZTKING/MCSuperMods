@@ -47,8 +47,8 @@ import net.minecraft.world.phys.Vec3;
  * handler does, so Fabric's {@code UseBlockCallback} and vanilla's items run.
  */
 public class MsmWeatheringGameTest {
-    private static final Block COPPER = Blocks.COPPER_BLOCK.weathering().unaffected();
-    private static final Block EXPOSED_COPPER = Blocks.COPPER_BLOCK.weathering().exposed();
+    private static final Block COPPER = TestVanilla.COPPER_BLOCK;
+    private static final Block EXPOSED_COPPER = TestVanilla.EXPOSED_COPPER;
 
     private static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath("msm_test", path);
@@ -371,7 +371,7 @@ public class MsmWeatheringGameTest {
         // Vanilla's honeycomb still waxes vanilla copper.
         helper.setBlock(at, COPPER);
         use(helper, player, at, Direction.SOUTH);
-        helper.assertTrue(helper.getBlockState(at).is(Blocks.COPPER_BLOCK.waxed().unaffected()), "vanilla copper not waxed: " + helper.getBlockState(at));
+        helper.assertTrue(helper.getBlockState(at).is(TestVanilla.WAXED_COPPER_BLOCK), "vanilla copper not waxed: " + helper.getBlockState(at));
         // Both halves of a door, keeping their state.
         BlockPos door = new BlockPos(5, 2, 2);
         floor(helper, door);

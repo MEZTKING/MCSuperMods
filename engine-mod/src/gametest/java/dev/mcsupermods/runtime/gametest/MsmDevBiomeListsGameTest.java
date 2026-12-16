@@ -185,14 +185,14 @@ public class MsmDevBiomeListsGameTest {
             boolean overworld = dimension == Level.OVERWORLD;
             var preset = overworld ? MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD : MultiNoiseBiomeSourceParameterList.Preset.NETHER;
             Climate.Sampler sampler = ClimateReference.sampler(noises, level.getSeed(), generator.generatorSettings().value());
-            var resolver = source.createUncachedResolver(level.getChunkSource().randomState());
+            var randomState = level.getChunkSource().randomState();
             int same = 0;
             int y = overworld ? 64 : 32;
             for (int i = 0; i < 8; i++) {
                 for (int j = 0; j < 8; j++) {
                     int x = (i - 4) * 192;
                     int z = (j - 4) * 192;
-                    String biome = resolver.getNoiseBiome(x >> 2, y >> 2, z >> 2).unwrapKey().orElseThrow().identifier().toString();
+                    String biome = ClimateReference.levelBiome(source, randomState, x >> 2, y >> 2, z >> 2).unwrapKey().orElseThrow().identifier().toString();
                     String ours = known.get(preset).findValue(sampler.sample(x >> 2, y >> 2, z >> 2)).identifier().toString();
                     same += biome.equals(ours) ? 1 : 0;
                     out.append(first ? "\n" : ",\n").append("    {\"biome\": \"").append(biome).append("\", \"preset\": \"")

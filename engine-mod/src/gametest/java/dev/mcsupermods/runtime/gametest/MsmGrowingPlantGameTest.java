@@ -30,7 +30,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -405,12 +404,12 @@ public class MsmGrowingPlantGameTest {
         int height = column(helper, at, Direction.UP, sharp).size();
         helper.assertTrue(height >= 2 && height <= 4, "sharp cactus height " + height);
         // touch_damage 3 (vanilla's cactus: 1).
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, at.above(height));
+        Pig pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, at.above(height));
         float before = pig.getHealth();
         BlockPos abs = helper.absolutePos(at);
         level.getBlockState(abs).entityInside(level, abs, pig, InsideBlockEffectApplier.NOOP, true);
         helper.assertValueEqual(before - pig.getHealth(), 3.0f, "touch damage");
-        Pig other = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 2, 3));
+        Pig other = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, new BlockPos(3, 2, 3));
         helper.setBlock(new BlockPos(3, 1, 3), Blocks.SAND);
         helper.setBlock(new BlockPos(3, 2, 3), vanillaLike);
         BlockPos otherAbs = helper.absolutePos(new BlockPos(3, 2, 3));
@@ -504,8 +503,8 @@ public class MsmGrowingPlantGameTest {
         BlockPos stillAt = new BlockPos(0, 2, 2);
         helper.setBlock(stillAt, still.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.SOUTH), true));
         helper.assertValueEqual(helper.getBlockState(stillAt).getLightEmission(), 3, "still lichen light");
-        helper.assertFalse(((MsmMultifaceBlock) still).isValidBonemealTarget(helper.getLevel(), helper.absolutePos(stillAt),
-                helper.getBlockState(stillAt), net.minecraft.world.level.block.BonemealSource.INTERACTION), "still lichen spreads");
+        helper.assertFalse(TestCalls.isValidBonemealTarget((MsmMultifaceBlock) still, helper.getLevel(), helper.absolutePos(stillAt),
+                helper.getBlockState(stillAt)), "still lichen spreads");
         helper.assertFalse(((MsmMultifaceBlock) still).placeLiquid(helper.getLevel(), helper.absolutePos(stillAt),
                 helper.getBlockState(stillAt), Blocks.WATER.defaultBlockState().getFluidState()), "still lichen took water");
         helper.succeed();
@@ -550,8 +549,8 @@ public class MsmGrowingPlantGameTest {
         BlockPos v = new BlockPos(3, 2, 3);
         helper.setBlock(q, quick);
         helper.setBlock(v, vanillaTiming);
-        helper.spawnWithNoFreeWill(EntityTypes.PIG, q.above());
-        helper.spawnWithNoFreeWill(EntityTypes.PIG, v.above());
+        helper.spawnWithNoFreeWill(TestEntityTypes.PIG, q.above());
+        helper.spawnWithNoFreeWill(TestEntityTypes.PIG, v.above());
         List<String> quickSeen = new ArrayList<>();
         List<String> vanillaSeen = new ArrayList<>();
         helper.onEachTick(() -> {

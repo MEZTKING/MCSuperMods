@@ -26,7 +26,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -58,8 +57,8 @@ import net.minecraft.world.phys.Vec3;
  * {@code isUnderWater} need {@code EntityFluidMixin}: {@link #entityInWaterLike} fails without it, so it is the proof
  * that the Mixin plugin applies it there.
  */
-public class MsmFluidGameTest {
-    private static final String POOL = "msm_runtime_gametest:fluid_pool";
+public class MsmFluidGameTest extends FluidLightTest {
+    static final String POOL = "msm_runtime_gametest:fluid_pool";
     private static final BlockPos CENTRE = new BlockPos(11, 1, 11);
 
     private static Identifier id(String path) {
@@ -396,7 +395,7 @@ public class MsmFluidGameTest {
     }
 
     private static Mob still(GameTestHelper helper, double x, double z) {
-        Mob cow = helper.spawn(EntityTypes.COW, new Vec3(x, 1, z));
+        Mob cow = helper.spawn(TestEntityTypes.COW, new Vec3(x, 1, z));
         cow.setNoAi(true);
         return cow;
     }
@@ -412,10 +411,10 @@ public class MsmFluidGameTest {
     @GameTest(structure = POOL, maxTicks = 120)
     public void entityInWaterLike(GameTestHelper helper) {
         fill(helper, "fluid_water");
-        LivingEntity pig = helper.spawn(EntityTypes.PIG, new Vec3(11.5, 1, 11.5));
-        Mob zombie = helper.spawn(EntityTypes.ZOMBIE, new Vec3(9.5, 1, 9.5));
+        LivingEntity pig = helper.spawn(TestEntityTypes.PIG, new Vec3(11.5, 1, 11.5));
+        Mob zombie = helper.spawn(TestEntityTypes.ZOMBIE, new Vec3(9.5, 1, 9.5));
         zombie.setNoAi(true);
-        ItemEntity item = helper.spawn(EntityTypes.ITEM, new Vec3(13.5, 1.2, 13.5));
+        ItemEntity item = helper.spawn(TestEntityTypes.ITEM, new Vec3(13.5, 1.2, 13.5));
         item.setItem(new ItemStack(Items.COBBLESTONE));
         item.setPickUpDelay(1000);
         Mob burning = still(helper, 12.5, 9.5);
@@ -513,7 +512,7 @@ public class MsmFluidGameTest {
      * it, so no other test's light reaches its cells (FX6, as FX5 for the sim parity scenarios). The emission itself is
      * checked at once in {@link #registersFluidBlockAndBucket}.
      */
-    @GameTest(structure = POOL, maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void liquidBlockLight(GameTestHelper helper) {
         BlockPos lava = new BlockPos(5, 1, 5);
         BlockPos custom = new BlockPos(17, 1, 17);

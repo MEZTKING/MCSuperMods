@@ -24,7 +24,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -142,7 +141,7 @@ public class MsmRedstoneTypeGameTest {
         helper.assertFalse(block("type_door").defaultBlockState().canOcclude(), "a door occludes");
         helper.assertFalse(block("type_trapdoor").defaultBlockState().canOcclude(), "a trapdoor occludes");
         helper.assertFalse(block("type_trapdoor").defaultBlockState().isValidSpawn(helper.getLevel(), helper.absolutePos(BlockPos.ZERO),
-                EntityTypes.ZOMBIE), "a trapdoor is a valid spawn");
+                TestEntityTypes.ZOMBIE), "a trapdoor is a valid spawn");
         helper.assertTrue(block("type_button").defaultBlockState().getCollisionShape(helper.getLevel(), BlockPos.ZERO,
                 CollisionContext.empty()).isEmpty(), "a button has collision");
         BlockState plate = block("type_plate").defaultBlockState();
@@ -306,7 +305,7 @@ public class MsmRedstoneTypeGameTest {
         BlockPos wood = floorButton(helper, new BlockPos(1, 1, 2), "type_button");
         BlockPos stone = floorButton(helper, new BlockPos(4, 1, 2), "type_stone_button");
         for (BlockPos at : List.of(wood, stone)) {
-            AbstractArrow arrow = helper.spawn(EntityTypes.ARROW, new Vec3(at.getX() + 0.5, at.getY() + 0.02, at.getZ() + 0.5));
+            AbstractArrow arrow = helper.spawn(TestEntityTypes.ARROW, new Vec3(at.getX() + 0.5, at.getY() + 0.02, at.getZ() + 0.5));
             arrow.setNoGravity(true);
             arrow.setDeltaMovement(Vec3.ZERO);
             inside(helper, at, arrow);
@@ -334,7 +333,7 @@ public class MsmRedstoneTypeGameTest {
         helper.assertBlockProperty(wood, PressurePlateBlock.POWERED, true);
         helper.assertBlockProperty(stone, PressurePlateBlock.POWERED, false);
         helper.assertValueEqual(signal(helper, wood), 15, "wooden plate signal");
-        Entity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(stone.getX() + 0.5, stone.getY(), stone.getZ() + 0.5));
+        Entity cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, new Vec3(stone.getX() + 0.5, stone.getY(), stone.getZ() + 0.5));
         inside(helper, stone, cow);
         helper.assertBlockProperty(stone, PressurePlateBlock.POWERED, true);
         helper.succeed();

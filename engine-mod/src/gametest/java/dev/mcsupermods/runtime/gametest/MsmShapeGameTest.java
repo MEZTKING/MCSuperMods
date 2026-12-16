@@ -15,7 +15,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.LightLayer;
@@ -35,8 +34,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * and let sky light down, the full block without the component unchanged, and {@code msm:on_step} on a slab. Entity
  * tests run in the {@code msm_runtime_gametest:arena} structure (stone floor at y 0, 9x9 interior, open sky).
  */
-public class MsmShapeGameTest {
-    private static final String ARENA = "msm_runtime_gametest:arena";
+public class MsmShapeGameTest extends ShapeLightTest {
+    static final String ARENA = "msm_runtime_gametest:arena";
     private static final BlockPos AT = new BlockPos(2, 1, 2);
     private static final double EPS = 1e-6;
 
@@ -134,10 +133,10 @@ public class MsmShapeGameTest {
         helper.assertTrue(state.getCollisionShape(helper.getLevel(), abs) == Shapes.block(), "collision is not Shapes.block()");
         helper.assertTrue(state.canOcclude(), "a plain block must occlude");
         helper.assertTrue(state.isSolidRender(), "a plain block must be solid");
-        helper.assertValueEqual(state.getLightDampening(), 15, "light dampening");
+        helper.assertValueEqual(TestCalls.lightDampening(state), 15, "light dampening");
         helper.assertFalse(state.propagatesSkylightDown(), "a plain block lets sky light down");
         helper.assertFalse(state.skipRendering(state, Direction.UP), "a plain block skips faces against itself");
-        helper.assertTrue(state.isValidSpawn(helper.getLevel(), abs, EntityTypes.ZOMBIE), "a plain block refuses a zombie spawn");
+        helper.assertTrue(state.isValidSpawn(helper.getLevel(), abs, TestEntityTypes.ZOMBIE), "a plain block refuses a zombie spawn");
         helper.succeed();
     }
 
@@ -147,7 +146,7 @@ public class MsmShapeGameTest {
     public void entityStandsAtTheSlabHeight(GameTestHelper helper) {
         BlockPos at = new BlockPos(3, 1, 5);
         helper.setBlock(at, block("shape_slab"));
-        ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
+        ArmorStand stand = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
         double top = helper.absolutePos(at).getY() + 0.5;
         helper.succeedWhen(() -> {
             helper.assertTrue(stand.onGround(), "not on the ground yet at y " + stand.getY());
@@ -160,7 +159,7 @@ public class MsmShapeGameTest {
     public void entityFallsThroughTheCross(GameTestHelper helper) {
         BlockPos at = new BlockPos(3, 1, 5);
         helper.setBlock(at, block("shape_cross"));
-        ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
+        ArmorStand stand = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
         double floor = helper.absolutePos(at).getY();
         helper.succeedWhen(() -> {
             helper.assertTrue(stand.onGround(), "not on the ground yet at y " + stand.getY());
@@ -174,8 +173,8 @@ public class MsmShapeGameTest {
     public void entityWalksThroughTheCrossNotTheCube(GameTestHelper helper) {
         helper.setBlock(new BlockPos(4, 1, 3), block("shape_cross"));
         helper.setBlock(new BlockPos(4, 1, 7), block("shape_glass"));
-        ArmorStand through = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 3.5));
-        ArmorStand blocked = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 7.5));
+        ArmorStand through = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 3.5));
+        ArmorStand blocked = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 7.5));
         double x1 = through.getX();
         double x2 = blocked.getX();
         through.move(MoverType.SELF, new Vec3(2, 0, 0));
@@ -199,7 +198,7 @@ public class MsmShapeGameTest {
                 events.add(event.getPath());
             }
         });
-        ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
+        ArmorStand stand = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
         helper.succeedWhen(() -> {
             helper.assertTrue(events.contains("slab_stepped"), "no step event yet: " + events);
             EventRunner.setListener(null);
@@ -218,12 +217,12 @@ public class MsmShapeGameTest {
             BlockState s = p.state();
             helper.assertFalse(s.canOcclude(), path + " occludes");
             helper.assertTrue(s.propagatesSkylightDown(), path + " stops sky light");
-            helper.assertValueEqual(s.getLightDampening(), 0, path + " light dampening");
+            helper.assertValueEqual(TestCalls.lightDampening(s), 0, path + " light dampening");
             helper.assertValueEqual(s.getShadeBrightness(level, abs), 1.0f, path + " shade brightness");
             helper.assertFalse(s.isSuffocating(level, abs), path + " suffocates");
-            helper.assertFalse(s.isViewBlocking(level, abs, new AABB(abs)), path + " blocks the view");
+            helper.assertFalse(TestCalls.isViewBlocking(s, level, abs), path + " blocks the view");
             helper.assertFalse(s.isRedstoneConductor(level, abs), path + " conducts redstone");
-            helper.assertFalse(s.isValidSpawn(level, abs, EntityTypes.ZOMBIE), path + " lets a zombie spawn on it");
+            helper.assertFalse(s.isValidSpawn(level, abs, TestEntityTypes.ZOMBIE), path + " lets a zombie spawn on it");
             helper.assertTrue(s.getVisualShape(level, abs, CollisionContext.empty()).isEmpty(), path + " has a visual shape");
             helper.assertTrue(s.skipRendering(s, Direction.EAST), path + " draws the face against itself");
             helper.assertFalse(s.skipRendering(Blocks.STONE.defaultBlockState(), Direction.EAST), path + " skips a face against stone");
@@ -250,7 +249,7 @@ public class MsmShapeGameTest {
      * is sized in wall time there. It runs with {@link LightWait#PADDING} blocks of empty bounds around it, so no other
      * test's blocks light or shade its cells (FX6).
      */
-    @GameTest(structure = ARENA, maxTicks = LightWait.MAX_TICKS, padding = LightWait.PADDING)
+    @Override
     public void skyLightPassesASeeThroughCube(GameTestHelper helper) {
         BlockPos glass = new BlockPos(3, 2, 5);
         BlockPos stone = new BlockPos(7, 2, 5);

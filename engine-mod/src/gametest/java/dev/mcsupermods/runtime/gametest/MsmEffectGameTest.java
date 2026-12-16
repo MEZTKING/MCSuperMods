@@ -20,7 +20,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -84,7 +83,7 @@ public class MsmEffectGameTest {
     }
 
     private static Mob cow(GameTestHelper helper) {
-        return helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        return helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
     }
 
     @GameTest
@@ -168,8 +167,8 @@ public class MsmEffectGameTest {
     @GameTest(maxTicks = 100)
     public void tickIntervalAndFasterPerLevel(GameTestHelper helper) {
         Mob plainI = cow(helper);
-        Mob plainII = helper.spawnWithNoFreeWill(EntityTypes.COW, AT.east());
-        Mob fastII = helper.spawnWithNoFreeWill(EntityTypes.COW, AT.west());
+        Mob plainII = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT.east());
+        Mob fastII = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT.west());
         Recorder a = new Recorder(plainI);
         Recorder b = new Recorder(plainII);
         Recorder c = new Recorder(fastII);
@@ -246,7 +245,7 @@ public class MsmEffectGameTest {
     /** ADR 0052 / audit S3: {@code launch} moves a mob by velocity (an item's {@code other} target is the player; a mob through a direct call). */
     @GameTest(maxTicks = 40)
     public void launchMovesAMob(GameTestHelper helper) {
-        Mob cow = helper.spawn(EntityTypes.COW, AT); // with AI: a mob without AI does not move
+        Mob cow = helper.spawn(TestEntityTypes.COW, AT); // with AI: a mob without AI does not move
         double y = cow.getY();
         dev.mcsupermods.runtime.events.Motion.set(cow, 0, 0, 0);
         EventRunner.fire(id("launch_pad"), launchEvents(), id("go"), EventContext.forEffect(helper.getLevel(), cow));

@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.gametest;
 
+import dev.mcsupermods.runtime.client.ClientCalls;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -150,10 +151,10 @@ public class MsmPlants3ClientGameTest implements FabricClientGameTest {
         });
         server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
         context.waitTicks(10);
-        context.getInput().lookAt(yaw, pitch);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.lookAt(context, yaw, pitch);
+        ClientTestCalls.waitForChunksRender(world);
         context.waitTicks(10);
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
     }
 
     /** The row reached the client with its states, the strand's light and the water. */
@@ -178,11 +179,11 @@ public class MsmPlants3ClientGameTest implements FabricClientGameTest {
     /** The use key on the double chest opens one six-row chest screen. */
     private static void chest(ClientGameTestContext context, TestSingleplayerContext world, String mc) {
         stand(context, world, 12.5, Y, ROW_Z + 3.5, 180f, 30f);
-        context.getInput().lookAt(CHEST_LEFT);
+        ClientTestCalls.lookAt(context, CHEST_LEFT);
         context.waitTicks(2);
         context.getInput().pressKey(o -> o.keyUse);
         context.waitForScreen(ContainerScreen.class);
-        int rows = context.computeOnClient(client -> client.gui.screen() instanceof ContainerScreen screen ? screen.getMenu().getRowCount() : -1);
+        int rows = context.computeOnClient(client -> ClientCalls.screen(client) instanceof ContainerScreen screen ? screen.getMenu().getRowCount() : -1);
         check(rows == 6, "the double chest's screen has " + rows + " rows");
         context.waitTicks(5);
         context.takeScreenshot("msm_plants3_double_chest_menu_" + mc);

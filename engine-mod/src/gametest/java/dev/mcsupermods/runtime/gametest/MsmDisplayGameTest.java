@@ -10,6 +10,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -22,7 +23,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -74,7 +74,7 @@ public class MsmDisplayGameTest {
         for (int i = 0; i < 250; i++) {
             p.connection.chunkSender.sendNextChunks(p);
             p.connection.chunkSender.onChunkBatchReceivedByClient(64f);
-            if (i > 50 && !p.connection.chunkSender.isPending(ChunkPos.containing(p.blockPosition()).pack())) {
+            if (i > 50 && !p.connection.chunkSender.isPending(TestCalls.chunkKey(p.blockPosition()))) {
                 break;
             }
         }
@@ -83,8 +83,9 @@ public class MsmDisplayGameTest {
     }
 
     private static boolean tracks(GameTestHelper helper, ServerPlayer player, BlockPos rel) {
-        ChunkPos chunk = ChunkPos.containing(helper.absolutePos(rel));
-        return helper.getLevel().getChunkSource().chunkMap.isChunkTracked(player, chunk.x(), chunk.z());
+        BlockPos abs = helper.absolutePos(rel);
+        return helper.getLevel().getChunkSource().chunkMap.isChunkTracked(player, SectionPos.blockToSectionCoord(abs.getX()),
+                SectionPos.blockToSectionCoord(abs.getZ()));
     }
 
     /** The tags of the block entity data packets for {@code rel} sent to {@code rec} since the last call. */

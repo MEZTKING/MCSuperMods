@@ -38,7 +38,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.Item;
@@ -207,7 +206,7 @@ public class MsmSoundGameTest {
     public void effectSoundIsAProjectSound(GameTestHelper helper) {
         Holder<MobEffect> chiming = BuiltInRegistries.MOB_EFFECT.get(id("chiming")).orElseThrow();
         try (Ears ears = new Ears(helper, AT)) {
-            Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+            Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
             ears.heard();
             cow.addEffect(new MobEffectInstance(chiming, 100));
             assertHeard(helper, ears, "chime", "effect sound when added");

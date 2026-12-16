@@ -61,7 +61,7 @@ public class MsmParticleClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand("time set noon");
             world.getServer().runCommand("weather clear");
             world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 0 0");
-            world.getConnection().waitForChunksRender();
+            ClientTestCalls.waitForChunksRender(world);
             context.waitTicks(5);
 
             for (Case c : CASES) {
@@ -132,7 +132,7 @@ public class MsmParticleClientGameTest implements FabricClientGameTest {
         for (int i = 0; i < 3; i++) {
             world.getServer().runCommand("execute as @a at @s anchored eyes run particle " + id + " ^ ^ ^3 0 0 0 0 5 force");
         }
-        world.getConnection().waitForClientboundPackets();
+        ClientTestCalls.waitForClientboundPackets(context, world);
         context.waitTicks(5);
         Particle made = context.computeOnClient((Minecraft mc) -> {
             Vec3 eye = mc.player.getEyePosition();

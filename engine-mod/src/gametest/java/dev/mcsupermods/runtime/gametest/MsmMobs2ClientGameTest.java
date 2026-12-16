@@ -132,10 +132,10 @@ public class MsmMobs2ClientGameTest implements FabricClientGameTest {
         });
         server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
         context.waitTicks(10);
-        context.getInput().lookAt(yaw, pitch);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.lookAt(context, yaw, pitch);
+        ClientTestCalls.waitForChunksRender(world);
         context.waitTicks(10);
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
     }
 
     @SuppressWarnings("unchecked")
@@ -236,7 +236,7 @@ public class MsmMobs2ClientGameTest implements FabricClientGameTest {
             check(BuiltInRegistries.BLOCK.containsKey(id("mix_goo_cauldron")), "no mix_goo_cauldron");
             level.setBlock(new BlockPos(LOOK_X + 4, Y, 4), goo.defaultBlockState()
                     .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3), 2);
-            net.minecraft.world.entity.npc.villager.Villager villager = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            net.minecraft.world.entity.npc.villager.Villager villager = TestEntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
             check(villager != null, "no villager");
             villager.snapTo(LOOK_X + 7.5, Y, 4.5, 0f, 0f);
             villager.setYHeadRot(0f);
@@ -296,7 +296,7 @@ public class MsmMobs2ClientGameTest implements FabricClientGameTest {
             Entity a = client.level.getEntity(pets[0]);
             Entity b = client.level.getEntity(pets[1]);
             check(a.position().distanceTo(b.position()) > 0.4, "both pets sit on one shoulder on the client");
-            client.gui.toastManager().clear();
+            ClientTestCalls.clearToasts(client);
         });
         context.takeScreenshot("msm_shoulders_" + mc);
         context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
@@ -367,9 +367,9 @@ public class MsmMobs2ClientGameTest implements FabricClientGameTest {
             p.startRiding(s.overworld().getEntity(ids[0]), true, true);
         });
         context.waitFor(client -> client.player != null && client.player.getVehicle() != null && client.player.getVehicle().getId() == ids[0], 100);
-        context.getInput().lookAt(180f, 20f);
+        ClientTestCalls.lookAt(context, 180f, 20f);
         context.waitTicks(20);
-        context.runOnClient(client -> client.gui.toastManager().clear());
+        context.runOnClient(client -> ClientTestCalls.clearToasts(client));
         context.takeScreenshot("msm_boat_riding_" + mc);
     }
 }

@@ -4,6 +4,7 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
+import dev.mcsupermods.runtime.registry.VanillaBlockEntityTypes;
 import dev.mcsupermods.runtime.registry.types.Companions;
 import dev.mcsupermods.runtime.registry.types.MsmAttachedStemBlock;
 import dev.mcsupermods.runtime.registry.types.MsmBedBlock;
@@ -38,7 +39,6 @@ import net.minecraft.server.network.FilteredText;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.BlockItem;
@@ -50,8 +50,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.AttachedStemBlock;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
@@ -66,9 +66,7 @@ import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -226,10 +224,10 @@ public class MsmFurnitureGameTest {
         helper.assertValueEqual(SignBlock.getWoodType(block("furniture_hanging_sign")).name(), "msm_test:furniture_hanging_sign",
                 "hanging sign wood type");
         for (String sign : List.of("furniture_sign", "furniture_sign_wall")) {
-            helper.assertTrue(BlockEntityTypes.SIGN.isValid(block(sign).defaultBlockState()), sign + " is not a valid sign");
+            helper.assertTrue(VanillaBlockEntityTypes.SIGN.isValid(block(sign).defaultBlockState()), sign + " is not a valid sign");
         }
         for (String sign : List.of("furniture_hanging_sign", "furniture_hanging_sign_wall")) {
-            helper.assertTrue(BlockEntityTypes.HANGING_SIGN.isValid(block(sign).defaultBlockState()), sign + " is not a valid hanging sign");
+            helper.assertTrue(VanillaBlockEntityTypes.HANGING_SIGN.isValid(block(sign).defaultBlockState()), sign + " is not a valid hanging sign");
         }
         // Load problems: the dust particle is a warning; the clash is an error naming the generated id; nothing else.
         List<String> warnings = MsmRuntime.report().warnings().stream().filter(w -> w.contains("/furniture_")).toList();
@@ -258,11 +256,11 @@ public class MsmFurnitureGameTest {
         helper.assertTrue(placed.consumesAction(), "bed placement: " + placed);
         BlockPos foot = floor.above();
         BlockPos head = foot.south();
-        helper.assertValueEqual(helper.getBlockState(foot).getValue(AbstractBedBlock.PART), BedPart.FOOT, "foot");
-        helper.assertValueEqual(helper.getBlockState(head).getValue(AbstractBedBlock.PART), BedPart.HEAD, "head");
+        helper.assertValueEqual(helper.getBlockState(foot).getValue(BedBlock.PART), BedPart.FOOT, "foot");
+        helper.assertValueEqual(helper.getBlockState(head).getValue(BedBlock.PART), BedPart.HEAD, "head");
         helper.assertValueEqual(name(helper.getBlockState(head)), "furniture_bed", "head block");
         helper.assertTrue(clone(helper, head).is(item("furniture_bed")), "pick block on the bed");
-        helper.assertValueEqual(((AbstractBedBlock) block("furniture_bed")).getBedRule(level, helper.absolutePos(head)).canSetSpawn(level),
+        helper.assertValueEqual(TestCalls.bedRule(block("furniture_bed"), level, helper.absolutePos(head)).canSetSpawn(level),
                 true, "the overworld's bed rule sets spawn");
         level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack(), "time set midnight");
         helper.runAfterDelay(5, () -> {
@@ -279,7 +277,7 @@ public class MsmFurnitureGameTest {
             helper.assertValueEqual(player.getSleepingPos().orElseThrow(), helper.absolutePos(head), "sleeping at the head");
             helper.assertTrue(player.getRespawnConfig() != null
                     && player.getRespawnConfig().respawnData().pos().equals(helper.absolutePos(head)), "spawn not set: " + player.getRespawnConfig());
-            helper.assertTrue(helper.getBlockState(head).getValue(AbstractBedBlock.OCCUPIED), "the bed is not occupied");
+            helper.assertTrue(helper.getBlockState(head).getValue(BedBlock.OCCUPIED), "the bed is not occupied");
             player.stopSleepInBed(true, true);
             level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack(), "time set noon");
             // Breaking either half takes both; the foot drops nothing in survival (vanilla's head-only drop is the loot table's).
@@ -296,15 +294,14 @@ public class MsmFurnitureGameTest {
         BlockPos head = foot.south();
         nether.getChunk(foot);
         nether.getChunk(head);
-        AbstractBedBlock bed = (AbstractBedBlock) block("furniture_bed");
-        helper.assertTrue(bed.getBedRule(nether, head).destroyOnUse(), "the Nether's bed rule does not destroy on use");
-        AbstractBedBlock straw = (AbstractBedBlock) block("furniture_bed_straw");
-        String strawRule = straw.getBedRule(nether, head).toString();
-        BlockState footState = bed.defaultBlockState().setValue(AbstractBedBlock.FACING, Direction.SOUTH).setValue(AbstractBedBlock.PART, BedPart.FOOT);
+        Block bed = block("furniture_bed");
+        helper.assertTrue(TestCalls.destroysOnUse(TestCalls.bedRule(bed, nether, head)), "the Nether's bed rule does not destroy on use");
+        String strawRule = TestCalls.bedRule(block("furniture_bed_straw"), nether, head).toString();
+        BlockState footState = bed.defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH).setValue(BedBlock.PART, BedPart.FOOT);
         nether.setBlock(foot.below(), Blocks.NETHERRACK.defaultBlockState(), Block.UPDATE_ALL);
         nether.setBlock(head.below(), Blocks.NETHERRACK.defaultBlockState(), Block.UPDATE_ALL);
         nether.setBlock(foot, footState, Block.UPDATE_ALL);
-        nether.setBlock(head, footState.setValue(AbstractBedBlock.PART, BedPart.HEAD), Block.UPDATE_ALL);
+        nether.setBlock(head, footState.setValue(BedBlock.PART, BedPart.HEAD), Block.UPDATE_ALL);
         ServerPlayer player = player(helper, 0);
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         InteractionResult used = nether.getBlockState(head).useWithoutItem(nether, player, new BlockHitResult(Vec3.atCenterOf(head), Direction.UP,
@@ -329,7 +326,7 @@ public class MsmFurnitureGameTest {
         helper.assertTrue(placed.consumesAction(), "ladder placement: " + placed);
         BlockPos ladder = wall.north();
         helper.assertValueEqual(helper.getBlockState(ladder).getValue(LadderBlock.FACING), Direction.NORTH, "ladder facing");
-        Zombie climber = helper.spawn(EntityTypes.ZOMBIE, ladder);
+        Zombie climber = helper.spawn(TestEntityTypes.ZOMBIE, ladder);
         climber.setNoAi(true);
         helper.succeedWhen(() -> {
             helper.assertTrue(climber.onClimbable(), "not climbing the ladder at " + climber.blockPosition());
@@ -369,7 +366,7 @@ public class MsmFurnitureGameTest {
         helper.assertTrue(clone(helper, at).is(item("furniture_scaffolding")), "pick block on scaffolding");
         // Vanilla's scaffolding does not count ours (and ours does not count vanilla's).
         helper.assertValueEqual(((MsmScaffoldingBlock) scaffolding).distance(helper.getLevel(), helper.absolutePos(at.east(1))), 1, "own count");
-        Zombie climber = helper.spawn(EntityTypes.ZOMBIE, at.above());
+        Zombie climber = helper.spawn(TestEntityTypes.ZOMBIE, at.above());
         climber.setNoAi(true);
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(climber.onClimbable(), "not climbing the scaffolding at " + climber.blockPosition());
@@ -460,17 +457,17 @@ public class MsmFurnitureGameTest {
         BlockPos at = floor.above();
         helper.assertValueEqual(name(helper.getBlockState(at)), "furniture_sign", "standing sign");
         BlockEntity be = level.getBlockEntity(helper.absolutePos(at));
-        helper.assertTrue(be instanceof SignBlockEntity && be.getType() == BlockEntityTypes.SIGN, "sign block entity: " + be);
+        helper.assertTrue(be instanceof SignBlockEntity && be.getType() == VanillaBlockEntityTypes.SIGN, "sign block entity: " + be);
         SignBlockEntity sign = (SignBlockEntity) be;
         helper.assertValueEqual(sign.getPlayerWhoMayEdit(), player.getUUID(), "placing opens the editor for the placer");
-        sign.updateSignText(player, SignTextSlot.FRONT, List.of(FilteredText.passThrough("Hello"), FilteredText.passThrough("from"),
+        TestCalls.writeFrontText(sign, player, List.of(FilteredText.passThrough("Hello"), FilteredText.passThrough("from"),
                 FilteredText.passThrough("a project"), FilteredText.passThrough("sign")));
-        helper.assertValueEqual(sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString(), "Hello", "line 1");
+        helper.assertValueEqual(TestCalls.frontLine(sign, 0).getString(), "Hello", "line 1");
         // Dye and glow ink and wax: vanilla's uses on the sign.
-        use(helper, player, new ItemStack(Items.DYE.red()), at, Direction.NORTH);
-        helper.assertValueEqual(sign.getText(SignTextSlot.FRONT).getColor(), DyeColor.RED, "dyed");
+        use(helper, player, new ItemStack(TestVanilla.RED_DYE), at, Direction.NORTH);
+        helper.assertValueEqual(TestCalls.frontText(sign).getColor(), DyeColor.RED, "dyed");
         use(helper, player, new ItemStack(Items.GLOW_INK_SAC), at, Direction.NORTH);
-        helper.assertTrue(sign.getText(SignTextSlot.FRONT).hasGlowingText(), "glowing");
+        helper.assertTrue(TestCalls.frontText(sign).hasGlowingText(), "glowing");
         use(helper, player, new ItemStack(Items.HONEYCOMB), at, Direction.NORTH);
         helper.assertTrue(sign.isWaxed(), "waxed");
         // Saved and loaded again.
@@ -478,8 +475,8 @@ public class MsmFurnitureGameTest {
         BlockEntity loaded = BlockEntity.loadStatic(helper.absolutePos(at), helper.getBlockState(at), saved, level.registryAccess());
         helper.assertTrue(loaded instanceof SignBlockEntity, "loaded: " + loaded);
         SignBlockEntity again = (SignBlockEntity) loaded;
-        helper.assertValueEqual(again.getText(SignTextSlot.FRONT).getMessages(false).get(3).getString(), "sign", "line 4 after loading");
-        helper.assertValueEqual(again.getText(SignTextSlot.FRONT).getColor(), DyeColor.RED, "colour after loading");
+        helper.assertValueEqual(TestCalls.frontLine(again, 3).getString(), "sign", "line 4 after loading");
+        helper.assertValueEqual(TestCalls.frontText(again).getColor(), DyeColor.RED, "colour after loading");
         helper.assertTrue(again.isWaxed(), "wax after loading");
         // The wall form, its block entity and its drop.
         BlockPos wall = new BlockPos(3, 2, 3);
@@ -507,7 +504,7 @@ public class MsmFurnitureGameTest {
         helper.assertValueEqual(name(under), "furniture_hanging_sign", "ceiling hanging sign");
         helper.assertTrue(under.hasProperty(CeilingHangingSignBlock.ATTACHED), "attached state");
         BlockEntity be = level.getBlockEntity(helper.absolutePos(ceiling.below()));
-        helper.assertTrue(be != null && be.getType() == BlockEntityTypes.HANGING_SIGN, "hanging sign block entity: " + be);
+        helper.assertTrue(be != null && be.getType() == VanillaBlockEntityTypes.HANGING_SIGN, "hanging sign block entity: " + be);
         BlockPos wall = new BlockPos(3, 3, 3);
         helper.setBlock(wall, Blocks.STONE);
         InteractionResult side = use(helper, player, new ItemStack(item("furniture_hanging_sign"), 4), wall, Direction.NORTH);

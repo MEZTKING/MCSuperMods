@@ -39,7 +39,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.item.ItemStack;
@@ -175,7 +174,7 @@ public class MsmPortalTravelGameTest {
 
     /** A cow that is not added to any level, standing at {@code at} (enough for {@code getPortalDestination}). */
     private static Cow traveller(ServerLevel level, Vec3 at) {
-        Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.TRIGGERED);
+        Cow cow = TestEntityTypes.COW.create(level, EntitySpawnReason.TRIGGERED);
         cow.setPos(at);
         return cow;
     }
@@ -287,13 +286,13 @@ public class MsmPortalTravelGameTest {
         EventListener seen = new EventListener() {
             @Override
             public void onEvent(Identifier owner, Identifier event, int depth, EventContext ctx) {
-                if (owner.equals(id("portal_travel_nether")) && ctx.entity() != null && ctx.entity().entityTags().contains("msm_b336_first")) {
+                if (owner.equals(id("portal_travel_nether")) && ctx.entity() != null && TestCalls.entityTags(ctx.entity()).contains("msm_b336_first")) {
                     cooldowns.add(ctx.entity().getPortalCooldown());
                 }
             }
         };
         EventRunner.addListener(seen);
-        Cow first = helper.spawnWithNoFreeWill(EntityTypes.COW, helper.relativeVec(inside));
+        Cow first = helper.spawnWithNoFreeWill(TestEntityTypes.COW, helper.relativeVec(inside));
         first.addTag("msm_b336_first");
         AtomicReference<Cow> arrived = new AtomicReference<>();
         AtomicReference<PortalIndex.Entry> exit = new AtomicReference<>();
@@ -303,13 +302,13 @@ public class MsmPortalTravelGameTest {
                 .thenWaitUntil(() -> {
                     helper.assertTrue(first.isRemoved() && first.getRemovalReason() == Entity.RemovalReason.CHANGED_DIMENSION,
                             "the cow has not left: " + first.getRemovalReason());
-                    List<Cow> found = nether.getEntitiesOfClass(Cow.class, around, c -> c.entityTags().contains("msm_b336_first"));
+                    List<Cow> found = nether.getEntitiesOfClass(Cow.class, around, c -> TestCalls.entityTags(c).contains("msm_b336_first"));
                     helper.assertTrue(found.size() == 1, "arrivals in the Nether: " + found);
                     arrived.set(found.getFirst());
                 })
                 .thenExecute(() -> {
                     Cow cow = arrived.get();
-                    helper.assertTrue(cow.entityTags().contains("msm_portal_arrived"), "on_travel ran as the traveller: " + cow.entityTags());
+                    helper.assertTrue(TestCalls.entityTags(cow).contains("msm_portal_arrived"), "on_travel ran as the traveller: " + TestCalls.entityTags(cow));
                     EventRunner.removeListener(seen);
                     helper.assertValueEqual(List.copyOf(cooldowns), List.of(345), "cooldown_ticks at on_travel");
                     helper.assertTrue(cow.getPortalCooldown() > 300, "standing in the exit keeps cooldown_ticks: " + cow.getPortalCooldown());
@@ -321,13 +320,13 @@ public class MsmPortalTravelGameTest {
                             "the exit is built of the frame block");
                     helper.assertValueEqual(entries(nether, portal, target.getX(), target.getZ(), 48).size(), 1, "one exit");
                     exit.set(found.get());
-                    Cow next = helper.spawnWithNoFreeWill(EntityTypes.COW, helper.relativeVec(inside));
+                    Cow next = helper.spawnWithNoFreeWill(TestEntityTypes.COW, helper.relativeVec(inside));
                     next.addTag("msm_b336_second");
                     second.set(next);
                 })
                 .thenWaitUntil(() -> {
                     helper.assertTrue(second.get().isRemoved(), "the second cow has not left");
-                    List<Cow> found = nether.getEntitiesOfClass(Cow.class, around, c -> c.entityTags().contains("msm_b336_second"));
+                    List<Cow> found = nether.getEntitiesOfClass(Cow.class, around, c -> TestCalls.entityTags(c).contains("msm_b336_second"));
                     helper.assertTrue(found.size() == 1, "second arrivals: " + found);
                     helper.assertTrue(exit.get().rectangle().contains(BlockPos.containing(found.getFirst().position()))
                             || near(exit.get().rectangle(), found.getFirst().position()), "the second cow arrived elsewhere: " + found);
@@ -362,7 +361,7 @@ public class MsmPortalTravelGameTest {
         PortalFrame.Rectangle entry = frame(level, helper.absolutePos(min), Direction.Axis.Z, 2, 3, frameOf(portal));
         PortalLighting.light(level, portal, entry);
         Vec3 inside = middle(entry);
-        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, helper.relativeVec(inside));
+        Cow cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, helper.relativeVec(inside));
         helper.assertTrue(portal.getPortalDestination(level, cow, entry.min()) == null, "a transition to a missing level");
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(PortalTravel.warnedAtUse().contains("msm_test:portal_travel_missing>msm_test:nowhere"),

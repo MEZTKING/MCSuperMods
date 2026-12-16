@@ -87,9 +87,9 @@ public class MsmParticleGameTest {
         }
 
         /** The particle packets sent since the last call within {@code radius} blocks of {@code near}, in order. */
-        List<ClientboundLevelParticlesPacket> seen(Vec3 near, double radius) {
+        List<ParticlePacket> seen(Vec3 near, double radius) {
             channel.flushOutbound();
-            List<ClientboundLevelParticlesPacket> out = new ArrayList<>();
+            List<ParticlePacket> out = new ArrayList<>();
             for (Object message = channel.readOutbound(); message != null; message = channel.readOutbound()) {
                 if (message instanceof Packet<?> packet) {
                     collect(packet, out);
@@ -99,9 +99,9 @@ public class MsmParticleGameTest {
             return out;
         }
 
-        private static void collect(Packet<?> packet, List<ClientboundLevelParticlesPacket> out) {
+        private static void collect(Packet<?> packet, List<ParticlePacket> out) {
             switch (packet) {
-                case ClientboundLevelParticlesPacket p -> out.add(p);
+                case ClientboundLevelParticlesPacket p -> out.add(TestCalls.particlePacket(p));
                 case ClientboundBundlePacket b -> b.subPackets().forEach(p -> collect(p, out));
                 default -> {}
             }
@@ -188,9 +188,9 @@ public class MsmParticleGameTest {
         Vec3 at = helper.absoluteVec(Vec3.atCenterOf(AT));
         try (Eyes eyes = new Eyes(helper, AT)) {
             run(helper, at, "particle msm_test:spark ~ ~1 ~ 0.2 0.2 0.2 0 5");
-            List<ClientboundLevelParticlesPacket> seen = eyes.seen(at.add(0, 1, 0), 0.01);
+            List<ParticlePacket> seen = eyes.seen(at.add(0, 1, 0), 0.01);
             helper.assertValueEqual(seen.size(), 1, "packets at the command's position");
-            ClientboundLevelParticlesPacket packet = seen.getFirst();
+            ParticlePacket packet = seen.getFirst();
             helper.assertTrue(packet.particle().getType() == type("spark"), "packet type " + packet.particle());
             helper.assertValueEqual(packet.count(), 5, "count");
             helper.assertValueEqual(packet.xDist(), 0.2f, "x spread");
@@ -204,7 +204,7 @@ public class MsmParticleGameTest {
         Vec3 at = helper.absoluteVec(Vec3.atCenterOf(AT));
         try (Eyes eyes = new Eyes(helper, AT)) {
             run(helper, at, "particle msm_test:spark ~ ~ ~ 0 0 0 0 1 force");
-            List<ClientboundLevelParticlesPacket> seen = eyes.seen(at, 0.01);
+            List<ParticlePacket> seen = eyes.seen(at, 0.01);
             helper.assertValueEqual(seen.size(), 1, "packets at the command's position");
             helper.assertTrue(seen.getFirst().particle().getType() == type("spark"), "packet type " + seen.getFirst().particle());
             helper.assertTrue(seen.getFirst().overrideLimiter(), "force did not set the override flag");
@@ -234,7 +234,7 @@ public class MsmParticleGameTest {
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         try {
             ClientboundLevelParticlesPacket.STREAM_CODEC.encode(buf, packet);
-            ClientboundLevelParticlesPacket back = ClientboundLevelParticlesPacket.STREAM_CODEC.decode(buf);
+            ParticlePacket back = TestCalls.particlePacket(ClientboundLevelParticlesPacket.STREAM_CODEC.decode(buf));
             helper.assertTrue(back.particle() == spark, "decoded particle " + back.particle());
             helper.assertValueEqual(back.count(), 7, "count");
             helper.assertTrue(back.overrideLimiter(), "override flag");
@@ -277,7 +277,7 @@ public class MsmParticleGameTest {
         try (Eyes eyes = new Eyes(helper, AT.above())) {
             EventRunner.fire(block.id(), block.definition().events(), id("sparkle"),
                     EventContext.forBlock(helper.getLevel(), helper.absolutePos(AT), null));
-            List<ClientboundLevelParticlesPacket> seen = eyes.seen(helper.absoluteVec(Vec3.atCenterOf(AT)), 1.0);
+            List<ParticlePacket> seen = eyes.seen(helper.absoluteVec(Vec3.atCenterOf(AT)), 1.0);
             helper.assertValueEqual(seen.size(), 1, "spawn_particle packets");
             helper.assertTrue(seen.getFirst().particle().getType() == type("spark"), "packet type " + seen.getFirst().particle());
             helper.assertValueEqual(seen.getFirst().count(), 4, "count");

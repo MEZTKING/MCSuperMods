@@ -20,7 +20,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -122,7 +121,7 @@ public class MsmCommandGameTest {
     @GameTest
     public void argumentsReachTheFunctionAsMacrosA(GameTestHelper helper) {
         ServerPlayer player = player(helper);
-        ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(2.5, 1, 2.5));
+        ArmorStand stand = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(2.5, 1, 2.5));
         clear(helper, "i", "n", "w", "b", "p", "e");
         Recorder recorder = new Recorder();
         // A UUID is no player selector (it may name any entity): the player is picked by a tag. Mock players share a name.
@@ -196,8 +195,8 @@ public class MsmCommandGameTest {
      */
     @GameTest
     public void forkedRunsKeepTheirOwnValues(GameTestHelper helper) {
-        ArmorStand a = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(1.5, 1, 1.5));
-        ArmorStand b = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 3.5));
+        ArmorStand a = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(1.5, 1, 1.5));
+        ArmorStand b = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 3.5));
         a.addTag("msm_cmd_race");
         b.addTag("msm_cmd_race");
         clear(helper, "race");
@@ -217,7 +216,7 @@ public class MsmCommandGameTest {
         helper.assertTrue(player.hasEffect(MobEffects.GLOWING), "apply_effect self");
         helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS), "apply_effect other (trigger_event)");
         helper.assertTrue(player.getInventory().countItem(Items.DIAMOND) == 1, "give_item to the player");
-        helper.assertTrue(player.entityTags().contains("msm_cmd_self"), "run_function as the player");
+        helper.assertTrue(TestCalls.entityTags(player).contains("msm_cmd_self"), "run_function as the player");
         remove(helper, player);
         helper.succeed();
     }
@@ -225,12 +224,12 @@ public class MsmCommandGameTest {
     /** Run as another entity ({@code execute as}), that entity is self; from the console nothing has a self. */
     @GameTest
     public void eventRunsWithTheSourceEntityAsSelf(GameTestHelper helper) {
-        ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(2.5, 1, 2.5));
+        ArmorStand stand = helper.spawn(TestEntityTypes.ARMOR_STAND, new Vec3(2.5, 1, 2.5));
         CommandSourceStack console = server(helper).createCommandSourceStack().withSuppressedOutput();
         run(console, "execute as " + stand.getStringUUID() + " run msm_event");
         helper.assertTrue(stand.hasEffect(MobEffects.GLOWING), "apply_effect self on the entity");
         helper.assertTrue(stand.hasEffect(MobEffects.SLOWNESS), "apply_effect other on the entity");
-        helper.assertTrue(stand.entityTags().contains("msm_cmd_self"), "run_function as the entity");
+        helper.assertTrue(TestCalls.entityTags(stand).contains("msm_cmd_self"), "run_function as the entity");
         run(console.withPosition(helper.absoluteVec(new Vec3(4.5, 1, 4.5))), "msm_event"); // no entity: no target, no error
         helper.succeed();
     }

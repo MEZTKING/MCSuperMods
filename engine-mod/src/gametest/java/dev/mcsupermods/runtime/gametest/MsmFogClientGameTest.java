@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.gametest;
 
+import dev.mcsupermods.runtime.client.RenderCalls;
 import dev.mcsupermods.runtime.client.fluid.FluidFogTable;
 import dev.mcsupermods.runtime.registry.fluid.MsmFluids;
 import java.nio.file.Path;
@@ -60,7 +61,7 @@ public class MsmFogClientGameTest implements FabricClientGameTest {
             server.runCommand("weather clear");
             server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setGameMode(GameType.CREATIVE));
             build(server);
-            world.getConnection().waitForChunksRender();
+            ClientTestCalls.waitForChunksRender(world);
             server.runCommand("effect give @a minecraft:water_breathing 600 0 true");
             for (int i = 0; i < POOLS.size(); i++) {
                 pool(context, world, i);
@@ -103,16 +104,16 @@ public class MsmFogClientGameTest implements FabricClientGameTest {
         });
         server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %d %.2f 0 10", x0(i) + 3.5, Y + 1, 0.8));
         context.waitTicks(5);
-        context.getInput().lookAt(0, 10);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.lookAt(context, 0, 10);
+        ClientTestCalls.waitForChunksRender(world);
         context.waitTicks(10);
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
         long before = FluidFogTable.applied();
         Path shot = context.takeScreenshot("msm_fog_" + name);
         long applied = FluidFogTable.applied() - before;
         int all = ClientBatchPixels.size(shot);
         int magenta = ClientBatchPixels.count(shot, p -> ClientBatchPixels.near(p, 255, 0, 255, 40));
-        String camera = context.computeOnClient(mc -> mc.gameRenderer.mainCamera().blockPosition().toShortString());
+        String camera = context.computeOnClient(mc -> RenderCalls.mainCamera(mc.gameRenderer).blockPosition().toShortString());
         if (name.equals("fog_tinted")) {
             check(applied > 0, "the fog Mixin did not apply fog_tinted's fog (camera at " + camera + ")");
             check(magenta * 2 > all, "fog_tinted: " + magenta + " of " + all + " pixels are the fog's magenta (camera at " + camera + ")");

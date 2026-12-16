@@ -6,6 +6,7 @@ import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.registry.BlockBehaviourDriver;
 import dev.mcsupermods.runtime.registry.MsmBlock;
+import dev.mcsupermods.runtime.registry.ToolTransformers;
 import dev.mcsupermods.runtime.registry.types.MsmFenceBlock;
 import dev.mcsupermods.runtime.registry.types.MsmFenceGateBlock;
 import dev.mcsupermods.runtime.registry.types.MsmPaneBlock;
@@ -19,7 +20,6 @@ import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -380,7 +380,7 @@ public class MsmBlockTypeGameTest {
         helper.setBlock(log, block("type_log").defaultBlockState().setValue(MsmBlock.AXIS, Direction.Axis.X));
         ServerPlayer player = player(helper, new Vec3(2.5, 1, 5.5));
         ItemStack axe = new ItemStack(Items.IRON_AXE);
-        helper.assertTrue(axe.has(DataComponents.BLOCK_TRANSFORMER), "a vanilla axe has no block_transformer");
+        helper.assertTrue(ToolTransformers.any(axe), "a vanilla axe has no block_transformer");
         hold(player, axe);
         InteractionResult result = use(helper, player, log, Direction.SOUTH);
         helper.assertTrue(result.consumesAction(), "strip result " + result);
@@ -393,14 +393,14 @@ public class MsmBlockTypeGameTest {
 
     // msm:components minecraft:block_transformer (B614 follow-up): decoded once data packs are loaded
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.BLOCK_TRANSFORMER)
     public void itemNamingABlockTransformerTransformsTheBlock(GameTestHelper helper) {
         // clay_glazer passes through minecraft:block_transformer naming the data pack's msm_runtime_gametest:glaze
         // (clay to terracotta), as vanilla's axe names minecraft:axe.
         ItemStack glazer = new ItemStack(item("clay_glazer"));
-        helper.assertTrue(glazer.has(DataComponents.BLOCK_TRANSFORMER), "block_transformer is not set on the item");
-        helper.assertValueEqual(glazer.get(DataComponents.BLOCK_TRANSFORMER).unwrapKey().map(k -> k.identifier()),
-                java.util.Optional.of(Identifier.fromNamespaceAndPath("msm_runtime_gametest", "glaze")), "transformer");
+        helper.assertTrue(ToolTransformers.any(glazer), "block_transformer is not set on the item");
+        helper.assertTrue(ToolTransformers.is(glazer, Identifier.fromNamespaceAndPath("msm_runtime_gametest", "glaze")),
+                "the transformer is not msm_runtime_gametest:glaze");
         BlockPos clay = new BlockPos(2, 1, 2);
         BlockPos stone = new BlockPos(1, 1, 2);
         helper.setBlock(clay, Blocks.CLAY);

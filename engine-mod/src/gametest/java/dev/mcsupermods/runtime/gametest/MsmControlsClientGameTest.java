@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotComparisonOptions;
 import net.minecraft.client.KeyMapping;
@@ -75,10 +75,10 @@ public class MsmControlsClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         mappings(context);
         try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
-            try (TestDedicatedServerConnection connection = server.connect()) {
+            try (var connection = server.connect()) {
                 server.runCommand("gamemode survival @a");
                 server.runCommand("time set noon");
-                connection.waitForChunksRender();
+                ClientTestCalls.waitForChunksRender(connection);
                 context.waitTicks(5);
                 Recorder recorder = new Recorder();
                 EventRunner.addListener(recorder);
@@ -126,15 +126,15 @@ public class MsmControlsClientGameTest implements FabricClientGameTest {
     private static void holdRunsTheFunctions(ClientGameTestContext context, TestDedicatedServerContext server) {
         KeyMapping mapping = context.computeOnClient(mc -> ProjectKeyMappings.get(id("kb_function")));
         context.getInput().holdKeyFor(mapping, 4);
-        server.waitFor(s -> player(s).entityTags().contains("msm_key_released"), 100);
-        check(server.computeOnServer(s -> player(s).entityTags().contains("msm_key_pressed")), "the press function did not run");
+        ClientTestCalls.waitFor(context, server, s -> TestCalls.entityTags(player(s)).contains("msm_key_released"), 100);
+        check(server.computeOnServer(s -> TestCalls.entityTags(player(s)).contains("msm_key_pressed")), "the press function did not run");
     }
 
     private static void aTapSendsPressAndRelease(ClientGameTestContext context, TestDedicatedServerContext server, Recorder recorder) {
         int sent = context.computeOnClient(mc -> ControlsClient.sent());
         KeyMapping mapping = context.computeOnClient(mc -> ProjectKeyMappings.get(id("kb_basic")));
         context.getInput().pressKey(mapping);
-        server.waitFor(s -> recorder.count("kb_basic released") >= 1, 100);
+        ClientTestCalls.waitFor(context, server, s -> recorder.count("kb_basic released") >= 1, 100);
         check(recorder.count("kb_basic pressed") == 1, "a tap pressed " + recorder.events);
         check(context.computeOnClient(mc -> ControlsClient.sent()) - sent == 2, "a tap sent "
                 + (context.computeOnClient(mc -> ControlsClient.sent()) - sent) + " payloads");
@@ -143,18 +143,18 @@ public class MsmControlsClientGameTest implements FabricClientGameTest {
     private static void runtimeKeyIsHeldOnTheServer(ClientGameTestContext context, TestDedicatedServerContext server) {
         KeyMapping fire = context.computeOnClient(mc -> RuntimeKeys.mapping(RuntimeKey.FIRE));
         context.getInput().holdKey(fire);
-        server.waitFor(s -> HeldKeys.isHeld(player(s), RuntimeKey.FIRE.id()), 100);
+        ClientTestCalls.waitFor(context, server, s -> HeldKeys.isHeld(player(s), RuntimeKey.FIRE.id()), 100);
         check(context.computeOnClient(mc -> RuntimeKeys.isFireDown()), "isFireDown while held");
         context.getInput().releaseKey(fire);
-        server.waitFor(s -> !HeldKeys.isHeld(player(s), RuntimeKey.FIRE.id()), 100);
+        ClientTestCalls.waitFor(context, server, s -> !HeldKeys.isHeld(player(s), RuntimeKey.FIRE.id()), 100);
     }
 
     private static void aScreenReleasesHeldKeys(ClientGameTestContext context, TestDedicatedServerContext server) {
         KeyMapping mapping = context.computeOnClient(mc -> ProjectKeyMappings.get(id("kb_basic")));
         context.getInput().holdKey(mapping);
-        server.waitFor(s -> HeldKeys.isHeld(player(s), id("kb_basic")), 100);
+        ClientTestCalls.waitFor(context, server, s -> HeldKeys.isHeld(player(s), id("kb_basic")), 100);
         context.setScreen(() -> new ChatScreen("", false));
-        server.waitFor(s -> !HeldKeys.isHeld(player(s), id("kb_basic")), 100);
+        ClientTestCalls.waitFor(context, server, s -> !HeldKeys.isHeld(player(s), id("kb_basic")), 100);
         context.getInput().releaseKey(mapping);
         context.setScreen(() -> null);
         context.waitTicks(2);
@@ -192,7 +192,7 @@ public class MsmControlsClientGameTest implements FabricClientGameTest {
         });
         context.waitFor(mc -> "OK".equals(HudClient.state().value(textSlot)), 100);
         // The join toasts cover the top right; the screenshots are of the HUD.
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
         context.waitTicks(3);
         int scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
         int[] size = context.computeOnClient(mc -> new int[] {mc.getWindow().getWidth(), mc.getWindow().getHeight(),
@@ -240,7 +240,7 @@ public class MsmControlsClientGameTest implements FabricClientGameTest {
         found(context, backHalf, scale, 6, 4, VehicleDashboard.BACK_COLOR, "dashboard_back");
         HudLayout.Placed filledHalf = new HudLayout.Placed(backHalf.box(), barX, health.y());
         found(context, filledHalf, scale, 6, 4, VehicleDashboard.HEALTH_COLOR, "dashboard_health");
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
         context.waitTicks(2);
         Path shot = context.takeScreenshot("msm_hud");
         check(shot.toFile().isFile(), "no HUD screenshot at " + shot);

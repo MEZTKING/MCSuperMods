@@ -22,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.monster.zombie.ZombieVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -115,22 +114,22 @@ public class MsmVillagerTypeGameTest {
         BlockPos at = new BlockPos(5, 1, 5);
         helper.assertValueEqual(level.getBiome(helper.absolutePos(at)).unwrapKey().map(k -> k.identifier().toString()).orElse("?"),
                 "minecraft:cherry_grove", "biome after fillbiome");
-        Villager natural = EntityTypes.VILLAGER.spawn(level, helper.absolutePos(at), EntitySpawnReason.NATURAL);
-        Villager born = EntityTypes.VILLAGER.spawn(level, helper.absolutePos(at.east()), EntitySpawnReason.BREEDING);
-        ZombieVillager zombie = EntityTypes.ZOMBIE_VILLAGER.spawn(level, helper.absolutePos(at.west()), EntitySpawnReason.NATURAL);
+        Villager natural = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at), EntitySpawnReason.NATURAL);
+        Villager born = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at.east()), EntitySpawnReason.BREEDING);
+        ZombieVillager zombie = TestEntityTypes.ZOMBIE_VILLAGER.spawn(level, helper.absolutePos(at.west()), EntitySpawnReason.NATURAL);
         helper.assertValueEqual(type(natural), "msm_test:vt_blossom", "a villager spawned in the cherry grove");
         helper.assertValueEqual(type(born), "msm_test:vt_blossom", "a villager born in the cherry grove");
         helper.assertValueEqual(type(zombie), "msm_test:vt_blossom", "a zombie villager spawned in the cherry grove");
         zombie.discard();
 
         fillBiome(helper, "minecraft:mangrove_swamp");
-        Villager marsh = EntityTypes.VILLAGER.spawn(level, helper.absolutePos(at.north()), EntitySpawnReason.NATURAL);
+        Villager marsh = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at.north()), EntitySpawnReason.NATURAL);
         helper.assertValueEqual(type(marsh), "msm_test:vt_marsh", "a villager spawned in the mangrove swamp (by tag)");
 
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
         natural.saveWithoutId(out);
         CompoundTag tag = out.buildResult();
-        Villager copy = EntityTypes.VILLAGER.create(level, EntitySpawnReason.LOAD);
+        Villager copy = TestEntityTypes.VILLAGER.create(level, EntitySpawnReason.LOAD);
         copy.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
         helper.assertValueEqual(type(copy), "msm_test:vt_blossom", "the type after saving and loading (" + tag.get("VillagerData") + ")");
         helper.succeed();
@@ -144,9 +143,9 @@ public class MsmVillagerTypeGameTest {
         helper.assertValueEqual(level.getDifficulty(), Difficulty.NORMAL, "the test environment's difficulty");
         fillBiome(helper, "minecraft:cherry_grove");
         BlockPos at = new BlockPos(5, 1, 5);
-        Villager villager = EntityTypes.VILLAGER.spawn(level, helper.absolutePos(at), EntitySpawnReason.NATURAL);
+        Villager villager = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at), EntitySpawnReason.NATURAL);
         helper.assertValueEqual(type(villager), "msm_test:vt_blossom", "the villager's type");
-        Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
+        Zombie zombie = helper.spawn(TestEntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
         helper.assertTrue(zombie.convertVillagerToZombieVillager(level, villager), "the villager was not converted");
         zombie.discard();
         AABB box = new AABB(helper.absolutePos(at)).inflate(2);
@@ -160,7 +159,7 @@ public class MsmVillagerTypeGameTest {
         player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(at.east())));
         zv.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 1200));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_APPLE));
-        player.interactOn(zv, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        TestCalls.interactOn(player, zv, InteractionHand.MAIN_HAND, Vec3.ZERO);
         server.getPlayerList().remove(player);
         helper.assertTrue(zv.isConverting(), "the golden apple did not start the cure");
         zv.setVillagerConversionTime(1);

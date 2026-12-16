@@ -12,8 +12,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
-import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -88,7 +86,7 @@ public class MsmGameRuleStatGameTest {
     @GameTest(maxTicks = 40)
     public void gameRulesAreSetByCommandAndSavedWithTheWorld(GameTestHelper helper) throws Exception {
         MinecraftServer server = helper.getLevel().getServer();
-        GameRules rules = server.getGameRules();
+        GameRules rules = TestCalls.gameRules(server);
         GameRule<Integer> count = rule(helper, "b533_count");
         GameRule<Boolean> flag = rule(helper, "b533_flag");
         try (RecordingPlayers.Recorded r = RecordingPlayers.join(helper, "b533gamerule", new Vec3(2.5, 1, 2.5), GameType.CREATIVE)) {
@@ -103,9 +101,7 @@ public class MsmGameRuleStatGameTest {
             server.getCommands().performPrefixedCommand(source, "gamerule msm_test:b533_flag false");
             eq(helper, rules.get(flag), false, "the boolean rule");
             server.saveEverything(true, true, true);
-            Path file = server.getWorldPath(LevelResource.ROOT).resolve("data").resolve("minecraft").resolve("game_rules.dat");
-            helper.assertTrue(Files.exists(file), "no " + file);
-            CompoundTag tag = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
+            CompoundTag tag = TestCalls.savedGameRules(server);
             String text = tag.toString();
             helper.assertTrue(text.contains("\"msm_test:b533_count\":7"), "b533_count not saved: " + text);
             helper.assertTrue(text.contains("\"msm_test:b533_flag\":0b"), "b533_flag not saved: " + text);

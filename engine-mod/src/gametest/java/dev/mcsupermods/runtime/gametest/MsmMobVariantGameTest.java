@@ -99,7 +99,7 @@ public class MsmMobVariantGameTest {
                 "summon msm_test:vb_coloured " + abs.getX() + " " + abs.getY() + " " + abs.getZ()
                         + " {Variant:\"red\",Tags:[\"vb_summoned\"]}");
         List<Mob> found = helper.getEntities(type("vb_coloured")).stream()
-                .map(e -> (Mob) e).filter(e -> e.entityTags().contains("vb_summoned")).toList();
+                .map(e -> (Mob) e).filter(e -> TestCalls.entityTags(e).contains("vb_summoned")).toList();
         helper.assertValueEqual(found.size(), 1, "summoned vb_coloured");
         Mob mob = found.getFirst();
         helper.assertValueEqual(idOf(mob), "red", "variant after /summon");

@@ -140,10 +140,10 @@ public class MsmMobClientBatchClientGameTest implements FabricClientGameTest {
         });
         server.runCommand(String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
         context.waitTicks(10);
-        context.getInput().lookAt(yaw, pitch);
-        world.getConnection().waitForChunksRender();
+        ClientTestCalls.lookAt(context, yaw, pitch);
+        ClientTestCalls.waitForChunksRender(world);
         context.waitTicks(10);
-        context.runOnClient(client -> client.gui.toastManager().clear());
+        context.runOnClient(client -> ClientTestCalls.clearToasts(client));
     }
 
     private static MsmVanillaRenderer renderer(Minecraft mc, Mob mob) {
@@ -353,8 +353,7 @@ public class MsmMobClientBatchClientGameTest implements FabricClientGameTest {
         private static void pass(Minecraft mc, Mob mob, com.geckolib.renderer.base.GeoRenderState state,
                 java.util.function.Consumer<com.geckolib.renderer.base.BoneSnapshots> check) {
             com.geckolib.renderer.GeoEntityRenderer raw = (com.geckolib.renderer.GeoEntityRenderer) mc.getEntityRenderDispatcher().getRenderer(mob);
-            com.geckolib.renderer.base.RenderPassInfo info = com.geckolib.renderer.base.RenderPassInfo.create(raw, state,
-                    new com.mojang.blaze3d.vertex.PoseStack(), null, false);
+            com.geckolib.renderer.base.RenderPassInfo info = GeoCalls.passInfo(raw, state);
             List<com.geckolib.animation.state.BoneSnapshot> made = new java.util.ArrayList<>();
             com.geckolib.renderer.base.BoneSnapshots snapshots = com.geckolib.renderer.base.BoneSnapshots.createForModel(info.model(), made);
             try {

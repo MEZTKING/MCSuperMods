@@ -238,10 +238,10 @@ public class MsmKeyBindGameTest {
     public void runFunctionRunsAsThePlayer(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         press(player, "kb_function");
-        helper.assertTrue(player.entityTags().contains("msm_key_pressed"), "the press function did not run as the player");
-        helper.assertFalse(player.entityTags().contains("msm_key_released"), "the release function ran on the press");
+        helper.assertTrue(TestCalls.entityTags(player).contains("msm_key_pressed"), "the press function did not run as the player");
+        helper.assertFalse(TestCalls.entityTags(player).contains("msm_key_released"), "the release function ran on the press");
         release(player, "kb_function");
-        helper.assertTrue(player.entityTags().contains("msm_key_released"), "the release function did not run as the player");
+        helper.assertTrue(TestCalls.entityTags(player).contains("msm_key_released"), "the release function did not run as the player");
         remove(helper, player);
         helper.succeed();
     }

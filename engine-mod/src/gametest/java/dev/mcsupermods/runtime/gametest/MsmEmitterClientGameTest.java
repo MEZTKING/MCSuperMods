@@ -70,8 +70,8 @@ public class MsmEmitterClientGameTest implements FabricClientGameTest {
                 }
             });
             server.runCommand(String.format(Locale.ROOT, "tp @a %d.5 %d -6.5 0 20", X, Y));
-            context.getInput().lookAt(0, 20);
-            world.getConnection().waitForChunksRender();
+            ClientTestCalls.lookAt(context, 0, 20);
+            ClientTestCalls.waitForChunksRender(world);
             context.waitTicks(10);
             cap(context, world);
             trail(context, world);

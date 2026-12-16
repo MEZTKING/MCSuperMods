@@ -23,7 +23,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
@@ -117,9 +116,9 @@ public class MsmMobRangedGameTest {
 
     @GameTest(structure = ARENA, maxTicks = 100)
     public void rangedGoalWithTargetsPicksAListedType(GameTestHelper helper) {
-        Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, WEST.east(5));
+        Mob zombie = helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, WEST.east(5));
         Mob mob = helper.spawn(type("rg_lookout"), WEST);
-        List<MsmRangedAttackGoal<?>> ranged = mob.getGoalSelector().getAvailableGoals().stream().map(WrappedGoal::getGoal)
+        List<MsmRangedAttackGoal<?>> ranged = ((MsmMob) mob).driver().goals().goalSelector().getAvailableGoals().stream().map(WrappedGoal::getGoal)
                 .filter(g -> g instanceof MsmRangedAttackGoal<?>).<MsmRangedAttackGoal<?>>map(g -> (MsmRangedAttackGoal<?>) g).toList();
         helper.assertValueEqual(ranged.size(), 1, "MsmRangedAttackGoal count");
         helper.assertTrue(ranged.getFirst().strafes(), "strafe not passed on");
@@ -128,7 +127,7 @@ public class MsmMobRangedGameTest {
 
     @GameTest(structure = ARENA, maxTicks = 60)
     public void rangedGoalRetaliates(GameTestHelper helper) {
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, WEST.east(4));
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, WEST.east(4));
         Mob mob = helper.spawn(type("rg_lookout"), WEST);
         helper.runAfterDelay(2, () -> helper.hurt(mob, helper.getLevel().damageSources().mobAttack(cow), 1.0f));
         helper.succeedWhen(() -> helper.assertTrue(mob.getTarget() == cow, "rg_lookout's target is " + mob.getTarget()));
@@ -136,7 +135,7 @@ public class MsmMobRangedGameTest {
 
     @GameTest(structure = ARENA, maxTicks = 100)
     public void archerHitsAPigWithAnArrow(GameTestHelper helper) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, WEST.east(6));
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, WEST.east(6));
         Mob archer = shooter(helper, "rg_archer", WEST, pig);
         float full = pig.getHealth();
         int animStart = archer.getEntityData().get(((MsmMob) archer).animData());
@@ -170,7 +169,7 @@ public class MsmMobRangedGameTest {
 
     @GameTest(structure = ARENA, maxTicks = 100)
     public void snowballShooterSpawnsASnowball(GameTestHelper helper) {
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, WEST.east(5));
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, WEST.east(5));
         Mob mob = shooter(helper, "rg_snowman", WEST, cow);
         helper.succeedWhen(() -> {
             helper.assertFalse(shotBy(helper, mob, Snowball.class).isEmpty(), "no snowball shot by rg_snowman");
@@ -180,7 +179,7 @@ public class MsmMobRangedGameTest {
 
     @GameTest(structure = ARENA, maxTicks = 100)
     public void projectThrowableFiresItsHitEventWithTheMobAsThrower(GameTestHelper helper) {
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, WEST.east(4));
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, WEST.east(4));
         Mob mob = shooter(helper, "rg_dart_thrower", WEST, cow);
         Recorder r = new Recorder(id("rg_thrown_dart"), mob);
         helper.succeedWhen(() -> {
@@ -197,7 +196,7 @@ public class MsmMobRangedGameTest {
 
     @GameTest(structure = ARENA, maxTicks = 120)
     public void intervalLimitsTheShotsAndOnShootRunsOncePerShot(GameTestHelper helper) {
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, WEST.east(6));
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, WEST.east(6));
         Mob mob = shooter(helper, "rg_slow", WEST, cow);
         Recorder r = new Recorder(id("rg_slow"), mob);
         Set<UUID> seen = new HashSet<>();
@@ -213,7 +212,7 @@ public class MsmMobRangedGameTest {
 
     @GameTest(structure = ARENA, maxTicks = 160)
     public void noShotBeyondRange(GameTestHelper helper) {
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, WEST.east(7));
+        Mob cow = helper.spawnWithNoFreeWill(TestEntityTypes.COW, WEST.east(7));
         Mob mob = shooter(helper, "rg_short", WEST, cow);
         Recorder r = new Recorder(id("rg_short"), mob);
         helper.runAfterDelay(60, () -> {

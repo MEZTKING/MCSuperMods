@@ -22,7 +22,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -199,7 +198,7 @@ public class MsmRuntimeGameTest {
                     && s.sound().equals(Identifier.parse("minecraft:block.amethyst_block.chime"))), "play_sound ran");
         }
         // run_function: as the player (tag @s) with permission level 2 (setblock).
-        helper.assertTrue(player.entityTags().contains("msm_ran"), "run_function did not run as the player");
+        helper.assertTrue(TestCalls.entityTags(player).contains("msm_ran"), "run_function did not run as the player");
         helper.assertBlockPresent(Blocks.DIAMOND_BLOCK, AT.above(3));
         // set_block_state with offset [0, 1, 0] and properties.
         BlockState stairs = helper.getBlockState(AT.above());
@@ -252,7 +251,7 @@ public class MsmRuntimeGameTest {
     public void stepActsOnAMobAsSelf(GameTestHelper helper) {
         MsmBlock block = (MsmBlock) block("step_self");
         helper.setBlock(AT, block);
-        Mob pig = helper.spawn(EntityTypes.PIG, AT.above());
+        Mob pig = helper.spawn(TestEntityTypes.PIG, AT.above());
         double y = pig.getY();
         float health = pig.getHealth();
         try (Recorder r = new Recorder()) {
@@ -261,7 +260,7 @@ public class MsmRuntimeGameTest {
         }
         helper.assertTrue(pig.hasEffect(MobEffects.SPEED), "apply_effect self did not reach the mob");
         helper.assertTrue(Math.abs(pig.getHealth() - (health - 2)) < 1e-4, "damage self: " + health + " -> " + pig.getHealth());
-        helper.assertTrue(pig.entityTags().contains("msm_stepped"), "run_function did not run as the mob: " + pig.entityTags());
+        helper.assertTrue(TestCalls.entityTags(pig).contains("msm_stepped"), "run_function did not run as the mob: " + TestCalls.entityTags(pig));
         helper.assertTrue(pig.getDeltaMovement().y > 0.5, "launch did not set the velocity: " + pig.getDeltaMovement());
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(pig.getY() > y + 0.5, "the mob did not rise: " + y + " -> " + pig.getY());
@@ -275,7 +274,7 @@ public class MsmRuntimeGameTest {
     public void stepActsOnAMobAsOther(GameTestHelper helper) {
         MsmBlock block = (MsmBlock) block("step_other");
         helper.setBlock(AT, block);
-        Mob pig = helper.spawn(EntityTypes.PIG, AT.above());
+        Mob pig = helper.spawn(TestEntityTypes.PIG, AT.above());
         pig.setHealth(pig.getMaxHealth() - 4);
         double y = pig.getY();
         block.stepOn(helper.getLevel(), helper.absolutePos(AT), helper.getBlockState(AT), pig);
@@ -312,7 +311,7 @@ public class MsmRuntimeGameTest {
         helper.setBlock(AT, block);
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no nether level");
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, AT.above());
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, AT.above());
         BlockPos abs = helper.absolutePos(AT);
         BlockState state = helper.getBlockState(AT);
         try (Recorder r = new Recorder()) {
@@ -393,7 +392,7 @@ public class MsmRuntimeGameTest {
             helper.assertTrue(r.actions.stream().anyMatch(a -> a instanceof Action.PlaySound), "play_sound ran");
         }
         helper.assertTrue(first.consumesAction(), "first use: " + first);
-        helper.assertTrue(player.entityTags().contains("msm_ran"), "run_function as the player");
+        helper.assertTrue(TestCalls.entityTags(player).contains("msm_ran"), "run_function as the player");
         BlockPos below = new BlockPos(2, 1, 2);
         helper.assertBlockPresent(Blocks.DIAMOND_BLOCK, below.above(4)); // ~3 from the player's feet at y 2
         helper.assertBlockPresent(Blocks.EMERALD_BLOCK, below.east()); // offset [1, 0, 0] from the block below the player

@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -177,7 +176,7 @@ public class MsmHeldItemsGameTest {
 
     /** Records the first use of the main-hand launcher of {@code path} aiming at a pig. */
     private static Use watchFirstUse(GameTestHelper helper, String path) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, WEST.east(6));
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, WEST.east(6));
         Mob archer = spawnFinalized(helper, path, WEST);
         archer.setTarget(pig);
         Use use = new Use();

@@ -23187,3 +23187,40 @@ Next
 - `packages/targets/mc-1.21.11/src/target.ts`'s `terrainPreview` comment still says the End draws no ground (B1378); `approximate` stays `['end']`, as on 26.x.
 - A terrain parity fixture on 1.21.11 is a finding for the close (out of scope).
 - `packages/terrain/CLAUDE.md` could list `src/legacy.ts` among its contents.
+
+## 2026-12-16 — executor — B1395: the runtime's 1.21.11 overlay, part 4: GameTests and CI's 1.21.11 leg
+
+**What**
+- The GameTests compile on 1.21.11 (680 compile errors before). New gametest seams in `engine-mod/src/mc/<version>/gametest/`: `TestCalls`, `ClientTestCalls`, `TestEntityTypes`, `TestVanilla` and `GeoCalls`. `FluidLightTest`, `ShapeLightTest` and `SimParityLightTests` carry the light tests' `@GameTest`, with `padding` on 26.x and without it on 1.21.11; the test ids are unchanged. The 1.21.11 overlay also holds the ten 26.3 checks it lacked. A unit-test overlay (`src/mc/<version>/test/`, `TestLevelSettings`) does the same for `DevWorldSettingsTest`.
+- The left-out list: `engine-mod/src/mc/1.21.11/gametest-left-out.properties`, read by `generateLeftOut` in `build.gradle.kts`. Each entry gives a reason key, then the test methods (`manualOnly = LeftOut.<KEY>`) or whole classes it leaves out; a whole class's source and entrypoint stay out of the gametest mod. The build refuses a list that does not match the annotations. On 1.21.11 it leaves out 191 tests:
+  - 165 sim-parity tests (no 1.21.11 lowering of the fixture until B1382);
+  - 18 traders tests;
+  - 4 that need `cooking_fuel` or `compostable`;
+  - 1 that needs the block transformer;
+  - 3 that need brewing recipes as data.
+- Test data that differs by version moved to `src/mc/<version>/gametest-resources/`: the test environments (1.21.11 has `time_of_day`, and difficulty set by a function) and three items whose components are 26.x only.
+- Game runs (`runClient`, `runServer`, `runGameTest`, `runClientGameTest`) use a Java toolchain of the jar's level when that differs from the build's JVM: Java 21 for 1.21.11.
+- CI: the matrix gains `"1.21.11"`. It installs JDK 21 before JDK 25, passes `JAVA_HOME_21_X64` to Gradle, and skips every step after the client GameTests by the target's facts (no `fabric` facts, so no content jars; no `loadJavaProject`, so no ejects). `actionlint` 1.7.7 is clean.
+- Results:
+  - 26.3 and 26.4: `./gradlew build` passes all 974 required GameTests on each.
+  - 1.21.11: 783 run (974 less 191 left out) and 36 fail. JUnit is green.
+  - 1.21.11 client GameTests: 4 of 17 pass; then `MsmVehicleClientGameTest` fails ("the server saw the car move only 0.0"). In one run of two, the first world stayed at "Preparing spawn area: 16%" under a load average of 10 to 12.
+
+**Decisions**
+- Left out means the feature does not exist on 1.21.11. The 36 failures are runtime gaps, so they stay failing and are named for a follow-up rather than listed.
+- The GameTest world in `build/run/gameTest/world` lasts between runs. Running one version after another in the same folder leaves portals behind that fail `MsmPortalTravelGameTest`, so delete the world between versions.
+- `MsmSimParityGameTest.everyScenarioHasAGameTest` now walks the superclasses, which is where the light scenarios' tests now sit.
+
+**Next**
+- A follow-up for the 36 failing 1.21.11 GameTests, grouped by cause:
+  - plants and soil: the 26.x `supports_*` block tags, 13 tests;
+  - project beds as `BedBlockEntity` blocks, 3;
+  - spear constants;
+  - passthrough holders;
+  - loot (slab, door, zombie pool);
+  - portal arrival, 4;
+  - cauldrons, 2;
+  - villager types, 2;
+  - others named in the report.
+- The client GameTests after vehicles.
+- CI's 1.21.11 leg run on the merged branch.

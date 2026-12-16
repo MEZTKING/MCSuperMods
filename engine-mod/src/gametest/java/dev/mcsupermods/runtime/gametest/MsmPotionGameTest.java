@@ -25,7 +25,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -40,8 +39,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.BrewingInput;
-import net.minecraft.world.item.crafting.BrewingRecipe;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
@@ -175,12 +172,10 @@ public class MsmPotionGameTest {
 
     /** The output potion of the brewing recipe for {@code input} and {@code reagent}, or empty. */
     private static Optional<ItemStack> brew(GameTestHelper helper, ItemStack input, Item reagent) {
-        ServerLevel level = helper.getLevel();
-        BrewingInput in = new BrewingInput(input, new ItemStack(reagent));
-        return level.recipeAccess().getRecipeFor(RecipeType.BREWING, in, level).map(h -> h.value().assemble(in));
+        return TestCalls.brew(helper.getLevel(), input, new ItemStack(reagent));
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.BREWING)
     public void brewingRecipesAreFound(GameTestHelper helper) {
         Holder<Potion> draught = potion(helper, "frost_draught");
         record Step(String what, ItemStack input, Item reagent, Item output, Holder<Potion> potion) {}
@@ -214,24 +209,24 @@ public class MsmPotionGameTest {
      * decoded here with the direct recipe Codec instead of being shipped as files; the same recipe naming a registered project
      * potion decodes.
      */
-    @GameTest
+    @GameTest(manualOnly = LeftOut.BREWING)
     public void recipeNamingAnUnregisteredPotionDoesNotDecode(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
         for (String json : List.of(brewingRecipe("minecraft:awkward", "minecraft:clay_ball", "msm_test:no_such_potion"),
                 brewingRecipe("msm_test:no_such_potion", "minecraft:clay_ball", "minecraft:water"))) {
-            DataResult<Recipe<?>> result = Recipe.DIRECT_CODEC.parse(ops, JsonParser.parseString(json));
+            DataResult<Recipe<?>> result = TestCalls.recipeCodec().parse(ops, JsonParser.parseString(json));
             helper.assertTrue(result.error().isPresent(), "decoded although it names msm_test:no_such_potion: " + json);
             helper.assertTrue(result.error().get().message().contains("no_such_potion"), "error: " + result.error().get().message());
         }
-        DataResult<Recipe<?>> good = Recipe.DIRECT_CODEC.parse(ops,
+        DataResult<Recipe<?>> good = TestCalls.recipeCodec().parse(ops,
                 JsonParser.parseString(brewingRecipe("minecraft:awkward", "minecraft:clay_ball", "msm_test:frost_draught")));
-        helper.assertTrue(good.result().orElse(null) instanceof BrewingRecipe, "a project potion does not decode: " + good);
+        helper.assertTrue(TestCalls.isBrewingRecipe(good.result().orElse(null)), "a project potion does not decode: " + good);
         helper.succeed();
     }
 
     /** A brewing stand with three awkward potions, a snowball and blaze powder brews three potions of frost draught. */
-    @GameTest(maxTicks = 600)
+    @GameTest(maxTicks = 600, manualOnly = LeftOut.BREWING)
     public void brewingStandBrewsTheProjectPotion(GameTestHelper helper) {
         Holder<Potion> draught = potion(helper, "frost_draught");
         helper.setBlock(AT, Blocks.BREWING_STAND);
@@ -267,7 +262,7 @@ public class MsmPotionGameTest {
     }
 
     private static Mob cow(GameTestHelper helper) {
-        return helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        return helper.spawnWithNoFreeWill(TestEntityTypes.COW, AT);
     }
 
     /** The point {@code height} blocks above the cow's feet at {@link #AT}, absolute. */
@@ -323,7 +318,7 @@ public class MsmPotionGameTest {
         helper.assertTrue(recipe.isPresent(), "no crafting recipe for eight arrows around a lingering frost draught");
         helper.assertValueEqual(recipe.get().id().identifier(), Identifier.withDefaultNamespace("tipped_arrow"), "recipe");
         Recipe<CraftingInput> imbue = recipe.get().value();
-        ItemStack arrows = imbue.assemble(input);
+        ItemStack arrows = TestCalls.assemble(imbue, input, level);
         helper.assertTrue(carries(arrows, Items.TIPPED_ARROW, draught), "crafted " + arrows + " " + arrows.get(DataComponents.POTION_CONTENTS));
         helper.assertValueEqual(arrows.getCount(), 8, "tipped arrows");
         Mob cow = cow(helper);

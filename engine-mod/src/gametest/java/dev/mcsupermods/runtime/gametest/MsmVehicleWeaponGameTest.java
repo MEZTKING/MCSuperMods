@@ -111,7 +111,7 @@ public class MsmVehicleWeaponGameTest {
 
     private static InteractionResult click(ServerPlayer player, MsmVehicle vehicle, ItemStack stack) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        return player.interactOn(vehicle, InteractionHand.MAIN_HAND, vehicle.position());
+        return TestCalls.interactOn(player, vehicle, InteractionHand.MAIN_HAND, vehicle.position());
     }
 
     /** Projectiles of {@code type} owned by {@code owner} near {@code around}. */

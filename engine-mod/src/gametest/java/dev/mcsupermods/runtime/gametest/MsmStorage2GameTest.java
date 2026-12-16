@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentMap;
@@ -525,7 +524,7 @@ public class MsmStorage2GameTest {
 
     private static void nameAndLock(GameTestHelper helper, BlockPos rel) {
         BlockEntity be = helper.getLevel().getBlockEntity(helper.absolutePos(rel));
-        LockCode lock = new LockCode(ItemPredicate.Builder.item().of(helper.getLevel().registryAccess().lookupOrThrow(Registries.ITEM), Items.DIAMOND).build());
+        LockCode lock = TestCalls.lockFor(helper.getLevel().registryAccess().lookupOrThrow(Registries.ITEM), Items.DIAMOND);
         be.applyComponents(DataComponentMap.builder().set(DataComponents.CUSTOM_NAME, Component.literal("Tin box"))
                 .set(DataComponents.LOCK, lock).build(), DataComponentPatch.EMPTY);
         be.setChanged();

@@ -13,16 +13,13 @@ import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.random.Weighted;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
@@ -30,12 +27,9 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.Compostable;
-import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComposterBlock;
@@ -47,7 +41,6 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 
 /**
  * Additions to vanilla content (ADR 0060) on {@code msm/msm_test/biome_addition/*.json},
@@ -92,12 +85,10 @@ public class MsmAdditionGameTest {
         return false;
     }
 
-    /** As {@code MsmEntityGameTest.spawn}: on 26.3 natural spawns live in the {@code natural_mob_spawns} attribute. */
-    private static Weighted<MobSpawnSettings.SpawnerData> spawn(Biome biome, MobCategory category, EntityType<?> type, int weight) {
-        MobSpawnSettings spawns = biome.getAttributes().applyModifier(EnvironmentAttributes.NATURAL_MOB_SPAWNS,
-                EnvironmentAttributes.NATURAL_MOB_SPAWNS.defaultValue());
-        return spawns.getMobsInCategory(category).unwrap().stream().filter(w -> w.value().type() == type && w.weight() == weight)
-                .findFirst().orElse(null);
+    /** As {@code MsmEntityGameTest.spawn}: the biome's natural spawns of {@code category}, through {@link TestCalls#naturalSpawns}. */
+    private static NaturalSpawn spawn(Biome biome, MobCategory category, EntityType<?> type, int weight) {
+        return TestCalls.naturalSpawns(biome, category).stream().filter(w -> w.type() == type && w.weight() == weight).findFirst()
+                .orElse(null);
     }
 
     private static HolderLookup.Provider registries(GameTestHelper helper) {
@@ -158,11 +149,11 @@ public class MsmAdditionGameTest {
 
     @GameTest
     public void vanillaMobSpawnIsAdded(GameTestHelper helper) {
-        Weighted<MobSpawnSettings.SpawnerData> fox = spawn(biome(helper, Biomes.DESERT), MobCategory.CREATURE, EntityTypes.FOX, 7);
+        NaturalSpawn fox = spawn(biome(helper, Biomes.DESERT), MobCategory.CREATURE, TestEntityTypes.FOX, 7);
         helper.assertTrue(fox != null, "desert has no fox spawn of weight 7");
-        helper.assertValueEqual(fox.value().count().minInclusive(), 1, "min_group");
-        helper.assertValueEqual(fox.value().count().maxInclusive(), 3, "max_group");
-        helper.assertTrue(spawn(biome(helper, Biomes.SAVANNA), MobCategory.CREATURE, EntityTypes.FOX, 7) == null,
+        helper.assertValueEqual(fox.minGroup(), 1, "min_group");
+        helper.assertValueEqual(fox.maxGroup(), 3, "max_group");
+        helper.assertTrue(spawn(biome(helper, Biomes.SAVANNA), MobCategory.CREATURE, TestEntityTypes.FOX, 7) == null,
                 "savanna (outside the selector) has the fox spawn");
         helper.succeed();
     }
@@ -195,7 +186,7 @@ public class MsmAdditionGameTest {
         JsonObject added = json.getAsJsonArray("pools").get(VANILLA_ZOMBIE_POOLS).getAsJsonObject();
         helper.assertTrue(added.toString().contains("msm_test:fuel_gem") && added.toString().contains("minecraft:looting"),
                 "the added pool is last and names the gem and looting: " + added);
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT);
+        Zombie zombie = helper.spawnWithNoFreeWill(TestEntityTypes.ZOMBIE, AT);
         LootParams params = new LootParams.Builder(helper.getLevel())
                 .withParameter(LootContextParams.THIS_ENTITY, zombie)
                 .withParameter(LootContextParams.ORIGIN, zombie.position())
@@ -252,35 +243,32 @@ public class MsmAdditionGameTest {
     // Fuel and compost through msm:components (ADR 0060 D4)
 
     /** V7: both components decode at initialisation over the static registries, so they need no DELAYED entry. */
-    @GameTest
+    @GameTest(manualOnly = LeftOut.COMPONENTS)
     public void fuelAndCompostDecodeAtInitialisation(GameTestHelper helper) {
         helper.assertFalse(ComponentPassthrough.DELAYED.contains(Identifier.withDefaultNamespace("cooking_fuel"))
                 || ComponentPassthrough.DELAYED.contains(Identifier.withDefaultNamespace("compostable")), "fuel or compost is delayed");
         Item gem = BuiltInRegistries.ITEM.getValue(id("fuel_gem"));
-        helper.assertValueEqual(gem.components().get(DataComponents.COOKING_FUEL),
-                CookingFuel.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString("{\"burn_time\": 400, \"speed_multiplier\": 1}")).getOrThrow(),
+        helper.assertValueEqual(TestCalls.cookingFuel(gem), TestCalls.cookingFuel("{\"burn_time\": 400, \"speed_multiplier\": 1}"),
                 "fuel_gem cooking_fuel");
-        helper.assertValueEqual(gem.components().get(DataComponents.COMPOSTABLE),
-                Compostable.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString(
-                        "{\"layers\": \"minecraft:compostable/always_add_one\"}")).getOrThrow(), "fuel_gem compostable");
+        helper.assertValueEqual(TestCalls.compostable(gem), TestCalls.compostable("{\"layers\": \"minecraft:compostable/always_add_one\"}"),
+                "fuel_gem compostable");
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.COMPONENTS)
     public void blockItemCarriesItsComponents(GameTestHelper helper) {
         Item item = BuiltInRegistries.ITEM.getValue(id("fuel_block"));
         helper.assertTrue(item instanceof BlockItem, "fuel_block has no block item");
-        helper.assertValueEqual(item.components().get(DataComponents.COOKING_FUEL),
-                CookingFuel.CODEC.parse(JsonOps.INSTANCE, com.google.gson.JsonParser.parseString("{\"burn_time\": 1600, \"speed_multiplier\": 1}")).getOrThrow(),
+        helper.assertValueEqual(TestCalls.cookingFuel(item), TestCalls.cookingFuel("{\"burn_time\": 1600, \"speed_multiplier\": 1}"),
                 "fuel_block cooking_fuel");
-        helper.assertTrue(item.components().has(DataComponents.COMPOSTABLE), "fuel_block is not compostable");
+        helper.assertTrue(TestCalls.compostable(item) != null, "fuel_block is not compostable");
         helper.assertValueEqual(item.getDefaultMaxStackSize(), 16, "the block item's own max_stack_size still applies");
-        helper.assertFalse(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("msm_test", "defaults")).components()
-                .has(DataComponents.COOKING_FUEL), "a block without components got a fuel value");
+        helper.assertTrue(TestCalls.cookingFuel(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("msm_test", "defaults"))) == null,
+                "a block without components got a fuel value");
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 320)
+    @GameTest(maxTicks = 320, manualOnly = LeftOut.COMPONENTS)
     public void fuelItemLightsAFurnaceAndSmelts(GameTestHelper helper) {
         helper.setBlock(AT, Blocks.FURNACE);
         AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(AT, AbstractFurnaceBlockEntity.class);
@@ -297,7 +285,7 @@ public class MsmAdditionGameTest {
     }
 
     /** {@code always_add_one} ("100%"): every insert raises the level, also above the empty composter's guaranteed first. */
-    @GameTest
+    @GameTest(manualOnly = LeftOut.COMPONENTS)
     public void compostableAlwaysRaisesTheComposter(GameTestHelper helper) {
         helper.setBlock(AT, Blocks.COMPOSTER);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);

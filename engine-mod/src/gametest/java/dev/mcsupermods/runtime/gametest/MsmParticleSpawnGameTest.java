@@ -79,9 +79,9 @@ public class MsmParticleSpawnGameTest {
         }
 
         /** The particle packets sent since the last call within {@code radius} blocks of {@code near}, in order. */
-        List<ClientboundLevelParticlesPacket> seen(Vec3 near, double radius) {
+        List<ParticlePacket> seen(Vec3 near, double radius) {
             channel.flushOutbound();
-            List<ClientboundLevelParticlesPacket> out = new ArrayList<>();
+            List<ParticlePacket> out = new ArrayList<>();
             for (Object message = channel.readOutbound(); message != null; message = channel.readOutbound()) {
                 if (message instanceof Packet<?> packet) {
                     collect(packet, out);
@@ -91,9 +91,9 @@ public class MsmParticleSpawnGameTest {
             return out;
         }
 
-        private static void collect(Packet<?> packet, List<ClientboundLevelParticlesPacket> out) {
+        private static void collect(Packet<?> packet, List<ParticlePacket> out) {
             switch (packet) {
-                case ClientboundLevelParticlesPacket p -> out.add(p);
+                case ClientboundLevelParticlesPacket p -> out.add(TestCalls.particlePacket(p));
                 case ClientboundBundlePacket b -> b.subPackets().forEach(p -> collect(p, out));
                 default -> {}
             }
@@ -111,7 +111,7 @@ public class MsmParticleSpawnGameTest {
     }
 
     /** Fires {@code msm_test:<event>} of {@code particle_spawner} at {@link #AT} and returns the packets within 5 blocks. */
-    private static List<ClientboundLevelParticlesPacket> fire(GameTestHelper helper, String event) {
+    private static List<ParticlePacket> fire(GameTestHelper helper, String event) {
         MsmBlock block = spawner();
         try (Eyes eyes = new Eyes(helper, AT.above())) {
             EventRunner.fire(block.id(), block.definition().events(), id(event),
@@ -142,9 +142,9 @@ public class MsmParticleSpawnGameTest {
 
     @GameTest
     public void dustObjectSendsDustOfThatColourAndScale(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> seen = fire(helper, "dust");
+        List<ParticlePacket> seen = fire(helper, "dust");
         helper.assertValueEqual(seen.size(), 1, "dust packets");
-        ClientboundLevelParticlesPacket packet = seen.getFirst();
+        ParticlePacket packet = seen.getFirst();
         helper.assertTrue(packet.particle() instanceof DustParticleOptions, "particle " + packet.particle());
         DustParticleOptions dust = (DustParticleOptions) packet.particle();
         Vector3f colour = dust.getColor();
@@ -160,7 +160,7 @@ public class MsmParticleSpawnGameTest {
 
     @GameTest
     public void blockObjectSendsTheBlockState(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> seen = fire(helper, "block");
+        List<ParticlePacket> seen = fire(helper, "block");
         helper.assertValueEqual(seen.size(), 1, "block packets");
         helper.assertTrue(seen.getFirst().particle() instanceof BlockParticleOption b && b.getType() == ParticleTypes.BLOCK
                 && b.getState() == Blocks.STONE.defaultBlockState(),
@@ -171,10 +171,10 @@ public class MsmParticleSpawnGameTest {
 
     @GameTest
     public void itemObjectSendsAProjectItem(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> seen = fire(helper, "item");
+        List<ParticlePacket> seen = fire(helper, "item");
         helper.assertValueEqual(seen.size(), 1, "item packets");
         helper.assertTrue(seen.getFirst().particle() instanceof ItemParticleOption i && i.getType() == ParticleTypes.ITEM
-                && i.getItem().typeHolder().value() == BuiltInRegistries.ITEM.getValue(id("fuel_gem")),
+                && TestCalls.particleItem(i) == BuiltInRegistries.ITEM.getValue(id("fuel_gem")),
                 "particle " + seen.getFirst().particle());
         helper.succeed();
     }
@@ -185,19 +185,19 @@ public class MsmParticleSpawnGameTest {
      */
     @GameTest
     public void appAndLibraryShapesDecode(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> dustInt = fire(helper, "dust_int");
+        List<ParticlePacket> dustInt = fire(helper, "dust_int");
         helper.assertValueEqual(dustInt.size(), 1, "dust_int packets");
         helper.assertTrue(dustInt.getFirst().particle() instanceof DustParticleOptions d && d.getScale() == 1f
                 && Math.abs(d.getColor().x() - 1) < 0.01 && Math.abs(d.getColor().y() - 0x80 / 255f) < 0.01 && d.getColor().z() < 0.01,
                 "dust_int " + dustInt.getFirst().particle());
-        List<ClientboundLevelParticlesPacket> dustArray = fire(helper, "dust_array");
+        List<ParticlePacket> dustArray = fire(helper, "dust_array");
         helper.assertValueEqual(dustArray.size(), 1, "dust_array packets");
         helper.assertTrue(dustArray.getFirst().particle() instanceof DustParticleOptions d && d.getScale() == 1.5f
                 && Math.abs(d.getColor().y() - 0.82f) < 0.01 && Math.abs(d.getColor().z() - 0.38f) < 0.01,
                 "dust_array " + dustArray.getFirst().particle());
-        List<ClientboundLevelParticlesPacket> item = fire(helper, "item_diamond");
+        List<ParticlePacket> item = fire(helper, "item_diamond");
         helper.assertValueEqual(item.size(), 1, "item_diamond packets");
-        helper.assertTrue(item.getFirst().particle() instanceof ItemParticleOption i && i.getItem().typeHolder().value() == Items.DIAMOND,
+        helper.assertTrue(item.getFirst().particle() instanceof ItemParticleOption i && TestCalls.particleItem(i) == Items.DIAMOND,
                 "item_diamond " + item.getFirst().particle());
         helper.succeed();
     }
@@ -205,11 +205,11 @@ public class MsmParticleSpawnGameTest {
     /** {@code motion}: one count-0 packet per particle whose distance times speed is exactly the motion; speed is unused. */
     @GameTest
     public void motionSendsOneCountZeroPacketPerParticle(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> seen = fire(helper, "motion");
+        List<ParticlePacket> seen = fire(helper, "motion");
         helper.assertValueEqual(seen.size(), 5, "motion packets");
         Vec3 origin = helper.absoluteVec(Vec3.atCenterOf(AT));
         boolean moved = false;
-        for (ClientboundLevelParticlesPacket p : seen) {
+        for (ParticlePacket p : seen) {
             helper.assertTrue(p.particle().getType() == BuiltInRegistries.PARTICLE_TYPE.getValue(id("spark")), "type " + p.particle());
             helper.assertValueEqual(p.count(), 0, "count of a motion packet");
             assertClose(helper, p.xDist() * p.xMaxSpeed(), 0, "x velocity");
@@ -218,9 +218,9 @@ public class MsmParticleSpawnGameTest {
             moved |= new Vec3(p.x(), p.y(), p.z()).distanceTo(origin) > 1e-6;
         }
         helper.assertTrue(moved, "spread 0.5 placed every particle at the origin");
-        List<ClientboundLevelParticlesPacket> one = fire(helper, "motion_one");
+        List<ParticlePacket> one = fire(helper, "motion_one");
         helper.assertValueEqual(one.size(), 1, "motion_one packets");
-        ClientboundLevelParticlesPacket p = one.getFirst();
+        ParticlePacket p = one.getFirst();
         helper.assertValueEqual(p.count(), 0, "count");
         helper.assertTrue(new Vec3(p.x(), p.y(), p.z()).distanceTo(origin) < 1e-9, "spread 0 moved the particle: " + p);
         assertClose(helper, p.xDist() * p.xMaxSpeed(), 0.1f, "x velocity");
@@ -229,7 +229,7 @@ public class MsmParticleSpawnGameTest {
 
     @GameTest
     public void forceSetsTheOverrideFlag(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> seen = fire(helper, "force");
+        List<ParticlePacket> seen = fire(helper, "force");
         helper.assertValueEqual(seen.size(), 1, "force packets");
         helper.assertTrue(seen.getFirst().overrideLimiter(), "force did not set the override flag");
         helper.assertFalse(seen.getFirst().alwaysShow(), "always-show flag");
@@ -239,7 +239,7 @@ public class MsmParticleSpawnGameTest {
 
     @GameTest
     public void countIsCappedAtAThousand(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> seen = fire(helper, "many");
+        List<ParticlePacket> seen = fire(helper, "many");
         helper.assertValueEqual(seen.size(), 1, "packets for count 1000");
         helper.assertValueEqual(seen.getFirst().count(), 1000, "count");
         List<String> errors = MsmRuntime.report().errors().stream().filter(e -> e.contains("/particle_bad_count.json")).toList();
@@ -275,7 +275,7 @@ public class MsmParticleSpawnGameTest {
     }
 
     /** Calls the handler {@code msm_test:<handler>} with {@code e.pos} at {@link #AT} and returns the packets within 3 blocks. */
-    private static List<ClientboundLevelParticlesPacket> script(GameTestHelper helper, String handler) {
+    private static List<ParticlePacket> script(GameTestHelper helper, String handler) {
         ScriptHost host = host(helper);
         try (Eyes eyes = new Eyes(helper, AT.above())) {
             host.action(id("particles"), id("particles"), id(handler), EventContext.forBlock(helper.getLevel(), helper.absolutePos(AT), null));
@@ -287,18 +287,18 @@ public class MsmParticleSpawnGameTest {
 
     @GameTest
     public void scriptSpawnsIdsProjectIdsAndObjects(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> flame = script(helper, "particles_id");
+        List<ParticlePacket> flame = script(helper, "particles_id");
         helper.assertValueEqual(flame.size(), 1, "id packets");
         helper.assertTrue(flame.getFirst().particle() == ParticleTypes.FLAME, "particle " + flame.getFirst().particle());
         helper.assertValueEqual(flame.getFirst().count(), 3, "count");
         helper.assertValueEqual(flame.getFirst().xDist(), 0.2f, "spread");
         helper.assertValueEqual(flame.getFirst().xMaxSpeed(), 0.05f, "speed");
 
-        List<ClientboundLevelParticlesPacket> spark = script(helper, "particles_project");
+        List<ParticlePacket> spark = script(helper, "particles_project");
         helper.assertValueEqual(spark.size(), 1, "project id packets");
         helper.assertTrue(spark.getFirst().particle() == BuiltInRegistries.PARTICLE_TYPE.getValue(id("spark")), "particle " + spark);
 
-        List<ClientboundLevelParticlesPacket> dust = script(helper, "particles_object");
+        List<ParticlePacket> dust = script(helper, "particles_object");
         helper.assertValueEqual(dust.size(), 1, "object packets");
         helper.assertTrue(dust.getFirst().particle() instanceof DustParticleOptions d && d.getScale() == 2f
                 && d.getColor().z() > 0.99f && d.getColor().x() < 0.01f, "particle " + dust.getFirst().particle());
@@ -308,9 +308,9 @@ public class MsmParticleSpawnGameTest {
 
     @GameTest
     public void scriptMotionAndForce(GameTestHelper helper) {
-        List<ClientboundLevelParticlesPacket> seen = script(helper, "particles_motion");
+        List<ParticlePacket> seen = script(helper, "particles_motion");
         helper.assertValueEqual(seen.size(), 3, "motion packets");
-        for (ClientboundLevelParticlesPacket p : seen) {
+        for (ParticlePacket p : seen) {
             helper.assertValueEqual(p.count(), 0, "count");
             helper.assertTrue(p.overrideLimiter(), "force");
             assertClose(helper, p.yDist() * p.yMaxSpeed(), 0.5, "y velocity");

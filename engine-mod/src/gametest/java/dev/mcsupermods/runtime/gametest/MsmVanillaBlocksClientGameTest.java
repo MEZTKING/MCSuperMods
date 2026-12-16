@@ -2,12 +2,13 @@ package dev.mcsupermods.runtime.gametest;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.ClientCalls;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotComparisonAlgorithm;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotComparisonOptions;
@@ -34,7 +35,6 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -98,16 +98,16 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         Sounds sounds = new Sounds();
         try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
-            try (TestDedicatedServerConnection connection = server.connect()) {
+            try (var connection = server.connect()) {
                 // Set directly, not by command: a command's chat line would cover the screenshots.
                 server.runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
                 server.runCommand("time set noon");
                 server.runCommand("weather clear");
                 pad(server);
-                connection.waitForChunksRender();
+                ClientTestCalls.waitForChunksRender(connection);
                 context.waitTicks(10);
                 context.runOnClient(mc -> {
-                    mc.gui.toastManager().clear();
+                    ClientTestCalls.clearToasts(mc);
                     mc.getSoundManager().addListener(sounds);
                 });
                 try {
@@ -161,7 +161,7 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
 
     /** The player looks at {@code at} and presses the use key once. */
     private static void use(ClientGameTestContext context, BlockPos at) {
-        context.getInput().lookAt(at);
+        ClientTestCalls.lookAt(context, at);
         context.waitTicks(2);
         context.getInput().pressKey(o -> o.keyUse);
         context.waitTicks(2);
@@ -169,7 +169,7 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
 
     // Signs
 
-    private static void sign(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+    private static void sign(ClientGameTestContext context, TestDedicatedServerContext server, TestServerConnection connection) {
         BlockPos floor = centre.offset(0, -1, 2);
         BlockPos at = floor.above();
         hold(context, server, new ItemStack(item("furniture_sign")));
@@ -177,27 +177,27 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
         context.waitForScreen(SignEditScreen.class);
         context.getInput().typeChars("WWWWW");
         context.clickScreenButton("gui.done");
-        server.waitFor(s -> player(s).level().getBlockEntity(at) instanceof SignBlockEntity sign
-                && sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString().equals("WWWWW"), 100);
+        ClientTestCalls.waitFor(context, server, s -> player(s).level().getBlockEntity(at) instanceof SignBlockEntity sign
+                && TestCalls.frontLine(sign, 0).getString().equals("WWWWW"), 100);
         check(server.computeOnServer(s -> player(s).level().getBlockState(at).is(block("furniture_sign"))), "no project sign on the server");
-        hold(context, server, new ItemStack(Items.DYE.red()));
+        hold(context, server, new ItemStack(TestVanilla.RED_DYE));
         use(context, at);
-        server.waitFor(s -> player(s).level().getBlockEntity(at) instanceof SignBlockEntity sign
-                && sign.getText(SignTextSlot.FRONT).getColor() == DyeColor.RED, 100);
+        ClientTestCalls.waitFor(context, server, s -> player(s).level().getBlockEntity(at) instanceof SignBlockEntity sign
+                && TestCalls.frontText(sign).getColor() == DyeColor.RED, 100);
         hold(context, server, new ItemStack(Items.GLOW_INK_SAC));
         use(context, at);
-        server.waitFor(s -> player(s).level().getBlockEntity(at) instanceof SignBlockEntity sign
-                && sign.getText(SignTextSlot.FRONT).hasGlowingText(), 100);
+        ClientTestCalls.waitFor(context, server, s -> player(s).level().getBlockEntity(at) instanceof SignBlockEntity sign
+                && TestCalls.frontText(sign).hasGlowingText(), 100);
         context.waitFor(mc -> mc.level.getBlockEntity(at) instanceof SignBlockEntity sign
-                && sign.getText(SignTextSlot.FRONT).getColor() == DyeColor.RED && sign.getText(SignTextSlot.FRONT).hasGlowingText()
-                && sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString().equals("WWWWW"), 100);
+                && TestCalls.frontText(sign).getColor() == DyeColor.RED && TestCalls.frontText(sign).hasGlowingText()
+                && TestCalls.frontLine(sign, 0).getString().equals("WWWWW"), 100);
         hold(context, server, ItemStack.EMPTY);
         // Close up, facing the board, at noon.
         teleport(server, centre.offset(0, 0, 1), 0, 0);
         context.waitTicks(5);
-        context.getInput().lookAt(at.above());
-        context.getInput().lookAt(at);
-        connection.waitForChunksRender();
+        ClientTestCalls.lookAt(context, at.above());
+        ClientTestCalls.lookAt(context, at);
+        ClientTestCalls.waitForChunksRender(connection);
         context.waitTicks(5);
         clearToasts(context);
         Path shot = context.takeScreenshot("msm_vanilla_sign");
@@ -253,7 +253,7 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
             context.waitTick();
             most = Math.max(most, particles(context) - before);
         }
-        server.waitFor(s -> player(s).level().getBlockState(at).is(into), 100);
+        ClientTestCalls.waitFor(context, server, s -> player(s).level().getBlockState(at).is(into), 100);
         context.waitFor(mc -> mc.level.getBlockState(at).is(into), 100);
         check(server.computeOnServer(s -> player(s).getMainHandItem().getCount()) == 3, from + ": the honeycomb was not used up");
         return most;
@@ -270,8 +270,8 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
         server.runOnServer(s -> player(s).setGameMode(GameType.SURVIVAL));
         sounds.played.clear();
         int tin = waxParticles(context, server, centre.offset(2, 0, 2), block("weathering_tin"), block("weathering_waxed_tin"));
-        int copper = waxParticles(context, server, centre.offset(-2, 0, 2), Blocks.COPPER_BLOCK.weathering().unaffected(),
-                Blocks.COPPER_BLOCK.waxed().unaffected());
+        int copper = waxParticles(context, server, centre.offset(-2, 0, 2), TestVanilla.COPPER_BLOCK,
+                TestVanilla.WAXED_COPPER_BLOCK);
         MsmRuntime.LOGGER.info("[{}] wax-on seen by the waxing player's client: project tin {} particle(s), vanilla copper {} "
                 + "particle(s); sounds played {}", MsmRuntime.MOD_ID, tin, copper, sounds.played);
         check(copper > 0, "the control failed: waxing vanilla copper showed no particles on the client");
@@ -290,13 +290,13 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
 
     /** Clears the toasts (new recipes, advancements) so they do not cover a screenshot. */
     private static void clearToasts(ClientGameTestContext context) {
-        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.runOnClient(mc -> ClientTestCalls.clearToasts(mc));
         context.waitTick();
     }
 
     // Torches and lanterns
 
-    private static void lights(ClientGameTestContext context, TestDedicatedServerContext server, TestDedicatedServerConnection connection) {
+    private static void lights(ClientGameTestContext context, TestDedicatedServerContext server, TestServerConnection connection) {
         BlockPos torch = centre.offset(-3, 0, 3);
         BlockPos wall = centre.offset(-2, 1, 4);
         BlockPos wallTorch = wall.north();
@@ -324,8 +324,8 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
             return true;
         }, 200);
         teleport(server, centre.offset(0, 0, -1), 0, 0);
-        connection.waitForChunksRender();
-        context.getInput().lookAt(lantern);
+        ClientTestCalls.waitForChunksRender(connection);
+        ClientTestCalls.lookAt(context, lantern);
         context.waitTicks(10);
         clearToasts(context);
         check(context.takeScreenshot("msm_vanilla_lights").toFile().isFile(), "no lights screenshot");
@@ -346,16 +346,16 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         use(context, head);
         context.waitForScreen(InBedChatScreen.class);
-        server.waitFor(s -> player(s).isSleeping(), 100);
+        ClientTestCalls.waitFor(context, server, s -> player(s).isSleeping(), 100);
         check(server.computeOnServer(s -> player(s).getSleepingPos().map(head::equals).orElse(false)), "not sleeping at the head");
         context.waitTicks(10);
         clearToasts(context);
         check(context.takeScreenshot("msm_vanilla_bed").toFile().isFile(), "no bed screenshot");
         context.clickScreenButton("multiplayer.stopSleeping");
-        server.waitFor(s -> !player(s).isSleeping(), 100);
+        ClientTestCalls.waitFor(context, server, s -> !player(s).isSleeping(), 100);
         check(server.computeOnServer(s -> player(s).getRespawnConfig() != null
                 && player(s).getRespawnConfig().respawnData().pos().equals(head)), "the bed is not the spawn");
-        context.waitFor(mc -> mc.gui.screen() == null, 100);
+        context.waitFor(mc -> ClientCalls.screen(mc) == null, 100);
         server.runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
         server.runCommand("time set noon");
         teleport(server, centre, 0, 0);
@@ -365,7 +365,7 @@ public class MsmVanillaBlocksClientGameTest implements FabricClientGameTest {
 
     private static void bundle(ClientGameTestContext context, TestDedicatedServerContext server) {
         ItemStack bundle = new ItemStack(item("bag_bundle"));
-        BundleContents.Mutable contents = new BundleContents.Mutable();
+        BundleContents.Mutable contents = TestCalls.mutableBundle();
         contents.tryInsert(new ItemStack(Items.DIAMOND, 3));
         contents.tryInsert(new ItemStack(Items.APPLE, 5));
         bundle.set(DataComponents.BUNDLE_CONTENTS, contents.toImmutable());

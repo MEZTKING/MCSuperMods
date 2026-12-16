@@ -73,7 +73,7 @@ public class MsmMobRidingGameTest {
 
     /** A right click on the mob with whatever is in the main hand. */
     private static void click(ServerPlayer player, PathfinderMob mob) {
-        player.interactOn(mob, InteractionHand.MAIN_HAND, mob.position());
+        TestCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, mob.position());
     }
 
     private static void assertNear(GameTestHelper helper, double actual, double expected, String what) {

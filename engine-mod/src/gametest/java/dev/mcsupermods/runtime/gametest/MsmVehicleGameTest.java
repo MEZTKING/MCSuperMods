@@ -43,7 +43,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -146,7 +145,7 @@ public class MsmVehicleGameTest {
     /** A right click on the vehicle with {@code stack} in the main hand. */
     private static InteractionResult click(ServerPlayer player, MsmVehicle vehicle, ItemStack stack) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        return player.interactOn(vehicle, InteractionHand.MAIN_HAND, vehicle.position());
+        return TestCalls.interactOn(player, vehicle, InteractionHand.MAIN_HAND, vehicle.position());
     }
 
     /** The first stack of {@code item} in the player's inventory, or empty. */
@@ -439,7 +438,7 @@ public class MsmVehicleGameTest {
         assertNear(helper, seat0.z, 0, 1e-4, "seat 0 z");
         assertNear(helper, seat1.x, 0.6, 1e-4, "seat 1 x");
         assertNear(helper, VehicleSeats.toWorld(new Vec3(1, 0, 0), 0).x, -1, 1e-9, "right of south is west");
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MID.add(0, 0, -2));
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MID.add(0, 0, -2));
         MsmVehicle boat = spawn(helper, "vh_boat", MID.add(0, 3, 0));
         helper.assertFalse(pig.startRiding(boat), "a pig got into a vehicle");
         remove(helper, first, second, third);
@@ -548,7 +547,7 @@ public class MsmVehicleGameTest {
         MsmVehicle kart = spawn(helper, "vh_kart", new Vec3(1.2, 1, 3.5));
         kart.setYRot(-90); // facing east
         kart.setDeltaMovement(0.6, 0, 0);
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(5.5, 1, 3.5));
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, new Vec3(5.5, 1, 3.5));
         float full = pig.getHealth();
         helper.succeedWhen(() -> helper.assertTrue(pig.getHealth() < full || !pig.isAlive(), "the pig was not hit"));
     }
@@ -723,7 +722,7 @@ public class MsmVehicleGameTest {
     public void explodesHurtsAroundButSparesTheDrops(GameTestHelper helper) {
         floor(helper);
         MsmVehicle tank = spawn(helper, "vh_tank", MID);
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MID.add(2, 0, 0));
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, MID.add(2, 0, 0));
         float full = pig.getHealth();
         try (Recorder recorder = new Recorder(tank)) {
             tank.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 40);
@@ -830,7 +829,7 @@ public class MsmVehicleGameTest {
     public void explodeAtOtherNeedsAnOtherEntity(GameTestHelper helper) {
         floor(helper);
         MsmVehicle kart = spawn(helper, "vh_kart", new Vec3(1.5, 1, 1.5));
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new Vec3(6, 1, 6));
+        Mob pig = helper.spawnWithNoFreeWill(TestEntityTypes.PIG, new Vec3(6, 1, 6));
         float full = pig.getHealth();
         ServerLevel level = helper.getLevel();
         MsmVehicles.Entry entry = MsmVehicles.entry(id("vh_kart")).orElseThrow();

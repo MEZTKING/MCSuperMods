@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
@@ -73,10 +72,8 @@ public class MsmProfessionGameTest {
         helper.assertValueEqual(MsmRuntime.report().professions(), List.of(id("pf_potter")),
                 "registered professions (logged as 'registered 1 villager profession(s)')");
         helper.assertTrue(MsmProfessions.registered().containsKey(id("pf_potter")), "pf_potter not kept");
-        String route = PoiTypes.route();
-        String version = SharedConstants.getCurrentVersion().name();
-        helper.assertValueEqual(route, version.startsWith("26.3") ? "Fabric PoiHelper" : "reflection PoiTypes.register",
-                "the seam's route on " + version);
+        helper.assertValueEqual(PoiTypes.route(), TestCalls.poiRoute(),
+                "the seam's route on " + SharedConstants.getCurrentVersion().name());
         for (BlockState state : wheel().getStateDefinition().getPossibleStates()) {
             Optional<Holder<PoiType>> poi = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state);
             helper.assertTrue(poi.isPresent(), "no point of interest for " + state);
@@ -92,8 +89,9 @@ public class MsmProfessionGameTest {
                 List.of(Identifier.withDefaultNamespace("clay_ball")), "requested items (the unknown one dropped)");
         helper.assertTrue(p.secondaryPoi().contains(Blocks.CLAY), "secondary job blocks");
         helper.assertTrue(p.workSound() == SoundEvents.VILLAGER_WORK_MASON, "work sound " + p.workSound());
-        for (int level = 1; level <= 5; level++) {
-            helper.assertValueEqual(p.getTrades(level).identifier(), id("pf_potter/level_" + level), "default trade set " + level);
+        // Trade sets are 26.x's (data-driven traders, left out on 1.21.11 with LeftOut.TRADERS).
+        for (int level = 1; level <= 5 && !LeftOut.TRADERS; level++) {
+            helper.assertValueEqual(TestCalls.defaultTradeSet(p, level), id("pf_potter/level_" + level), "default trade set " + level);
         }
         helper.succeed();
     }
@@ -121,11 +119,11 @@ public class MsmProfessionGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.TRADERS)
     @SuppressWarnings("removal") // the only GameTestHelper player that is in the level; no replacement in 26.3
     public void aVillagerWithTheProfessionTradesFromItsSets(GameTestHelper helper) {
         BlockPos mid = new BlockPos(1, 2, 1);
-        Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, mid);
+        Villager villager = helper.spawnWithNoFreeWill(TestEntityTypes.VILLAGER, mid);
         villager.setVillagerData(villager.getVillagerData().withProfession(potter()));
         helper.assertValueEqual(items(villager.getOffers()), List.of("clay_ball->emerald", "emerald->flower_pot"),
                 "level 1 offers from msm_test:pf_potter/level_1");
@@ -135,7 +133,7 @@ public class MsmProfessionGameTest {
             player.setGameMode(GameType.SURVIVAL);
             player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(mid.east(2))));
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            player.interactOn(villager, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            TestCalls.interactOn(player, villager, InteractionHand.MAIN_HAND, Vec3.ZERO);
             helper.assertTrue(player.containerMenu instanceof MerchantMenu, "the villager did not open its menu");
             helper.assertTrue(villager.getVillagerData().profession().value().requestedItems().contains(Items.CLAY_BALL),
                     "requested items");
@@ -150,10 +148,10 @@ public class MsmProfessionGameTest {
      * A villager with free will in the walled arena takes the job at {@code pf_wheel}, trades from the profession's sets,
      * and loses the job (no trading XP yet) when the block is broken. The arena's walls keep it from other tests' job sites.
      */
-    @GameTest(structure = ARENA, maxTicks = 2400)
+    @GameTest(structure = ARENA, maxTicks = 2400, manualOnly = LeftOut.TRADERS)
     public void aVillagerTakesTheJobAndLosesItWhenTheBlockBreaks(GameTestHelper helper) {
         BlockPos site = new BlockPos(2, 1, 2);
-        Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(7, 1, 7));
+        Villager villager = helper.spawn(TestEntityTypes.VILLAGER, new BlockPos(7, 1, 7));
         helper.setBlock(site, wheel());
         int[] stage = {0};
         long[] tookAt = {-1};
