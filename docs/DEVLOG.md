@@ -23706,3 +23706,19 @@ Next
 
 **Next**
 - B1402 folds the README into ADR 0159 and the plan. Notes for the plan: add a `b1400/` line to `docs/reference/spikes/README.md`; PolyMC's NeoForge uid is `net.neoforged.neoforge`; the installer keeps about 2 MB under its line after three NeoForge runtime jars.
+
+## 2026-12-16 — orchestrator — B1402: the NeoForge spike folded in
+
+**What**
+- ADR 0159 (still Proposed): "as found" lines under D1 to D9 and D11, a short answer beside each of NQ1 to NQ14, a section "Amendment after the spike (B1400)", the risks as found and vetoable default 2 sharpened.
+- `docs/PLAN-neoforge.md`: section 1's S1 to S14 (the spike's answers as they move the plan); exit criteria E3, E4, E6, E9 and E12 rewritten; decisions D-f to D-k and the risks the spike named; section 3's shares (B1409's `app.asar` share 5 KB, was 15; the NeoForge runtime jars against the installer; CI legs of at most 40 minutes; every NeoForge server start watched for "Failed to start FML" with a timeout); section 4's waves and owners (N0 done; `tools/check-deps/` to B1405 in N2 for its allow-list only, `fabric-content-jar/index.ts` to B1409 in N3, the modpack file's type to B1415); briefs B1403 to B1418 rewritten where the answers moved them; reserve B1424 now the scripted client check on NeoForge; section 7's fold note.
+- `docs/reference/spikes/README.md`: the `b1400/` line.
+
+**Decisions**
+- 26.4 on NeoForge's test build (D-f, vetoable default 2): NeoForge has no stable 26.4 build; the facts carry `channel: 'beta'` and the picker says "NeoForge's test build"; versions stay in `packages/targets` and `engine-mod/versions/`, entered by B1403 and B1408.
+- B1417 (1.21.11) kept (D-g): stable build, Mojang names in production, 26.3's API shapes, under half of ADR 0158's overlay.
+- Registration as a seam at the first `RegisterEvent` on NeoForge, at once on Fabric; every Mixin shared (D-h). No NeoForge client GameTests: a headless start (D-i). NeoForge CI legs at most 40 minutes with parity on every run (D-j).
+- The installer (D-k) is the Windows NSIS installer under `release.yml`'s 150 MiB, not `app.asar` (B1401's room is inside the asar). About 2 MB left after three NeoForge jars by the spike's uncompressed sum: no brief of its own; B1411 estimates it, B1417 stops before crossing, and ADRs 0160 to 0162 start from what is left.
+
+**Next**
+- Wave N1: B1403 and B1404 at once (no file in common); B1406 and B1407 as soon as B1403 merges; B1405 after B1404.
