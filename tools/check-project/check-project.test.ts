@@ -257,16 +257,22 @@ describe.each(
     .filter((bundle) => bundle.target.support === 'older')
     .map((bundle) => bundle.target.id),
 )('checkProject on the older target %s', (targetId) => {
-  it('checks a mirror example with no error but the Fabric mod jar its version has not got', async () => {
+  // B1382 gave the older target Fabric facts; the Fabric jar is checked by the fact, not the id.
+  const hasFabric = builtInTargets.some(
+    (bundle) => bundle.target.id === targetId && bundle.target.fabric !== undefined,
+  );
+  it('checks a mirror example with no error, the Fabric mod jar only where its version has Fabric', async () => {
     const result = await checkProject(join(examples, 'starters', 'custom_biome'), {
       targets: [targetId],
     });
     const target = result.targets[0];
-    expect(target?.errors.map((problem) => problem.where)).toEqual(['Fabric mod jar']);
+    expect(target?.errors.map((problem) => problem.where)).toEqual(
+      hasFabric ? [] : ['Fabric mod jar'],
+    );
     expect(target?.exports.map((entry) => [entry.name, entry.ok])).toEqual([
       ['resource pack', true],
       ['data pack', true],
-      ['Fabric mod jar', false],
+      ['Fabric mod jar', hasFabric],
     ]);
   }, 120_000);
 });
