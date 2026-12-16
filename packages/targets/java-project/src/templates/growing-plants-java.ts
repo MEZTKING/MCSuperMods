@@ -873,11 +873,12 @@ public final class ModColumnPlantBlock {
             return fields;
         }
 
+        /**
+         * Vanilla's cactus rule, always our own: vanilla's {@code canSurvive} lets a cactus stand on itself only as
+         * {@code Blocks.CACTUS} on 1.21.11 (as {@code this} on 26.x), so a project cactus could not grow there.
+         */
         @Override
         protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-            if (fields.soil().isEmpty() && !fields.needsWaterNearby()) {
-                return super.canSurvive(state, level, pos);
-            }
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 BlockPos at = pos.relative(side);
                 if (level.getBlockState(at).isSolid() || level.getFluidState(at).is(FluidTags.LAVA)) {
