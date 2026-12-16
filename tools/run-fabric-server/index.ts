@@ -130,6 +130,8 @@ export interface FactsFile {
   expectEntities?: number;
   expectScripts?: number;
   geckolib?: GeckolibFacts;
+  /** The Java release the game needs (the target's `java`), which picks the java to run. */
+  java?: number;
 }
 
 export const USAGE = `Usage: node tools/run-fabric-server/index.ts --jar <content jar> [options]
@@ -165,7 +167,9 @@ export const USAGE = `Usage: node tools/run-fabric-server/index.ts --jar <conten
   --allow-warnings      pass with runtime and GeckoLib warnings
   --work <dir>          run folder (default: <tmp>/msm-fabric-server)
   --cache <dir>         download cache (default: ~/.cache/msm-fabric-server)
-  --java <path>         java executable (default: $JAVA_HOME/bin/java, else java)
+  --java <path>         java executable (default: the facts file's java release from
+                        $JAVA_HOME_<release>_X64 or $JAVA_HOME_<release> when set, such as
+                        Java 21 for an older version; else $JAVA_HOME/bin/java, else java)
   --timeout <seconds>   whole-run limit (default: 900)
   --memory <size>       -Xmx value (default: 2G)`;
 
@@ -182,7 +186,7 @@ function integer(name: string, value: string | undefined): number {
  *
  * @param argv - Arguments after the script path.
  * @param facts - The parsed facts file, when `--facts` was given.
- * @param env - The environment (`JAVA_HOME`).
+ * @param env - The environment (`JAVA_HOME`, and `JAVA_HOME_<release>_X64` or `JAVA_HOME_<release>`).
  */
 export function parseArgs(
   argv: readonly string[],
@@ -272,7 +276,16 @@ export function parseArgs(
   if (separateGeckolib && facts.geckolib === undefined) {
     throw new Error('--separate-geckolib needs the geckolib entry of the --facts file');
   }
-  const javaHome = env.JAVA_HOME;
+  // The game's own Java when the facts name one and it is installed beside the default (B1382:
+  // an older version's server runs on Java 21, as setup-java's JAVA_HOME_21_X64 names it).
+  const release = facts.java;
+  const releaseHome =
+    release === undefined
+      ? undefined
+      : [env[`JAVA_HOME_${release}_X64`], env[`JAVA_HOME_${release}`]].find(
+          (home) => home !== undefined && home !== '',
+        );
+  const javaHome = releaseHome ?? env.JAVA_HOME;
   return {
     jar,
     extra,

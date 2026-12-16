@@ -1,0 +1,30 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0.5,
+      "resistance": 0.5
+    }
+  },
+  "events": {
+    "sim_parity:honey_cake_eaten": {
+      "actions": [
+        {
+          "sound": "minecraft:entity.player.burp",
+          "type": "play_sound"
+        }
+      ]
+    }
+  },
+  "food": {
+    "nutrition": 3,
+    "saturation": 0.3
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks",
+    "max_stack_size": 1
+  },
+  "on_eat": "sim_parity:honey_cake_eaten",
+  "sound_type": "wool",
+  "type": "cake"
+}

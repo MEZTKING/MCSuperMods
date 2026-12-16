@@ -133,11 +133,15 @@ fabricApi {
 // version (fixtures/sim-parity/mod/mc-<mc>, a mod folder) as an extra mod, and MsmSimParityGameTest plays
 // fixtures/sim-parity/scenarios.json; `-PupdateSimParity` writes the values the runtime produced back into the file.
 val simParity = layout.projectDirectory.dir("../fixtures/sim-parity")
-// A version whose target cannot lower the fixture yet has no folder (1.21.11 until its target has Fabric facts, B1382);
-// its list leaves MsmSimParityGameTest out (B1395).
+// A version whose target cannot lower the fixture has no folder. A version whose left-out list leaves
+// MsmSimParityGameTest out (1.21.11, B1395) does not load it either: the folder is there since its target has Fabric
+// facts (B1382), but its scenarios are measured on 26.3, and the remapping Loom's runtime remapper reads only mod jars.
+val simParityLeftOut = layout.projectDirectory.file("src/mc/$mc/gametest-left-out.properties").asFile.let { list ->
+    list.isFile && list.readLines().any { it.trim().startsWith("class.MsmSimParityGameTest") }
+}
 loomExtension.runs.named("gameTest") {
     val simParityMod = simParity.dir("mod/mc-$mc").asFile
-    if (simParityMod.isDirectory) {
+    if (simParityMod.isDirectory && !simParityLeftOut) {
         vmArg("-Dfabric.addMods=${simParityMod.absolutePath}")
     }
     property("msm.sim.parity.scenarios", simParity.file("scenarios.json").asFile.absolutePath)
@@ -185,23 +189,25 @@ dependencies {
 
 tasks.processResources {
     val version = project.version.toString()
-    // "suggests" names GeckoLib only for a version with a GeckoLib build (the 26.3 output is unchanged).
+    // "suggests" names GeckoLib only for a version with a GeckoLib build (the 26.3 output is unchanged). The source
+    // file stays valid JSON, as the remapping Loom parses it before expansion (B1382): a version without GeckoLib has
+    // the line taken out after expansion instead.
     val geckolibVersion = fact("geckolib_version")
-    val geckolibSuggests = if (geckolibVersion.isBlank()) "" else "    \"geckolib\": \">=$geckolibVersion\""
     val minecraftDependency = fact("minecraft_dependency")
     // `depends.java`: the Java the jar is compiled for (>=25 on 26.x, >=21 on 1.21.11; ADR 0158 D8).
     val release = javaRelease
     inputs.property("version", version)
-    inputs.property("geckolibSuggests", geckolibSuggests)
+    inputs.property("geckolibVersion", geckolibVersion)
     inputs.property("minecraftDependency", minecraftDependency)
     inputs.property("javaRelease", release)
     filesMatching("fabric.mod.json") {
         expand(
             "version" to version,
-            "geckolib_suggests" to geckolibSuggests,
+            "geckolib_version" to geckolibVersion,
             "minecraft_dependency" to minecraftDependency,
             "java_release" to release,
         )
+        if (geckolibVersion.isBlank()) filter { line -> if (line.trimStart().startsWith("\"geckolib\":")) null else line }
     }
     // The Mixin configs' `compatibilityLevel` is the jar's Java (JAVA_25 on 26.x, JAVA_21 on 1.21.11): Mixin refuses a
     // level above the Java it runs on (ADR 0158 D8).

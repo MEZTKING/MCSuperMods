@@ -61,6 +61,7 @@ How each fact was read:
 | `scoreboard` | as 26.3 | vendored `commands.json` (`team modify`, `scoreboard objectives modify`), `registries.json` `stat_type` and vanilla-mcdoc `TextColor` at 1.21.11's gate; `all/test/games.test.ts` |
 | `dyes` | the 16 values of 26.3 | calling `DyeColor.getTextureDiffuseColor()` |
 | `vehicles` | as 26.3 | ADR 0090; B406 measured the move-vehicle check on 26.3 only. A runtime fact: read again with the runtime on 1.21.11 (verify at implementation; B1393) |
+| `fabric` | Loader `0.20.1`, Fabric API `0.141.7+1.21.11`, Loom `1.19.3`, `minecraftDependency` `~1.21.11`, Gradle `9.8.2`; `apiModrinth` version `aBAd8A8F` (`fabric-api-0.141.7+1.21.11.jar`, 2,426,111 bytes, its SHA-1 and SHA-512) | read 2026-12-16 (B1382): meta.fabricmc.net (Loader 0.20.1 the newest stable; Loom 1.19.3 as `engine-mod/versions/1.21.11.properties` pins it, B1374), the Modrinth API (`P7dR8mSH`, the newest version for `1.21.11`, published 2026-12-04) and the Fabric Maven's `.sha512` (equal); the Gradle wrapper's `9.8.2` (`engine-mod/gradle/wrapper/gradle-wrapper.properties`); equal to `engine-mod/versions/1.21.11.properties` (`tools/check-deps` check 6, with `java` against `java_release`) |
 | Structure template palette keys (by `dataVersion`) | as MSM writes them | B547 Y12 placed templates written at data versions every 25th from 4100, which brackets 4671, on a 26.3 server; not on a 1.21.11 server (verify at implementation; B1394's server check) |
 
 ## Left out, with their features
@@ -69,7 +70,6 @@ Each is absent from `src/target.ts`, so the feature says it is not on this older
 
 | Fact or hook | Feature | Why | Waits for |
 |---|---|---|---|
-| `fabric` | Fabric mods | the runtime's pin in `engine-mod/versions/1.21.11.properties` rules meanwhile (`tools/check-deps` check 6 skips a target without `fabric`) | B1382 |
 | `geckolib` | GeckoLib models | none for 1.21.11 in the runtime (A7) | reserve B1397 |
 | `paper` | Paper server plugins | measured on 26.3 only | reserve B1387 |
 | `loadJavaProject` | Export as a Java project | | reserve B1388 |

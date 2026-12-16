@@ -1,0 +1,32 @@
+[
+  {
+    "contents": {
+      "effects": [
+        {
+          "duration_ticks": 3600,
+          "id": "minecraft:haste"
+        }
+      ],
+      "format": 1,
+      "name": "example.haste"
+    },
+    "layer": "msm",
+    "path": "msm/example/potion/brews/haste.json",
+    "schema": "msm:potion_definition"
+  },
+  {
+    "contents": {
+      "effects": [
+        {
+          "duration_ticks": 9600,
+          "id": "minecraft:haste"
+        }
+      ],
+      "format": 1,
+      "name": "example.haste"
+    },
+    "layer": "msm",
+    "path": "msm/example/potion/long_brews/haste.json",
+    "schema": "msm:potion_definition"
+  }
+]

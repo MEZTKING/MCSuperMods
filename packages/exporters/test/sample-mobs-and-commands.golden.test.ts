@@ -158,6 +158,25 @@ const stubRuntimeJar = utf8.encode(
 );
 
 /** The transpiler of ADR 0031 D2: TypeScript to ES5 CommonJS; syntax errors as problems. */
+/**
+ * What an older target (one that converts its lowered files, ADR 0158 A5) leaves out of the
+ * sample in words (B1382): the straw mat's item model turned and scaled in its item definition.
+ * A current target leaves nothing out.
+ */
+function leftOutOn(target: TargetFacts): unknown[] {
+  if (target.support !== 'older') return [];
+  return [
+    {
+      severity: 'warning',
+      code: 'older-target.dropped',
+      message: `How an item model is turned and scaled in its item definition is not on this older version of Minecraft (${target.mcVersion}), so it is left out.`,
+      file: `assets/${NAMESPACE}/items/straw_mat.json`,
+      elementId: `${NAMESPACE}:straw_mat`,
+      elementKind: 'msm:block',
+    },
+  ];
+}
+
 function typescriptTranspile(source: string, name: string): ScriptTranspileResult {
   const output = ts.transpileModule(source, {
     fileName: name,
@@ -1360,7 +1379,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         meta,
       });
       // Only the info that no TypeScript checker ran (the script is type-checked above).
-      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual(
+        leftOutOn(target),
+      );
       expect(report.ok).toBe(true);
       return sink.finish();
     }
@@ -1518,7 +1539,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         report.problems.filter(
           (problem) => problem.severity !== 'info' && problem.code !== MOD_ONLY_REFERENCE,
         ),
-      ).toEqual([]);
+      ).toEqual(leftOutOn(target));
       expect(report.ok).toBe(true);
       const paths = [...sink.files().keys()].sort();
       expect(paths.some((path) => path.startsWith('msm/'))).toBe(false);
@@ -1543,9 +1564,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           `data/${NAMESPACE}/dialog/welcome.json`,
           `data/${NAMESPACE}/${data.loot_table}/blocks/hot_tar_cauldron.json`,
           `data/${NAMESPACE}/${data.loot_table}/blocks/maple_syrup_cauldron.json`,
-          `data/${NAMESPACE}/trade_set/kind_merchant/level_1.json`,
-          `data/${NAMESPACE}/villager_trade/kind_merchant/beef.json`,
-          `data/${NAMESPACE}/villager_trade/kind_merchant/bread.json`,
+          // A version whose trades are the game's code (no trade sets, B1394) gets none.
+          ...(target.entities?.vanillaTradeSets === undefined
+            ? []
+            : [
+                `data/${NAMESPACE}/trade_set/kind_merchant/level_1.json`,
+                `data/${NAMESPACE}/villager_trade/kind_merchant/beef.json`,
+                `data/${NAMESPACE}/villager_trade/kind_merchant/bread.json`,
+              ]),
           'msm.export.json',
           'pack.mcmeta',
         ].sort(),
@@ -1575,7 +1601,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         readAsset: (namespace, path) => sampleFs.readFile(`assets/${namespace}/${path}`),
         meta,
       });
-      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual(
+        leftOutOn(target),
+      );
       const paths = [...sink.files().keys()];
       for (const asset of SAMPLE_ASSETS) {
         expect(paths).toContain(`assets/${NAMESPACE}/${asset.path}`);

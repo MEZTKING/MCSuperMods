@@ -1405,7 +1405,11 @@ const merchantScript = (mob: Record<string, Json>): AiModelScript =>
   );
 
 describe('AI helper scenario: a merchant who sells copper (build mode)', () => {
-  for (const bundle of builtInTargets) {
+  // Trades are data only where the target lists vanilla trade sets; an older version's trades are
+  // its game's code, so there they are left out in words (ADR 0158 A7; the test below).
+  for (const bundle of builtInTargets.filter(
+    (entry) => entry.target.entities?.vanillaTradeSets !== undefined,
+  )) {
     const targetId = bundle.target.id;
     it(`builds the Wandering merchant flow and a level of trades with zero problems on ${targetId}`, async () => {
       const mob = withSecondLevel(await flowMerchantData(targetId));
@@ -1496,6 +1500,34 @@ describe('AI helper scenario: a merchant who sells copper (build mode)', () => {
       ).toEqual({ id: 'minecraft:spyglass', count: 1 });
       expect(session.undo()).toBe(true);
       expect(session.snapshot.project).toEqual(before);
+    });
+  }
+
+  for (const bundle of builtInTargets.filter(
+    (entry) => entry.target.entities?.vanillaTradeSets === undefined,
+  )) {
+    const { id: targetId, mcVersion } = bundle.target;
+    it(`builds the merchant on ${targetId} and says its trades cannot come there (B1382)`, async () => {
+      const mob = withSecondLevel(await flowMerchantData(targetId));
+      const { session } = await openSession(targetId);
+      const changeset = new PendingChangeset();
+      const client = new ScriptedModelClient(merchantScript(mob));
+      const conversation = createConversation('conversation-8', 'claude-opus-5-5');
+      const { result, record } = await run(session, changeset, client, conversation, {
+        mode: 'build',
+        text: MERCHANT_PROMPT,
+      });
+      expect(result.reason).toBe('end_turn');
+      expect(client.remaining).toBe(0);
+      const checks = checkErrorsOf(record, conversation);
+      // The mob's trades, each set, tag and trade: said in words, naming the version.
+      expect(checks.errors.length).toBeGreaterThan(0);
+      expect(checks.count).toBe(checks.errors.length);
+      for (const error of checks.errors) {
+        expect(error).toContain(`Minecraft ${mcVersion} has no `);
+        expect(error).toMatch(/trade/);
+      }
+      expect(checks.errors.some((error) => error.startsWith(`${MERCHANT_ID}: `))).toBe(true);
     });
   }
 });

@@ -18,7 +18,6 @@ describe('target mc-1.21.11', () => {
 
   it('leaves out the facts measured on 26.x only (ADR 0158 A1)', () => {
     for (const key of [
-      'fabric',
       'geckolib',
       'paper',
       'redstone',
@@ -40,6 +39,14 @@ describe('target mc-1.21.11', () => {
     expect(target.worldgen.designer).toBeUndefined();
     expect(target.gameRules?.defaults).toBeUndefined();
     expect(target.items?.dispenseBehaviours).toBeUndefined();
+  });
+
+  it('has Fabric facts and no GeckoLib (ADR 0158 D2, A7; B1382)', () => {
+    expect(target.fabric?.loader).toBe('0.20.1');
+    expect(target.fabric?.api).toBe(`0.141.7+${target.mcVersion}`);
+    expect(target.fabric?.minecraftDependency).toBe(`~${target.mcVersion}`);
+    expect(target.fabric?.apiModrinth?.fileName).toBe(`fabric-api-${target.fabric?.api}.jar`);
+    expect(target.geckolib).toBeUndefined();
   });
 
   it('derives its id from the Minecraft version', () => {

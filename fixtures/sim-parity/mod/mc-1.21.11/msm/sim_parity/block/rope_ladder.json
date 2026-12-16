@@ -1,0 +1,15 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0.4,
+      "requires_tool": true,
+      "resistance": 0.4
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks"
+  },
+  "sound_type": "ladder",
+  "type": "ladder"
+}

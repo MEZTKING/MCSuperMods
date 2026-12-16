@@ -1,0 +1,15 @@
+{
+  "components": {
+    "msm:breakable": {
+      "hardness": 0.1,
+      "requires_tool": true,
+      "resistance": 0.1
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks"
+  },
+  "sound_type": "sand",
+  "type": "layers"
+}

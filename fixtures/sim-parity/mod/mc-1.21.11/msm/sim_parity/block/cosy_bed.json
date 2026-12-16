@@ -1,0 +1,16 @@
+{
+  "colour": "light_blue",
+  "components": {
+    "msm:breakable": {
+      "hardness": 0.2,
+      "resistance": 0.2
+    }
+  },
+  "format": 1,
+  "item": {
+    "creative_tab": "minecraft:building_blocks",
+    "max_stack_size": 1
+  },
+  "sound_type": "wood",
+  "type": "bed"
+}

@@ -19,7 +19,7 @@ The facts and hooks left out, with their features and the reserves that may brin
 
 ## 2. Facts from upstream services (B1382)
 
-- [ ] `fabric`: Loader `0.20.1`, Fabric API `0.141.7+1.21.11`, `fabric.apiModrinth`, `fabric.gradle`, `fabric.minecraftDependency` `~1.21.11` (drafts in `drafts/engine-mod.properties`; verify at implementation). The tool drafted Loom `1.20.2`; `engine-mod/versions/1.21.11.properties` pins `1.19.3` (B1374), and the runtime's pin rules.
+- [x] `fabric`: Loader `0.20.1`, Fabric API `0.141.7+1.21.11`, `fabric.apiModrinth`, `fabric.gradle` `9.8.2`, `fabric.minecraftDependency` `~1.21.11`, read again on 2026-12-16 and put in `src/target.ts` (B1382; `CHANGES.md`). Loom stays `1.19.3` as `engine-mod/versions/1.21.11.properties` pins it (B1374; the tool had drafted `1.20.2`); check 6 holds the two equal.
 
 ## 3. Formats, folders and the library on this target
 

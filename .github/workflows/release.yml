@@ -113,7 +113,13 @@ jobs:
       # The msm_runtime jars the app nests in Fabric content jars, one per Minecraft version in
       # engine-mod/versions/ (ADR 0026 D4, ADR 0038 D4): built with JDK 25 (JUnit and GameTests
       # included) and staged as app/build/runtime/msm_runtime-mc-<mc>.jar before
-      # electron-builder packages the app.
+      # electron-builder packages the app. An older version's game runs its GameTests on the Java
+      # it was made for (`java_release`, 21 for the older line; ADR 0158 D8): JDK 21 is installed
+      # first, so JDK 25 stays the default, and Gradle finds it through JAVA_HOME_21_X64.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -139,8 +145,13 @@ jobs:
           fi
           for file in "${files[@]}"; do
             mc=$(basename "$file" .properties)
-            echo "::group::msm_runtime for Minecraft ${mc}"
-            ./gradlew build -Pmc="${mc}" --no-daemon
+            game_java=$(sed -n 's/^java_release=//p' "$file" | tr -d '[:space:]')
+            toolchain=()
+            if [ -n "$game_java" ] && [ "$game_java" != "25" ]; then
+              toolchain=("-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${game_java}_X64")
+            fi
+            echo "::group::msm_runtime for Minecraft ${mc} (the game on Java ${game_java:-25})"
+            ./gradlew build -Pmc="${mc}" --no-daemon "${toolchain[@]}"
             echo "::endgroup::"
           done
       # The Paper runtime, one per Minecraft version in engine-paper/versions/ (ADR 0134, B781),

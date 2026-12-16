@@ -1,0 +1,356 @@
+[
+  {
+    "contents": {
+      "colour": "green",
+      "components": {
+        "msm:breakable": {
+          "hardness": 0.2,
+          "resistance": 0.2
+        }
+      },
+      "format": 1,
+      "item": {
+        "creative_tab": "minecraft:colored_blocks"
+      },
+      "rule": "straw_bed",
+      "sound_type": "wool",
+      "type": "bed"
+    },
+    "layer": "msm",
+    "path": "msm/demo/block/sample.json"
+  },
+  {
+    "contents": {
+      "elements": [
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#east"
+            },
+            "north": {
+              "texture": "#north"
+            },
+            "up": {
+              "texture": "#up"
+            },
+            "west": {
+              "texture": "#west"
+            }
+          },
+          "from": [
+            0,
+            3,
+            0
+          ],
+          "to": [
+            16,
+            9,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#particle"
+            },
+            "north": {
+              "texture": "#particle"
+            },
+            "south": {
+              "texture": "#particle"
+            },
+            "up": {
+              "texture": "#particle"
+            },
+            "west": {
+              "texture": "#particle"
+            }
+          },
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#particle"
+            },
+            "north": {
+              "texture": "#particle"
+            },
+            "south": {
+              "texture": "#particle"
+            },
+            "up": {
+              "texture": "#particle"
+            },
+            "west": {
+              "texture": "#particle"
+            }
+          },
+          "from": [
+            13,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            3,
+            3
+          ]
+        }
+      ],
+      "textures": {
+        "east": "minecraft:block/green_bed_head_up",
+        "north": "minecraft:block/green_bed_head_up",
+        "particle": "minecraft:block/green_bed_head_up",
+        "up": "minecraft:block/green_bed_head_up",
+        "west": "minecraft:block/green_bed_head_up"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/sample_head.json"
+  },
+  {
+    "contents": {
+      "elements": [
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#east"
+            },
+            "south": {
+              "texture": "#south"
+            },
+            "up": {
+              "texture": "#up"
+            },
+            "west": {
+              "texture": "#west"
+            }
+          },
+          "from": [
+            0,
+            3,
+            0
+          ],
+          "to": [
+            16,
+            9,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#particle"
+            },
+            "north": {
+              "texture": "#particle"
+            },
+            "south": {
+              "texture": "#particle"
+            },
+            "up": {
+              "texture": "#particle"
+            },
+            "west": {
+              "texture": "#particle"
+            }
+          },
+          "from": [
+            0,
+            0,
+            13
+          ],
+          "to": [
+            3,
+            3,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#particle"
+            },
+            "north": {
+              "texture": "#particle"
+            },
+            "south": {
+              "texture": "#particle"
+            },
+            "up": {
+              "texture": "#particle"
+            },
+            "west": {
+              "texture": "#particle"
+            }
+          },
+          "from": [
+            13,
+            0,
+            13
+          ],
+          "to": [
+            16,
+            3,
+            16
+          ]
+        }
+      ],
+      "textures": {
+        "east": "minecraft:block/green_bed_head_up",
+        "particle": "minecraft:block/green_bed_head_up",
+        "south": "minecraft:block/green_bed_head_up",
+        "up": "minecraft:block/green_bed_head_up",
+        "west": "minecraft:block/green_bed_head_up"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/models/block/sample_foot.json"
+  },
+  {
+    "contents": {
+      "variants": {
+        "facing=east,part=foot": {
+          "model": "demo:block/sample_foot",
+          "y": 90
+        },
+        "facing=east,part=head": {
+          "model": "demo:block/sample_head",
+          "y": 90
+        },
+        "facing=north,part=foot": {
+          "model": "demo:block/sample_foot"
+        },
+        "facing=north,part=head": {
+          "model": "demo:block/sample_head"
+        },
+        "facing=south,part=foot": {
+          "model": "demo:block/sample_foot",
+          "y": 180
+        },
+        "facing=south,part=head": {
+          "model": "demo:block/sample_head",
+          "y": 180
+        },
+        "facing=west,part=foot": {
+          "model": "demo:block/sample_foot",
+          "y": 270
+        },
+        "facing=west,part=head": {
+          "model": "demo:block/sample_head",
+          "y": 270
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/blockstates/sample.json"
+  },
+  {
+    "contents": {
+      "model": {
+        "models": [
+          {
+            "model": "demo:block/sample_head",
+            "type": "minecraft:model"
+          },
+          {
+            "model": "demo:block/sample_foot",
+            "type": "minecraft:model"
+          }
+        ],
+        "type": "minecraft:composite"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/items/sample.json"
+  },
+  {
+    "contents": {
+      "block.demo.sample": "Sample"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:sample"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/block/beds.json"
+  },
+  {
+    "contents": {
+      "values": [
+        "demo:sample"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/item/beds.json"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "conditions": [
+            {
+              "condition": "minecraft:survives_explosion"
+            }
+          ],
+          "entries": [
+            {
+              "conditions": [
+                {
+                  "block": "demo:sample",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "part": "head"
+                  }
+                }
+              ],
+              "name": "demo:sample",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "demo:blocks/sample",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/demo/loot_table/blocks/sample.json"
+  }
+]

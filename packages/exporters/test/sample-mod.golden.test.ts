@@ -1453,6 +1453,32 @@ describe('sample mod project', () => {
   });
 });
 
+/**
+ * What an older target (one that converts its lowered files, ADR 0158 A5) leaves out of the
+ * sample mod in words (B1382): the compost chances and the burn time its game has not got as
+ * item components, each a warning on the element. A current target leaves nothing out.
+ */
+function leftOutOn(target: Target): Problem[] {
+  if (target.convertLowered === undefined) return [];
+  const dropped = (path: string, kind: 'block' | 'item', what: string): Problem => ({
+    severity: 'warning',
+    code: 'older-target.dropped',
+    message: `${what} is not on this older version of Minecraft (${target.mcVersion}), so it is left out.`,
+    file: `msm/${NAMESPACE}/${kind}/${path}.json`,
+    elementId: `${NAMESPACE}:${path}`,
+    elementKind: `msm:${kind}`,
+  });
+  const compost = 'The compost chance of an item';
+  return [
+    dropped('maple_leaves', 'block', compost),
+    dropped('maple_sapling', 'block', compost),
+    dropped('ruby_berries', 'item', compost),
+    dropped('ruby_berries_crop', 'block', compost),
+    dropped('ruby_tinder', 'item', 'The burn time of a fuel'),
+    dropped('ruby_tinder', 'item', compost),
+  ];
+}
+
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
   'sample mod export (%s)',
   (_id, bundle) => {
@@ -1495,7 +1521,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           );
         },
       });
-      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual(
+        leftOutOn(exportTarget),
+      );
       expect(report.ok).toBe(true);
       return sink.finish();
     }
@@ -1533,13 +1561,26 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           ),
         )
       ).flat();
-      expect(found).toEqual([]);
+      // An older version brews only what its game knows (B1382): the potion comes, its brewing
+      // does not, said once on the potion.
+      expect(found).toEqual(
+        target.support === 'older'
+          ? [
+              expect.objectContaining({
+                severity: 'warning',
+                code: 'blocks-items.potion-brewing-older',
+                elementId: `${NAMESPACE}:ruby_draught`,
+              }),
+            ]
+          : [],
+      );
     });
 
     it('holds the expected files, and every msm definition validates', async () => {
       const files = unzipSync(await exportJar());
       const paths = Object.keys(files).sort();
       const definitions = paths.filter((path) => path.startsWith('msm/'));
+      const featureFolder = target.folders.dataRenamed?.['worldgen/feature'] ?? 'worldgen/feature';
       expect(definitions).toEqual(
         [
           ...EXPECTED_BLOCKS.map(
@@ -1574,14 +1615,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         `data/${NAMESPACE}/${target.folders.data.function}/ruby/rush.mcfunction`,
         `data/${NAMESPACE}/${target.folders.data.function}/ruby/spring.mcfunction`,
         `assets/${NAMESPACE}/sounds.json`,
-        `data/${NAMESPACE}/worldgen/feature/ore_ruby.json`,
+        `data/${NAMESPACE}/${featureFolder}/ore_ruby.json`,
         `data/${NAMESPACE}/worldgen/placed_feature/ore_ruby_placed.json`,
         // The block types and plants (B278): generated blockstates and models, the tree, tags.
         `assets/${NAMESPACE}/blockstates/maple_stairs.json`,
         `assets/${NAMESPACE}/blockstates/maple_door.json`,
         `assets/${NAMESPACE}/blockstates/ruby_bricks_wall.json`,
         `assets/${NAMESPACE}/blockstates/ruby_berries_crop.json`,
-        `data/${NAMESPACE}/worldgen/feature/maple_tree.json`,
+        `data/${NAMESPACE}/${featureFolder}/maple_tree.json`,
         `data/${NAMESPACE}/${target.folders.data.loot_table}/blocks/ruby_berries_crop.json`,
         `data/${NAMESPACE}/${target.folders.data.loot_table}/blocks/maple_leaves.json`,
         `data/${NAMESPACE}/${target.folders.data.recipe}/maple_planks_from_logs.json`,
@@ -1643,6 +1684,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const brewing = paths.filter((path) =>
         path.startsWith(`data/${NAMESPACE}/${target.folders.data.recipe}/brewing/`),
       );
+      if (target.support === 'older') {
+        // No brewing as data on an older version (B1382): the potions are registered, none brews.
+        expect(brewing).toEqual([]);
+        return;
+      }
       expect(brewing).toHaveLength(15);
       const base = JSON.parse(
         utf8.decode(

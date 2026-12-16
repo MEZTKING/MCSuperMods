@@ -183,31 +183,70 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     });
 
-    it('accepts a tag as the ingredient and rejects an unknown potion', async () => {
-      const indexes = await indexesFor(bundle);
-      const files = lowerPotion(
-        element('msm:potion', 'demo:sample', {
+    // An older version brews only what its game knows (B1382): no recipe, a warning instead.
+    it.runIf(bundle.target.support !== 'older')(
+      'accepts a tag as the ingredient and rejects an unknown potion',
+      async () => {
+        const indexes = await indexesFor(bundle);
+        const files = lowerPotion(
+          element('msm:potion', 'demo:sample', {
+            format: 1,
+            effects: EFFECTS,
+            brewing: { reagent: '#minecraft:small_flowers' },
+          }),
+          bundle.target,
+        );
+        const recipe = files.find((file) => file.path.endsWith('/brewing/potion_sample.json'));
+        expect(recipe?.path).toBe(
+          `data/demo/${bundle.target.folders.data.recipe}/brewing/potion_sample.json`,
+        );
+        expect(blockingProblems(indexes, 'resource:recipe', recipe?.contents as Json)).toEqual([]);
+        const unknown = lowerPotion(
+          element('msm:potion', 'demo:unknown', { format: 1, effects: EFFECTS }),
+          bundle.target,
+        ).find((file) => file.layer === 'datapack');
+        expect(
+          blockingProblems(indexes, 'resource:recipe', unknown?.contents as Json).map(
+            (problem) => problem.code,
+          ),
+        ).toContain('schema.unknown-id');
+      },
+    );
+
+    it.runIf(bundle.target.support === 'older')(
+      'writes no brewing recipe on an older version and says so once a potion (B1382)',
+      async () => {
+        const brewed = element('msm:potion', 'demo:sample', {
           format: 1,
           effects: EFFECTS,
           brewing: { reagent: '#minecraft:small_flowers' },
-        }),
-        bundle.target,
-      );
-      const recipe = files.find((file) => file.path.endsWith('/brewing/potion_sample.json'));
-      expect(recipe?.path).toBe(
-        `data/demo/${bundle.target.folders.data.recipe}/brewing/potion_sample.json`,
-      );
-      expect(blockingProblems(indexes, 'resource:recipe', recipe?.contents as Json)).toEqual([]);
-      const unknown = lowerPotion(
-        element('msm:potion', 'demo:unknown', { format: 1, effects: EFFECTS }),
-        bundle.target,
-      ).find((file) => file.layer === 'datapack');
-      expect(
-        blockingProblems(indexes, 'resource:recipe', unknown?.contents as Json).map(
-          (problem) => problem.code,
-        ),
-      ).toContain('schema.unknown-id');
-    });
+        });
+        const files = lowerPotion(brewed, bundle.target);
+        expect(files.some((file) => file.layer === 'datapack')).toBe(false);
+        expect(files.some((file) => file.layer === 'msm')).toBe(true);
+        const indexes = await indexesFor(bundle);
+        const problems = (
+          await Promise.all(
+            blocksItemsValidators.map((validator) =>
+              validator.validate({
+                elements: [brewed],
+                target: bundle.target,
+                registry: indexes.registries,
+              }),
+            ),
+          )
+        ).flat();
+        expect(
+          problems.map((problem) => [problem.code, problem.elementId, problem.message]),
+        ).toEqual([
+          [
+            'blocks-items.potion-brewing-older',
+            'demo:sample',
+            `This potion cannot be brewed on Minecraft ${bundle.target.mcVersion}, an older version that brews only its own potions: it is in the mod, but no brewing stand makes it.`,
+          ],
+        ]);
+      },
+    );
   },
 );
 

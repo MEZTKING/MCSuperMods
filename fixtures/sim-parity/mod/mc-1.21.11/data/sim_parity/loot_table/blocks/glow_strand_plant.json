@@ -1,0 +1,24 @@
+{
+  "pools": [
+    {
+      "conditions": [
+        {
+          "block": "sim_parity:glow_strand_plant",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "berries": "true"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "name": "minecraft:glow_berries",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/glow_strand_plant",
+  "type": "minecraft:block"
+}

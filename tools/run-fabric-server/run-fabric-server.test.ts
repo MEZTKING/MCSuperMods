@@ -172,6 +172,25 @@ describe('parseArgs', () => {
     expect(options.java.replaceAll('\\', '/')).toBe('/jdk/bin/java');
   });
 
+  it("runs the game's own Java when the facts name one that is installed (B1382)", () => {
+    const java = (options: { java: string }) => options.java.replaceAll('\\', '/');
+    const env = { JAVA_HOME: '/jdk25', JAVA_HOME_21_X64: '/jdk21' };
+    expect(java(parseArgs(['--jar', 'a.jar'], { ...facts, java: 21 }, env))).toBe(
+      '/jdk21/bin/java',
+    );
+    expect(
+      java(parseArgs(['--jar', 'a.jar'], { ...facts, java: 21 }, { JAVA_HOME_21: '/j21' })),
+    ).toBe('/j21/bin/java');
+    // Not installed, or not named: the default Java; a flag always wins.
+    expect(java(parseArgs(['--jar', 'a.jar'], { ...facts, java: 17 }, env))).toBe(
+      '/jdk25/bin/java',
+    );
+    expect(java(parseArgs(['--jar', 'a.jar'], facts, env))).toBe('/jdk25/bin/java');
+    expect(parseArgs(['--jar', 'a.jar', '--java', 'j'], { ...facts, java: 21 }, env).java).toBe(
+      'j',
+    );
+  });
+
   it('reads entity and GeckoLib facts and the GeckoLib flags', () => {
     const geckolib = {
       fileName: 'geckolib-fabric-1.0-2.0.0.jar',

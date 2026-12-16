@@ -28,6 +28,7 @@ import { EXPORT_MANIFEST_FILE, exportManifest } from '../manifest';
 import { filterKeeperTag, modPackMcmeta } from '../pack-filter';
 import { ExportProblemCodes } from '../problem-codes';
 import { comparePaths } from '../zip';
+import { withSignBoardAtlas } from './sign-boards';
 
 /** The exporter's id. */
 export const FABRIC_CONTENT_JAR_EXPORTER_ID = 'fabric-content-jar';
@@ -593,7 +594,8 @@ export function createFabricContentJarExporter(options: FabricContentJarOptions 
       let provided: OutputFile | undefined;
       let packSettings: OutputFile | undefined;
       let outside = 0;
-      for (const file of input.files) {
+      // A version whose game draws signs from its sign atlas gets the boards' sources (B1382).
+      for (const file of withSignBoardAtlas(input.files, input.target)) {
         // A game's Paper settings are for the Paper plugin alone (ADR 0134 D10): the Fabric
         // runtime would warn about the unknown folder at every start.
         if (isPaperOnlyFile(file)) continue;

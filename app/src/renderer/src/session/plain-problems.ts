@@ -998,6 +998,8 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
     () =>
       'MCSuperMods has not yet read what changed between these versions of Minecraft. Try again.',
   ),
+  // A potion's brewing on an older version (B1382): plain, naming the version from the facts.
+  'blocks-items.potion-brewing-older': asSaid,
   'export.paper.fabric-only': entry(
     (t) => `${t} needs MSM’s Fabric mod, so it cannot go into a Paper plugin.`,
   ),

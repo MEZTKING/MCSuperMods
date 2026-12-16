@@ -164,6 +164,7 @@ export const BLOCKS_ITEMS_PROBLEM_CODES = Object.freeze([
   'blocks-items.unknown-loot-item',
   'blocks-items.potion-effect-missing',
   'blocks-items.potion-duplicate-brewing',
+  'blocks-items.potion-brewing-older',
   'blocks-items.potion-id-collision',
   'blocks-items.potion-needs-jar',
   'blocks-items.creative-tab-unknown',
@@ -1269,6 +1270,35 @@ const BOTTLE_NAMES: Readonly<Record<BrewingStep['inputBottle'], string>> = {
   lingering_potion: 'lingering potion',
 };
 
+/** The code of the warning that an older version cannot brew a potion (B1382). */
+export const POTION_BREWING_OLDER_CODE = 'blocks-items.potion-brewing-older';
+
+/**
+ * One warning for each potion with brewing steps on an older version, whose game brews only what
+ * it knows (ADR 0158 A5): the potion is in the mod, but no brewing stand makes it there.
+ */
+function potionBrewingOlder(elements: readonly Element[], mcVersion: string): Problem[] {
+  const problems: Problem[] = [];
+  for (const element of potions(elements)) {
+    let steps: BrewingStep[];
+    try {
+      steps = potionBrewingSteps(element);
+    } catch {
+      continue;
+    }
+    if (steps.length === 0) continue;
+    problems.push({
+      severity: 'warning',
+      code: POTION_BREWING_OLDER_CODE,
+      elementId: element.id,
+      elementKind: element.kind,
+      path: '/brewing',
+      message: `This potion cannot be brewed on Minecraft ${mcVersion}, an older version that brews only its own potions: it is in the mod, but no brewing stand makes it.`,
+    });
+  }
+  return problems;
+}
+
 function potionDuplicateBrewing(elements: readonly Element[]): Problem[] {
   const seen = new Map<string, { element: Element; step: BrewingStep }>();
   const reported = new Set<string>();
@@ -1491,7 +1521,12 @@ export const blocksItemsValidators: readonly ProjectValidator[] = Object.freeze(
   {
     id: 'msm.blocks-items.potion-brewing',
     kinds: [POTION_KIND],
-    validate: ({ elements }) => potionDuplicateBrewing(elements),
+    // An older version brews only what its game knows (brewing as data is new in 26.x, ADR 0158
+    // A5): the lowering writes no brewing recipe there, and this says so once a potion (B1382).
+    validate: ({ elements, target }) =>
+      target.support === 'older'
+        ? potionBrewingOlder(elements, target.mcVersion)
+        : potionDuplicateBrewing(elements),
   },
   {
     id: 'msm.blocks-items.potion-id',

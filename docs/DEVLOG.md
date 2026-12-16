@@ -23394,3 +23394,28 @@ Next
 - `MovedVanillaFiles` and `MovedJavaProject` read `target.changes`, so a move up from 1.21.11 shows no vanilla files for the 26.3 hop.
 - The showcase "crop" card on 1.21.11 needs the orchestrator's choice (B1385 row).
 - Seen failing on the base and in no list: `tools/check-project/check-project.test.ts` "opens, upgrades and exports a mirror example on every target" (1.21.11 has no Fabric versions: B1382) and `mc-26.3/test/java-project/plants-and-storage.test.ts` "copies ModColumnPlantBlock line by line" (the runtime's source moved).
+
+## 2026-12-16 — executor — B1382: Fabric mods on 1.21.11
+
+**What**
+- `mc-1.21.11` has its `fabric` facts: Loader `0.20.1`, Fabric API `0.141.7+1.21.11` with its Modrinth address (`aBAd8A8F`, SHA-1, SHA-512 and size), Loom `1.19.3`, `~1.21.11`, Gradle `9.8.2`, read again on 2026-12-16 on meta.fabricmc.net, the Modrinth API and the Fabric Maven and equal to `engine-mod/versions/1.21.11.properties`. No GeckoLib there (reserve B1397). `CHANGES.md` and `VERIFY.md` say so.
+- `tools/check-deps` check 6 reads an older target's `src/identity.ts` with its `target.ts`, and compares `java` with the runtime's `java_release`, which the runtime's `fabric.mod.json` asks for as `depends.java`.
+- The runtime's `fabric.mod.json` source is valid JSON before expansion (`"geckolib": ">=${geckolib_version}"`, the line taken out after expansion where a version has no GeckoLib build), so the remapping Loom no longer fails to parse it; the 26.3 output is byte for byte the same.
+- On 1.21.11 the lowering writes beds and signs as that game draws them: a sign's models carry only the board's picture as `particle`, and the content jar adds each board to the game's sign atlas as `<ns>:entity/signs/<path>` (`hanging/<path>`), the sprite the runtime's `SignWoodTypes` seam asks for (`fabric-content-jar/sign-boards.ts`); a bed's halves get models of their own (mattress and legs). A potion's brewing is left out there with one warning on the potion (`blocks-items.potion-brewing-older`), as 1.21.11 has no brewing as data.
+- `tools/run-fabric-server` runs the game's own Java when the facts file names it (`java`) and `JAVA_HOME_<n>_X64` or `JAVA_HOME_<n>` is set. `release.yml` installs JDK 21 beside 25 and builds each version's runtime with the toolchain its `java_release` names, so `stage-runtime --require` finds three jars.
+- `fixtures/sim-parity/mod/mc-1.21.11/` is recorded. The build loads that folder only where `MsmSimParityGameTest` is not left out: the remapping Loom's runtime remapper cannot read a mod folder.
+- Tests: the 1.21.11 content jar goldens of every sample; the library's outcomes on 1.21.11 pinned again (814 cases, 663 passing; no "needs Fabric" left); the sample tests pin what 1.21.11 leaves out in words (compost chances, a fuel's burn time, an item model's turn, trades) by the fact; the AI helper's merchant scenario runs where trades are data, with a test of what 1.21.11 says instead; `app/test/main/older-target-play.test.ts` (Play, Test in Minecraft and Play without mods on the older target with its Java); `stage-runtime.test.ts` ties every target with Fabric facts to a runtime version; `older-version-path` step 4 now finds the Fabric routes open.
+- Checks: `./gradlew build -Pmc=1.21.11` (JDK 21 toolchain) passed, with all 783 required GameTests. The sample mod's 1.21.11 content jar with that runtime started on a 1.21.11 Fabric server on Java 21 (`run-fabric-server` PASS: 31 blocks, 48 items, 3 potions, 0 errors).
+- `docs/reference/older-versions-open-tests.md`: B1382's 164 rows and 8 B1375c rows down to 0. 18 moved to B1377b (8) and to the games' data forms (10), and 32 sim parity scenarios moved to reserve B1390, each with its reason.
+
+**Decisions**
+- `depends.java` stays the runtime's: the content jar nests the runtime, whose `fabric.mod.json` asks for `>=21` on 1.21.11. Check 6 holds that equal to `target.java`. Writing it into every content jar would have changed every 26.x golden.
+- The Java project route is open on 1.21.11, as on 26.4 before it had a generator: the export says in words that MCSuperMods makes Java projects only for newer versions (ADR 0149 D5).
+- `MsmSimParityGameTest` stays left out on 1.21.11. Its reason now names reserve B1390, because the scenarios are measured on 26.3.
+- The potion's warning is shown as it is in Things to fix (`asSaid` in `plain-problems.ts`). It names the version and not the potion's id.
+- Sizes, each measured against a build of the base (50c25ef1): first paint +2,989 bytes (5,699,388 to 5,702,377), renderer +3,468 bytes (23,612,727 to 23,616,195), `app.asar` +4,009 bytes (36,575,572 to 36,579,581). The first paint is over the brief's share of 0. Most of it is the content jar's sign atlas (`mod-only` chunk, +1,480) and the bed and sign models (`shape` chunk, +978), both on the renderer's eager export and lowering path.
+- `dist:dir` packages three runtime jars (`msm_runtime-mc-1.21.11.jar`, `-mc-26.3.jar`, `-mc-26.4.jar`), and `older-version-path` passed three runs in a row.
+
+**Next**
+- CI's 1.21.11 engine-mod job now runs every content step. The sample community games and the sample villagers exports fail there until their moved rows land (data forms, B1377b), and the parity runs on 1.21.11 are B1383's.
+- `packages/sim/test/traders/traders.test.ts` (the Wandering merchant starter on 1.21.11) and `packages/plugins/entities/test/bedrock-mobs.test.ts` fail on 1.21.11 with or without Fabric facts, and neither is in a list.

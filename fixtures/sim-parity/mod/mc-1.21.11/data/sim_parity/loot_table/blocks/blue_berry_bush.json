@@ -1,0 +1,83 @@
+{
+  "functions": [
+    {
+      "function": "minecraft:explosion_decay"
+    }
+  ],
+  "pools": [
+    {
+      "conditions": [
+        {
+          "block": "sim_parity:blue_berry_bush",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "3"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "name": "sim_parity:blue_berries",
+          "type": "minecraft:item"
+        }
+      ],
+      "functions": [
+        {
+          "count": {
+            "max": 3,
+            "min": 2,
+            "type": "minecraft:uniform"
+          },
+          "function": "minecraft:set_count"
+        },
+        {
+          "enchantment": "minecraft:fortune",
+          "formula": "minecraft:uniform_bonus_count",
+          "function": "minecraft:apply_bonus",
+          "parameters": {
+            "bonusMultiplier": 1
+          }
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "conditions": [
+        {
+          "block": "sim_parity:blue_berry_bush",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "age": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "name": "sim_parity:blue_berries",
+          "type": "minecraft:item"
+        }
+      ],
+      "functions": [
+        {
+          "count": {
+            "max": 2,
+            "min": 1,
+            "type": "minecraft:uniform"
+          },
+          "function": "minecraft:set_count"
+        },
+        {
+          "enchantment": "minecraft:fortune",
+          "formula": "minecraft:uniform_bonus_count",
+          "function": "minecraft:apply_bonus",
+          "parameters": {
+            "bonusMultiplier": 1
+          }
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "sim_parity:blocks/blue_berry_bush",
+  "type": "minecraft:block"
+}

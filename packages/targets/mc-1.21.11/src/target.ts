@@ -1734,6 +1734,35 @@ export const target: Target = {
   // criterion's `entity` as a list of conditions or an entity predicate, entity predicates by
   // field rather than by sub-predicate key). The kill pairs and stories that fill them refuse on
   // this target until the forms are measured on a 1.21.11 server (verify at implementation).
+  // fabric (ADR 0158 D2, B1382). Read again 2026-12-16: meta.fabricmc.net
+  // (`/v2/versions/loader/1.21.11`) lists Loader 0.20.1 as the stable loader for 1.21.11; Fabric
+  // API 0.141.7+1.21.11 (2026-12-04) is the newest Modrinth build whose `game_versions` is
+  // ["1.21.11"]; Loom 1.19.3 is the runtime's own (the remapping plugin id
+  // `net.fabricmc.fabric-loom-remap`, B1374). The spike B1370 (OQ10) read the same three.
+  // Mirrored by engine-mod/versions/1.21.11.properties (`tools/check-deps` check 6).
+  fabric: {
+    loader: '0.20.1',
+    api: '0.141.7+1.21.11',
+    // apiModrinth: verified 2026-12-16 against the Modrinth API (project P7dR8mSH, version
+    // aBAd8A8F, the primary file); its SHA-512 equals the Fabric Maven .sha512 of the same
+    // version (ADR 0046 D7).
+    apiModrinth: {
+      versionId: 'aBAd8A8F',
+      fileName: 'fabric-api-0.141.7+1.21.11.jar',
+      url: 'https://cdn.modrinth.com/data/P7dR8mSH/versions/aBAd8A8F/fabric-api-0.141.7%2B1.21.11.jar',
+      sha1: 'e5805026aba354802b6117cc69ec483650909a73',
+      sha512:
+        '23758d496268e905b228311dd61fe1c5409323f5ae703d618bce47f50553d1bd882aec218a831079ebf98702646a5f1e12a2c50746a6a1e04c0ddccd8f267487',
+      size: 2426111,
+    },
+    loom: '1.19.3',
+    // minecraftDependency: Fabric's tilde, 1.21.11 up to, not including, 1.22.
+    minecraftDependency: '~1.21.11',
+    // gradle: equals engine-mod/gradle/wrapper/gradle-wrapper.properties, as for 26.x (one
+    // wrapper builds every version).
+    gradle: '9.8.2',
+  },
+  // No geckolib (ADR 0158 A7): the runtime carries no GeckoLib bridge on 1.21.11 (reserve B1397).
   // convertLowered (ADR 0158 A5, B1377): the 26.x formats this version reads differently,
   // converted, dropped or refused in `./formats/` (its README lists each).
   convertLowered,

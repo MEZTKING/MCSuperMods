@@ -1146,17 +1146,22 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           `data/minecraft/${tags}/point_of_interest_type/acquirable_job_site.json`,
           `data/${NAMESPACE}/dimension/glow_moon.json`,
           `data/${NAMESPACE}/dimension_type/glow_moon_sky.json`,
-          ...[1, 2, 3, 4, 5].flatMap((level) => [
-            `data/${NAMESPACE}/${tags}/villager_trade/glassblower/level_${level}.json`,
-            `data/${NAMESPACE}/trade_set/glassblower/level_${level}.json`,
-          ]),
-          `data/${NAMESPACE}/trade_set/pedlar/level_1.json`,
-          `data/${NAMESPACE}/trade_set/pedlar/level_2.json`,
-          `data/${NAMESPACE}/villager_trade/glassblower/1/glass.json`,
-          `data/${NAMESPACE}/villager_trade/glassblower/1/sand.json`,
-          `data/${NAMESPACE}/villager_trade/pedlar/glow_berries.json`,
-          `data/${NAMESPACE}/villager_trade/pedlar/name_tag.json`,
-          `data/${NAMESPACE}/villager_trade/pedlar/wheat.json`,
+          // A version whose trades are the game's code (no trade sets, B1394) gets none.
+          ...(target.entities?.vanillaTradeSets === undefined
+            ? []
+            : [
+                ...[1, 2, 3, 4, 5].flatMap((level) => [
+                  `data/${NAMESPACE}/${tags}/villager_trade/glassblower/level_${level}.json`,
+                  `data/${NAMESPACE}/trade_set/glassblower/level_${level}.json`,
+                ]),
+                `data/${NAMESPACE}/trade_set/pedlar/level_1.json`,
+                `data/${NAMESPACE}/trade_set/pedlar/level_2.json`,
+                `data/${NAMESPACE}/villager_trade/glassblower/1/glass.json`,
+                `data/${NAMESPACE}/villager_trade/glassblower/1/sand.json`,
+                `data/${NAMESPACE}/villager_trade/pedlar/glow_berries.json`,
+                `data/${NAMESPACE}/villager_trade/pedlar/name_tag.json`,
+                `data/${NAMESPACE}/villager_trade/pedlar/wheat.json`,
+              ]),
           'msm.export.json',
           'pack.mcmeta',
         ].sort(),

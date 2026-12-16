@@ -21,6 +21,7 @@ import {
   ruleFor,
   run,
   SYNCED_HEADER,
+  withIdentity,
 } from './index.ts';
 
 const layers: LayerMap = {
@@ -572,6 +573,7 @@ describe("the targets' Fabric facts against engine-mod/versions (B1211)", () => 
     'export const target = {',
     "  id: 'mc-1.0',",
     '  mcVersion: MC_VERSION,',
+    '  java: 21,',
     '  geckolib: {',
     "    loader: 'not this one',",
     '  },',
@@ -593,6 +595,7 @@ describe("the targets' Fabric facts against engine-mod/versions (B1211)", () => 
     'fabric_api_version=0.9.0+1.0',
     'loom_version=2.0.0',
     'minecraft_dependency=~1.0',
+    'java_release=21',
   ].join('\n');
 
   it('reads literals, a bound name and members of the fabric block only', () => {
@@ -600,6 +603,7 @@ describe("the targets' Fabric facts against engine-mod/versions (B1211)", () => 
     expect(readTargetString(target, 'fabric.loader')).toBe('0.1.0');
     expect(readTargetString(target, 'fabric.api')).toBe('0.9.0+1.0');
     expect(readTargetString(target, 'fabric.minecraftDependency')).toBe('~1.0');
+    expect(readTargetString(target, 'java')).toBe('21');
     expect(readTargetString(target.replace('  fabric: {', '  other: {'), 'fabric.loom')).toBe(
       undefined,
     );
@@ -609,11 +613,35 @@ describe("the targets' Fabric facts against engine-mod/versions (B1211)", () => 
     expect(compareTargetFabricFacts('t.ts', target, 'p.properties', properties)).toEqual([]);
   });
 
-  it('finds the fabric block, so a target without one (an older target until B1382) is skipped', () => {
+  it("reads mcVersion from an older target's identity module", () => {
+    const spread = target
+      .replace('  mcVersion: MC_VERSION,', '  ...identity,')
+      .replace('  java: 21,\n', '');
+    expect(readTargetString(spread, 'mcVersion')).toBe(undefined);
+    const identity =
+      "export const identity = {\n  id: 'mc-1.0',\n  mcVersion: '1.0',\n  java: 21,\n};";
+    expect(
+      compareTargetFabricFacts('t.ts', withIdentity(spread, identity), 'p.properties', properties),
+    ).toEqual([]);
+    expect(withIdentity(spread, undefined)).toBe(spread);
+  });
+
+  it('finds the fabric block, so a target without one is skipped', () => {
     expect(FABRIC_BLOCK.test(target)).toBe(true);
     expect(FABRIC_BLOCK.test(target.replace('  fabric: {', '  other: {'))).toBe(false);
     // A nested member of that name is not the target's block.
     expect(FABRIC_BLOCK.test('  items: {\n    fabric: {\n')).toBe(false);
+  });
+
+  it("reports a runtime built for another Java than the target's game (B1382)", () => {
+    expect(
+      compareTargetFabricFacts(
+        't.ts',
+        target,
+        'p.properties',
+        properties.replace('java_release=21', 'java_release=25'),
+      ).map((v) => v.message),
+    ).toEqual(['java: t.ts has 21, java_release in p.properties has 25']);
   });
 
   it('reports a differing and a missing fact', () => {

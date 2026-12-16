@@ -446,8 +446,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             }),
           ),
         );
-        expect(problems.flat().filter((problem) => problem.elementId === created.id)).toEqual([]);
-        if (others.length === 0) expect(problems.flat()).toEqual([]);
+        // An older version brews only what its game knows: a potion with brewing says so once
+        // there (B1382), and nothing else.
+        const said = problems
+          .flat()
+          .filter(
+            (problem) =>
+              bundle.target.support !== 'older' ||
+              problem.code !== 'blocks-items.potion-brewing-older',
+          );
+        expect(said.filter((problem) => problem.elementId === created.id)).toEqual([]);
+        if (others.length === 0) expect(said).toEqual([]);
         for (const file of files) {
           if (file.schema === undefined) continue;
           expect(blockingProblems(indexes, file.schema, file.contents as Json), file.path).toEqual(

@@ -343,14 +343,25 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     });
 
-    it('parents every generated block model on a template the target lists', async () => {
+    it('parents every generated block model on a template the target lists, or draws it as that game does', async () => {
       const templates = new Set(bundle.target.blocks?.modelTemplates ?? []);
       expect(templates.size).toBeGreaterThan(0);
       for (const entry of SAMPLES) {
         for (const file of await lower(entry, bundle)) {
           if (!file.path.includes('/models/block/')) continue;
-          const parent = (file.contents as JsonObject).parent as string;
-          expect(templates.has(parent), `${file.path}: ${parent}`).toBe(true);
+          const model = file.contents as JsonObject;
+          const parent = model.parent as string | undefined;
+          if (parent !== undefined) {
+            expect(templates.has(parent), `${file.path}: ${parent}`).toBe(true);
+            continue;
+          }
+          // A version whose game draws its beds and signs with block entity renderers lists no
+          // template for them (B1382): a sign is its board's picture alone, a bed half its own
+          // elements.
+          const type = (entry.data as { type?: string }).type;
+          expect(['bed', 'sign', 'hanging_sign'], file.path).toContain(type);
+          if (type === 'bed') expect(Array.isArray(model.elements), file.path).toBe(true);
+          else expect(Object.keys(model.textures as JsonObject), file.path).toEqual(['particle']);
         }
       }
     });

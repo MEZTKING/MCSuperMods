@@ -1,0 +1,346 @@
+[
+  {
+    "contents": {
+      "format": 1,
+      "type": "bed"
+    },
+    "layer": "msm",
+    "path": "msm/example/block/moss_bed.json",
+    "schema": "msm:block_definition"
+  },
+  {
+    "contents": {
+      "elements": [
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#east"
+            },
+            "north": {
+              "texture": "#north"
+            },
+            "up": {
+              "texture": "#up"
+            },
+            "west": {
+              "texture": "#west"
+            }
+          },
+          "from": [
+            0,
+            3,
+            0
+          ],
+          "to": [
+            16,
+            9,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#particle"
+            },
+            "north": {
+              "texture": "#particle"
+            },
+            "south": {
+              "texture": "#particle"
+            },
+            "up": {
+              "texture": "#particle"
+            },
+            "west": {
+              "texture": "#particle"
+            }
+          },
+          "from": [
+            0,
+            0,
+            0
+          ],
+          "to": [
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#particle"
+            },
+            "north": {
+              "texture": "#particle"
+            },
+            "south": {
+              "texture": "#particle"
+            },
+            "up": {
+              "texture": "#particle"
+            },
+            "west": {
+              "texture": "#particle"
+            }
+          },
+          "from": [
+            13,
+            0,
+            0
+          ],
+          "to": [
+            16,
+            3,
+            3
+          ]
+        }
+      ],
+      "textures": {
+        "east": "example:block/moss_bed",
+        "north": "example:block/moss_bed",
+        "particle": "example:block/moss_bed",
+        "up": "example:block/moss_bed",
+        "west": "example:block/moss_bed"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/block/moss_bed_head.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "elements": [
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#east"
+            },
+            "south": {
+              "texture": "#south"
+            },
+            "up": {
+              "texture": "#up"
+            },
+            "west": {
+              "texture": "#west"
+            }
+          },
+          "from": [
+            0,
+            3,
+            0
+          ],
+          "to": [
+            16,
+            9,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#particle"
+            },
+            "north": {
+              "texture": "#particle"
+            },
+            "south": {
+              "texture": "#particle"
+            },
+            "up": {
+              "texture": "#particle"
+            },
+            "west": {
+              "texture": "#particle"
+            }
+          },
+          "from": [
+            0,
+            0,
+            13
+          ],
+          "to": [
+            3,
+            3,
+            16
+          ]
+        },
+        {
+          "faces": {
+            "down": {
+              "texture": "#particle"
+            },
+            "east": {
+              "texture": "#particle"
+            },
+            "north": {
+              "texture": "#particle"
+            },
+            "south": {
+              "texture": "#particle"
+            },
+            "up": {
+              "texture": "#particle"
+            },
+            "west": {
+              "texture": "#particle"
+            }
+          },
+          "from": [
+            13,
+            0,
+            13
+          ],
+          "to": [
+            16,
+            3,
+            16
+          ]
+        }
+      ],
+      "textures": {
+        "east": "example:block/moss_bed",
+        "particle": "example:block/moss_bed",
+        "south": "example:block/moss_bed",
+        "up": "example:block/moss_bed",
+        "west": "example:block/moss_bed"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/block/moss_bed_foot.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "variants": {
+        "facing=east,part=foot": {
+          "model": "example:block/moss_bed_foot",
+          "y": 90
+        },
+        "facing=east,part=head": {
+          "model": "example:block/moss_bed_head",
+          "y": 90
+        },
+        "facing=north,part=foot": {
+          "model": "example:block/moss_bed_foot"
+        },
+        "facing=north,part=head": {
+          "model": "example:block/moss_bed_head"
+        },
+        "facing=south,part=foot": {
+          "model": "example:block/moss_bed_foot",
+          "y": 180
+        },
+        "facing=south,part=head": {
+          "model": "example:block/moss_bed_head",
+          "y": 180
+        },
+        "facing=west,part=foot": {
+          "model": "example:block/moss_bed_foot",
+          "y": 270
+        },
+        "facing=west,part=head": {
+          "model": "example:block/moss_bed_head",
+          "y": 270
+        }
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/blockstates/moss_bed.json",
+    "schema": "::java::assets::block_state_definition::BlockStateDefinition"
+  },
+  {
+    "contents": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "example:item/moss_bed"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/models/item/moss_bed.json",
+    "schema": "::java::assets::model::Model"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "example:item/moss_bed",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/example/items/moss_bed.json",
+    "schema": "::java::assets::item_definition::ItemDefinition"
+  },
+  {
+    "contents": {
+      "values": [
+        "example:moss_bed"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/block/beds.json",
+    "schema": "tag:block"
+  },
+  {
+    "contents": {
+      "values": [
+        "example:moss_bed"
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/item/beds.json",
+    "schema": "tag:item"
+  },
+  {
+    "contents": {
+      "pools": [
+        {
+          "conditions": [
+            {
+              "condition": "minecraft:survives_explosion"
+            }
+          ],
+          "entries": [
+            {
+              "conditions": [
+                {
+                  "block": "example:moss_bed",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "part": "head"
+                  }
+                }
+              ],
+              "name": "example:moss_bed",
+              "type": "minecraft:item"
+            }
+          ],
+          "rolls": 1
+        }
+      ],
+      "random_sequence": "example:blocks/moss_bed",
+      "type": "minecraft:block"
+    },
+    "layer": "datapack",
+    "path": "data/example/loot_table/blocks/moss_bed.json",
+    "schema": "resource:loot_table"
+  }
+]

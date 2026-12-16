@@ -65,6 +65,7 @@ import { cropType } from './crop';
 import { directionalType } from './directional';
 import { doorType } from './door';
 import { dripleafType } from './dripleaf';
+import { drawnByBlockEntity, entityDrawnModel, isEntityDrawnType } from './entity-drawn';
 import { fenceType } from './fence';
 import { fenceGateType } from './fence-gate';
 import { flowerPotType } from './flower-pot';
@@ -77,6 +78,7 @@ import { layersType } from './layers';
 import { leavesType } from './leaves';
 import {
   blockModelId,
+  entityDrawnModelFile,
   GENERATED_ITEM_PARENT,
   type ModelSpec,
   modelFile,
@@ -405,7 +407,9 @@ export function lowerBlockAppearance(
   const primary = lowering.slots[0] ?? 'default';
   if (slots[primary] === undefined) return [];
   const files: OutputFile[] = generated.map((model) =>
-    modelFile(target, model.id, model.parent, model.textures),
+    drawnByBlockEntity(type, model, target) && isEntityDrawnType(type)
+      ? entityDrawnModelFile(target, model.id, entityDrawnModel(type, model))
+      : modelFile(target, model.id, model.parent, model.textures),
   );
   files.push({
     path: assetPath(target, 'block_definition', context.namespace, context.path),

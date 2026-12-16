@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { builtInTargets } from '@msm/targets';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   listedVersions,
@@ -116,6 +117,25 @@ describe('stage-runtime', () => {
 
 // The Paper runtime (ADR 0134, B781): engine-paper/build/libs/msm_paper-<version>+mc<mc>.jar is
 // staged as msm_paper-mc-<mc>.jar beside the Fabric runtime, never under an msm_runtime name.
+describe('stage-runtime: the repository', () => {
+  // `--require` stages one runtime jar for each version engine-mod/versions lists, so every
+  // built-in target with Fabric facts, an older one too (B1382), ships its runtime.
+  it('lists a runtime version for every built-in target with Fabric facts', () => {
+    const listed = listedVersions(
+      resolve(import.meta.dirname, '..', '..', 'engine-mod', 'versions'),
+    );
+    const withFabric = builtInTargets
+      .filter((bundle) => bundle.target.fabric !== undefined)
+      .map((bundle) => bundle.target.id.replace(/^mc-/, ''));
+    expect(
+      withFabric.some((key) =>
+        builtInTargets.some((b) => b.target.id === `mc-${key}` && b.target.support === 'older'),
+      ),
+    ).toBe(true);
+    for (const key of withFabric) expect(listed, key).toContain(key);
+  });
+});
+
 describe('stage-runtime: the Paper runtime', () => {
   let paperLibs: string;
   let paperVersions: string;

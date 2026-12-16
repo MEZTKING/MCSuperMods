@@ -1,0 +1,27 @@
+[
+  {
+    "contents": {
+      "effects": [
+        {
+          "duration_ticks": 3600,
+          "id": "demo:sample_effect"
+        }
+      ],
+      "format": 1,
+      "name": "demo.sample"
+    },
+    "layer": "msm",
+    "path": "msm/demo/potion/sample.json"
+  },
+  {
+    "contents": {
+      "item.minecraft.lingering_potion.effect.demo.sample": "Lingering Potion of Sample",
+      "item.minecraft.potion.effect.demo.sample": "Potion of Sample",
+      "item.minecraft.splash_potion.effect.demo.sample": "Splash Potion of Sample",
+      "item.minecraft.tipped_arrow.effect.demo.sample": "Arrow of Sample"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  }
+]

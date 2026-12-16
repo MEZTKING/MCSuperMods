@@ -1994,12 +1994,14 @@ function reasonOf(problem: { code: string; message: string }): string {
   }
   if (code === 'datapack.not-in-this-version') return 'refused in words: not in this version';
   if (code === 'older-target.refused') return 'refused in words: cannot come';
-  if (code === 'older-target.dropped') return 'a part left out in words';
+  if (code === 'older-target.dropped' || code === 'blocks-items.potion-brewing-older') {
+    return 'a part left out in words';
+  }
   if (code === 'lowering.failed' && message.includes('has no data form')) {
     return "waits for the games' data forms measured on this version";
   }
-  if (code === 'schema.unknown-id' && /template_(\w+_)?(sign|bed)/.test(message)) {
-    return 'waits for signs and beds drawn there (B1382)';
+  if (code === 'schema.unknown-id' && message.includes('Unknown trade_set id')) {
+    return "waits for a trader's vanilla trade sets left out in words (B1377b)";
   }
   if (code === 'schema.unknown-field' && message.includes('"palette"')) {
     return "waits for an asset's metadata converted (B1377b)";
@@ -2145,6 +2147,14 @@ async function checkProject(
     project,
   );
   none(validated.filter((problem) => problem.severity === 'error'));
+  // A potion's brewing an older version cannot have is said once on the potion (B1382).
+  if (older) {
+    reasons.push(
+      ...validated
+        .filter((problem) => problem.code === 'blocks-items.potion-brewing-older')
+        .map(reasonOf),
+    );
+  }
   if (hasRuleBooks(saved)) {
     // Rule books warn about nothing either: no undeclared counters, script path clashes or
     // handlers no script defines (ADR 0082 D11).
@@ -3226,8 +3236,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(jarFiles).not.toContain('pack.mcmeta');
       // It generates (ADR 0060 D6): the feature files go into the data pack and the jar, the
       // biome addition into the jar only (D7).
+      // An older version reads configured features under their older folder (ADR 0158 A4).
+      const features =
+        bundle.target.folders.dataRenamed?.['worldgen/feature'] ?? `${data.worldgen}/feature`;
       const worldgen = [
-        `data/demo/${data.worldgen}/feature/ore_ruby.json`,
+        `data/demo/${features}/ore_ruby.json`,
         `data/demo/${data.worldgen}/placed_feature/ore_ruby_placed.json`,
       ];
       expect(dataFiles).toEqual(expect.arrayContaining(worldgen));

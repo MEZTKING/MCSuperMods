@@ -420,11 +420,15 @@ export const TARGET_FABRIC_KEYS = [
   ['fabric.api', 'fabric_api_version'],
   ['fabric.loom', 'loom_version'],
   ['fabric.minecraftDependency', 'minecraft_dependency'],
+  // The game's Java: the runtime is compiled for it and its fabric.mod.json asks for it
+  // (`depends.java`), so a target's content jar runs only where its runtime does (B1382).
+  ['java', 'java_release'],
 ] as const;
 
 /**
- * Reads a string member of a target's source: a quoted literal, or a name bound by a top-level
- * `const NAME = '...'`. `fabric.<member>` is read inside the target's `fabric: {` block only.
+ * Reads a string member of a target's source: a quoted literal, a whole number written as a
+ * literal (as text), or a name bound by a top-level `const NAME = '...'`. `fabric.<member>` is
+ * read inside the target's `fabric: {` block only.
  */
 export function readTargetString(source: string, member: string): string | undefined {
   let scope = source;
@@ -436,9 +440,12 @@ export function readTargetString(source: string, member: string): string | undef
     scope = source.slice(start, end < 0 ? undefined : end);
     name = member.slice('fabric.'.length);
   }
-  const value = new RegExp(`\\n\\s*${name}: (?:'([^']*)'|([A-Z_][A-Z0-9_]*))[,\\n]`).exec(scope);
+  const value = new RegExp(`\\n\\s*${name}: (?:'([^']*)'|([A-Z_][A-Z0-9_]*)|(\\d+))[,\\n]`).exec(
+    scope,
+  );
   if (value === null) return undefined;
   if (value[1] !== undefined) return value[1];
+  if (value[3] !== undefined) return value[3];
   const bound = new RegExp(`^const ${value[2]} = '([^']*)';`, 'm').exec(source);
   return bound?.[1];
 }
@@ -469,6 +476,15 @@ export function compareTargetFabricFacts(
 export const FABRIC_BLOCK = /^ {2}fabric: \{/m;
 
 /**
+ * A target's source with its identity module appended, when it has one (an older target spreads
+ * `./identity.ts`, ADR 0158 A2): its top-level members, `mcVersion` among them, are read from
+ * either file, and the `fabric` block stays the target's own.
+ */
+export function withIdentity(targetSource: string, identitySource: string | undefined): string {
+  return identitySource === undefined ? targetSource : `${targetSource}\n${identitySource}`;
+}
+
+/**
  * Check 6 over every `packages/targets/mc-<line>/` with a `src/target.ts` that has a `fabric`
  * block.
  */
@@ -481,9 +497,15 @@ function targetFabricFacts(root: string): Violation[] {
     const source = join(targets, entry.name, 'src', 'target.ts');
     if (!entry.isDirectory() || line === undefined || !existsSync(source)) continue;
     const targetLabel = `packages/targets/${entry.name}/src/target.ts`;
-    const targetSource = readFileSync(source, 'utf8');
-    // A target without a `fabric` block (an older one until B1382 adds its facts, ADR 0158 A1)
-    // has nothing to compare; its runtime pin in `engine-mod/versions/` rules meanwhile.
+    // An older target keeps its identity (`mcVersion` among it) in `src/identity.ts`, which
+    // `target.ts` spreads (ADR 0158 A2), so the two are read as one source.
+    const identity = join(targets, entry.name, 'src', 'identity.ts');
+    const targetSource = withIdentity(
+      readFileSync(source, 'utf8'),
+      existsSync(identity) ? readFileSync(identity, 'utf8') : undefined,
+    );
+    // A target without a `fabric` block has nothing to compare; its runtime pin in
+    // `engine-mod/versions/` rules meanwhile.
     if (!FABRIC_BLOCK.test(targetSource)) continue;
     const propertiesLabel = `engine-mod/versions/${line}.properties`;
     const properties = join(root, propertiesLabel);

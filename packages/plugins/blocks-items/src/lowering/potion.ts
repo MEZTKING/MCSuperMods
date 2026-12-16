@@ -254,7 +254,8 @@ export function potionNameKeys(name: string, displayName: string): JsonObject {
 /**
  * Lowers an `msm:potion` element: the runtime definitions `msm/<ns>/potion/<path>.json`,
  * `long_<path>` and `strong_<path>` (layer `msm`, schema `msm:potion_definition`), the brewing
- * recipes under `data/<ns>/recipe/brewing/` (layer `datapack`, schema `resource:recipe`) and,
+ * recipes under `data/<ns>/recipe/brewing/` (layer `datapack`, schema `resource:recipe`; none on an
+ * older version, whose game brews only what it knows) and,
  * with `display_name`, the four name keys of `en_us` (`merge: 'object'`).
  *
  * @param element - The element.
@@ -271,7 +272,10 @@ export function lowerPotion(element: Element, target: Target): OutputFile[] {
     layer: 'msm',
     schema: MSM_SCHEMA_REFS.potionDefinition,
   }));
-  for (const step of potionBrewingSteps(element)) {
+  // An older version brews only what its game knows (brewing recipes as data are new in 26.x,
+  // ADR 0158 A5): no recipe there, and the potion validator says so (B1382).
+  const steps = target.support === 'older' ? [] : potionBrewingSteps(element);
+  for (const step of steps) {
     files.push({
       path: dataPath(target, 'recipe', namespace, `brewing/${step.file}`),
       contents: brewingRecipe(step),

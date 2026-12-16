@@ -9,12 +9,11 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 | Brief | Open tests | By package |
 |---|---:|---|
 | B1377c | 1 | `@msm/app` 1 |
-| B1382 | 164 | `@msm/app` 7, `@msm/exporters` 116, `@msm/plugin-blocks-items` 24, `@msm/plugin-rules` 17 |
 | B1384 | 10 | `@msm/app` 10 |
 | B1394 | 5 | `@msm/exporters` 5 |
-| All | 180 | |
+| All | 16 | |
 
-The section "Added by B1375c (sim, interop)" at the end holds 16 more rows (a suite row counts once): B1382 9, B1383 1, B1390 6.
+The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 59 more rows (a suite row counts once): B1377c 8, B1383 1, B1390 40, B1398 10.
 
 ## B1377, the 1.21.11 formats and the lowered files
 
@@ -33,375 +32,6 @@ None left (B1379, 2026-12-16): 19 pass; the rest moved to B1377b.
 None left (B1377b, 2026-12-16): the app and `tools/check-project` read an older target's elements with the schema of the target they are converted from (`elementFormatsTarget`), and the lowered files with the older target's own; every row passes.
 
 ## B1382, Fabric mods on 1.21.11
-
-### `@msm/app`, `app/test/ai-scenario.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| AI helper scenario: a cave garden (build mode) builds the Cave plants and Flower pot flows, a private chest and vanilla block rules with no errors on mc-1.21.11 | the flow or the mod needs the Fabric mod jar (`supports: hasFabric`; `msm:mod` lowers to `fabric.mod.json`), so it waits for 1.21.11's `fabric` facts |
-| AI helper scenario: a merchant who sells copper (build mode) builds the Wandering merchant flow and a level of trades with zero problems on mc-1.21.11 | the flow or the mod needs the Fabric mod jar (`supports: hasFabric`; `msm:mod` lowers to `fabric.mod.json`), so it waits for 1.21.11's `fabric` facts |
-
-### `@msm/app`, `app/test/components/gamehub/catalogue-model.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| catalogue model on the real library builds the catalogue on mc-1.21.11 | Lucky block, one of the six older game flows, needs Fabric (`supports: hasFabric`) |
-
-### `@msm/app`, `app/test/components/showcase/flow-clips.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| every flow clip flow-lucky-block validates and plays to its end on mc-1.21.11 | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| every flow clip flow-scripted_ore validates and plays to its end on mc-1.21.11 | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/app`, `app/test/components/showcase/showcases.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| every clip rules plays to its end on mc-1.21.11 | the clip's example is a mod: its lowering needs the `fabric` facts or Fabric-only kinds on 1.21.11 |
-
-### `@msm/app`, `app/test/surprise.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| Surprise me: the mod validates with no errors and lowers to a content jar on mc-1.21.11 (50 seeds) | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-
-### `@msm/exporters`, `packages/exporters/test/fabric-content-jar.test.ts` (15)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| fabric content jar (mc-1.21.11) GeckoLib for entities exports auto and vanilla entities without GeckoLib on a target without it | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) GeckoLib for entities stops geckolib entities on a target without GeckoLib facts | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) carries effect definitions, lists them in the manifest and does not need GeckoLib | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) falls back to the namespace when the project name gives no mod id | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) lays out assets/, data/, msm/, fabric.mod.json and the nested runtime | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) omits the runtime and the jars field with separateRuntime | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) rejects lowered files at reserved paths | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) reports export.runtime-missing when nesting without runtime bytes | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) scripts (ADR 0031 D5) keeps a later runtime version as the floor and ignores it without scripts | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) scripts (ADR 0031 D5) reports a throwing transpiler as export.script-transpile-failed | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) scripts (ADR 0031 D5) reports export.transpiler-missing without a transpiler and writes nothing | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) scripts (ADR 0031 D5) reports transpile problems with the script path and blocks the jar | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) scripts (ADR 0031 D5) transpiles each script to ES5 CommonJS .js and leaves the .ts out | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) synthesises fabric.mod.json from the project name and the target | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| fabric content jar (mc-1.21.11) takes fabric.mod.json from the msm layer and adds the jars entry | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-
-### `@msm/exporters`, `packages/exporters/test/id-spaces.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| core’s clash fixture with an msm:block, a recipe and a loot table of one name on mc-1.21.11 loads every element and exports the mod jar and the vanilla packs with no conflict | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-
-### `@msm/exporters`, `packages/exporters/test/java-project.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| java project without a generator (mc-1.21.11 stripped of it) reports export.no-java-project-target and writes nothing | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-
-### `@msm/exporters`, `packages/exporters/test/kept-files.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| kept files in runExport (mc-1.21.11) carries the kept files below assets/ and data/ inside the Fabric mod jar | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-
-### `@msm/exporters`, `packages/exporters/test/mob-vanilla-pack.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| rideable mob, vanilla data pack (mc-1.21.11) keeps the plain entry in the Fabric mod jar | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-client.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample client export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample client export (mc-1.21.11) holds the definitions, screens, models and the script, all valid | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-community-games.golden.test.ts` (38)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample community games export (mc-1.21.11) bed-wars content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) bed-wars exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) build-battle content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) build-battle exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) capture-the-flag content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) capture-the-flag exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) duels content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) duels exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) game-night content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) game-night exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) hide-and-seek content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) hide-and-seek exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) king-of-the-hill content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) king-of-the-hill exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) lifesteal content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) lifesteal exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) manhunt content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) manhunt exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) murder-mystery content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) murder-mystery exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) one-block content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) one-block exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) parkour content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) parkour exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) prison content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) prison exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) sky-battles content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) sky-battles exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) skyblock content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) skyblock exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) spleef content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) spleef exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) survival-games content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) survival-games exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) tnt-run content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) tnt-run exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) uhc content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample community games export (mc-1.21.11) uhc exports the content jar with the round functions and no msm definitions | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-
-### `@msm/exporters`, `packages/exporters/test/sample-creatures.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample creatures export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample creatures export (mc-1.21.11) holds the definitions, models, functions and the saddle tag, all valid | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-machines.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample machines export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample machines export (mc-1.21.11) holds the definitions, recipes, loot tables, models and functions, all valid | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample machines export (mc-1.21.11) leaves the machine recipes and block loot out of the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-mob.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample mob export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample mob export (mc-1.21.11) exports the content jar without GeckoLib, drawn by the vanilla renderer (ADR 0072 D5) | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-
-### `@msm/exporters`, `packages/exporters/test/sample-mobs-and-commands.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample mobs and commands export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample mobs and commands export (mc-1.21.11) holds the definitions (valid), the script and the companions of the fluids, mobs and boat | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample mobs and commands export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample mobs and commands export (mc-1.21.11) keeps the trades, the dialog and the vanilla tags in the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-mod.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample mod export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample mod export (mc-1.21.11) holds the expected files, and every msm definition validates | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-particles.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample particles export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample particles export (mc-1.21.11) holds the definitions (valid), the descriptions, the frames and the script | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample particles export (mc-1.21.11) keeps the descriptions and frames in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample particles export (mc-1.21.11) keeps the function with a warning and leaves out the loot tables in the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-plants-and-storage.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample plants and storage export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample plants and storage export (mc-1.21.11) holds the definitions (valid), the companions and the pictures | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample plants and storage export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample plants and storage export (mc-1.21.11) leaves out the loot tables and the runtime layer in the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-portals.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample portals export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample portals export (mc-1.21.11) holds the definitions, portal states and models, tags and the dimension, all valid | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample portals export (mc-1.21.11) keeps the dimension and the functions in the vanilla data pack, portals optional | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-rules.golden.test.ts` (6)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample rules export (mc-1.21.11) compiles plain rules to actions and the others to three type-checked scripts | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-| sample rules export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample rules export (mc-1.21.11) expands with no problems and passes every project validator with no problems at all | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-| sample rules export (mc-1.21.11) holds the definitions (valid) with the rules events and the generated scripts | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-| sample rules export (mc-1.21.11) leaves the rules and the loot tables out of the vanilla data pack | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-| sample rules export (mc-1.21.11) leaves the rules out of the vanilla resource pack | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-script.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample script export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample script export (mc-1.21.11) holds the definitions and every script as ES5 JavaScript | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-vanilla-blocks.golden.test.ts` (6)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample vanilla blocks export (mc-1.21.11) compiles the rules (the /greet one into its event) and type-checks both scripts | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-| sample vanilla blocks export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample vanilla blocks export (mc-1.21.11) expands with no problems and passes every project validator with no problems at all | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-| sample vanilla blocks export (mc-1.21.11) holds the definitions (valid), the companions, the pictures and the tab | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-| sample vanilla blocks export (mc-1.21.11) keeps the pictures and the writing-screen pictures in the vanilla resource pack | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-| sample vanilla blocks export (mc-1.21.11) leaves out the loot tables and keeps the macro function in the vanilla data pack | some rules need a script, and 1.21.11 has no script runtime in MSM yet (the runtime on 1.21.11); the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-vehicles.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample vehicles export (mc-1.21.11) carries no vehicle, key or HUD definition in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample vehicles export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample vehicles export (mc-1.21.11) holds the definitions (valid), the models, the pictures, the keys and the script | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample vehicles export (mc-1.21.11) leaves the mod items out of the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample villagers and fluids export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the content jar on 1.21.11: the `fabric` facts and a 1.21.11 golden; its lowered files first need B1377 |
-| sample villagers and fluids export (mc-1.21.11) holds the definitions (valid), the profession pictures, the liquid models and the fluid tags | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample villagers and fluids export (mc-1.21.11) keeps the pictures in the vanilla resource pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-| sample villagers and fluids export (mc-1.21.11) keeps the trades, sets, tags and the Glow Moon in the vanilla data pack | the export builds the mod (`msm:mod` to `fabric.mod.json`, the content jar), which needs the Fabric facts and versions 1.21.11 has not got yet; the files converted by B1377 pass (moved from B1377) |
-
-### `@msm/exporters`, `packages/exporters/test/take-out-filter.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| a filter in the exports (mc-1.21.11) gives a jar holding only the filter one empty tag, so Fabric reads its pack.mcmeta | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| a filter in the exports (mc-1.21.11) leaves pack.mcmeta out of a jar without a filter, as before | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| a filter in the exports (mc-1.21.11) re-anchors 1.5.32’s rules in the jar too | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| a filter in the exports (mc-1.21.11) writes the filter into the Fabric mod jar’s pack.mcmeta | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/lowering.golden.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| golden lowering for mc-1.21.11 msm:mod default | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| golden lowering for mc-1.21.11 msm:mod full | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| golden lowering for mc-1.21.11 msm:potion brews_haste_no_splash | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
-| golden lowering for mc-1.21.11 msm:potion default | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
-| golden lowering for mc-1.21.11 msm:potion frost_potion | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/plugin.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| vanilla facts for mc-1.21.11 has the folders lowering uses | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| vanilla facts for mc-1.21.11 msm:mod default data validates | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| vanilla facts for mc-1.21.11 msm:potion default data validates | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/potion.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| msm:potion recipes on mc-1.21.11 accepts a tag as the ingredient and rejects an unknown potion | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
-| msm:potion recipes on mc-1.21.11 validates every recipe of every combination as resource:recipe | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/templates.test.ts` (6)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| templates for mc-1.21.11 msm_mod validates, passes the validators and lowers cleanly | the Fabric mod jar on 1.21.11 needs the target's `fabric` facts (`export.no-fabric-target` today) |
-| templates for mc-1.21.11 msm_potion_custom_effect validates, passes the validators and lowers cleanly | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
-| templates for mc-1.21.11 msm_potion_long_strong validates, passes the validators and lowers cleanly | a potion brews by brewing recipes as data, 26.x only: on 1.21.11 the format is refused with a sentence (B1377), so brewing a mod potion there is registered in code by the runtime (Fabric) or refused by the kind; moved from B1377 |
-| templates for mc-1.21.11 msm_block_hanging_sign validates, passes the validators and lowers cleanly | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| templates for mc-1.21.11 msm_block_sleeping_bag validates, passes the validators and lowers cleanly | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| templates for mc-1.21.11 msm_block_wooden_sign validates, passes the validators and lowers cleanly | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-
-### `@msm/plugin-rules`, `packages/plugins/rules/test/copy.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| copyRuleBookAsScript keeps the mod doing the same on mc-1.21.11 | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/plugin-rules`, `packages/plugins/rules/test/end-to-end.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| rules end to end through @msm/core lowers the expanded project on mc-1.21.11 | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/plugin-rules`, `packages/plugins/rules/test/games.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| game commands on mc-1.21.11 accepts every literal command of the generated sample scripts | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/plugin-rules`, `packages/plugins/rules/test/lowering.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| rule book lowering mc-1.21.11 has a golden only for the expected script | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| rule book lowering mc-1.21.11 lowers the generated script of an expanded book | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/plugin-rules`, `packages/plugins/rules/test/overlay.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the function route on mc-1.21.11 writes every function-table entry as text the offline checker passes | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/plugin-rules`, `packages/plugins/rules/test/player-hooks.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the four player triggers on mc-1.21.11 writes player_died as functions the offline checker passes | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| the four player triggers on mc-1.21.11 writes player_every as functions the offline checker passes | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| the four player triggers on mc-1.21.11 writes player_joined as functions the offline checker passes | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| the four player triggers on mc-1.21.11 writes player_respawned as functions the offline checker passes | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/plugin-rules`, `packages/plugins/rules/test/search.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| rules behaviours (B655) every rule validates against rules.mcdoc and compiles on mc-1.21.11 | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/plugin-rules`, `packages/plugins/rules/test/templates.test.ts` (6)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| rules templates mc-1.21.11 msm_rules_click_counter validates and compiles alone | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| rules templates mc-1.21.11 msm_rules_healing_spring validates and compiles alone | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| rules templates mc-1.21.11 msm_rules_jump_pad validates and compiles alone | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| rules templates mc-1.21.11 msm_rules_lucky_block validates and compiles alone | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| rules templates mc-1.21.11 msm_rules_mob_reward validates and compiles alone | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-| rules templates mc-1.21.11 msm_rules_welcome_message validates and compiles alone | a rule needs a script, and the script runtime comes with Fabric (`rules.no-scripts` until 1.21.11 has `fabric`) |
-
-### `@msm/exporters`, `packages/exporters/test/sample-game-modes.golden.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample game modes export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | found by B1394, whose rules overlay now plays the arena rules from 1.21.11's data pack: the content jar on 1.21.11 needs the `fabric` facts, and the lucky block's hand-written script names the runtime's events (`scripting.unknown-handler`), the script runtime coming with Fabric |
-| sample game modes export (mc-1.21.11) expands with no problems and passes every validator with nothing above info | found by B1394, whose rules overlay now plays the arena rules from 1.21.11's data pack: the content jar on 1.21.11 needs the `fabric` facts, and the lucky block's hand-written script names the runtime's events (`scripting.unknown-handler`), the script runtime coming with Fabric |
-| sample game modes export (mc-1.21.11) exports the content jar with the games functions, the bridge and both scripts | found by B1394, whose rules overlay now plays the arena rules from 1.21.11's data pack: the content jar on 1.21.11 needs the `fabric` facts, and the lucky block's hand-written script names the runtime's events (`scripting.unknown-handler`), the script runtime coming with Fabric |
-
-### `@msm/exporters`, `packages/exporters/test/sample-rules-paper.golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample rules for Paper export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | found by B1394: the content jar on 1.21.11 needs the `fabric` facts, and the sample's hand-written scripts name the runtime's events (`scripting.unknown-handler`), the script runtime coming with Fabric; its vanilla data pack passes on 1.21.11 (ADR 0144 A2) |
-| sample rules for Paper export (mc-1.21.11) expands with no problems and passes every validator with nothing above info | found by B1394: the content jar on 1.21.11 needs the `fabric` facts, and the sample's hand-written scripts name the runtime's events (`scripting.unknown-handler`), the script runtime coming with Fabric; its vanilla data pack passes on 1.21.11 (ADR 0144 A2) |
-| sample rules for Paper export (mc-1.21.11) exports the content jar with the four rule scripts and the signal command | found by B1394: the content jar on 1.21.11 needs the `fabric` facts, and the sample's hand-written scripts name the runtime's events (`scripting.unknown-handler`), the script runtime coming with Fabric; its vanilla data pack passes on 1.21.11 (ADR 0144 A2) |
-| sample rules for Paper export (mc-1.21.11) reaches every rule of the one hook tag two listeners share (B1105b) | found by B1394: the content jar on 1.21.11 needs the `fabric` facts, and the sample's hand-written scripts name the runtime's events (`scripting.unknown-handler`), the script runtime coming with Fabric; its vanilla data pack passes on 1.21.11 (ADR 0144 A2) |
-
-### `@msm/plugin-blocks-items`, `packages/plugins/blocks-items/test/furniture.golden.test.ts` (8)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| furniture lowering for mc-1.21.11 furniture-bed | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| furniture lowering for mc-1.21.11 furniture-bed-item-picture | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| furniture lowering for mc-1.21.11 furniture-hanging-sign | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| furniture lowering for mc-1.21.11 furniture-sign | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of bed with no problem | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of hanging_sign with no problem | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| furniture lowering for mc-1.21.11 lowers and validates the defaults of sign with no problem | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
-| furniture lowering for mc-1.21.11 parents every generated block model on a template the target lists | stands on 26.x-only vanilla content, not a format (moved from B1377, then from B1394): beds and signs are parented on 26.x block model templates (`template_bed_head`, `template_sign_rot_0`, `template_hanging_sign_rot_0`) and textures (`green_bed_head_up`) 1.21.11 lacks, where its beds and signs are drawn by block entity renderers, which on 1.21.11 MSM's runtime would draw; B1394 found no vanilla model to stand in, so the furniture waits for the Fabric mod on 1.21.11 or says so in words |
 
 ## B1384, search words and the AI helper
 
@@ -455,6 +85,8 @@ None left (B1396, 2026-12-16).
 
 ## B1394, vanilla packs on 1.21.11 and the library
 
+The rows left here wait for the games' data forms measured on a 1.21.11 server: brief B1398 owns them.
+
 5 left (B1394, 2026-12-16): the rest pass, or moved to the brief that owns what still fails, with the reason in their rows.
 
 ### `@msm/exporters`, `packages/exporters/test/sample-community-games.golden.test.ts` (5)
@@ -490,41 +122,6 @@ B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B13
 | All | 17 | |
 
 
-### B1382, Fabric mods on 1.21.11
-
-#### `@msm/sim`, `fixtures/sim-parity/lower.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| mod/<target> holds the lowered fixture project | `fabric` left out: `sim_parity:mod` cannot become `fabric.mod.json` |
-
-#### `@msm/sim`, `packages/sim/test/blocks/sample-mod.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample-mod on mc-1.21.11 lowers without errors | `fabric` left out (`msm_sample_mod:mod`); also five compost chances (B1377) |
-
-#### `@msm/sim`, `packages/sim/test/entities/sample-creatures.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample-creatures on mc-1.21.11 lowers without errors and reads every mob, saying nothing | `fabric` left out: `msm_sample_creatures:mod` cannot become `fabric.mod.json` |
-
-#### `@msm/sim`, suites (4)
-
-| Suite | Why it fails on 1.21.11 today |
-|---|---|
-| `packages/sim/test/sim-parity.test.ts` > sim parity on mc-1.21.11 (163 tests skipped) | `fabric` left out: the `sim-parity` fixture's mod does not lower |
-| `packages/sim/test/blocks/types2.test.ts` > sample-vanilla-blocks on mc-1.21.11 (20 tests skipped) | `fabric` left out, and `rules.no-scripts`: some rules need a script, and 1.21.11 has no script runtime in MSM until the runtime is there |
-| `packages/sim/test/blocks/types3.test.ts` > vanilla parity 3 on mc-1.21.11 (13 tests skipped) | `fabric` left out: the `sim-parity` fixture's mod does not lower |
-| `packages/sim/test/blocks/vanilla-rules.test.ts` > block rules in Try it on mc-1.21.11 (10 tests skipped) | `fabric` left out: the `sim-parity` fixture's mod does not lower |
-
-#### `@msm/interop`, `packages/interop/test/modrinth/publish.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| modrinthProjectOfUrl reads the project of each target’s Fabric API and GeckoLib addresses | `fabric` left out: 1.21.11 has no `fabric.apiModrinth` address yet |
-
 ### B1383, parity on 1.21.11
 
 #### `@msm/sim`, `packages/sim/test/live-views-parity.test.ts` (1)
@@ -550,3 +147,100 @@ B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B13
 | the type lists of mc-1.21.11 has every condition type handled or said | the test asks for at least 20 condition types, 26.x's count; 1.21.11 lists 19, with `block_state_property`, `reference` and `value_check` where 26.x has others |
 | the type lists of mc-1.21.11 has every whole and decimal number type handled or said | 1.21.11 has no `context_int_provider_type` or `context_float_provider_type` list |
 | the type lists of mc-1.21.11 handles no condition type the target does not list | the engine handles `match_block`, `int_value_check` and `float_value_check`, which 1.21.11 lacks |
+
+## Moved by B1382
+
+B1382, 2026-12-16: the cases of B1382's lists (and of its rows in "Added by B1375c") that still fail once 1.21.11 has its `fabric` facts, each for a fact or format another brief or a reserve owns. Their briefs' totals above are the orchestrator's to update.
+
+| Brief | Moved | By package |
+|---|---:|---|
+| B1377b | 8 | `@msm/app` 1, `@msm/exporters` 2, `@msm/plugin-rules` 5 |
+| The games' data forms on 1.21.11 (no brief named) | 10 | `@msm/exporters` 10 |
+| Reserve B1390 | 32 | `@msm/sim` 32 |
+| All | 50 | |
+
+### B1377c, the lowering's leftovers and the app's element schemas
+
+#### `@msm/app`, `app/test/surprise.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| Surprise me: the mod validates with no errors and lowers to a content jar on mc-1.21.11 (50 seeds) | seeds that make a tree or an ore are checked with 1.21.11's schema while their elements are in the current formats (`schema.unknown-field` on the loot table and the tree feature, `schema.no-union-match` on its placed feature); the app's element schemas on an older target, as the Home tiles row above (moved from B1382: the content jar is there now) |
+
+#### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (2)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| sample villagers and fluids export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the pedlar names vanilla trade sets (`minecraft:wandering_trader/common`) that 1.21.11 has not got (its trades are code, traders left out, ADR 0158 A7), so the trader's definition in the content jar warns `schema.unknown-id`; a trader's vanilla trade sets left out in words, the lowering's leftovers, as the row above under B1377b (moved from B1382, which gives 1.21.11 the content jar) |
+| sample villagers and fluids export (mc-1.21.11) holds the definitions (valid), the profession pictures, the liquid models and the fluid tags | the pedlar names vanilla trade sets (`minecraft:wandering_trader/common`) that 1.21.11 has not got (its trades are code, traders left out, ADR 0158 A7), so the trader's definition in the content jar warns `schema.unknown-id`; a trader's vanilla trade sets left out in words, the lowering's leftovers, as the row above under B1377b (moved from B1382, which gives 1.21.11 the content jar) |
+
+#### `@msm/plugin-rules`, `packages/plugins/rules/test/overlay.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| the function route on mc-1.21.11 writes every function-table entry as text the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
+
+#### `@msm/plugin-rules`, `packages/plugins/rules/test/player-hooks.test.ts` (4)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| the four player triggers on mc-1.21.11 writes player_died as functions the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
+| the four player triggers on mc-1.21.11 writes player_every as functions the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
+| the four player triggers on mc-1.21.11 writes player_joined as functions the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
+| the four player triggers on mc-1.21.11 writes player_respawned as functions the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
+
+### B1398, the games' data forms measured on 1.21.11
+
+#### `@msm/exporters`, `packages/exporters/test/sample-community-games.golden.test.ts` (10)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| sample community games export (mc-1.21.11) duels content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) duels exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) game-night content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) game-night exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) hide-and-seek content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) hide-and-seek exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) lifesteal content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) lifesteal exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) murder-mystery content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+| sample community games export (mc-1.21.11) murder-mystery exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+
+### Reserve B1390, Try it on 1.21.11
+
+#### `@msm/sim`, `packages/sim/test/sim-parity.test.ts` (32)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| sim parity on mc-1.21.11 furnace_smelts_raw_iron_with_coal | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_flows_out_of_a_broken_wall | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_from_the_light_block | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_goes_when_the_torch_is_broken | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_lamp_switched_on_and_off | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_sky_through_a_glass_roof | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_sky_through_thin_blocks | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_sky_under_leaves | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_through_a_bottom_slab_in_a_wall | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_through_stairs_in_a_tunnel | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_torch_in_a_closed_room | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_torch_in_the_open | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 light_two_sources_meet | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 machine_grinds_cobblestone_with_coal | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 mob_dies_and_is_removed_twenty_ticks_later | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 mob_hand_hits_inside_and_after_the_hurt_window | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 mob_project_blade_and_the_attack_cooldown | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 mob_stronger_hit_while_hurt_deals_the_difference | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_comparator_reads_a_container | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_comparator_subtracts_its_side | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_dropper_fires_into_a_chest | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_dust_loses_one_a_block | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_hopper_locked_while_powered | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_lamp_goes_out_after_its_off_delay | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_observer_gives_a_short_pulse | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_piston_powered_from_above_moves_on_a_neighbour_change | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_piston_pushes_and_pulls_back | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_plate_lets_go_after_its_time | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_repeater_locked_from_the_side | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_repeater_waits_its_delay | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_sticky_piston_moves_a_slime_structure | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+| sim parity on mc-1.21.11 redstone_torch_turns_off_two_ticks_after_its_block_is_powered | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |

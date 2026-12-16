@@ -1,0 +1,26 @@
+{
+  "berry": "sim_parity:blue_berries",
+  "components": {
+    "msm:breakable": {
+      "hardness": 0,
+      "resistance": 0
+    }
+  },
+  "format": 1,
+  "harvest": {
+    "full": [
+      2,
+      3
+    ],
+    "ripe": [
+      1,
+      2
+    ]
+  },
+  "item": {
+    "creative_tab": "minecraft:building_blocks",
+    "id": "sim_parity:blue_berries"
+  },
+  "sound_type": "grass",
+  "type": "berry_bush"
+}

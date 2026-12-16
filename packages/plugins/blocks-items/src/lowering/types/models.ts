@@ -98,6 +98,20 @@ export function modelFile(
   };
 }
 
+/**
+ * A generated block model of contents of its own, with no template (a bed or sign the target's
+ * game draws with a block entity renderer, `entity-drawn.ts`), at `<ns>:block/<path>`.
+ */
+export function entityDrawnModelFile(target: Target, id: string, contents: JsonObject): OutputFile {
+  const { namespace, path } = splitResourceLocation(id);
+  return {
+    path: assetPath(target, 'model', namespace, path),
+    contents,
+    layer: 'resourcepack',
+    schema: MODEL_SCHEMA,
+  };
+}
+
 /** The flat item model `minecraft:item/generated` that a door or pane item shows. */
 export const GENERATED_ITEM_PARENT = 'minecraft:item/generated';
 

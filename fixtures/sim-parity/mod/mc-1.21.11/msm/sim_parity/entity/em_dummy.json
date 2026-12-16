@@ -1,0 +1,17 @@
+{
+  "category": "creature",
+  "components": {
+    "msm:animated_model": {
+      "model": "sim_parity:entity/dummy",
+      "texture": "sim_parity:entity/dummy"
+    },
+    "msm:health": {
+      "max": 20
+    }
+  },
+  "format": 1,
+  "size": {
+    "height": 1.8,
+    "width": 0.6
+  }
+}

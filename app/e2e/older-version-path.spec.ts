@@ -6,8 +6,9 @@
  *    facts first, then says in one line each what it leaves out ("not on this older version").
  * 2. The mod is made on the older version: the status bar names it the same way.
  * 3. Its data pack is exported, with the older version's data pack format in `pack.mcmeta`.
- * 4. The export menu's Fabric routes say they are not on the older version, naming the newest
- *    version that has them.
+ * 4. The export menu's Fabric routes are open on the older version, which has Fabric mods
+ *    (B1382): the mod jar and the Java project have no reason under them (the Java project's
+ *    export says in words that MCSuperMods makes one only for newer versions, ADR 0149 D5).
  * 5. Closed and opened again, the mod opens on the older version, loaded before it opens.
  *
  * Versions and formats come from `@msm/targets`, never from literals here.
@@ -38,15 +39,12 @@ test.afterEach(async () => {
   base = undefined;
 });
 
-/** The older built-in version and the newest current one with Fabric mods. */
+/** The older built-in version, which has Fabric mods since B1382. */
 function versions() {
   const older = builtInTargets.find((entry) => entry.target.support === 'older')?.target;
   if (older === undefined) throw new Error('No older built-in version.');
-  const withFabric = builtInTargets.find(
-    (entry) => entry.target.support !== 'older' && entry.target.fabric !== undefined,
-  )?.target;
-  if (withFabric === undefined) throw new Error('No current version with Fabric mods.');
-  return { older, withFabric };
+  if (older.fabric === undefined) throw new Error('The older built-in version has no Fabric mods.');
+  return { older };
 }
 
 /** What the picker says the older version leaves out, from its facts (ADR 0158 D9). */
@@ -66,9 +64,9 @@ function olderLines(older: ReturnType<typeof versions>['older']): string[] {
     .map((thing) => `${thing}: not on this older version`);
 }
 
-test('an older version: the picker, a data pack made and exported, the Fabric line, reopened', async () => {
+test('an older version: the picker, a data pack made and exported, the Fabric routes, reopened', async () => {
   test.setTimeout(180_000);
-  const { older, withFabric } = versions();
+  const { older } = versions();
   const label = `Minecraft ${older.mcVersion} (older version)`;
   base = mkdtempSync(join(tmpdir(), 'msm-older-'));
   const folders = {
@@ -131,11 +129,13 @@ test('an older version: the picker, a data pack made and exported, the Fabric li
   expect(mcmeta.pack.min_format).toEqual(data.minor === 0 ? data.major : [data.major, data.minor]);
   expect(Object.keys(entries).some((path) => path.includes('/function/'))).toBe(true);
 
-  // 4. The Fabric routes say they are not on the older version. ----------------------------
+  // 4. The Fabric routes are open on the older version (B1382). -----------------------------
   await openToolbarMenu(window, 'toolbar-export-menu');
-  const fabricLine = `${label} cannot have Fabric mods in MCSuperMods yet: move your mod to Minecraft ${withFabric.mcVersion} with File, Move to another Minecraft version… to make one.`;
-  await expect(window.getByTestId('export-fabric-jar-reason')).toHaveText(fabricLine);
-  await expect(window.getByTestId('export-java-project-reason')).toHaveText(fabricLine);
+  for (const route of ['export-fabric-jar', 'export-java-project']) {
+    await expect(window.getByTestId(route)).toBeVisible();
+    await expect(window.getByTestId(route)).not.toHaveAttribute('data-disabled', /.*/);
+    await expect(window.getByTestId(`${route}-reason`)).toHaveCount(0);
+  }
   await window.screenshot({ path: join(outputDir, 'older-version-path-export.png') });
   await window.keyboard.press('Escape');
   await window.keyboard.press('Escape');
