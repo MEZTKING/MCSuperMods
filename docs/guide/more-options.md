@@ -234,7 +234,7 @@ If a mistake stops the mod from being built, **Play** and **Share my mod** send 
 
 ## Share my mod
 
-**Share my mod** builds the Fabric mod jar with the usual settings and saves it where you choose. It then says: "Your mod is saved. Give the file to friends: they put it in their mods folder." **Where is it?** shows the file. Friends need Fabric Loader and Fabric's mod library (Fabric API), like for any Fabric mod; the jar carries MCSuperMods' small runtime, so nothing else is needed. (The same file is **Fabric mod (.jar)…** under **More → Export** on the toolbar; see [Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar).)
+**Share my mod** builds the Fabric mod jar with the usual settings and saves it where you choose. It then says: "Your mod is saved. Give the file to friends: they put it in their mods folder." **Where is it?** shows the file. Friends need Fabric Loader and Fabric's mod library (Fabric API), like for any Fabric mod; the jar carries MCSuperMods' small runtime, so nothing else is needed. (The same file is **Export as a mod…** under **More → Export** on the toolbar; see [Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar).)
 
 The line after an export, an install or a test says what was done without the file's path, for example "Exported the Fabric mod jar to the place you chose. Put it in the mods folder with Fabric's mod library." Where a file was written it has **Show in folder**, which opens the folder with the file.
 

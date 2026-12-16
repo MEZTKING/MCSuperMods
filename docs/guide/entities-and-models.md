@@ -121,7 +121,7 @@ Hatch the mob from its spawn egg in [Try it](try-it.md#mobs) (F6) to see it live
 
 ## Export the mod jar and the renderer
 
-Export as for blocks and items: press **Share my mod**, or open **More → Export** on the toolbar and choose **Fabric mod (.jar)…**, or **File → Export → Fabric mod (.jar)…**, or "Export Fabric mod jar…" in the command palette. Every error in **Problems** blocks the export (for example a model that no longer exists); warnings do not.
+Export as for blocks and items: press **Share my mod**, or open **More → Export** on the toolbar and choose **Export as a mod…**, or **File → Export → Export as a mod…**, or "Export as a mod…" in the command palette. Every error in **Problems** blocks the export (for example a model that no longer exists); warnings do not.
 
 A mob is drawn by **GeckoLib**, a free mod (MIT licence) for animated models, or by the runtime's own **built-in renderer**, which reads the same model and animation files. The mob's **Renderer** setting chooses: **Automatic (GeckoLib when present)** uses GeckoLib on 26.3 and 26.4 and the built-in renderer on a target without GeckoLib, **GeckoLib only** insists on GeckoLib and **Built-in renderer** never uses it (see [Mob behaviours](mob-behaviours.md#choose-how-the-mob-is-drawn)). When the project has mobs drawn by GeckoLib the dialog says so: "This project has entities, so the jar also nests GeckoLib, which draws their models and animations. MCSuperMods downloads GeckoLib once from Modrinth and keeps it for later exports." The jar then holds:
 

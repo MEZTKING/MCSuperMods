@@ -45,7 +45,7 @@ Selecting a script opens the Script Studio:
 
 The same problems are listed in **Problems** at the bottom, with the script's id and `line <n>`. There are two kinds:
 
-- **Syntax errors** (code `typescript.syntax`, for example "Expression expected. (TS1109)"): the script cannot be read. They are errors and block the Fabric mod jar: **Fabric mod (.jar)…** in the Export menu is greyed out with "Fix 1 error first (see Problems).", and the command palette leaves the command out.
+- **Syntax errors** (code `typescript.syntax`, for example "Expression expected. (TS1109)"): the script cannot be read. They are errors and block the Fabric mod jar: **Export as a mod…** in the Export menu is greyed out with "Fix 1 error first (see Problems).", and the command palette leaves the command out.
 - **Type problems** (code `typescript.semantic`, for example "Property 'nope' does not exist on type 'Msm'. (TS2339)"): a name or value that does not fit the API. They are warnings and do not block the export, because the game is more forgiving than the checker, but each one is very likely a bug.
 
 **Edit as raw text** shows the same script as a list of lines, one string per line.

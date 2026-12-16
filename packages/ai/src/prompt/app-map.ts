@@ -250,6 +250,17 @@ export const PERFORMANCE_LABELS = Object.freeze({
   measure: 'Measure in Minecraft',
 } as const);
 
+/**
+ * NeoForge mods (ADR 0159 D6, D10; B1418): the loader question (`wizard/loader-choice.ts`
+ * `LOADER_QUESTION`, in New project and Pack settings) and the Play menu's other loader
+ * (`store/play-store.ts` `PLAY_CONTROL_LABELS.playOn`). The NeoForge jar carries what the Fabric
+ * mod jar does (B1409), so every "Fabric mod jar" in the prompt holds for it too.
+ */
+export const LOADER_LABELS = Object.freeze({
+  question: 'Which mod loader is it for?',
+  playOn: 'Play on NeoForge',
+} as const);
+
 const M = APP_MAP_LABELS;
 const C = COPY_A_BUILDING_LABELS;
 const W = CHANGE_MINECRAFT_LABELS;
@@ -259,8 +270,10 @@ const J = BRING_IN_MORE_LABELS;
 const P = PUBLISH_LABELS;
 const H = HISTORY_LABELS;
 const F = PERFORMANCE_LABELS;
+const L = LOADER_LABELS;
 
 export const APP_MAP = `- The app, by its labels. The toolbar: ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). A thing's last part, "${M.whereItGoes}", holds what uses it and, under "${M.moreOptions}", "${M.editAsRawText}". Home's "${M.makeSomething}" tiles open the Creator or a maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing with ${quoted(M.thingMenu)} (the first for Creator sets). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, then under "${M.showShowcase}". Problems: "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)}. "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes to the running game, saying when a restart is needed. "Share my mod" saves one file for friends' mods folders, with Fabric API. Picture fields have "${M.draw}", Blockloom's drawing, and "${M.makeWithAi}", using Settings' "${M.aiPictures}" (${M.aiPictureService} by default, own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures. note_missing_feature's notes are in Help, "${M.wishlist}".
+- "${L.question}" (New project, Pack settings): Fabric, NeoForge or both. A NeoForge jar carries all a Fabric mod jar does; "${M.exportJar}" makes one per loader, Play runs the first, "${L.playOn}" (Play menu) the other. The Java project is Fabric only.
 - Instances: MSM makes what an action needs, never touching the user's own: "MCSuperMods Test (<mc>)" for Play; "MCSuperMods Plain (<mc>)", no mod loader, for the Play menu's "${M.playWithoutMods}" (data packs alone); "MCSuperMods Pack <name> (<mc>)" per modpack; "MCSuperMods Map <name> (<mc>)" for a map needing its mod ("${M.openInLauncher}" after exporting it). A card says what it makes: ${quoted(M.instanceOffer, 'or')}. "${M.playWithFriends}" (Play menu) makes a server on this computer (${quoted(M.serverButtons)}): the user ticks the EULA, it runs while MSM is open, friends on its network join; Reload cannot reach it. MultiMC or PolyMC need a folder added in Settings; CurseForge and the official launcher are install-only; Settings' "${M.instancesMade}" lists them.
 - ${C.copy}: File, "${C.copy}…" brings a real build in as a building, ${quoted(C.sources, 'or')}. Photos are read only when the user presses "${C.read}" there, giving a rough plan to fix by hand; send the user there, never make a building from a photo with create_elements.
 - "${W.picker}" lists Minecraft's files: "${W.startFrom}" copies one into the mod; "${W.change}" changes the game's own. Propose either with minecraft_file.

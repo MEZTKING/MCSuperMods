@@ -58,7 +58,7 @@ You should see "Read from the game on …" and the mod's blocks with how hard th
 ## 6. A licence that asks before sharing
 
 1. Bring in a pack whose licence line says **All rights reserved** or **No licence found**.
-2. **File**, **Export**, **Export Fabric mod jar…** (or **Export as a map…**).
+2. **File**, **Export**, **Export as a mod…** (or **Export as a map…**).
 
 You should see "This mod holds files from <name> by <author> (<licence>)." and what the licence asks, and the export still works when you go on. In **Pack settings**, **Credit** names the pack, its authors, its version and the day you brought it in.
 

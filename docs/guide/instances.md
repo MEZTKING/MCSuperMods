@@ -62,6 +62,10 @@ Under **More options** are the server's name, ports, addresses, folder, Java and
 
 For a game that exports as a Paper plugin, on a Minecraft that has Paper, the card offers two kinds of server: **Fabric server** (players need your mod and Fabric) and **Paper server** (players join without any mods). A Paper server has your game as a plugin and no mods; it has its own folder ending in `-paper`, so the mod keeps its Fabric server too. Before the first download the card says "MCSuperMods will download the Paper server from papermc.io. Paper then downloads Minecraft's server from Mojang." (about 220 MB in the download cache in all, once). Paper's statistics service, bStats, is off by default. **Join** opens Minecraft without mods through **MCSuperMods Plain**, which **Play without mods** makes: press **Play without mods** once first. The whole story is in [Paper servers](paper.md#a-paper-server-on-this-computer).
 
+### A NeoForge server
+
+For a mod made for NeoForge, the card offers **NeoForge server** (players need your mod and NeoForge); a mod made for NeoForge alone gets only that one. MCSuperMods downloads NeoForge's server installer once, checks it, and installs NeoForge's server files in the server's folder, which ends in `-neoforge`. A start that fails or takes over five minutes is stopped and said in words. **Join** opens the NeoForge test instance. More in [NeoForge mods](neoforge.md#a-neoforge-server).
+
 Good to know:
 
 - Your friends need the same mods as the server: your mod and Fabric. A modpack of your mod gives them both ([Modpacks](modpacks.md)).

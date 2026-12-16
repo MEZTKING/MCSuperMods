@@ -6,7 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.39.
+NeoForge mods: make a mod for Fabric, NeoForge or both, export it, play it, test it, serve it, put it in a modpack and on Modrinth, and bring NeoForge mods and modpacks in.
+
+### Added
+
+- **Which mod loader is it for?** in New project, New mod's More options and Pack settings (under **Made for**): **Fabric** ("Fabric: lighter, most mods for new versions"), **NeoForge** ("NeoForge: the big modpacks") or **Both** ("Both: one jar for Fabric and one for NeoForge"). Fabric is chosen unless you choose otherwise, and every mod made before stays a Fabric mod exactly as it was. On Minecraft 26.3 NeoForge 26.3.0.119; on 26.4 NeoForge's test build (26.4.0.34-beta), and the version picker says "NeoForge mods: made with NeoForge's test build". A version without NeoForge greys the choice with "NeoForge has no build for Minecraft <version> yet".
+- **Export as a mod…** (was Export Fabric mod jar…): one row a mod loader of the mod's loaders. A NeoForge file holds the same blocks, items, mobs, pictures and rules as the Fabric one, byte for byte, with MCSuperMods' runtime (and GeckoLib, when mobs need it) inside, so "Players need NeoForge only: the file holds the rest." Nothing is left out of a NeoForge file. A mod made for one loader keeps its file name; one made for both gets `<mod id>-<version>+fabric.jar` and `+neoforge.jar`.
+- **Play, Reload, Restart, Measure in Minecraft and Test in Minecraft on NeoForge**: on the mod's first loader, in the test instance **MCSuperMods Test NeoForge (<version>)** in Prism Launcher. **Play on NeoForge** (or **Play on Fabric**) in the Play menu for a mod made for both. Test in Minecraft can use the official launcher through NeoForge's own installer, downloaded once and checked; MultiMC and PolyMC are refused in words while their lists lack MCSuperMods' NeoForge build, and a Fabric instance or a CurseForge profile is refused for a NeoForge mod.
+- **A NeoForge server** in **Play with friends**, beside the Fabric and Paper ones: NeoForge's server installer downloaded once and checked, and a start that fails or takes over five minutes stopped and said in words.
+- **NeoForge modpacks**: a modpack's **Mod loader** is Fabric or NeoForge in the Modpack Studio; a NeoForge modpack builds your mods for NeoForge, asks Modrinth for NeoForge versions in **Add mod** and **Update mods**, refuses a mod of yours not made for NeoForge by name, lists no Fabric library in What players get, exports a `.mrpack` that names NeoForge and is tested in its own NeoForge instance in Prism Launcher.
+- **Bring in a modpack…** takes NeoForge `.mrpack` files ("Made for Minecraft <version> with NeoForge <build>."), keeping the modpack's own NeoForge build. Quilt and Forge modpacks are still refused.
+- **Publish to Modrinth**: a **NeoForge mod** way beside the Fabric one, ticked for a mod made for NeoForge, its own version in the same project with GeckoLib named where your mobs use it.
+- **Brought-in NeoForge mods** get what Fabric mods get: they come in as mods made for NeoForge, play with **Play with it** in a NeoForge game, fill in **What it registers in the game** after a Play, and take **Make a changed copy for my game** with NeoForge's own files and packed jars kept exactly. **Add to my open mod** offers to add NeoForge to a mod made for Fabric only. Forge and Quilt mods say "Play runs Fabric and NeoForge mods only".
+- **The guide** has a page, NeoForge mods, with lines in Playing and testing, Instances and servers, Modpacks, Bring in a pack or mod, Publish to Modrinth and Moving to a newer Minecraft; search finds it by "neoforge", "neo forge", "forge", "modpack loader", "curseforge modpack" and "make it work on neoforge".
+- **The AI helper** knows a mod's loaders, the NeoForge file and Play on NeoForge.
+
+### Changed
+
+- **The guide** says **Export as a mod…** wherever it said Fabric mod (.jar)… or Export Fabric mod jar….
 
 ## [1.5.39] - 2026-12-16
 

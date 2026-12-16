@@ -22,7 +22,7 @@ The **New project** dialog has a **Minecraft version** select. For a starter wit
 
 - "Paper server plugins: not yet for this version"
 
-Choose 26.3 for that; the line then goes. Choosing a test version shows a **snapshot** badge and the note "A snapshot target follows a Minecraft version that is not released yet; its facts may change when it is re-pinned."
+Choose 26.3 for that; the line then goes. On 26.4 the select also says "NeoForge mods: made with NeoForge's test build" ([NeoForge mods](neoforge.md)), and beside it **Which mod loader is it for?** asks Fabric, NeoForge or Both. Choosing a test version shows a **snapshot** badge and the note "A snapshot target follows a Minecraft version that is not released yet; its facts may change when it is re-pinned."
 
 A wizard lists only the versions its starter can be made for. Every mob starter, including **Custom mob**, **Pet** and **Boss**, offers both, with the mobs drawn by GeckoLib on each. **New mod…** makes a blank mod on the newest release.
 
@@ -111,6 +111,7 @@ If your mod is in a modpack, the report shows **Mods in this pack**. MCSuperMods
 | Preview textures | The preview uses the vanilla assets of the version's Minecraft, extracted from your own copy of the game (**Settings → Vanilla assets**). Start that version once in any launcher if they are missing. |
 | Test in Minecraft | The managed test instance is named after the version, for example `MCSuperMods Test (26.3)`. |
 | Paper plugin | **Export as a Paper plugin…** and a Paper server work on 26.3. PaperMC has no stable Paper for 26.4 yet, so on 26.4 the card says "Minecraft 26.4 does not have Paper server plugins yet: move your mod back to Minecraft 26.3 with File, Move to another Minecraft version… to make one." ([Paper servers](paper.md#versions)). |
+| NeoForge | A mod can be made for NeoForge as well as Fabric ([NeoForge mods](neoforge.md)): 26.3 on NeoForge 26.3.0.119, 26.4 on NeoForge's test build (26.4.0.34-beta). On a version without a NeoForge build, **NeoForge** and **Both** under **Which mod loader is it for?** are greyed with "NeoForge has no build for Minecraft <version> yet". |
 | Dispense behaviours | New in 26.4: what a dispenser does with an item ([Dispense behaviours](adding-to-vanilla.md#dispense-behaviours)). On 26.3 a behaviour is left out of the mod and says so. |
 
 ## Minecraft 26.4

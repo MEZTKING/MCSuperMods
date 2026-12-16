@@ -25,6 +25,7 @@ With no modpack yet, the Studio says "No modpacks yet." with **Make a modpack** 
 ## Details
 
 - **Name** is the modpack's name. **Version** and **Summary**, under **More options**, describe it further. The version is free text such as `1.0.0`; it becomes part of the exported file's name. **More options** also shows the modpack's folder, each mod's folder and the file name of every mod in it.
+- **Mod loader** is **Fabric** or **NeoForge**: what the modpack runs on. A NeoForge modpack builds your mods as NeoForge files, asks Modrinth for NeoForge versions and refuses a mod of yours not made for NeoForge, by name ([NeoForge mods](neoforge.md#a-modpack-s-mod-loader)).
 - **Minecraft version** is the version every project in the modpack must be made for. A project made for another version is marked "made for …"; open it and use **File → Move to another Minecraft version…** ([Moving to a newer Minecraft](targets.md)), or change the modpack's version.
 
 Changes are saved when you leave a field.
@@ -90,7 +91,7 @@ Without Prism Launcher, the modpack goes into the game location Test in Minecraf
 
 **Bring in a modpack…** in the Modpack Studio, **File → Bring in a modpack…** or the palette ("mrpack", "import a modpack") asks for a `.mrpack` file. A `.mrpack` dropped on the window, or picked in [Bring in a pack or mod](bring-in-a-pack-or-mod.md) (**Open it in the Modpack Studio**), comes here too, and so does one found online: Find online's chip **Modpacks** searches Modrinth's Fabric modpacks, and its **Bring it in** downloads the file, checks it and opens it here.
 
-A modpack made for a Minecraft MCSuperMods knows (26.3 or 26.4) with Fabric, or with no loader named, comes in; one for another Minecraft or for Quilt, Forge or NeoForge is refused, naming what it is made for. Nothing is written before the review, **What this modpack is made of**:
+A modpack made for a Minecraft MCSuperMods knows (26.3 or 26.4) with Fabric or NeoForge, or with no loader named, comes in; one for another Minecraft or for Quilt or Forge is refused, naming what it is made for. A NeoForge modpack comes in as a NeoForge one and keeps its own NeoForge build: "Made for Minecraft 26.3 with NeoForge <build>." ([NeoForge mods](neoforge.md#a-modpack-s-mod-loader)). Nothing is written before the review, **What this modpack is made of**:
 
 - The modpack's name and summary, and what it was made for, for example "Made for Minecraft 26.4 with Fabric Loader <version>."
 - **Mods from Modrinth**: the mods it downloads from Modrinth, found on Modrinth in one question with all their fingerprints and nothing else ("Looking them up on Modrinth…"), each with its version and its licence in words. They become the modpack's Modrinth mods, pinned to those exact files.
@@ -103,9 +104,13 @@ A modpack made for a Minecraft MCSuperMods knows (26.3 or 26.4) with Fabric, or 
 
 The modpack then shows **Kept as they are** with each file: press a text file or a picture to see it. Beside each pack inside, **Bring this in** opens [Bring in a pack or mod](bring-in-a-pack-or-mod.md) on the kept copy; once that pack is a mod of yours, the Studio offers to make it one of the modpack's mods in place of the kept copy. The kept files go into the modpack's own instance on **Test modpack in Minecraft**, each to its side, and back into the `.mrpack` on **Export modpack (.mrpack)…**, so a modpack brought in and exported again holds the same files. A kept file you take out of the modpack comes out of its own instance at the next test, but only when MCSuperMods put it there and it is still as MCSuperMods wrote it: a file you or the game changed in the instance stays.
 
+### CurseForge modpacks
+
+**Bring in a modpack…** reads Modrinth's `.mrpack` files only, so a modpack from CurseForge does not come in this way. Many modpacks are on both sites: look for it on Modrinth with Find online's **Modpacks**. Why MCSuperMods does not download from CurseForge itself is in [Bring in a pack or mod](bring-in-a-pack-or-mod.md#why-mcsupermods-does-not-search-curseforge).
+
 ### The modpack's own Fabric Loader
 
-The modpack keeps the Fabric Loader it came with. **Export modpack (.mrpack)…** names that loader when it is not older than the one MCSuperMods uses for the modpack's Minecraft; when it is older, the file asks for MCSuperMods' own and the message says so: "The modpack came with Fabric Loader <version>, older than the <version> MCSuperMods uses for Minecraft <version>, so the file asks for <version>." A modpack made in MCSuperMods names MCSuperMods' loader, as before.
+The modpack keeps the Fabric Loader version it came with (a NeoForge modpack its NeoForge build). **Export modpack (.mrpack)…** names that loader when it is not older than the one MCSuperMods uses for the modpack's Minecraft; when it is older, the file asks for MCSuperMods' own and the message says so: "The modpack came with Fabric Loader <version>, older than the <version> MCSuperMods uses for Minecraft <version>, so the file asks for <version>." A modpack made in MCSuperMods names MCSuperMods' loader, as before.
 
 ## Troubleshooting
 
@@ -115,7 +120,9 @@ The modpack keeps the Fabric Loader it came with. **Export modpack (.mrpack)…*
 | "… has N error(s) …" | Open the project, fix the errors shown in **Problems**, save, and try again. |
 | "… both use the mod id …" | Give one project another mod id in its **Mod** element. |
 | "the project folder was not found" | The project was moved or deleted: **Remove** it and add it again from its new folder. |
-| "… has no Fabric version for Minecraft …" | That mod is not available for this Minecraft version yet. |
+| "… has no Fabric version for Minecraft …" (or "no NeoForge version") | That mod is not available for this Minecraft version and the modpack's loader yet. |
+| "… is not made for NeoForge, and this modpack is a NeoForge one …" | Open that mod and choose **NeoForge** or **Both** in Pack settings, under **Which mod loader is it for?** |
+| "A NeoForge modpack is tested in its own instance in Prism Launcher …" | Install Prism Launcher and start it once. |
 | "… does not match its pinned checksum" | The download was damaged or changed: remove the mod and add it again. |
 | "fabricLoader must be a Fabric Loader version: numbers separated by dots." | The modpack's `msm.modpack.json` was edited by hand: write the loader as a version, numbers separated by dots, or remove the line to use MCSuperMods' own. |
 | "A modpack is tested in its own instance, never in MCSuperMods Test …" | Install Prism Launcher and start it once, or choose one of your own Fabric instances in Settings, Game locations. |

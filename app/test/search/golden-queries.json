@@ -1900,15 +1900,57 @@
       "class": "plain",
       "mode": "easy",
       "expect": "kind:minecraft:pack_mcmeta",
-      "reason": "B1407 (ADR 0159 D6): a mod is made for NeoForge, Fabric or both in Pack settings' Which mod loader is it for? (and in New project's), so the words for making a mod work on NeoForge find Pack settings."
+      "same": ["guide:neoforge#which-mod-loader-is-it-for"],
+      "reason": "B1407 (ADR 0159 D6): a mod is made for NeoForge, Fabric or both in Pack settings' Which mod loader is it for? (and in New project's), so the words for making a mod work on NeoForge find Pack settings. B1418 (ADR 0159 D10): the guide page NeoForge mods answers this as well: its section Which mod loader is it for? counts as found."
     },
     {
       "q": "bring in a neoforge mod",
       "class": "plain",
       "mode": "easy",
       "expect": "command:bringIn",
-      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
-      "reason": "B1416 (ADR 0159 D7): a NeoForge mod comes in through Bring in a pack or mod… as a Fabric one does, so the words for bringing in a NeoForge mod find the palette's Bring in a pack or mod…."
+      "same": [
+        "guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod",
+        "guide:neoforge#brought-in-neoforge-mods"
+      ],
+      "reason": "B1416 (ADR 0159 D7): a NeoForge mod comes in through Bring in a pack or mod… as a Fabric one does, so the words for bringing in a NeoForge mod find the palette's Bring in a pack or mod…. B1418 (ADR 0159 D10): the guide page NeoForge mods answers this as well: its section Brought-in NeoForge mods counts as found."
+    },
+    {
+      "q": "neoforge",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:neoforge#neoforge-mods",
+      "reason": "B1418 (ADR 0159 D10): NeoForge mods are found by the words people use for them; the guide page NeoForge mods answers them."
+    },
+    {
+      "q": "neo forge",
+      "class": "misspelt",
+      "mode": "very-easy",
+      "expect": "guide:neoforge#neoforge-mods",
+      "reason": "B1418 (ADR 0159 D10): NeoForge mods are found by the words people use for them; the guide page NeoForge mods answers them."
+    },
+    {
+      "q": "forge",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "guide:neoforge#forge-and-quilt",
+      "same": ["guide:neoforge#neoforge-mods"],
+      "reason": "B1418 (ADR 0159 D10): NeoForge mods are found by the words people use for them; the guide page NeoForge mods answers them. Forge itself is not a loader MSM makes mods for; the page's section Forge and Quilt says so (or its opening, which names Forge)."
+    },
+    {
+      "q": "modpack loader",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:neoforge#a-modpack-s-mod-loader",
+      "same": ["guide:modpacks#details"],
+      "reason": "B1418 (ADR 0159 D10): NeoForge mods are found by the words people use for them; the guide page NeoForge mods answers them. A modpack's Mod loader is in the Modpack Studio's details."
+    },
+    {
+      "q": "curseforge modpack",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:modpacks#curseforge-modpacks",
+      "same": ["guide:bring-in-a-pack-or-mod#why-mcsupermods-does-not-search-curseforge"],
+      "reason": "B1418 (ADR 0159 D10): NeoForge mods are found by the words people use for them; the guide page NeoForge mods answers them. A CurseForge modpack is not one Bring in a modpack… reads (it reads Modrinth's .mrpack): the Modpacks page's CurseForge modpacks section says so and where to look, and Bring in's section on why MSM does not search CurseForge counts as found."
     },
     {
       "q": "make an instance",

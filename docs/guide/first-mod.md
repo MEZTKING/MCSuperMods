@@ -69,7 +69,7 @@ Pieces you changed by hand are kept unless you choose to overwrite them ([The Cr
 
 ## 7. Share your mod
 
-Open the **Export** menu and choose **Fabric mod (.jar)…**, then save the jar. Players put it in their `mods` folder; they need Fabric Loader and Fabric API, like for any Fabric mod. MCSuperMods puts its small runtime inside your jar, so nothing else is needed.
+Open the **Export** menu and choose **Export as a mod…**, then save the jar. Players put it in their `mods` folder; they need Fabric Loader and Fabric API, like for any Fabric mod. MCSuperMods puts its small runtime inside your jar, so nothing else is needed.
 
 ## Where to go next
 

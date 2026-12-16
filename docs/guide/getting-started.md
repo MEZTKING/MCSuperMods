@@ -102,7 +102,7 @@ Press **Save** on the toolbar or Ctrl+S (it is highlighted while there are chang
 
 New blocks and items need the mod jar; the resource and data pack exports leave them out.
 
-1. Choose **More → Export → Fabric mod (.jar)…** on the toolbar (or **Share my mod** for the usual settings, or **File → Export → Fabric mod (.jar)…**, or "Export Fabric mod jar…" in the command palette).
+1. Choose **More → Export → Export as a mod…** on the toolbar (or **Share my mod** for the usual settings, or **File → Export → Export as a mod…**, or "Export as a mod…" in the command palette).
 2. The **Save the mod as a file** dialog says what the file holds. Its one option, **Separate runtime and GeckoLib (for modpacks)**, is under **More options**. Leave it off: the jar then carries the small `msm_runtime` mod inside it, which reads your blocks and items when the game starts (and, for a project with mobs, GeckoLib too). See [Export a Fabric mod jar](blocks-and-items.md#export-a-fabric-mod-jar).
 3. Choose **Export…** and save the file. It is named after the mod id: `ruby_ore.jar`.
 

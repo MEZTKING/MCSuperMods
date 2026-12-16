@@ -41,11 +41,12 @@ When your Modrinth account is not on the project's team, MCSuperMods says "Your 
 | Way | What it holds | Offered when |
 |---|---|---|
 | **Fabric mod** | Your whole mod as one `.jar`, with MCSuperMods' runtime inside. Needs Fabric. | Always |
+| **NeoForge mod** | The same mod as one `.jar` for NeoForge, with MCSuperMods' runtime inside. Needs NeoForge. Ticked first for a mod made for NeoForge ([NeoForge mods](neoforge.md)). | The Minecraft version has NeoForge; otherwise "NeoForge has no build for Minecraft <version> yet." |
 | **Data pack** | Recipes, loot tables, tags, functions and other data, as a `.zip` for any world, with your resource pack as a second file Modrinth marks as needed. | Your mod has data a data pack holds |
 | **Resource pack** | Pictures, sounds, models and words, as a `.zip` for the resource packs menu. | Your mod has only pictures, sounds, models and words |
 | **Paper plugin** | Your game as one plugin for a Paper server, so players need no mods. | Paper has a server for your mod's Minecraft version |
 
-What MCSuperMods ticks first follows what your mod holds; a way that is not offered says why. The Fabric mod names **Fabric API** as a dependency (Modrinth lists it beside your mod), and GeckoLib when your mobs use it. MCSuperMods' runtime always goes inside the Fabric mod: players could not find it on Modrinth on its own, so **Separate runtime and GeckoLib (for modpacks)** is not used for publishing.
+What MCSuperMods ticks first follows what your mod holds; a way that is not offered says why. The Fabric mod names **Fabric API** as a dependency (Modrinth lists it beside your mod), and GeckoLib when your mobs use it; the NeoForge mod is marked for NeoForge and names GeckoLib, when your mobs use it, as packed inside it. MCSuperMods' runtime always goes inside the Fabric and NeoForge mods: players could not find it on Modrinth on its own, so **Separate runtime and GeckoLib (for modpacks)** is not used for publishing.
 
 A data pack leaves out blocks, items and other things only the Fabric mod carries, as an export of the data pack does; the check step says what it left out.
 

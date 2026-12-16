@@ -107,7 +107,7 @@ A pack says which Minecraft it is for. MCSuperMods names that version in words a
 
 ## Add to my open mod
 
-With a mod open, **More options** in the review has **Add to my open mod**: the pack's files go into the mod you have open instead of a new one, as one undo step, so **Undo** takes them all back out. Your mod keeps its own pack settings; the pack's are not copied over them. A Bedrock pack can be added the same way. When something in the pack has the same name as something in your mod, the review asks for each: **Keep mine**, **Use the pack’s** or **Keep both** (the pack's one is renamed, with its own references following it).
+With a mod open, **More options** in the review has **Add to my open mod**: the pack's files go into the mod you have open instead of a new one, as one undo step, so **Undo** takes them all back out. Your mod keeps its own pack settings; the pack's are not copied over them. A Bedrock pack can be added the same way. A NeoForge mod added to a mod made for Fabric only offers **Add NeoForge to <mod> first** (ticked), so your mod is made for both. When something in the pack has the same name as something in your mod, the review asks for each: **Keep mine**, **Use the pack’s** or **Keep both** (the pack's one is renamed, with its own references following it).
 
 ## What this mod does
 
@@ -136,7 +136,7 @@ A Fabric mod brought in shows **About this mod**: its name, version, authors, li
 
 Its code is named, never read. **Its code** lists its entry points, each Mixin file and what its Mixins change in Minecraft, in words where MCSuperMods knows the class ("Changes how zombies work"), its access widener and the mods packed inside it, by name only. "What its code does is not shown: MSM does not read or decompile Java code." **See its source code** opens the mod's own source link in your browser when it names one. A block's hardness or an item's behaviour set in code is not in any file; **What it registers in the game** fills that in from the game itself: after one **Play** with the mod in the game, MCSuperMods reads what the game registered (how hard its blocks are to break, how its items stack, how big its mobs are and which sounds it adds), with the day it was read. "Play once with this mod to see what it registers in the game."
 
-Forge, NeoForge and Quilt mods show their files and their code's names the same way; Play runs Fabric mods only.
+NeoForge mods show their files and their code's names the same way, come in as mods made for NeoForge, and play in a NeoForge game, with **Play with it**, **What it registers in the game** and **Make a changed copy for my game** as for Fabric ([NeoForge mods](neoforge.md#brought-in-neoforge-mods)). Forge and Quilt mods show their files and names too: "Play runs Fabric and NeoForge mods only".
 
 ## Change a mod without changing its file
 

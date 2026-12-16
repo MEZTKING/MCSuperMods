@@ -118,6 +118,9 @@ export const SEARCH: PluginSearchData = {
       'mod loader',
       'neoforge',
       'work on neoforge',
+      // B1418: the whole phrase, so the guide's NeoForge words do not push Pack settings down.
+      'make it work on neoforge',
+      'fabric or neoforge',
     ],
     'minecraft:equipment': [
       'armour look',

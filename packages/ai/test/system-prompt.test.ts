@@ -1101,9 +1101,14 @@ describe('the prompt in topic files (B681)', () => {
   // mobs with GeckoLib, on some versions only in a project with a "geckolib" mob, else with MSM's
   // renderer, refusing "geckolib" ones on a version without GeckoLib (108,433 to 108,495
   // characters); the budget unchanged.
-  // B1412 (Export as a mod, ADR 0159) moved it: the app map's export entry says "Export as a mod…"
-  // in place of "Fabric mod (.jar)…" (108,495 to 108,493 characters); the budget unchanged.
-  const PINNED = '7efb9fd3e2f1e4bd973d35170d14d3738a9a2ed8b100c1759f6cca6a927b54e2';
+  // B1412 (Export as a mod…, ADR 0159 D6) moved it: the app map's export label is "Export as a
+  // mod…" (108,495 to 108,493 characters); the budget unchanged.
+  // B1418 (NeoForge mods, ADR 0159 D10) moved it: the app map names "Which mod loader is it for?"
+  // (New project, Pack settings), says a NeoForge jar carries all a Fabric mod jar does, that
+  // "Export as a mod…" makes one per loader, that Play runs the first and "Play on NeoForge" the
+  // other, and that the Java project is Fabric only (108,493 to 108,768 characters); the budget
+  // unchanged.
+  const PINNED = 'f81d89488f45b264df8cffd75db7dc48de4fb74925af1741b028aa9652a64c18';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

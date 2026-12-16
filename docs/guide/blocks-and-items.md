@@ -261,7 +261,7 @@ Plain blocks, logs, blocks that face you, slabs and blocks whose model is made o
 
 ## Export a Fabric mod jar
 
-1. Choose **More → Export → Fabric mod (.jar)…** on the toolbar, or **File → Export → Fabric mod (.jar)…**, or "Export Fabric mod jar…" in the command palette (Ctrl+Shift+P). (**Share my mod** on the toolbar makes the same jar with the usual settings, without this dialog.)
+1. Choose **More → Export → Export as a mod…** on the toolbar, or **File → Export → Export as a mod…**, or "Export as a mod…" in the command palette (Ctrl+Shift+P). For a mod made for NeoForge or both loaders, the dialog has a row for each; see [NeoForge mods](neoforge.md#export-as-a-mod). (**Share my mod** on the toolbar makes the same jar with the usual settings, without this dialog.)
 2. The **Save the mod as a file** dialog says what the file holds; the export's options are under its **More options** (see below). Choose **Export…**.
 3. Save the file. Its name is the mod id, for example `ruby_ore.jar`.
 
