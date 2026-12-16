@@ -24062,3 +24062,16 @@ Next
 
 **Next**
 - Nothing left from this brief.
+## 2026-12-16 — executor — GameTest annotations name no Minecraft type
+
+**What**
+- CI run 49883117358, `engine-mod (1.21.11)`, step "Parity GameTests (sample mod, content jar)": the production Fabric server on 1.21.11 stopped at the parity mod's main entrypoint with `AnnotationFormatError: Invalid default: public abstract net.minecraft.class_2470 dev.mcsupermods.parity.GameTest.rotation()`. The cause: MSM's own `@GameTest` (B1405; the parity build copies `GameTest.java` and `GameTests.java` into `dev.mcsupermods.parity`, B1413) had `Rotation rotation() default Rotation.NONE`. Loom remaps the member's return type to intermediary but not the enum constant's type in the annotation default, so the remapped jar's default names a class that does not exist; 26.x is unobfuscated and the dev run uses Mojang names, so only 1.21.11's remapped parity jar failed.
+- `GameTest.rotation()` is now `int` quarter turns clockwise, default 0; `GameTests.rotation(GameTest)` makes it the game's `Rotation` at registration, called by each version's `GameTestInstances.create` (26.3, 26.4, 1.21.11), which both loaders' registrars (runtime and parity) use; `GameTests.validate` refuses a value outside 0 to 3 at start. No test set a rotation, so no use changed. No other annotation in engine-mod or engine-paper declares a member of a Minecraft type (`GameTest` is the only `@interface`).
+- Checks: the remapped 1.21.11 parity jar's `GameTest.rotation()` reads `()I` by `javap`. The 1.21.11 Fabric leg run locally as CI does (steps generated from `ci.yml`, Java 21 for the game): the runtime build 783 GameTests, the 17 client GameTests green, every export and headless server check, and every parity step green: sample mod 79, mob 10, creatures 12, machines 19, portals 13, particles 12, rules 9, vehicles 15, vanilla blocks 29, villagers and fluids 13, plants and storage 22, mobs and commands 30, game modes 7 and 7 (data pack), rules for Paper (Fabric column), community games on the content jar and the data pack, script 15, client 15, worldgen parity, the world designer through the preview engine, live views, structures, and live worldgen against vanilla (measure and compare, 11 tests). Fabric `./gradlew build` 974 on 26.3 and 974 on 26.4; `./gradlew -p parity build` on 26.3 and 26.4; NeoForge `./gradlew -p neoforge build` 972 on 26.3, 972 on 26.4 and 781 on 1.21.11 (783 less the 2 of the NeoForge left-out list). `sync-runtime-sources --check`, `pnpm lint`, `pnpm typecheck` clean.
+
+**Decisions**
+- Quarter turns as an `int` rather than an MSM enum: one primitive member, nothing to copy into the parity package, and the order is the game's `Rotation` order.
+- The mapping lives in the shared `GameTests`, beside the annotation, so the three version seams and both loaders call one function.
+
+**Next**
+- Any new annotation member stays a primitive, `String`, `Class` of MSM's own or an MSM enum: a Minecraft type in an annotation breaks only the remapped 1.21.11 jar, which only CI's production server starts.

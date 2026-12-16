@@ -39,7 +39,7 @@ final class GameTestInstances {
                 test.maxTicks(),
                 test.setupTicks(),
                 test.required(),
-                test.rotation(),
+                GameTests.rotation(test),
                 test.manualOnly(),
                 test.maxAttempts(),
                 test.requiredSuccesses(),

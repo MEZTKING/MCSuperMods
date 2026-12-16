@@ -5,7 +5,6 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import net.minecraft.world.level.block.Rotation;
 
 /**
  * MSM's GameTest annotation (ADR 0159 D4; B1405): one loader-free registration seam for the runtime's GameTests. A
@@ -14,7 +13,9 @@ import net.minecraft.world.level.block.Rotation;
  * {@code src/loader/<loader>/gametest/}) writes them into the game's test function and test instance registries. The
  * members are what the game's {@code TestData} takes, with Fabric API's defaults, so a test reads as it did on Fabric's
  * own annotation. Annotations are not inherited: an override of an annotated method is the same test, found on the
- * class that declares the annotation.
+ * class that declares the annotation. No member names a Minecraft type: a default naming one (an enum constant) is not
+ * remapped by Loom on an obfuscated version (1.21.11), so the remapped jar's annotation would be invalid at start; the
+ * structure's turn is quarter turns, made a {@code Rotation} at registration ({@link GameTests#rotation}).
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.METHOD)
@@ -38,8 +39,8 @@ public @interface GameTest {
     /** Whether the run fails when this test fails. */
     boolean required() default true;
 
-    /** How the structure is turned. */
-    Rotation rotation() default Rotation.NONE;
+    /** How the structure is turned: quarter turns clockwise, 0 to 3 (the game's {@code Rotation} in its order). */
+    int rotation() default 0;
 
     /** Whether the test runs only when asked for by name (a left-out test says {@code manualOnly = LeftOut.<KEY>}). */
     boolean manualOnly() default false;

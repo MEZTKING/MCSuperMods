@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Rotation;
 import org.slf4j.Logger;
 
 /**
@@ -84,10 +85,25 @@ public final class GameTests {
         if (method.getReturnType() != void.class) {
             issues.add("must return void");
         }
+        int rotation = method.getAnnotation(GameTest.class).rotation();
+        if (rotation < 0 || rotation > 3) {
+            issues.add("rotation must be 0 to 3 quarter turns, not " + rotation);
+        }
         if (!issues.isEmpty()) {
             throw new UnsupportedOperationException("Test method (%s#%s) has the following issues: %s"
                     .formatted(method.getDeclaringClass().getName(), method.getName(), String.join(", ", issues)));
         }
+    }
+
+    /** The structure's turn of {@code test}: its quarter turns clockwise as the game's {@code Rotation}. */
+    static Rotation rotation(GameTest test) {
+        return switch (test.rotation()) {
+            case 0 -> Rotation.NONE;
+            case 1 -> Rotation.CLOCKWISE_90;
+            case 2 -> Rotation.CLOCKWISE_180;
+            case 3 -> Rotation.COUNTERCLOCKWISE_90;
+            default -> throw new IllegalArgumentException("rotation must be 0 to 3 quarter turns, not " + test.rotation());
+        };
     }
 
     static String camelToSnake(String input) {
