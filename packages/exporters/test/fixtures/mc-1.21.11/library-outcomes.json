@@ -27,15 +27,18 @@
   "library content (mc-1.21.11) > example example_biome loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_block_definition loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_block_state_provider loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_block_transformer loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_carver loads, validates and exports with zero problems": [
     "refused in words: cannot come"
   ],
   "library content (mc-1.21.11) > example example_cat_sound_variant loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_cat_variant loads, validates and exports with zero problems": [
@@ -43,18 +46,22 @@
   ],
   "library content (mc-1.21.11) > example example_chat_type loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_chicken_sound_variant loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_chicken_variant loads, validates and exports with zero problems": [
     "a part left out in words"
   ],
   "library content (mc-1.21.11) > example example_context_float_provider loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_context_int_provider loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_cow_sound_variant loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_cow_variant loads, validates and exports with zero problems": [
@@ -63,6 +70,7 @@
   "library content (mc-1.21.11) > example example_custom_goat_horn loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_damage_type loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_decorated_pot_pattern loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_density_function loads, validates and exports with zero problems": [],
@@ -97,6 +105,7 @@
   ],
   "library content (mc-1.21.11) > example example_flow_fish_tale loads, validates and exports with zero problems": [
     "a part left out in words",
+    "refused in words: cannot come",
     "refused in words: not in this version",
     "waits for a command naming a newer component converted (B1377b)"
   ],
@@ -135,6 +144,7 @@
     "a part left out in words"
   ],
   "library content (mc-1.21.11) > example example_flow_spyglass_trade loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_flow_storm_mace loads, validates and exports with zero problems": [
@@ -155,6 +165,7 @@
   ],
   "library content (mc-1.21.11) > example example_game_cloud_farm loads, validates and exports with zero problems": [
     "needs Fabric (B1382)",
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_game_crystal_road loads, validates and exports with zero problems": [
@@ -173,9 +184,11 @@
   "library content (mc-1.21.11) > example example_lang loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_loot_table loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_material_condition loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_material_rule loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_model loads, validates and exports with zero problems": [],
@@ -350,6 +363,7 @@
   "library content (mc-1.21.11) > example example_painting_variant loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_particle loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_pig_sound_variant loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_pig_variant loads, validates and exports with zero problems": [
@@ -369,6 +383,7 @@
   "library content (mc-1.21.11) > example example_structure_set loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_structure_template loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_sulfur_cube_archetype loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_tag_banner_pattern loads, validates and exports with zero problems": [],
@@ -401,12 +416,14 @@
   "library content (mc-1.21.11) > example example_test_instance loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_timeline loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_trade_set loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_trial_spawner loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_trim_material loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_trim_pattern loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_villager_trade loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_waypoint_style loads, validates and exports with zero problems": [],
@@ -414,6 +431,7 @@
     "a part left out in words"
   ],
   "library content (mc-1.21.11) > example example_world_clock loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_world_preset loads, validates and exports with zero problems": [],
@@ -634,6 +652,7 @@
   ],
   "library content (mc-1.21.11) > starter pot-pattern loads, validates and exports with zero problems": [
     "a part left out in words",
+    "refused in words: cannot come",
     "refused in words: not in this version",
     "waits for a command naming a newer component converted (B1377b)"
   ],
@@ -666,6 +685,7 @@
   ],
   "library content (mc-1.21.11) > starter skyblock loads, validates and exports with zero problems": [
     "needs Fabric (B1382)",
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > starter spleef loads, validates and exports with zero problems": [
@@ -697,6 +717,7 @@
     "needs Fabric (B1382)"
   ],
   "library content (mc-1.21.11) > starter villager-trade loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > starter weapon loads, validates and exports with zero problems": [
@@ -1176,16 +1197,19 @@
   ],
   "library content (mc-1.21.11) > wizard pot-pattern alternative 1 loads, validates and exports with zero problems": [
     "a part left out in words",
+    "refused in words: cannot come",
     "refused in words: not in this version",
     "waits for a command naming a newer component converted (B1377b)"
   ],
   "library content (mc-1.21.11) > wizard pot-pattern alternative 2 loads, validates and exports with zero problems": [
     "a part left out in words",
+    "refused in words: cannot come",
     "refused in words: not in this version",
     "waits for a command naming a newer component converted (B1377b)"
   ],
   "library content (mc-1.21.11) > wizard pot-pattern minimums loads, validates and exports with zero problems": [
     "a part left out in words",
+    "refused in words: cannot come",
     "refused in words: not in this version",
     "waits for a command naming a newer component converted (B1377b)"
   ],
@@ -1260,10 +1284,12 @@
   ],
   "library content (mc-1.21.11) > wizard skyblock alternative 1 loads, validates and exports with zero problems": [
     "needs Fabric (B1382)",
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard skyblock alternative 2 loads, validates and exports with zero problems": [
     "needs Fabric (B1382)",
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard skyblock alternative 3 loads, validates and exports with zero problems": [
@@ -1394,12 +1420,15 @@
     "needs Fabric (B1382)"
   ],
   "library content (mc-1.21.11) > wizard villager-trade alternative 1 loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard villager-trade alternative 2 loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard villager-trade minimums loads, validates and exports with zero problems": [
+    "refused in words: cannot come",
     "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard weapon alternative 1 loads, validates and exports with zero problems": [

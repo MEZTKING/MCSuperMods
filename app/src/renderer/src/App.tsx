@@ -5847,7 +5847,7 @@ export function App({
                 <Suspense fallback={null}>
                   <UpgradeTargetDialog
                     currentTargetId={target.id}
-                    targets={session.availableTargets}
+                    targets={session.targetChoices}
                     project={project}
                     problems={snapshot.problems}
                     report={upgradeReportOf}

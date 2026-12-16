@@ -235,7 +235,7 @@ import {
   TextureLayerCache,
   transparentTextureProblems,
 } from './texture-layers';
-import type { DryRunFileSystem, DryRunSide, UpgradeDryRun } from './upgrade/dry-run';
+import type { ChangeSets, DryRunFileSystem, DryRunSide, UpgradeDryRun } from './upgrade/dry-run';
 import type { SavedUpgrade } from './upgrade/saved-report';
 import {
   blockingValidatorErrors,
@@ -1914,6 +1914,7 @@ export class ProjectSession {
    */
   async upgradeTargetPreview(targetId: string): Promise<MigrationReport> {
     const stack = this.#requireStack();
+    if (this.#targetById(targetId) === undefined) await this.#loadMoveTarget(targetId);
     const next = this.#targetById(targetId);
     if (next === undefined) throw new Error(`Unknown target ${JSON.stringify(targetId)}.`);
     const previous = this.target;
@@ -1922,8 +1923,33 @@ export class ProjectSession {
     }
     const [dryRun] = await loadUpgradeModules();
     const targets = this.#allTargets();
+    const sets = await this.#moveChangeSets(previous, next);
     const saved = await this.#savedMovesBack(previous.id, next.id);
-    return dryRun.previewMove(targets, previous, next, stack.state, saved);
+    return dryRun.previewMove(targets, previous, next, stack.state, saved, sets);
+  }
+
+  /**
+   * Loads the version a move goes to when MSM has it but has not loaded it yet (an older one,
+   * ADR 0158 A2), so **Move to another Minecraft version** can offer it before it is loaded;
+   * rejects with the reason in words when it cannot be loaded.
+   */
+  async #loadMoveTarget(targetId: string): Promise<void> {
+    const why = await this.#loadTargetFor(targetId, 'your mod cannot be moved to it');
+    if (why !== null) throw new Error(why);
+  }
+
+  /** The change sets each move reads, loaded once per pair of targets (ADR 0158 A6). */
+  #moveSets = new Map<string, Promise<ChangeSets>>();
+
+  /**
+   * The change sets of the move from `from` to `to`, loaded through `platform.targets.readVendored`
+   * before the chain runs (`cachedMoveChangeSets` of the dry run's module).
+   */
+  async #moveChangeSets(from: Target, to: Target): Promise<ChangeSets> {
+    const [dryRun] = await loadUpgradeModules();
+    return dryRun.cachedMoveChangeSets(this.#moveSets, this.#allTargets(), from, to, (id, key) =>
+      this.#platform.targets.readVendored(id, key),
+    );
   }
 
   /**
@@ -1946,10 +1972,13 @@ export class ProjectSession {
     options: { signal?: AbortSignal } = {},
   ): Promise<UpgradeDryRun> {
     const stack = this.#requireStack();
+    // The project as asked about: an edit while an older version loads makes the run stale.
+    const asked = stack.state;
+    if (this.#targetById(targetId) === undefined) await this.#loadMoveTarget(targetId);
     if (this.#targetById(targetId) === undefined) {
       throw new Error(`Unknown target ${JSON.stringify(targetId)}.`);
     }
-    const state = stack.state;
+    const state = asked;
     // Runs for an older project state are of no use any more.
     for (const [id, entry] of this.#dryRuns) {
       if (entry.state === state) continue;
@@ -2004,6 +2033,8 @@ export class ProjectSession {
       if (this.#stack?.state !== state && !signal.aborted) controller.abort('stale');
     };
     const [dryRun] = await loadUpgradeModules();
+    const to = this.#targetById(targetId);
+    const changeSets = to === undefined ? undefined : await this.#moveChangeSets(from, to);
     const saved = await this.#savedMovesBack(from.id, targetId);
     return dryRun.dryRunUpgrade({
       project: state,
@@ -2011,6 +2042,7 @@ export class ProjectSession {
       fromId: from.id,
       toId: targetId,
       ...(saved === undefined ? {} : { savedMoves: saved }),
+      ...(changeSets === undefined ? {} : { changeSets }),
       signal,
       host: {
         before: async (): Promise<DryRunSide> => {
@@ -2044,6 +2076,8 @@ export class ProjectSession {
       const { session, files } = this.#dryRunScratch;
       const bytes = await projectFileBytes(moved, this.registry);
       files.replace(Object.fromEntries(bytes));
+      // An older version loaded for this move is loaded in the scratch session too (B1396).
+      await session.loadTarget(moved.targets[0] ?? '');
       const opened = await session.loadSnapshot('upgrade dry run');
       if (!opened.ok) {
         throw new Error(
@@ -2343,7 +2377,7 @@ export class ProjectSession {
     await this.#writeBundleAssets(prepared);
     const initial = new CommandStack(project);
     initial.execute(bundleCommand(prepared, 'New project', this.#spaces));
-    const state = initial.state;
+    const state = await this.#madeDown(initial.state);
     const saved = await saveProject(this.#fs, this.#withPluginsInUse(state), this.registry);
     await loadRulesCompiler();
     this.#adopt(path, state, [], saved.manifest);
@@ -2419,6 +2453,15 @@ export class ProjectSession {
       assets: current.assets.map((asset) => `${asset.namespace}:${asset.path}`),
       skippedAssets: current.skippedAssets,
     };
+  }
+
+  /** A new project moved down to an older target before it opens (`madeDown`, B1396). */
+  async #madeDown(state: Project): Promise<Project> {
+    const older = this.#targetById(state.targets[0] ?? '')?.support === 'older';
+    if (!older || this.defaultTargetId === undefined) return state;
+    const [dryRun] = await loadUpgradeModules();
+    return dryRun.madeDown(state, this.#allTargets(), this.defaultTargetId, state.targets[0] ?? '')
+      .project;
   }
 
   /** The facts of the target a new project is created for. */

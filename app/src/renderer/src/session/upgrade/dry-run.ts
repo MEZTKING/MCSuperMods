@@ -20,6 +20,7 @@ import {
   type ChangeTouch,
   createMemoryFileSystem,
   type DirEntry,
+  loadChainChanges,
   type MemoryFileSystem,
   migrationChain,
   type ProjectFileSystem,
@@ -37,9 +38,17 @@ import type {
   Target,
   TargetChangeSet,
 } from '@msm/plugin-api';
-import { type MoveBackResult, moveBack, type SavedMoveRecord } from './move-back';
+import { CHANGE_SET_VENDORED_KEYS } from '@msm/targets';
+import {
+  type ChangeSets,
+  changeSetOf,
+  type MoveBackResult,
+  moveBack,
+  type SavedMoveRecord,
+} from './move-back';
 
 export type {
+  ChangeSets,
   MoveBackResult,
   MoveBackSegment,
   SavedMoveRecord,
@@ -90,6 +99,11 @@ export interface DryRunInput {
    * ({@link moveBack}, B820).
    */
   savedMoves?: readonly SavedMoveRecord[];
+  /**
+   * The chain's change sets, loaded before the run (`loadChainChanges` of `@msm/core`), for a
+   * target that keeps its set as vendored data (ADR 0158 A6); a target's own `changes` otherwise.
+   */
+  changeSets?: ChangeSets;
   /** Cancels the run between its phases. */
   signal?: AbortSignal;
   /** Milliseconds for the timings; `performance.now` by default. */
@@ -227,6 +241,7 @@ export function isMoveBack(targets: readonly Target[], fromId: string, toId: str
  * @param project - The project; not changed.
  * @param saved - When moving back: the saved moves, newest first ({@link moveBack}), or the
  *   saved report of the one move up whose ends match.
+ * @param sets - The chain's change sets loaded first ({@link DryRunInput.changeSets}).
  */
 export function previewMove(
   targets: readonly Target[],
@@ -234,11 +249,12 @@ export function previewMove(
   to: Target,
   project: Project,
   saved?: MigrationReport | readonly SavedMoveRecord[],
+  sets?: ChangeSets,
 ): MigrationReport {
   const { steps, direction } = upgradeSteps(targets, from, to);
   if (direction === 'down') {
     const records = recordsOf(saved, from.id, to.id);
-    return structuredClone(moveBack(project, targets, steps, records).report);
+    return structuredClone(moveBack(project, targets, steps, records, sets).report);
   }
   const run = runChain(project, steps);
   if (direction === 'same') return { changes: [], problems: [] };
@@ -261,13 +277,101 @@ function recordsOf(
   ];
 }
 
-/** The change sets of a chain's up hops, in order. */
-export function changeSetsOf(steps: readonly ChainStep[]): TargetChangeSet[] {
+/**
+ * The change sets of a chain's up hops, in order: each one loaded for the chain (`sets`), else
+ * the target's own `changes`.
+ */
+export function changeSetsOf(steps: readonly ChainStep[], sets?: ChangeSets): TargetChangeSet[] {
   const out: TargetChangeSet[] = [];
   for (const step of steps) {
-    if (step.direction === 'up' && step.to.changes !== undefined) out.push(step.to.changes);
+    const set = step.direction === 'up' ? changeSetOf(step.to, sets) : undefined;
+    if (set !== undefined) out.push(set);
   }
   return out;
+}
+
+/** Reads one vendored file of a target as bytes (`platform.targets.readVendored`). */
+export type ReadVendored = (
+  targetId: string,
+  key: (typeof CHANGE_SET_VENDORED_KEYS)[keyof typeof CHANGE_SET_VENDORED_KEYS],
+) => Promise<Uint8Array>;
+
+/**
+ * The change sets a move from `from` to `to` reads, loaded before it runs (ADR 0158 A6): a
+ * target that keeps its set as vendored data (`Target.loadChanges`, such as a set from an older version)
+ * has it read through `read` by `loadChainChanges` of `@msm/core`, so its `migrateFrom` can run;
+ * a target whose set is a fact gives it as it is. Rejects when a file cannot be read.
+ *
+ * @param targets - Every target the host knows.
+ * @param from - The project's target.
+ * @param to - The target to move to.
+ * @param read - Reads a vendored file of a target.
+ */
+export function loadMoveChangeSets(
+  targets: readonly Target[],
+  from: Target,
+  to: Target,
+  read: ReadVendored,
+): Promise<ChangeSets> {
+  const { steps } = upgradeSteps(targets, from, to);
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  return loadChainChanges(steps, async (targetId, file) =>
+    JSON.parse(decoder.decode(await read(targetId, CHANGE_SET_VENDORED_KEYS[file]))),
+  );
+}
+
+/**
+ * {@link loadMoveChangeSets} kept in `cache` per pair of targets: one read per move, a failed
+ * read forgotten and said in words ("MCSuperMods could not read what changed between Minecraft
+ * <version> and <version>: …").
+ */
+export function cachedMoveChangeSets(
+  cache: Map<string, Promise<ChangeSets>>,
+  targets: readonly Target[],
+  from: Target,
+  to: Target,
+  read: ReadVendored,
+): Promise<ChangeSets> {
+  const key = `${from.id}\u0000${to.id}`;
+  let sets = cache.get(key);
+  if (sets === undefined) {
+    sets = loadMoveChangeSets(targets, from, to, read).catch((error: unknown) => {
+      cache.delete(key);
+      throw new Error(
+        `MCSuperMods could not read what changed between Minecraft ${from.mcVersion} and ${to.mcVersion}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    });
+    cache.set(key, sets);
+  }
+  return sets;
+}
+
+/**
+ * A project just made from the library for an older target, moved down to it from the target
+ * the library writes for (ADR 0158 A6, B1396): the starter or example is made as on `own` (the
+ * library writes the current formats) and moved down through the chain, one step before the
+ * project opens, so its changes are applied and what cannot come is listed as on any move down.
+ * A project whose target is not older, or with no chain from `own`, comes back as it is.
+ *
+ * @param project - The project as made, on `olderId`; not changed.
+ * @param targets - Every target the host knows.
+ * @param ownId - The target the library writes for (the default target).
+ * @param olderId - The older target the project is for.
+ * @returns The project to open, and what cannot come.
+ */
+export function madeDown(
+  project: Project,
+  targets: readonly Target[],
+  ownId: string,
+  olderId: string,
+): { project: Project; problems: Problem[] } {
+  const older = targets.find((target) => target.id === olderId);
+  const chain = migrationChain(targets, ownId, olderId);
+  if (older?.support !== 'older' || !chain.ok || chain.steps[0]?.direction !== 'down') {
+    return { project, problems: [] };
+  }
+  const run = runChain({ ...project, targets: [ownId] }, chain.steps);
+  return { project: applyMigration(project, run.report, olderId), problems: run.report.problems };
 }
 
 /** Kinds holding plain text, never searched for ids (ADR 0136 D3). */
@@ -400,7 +504,7 @@ export async function dryRunUpgrade(input: DryRunInput): Promise<UpgradeDryRun> 
   let inverted: MoveBackResult | undefined;
   if (direction === 'down') {
     const records = input.savedMoves ?? recordsOf(input.savedReport, from.id, to.id);
-    inverted = moveBack(input.project, input.targets, steps, records);
+    inverted = moveBack(input.project, input.targets, steps, records, input.changeSets);
     migration = structuredClone(inverted.report);
   } else if (direction === 'same') {
     migration = { changes: [], problems: [] };
@@ -419,7 +523,7 @@ export async function dryRunUpgrade(input: DryRunInput): Promise<UpgradeDryRun> 
   lap('validate and lower');
   throwIfAborted(signal);
 
-  const changeSets = direction === 'up' ? changeSetsOf(steps) : [];
+  const changeSets = direction === 'up' ? changeSetsOf(steps, input.changeSets) : [];
   const problemsBefore = distinctProblems(before.problems);
   const problemsAfter = distinctProblems(after.problems);
   const report = buildUpgradeReport({

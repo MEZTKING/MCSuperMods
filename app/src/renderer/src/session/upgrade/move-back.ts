@@ -23,6 +23,7 @@ import {
   type Restored,
   runChain,
   stableStringify,
+  UpgradeProblemCodes,
 } from '@msm/core';
 import type {
   Json,
@@ -34,6 +35,7 @@ import type {
   ResourceLocation,
   Target,
   TargetChange,
+  TargetChangeSet,
 } from '@msm/plugin-api';
 
 /** What moving back needs of a saved move (`SavedUpgrade` of `saved-report` has it). */
@@ -130,38 +132,60 @@ export function moveBackParts(
   return parts;
 }
 
+/** A target's change set by its id, as `loadChainChanges` of `@msm/core` answers it. */
+export type ChangeSets = ReadonlyMap<string, TargetChangeSet>;
+
+/**
+ * The change set of `target`: the one loaded for it (a set kept as vendored data, ADR 0158 A6),
+ * else its own `changes`.
+ */
+export function changeSetOf(target: Target, sets?: ChangeSets): TargetChangeSet | undefined {
+  return sets?.get(target.id) ?? target.changes;
+}
+
 /**
  * Works out moving `project` back along `steps` (ADR 0136 D7): each part undone with its saved
- * move up ({@link moveBackParts}, `invert`), or, with none, from the newer version's change set
- * ({@link invertWithoutRecord}). The parts' reports are merged into one to apply as one undo
- * step: one `update` per element with its data after the last part.
+ * move up ({@link moveBackParts}, `invert`, the chain told it reverses that move so a hop down
+ * to an older target runs nothing), or, with none, from the newer version's change set
+ * ({@link invertWithoutRecord}); a part with no record that goes down to an older target runs
+ * that target's `migrateFrom`, which lists what cannot come (ADR 0158 A6). The parts' reports are
+ * merged into one to apply as one undo step: one `update` per element with its data after the
+ * last part.
  *
  * @param project - The project as it is, on the newer target; not changed.
  * @param targets - Every target the host knows.
  * @param steps - The down chain, in order.
  * @param saved - The saved moves, newest first.
+ * @param sets - The chain's change sets loaded first (`loadChainChanges`), for a target that
+ *   keeps its set as vendored data; a target's own `changes` otherwise.
  */
 export function moveBack(
   project: Project,
   targets: readonly Target[],
   steps: readonly ChainStep[],
   saved: readonly SavedMoveRecord[],
+  sets?: ChangeSets,
 ): MoveBackResult {
   const parts = moveBackParts(targets, steps, saved);
   const segments: MoveBackSegment[] = [];
   const results: InvertResult[] = [];
   const unrecorded: UnrecordedChange[] = [];
   let current = project;
+  const toOlder = steps.at(-1)?.to.support === 'older';
   for (const part of parts) {
     const first = part.steps[0];
     const last = part.steps[part.steps.length - 1];
     if (first === undefined || last === undefined) continue;
-    const run = runChain(current, part.steps);
+    const run = runChain(current, part.steps, { reversing: part.record !== undefined });
     let result: InvertResult;
+    // A part with no saved move on the way down to an older target is a move down (ADR 0158
+    // A6), not a move back: the older target's `migrateFrom` lists what cannot come, nothing
+    // was moved up to be put back, and no record is missing.
+    const down = part.record === undefined && toOlder;
     if (part.record === undefined) {
-      const without = invertWithoutRecord(run.report, part.steps, current);
-      result = without;
-      unrecorded.push(...without.unrecorded);
+      const without = invertWithoutRecord(run.report, part.steps, current, sets);
+      result = down ? asMoveDown(without) : without;
+      if (!down) unrecorded.push(...without.unrecorded);
     } else {
       result = invert(run.report, part.record.migration, current);
     }
@@ -170,13 +194,27 @@ export function moveBack(
       from: first.from.id,
       to: last.to.id,
       ...(part.record?.folder === undefined ? {} : { record: part.record.folder }),
-      noRecord: part.record === undefined,
+      noRecord: part.record === undefined && !down,
     });
     current = applyMigration(current, result.report, last.to.id);
   }
   const [only] = results;
   if (results.length === 1 && only !== undefined) return { ...only, segments, unrecorded };
   return { ...mergeResults(results, project, current), segments, unrecorded };
+}
+
+/** `result` of a move down with no record: no warning that a record is missing. */
+function asMoveDown(result: InvertResult): InvertResult {
+  return {
+    ...result,
+    report: {
+      ...result.report,
+      problems: result.report.problems.filter(
+        (problem) => problem.code !== UpgradeProblemCodes.noSavedReport,
+      ),
+    },
+    noRecord: false,
+  };
 }
 
 /** The parts' results as one: changes per element with the last data, the lists joined. */
@@ -226,11 +264,13 @@ function mergeResults(results: readonly InvertResult[], before: Project, after: 
  * @param report - The down chain's own report for this part.
  * @param steps - The part's down hops, in order.
  * @param project - The project as it is.
+ * @param sets - The change sets loaded for the chain ({@link moveBack}).
  */
 export function invertWithoutRecord(
   report: MigrationReport,
   steps: readonly ChainStep[],
   project: Project,
+  sets?: ChangeSets,
 ): InvertResult & { unrecorded: UnrecordedChange[] } {
   const base = invert(report, undefined, project);
   const working = new Map<string, Json>();
@@ -240,7 +280,7 @@ export function invertWithoutRecord(
   const elements = project.namespaces.flatMap((namespace) => namespace.elements);
   for (const step of steps) {
     // The newer end's change set describes the move up over this hop.
-    const set = step.from.changes;
+    const set = changeSetOf(step.from, sets);
     if (set === undefined || set.from !== step.to.id) continue;
     for (const change of set.changes) {
       if (change.handling !== 'auto' || !DATA_AREAS.has(change.area)) continue;

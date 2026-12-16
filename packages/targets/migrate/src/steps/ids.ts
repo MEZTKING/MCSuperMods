@@ -94,6 +94,14 @@ export function idTablesFromChangeSet(set: TargetChangeSet): RemovedIdTables {
   return { removed, moved, stillRegistered, renames };
 }
 
+/**
+ * Registries whose members a project writes only as the `type` of a file (a loot table's
+ * `type` names its context key set): their removed members are matched only there, as the
+ * `typeOnly` ids are, so a bare word such as a game round's `"start": "command"` is not read as
+ * the removed set `minecraft:command`.
+ */
+export const TYPE_ONLY_REGISTRIES: ReadonlySet<string> = new Set(['context_key_set']);
+
 /** The id steps of `tables`, one per removed member outside a moved registry, in table order. */
 export function idSteps(tables: RemovedIdTables): IdStep[] {
   const steps: IdStep[] = [];
@@ -101,7 +109,9 @@ export function idSteps(tables: RemovedIdTables): IdStep[] {
     if (registry in tables.moved) continue;
     for (const from of ids) {
       const rename = tables.renames.find((r) => r.registry === registry && r.from === from);
-      const typeOnly = tables.stillRegistered[registry]?.[from] !== undefined;
+      const typeOnly =
+        TYPE_ONLY_REGISTRIES.has(registry) ||
+        tables.stillRegistered[registry]?.[from] !== undefined;
       steps.push({
         op: 'rename-id',
         changeId: removedIdChangeId(registry, from),

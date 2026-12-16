@@ -307,16 +307,16 @@ describe('every example, from 26.4 down to 1.21.11 and back up', () => {
     console.log(`B1381 examples round trip: ${JSON.stringify(counts)}`);
     expect(counts.projects).toBe(folders.length);
     // Pinned on 2026-12-16 (B1381): every example comes back equal. Down, 52 things cannot come
-    // (folders 1.21.11 lacks and files it cannot hold) and 15 parts are left out; up, one id is
-    // reported by mc-26.4's own move from 26.3 (`minecraft:command` as a removed loot context
-    // set, in the text of a game round's start: a word the walk takes for an id).
+    // (folders 1.21.11 lacks and files it cannot hold) and 15 parts are left out; up, nothing is
+    // reported (B1396: a removed loot context set is matched only as a loot table's `type`, so
+    // a game round's `"start": "command"` is no longer taken for `minecraft:command`).
     expect(counts).toEqual({
       projects: 193,
       elements: 1978,
       equal: 193,
       downChanges: 0,
       cannotCome: { 'older-target.dropped': 15, 'older-target.refused': 52 },
-      upProblems: { 'target.removed-id': 1 },
+      upProblems: {},
       differences: {},
     });
   }, 300_000);

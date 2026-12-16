@@ -13,6 +13,11 @@
  * **What changed when I moved** lists the saved moves and reopens one's report, with the items
  * fixed since marked done.
  *
+ * An older version (ADR 0158 D7, A6) is offered like the others, labelled "(older version)", even
+ * before it is loaded: the host loads it before its dry run. A move down to it shows **What
+ * cannot come** first: each part of the mod that older version has not got, in the words the
+ * move gives it, taken out of part 3 so it is said once.
+ *
  * Plain words by default; the versions' ids, the things' ids, paths and the raw counts show
  * under the dialog's More options (ADR 0130 D3). Presentational: the host owns the session.
  *
@@ -23,7 +28,7 @@ import { openItems, type Problem, type Project, type UpgradeReport } from '@msm/
 import type { MigrationReport, OutputFile, ProblemSeverity, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import type { PlainFix } from '../session/plain-problems';
+import { type PlainFix, problemThingName } from '../session/plain-problems';
 import type { MoveBackResult } from '../session/upgrade/move-back';
 import { Button } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
@@ -39,6 +44,67 @@ export const UPGRADE_TARGET_TITLE = 'Move to another Minecraft version';
 
 /** The title of a saved move's report, and of the list of saved moves. */
 export const WHAT_CHANGED_TITLE = 'What changed when I moved';
+
+/** A version the dialog can offer: loaded or not (`session.targetChoices`, ADR 0158 A2). */
+export type UpgradeTargetChoice = Pick<TargetFacts, 'id' | 'mcVersion' | 'channel' | 'support'>;
+
+/** The codes of what cannot come to an older version (ADR 0158 A5, A6). */
+const CANNOT_COME_CODES: ReadonlySet<string> = new Set([
+  'older-target.refused',
+  'older-target.dropped',
+]);
+
+/** Whether `problem` is a part of the mod an older version cannot take. */
+export function cannotComeProblem(problem: Problem): boolean {
+  return CANNOT_COME_CODES.has(problem.code);
+}
+
+/**
+ * What cannot come to the version moved to: the move's own problems of that kind and the moved
+ * copy's (the report's part 3 holds both), each once by thing and words, refused parts first.
+ */
+export function cannotComeOf(move: MoveReport): Problem[] {
+  const seen = new Set<string>();
+  const out: Problem[] = [];
+  const all = [...move.migration.problems, ...move.report.todo.map((item) => item.problem)].filter(
+    cannotComeProblem,
+  );
+  for (const problem of all) {
+    const key = `${problem.elementId ?? ''}\u0000${problem.message}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(problem);
+  }
+  return out.sort((a, b) => Number(a.severity !== 'error') - Number(b.severity !== 'error'));
+}
+
+/** The summary's first sentence of a move with parts that cannot come. */
+export function cannotComeCount(total: number, mcVersion: string): string {
+  return total === 1
+    ? `1 part of your mod cannot come to Minecraft ${mcVersion}.`
+    : `${total} parts of your mod cannot come to Minecraft ${mcVersion}.`;
+}
+
+/**
+ * The report's summary: with parts that cannot come, that count first, then the rest only when
+ * something changes by itself or needs the user.
+ */
+export function summaryOf(
+  report: UpgradeReport,
+  back: boolean,
+  cannotCome: number,
+  mcVersion: string,
+): string {
+  const rest = moveSummary(report, back);
+  if (cannotCome === 0) return rest;
+  const first = cannotComeCount(cannotCome, mcVersion);
+  return report.done.length === 0 && report.todo.length === 0 ? first : `${first} ${rest}`;
+}
+
+/** `report` without the part 3 items {@link cannotComeOf} says. */
+export function withoutCannotCome(report: UpgradeReport): UpgradeReport {
+  return { ...report, todo: report.todo.filter((item) => !cannotComeProblem(item.problem)) };
+}
 
 /** The key the dialog's More options is remembered by. */
 const MORE_KEY = 'dialog-upgrade-target';
@@ -126,8 +192,11 @@ export interface SavedMove {
 export interface UpgradeTargetDialogProps {
   /** The open project's target id (not offered). */
   currentTargetId: string;
-  /** Every built-in target, newest first (`session.availableTargets`). */
-  targets: readonly TargetFacts[];
+  /**
+   * Every built-in version, newest first, an older one last, loaded or not
+   * (`session.targetChoices`).
+   */
+  targets: readonly UpgradeTargetChoice[];
   /** The open project: names the things, and a new one asks for the report again. */
   project?: Project | null;
   /** The project's live problems, for which items of a saved report are still open. */
@@ -283,7 +352,13 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
       ? 'Move my mod'
       : `Move my mod to Minecraft ${chosenTarget.mcVersion}`;
   const canMove = view.kind === 'move' && ready !== null && !ready.checking;
-  const shown = ready === null ? null : (props.shownReport?.(ready.targetId, ready.move) ?? null);
+  const hostShown =
+    ready === null ? null : (props.shownReport?.(ready.targetId, ready.move) ?? null);
+  const cannotCome = ready === null ? [] : cannotComeOf(ready.move);
+  const shown =
+    ready === null || cannotCome.length === 0
+      ? hostShown
+      : withoutCannotCome(hostShown ?? ready.move.report);
   /** A move back to an older version: its summary and one sentence say "put back". */
   const back =
     ready !== null &&
@@ -380,7 +455,12 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
                       data-testid="upgrade-target-preview"
                     >
                       <p className="font-medium text-sm" data-testid="upgrade-report-summary">
-                        {moveSummary(shown ?? ready.move.report, back)}
+                        {summaryOf(
+                          shown ?? ready.move.report,
+                          back,
+                          cannotCome.length,
+                          chosenTarget?.mcVersion ?? ready.move.report.to.mcVersion,
+                        )}
                         {ready.checking && (
                           <span
                             className="ml-2 font-normal text-muted"
@@ -390,6 +470,15 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
                           </span>
                         )}
                       </p>
+                      {cannotCome.length > 0 && (
+                        <CannotCome
+                          problems={cannotCome}
+                          project={project}
+                          mcVersion={chosenTarget?.mcVersion ?? ready.move.report.to.mcVersion}
+                          ids={more}
+                          onShow={props.onShow}
+                        />
+                      )}
                       <Suspense fallback={<p className="text-muted text-sm">Checking your mod…</p>}>
                         <UpgradeReportView
                           {...reportProps}
@@ -507,7 +596,7 @@ function SavedView(props: {
     onAsk?(problem: Problem): void;
   };
   onFix?: ((problem: Problem, fix: PlainFix) => void) | undefined;
-  targets: readonly TargetFacts[];
+  targets: readonly UpgradeTargetChoice[];
 }) {
   const { move } = props;
   if (props.saved === null) {
@@ -547,6 +636,63 @@ function SavedView(props: {
           />
         </Suspense>
       )}
+    </section>
+  );
+}
+
+/**
+ * **What cannot come** (ADR 0158 D7, A6): the parts of the mod the older version has not got,
+ * each with its thing and the move's own sentence, refused parts (left out of the mod) before
+ * parts left out of a thing. Moving down changes nothing in the mod, so moving back up puts
+ * every one of them back.
+ */
+function CannotCome(props: {
+  problems: readonly Problem[];
+  project: Project | null;
+  mcVersion: string;
+  ids: boolean;
+  onShow?: ((elementId: string, path?: string) => void) | undefined;
+}) {
+  const { problems, project, mcVersion } = props;
+  return (
+    <section
+      aria-label={`What cannot come to Minecraft ${mcVersion}`}
+      className="flex flex-col gap-1 rounded border border-border p-2"
+      data-testid="upgrade-cannot-come"
+    >
+      <h3 className="font-semibold text-sm">
+        {`What cannot come to Minecraft ${mcVersion} (${problems.length})`}
+      </h3>
+      <p className="text-sm" data-testid="upgrade-cannot-come-intro">
+        {`Minecraft ${mcVersion} is an older version that has not got these parts of your mod. They stay in your mod but are left out of what you export and play; moving back to a newer version puts them back.`}
+      </p>
+      <ul className="flex flex-col gap-1">
+        {problems.map((problem, index) => (
+          <li
+            key={`${problem.elementId ?? ''}\u0000${problem.message}`}
+            className="flex flex-wrap items-baseline gap-x-1 text-sm"
+            data-testid={`upgrade-cannot-come-${index}`}
+          >
+            {problem.elementId !== undefined && (
+              <span className="font-medium">{`${problemThingName(project, problem)}:`}</span>
+            )}
+            <span>{problem.message}</span>
+            {problem.elementId !== undefined && props.onShow !== undefined && (
+              <button
+                type="button"
+                className="cursor-pointer rounded px-1.5 py-0.5 text-accent text-xs underline-offset-2 hover:underline"
+                data-testid={`upgrade-cannot-come-${index}-show`}
+                onClick={() => props.onShow?.(problem.elementId as string)}
+              >
+                Show me
+              </button>
+            )}
+            {props.ids && problem.elementId !== undefined && (
+              <span className="text-muted text-xs">{problem.elementId}</span>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

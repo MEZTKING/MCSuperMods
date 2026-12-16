@@ -7,6 +7,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Element, Json, Namespace, Project, Target } from '@msm/plugin-api';
+import { TYPE_ONLY_REGISTRIES } from '@msm/target-migrate';
 import { describe, expect, it } from 'vitest';
 import { target } from '../src/index';
 import { createMigrateFrom, MigrationProblemCodes, migrationTables } from '../src/migrate';
@@ -78,6 +79,10 @@ function elementFor(registry: string, id: string, index: number): Element {
   if (STILL_REGISTERED_ELSEWHERE[registry]?.[id] !== undefined) {
     return element(elementId, 'minecraft:worldgen/feature', { type: `minecraft:${id}` });
   }
+  // A context key set is named only as a loot table's `type` (B1396).
+  if (TYPE_ONLY_REGISTRIES.has(registry)) {
+    return element(elementId, 'minecraft:loot_table', { type: `minecraft:${id}` });
+  }
   // Nested a few levels deep, once with the namespace and once without.
   return element(elementId, 'test:any', {
     outer: { list: [{ id: index % 2 === 0 ? `minecraft:${id}` : id }] },
@@ -119,7 +124,8 @@ describe('migrateFrom (mc-26.3 → this target)', () => {
       expect(problem?.message).toContain(target.mcVersion);
       const path = registry.startsWith('tag/')
         ? '/values/0'
-        : STILL_REGISTERED_ELSEWHERE[registry]?.[id] !== undefined
+        : STILL_REGISTERED_ELSEWHERE[registry]?.[id] !== undefined ||
+            TYPE_ONLY_REGISTRIES.has(registry)
           ? '/type'
           : '/outer/list/0/id';
       expect(problem?.path, `${registry} ${id}`).toBe(path);

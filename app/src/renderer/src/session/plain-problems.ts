@@ -992,6 +992,12 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   // target; B1377b).
   'older-target.dropped': asSaid,
   'older-target.refused': asSaid,
+  // Moving to another version before the change set was read (ADR 0158 A6, B1396): the session
+  // reads it before every move, so this is seen only when that read failed.
+  'target.changes-not-loaded': own(
+    () =>
+      'MCSuperMods has not yet read what changed between these versions of Minecraft. Try again.',
+  ),
   'export.paper.fabric-only': entry(
     (t) => `${t} needs MSM’s Fabric mod, so it cannot go into a Paper plugin.`,
   ),

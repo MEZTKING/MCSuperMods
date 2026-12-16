@@ -8,12 +8,11 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 
 | Brief | Open tests | By package |
 |---|---:|---|
-| B1381 | 2 | `@msm/plugin-datapack` 2 |
+| B1377c | 1 | `@msm/app` 1 |
 | B1382 | 164 | `@msm/app` 7, `@msm/exporters` 116, `@msm/plugin-blocks-items` 24, `@msm/plugin-rules` 17 |
 | B1384 | 10 | `@msm/app` 10 |
 | B1394 | 5 | `@msm/exporters` 5 |
-| B1396 | 1 | `@msm/app` 1 |
-| All | 182 | |
+| All | 180 | |
 
 The section "Added by B1375c (sim, interop)" at the end holds 16 more rows (a suite row counts once): B1382 9, B1383 1, B1390 6.
 
@@ -448,25 +447,11 @@ None left (B1377b, 2026-12-16): the app and `tools/check-project` read an older 
 
 ## B1381, the change set (moved by B1394)
 
-### `@msm/plugin-datapack`, `packages/plugins/datapack/test/plugin.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| target mc-1.21.11 lowers every default to a valid file | refers to vanilla content 1.21.11 names differently, not a format (moved from B1377, then from B1394): the cat, pig, cow and chicken looks name 26.x textures (`entity/cat/cat_tabby`, `entity/pig/pig_temperate` and others) 1.21.11 calls by older names (warnings); the change set's renames (B1381) give the old names, which B1394's folder refusals do not |
-
-### `@msm/plugin-datapack`, `packages/plugins/datapack/test/templates.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| data pack templates for mc-1.21.11 cat_variant validates and lowers cleanly | refers to vanilla content 1.21.11 names differently, not a format (moved from B1377, then from B1394): the cat, pig, cow and chicken looks name 26.x textures (`entity/cat/cat_tabby`, `entity/pig/pig_temperate` and others) 1.21.11 calls by older names (warnings); the change set's renames (B1381) give the old names, which B1394's folder refusals do not |
+None left (B1396, 2026-12-16).
 
 ## B1396, the move in the app and the library (moved by B1394)
 
-### `@msm/app`, `app/test/components/showcase/showcases.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| every clip crop plays to its end on mc-1.21.11 | the clip's example spreads its patch with the int provider `trapezoid`, which 1.21.11 has not got: refused in words by B1377 (moved from B1394, whose library counts pin it under "refused in words: cannot come"); the example is to move down or be offered only where it can be made |
+None left (B1396, 2026-12-16).
 
 ## B1394, vanilla packs on 1.21.11 and the library
 
@@ -481,6 +466,16 @@ None left (B1377b, 2026-12-16): the app and `tools/check-project` read an older 
 | sample community games export (mc-1.21.11) hide-and-seek exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): a fact measured on a 1.21.11 server for `packages/targets/mc-1.21.11/`, outside B1394's rows, so no B1394 change makes them pass; the plan names the brief (moved from B1377) |
 | sample community games export (mc-1.21.11) lifesteal exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): a fact measured on a 1.21.11 server for `packages/targets/mc-1.21.11/`, outside B1394's rows, so no B1394 change makes them pass; the plan names the brief (moved from B1377) |
 | sample community games export (mc-1.21.11) murder-mystery exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): a fact measured on a 1.21.11 server for `packages/targets/mc-1.21.11/`, outside B1394's rows, so no B1394 change makes them pass; the plan names the brief (moved from B1377) |
+
+## B1377c, the converters' and the app's leftovers
+
+Decision (orchestrator, 2026-12-16): a Showcase card whose example does not lower whole on the target is not shown there.
+
+### `@msm/app`, `app/test/components/showcase/showcases.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| every clip crop plays to its end on mc-1.21.11 | the clip's example spreads its wild patch with the int provider `trapezoid`, which 1.21.11 has not got: refused in words by B1377, and since B1396 listed under "What cannot come" when the example is made on 1.21.11 (made as on the newest version and moved down, ADR 0158 A6), so the example's lowering on 1.21.11 keeps that refusal. Two ways, each the orchestrator's: offer the card only where its example lowers whole (a field on the showcase card; `app/src/renderer/src/showcase/`, no brief's owner file), or convert `trapezoid` exactly into 1.21.11's `weighted_list` (a triangle of weights) once its spread is measured on a 26.x server (B1377's converters; it was refused because the mcdoc alone gives no 1.21.11 form) |
 
 ## Added by B1375c (sim, interop)
 

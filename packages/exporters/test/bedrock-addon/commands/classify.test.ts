@@ -8,13 +8,17 @@
 import { requireSyncResult } from '@msm/core';
 import type { Element, ExampleProject, ProjectStarter } from '@msm/plugin-api';
 import { libraryExamples, libraryStarters } from '@msm/plugin-library';
-import { builtInTargets } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { translateFunction } from '../../../src/bedrock-addon/parts/commands/index';
+import { bedrockTargets, targetsWithout } from '../../targets-with';
 import { inputOf, settingOf, translate } from './support';
 
-/** Every built-in target's id. */
-const TARGETS = builtInTargets.map((bundle) => bundle.target.id);
+/** The built-in targets Export for Bedrock runs on (an older target has no add-on facts). */
+const TARGETS = bedrockTargets().map((bundle) => bundle.target.id);
+/** The built-in targets without add-on facts, where Export for Bedrock is not offered. */
+const WITHOUT = targetsWithout((target) => target.loadBedrockAddonFacts).map(
+  (bundle) => bundle.target.id,
+);
 
 /** Plain values for the placeholders of MSM's command forms, by name. */
 const VALUES: Readonly<Record<string, string>> = {
@@ -154,6 +158,13 @@ describe("MSM's own command text on Bedrock (ADR 0155 D13, A10)", () => {
   it.each(TARGETS)("classifies the library's functions on %s", (id) => {
     expect(counts.get(id)).toEqual(LIBRARY_FUNCTIONS);
   });
+
+  it.runIf(WITHOUT.length > 0).each(WITHOUT)(
+    'classifies nothing on %s, which has no Bedrock add-on facts to read the forms by',
+    async (id) => {
+      await expect(settingOf(id)).rejects.toThrow(`no conversion facts on ${id}`);
+    },
+  );
 });
 
 /** The library's functions on one target, and how many of them are left out. */

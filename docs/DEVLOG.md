@@ -23370,3 +23370,27 @@ Next
 - `flow-bed` and the showcase `fluid` clip on 1.21.11 fail on B1377's dropped warnings and are in no list.
 - `tools/check-project`'s "mirror example on every target" and its command-line test fail on 1.21.11 (Fabric, the upgrade from 1.21.11) and are in no list.
 - Show-only `kind.lower` callers (Where it goes, the terrain and live views, the upgrade report) still show unrenamed, unconverted files on an older target.
+
+## 2026-12-16 — executor — B1396: the move in the app and the library on an older target
+
+**What**
+- **Move to another Minecraft version…** lists the older version as "Minecraft 1.21.11 (older version)" before it is loaded (`session.targetChoices`); the session loads it, and the dry run's scratch session too, before the dry run. The session reads each move's change sets first (`loadMoveChangeSets` over `@msm/core`'s `loadChainChanges`, through `platform.targets.readVendored`, kept per pair of targets; a failed read said in words), and the dry run, the preview and moving back use them (`changeSetOf`): `invertWithoutRecord` reads the loaded set, a part with a saved move runs the chain with `{ reversing: true }`, and a part with no saved move on the way down to an older version is a move down (its `migrateFrom` lists what cannot come; no missing-record warning, no "cannot undo" list).
+- The dialog shows **What cannot come to Minecraft 1.21.11 (n)** before the report (the move's and the moved copy's `older-target.*` problems, once each, refused first, Show me), takes them out of part 3, and its summary starts "n parts of your mod cannot come to Minecraft 1.21.11.". A mod on 1.21.11 gets the notice for the newest version; a 26.x mod is never told about 1.21.11.
+- New project on 1.21.11 with a starter: made as on the default version and moved down through the chain before it opens (`madeDown`). The library's outcomes on 1.21.11 are counted after that move (`exporters/test/library.test.ts`): 567 cases, 161 passing (starters 16 of 70, examples 114 of 234), reasons: a part left out 60, needs Fabric 354, cannot come 47 (18 before: 29 folder refusals now also say it), not in this version 30, the rest as B1394 pinned.
+- `plain-problems.ts`: `target.changes-not-loaded` in words.
+- 26.4's `minecraft:command` false positive fixed at its cause: a context key set is named only as a loot table's `type`, so `@msm/target-migrate` matches its removed members only there (`TYPE_ONLY_REGISTRIES`); the examples' round trip now reports nothing on the way up.
+- The mob look pictures 26.x renamed (`entity/cat/cat_tabby` and 24 more) are named as 1.21.11 has them when a variant is lowered there, and back when raised (`mc-1.21.11/src/formats/textures.ts`, tied to `mc-26.3`'s change set by a test), so the datapack rows "lowers every default" and "cat_variant" pass. The Bedrock classify and mob tests run on the targets with add-on facts and test what one without does.
+- e2e `older-move-path` (two tests: the Snow coat cat example moved down with what cannot come and back up as it was; a starter made on 1.21.11 moved up through the notice and back down): green three runs in a row. Golden query "move my mod to an older minecraft" first on every target and setting.
+- `docs/reference/older-versions-open-tests.md`: B1381's two rows pass; the showcase "crop" row moved to the close (B1385) with its two ways.
+
+**Decisions**
+- A starter made on 1.21.11 is built with 1.21.11's facts (what the library offers there, B1394's adaptations) and recorded as made on the default version before the move down; the move changes no element today, so it only lists what cannot come.
+- Moving down from 26.x with no saved move is not a move back: no "no saved record" warning and no "cannot undo" list for it.
+- The texture renames are a table in the older target's converters (lazy chunk) rather than a read of the vendored change set at lowering time, which is synchronous.
+- Sizes from an empty `app/out` against a build of the base: first paint 5,699,388 to 5,700,675 (+1,287: the session's load-before-move and move-down about 670, `loadChainChanges` now used from core's shared chunk 305, the 26.4 fix 149, the plain words 127), over the brief's 0; renderer 23,612,727 to 23,619,330 (+6,603, within 10 KB).
+
+**Next**
+- The dry run checks a moved copy's element data against 1.21.11's schema, so a 26.x example moved down also shows "a setting Minecraft does not know" for the parts it lists under What cannot come (B1377b's convert-or-current-schema decision).
+- `MovedVanillaFiles` and `MovedJavaProject` read `target.changes`, so a move up from 1.21.11 shows no vanilla files for the 26.3 hop.
+- The showcase "crop" card on 1.21.11 needs the orchestrator's choice (B1385 row).
+- Seen failing on the base and in no list: `tools/check-project/check-project.test.ts` "opens, upgrades and exports a mirror example on every target" (1.21.11 has no Fabric versions: B1382) and `mc-26.3/test/java-project/plants-and-storage.test.ts` "copies ModColumnPlantBlock line by line" (the runtime's source moved).

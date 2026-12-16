@@ -32,6 +32,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  applyMigration,
   createElement,
   createEmptyProject,
   createMemoryFileSystem,
@@ -41,10 +42,12 @@ import {
   loadProject,
   type MemoryFileSystem,
   mediaTypeForPath,
+  migrationChain,
   type Project,
   type ProjectFileSystem,
   registerPlugin,
   requireSyncResult,
+  runChain,
   saveProject,
   utf8,
 } from '@msm/core';
@@ -2067,6 +2070,27 @@ function matchesPinned(targetId: string, reasons: readonly string[]): boolean {
   return found.length === 0;
 }
 
+/**
+ * `project`, made for the older target of `bundle`, moved down to it from the default target
+ * through the chain (`runChain` of `@msm/core`), its changes applied; `report` is given the
+ * move's problems.
+ */
+function movedDown(
+  project: Project,
+  bundle: TargetBundle,
+  report: (problems: readonly { code: string; message: string }[]) => void,
+): Project {
+  const chain = migrationChain(
+    builtInTargets.map((entry) => entry.target),
+    defaultTargetId,
+    bundle.target.id,
+  );
+  if (!chain.ok) throw new Error(`No chain from ${defaultTargetId} to ${bundle.target.id}.`);
+  const run = runChain({ ...project, targets: [defaultTargetId] }, chain.steps);
+  report(run.report.problems);
+  return applyMigration(project, run.report, bundle.target.id);
+}
+
 /** The result of {@link checkProject}. */
 interface CheckedProject {
   resourceFiles: string[];
@@ -2102,7 +2126,10 @@ async function checkProject(
     if (older) reasons.push(...problems.map(reasonOf));
     else expect(problems).toEqual([]);
   };
-  const saved = await reload(built.fs);
+  // On an older target the entry is made as on the default target, whose formats the library
+  // writes, and moved down through the chain before it opens (ADR 0158 A6, B1396), as New
+  // project does: the move's own problems (what cannot come) count with the rest.
+  const saved = older ? movedDown(await reload(built.fs), bundle, none) : await reload(built.fs);
   const ids = projectRegistryIds(saved, bundle.target);
   const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
   // Elements are written in the current formats; on an older target (one that converts its

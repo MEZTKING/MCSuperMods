@@ -8,7 +8,7 @@
   "reasons": {
     "a part left out in words": 60,
     "needs Fabric (B1382)": 354,
-    "refused in words: cannot come": 18,
+    "refused in words: cannot come": 47,
     "refused in words: not in this version": 30,
     "waits for a block state provider inside an enchantment converted (B1377b)": 3,
     "waits for a command naming a newer component converted (B1377b)": 5,

@@ -7,6 +7,7 @@
 
 import type { Json, JsonObject } from '@msm/plugin-api';
 import { bare, isObject, type Notes, without } from './json';
+import { textureDown, textureUp } from './textures';
 
 // Item components ---------------------------------------------------------------------------
 
@@ -201,13 +202,36 @@ function resultDown(type: string, value: Json, notes: Notes): Json {
 
 // Mob variants, trims, timelines, test environments -----------------------------------------
 
-/** A mob variant (wolf, cat, pig, cow, chicken, frog) in 1.21.11's form: no baby looks. */
+/** A variant's pictures (`asset_id`, and a wolf's `assets`) renamed by `rename`. */
+function variantPictures(value: JsonObject, rename: (id: string) => string): JsonObject {
+  const out: JsonObject = { ...value };
+  if (typeof value.asset_id === 'string') out.asset_id = rename(value.asset_id);
+  if (isObject(value.assets)) {
+    out.assets = Object.fromEntries(
+      Object.entries(value.assets).map(([key, id]) => [
+        key,
+        typeof id === 'string' ? rename(id) : id,
+      ]),
+    );
+  }
+  return out;
+}
+
+/**
+ * A mob variant (wolf, cat, pig, cow, chicken, frog) in 1.21.11's form: no baby looks, and the
+ * pictures 26.x renamed by their 1.21.11 names (`./textures.ts`).
+ */
 export function variantDown(value: Json, notes: Notes): Json {
   if (!isObject(value)) return value;
   if (value.baby_asset_id !== undefined || value.baby_assets !== undefined) {
     notes.drop('The look of a baby of this kind');
   }
-  return without(value, 'baby_asset_id', 'baby_assets');
+  return variantPictures(without(value, 'baby_asset_id', 'baby_assets'), textureDown);
+}
+
+/** A 1.21.11 mob variant in the current form: its pictures by their current names. */
+export function variantUp(value: Json): Json {
+  return isObject(value) ? variantPictures(value, textureUp) : value;
 }
 
 /** A wolf sound variant in 1.21.11's form: the grown wolf's sounds only, and no step sound. */

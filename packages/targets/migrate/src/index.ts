@@ -25,6 +25,7 @@ export {
   type KnownRename,
   type RemovedIdTables,
   removedIdChangeId,
+  TYPE_ONLY_REGISTRIES,
 } from './steps/ids';
 export {
   type BlockStateStep,

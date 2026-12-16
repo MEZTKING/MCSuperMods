@@ -16,13 +16,20 @@ import {
   type Json,
   type JsonObject,
 } from '@msm/plugin-api';
-import { builtInTargets, targetById, targetFacts } from '@msm/targets';
+import { targetById, targetFacts } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { lowerMob } from '../src/bedrock/mobs';
 import { animationName, bedrockIdOf, geometryName, splitId } from '../src/bedrock/names';
+import { targetsWith, targetsWithout } from './targets-with';
 
-/** Every built-in target: the same answers on each. */
-const TARGETS = builtInTargets.map((bundle) => bundle.target.id);
+/** Every built-in target with Bedrock add-on facts: the same answers on each. */
+const TARGETS = targetsWith((target) => target.loadBedrockAddonFacts).map(
+  (bundle) => bundle.target.id,
+);
+/** The built-in targets without them (an older target, ADR 0158 D9). */
+const WITHOUT = targetsWithout((target) => target.loadBedrockAddonFacts).map(
+  (bundle) => bundle.target.id,
+);
 /** The first of them, for the made-up mobs. */
 const FIRST = TARGETS[0] as string;
 const facts: Record<string, BedrockAddonFacts> = {};
@@ -597,4 +604,16 @@ describe("the library's mobs on Bedrock (B1308)", () => {
       'part not-yet': 131,
     });
   });
+});
+
+describe('a target without Bedrock add-on facts', () => {
+  it.runIf(WITHOUT.length > 0).each(WITHOUT)(
+    'has neither add-on nor conversion facts on %s, so no mob is lowered for Bedrock there',
+    (id) => {
+      const target = targetById(id)?.target;
+      expect(target).toBeDefined();
+      expect(target?.loadBedrockAddonFacts).toBeUndefined();
+      expect(target?.loadConversionFacts).toBeUndefined();
+    },
+  );
 });

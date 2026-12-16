@@ -7,9 +7,10 @@
  * file against `fixtures/<target id>/library-counts.json`, so a change in what the library offers or what an older target takes shows as a count.
  *
  * Every reason is said to the user in words (a folder the version lacks, a part that cannot come
- * or is left out) or names the brief that waits on it. A starter or example made on the older
- * target by making it on its own target and moving it down (ADR 0158 A6) re-pins these counts
- * (B1396).
+ * or is left out) or names the brief that waits on it. Since B1396 a starter or example made on
+ * the older target is made as on the default target and moved down through the chain before it
+ * opens (ADR 0158 A6, as New project does): the move's own "cannot come" lines count with the
+ * rest, so 29 cases that the folders refused (`not in this version`) also say `cannot come`.
  */
 import { readFileSync } from 'node:fs';
 import { libraryExamples, libraryStarters } from '@msm/plugin-library';
@@ -48,7 +49,8 @@ describe('the library on an older target', () => {
     const outcomes = JSON.parse(
       readFileSync(new URL(`./fixtures/${id}/library-outcomes.json`, import.meta.url), 'utf8'),
     ) as Record<string, string[]>;
-    // The counts pinned for this target (B1394, 2026-12-16), beside its outcomes (target ids
+    // The counts pinned for this target (B1394, re-pinned after the move down by B1396,
+    // 2026-12-16), beside its outcomes (target ids
     // are written in the fixtures, never in a test file).
     const pinned = JSON.parse(
       readFileSync(new URL(`./fixtures/${id}/library-counts.json`, import.meta.url), 'utf8'),
