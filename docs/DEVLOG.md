@@ -23352,3 +23352,21 @@ Next
 - The community games need `dataForms` measured on a 1.21.11 server (5 rows; no brief named).
 - Nine B1382 rows and two app rows pass since `msm:mod` lowers nothing without Fabric; B1382 can drop them.
 - `bedrock-addon/commands/classify.test.ts` and `entities/test/bedrock-mobs.test.ts` fail on 1.21.11 and are in no list.
+## 2026-12-16 — executor — B1377b: an older target's elements in the app and check-project; the lowering's leftovers
+
+**What**
+- Element data is always in the current formats, so on an older target the app reads its elements with the schema and registries of the target they are converted from and its lowered files with its own (orchestrator's decision, ADR 0158 A5). `@msm/core` `elementFormatsTarget` finds that target (the current target whose `previous` is the older one, else the oldest current target newer than it). The session loads an older target's context from a lazy module (`session/older-schemas.ts`): `SchemaContext` gains `elementsTarget` and `lowered` (the target's own schema, its vanilla ids and the project's ids under the folder names its game reads, `folders.dataRenamed`); a current target's context is as before. The export validates the lowered files with `lowered`; the export's owner of a lowered file is found by its renamed path. The Biome and Dimension type Studios read the facts of the elements' target.
+- `tools/check-project` goes through the session, so it follows; over the 193 examples on mc-1.21.11: 0 pass before and after (Fabric and the script runtime, B1382); 127 then 165 would pass but for those; errors 576 then 263, schema-shape errors 303 then 8 (4 on lowered files).
+- Inline data in lowered functions (`execute if predicate {..}`, `item modify .. {..}`, `block_state:{..}`) is converted by 1.21.11's converters (`formats/functions.ts`); unreadable lines (macros) are left as written, a refused part leaves the file out with its sentence.
+- `plain-problems.ts` shows `older-target.dropped` and `older-target.refused` as said. A compost chance on an older target no longer throws: B1394's `lowerFuelAndCompostInPlace` taken over as it is (the chance by name, the converter leaves the component out with its sentence).
+- The 19 app rows and the two lowering rows of B1377b in `docs/reference/older-versions-open-tests.md` pass; the exporters rows B1394 moved here (sample game modes and sample villagers and fluids, "validates every element") pass with the elements' target (`packages/exporters/test/elements-bundle.ts`).
+- Sizes from an empty `app/out`: first paint 5,696,429 to 5,696,920 (+491), renderer 23,595,562 to 23,599,498 (+3,936); app.asar not measured.
+
+**Decisions**
+- A compost validator of B1377b's own was dropped for B1394's route, so the chance is said once (by the converter).
+- The lazy module gets its loader from the session; a first version that loaded it from `schema-context.ts` with a static import of `schema-context` reshuffled the shared chunks (+2.4 KB first paint).
+
+**Next**
+- `flow-bed` and the showcase `fluid` clip on 1.21.11 fail on B1377's dropped warnings and are in no list.
+- `tools/check-project`'s "mirror example on every target" and its command-line test fail on 1.21.11 (Fabric, the upgrade from 1.21.11) and are in no list.
+- Show-only `kind.lower` callers (Where it goes, the terrain and live views, the upgrade report) still show unrenamed, unconverted files on an older target.

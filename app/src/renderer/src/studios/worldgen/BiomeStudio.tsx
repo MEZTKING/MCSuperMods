@@ -183,6 +183,9 @@ function ChoiceSelect({
 
 export function BiomeStudio(props: StudioProps) {
   const { element, node, target, problems, completions, suggest, onChange } = props;
+  // The facts of the formats the biome is written in: an older target's elements are in the
+  // current formats (ADR 0158 A5, B1377b), so its colours, steps and spawns read as those.
+  const formats = props.context.elementsTarget ?? target;
   const data = asObject(element.data);
 
   const pointerOf = (path: readonly string[]) =>
@@ -270,7 +273,7 @@ export function BiomeStudio(props: StudioProps) {
         })();
   const colourEffects = effectFields.filter((entry) => entry.key.endsWith('_color'));
   const grassModifier = effectFields.find((entry) => entry.key === 'grass_color_modifier');
-  const attributeColours = target.worldgen.biomeAttributes?.colours ?? [];
+  const attributeColours = formats.worldgen.biomeAttributes?.colours ?? [];
   const attributes = asObject(data.attributes);
   const colours = (
     <Section title="Colours" testId="biome-colours">
@@ -312,7 +315,7 @@ export function BiomeStudio(props: StudioProps) {
   );
 
   // Features, one list per decoration step.
-  const steps = target.worldgen.featureSteps;
+  const steps = formats.worldgen.featureSteps;
   const lists = stepLists(data.features);
   const setStep = (index: number, next: string[]) => {
     const features = data.features;
@@ -374,7 +377,7 @@ export function BiomeStudio(props: StudioProps) {
   );
 
   // Spawns, through the natural mob spawns attribute.
-  const spawnsKey = target.worldgen.biomeAttributes?.naturalMobSpawns;
+  const spawnsKey = formats.worldgen.biomeAttributes?.naturalMobSpawns;
   const attributesField = field('attributes');
   const spawnsNode =
     spawnsKey === undefined

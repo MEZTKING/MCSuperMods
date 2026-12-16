@@ -36,6 +36,7 @@ Every part left out is one of two problems, worded in `index.ts`:
 | Processor lists, pools | `worldgen/processor_list`, `worldgen/template_pool` | block states as `Name` and `Properties` | yes | converted |
 | Trim materials | `trim_material` | `palette_id` `minecraft:trim/<name>` to `asset_name` `<name>` | yes | converted |
 | Recipes | `recipe` | special recipes to `type` and `category`; `recipe_unlocked` | no | converted |
+| Inline data in commands | `function` (`.mcfunction`, any layer; `functions.ts`, B1377b) | an inline predicate (`execute if\|unless predicate {…}`), an inline item modifier (`item modify … {…}`) and a block display's `block_state` by the converters of their formats; a line already in 1.21.11's shape, a macro line and a comment as they are | no | converted (each format's drops and refusals as its own; a refusal keeps the function out) |
 | Item components | every file with components | `attack_animation` to `swing_animation`; a single tag where 1.21.11 takes one; item stacks by `id`; pot decorations as a list | no | converted |
 | Item components 26.x added | the same | the extra trade cost, block change, brewing fuel, cat, chicken, cow and pig sounds, compost chance, burn time, cushion colour, dye colour, arm swing, how well a mob sees the wearer, pottery pattern, sign words, what a sulfur cube holds, wax | no | dropped |
 | Recipe notification | `recipe` | `show_notification` off on a recipe other than a shaped one | no | dropped |

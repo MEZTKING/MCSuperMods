@@ -8,15 +8,14 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 
 | Brief | Open tests | By package |
 |---|---:|---|
-| B1377b | 21 | `@msm/app` 19, `@msm/exporters` 2 |
 | B1381 | 2 | `@msm/plugin-datapack` 2 |
 | B1382 | 164 | `@msm/app` 7, `@msm/exporters` 116, `@msm/plugin-blocks-items` 24, `@msm/plugin-rules` 17 |
 | B1384 | 10 | `@msm/app` 10 |
 | B1394 | 5 | `@msm/exporters` 5 |
 | B1396 | 1 | `@msm/app` 1 |
-| All | 203 | |
+| All | 182 | |
 
-The section "Added by B1375c (sim, interop)" at the end holds 17 more: B1377b 2, B1382 8, B1383 1, reserve B1390 6.
+The section "Added by B1375c (sim, interop)" at the end holds 16 more rows (a suite row counts once): B1382 9, B1383 1, B1390 6.
 
 ## B1377, the 1.21.11 formats and the lowered files
 
@@ -32,74 +31,7 @@ None left (B1379, 2026-12-16): 19 pass; the rest moved to B1377b.
 
 ## B1377b, an older target's elements in the app, the lowering's leftovers and the sizes
 
-The app checks and shows an element's data with the target's schema, while element data is always in the current formats (the plugins are version-free; B1377 converts the lowered files). B1377b makes the app and `tools/check-project` read an older target's elements with the schema of the target it is converted from, and the lowered files with the older target's own.
-
-### `@msm/app`, `app/test/components/ai-schema-summary.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| kind_schema for batch 2 (ADRs 0098 to 0100, B484) renders every environment attribute of minecraft:dimension_type on mc-1.21.11 | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-
-### `@msm/app`, `app/test/components/form-coverage.test.tsx` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/biome within 0 JSON fallbacks | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/feature within 0 JSON fallbacks | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| SchemaForm worldgen coverage (mc-1.21.11) keeps minecraft:worldgen/placed_feature within 0 JSON fallbacks | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-
-### `@msm/app`, `app/test/components/studios/blocks-items/addition-studios.test.tsx` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| additions model finds the simple pool shape in every built-in target | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-
-### `@msm/app`, `app/test/components/studios/worldgen/plain-split.test.tsx` (7)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| B1193: no field lost with every More options open Tree on 1.21.11 | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| B1193: the default view is plain Tree on 1.21.11 | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-
-### `@msm/app`, `app/test/components/studios/worldgen/tree-feature-studio.test.tsx` (9)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| Tree Feature Studio for mc-1.21.11 adds a decorator of a vendored type | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| Tree Feature Studio for mc-1.21.11 edits and removes an existing decorator | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| Tree Feature Studio for mc-1.21.11 fills in the leaf state when the leaves block is project leaves | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| Tree Feature Studio for mc-1.21.11 offers See it on the map and Walk in it (B587) | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| Tree Feature Studio for mc-1.21.11 offers exactly the vendored placer types | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| Tree Feature Studio for mc-1.21.11 offers to fill in a missing leaf state | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| Tree Feature Studio for mc-1.21.11 replaces the trunk placer with the new type and its required settings | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| Tree Feature Studio for mc-1.21.11 shows the below-trunk reference and switches it to one block | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-| Tree Feature Studio for mc-1.21.11 switches a block provider to a registered provider from the registry | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-
-### `@msm/app`, `app/test/surprise.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| Home tiles: the library starters they add (ADR 0086 D8) adds each tile starter to a mod with no errors on mc-1.21.11, one undo step each | the app checks and shows element data with 1.21.11's gated schema (ADR 0158 D6), but an element made from a template, a starter or a default is in the current formats; B1377 converts the lowered files (the exported files pass), so which shape an older target's elements take in the app (converted when made, or the current schema in the Studio) is the app's (moved from B1377) |
-
-
-### `@msm/app`, `app/test/components/studios/worldgen/plain-split.test.tsx` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| B1193: no field lost with every More options open Biome on 1.21.11 | moved from B1379 (2026-12-16): the Biome Studio reads its Spawns and Colours sections from the target's schema, where 1.21.11 keeps spawns and colours in other places (`spawners`, `effects`) than 26.x's `attributes`; the element stays in 26.x's shape (A5), so the 26.3 record's spawn and colour fields are missing on 1.21.11 |
-| B1193: no field lost with every More options open Placed feature on 1.21.11 | moved from B1379 (2026-12-16): the block state provider's `state` field falls back to JSON on 1.21.11 (`label:state (JSON)` for `label:state` and `label:state variant`), as `form-coverage`'s placed feature case above |
-
-### `@msm/exporters`, `packages/exporters/test/sample-game-modes.golden.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample game modes export (mc-1.21.11) validates every element with zero problems | found by B1394: the sample's elements are checked with 1.21.11's schema while they are in the current formats (loot entries with `modifier`, the advancement's `recipes` condition); the app's element schemas on an older target |
-
-### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample villagers and fluids export (mc-1.21.11) validates every element with zero problems | the sample's elements are checked with 1.21.11's schema while they are in the current formats (moved from B1394, which refuses the trades by folder): the Glow Moon dimension type has `has_ender_dragon_fight` and the pedlar names vanilla trade sets (`minecraft:wandering_trader/common`), data 1.21.11 has not got; the app's element schemas on an older target (B1377b) |
+None left (B1377b, 2026-12-16): the app and `tools/check-project` read an older target's elements with the schema of the target they are converted from (`elementFormatsTarget`), and the lowered files with the older target's own; every row passes.
 
 ## B1382, Fabric mods on 1.21.11
 
@@ -562,14 +494,6 @@ B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B13
 | reserve B1390 | 6 | `@msm/sim` 6 |
 | All | 17 | |
 
-### B1377b, the lowering's leftovers
-
-#### `@msm/sim`, `packages/sim/test/blocks/sample-mod.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample-mod on mc-1.21.11 reads every block definition, none as a prop, saying nothing | five sample-mod blocks with a compost chance fail to lower (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence, so 28 of the 30 definitions are read |
-| sample-mod on mc-1.21.11 knows the types of the Wood, Stone and Crop sets | the same: the maple sapling and leaves are not lowered, so their types are unknown |
 
 ### B1382, Fabric mods on 1.21.11
 
@@ -631,4 +555,3 @@ B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B13
 | the type lists of mc-1.21.11 has every condition type handled or said | the test asks for at least 20 condition types, 26.x's count; 1.21.11 lists 19, with `block_state_property`, `reference` and `value_check` where 26.x has others |
 | the type lists of mc-1.21.11 has every whole and decimal number type handled or said | 1.21.11 has no `context_int_provider_type` or `context_float_provider_type` list |
 | the type lists of mc-1.21.11 handles no condition type the target does not list | the engine handles `match_block`, `int_value_check` and `float_value_check`, which 1.21.11 lacks |
-

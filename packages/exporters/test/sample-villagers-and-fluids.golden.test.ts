@@ -103,6 +103,7 @@ import {
   runExport,
   vanillaSafeExporter,
 } from '../src/index';
+import { elementsBundleOf } from './elements-bundle';
 import { folderMissing, lessNotInThisVersion } from './not-in-this-version';
 import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
@@ -960,9 +961,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   (_id, bundle) => {
     const { target } = bundle;
     let context: TargetContext;
+    // The elements in the formats they are written in (an older target's, B1377b).
+    let elementContext: TargetContext;
 
     beforeAll(async () => {
       context = await contextFor(bundle, await loadSample());
+      const elements = elementsBundleOf(bundle);
+      elementContext =
+        elements === bundle ? context : await contextFor(elements, await loadSample());
     }, 120_000);
 
     async function exportJar(
@@ -994,9 +1000,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         // in words (the next test, ADR 0158 A4).
         if (folderMissing(element.kind, target)) continue;
         const hidden = kind.hiddenPaths ?? [];
-        const node = context.schemaIndex.resolveSchemaRef(kind.schema);
+        const node = elementContext.schemaIndex.resolveSchemaRef(kind.schema);
         for (const problem of validateJson(element.data, node, {
-          registries: context.registries,
+          registries: elementContext.registries,
         })) {
           if (hidden.some((path) => problem.path === path || problem.path.startsWith(`${path}/`))) {
             continue;

@@ -25,6 +25,7 @@
     "src/renderer/src/session/render-lowering.ts",
     "src/renderer/src/session/render-lowering-idle.ts",
     "src/renderer/src/session/schema-context.ts",
+    "src/renderer/src/session/older-schemas.ts",
     "src/renderer/src/session/importers.ts",
     "src/renderer/src/session/validator-problems.ts",
     "src/renderer/src/session/scripting-problems.ts",

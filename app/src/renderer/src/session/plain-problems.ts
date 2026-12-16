@@ -987,6 +987,11 @@ export const PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>> = {
   'blocks-items.dispense-not-in-version': asSaid,
   'blocks-items.dispense-behavior-unknown': asSaid,
   'blocks-items.repair-tag-unknown': asSaid,
+  // An older version's conversion of the lowered files (ADR 0158 A5, B1377): each problem names
+  // what was left out and the version in one plain sentence (`FORMAT_PROBLEM_CODES` of the older
+  // target; B1377b).
+  'older-target.dropped': asSaid,
+  'older-target.refused': asSaid,
   'export.paper.fabric-only': entry(
     (t) => `${t} needs MSM’s Fabric mod, so it cannot go into a Paper plugin.`,
   ),

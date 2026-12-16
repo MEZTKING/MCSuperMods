@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { builtInTargets } from '@msm/targets';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ALL_TARGETS, checkProject, unmentionedMedia } from './check.ts';
 import { formatCheck, parseArgs } from './cli.ts';
@@ -246,6 +247,27 @@ describe('checkProject', () => {
       'assets/msm_starter/textures/item/gravel_dust.png',
     ]);
     expect(result.ok).toBe(false);
+  }, 120_000);
+});
+
+// B1377b (ADR 0158 A5): an older target's elements are in the current formats and are checked
+// with the schema of the target they are converted from; their lowered files with its own.
+describe.each(
+  builtInTargets
+    .filter((bundle) => bundle.target.support === 'older')
+    .map((bundle) => bundle.target.id),
+)('checkProject on the older target %s', (targetId) => {
+  it('checks a mirror example with no error but the Fabric mod jar its version has not got', async () => {
+    const result = await checkProject(join(examples, 'starters', 'custom_biome'), {
+      targets: [targetId],
+    });
+    const target = result.targets[0];
+    expect(target?.errors.map((problem) => problem.where)).toEqual(['Fabric mod jar']);
+    expect(target?.exports.map((entry) => [entry.name, entry.ok])).toEqual([
+      ['resource pack', true],
+      ['data pack', true],
+      ['Fabric mod jar', false],
+    ]);
   }, 120_000);
 });
 

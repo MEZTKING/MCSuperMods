@@ -1,10 +1,14 @@
 /// <reference types="node" />
 /**
  * Test helper: the real schema index of the newest built-in target, read from its vendored
- * symbol export with `node:fs` (tests only; the app reads it through main).
+ * symbol export with `node:fs` (tests only; the app reads it through main). For an older target
+ * the index and registries are those its element data is read with, as the app's
+ * `SchemaContext` does: the target it is converted from (`elementFormatsTarget`, ADR 0158 A5,
+ * B1377b).
  */
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { elementFormatsTarget } from '@msm/core';
 import {
   createRegistryIndex,
   createSchemaIndex,
@@ -28,8 +32,25 @@ function toPath(url: URL): string {
 
 const cache = new Map<TargetBundle, Promise<SchemaIndex>>();
 
-/** The schema index of one built-in target, built once per test file. */
-export function schemaIndexFor(bundle: TargetBundle): Promise<SchemaIndex> {
+/** The built-in bundle whose formats `bundle`'s element data is in: `bundle` on a current one. */
+export function elementsBundleFor(bundle: TargetBundle): TargetBundle {
+  const target = elementFormatsTarget(
+    bundle.target,
+    builtInTargets.map((one) => one.target),
+  );
+  return builtInTargets.find((one) => one.target === target) ?? bundle;
+}
+
+/** The schema index of one built-in target's element data, built once per test file. */
+export function schemaIndexFor(given: TargetBundle): Promise<SchemaIndex> {
+  return ownSchemaIndexFor(elementsBundleFor(given));
+}
+
+/**
+ * The schema index of one built-in target's own vanilla-mcdoc export, built once per test file:
+ * what its lowered files are read with (an older target's too).
+ */
+export function ownSchemaIndexFor(bundle: TargetBundle): Promise<SchemaIndex> {
   let index = cache.get(bundle);
   if (index === undefined) {
     index = (async () => {
@@ -54,8 +75,12 @@ export function schemaIndex(): Promise<SchemaIndex> {
 
 const registryCache = new Map<TargetBundle, Promise<RegistryIndex>>();
 
-/** The vanilla registry index of one built-in target (mcmeta), built once per test file. */
-export function registryIndexFor(bundle: TargetBundle): Promise<RegistryIndex> {
+/**
+ * The vanilla registry index (mcmeta) one built-in target's element data is read with, built once
+ * per test file.
+ */
+export function registryIndexFor(given: TargetBundle): Promise<RegistryIndex> {
+  const bundle = elementsBundleFor(given);
   let index = registryCache.get(bundle);
   if (index === undefined) {
     index = (async () => {

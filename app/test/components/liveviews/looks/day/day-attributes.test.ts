@@ -19,7 +19,7 @@ import {
   stripSpan,
   timelineOf,
 } from '../../../../../src/renderer/src/liveviews/looks/day/strip';
-import { schemaIndexFor } from '../../../forms/schemas';
+import { ownSchemaIndexFor } from '../../../forms/schemas';
 
 const STRUCTURED = [
   'minecraft:audio/ambient_sounds',
@@ -36,7 +36,8 @@ const indexes = new Map<string, SchemaIndex>();
 
 beforeAll(async () => {
   for (const bundle of builtInTargets) {
-    const index = await schemaIndexFor(bundle);
+    // The day strip reads the target's own schema, as the game it shows reads the lowered file.
+    const index = await ownSchemaIndexFor(bundle);
     indexes.set(bundle.target.id, index);
     tables.set(bundle.target.id, attributeTable(index));
   }

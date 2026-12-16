@@ -45,11 +45,22 @@ import {
 import type { PlatformAdapter } from '../../../shared/platform';
 import { builtInPlugins } from '../plugins/built-in';
 
-/** Everything validation and the forms need for one target. */
+/**
+ * Everything validation and the forms need for one target. Element data is always in the current
+ * formats (the plugins are version-free; an older target converts only the lowered files, ADR
+ * 0158 A5), so on an older target the element side ({@link schemaIndex}, {@link registries}) is
+ * the target its elements are converted from ({@link elementsTarget}) and the lowered side
+ * ({@link lowered}) the target's own (B1377b). A current target has one side.
+ */
 export interface SchemaContext {
-  /** The target the schemas belong to. */
+  /** The target the schemas belong to: the project's target. */
   target: Target;
-  /** Version-gated schema index over the target's vanilla-mcdoc export. */
+  /**
+   * The target whose formats an older target's elements are in (`elementFormatsTarget`). Absent
+   * on a current target and in a context made by hand: then {@link target}.
+   */
+  elementsTarget?: Target;
+  /** Version-gated schema index over {@link elementsTarget}'s vanilla-mcdoc export: element data. */
   schemaIndex: SchemaIndex;
   /**
    * Vanilla registry ids (mcmeta `registries.json`, ids without a namespace) plus
@@ -65,6 +76,13 @@ export interface SchemaContext {
    * of project ids.
    */
   registries(project: Project, kindId?: string): RegistryIndex;
+  /**
+   * The context of the lowered files an export, Play or a check writes for an older target: its
+   * own vanilla-mcdoc export, its vanilla ids, and the project's ids under the registry names of
+   * the folders its game reads (`folders.dataRenamed`). Absent on a current target and in a
+   * context made by hand: then this context.
+   */
+  lowered?: SchemaContext;
 }
 
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -909,7 +927,8 @@ export function mergeExternalSymbols(
 }
 
 /**
- * Reads and parses the target's vendored symbols and registries through the platform.
+ * Reads and parses the target's vendored symbols and registries through the platform. An older
+ * target's context is made by `older-schemas.ts` from two of these (B1377b).
  *
  * @param platform - Supplies `targets.readVendored`.
  * @param target - The target to load.
@@ -917,12 +936,15 @@ export function mergeExternalSymbols(
  *   defaults to the built-in plugins' kinds.
  * @param extraSymbols - Third-party plugin symbol exports merged after the vanilla symbols
  *   (vanilla wins on a clash).
+ * @param idsFor - Reads the project's ids before they join the vanilla ones: an older target's
+ *   lowered side names them as its game does (`older-schemas.ts`).
  */
 export async function loadSchemaContext(
   platform: Pick<PlatformAdapter, 'targets'>,
   target: Target,
   kinds: KindRegistryLookup = BUILT_IN_KIND_LOOKUP,
   extraSymbols: readonly VanillaMcdocSymbols[] = [],
+  idsFor?: (ids: Record<string, string[]>) => Record<string, string[]>,
 ): Promise<SchemaContext> {
   const [symbolBytes, registryBytes] = await Promise.all([
     platform.targets.readVendored(target.id, 'vanillaMcdocSymbols'),
@@ -956,6 +978,7 @@ export async function loadSchemaContext(
     registries(project, kindId) {
       if (project !== cachedProject || cachedIds === null) {
         cachedIds = projectRegistryIds(project, kinds, target);
+        if (idsFor) cachedIds = idsFor(cachedIds);
         cachedProject = project;
       }
       const ids = cachedIds;

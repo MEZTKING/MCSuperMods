@@ -33,7 +33,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ElementForm } from '../../../../src/renderer/src/studios/ElementForm';
 import type { SchemaContextState } from '../../../../src/renderer/src/studios/use-schema-context';
 import { studios } from '../../../../src/renderer/src/studios/worldgen/studios';
-import { schemaIndexFor } from '../../forms/schemas';
+import { elementsBundleFor, schemaIndexFor } from '../../forms/schemas';
 import { PRELOAD_TIMEOUT_MS, preloadChunks } from '../../lazy-chunks';
 import { exampleProject, expectPlain } from '../../plain-sweep';
 
@@ -114,7 +114,10 @@ const projects = new Map<string, Project>();
 
 beforeAll(async () => {
   for (const bundle of builtInTargets) {
-    const vanilla = (await readVendoredJson(bundle, 'mcmetaRegistries', (url) =>
+    // An older target's elements are read as those of the target they are converted from, as
+    // the session's context reads them (ADR 0158 A5, B1377b).
+    const elements = elementsBundleFor(bundle);
+    const vanilla = (await readVendoredJson(elements, 'mcmetaRegistries', (url) =>
       readFile(toPath(url)),
     )) as Record<string, string[]>;
     const registries = createRegistryIndex({ vanilla });
@@ -122,6 +125,7 @@ beforeAll(async () => {
       status: 'ready',
       context: {
         target: bundle.target,
+        elementsTarget: elements.target,
         schemaIndex: await schemaIndexFor(bundle),
         vanillaRegistries: vanilla,
         registries: () => registries,
@@ -342,31 +346,18 @@ const RENAMED: Readonly<Record<string, string>> = {
   'label:radius variant': 'label:Radius variant',
 };
 
-/** The fields each case showed before the split, every More options open (the base commit). */
 /**
  * The record of `studio` on `bundle`'s version. An older version (ADR 0158) had no Studios before
- * the split: its record is the oldest current version's, less the fields its own schema does not
- * have (ADR 0158 D5: the dimension type's clock and two light attributes came after 1.21.11).
+ * the split, and its elements are in the formats of the version it is converted from (A5,
+ * B1377b): its record is that version's.
  */
 function beforeOf(studio: string, bundle: TargetBundle): readonly string[] {
   const own = BEFORE[`${studio}@${bundle.target.mcVersion}`];
   if (own !== undefined || bundle.target.support !== 'older') return own ?? [];
-  const current = builtInTargets.filter((one) => one.target.support !== 'older').at(-1);
-  const record = BEFORE[`${studio}@${current?.target.mcVersion}`] ?? [];
-  return record.filter((field) => !OLDER_LEFT_OUT.includes(field));
+  return BEFORE[`${studio}@${elementsBundleFor(bundle).target.mcVersion}`] ?? [];
 }
 
-/** The fields of the 26.x dimension type that an older version's schema does not have. */
-const OLDER_LEFT_OUT: readonly string[] = [
-  'id:dimension-attr-ambient_light_color',
-  'id:dimension-attr-block_light_tint',
-  'id:dimension-default_clock',
-  'id:dimension-default_clock-plain',
-  'label:Ambient light colour',
-  'label:Block light tint',
-  'label:Clock',
-];
-
+/** The fields each case showed before the split, every More options open (the base commit). */
 const BEFORE: Readonly<Record<string, readonly string[]>> = {
   'Biome@26.3': [
     'id:biome-carvers',

@@ -12,6 +12,7 @@
 
 import type { Json, LoweredConversion, OutputFile, Problem } from '@msm/plugin-api';
 import { advancementDown, advancementUp } from './advancement';
+import { mcfunctionDown } from './functions';
 import { isObject, Notes, Refused } from './json';
 import { itemModifierDown, itemModifierUp, lootTableDown, lootTableUp, poolDown } from './loot';
 import {
@@ -157,14 +158,24 @@ export function convertLowered(files: readonly OutputFile[]): LoweredConversion 
   const problems: Problem[] = [];
   for (const file of files) {
     const down = convertersOf(file)?.[0];
-    if (down === undefined || file.contents instanceof Uint8Array) {
+    const text = file.language === 'mcfunction' && file.contents instanceof Uint8Array;
+    if (!text && (down === undefined || file.contents instanceof Uint8Array)) {
       out.push(file);
       continue;
     }
     const notes = new Notes();
     try {
-      const contents = down(file.contents, notes);
-      out.push(contents === file.contents ? file : { ...file, contents });
+      if (text) {
+        // A function's inline data (B1377b, `functions.ts`): converted in its commands' text.
+        const source = new TextDecoder().decode(file.contents as Uint8Array);
+        const converted = mcfunctionDown(source, notes);
+        out.push(
+          converted === source ? file : { ...file, contents: new TextEncoder().encode(converted) },
+        );
+      } else {
+        const contents = (down as Down)(file.contents as Json, notes);
+        out.push(contents === file.contents ? file : { ...file, contents });
+      }
       for (const what of notes.dropped) {
         problems.push({
           severity: 'warning',

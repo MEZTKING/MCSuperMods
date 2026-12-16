@@ -52,7 +52,9 @@ export default function DimensionTypeStudio(props: StudioProps) {
   const sections: DimensionSectionProps = {
     data: asObject(element.data),
     node,
-    target,
+    // The attributes of the formats the dimension type is written in: an older target's elements
+    // are in the current formats (ADR 0158 A5, B1377b).
+    target: props.context.elementsTarget ?? target,
     setPath,
     subChange: (pointer, value, options) =>
       setPath(parsePointer(pointer), value, options?.coalesce),

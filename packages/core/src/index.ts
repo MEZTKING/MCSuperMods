@@ -46,6 +46,8 @@ export {
   originForProblem,
   projectExpanders,
 } from './lowering/expand-project';
+export type { FormatsTargetCandidate } from './lowering/formats-target';
+export { elementFormatsTarget } from './lowering/formats-target';
 export type { LowerProjectOptions, LowerResult } from './lowering/lower-project';
 export { lowerProject } from './lowering/lower-project';
 export { lowerProjectAsync } from './lowering/lower-project-async';

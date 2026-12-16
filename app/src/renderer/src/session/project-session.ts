@@ -50,6 +50,7 @@ import {
   type ReferenceIndex,
   type ResourceLocation,
   registerPlugin,
+  renamedDataPath,
   type SaveManifest,
   saveProject,
   sharedIds,
@@ -1145,6 +1146,17 @@ function patchedSignatures(expansion: ExpandProjectResult): Map<string, string> 
 }
 
 /**
+ * A lowered file's path as `target`'s game reads it: a data pack path moved by
+ * `folders.dataRenamed` (ADR 0158 A4), as the lowering driver moves it before an export sees the
+ * file, so a file's owner is found by the path the export has. Only data pack paths can move: no
+ * other layer has a renamed folder.
+ */
+function pathOnTarget(path: string, target: Target): string {
+  const renamed = target.folders.dataRenamed;
+  return renamed ? renamedDataPath(path, renamed) : path;
+}
+
+/**
  * The layers an element's errors block in an export: its lowered files' layers; a rule book
  * always counts as `msm` (its rules reach the game only through the mod jar, ADR 0082 D10,
  * even when it lowers to nothing because every rule is plain).
@@ -2227,7 +2239,17 @@ export class ProjectSession {
     const target = this.target;
     let cached = this.#schemaCache.get(target.id);
     if (cached === undefined) {
-      cached = loadSchemaContext(this.#platform, target, this.registry, this.#externalSymbols);
+      const load = (
+        one: Target,
+        idsFor?: (ids: Record<string, string[]>) => Record<string, string[]>,
+      ) => loadSchemaContext(this.#platform, one, this.registry, this.#externalSymbols, idsFor);
+      cached =
+        target.support === 'older'
+          ? // Its elements are in the current formats, its lowered files in its own (B1377b).
+            import('./older-schemas').then((older) =>
+              older.olderContext(load, target, this.#allTargets()),
+            )
+          : load(target);
       this.#schemaCache.set(target.id, cached);
       cached.then(
         (context) => this.#loadedSchemas.set(target.id, context),
@@ -4130,9 +4152,8 @@ export class ProjectSession {
       if (kind === undefined) continue;
       try {
         for (const file of await kind.lower(element, target)) {
-          if (layers.includes(file.layer) && !owners.has(file.path)) {
-            owners.set(file.path, element.id);
-          }
+          const path = pathOnTarget(file.path, target);
+          if (layers.includes(file.layer) && !owners.has(path)) owners.set(path, element.id);
         }
       } catch {
         // The export reports the lowering failure itself.
@@ -4264,9 +4285,8 @@ export class ProjectSession {
       if (kind === undefined) continue;
       try {
         for (const file of await kind.lower(element, target)) {
-          if (file.layer === 'datapack' && !owners.has(file.path)) {
-            owners.set(file.path, element.id);
-          }
+          const path = pathOnTarget(file.path, target);
+          if (file.layer === 'datapack' && !owners.has(path)) owners.set(path, element.id);
         }
       } catch {
         // The export reports the lowering failure itself.
@@ -4328,15 +4348,17 @@ export class ProjectSession {
     // and the command the rules expander's output lowers (Rules' function bridge) are known.
     const known = withExpandedRuleBooks(project, lowered);
     const validateText = this.#textValidator(known, context.target, ruleScripts);
+    // The lowered files in the target's own formats (an older target's, B1377b).
+    const own = context.lowered ?? context;
     const exportReport = await runExport({
       project: lowered,
       registry: this.registry,
       target: context.target,
-      schemaIndex: context.schemaIndex,
-      registries: context.registries(known),
+      schemaIndex: own.schemaIndex,
+      registries: own.registries(known),
       // ADR 0057 D3: `msm` layer files take project sound event keys as `sound_event` ids;
       // vanilla files keep the plain view, where a bare key is an unregistered sound event.
-      registriesFor: (file) => context.registries(known, outputKindFor(file)),
+      registriesFor: (file) => own.registries(known, outputKindFor(file)),
       rewriteSchemaProblems: (file, problems, data, registries) =>
         registries === undefined
           ? problems

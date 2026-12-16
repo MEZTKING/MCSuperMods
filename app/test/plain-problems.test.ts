@@ -43,6 +43,7 @@ import {
 import { RULES_PROBLEM_CODES } from '@msm/plugin-rules';
 import { COMMAND_PROBLEM_CODES, GAME_RULE_PROBLEM_CODES } from '@msm/plugin-scripting';
 import { COMMAND_BLOCK_PROBLEM_CODES } from '@msm/plugin-structures/validators-command-blocks';
+import { builtInTargets } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { HUD_PICTURE_MISSING_CODE } from '../src/renderer/src/session/hud-pictures';
 import {
@@ -335,5 +336,36 @@ describe('plain-language problems', () => {
       missingPictureOf(project([mob]), { ...missing, path: '/components/msm:animated_model' }),
     ).toEqual({ namespace: 'ruby', path: 'textures/entity/spark.png' });
     expect(missingPictureOf(project([mob]), { ...missing, path: '/nothing' })).toBeNull();
+  });
+});
+
+// An older version's conversion of the lowered files (ADR 0158 A5): its sentences name what was
+// left out and the version, so they are shown as they are (B1377b).
+describe.each(
+  builtInTargets
+    .filter((bundle) => bundle.target.convertLowered !== undefined)
+    .map((bundle) => [bundle.target.id, bundle.target] as const),
+)('plain words for the conversion of %s', (_id, target) => {
+  it('shows the dropped and refused sentences as they are', () => {
+    const converted = target.convertLowered?.([
+      {
+        path: 'data/ruby/dimension_type/sky.json',
+        layer: 'datapack',
+        contents: { has_ender_dragon_fight: true, min_y: 0, height: 256 },
+      },
+      {
+        path: 'data/ruby/test_environment/odd.json',
+        layer: 'datapack',
+        contents: { type: 'minecraft:made_up_environment' },
+      },
+    ]);
+    const problems = converted?.problems ?? [];
+    expect(problems.map((one) => one.code).sort()).toEqual([
+      'older-target.dropped',
+      'older-target.refused',
+    ]);
+    for (const one of problems) {
+      expect(plainProblem(one, 'Sky')).toEqual({ text: one.message, known: true });
+    }
   });
 });

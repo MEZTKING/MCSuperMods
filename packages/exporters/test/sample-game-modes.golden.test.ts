@@ -119,6 +119,7 @@ import {
   PAPER_INDEX_PATH,
   paperPluginFileName,
 } from '../src/paper-plugin/index';
+import { elementsBundleOf } from './elements-bundle';
 import { lessNotInThisVersion } from './not-in-this-version';
 import { defaultTarget, selectedTarget } from './selected-target';
 
@@ -709,9 +710,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   (_id, bundle) => {
     const { target } = bundle;
     let context: TargetContext;
+    // The elements in the formats they are written in (an older target's, B1377b).
+    let elementContext: TargetContext;
 
     beforeAll(async () => {
       context = await contextFor(bundle);
+      const elements = elementsBundleOf(bundle);
+      elementContext = elements === bundle ? context : await contextFor(elements);
     }, 120_000);
 
     async function validateText(file: { language?: string; contents: unknown; path: string }) {
@@ -785,9 +790,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const kind = registry.get(element.kind);
         if (kind === undefined) throw new Error(`unknown kind ${element.kind}`);
         const hidden = kind.hiddenPaths ?? [];
-        const node = context.schemaIndex.resolveSchemaRef(kind.schema);
+        const node = elementContext.schemaIndex.resolveSchemaRef(kind.schema);
         for (const problem of validateJson(element.data, node, {
-          registries: context.registries,
+          registries: elementContext.registries,
         })) {
           if (hidden.some((path) => problem.path === path || problem.path.startsWith(`${path}/`))) {
             continue;
