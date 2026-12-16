@@ -30,7 +30,6 @@ import net.minecraft.network.protocol.game.ClientboundChunkBatchFinishedPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
-import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
@@ -250,8 +249,7 @@ public final class SampleCommunityGamesParityTest {
             for (Packet<?> packet : packets) {
                 switch (packet) {
                     case ClientboundKeepAlivePacket k -> player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(k.getId()));
-                    case ClientboundPlayerPositionPacket p -> player.connection.handleAcceptTeleportPacket(
-                            ParityCalls.acceptTeleport(p, player));
+                    case ClientboundPlayerPositionPacket p -> ParityCalls.answerTeleport(p, player);
                     case ClientboundSystemChatPacket c when !c.overlay() -> chat.add(c.content().getString());
                     case ClientboundSetTitleTextPacket t -> titles.add(t.text().getString());
                     case ClientboundShowDialogPacket d -> dialogs++;

@@ -260,10 +260,13 @@ final class ParityCalls {
                 w.weight(), w.value().count().minInclusive(), w.value().count().maxInclusive())).toList();
     }
 
-    /** The answer a client sends to a teleport. */
-    static ServerboundAcceptTeleportationPacket acceptTeleport(ClientboundPlayerPositionPacket p, ServerPlayer player) {
-        return new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(),
-                player.getXRot());
+    /**
+     * What a client answers to a teleport: on 26.x one packet, the acceptance with the position it now stands at, which the
+     * server takes as a move (its chunk tickets follow the player).
+     */
+    static void answerTeleport(ClientboundPlayerPositionPacket p, ServerPlayer player) {
+        player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(),
+                player.getZ(), player.getYRot(), player.getXRot()));
     }
 
     /** {@code player} hits {@code target}, as a left click on it does. */

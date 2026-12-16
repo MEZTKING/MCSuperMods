@@ -16,6 +16,7 @@ import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.bossevents.CustomBossEvent;
@@ -25,6 +26,7 @@ import net.minecraft.server.network.FilteredText;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Bucketable;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -252,9 +254,18 @@ final class ParityCalls {
                 w.value().type(), w.weight(), w.value().minCount(), w.value().maxCount())).toList();
     }
 
-    /** The answer a client sends to a teleport. */
-    static ServerboundAcceptTeleportationPacket acceptTeleport(ClientboundPlayerPositionPacket p, ServerPlayer player) {
-        return new ServerboundAcceptTeleportationPacket(p.id());
+    /**
+     * What a client answers to a teleport: on 1.21.11 two packets, as its ClientPacketListener.handleMovePlayer sends them,
+     * the acceptance (an id alone) and then a move to the position it now stands at (not on the ground, no collision: the
+     * two flags 26.x's acceptance passes on). Only the move makes the server move the player's chunk tickets
+     * (ServerChunkCache.move); without it a stand-in's chunks stay where it joined, and a place it was sent to has no
+     * entity ticking (items there neither fall nor merge: Bed Wars' generator then read an unmerged stack and filled past
+     * its cap).
+     */
+    static void answerTeleport(ClientboundPlayerPositionPacket p, ServerPlayer player) {
+        player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(p.id()));
+        player.connection.handleMovePlayer(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(),
+                player.getYRot(), player.getXRot(), false, false));
     }
 
     /** {@code player} hits {@code target}, as a left click on it does. */
@@ -262,10 +273,19 @@ final class ParityCalls {
         player.connection.handleInteract(ServerboundInteractPacket.createAttackPacket(target, false));
     }
 
-    /** {@code player} uses {@code target} with the main hand, as a right click on it does. */
+    /**
+     * {@code player} uses {@code target} with the main hand, as a right click on it does. A 1.21.11 client
+     * (Minecraft.startUseItem) sends the use at a place first and, when its own copy of the entity did not take that, the
+     * plain use; only an armour stand overrides Entity.interactAt, so every other entity gets both. The use at a place
+     * alone reaches only interactAt: an interaction entity never saw the click and no player_interacted_with_entity
+     * advancement was granted (Murder mystery's story stayed at its first step). 26.x's one packet does both on the server.
+     */
     static void interact(ServerPlayer player, Entity target) {
         player.connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(target, false, InteractionHand.MAIN_HAND,
                 Vec3.ZERO));
+        if (!(target instanceof ArmorStand)) {
+            player.connection.handleInteract(ServerboundInteractPacket.createInteractionPacket(target, false, InteractionHand.MAIN_HAND));
+        }
     }
 
     /** Whether {@code entity} can be caught in a bucket. */

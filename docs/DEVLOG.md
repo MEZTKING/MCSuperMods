@@ -23631,3 +23631,19 @@ Next
 
 **Next**
 - CI's next run of the three `engine-mod` legs shows the 1.21.11 leg past these steps.
+
+## 2026-12-16 — executor — the community games' parity on 1.21.11
+
+**What**
+- CI run 49801660608, `engine-mod (1.21.11)`, "Parity GameTests (sample community games, content jar)": Bed Wars read "red's iron 3 seconds after reaching its cap" as 33 against 32 (the message prints the reading first). Reproduced locally on 1.21.11 as CI runs it, about one run in six. A tick-by-tick reading of the items at red's generator showed the cause: on 1.21.11 the items there never ticked (age 0 throughout, `isPositionEntityTicking` false), so the generator's stacks never merged, and its check of the nearest stack read a 1-stack among equally near ones and dropped again. On 26.4 the same place was entity ticking and the stack merged to 32 and stayed.
+- Why the place did not tick: the stand-in players' chunk tickets stayed where they joined. On 26.x a client answers a teleport with one packet, the acceptance carrying its position, which the server handles as a move (`handlePlayerPositionChange`, then `ServerChunkCache.move`). On 1.21.11 the acceptance is an id alone and the client follows it with a `ServerboundMovePlayerPacket.PosRot` (`ClientPacketListener.handleMovePlayer`, read from the 1.21.11 jar); the stand-in sent only the acceptance, so the server never moved its tickets. MSM's output and the game are right; the test's 1.21.11 client was not.
+- `engine-mod/parity`: `ParityCalls.acceptTeleport` (returned a packet) is now `answerTeleport` (answers as the version's client does): 26.3 and 26.4 send the same one packet as before; 1.21.11 sends the acceptance and then the move to where it stands, not on the ground and without collision (the two flags 26.x's acceptance passes on). `SampleCommunityGamesParityTest`'s stand-in calls it.
+- The whole step run to the end on 1.21.11 then failed Murder mystery's story every run ("not within 5 ticks: the first step"), with or without the teleport fix: talking to the butler granted no `player_interacted_with_entity`. The 1.21.11 seam sent only the use at a place (`createInteractionPacket(..., Vec3)`), which reaches only `Entity.interactAt`; a 1.21.11 client (`Minecraft.startUseItem`) sends the plain use too unless its own entity took the first, and only `ArmorStand` overrides `interactAt` in 1.21.11 (read from the jar). The 1.21.11 `ParityCalls.interact` now sends both, the second unless the target is an armour stand; 26.x's one packet does both on the server and is unchanged.
+- Local results on 1.21.11 (runtime and parity jar built with `-Pmc=1.21.11`, the export with `MSM_TARGET_ID=mc-1.21.11`, the server on Java 21): the content jar step 40 of 40 (19 games and the menu night, each game's test and tick cost), the vanilla data pack step 40 of 40; Bed Wars alone green on repeated runs. 26.4: Bed Wars 2 of 2 twice and the whole content jar step 40 of 40.
+- `fixtures/sample-community-games/README.md`'s 1.21.11 line now carries the count (ADR 0158 F15).
+
+**Decisions**
+- Fixed in the stand-ins' version seam, not in the generator or the expectation: the game plays the same on both versions once the client is played as it is, so no per-version fact or tolerance was needed.
+
+**Next**
+- CI's next run of the `engine-mod (1.21.11)` leg; ADR 0158 F15 can name 40 of 40 on both community games steps once CI shows it.
