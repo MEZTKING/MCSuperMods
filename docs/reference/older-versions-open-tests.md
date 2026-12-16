@@ -9,12 +9,11 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 | Brief | Open tests | By package |
 |---|---:|---|
 | B1377 | 684 | `@msm/app` 22, `@msm/exporters` 67, `@msm/plugin-blocks-items` 328, `@msm/plugin-controls` 7, `@msm/plugin-datapack` 83, `@msm/plugin-entities` 54, `@msm/plugin-games` 42, `@msm/plugin-models-anim` 5, `@msm/plugin-resourcepack` 14, `@msm/plugin-scripting` 13, `@msm/plugin-structures` 7, `@msm/plugin-worldgen` 42 |
-| B1378 | 4 | `@msm/app` 4 |
 | B1379 | 21 | `@msm/app` 21 |
 | B1382 | 105 | `@msm/app` 7, `@msm/exporters` 76, `@msm/plugin-blocks-items` 5, `@msm/plugin-rules` 17 |
 | B1384 | 7 | `@msm/app` 7 |
 | B1394 | 513 | `@msm/app` 6, `@msm/exporters` 478, `@msm/plugin-blocks-items` 1, `@msm/plugin-datapack` 16, `@msm/plugin-entities` 2, `@msm/plugin-library` 1, `@msm/plugin-worldgen` 9 |
-| All | 1334 | |
+| All | 1330 | |
 
 ## B1377, the 1.21.11 formats and the lowered files
 
@@ -1091,32 +1090,6 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 | worldgen templates for mc-1.21.11 placed_feature_ore validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
 | worldgen templates for mc-1.21.11 placed_feature_patch validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
 | worldgen templates for mc-1.21.11 placed_feature_tree validates and lowers cleanly | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
-
-## B1378, coverage and the live views on 1.21.11
-
-### `@msm/app`, `app/test/components/liveviews/looks/day/day-attributes.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the attribute types from the schema (B626) reads every target, and names the same seven structured attributes on each | 1.21.11 has five of the seven structured environment attributes the day view reads; the view should say what an older version lacks |
-
-### `@msm/app`, `app/test/live-view-data-jar.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the live views data folders in the client jar (ADR 0120 D11) each has JSON files in the 1.21.11 jar | the live views read a folder of the 1.21.11 jar that 1.21.11 lacks (`folders.dataSince`); the view should show its older-version line |
-
-### `@msm/app`, `app/test/looks-jar-files.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the looks and sounds views in the client jar (ADR 0121 D3) finds every folder in the 1.21.11 jar | the live views read a folder of the 1.21.11 jar that 1.21.11 lacks (`folders.dataSince`); the view should show its older-version line |
-
-### `@msm/app`, `app/test/minecraft-files/files-json.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| every file of Minecraft is offered or named (ADR 0150 D1) accounts for every path of mc-1.21.11's files.json | 1.21.11's `files.json` has paths no kind offers or names (the renamed `configured_feature` and `configured_carver`) |
 
 ## B1379, the app on an older target
 

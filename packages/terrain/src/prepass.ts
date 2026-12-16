@@ -12,7 +12,12 @@
  *   `interpolated` (exact, WS8). Other modes stay `upscale` for the extensions (B581).
  * - F5 (`interval_select` keeping one function too few) was fixed upstream in deepslate 0.27.3;
  *   its rewrite into nested `range_choice` nodes was dropped with the pin move (2026-12-06).
+ * - The 1.21 line's names (B1378, `legacy.ts`): a 1.21 density function type, noise settings
+ *   field or router field is rewritten into its 26.x shape first, so the fixes above and every
+ *   parser see 26.x names only.
  */
+
+import { legacyCellSize, legacyDensityNode, legacyNoiseSettings } from './legacy';
 
 /** How often each fix fired; tests and the notes read it. */
 export interface PrepassLog {
@@ -20,6 +25,8 @@ export interface PrepassLog {
   renamedStoneDepth: number;
   defaultBlockAdded: number;
   upscaleMapped: number;
+  /** 1.21 density function nodes and noise settings rewritten into their 26.x shape (B1378). */
+  legacyRenamed: number;
 }
 
 export function emptyPrepassLog(): PrepassLog {
@@ -28,6 +35,7 @@ export function emptyPrepassLog(): PrepassLog {
     renamedStoneDepth: 0,
     defaultBlockAdded: 0,
     upscaleMapped: 0,
+    legacyRenamed: 0,
   };
 }
 
@@ -59,13 +67,20 @@ function isLinearAxis(axis: unknown): axis is { cell_size: number } {
   return shortType(mode) === 'interpolate_linear';
 }
 
-/** F4 over a density function tree (named file, router field or inline). */
+/** The 1.21 names (B1378), then F4, over a density function tree (named file, router field or inline). */
 export function prepassDensityFunction(
   json: unknown,
   log: PrepassLog = emptyPrepassLog(),
+  cell?: { readonly xz: number; readonly y: number },
 ): unknown {
-  return mapTree(json, (o) => {
+  return mapTree(json, (node) => {
+    let o = legacyDensityNode(node);
+    if (o !== node) log.legacyRenamed += 1;
     const t = shortType(o.type);
+    // A 1.21 `interpolated` names no cell size: its noise settings' (B1378).
+    if (t === 'interpolated' && cell && !('cell_size_xz' in o) && !('cell_size_y' in o)) {
+      o = { ...o, cell_size_xz: cell.xz, cell_size_y: cell.y };
+    }
     if (t === 'upscale') {
       const { x, y, z } = o;
       if (isLinearAxis(x) && isLinearAxis(y) && isLinearAxis(z) && x.cell_size === z.cell_size) {
@@ -96,13 +111,16 @@ export function prepassRule(json: unknown, log: PrepassLog = emptyPrepassLog()):
   });
 }
 
-/** F1 to F4 over a noise settings file. */
+/** The 1.21 names (B1378), then F1 to F4, over a noise settings file. */
 export function prepassNoiseSettings(json: unknown, log: PrepassLog = emptyPrepassLog()): Json {
-  const settings: Json = isObject(json) ? { ...json } : {};
+  const modern = legacyNoiseSettings(json);
+  if (modern !== json) log.legacyRenamed += 1;
+  const settings: Json = isObject(modern) ? { ...modern } : {};
+  const cell = legacyCellSize(json);
   if (isObject(settings.noise_router)) {
     const router: Json = {};
     for (const [k, v] of Object.entries(settings.noise_router)) {
-      router[k] = prepassDensityFunction(v, log);
+      router[k] = prepassDensityFunction(v, log, cell);
     }
     if ('chunk_surface_level' in router && !('preliminary_surface_level' in router)) {
       router.preliminary_surface_level = router.chunk_surface_level;
@@ -114,7 +132,7 @@ export function prepassNoiseSettings(json: unknown, log: PrepassLog = emptyPrepa
   if (isObject(settings.aquifers)) {
     const aquifers: Json = {};
     for (const [k, v] of Object.entries(settings.aquifers)) {
-      aquifers[k] = prepassDensityFunction(v, log);
+      aquifers[k] = prepassDensityFunction(v, log, cell);
     }
     settings.aquifers = aquifers;
   }

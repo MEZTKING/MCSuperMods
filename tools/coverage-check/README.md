@@ -18,6 +18,8 @@ For each built-in target (`@msm/targets`' `builtInTargets`), from the target's v
 
 A folder is matched by a `minecraft:` kind of the built-in plugins (`app/src/renderer/src/plugins/built-in.ts`, loaded as `tools/check-project` loads them) when the kind, lowered once with its new-element data on that target, writes a file in it. A registry is matched by any kind whose `registry` (or id without `minecraft:`) is that registry, so `registry/block` is matched by `msm:block`.
 
+On a target that reads some data paths under other names (`folders.dataRenamed`, plugin API 1.54.0, ADR 0158 A4), the lowered paths and the kinds' registries are renamed as the host renames them: on 1.21.11 `data/worldgen/configured_feature` and `registry/worldgen/configured_feature` are matched by `minecraft:worldgen/feature`, and `worldgen/feature` there is the code registry of feature types, which no kind names.
+
 ## reasons.json
 
 Every entry without a kind needs one line, keyed by the entry as the table prints it (`data/<folder>`, `assets/<folder>` or `registry/<name>`):

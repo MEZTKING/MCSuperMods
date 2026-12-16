@@ -18,6 +18,9 @@
  * A folder is matched by a `minecraft:` kind whose lowered file lies in it (each kind is
  * lowered once with its new-element data on the target, so the folder is the one the kind
  * really writes); a registry by any kind whose `registry` (or id without `minecraft:`) is it.
+ * On a target that reads some data paths under other names (`TargetFacts.folders.dataRenamed`,
+ * ADR 0158 A4), the lowered paths and the kinds' registries are renamed as the host renames
+ * them, so `worldgen/feature`'s kind matches 1.21.11's `worldgen/configured_feature`.
  *
  * Pure but for the file reads of {@link loadTargetInput}; the plugins and targets are passed in.
  *
@@ -120,6 +123,45 @@ export function kindRegistry(kind: ElementKind): string | undefined {
   return kind.id.startsWith('minecraft:') ? kind.id.slice('minecraft:'.length) : undefined;
 }
 
+/**
+ * A data path under `data/<namespace>/` as the target names it (`folders.dataRenamed`): the
+ * longest key that is a whole-segment prefix of the path is replaced by its value, as the host
+ * moves lowered files. Any other path comes back unchanged.
+ */
+export function renamedPath(rest: string, facts: TargetFacts): string {
+  const renamed = facts.folders.dataRenamed;
+  if (renamed === undefined) return rest;
+  let best: string | undefined;
+  for (const key of Object.keys(renamed)) {
+    if (rest !== key && !rest.startsWith(`${key}/`)) continue;
+    if (best === undefined || key.length > best.length) best = key;
+  }
+  if (best === undefined) return rest;
+  return `${renamed[best]}${rest.slice(best.length)}`;
+}
+
+/** A lowered file's path as the target's game reads it (see {@link renamedPath}). */
+function renamedFilePath(path: string, facts: TargetFacts): string {
+  const parts = path.split('/');
+  if (parts[0] !== 'data' || parts.length < 3) return path;
+  return `${parts[0]}/${parts[1]}/${renamedPath(parts.slice(2).join('/'), facts)}`;
+}
+
+/**
+ * The registry a kind fills on a target: {@link kindRegistry} renamed as the target renames its
+ * data folder (`worldgen/feature` is `worldgen/configured_feature` on 1.21.11; a tag registry
+ * `tag/x` by its `tags/x` folder).
+ */
+export function kindRegistryOn(kind: ElementKind, facts: TargetFacts): string | undefined {
+  const registry = kindRegistry(kind);
+  if (registry === undefined) return undefined;
+  if (registry.startsWith('tag/')) {
+    const folder = renamedPath(`tags/${registry.slice(4)}`, facts);
+    return folder.startsWith('tags/') ? `tag/${folder.slice(5)}` : registry;
+  }
+  return renamedPath(registry, facts);
+}
+
 /** The data folder of a registry name: `tag/x` is `tags/x`; any other is its own name. */
 function registryFolder(name: string, facts: TargetFacts): string {
   return name.startsWith('tag/')
@@ -139,7 +181,7 @@ export function checkedRegistries(input: TargetInput, kinds: readonly ElementKin
   for (const folder of input.facts.dev?.worldDataFolders ?? [])
     if (all.has(folder)) out.add(folder);
   for (const kind of kinds) {
-    const registry = kindRegistry(kind);
+    const registry = kindRegistryOn(kind, input.facts);
     if (registry !== undefined && all.has(registry)) out.add(registry);
   }
   return [...out].sort();
@@ -148,7 +190,8 @@ export function checkedRegistries(input: TargetInput, kinds: readonly ElementKin
 /**
  * The vanilla folders each `minecraft:` kind writes on a target: the kind is lowered once with
  * its new-element data under a probe namespace, and the folder of each file under that
- * namespace is taken. A kind whose lowering refuses the probe writes no folder.
+ * namespace is taken, its path renamed as the target renames it. A kind whose lowering refuses
+ * the probe writes no folder.
  */
 export async function kindFolders(
   kinds: readonly ElementKind[],
@@ -178,7 +221,7 @@ export async function kindFolders(
     for (const file of files) {
       const parts = file.path.split('/');
       if (parts[1] !== PROBE_NAMESPACE) continue;
-      const folder = folderOf(file.path, facts);
+      const folder = folderOf(renamedFilePath(file.path, facts), facts);
       if (folder === undefined) continue;
       const list = byFolder.get(folder) ?? [];
       if (!list.includes(kind.id)) list.push(kind.id);
@@ -286,7 +329,9 @@ export async function checkCoverage(
       push(
         `registry/${registry}`,
         'registry',
-        kinds.filter((kind) => kindRegistry(kind) === registry).map((kind) => kind.id),
+        kinds
+          .filter((kind) => kindRegistryOn(kind, input.facts) === registry)
+          .map((kind) => kind.id),
       );
     }
   }

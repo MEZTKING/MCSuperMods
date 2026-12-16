@@ -43,6 +43,7 @@ import type {
 } from './api';
 import { flatGenerator } from './extensions';
 import { type FillWorld, optimiseRouter } from './fill';
+import { legacyCellSize } from './legacy';
 import { type DensityParser, makeDensityParser, type VerticalRange } from './parser';
 import {
   emptyPrepassLog,
@@ -379,8 +380,10 @@ function buildNoise(
   const json = prepassNoiseSettings(settingsJson, world.prepass);
   const noiseSettings = NoiseSettings.fromJson(json.noise);
   const range: VerticalRange = { minY: noiseSettings.minY, height: noiseSettings.height };
+  const cell = legacyCellSize(settingsJson);
   const parse = makeDensityParser({
     range,
+    ...(cell && { cell }),
     hasFunction: (id) => files.has(FOLDERS.densityFunction, id),
     hasNoise: (id) => files.has(FOLDERS.noise, id) || BUILTIN_NOISES.has(withNamespace(id)),
   });

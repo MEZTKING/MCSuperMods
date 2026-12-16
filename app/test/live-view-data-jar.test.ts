@@ -22,10 +22,44 @@ function loomJar(mcVersion: string): string | undefined {
   return existsSync(path) ? path : undefined;
 }
 
+/**
+ * The `data/minecraft/` folders the target's vendored `files.json` lists JSON files in: a folder a
+ * version's game lacks (1.21.11 has no `block_transformer` or `context_int_provider`, ADR 0158
+ * A4) or fills with no vanilla file (its `predicate`) is not asked of its jar, and its view says
+ * the file was not found (B1378).
+ */
+async function vendoredFolders(bundle: (typeof builtInTargets)[number]): Promise<Set<string>> {
+  const url = new URL('files.json', bundle.vendored.mcmetaVersion);
+  const files = JSON.parse(await readFile(url, 'utf8')) as { files: Record<string, string> };
+  const out = new Set<string>();
+  for (const path of Object.keys(files.files)) {
+    if (!path.startsWith('data/minecraft/') || !path.endsWith('.json')) continue;
+    const parts = path.slice('data/minecraft/'.length).split('/');
+    for (let n = 1; n < parts.length; n += 1) out.add(parts.slice(0, n).join('/'));
+  }
+  return out;
+}
+
+/** How many JSON files the target's vendored `files.json` lists in `folders`. */
+async function vendoredCount(
+  bundle: (typeof builtInTargets)[number],
+  folders: readonly string[],
+): Promise<number> {
+  const url = new URL('files.json', bundle.vendored.mcmetaVersion);
+  const files = JSON.parse(await readFile(url, 'utf8')) as { files: Record<string, string> };
+  return Object.keys(files.files).filter(
+    (path) =>
+      path.endsWith('.json') &&
+      folders.some((folder) => path.startsWith(`data/minecraft/${folder}/`)),
+  ).length;
+}
+
 describe('the live views data folders in the client jar (ADR 0120 D11)', () => {
-  for (const { target } of builtInTargets) {
+  for (const bundle of builtInTargets) {
+    const { target } = bundle;
     const jar = loomJar(target.mcVersion);
     it.skipIf(jar === undefined)(`each has JSON files in the ${target.mcVersion} jar`, async () => {
+      const vendored = await vendoredFolders(bundle);
       const names: string[] = [];
       unzipSync(new Uint8Array(await readFile(jar as string)), {
         filter: (file) => {
@@ -44,12 +78,18 @@ describe('the live views data folders in the client jar (ADR 0120 D11)', () => {
         const count = names.filter(
           (name) => name.startsWith(`data/minecraft/${folder}/`) && name.endsWith('.json'),
         ).length;
-        expect(count, folder).toBeGreaterThan(0);
+        if (vendored.has(folder)) expect(count, folder).toBeGreaterThan(0);
+        else expect(count, folder).toBe(0);
         total += count;
       }
-      // B600 counted 3,875 more files on 26.3 and B1157 2,042 recipes; a new snapshot may add some.
-      expect(total).toBeGreaterThan(5000);
-      expect(total).toBeLessThan(8000);
+      if (target.support === 'older') {
+        // An older version has fewer (1.21.11: 4,846, B1378): as many as its files.json lists.
+        expect(total).toBe(await vendoredCount(bundle, LIVE_VIEW_DATA_FOLDERS));
+      } else {
+        // B600 counted 3,875 more files on 26.3 and B1157 2,042 recipes; a new snapshot may add some.
+        expect(total).toBeGreaterThan(5000);
+        expect(total).toBeLessThan(8000);
+      }
       expect(names.some((name) => name.startsWith('data/minecraft/item_modifier/'))).toBe(false);
     });
   }

@@ -109,6 +109,18 @@ const LEFT_OUT_NAMES: Readonly<Record<string, string>> = {
   fill_layer: 'Layers of blocks',
   replace_single_block: 'Single replaced blocks',
   single_block_pillar: 'Pillars',
+  // The 1.21 line's own feature types (an older target's jar, B1378).
+  desert_well: 'Desert wells',
+  dripstone_cluster: 'Dripstone',
+  forest_rock: 'Boulders',
+  glowstone_blob: 'Glowstone',
+  ice_spike: 'Ice spikes',
+  kelp: 'Kelp',
+  nether_forest_vegetation: 'Nether plants',
+  sea_pickle: 'Sea pickles',
+  seagrass: 'Seagrass',
+  twisting_vines: 'Twisting vines',
+  weeping_vines: 'Weeping vines',
 };
 
 const MASS_NOUNS = new Set([
@@ -118,6 +130,9 @@ const MASS_NOUNS = new Set([
   'Bamboo',
   'Blue ice',
   'Sculk',
+  'Glowstone',
+  'Kelp',
+  'Seagrass',
 ]);
 
 /** The words for a type left out. */

@@ -17,6 +17,7 @@ import {
   PLACEMENT_MODIFIER_TYPES,
 } from '../src/features';
 import { mergeOrders } from '../src/features/order';
+import { LEGACY_FEATURE_TYPES, LEGACY_PLACEMENT_MODIFIERS } from '../src/legacy';
 import { forgetRegistries } from '../src/registries';
 import { forgetKeptStates } from '../src/world';
 import { hillsFiles, input } from './fixture';
@@ -653,14 +654,22 @@ describe('notes and additions', HEAVY, () => {
       const registries = JSON.parse(
         readFileSync(join(TARGETS, target, 'vendor', 'mcmeta', 'registries.json'), 'utf8'),
       ) as Record<string, string[]>;
-      expect([...(registries['worldgen/placement_modifier_type'] ?? [])].sort()).toEqual(
-        [...PLACEMENT_MODIFIER_TYPES].sort(),
+      // A target of the 1.21 line (B1378) names its configured features `configured_feature`, so
+      // its feature types are the registry `worldgen/feature`; its older names are read as a 26.x
+      // type (`legacy.ts`), and the 26.x types it lacks are not asked of it.
+      const older = 'worldgen/configured_feature' in registries;
+      const modifiers = (registries['worldgen/placement_modifier_type'] ?? []).map(
+        (t) => LEGACY_PLACEMENT_MODIFIERS[t] ?? t,
       );
-      for (const type of registries['worldgen/feature_type'] ?? []) {
-        if (FEATURE_TYPES.includes(type)) continue;
+      if (older) expect(modifiers.filter((t) => !PLACEMENT_MODIFIER_TYPES.includes(t))).toEqual([]);
+      else expect([...modifiers].sort()).toEqual([...PLACEMENT_MODIFIER_TYPES].sort());
+      const featureTypes = registries[older ? 'worldgen/feature' : 'worldgen/feature_type'] ?? [];
+      expect(featureTypes.length).toBeGreaterThan(0);
+      for (const type of featureTypes) {
+        if (FEATURE_TYPES.includes(type) || type in LEGACY_FEATURE_TYPES) continue;
         expect(leftOutWords(type), type).not.toMatch(/this kind of feature/);
       }
-      for (const type of FEATURE_TYPES) expect(registries['worldgen/feature_type']).toContain(type);
+      if (!older) for (const type of FEATURE_TYPES) expect(featureTypes).toContain(type);
     }
   });
 

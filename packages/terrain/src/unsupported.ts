@@ -6,6 +6,8 @@
  * file that is missing, so the views can name them (never dropped silently). The known types and
  * fields are deepslate 0.27.3's (read from its MIT source) plus the engine's own and the
  * extensions' (`extensions/index.ts`). A type drawn only about right is noted with `aboutRight`.
+ * The 1.21 line's names (an older target's jar, B1378) are read as their 26.x shape first
+ * (`legacy.ts`, through the pre-pass), so they are known, never listed.
  *
  * Carvers are not walked here: a world draws its land without them unless a request carves, so
  * the carvers stage notes them per carving request (`carvers/index.ts`): `minecraft:cave` and
@@ -15,6 +17,7 @@
 
 import type { Unsupported } from './api';
 import { conditionTypes, densityFunctionTypes, ruleTypes } from './extensions';
+import { legacyNoise, legacyNoiseSettings } from './legacy';
 import { prepassDensityFunction, prepassRule, shortType } from './prepass';
 import { FOLDERS, type WorldFiles, withNamespace } from './registries';
 
@@ -261,8 +264,12 @@ export class Walker {
     this.add({ kind: 'field', type, where, drawnInstead: DRAWN_INSTEAD.field });
   }
 
-  /** A noise settings file (named or inline). */
-  noiseSettings(json: unknown, where: string): void {
+  /**
+   * A noise settings file (named or inline), with 1.21's names read as their 26.x shape first
+   * (`legacy.ts`; B1378), as the engine reads it.
+   */
+  noiseSettings(raw: unknown, where: string): void {
+    const json = legacyNoiseSettings(raw);
     if (!isObject(json)) return;
     for (const key of Object.keys(json)) {
       if (!SETTINGS_FIELDS.has(key) && !SETTINGS_NOT_LAND.has(key)) {
@@ -311,7 +318,7 @@ export class Walker {
     const id = withNamespace(json);
     if (this.seen.has(`noise ${id}`)) return;
     this.seen.add(`noise ${id}`);
-    const file = this.files.get(FOLDERS.noise, id);
+    const file = legacyNoise(this.files.get(FOLDERS.noise, id));
     if (file === undefined) {
       this.missing(FOLDERS.noise, id, where);
       return;

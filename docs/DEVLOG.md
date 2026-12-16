@@ -23169,3 +23169,21 @@ Next
 **Next**
 - `app/src/main/platform/try-it-worlds.ts` picks the target nearest a world's data version, now 1.21.11, which has no building facts: worlds of data version 4671 or older cannot be read in Try it, on 26.x installs too (listed under B1379).
 - sim, ai, core, search, terrain, interop and buildings were not run against 1.21.11 in this brief.
+## 2026-12-16 — executor — B1378: coverage, the audits' lines and the terrain preview on 1.21.11
+
+**What**
+- `tools/coverage-check` honours `folders.dataRenamed` (plugin API 1.54.0): lowered paths and the kinds' registries are renamed as the host renames them, so 1.21.11's `worldgen/configured_feature` and `configured_carver` (folders and registries) match `minecraft:worldgen/feature` and `minecraft:worldgen/carver`. The tool exits 0 on all three targets; `reasons.json` needs no new line (1.21.11's code registries `block_type` and `loot_number_provider_type` are not rows: no folder or kind names them). Four new tests.
+- `@msm/terrain` reads the 1.21 line's names (`src/legacy.ts`): 1.21 density function types (the four cache markers, `y_clamped_gradient`, `invert`, `shifted_noise`, `weird_scaled_sampler`, `end_islands`), noises (`firstOctave` and `amplitudes` with the `legacy` normalisation), noise settings (`surface_rule`, aquifers and ore veins from the router's fields, `interpolated` cell sizes from `size_horizontal` and `size_vertical`), the folders `configured_feature` and `configured_carver`, and features (provider names, `random_offset`, `random_patch` and the flower patches, a tree's `dirt_provider`). The pre-pass, the walker and the world files read them; a file already in the 26.x shape is unchanged.
+- The End draws its ground on 1.21.11. With the same seed, 1.21.11's files and 26.4's give the same density within 5.6e-7 and the same blocks in a chunk of each dimension (`test/legacy.test.ts`, skipped without both jars).
+- B1374's `LEFT_OUT` guard is gone from `test/vanilla-jar.ts`: all 11 vanilla cases pass on 1.21.11, and the 26.x cases are unchanged. The terrain suite passes in full: 749 passed, 19 skipped, with three 1.21.11 jar cases added to the features tests (forest: 447 logs, 5,199 leaves, 89 grass; 26.4 gives 487, 5,299 and 72).
+- Terrain tests scoped by the fact they test: the designer parity fixture covers targets with `src/designer.ts`; the placement and feature type lists read 1.21's registry names; the rule test floor is now 6, the number 1.21.11 has. Eleven 1.21 feature types got plain words.
+- The four open B1378 app tests pass, and their rows are gone from `docs/reference/older-versions-open-tests.md`. The Change something in Minecraft catalogue's probe renames lowered paths with `dataRenamed`. The jar folder tests ask for a folder only where the target's vendored `files.json` lists files. The day strip expects the structured attributes the target names.
+
+**Decisions**
+- No live view needed an older-version line: no view fails on 1.21.11. The day strip draws the attributes the schema names, and a jar folder 1.21.11 lacks reads as "not found".
+- The 1.21 shapes are rewritten into 26.x shapes inside the engine rather than learned by a second set of parsers, so one engine draws both.
+
+**Next**
+- `packages/targets/mc-1.21.11/src/target.ts`'s `terrainPreview` comment still says the End draws no ground (B1378); `approximate` stays `['end']`, as on 26.x.
+- A terrain parity fixture on 1.21.11 is a finding for the close (out of scope).
+- `packages/terrain/CLAUDE.md` could list `src/legacy.ts` among its contents.

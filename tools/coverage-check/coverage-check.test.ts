@@ -8,9 +8,11 @@ import {
   checkedRegistries,
   folderOf,
   formatTable,
+  kindRegistryOn,
   loadTargetInput,
   type Reason,
   reasonCounts,
+  renamedPath,
   type TargetInput,
   vanillaFolders,
 } from './check.ts';
@@ -189,5 +191,77 @@ describe('checkCoverage on made-up targets', () => {
       reason('data/x'),
     ]);
     expect(result.invalid).toEqual(['data/x: listed twice']);
+  });
+});
+
+describe('a target that reads some data paths under other names (folders.dataRenamed, B1378)', () => {
+  const renaming = builtInTargets.filter((bundle) => bundle.target.folders.dataRenamed);
+  const plain = builtInTargets.filter((bundle) => !bundle.target.folders.dataRenamed);
+  const renamed = {
+    ...facts,
+    folders: {
+      ...facts.folders,
+      dataRenamed: {
+        'worldgen/feature': 'worldgen/configured_feature',
+        'tags/worldgen/feature': 'tags/worldgen/configured_feature',
+      },
+    },
+  };
+
+  it('renames a path by its longest whole-segment key and leaves others as they are', () => {
+    expect(renamedPath('worldgen/feature/a.json', renamed)).toBe(
+      'worldgen/configured_feature/a.json',
+    );
+    expect(renamedPath('tags/worldgen/feature/a.json', renamed)).toBe(
+      'tags/worldgen/configured_feature/a.json',
+    );
+    expect(renamedPath('worldgen/feature_thing/a.json', renamed)).toBe(
+      'worldgen/feature_thing/a.json',
+    );
+    expect(renamedPath('worldgen/biome/a.json', renamed)).toBe('worldgen/biome/a.json');
+    const { dataRenamed: _renamed, ...plainFolders } = facts.folders;
+    const unrenamed = { ...facts, folders: plainFolders };
+    expect(renamedPath('worldgen/feature/a.json', unrenamed)).toBe('worldgen/feature/a.json');
+  });
+
+  it('matches the renamed folder and registry to the kind that writes them', async () => {
+    const kind = allKinds(builtInPlugins).find((k) => k.id === 'minecraft:worldgen/feature');
+    expect(kind && kindRegistryOn(kind, renamed)).toBe('worldgen/configured_feature');
+    const result = await checkCoverage(
+      [
+        {
+          facts: renamed,
+          paths: ['data/minecraft/worldgen/configured_feature/a.json'],
+          registries: ['worldgen/configured_feature', 'worldgen/feature'],
+        },
+      ],
+      builtInPlugins,
+      [],
+    );
+    expect(result.unexplained).toEqual([]);
+    const kindsOf = (entry: string) => result.rows.find((row) => row.entry === entry)?.kinds;
+    expect(kindsOf('data/worldgen/configured_feature')).toEqual(['minecraft:worldgen/feature']);
+    expect(kindsOf('registry/worldgen/configured_feature')).toEqual(['minecraft:worldgen/feature']);
+    expect(kindsOf('registry/worldgen/feature')).toBeUndefined();
+  });
+
+  it.each(renaming.map((bundle) => [bundle.target.id, bundle] as const))(
+    'matches every renamed folder of %s to a kind',
+    async (_id, bundle) => {
+      const result = await checkCoverage([await loadTargetInput(bundle)], builtInPlugins, []);
+      const folders = new Set(vanillaFolders(await loadTargetInput(bundle)));
+      for (const to of Object.values(bundle.target.folders.dataRenamed ?? {})) {
+        const entry = `data/${to}`;
+        if (!folders.has(entry)) continue;
+        expect(result.rows.find((row) => row.entry === entry)?.kinds.length).toBeGreaterThan(0);
+      }
+    },
+    120_000,
+  );
+
+  it('changes nothing on a target that renames nothing', () => {
+    for (const bundle of plain) {
+      expect(renamedPath('worldgen/feature/a.json', bundle.target)).toBe('worldgen/feature/a.json');
+    }
   });
 });

@@ -8,6 +8,7 @@
 
 import { Identifier, NormalNoise, WorldgenRegistries } from 'deepslate/worldgen';
 import type { WorldgenFiles } from './api';
+import { LEGACY_FOLDERS, legacyFeature, legacyNoise } from './legacy';
 import type { DensityParser } from './parser';
 import { prepassDensityFunction } from './prepass';
 
@@ -60,28 +61,55 @@ export function hashText(text: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
 }
 
+/** The feature folders, whose 1.21 files are read in their 26.x shape (`legacy.ts`; B1378). */
+const FEATURES = new Set(['worldgen/feature', 'worldgen/placed_feature']);
+
 function normalised(
   map: Readonly<Record<string, unknown>> | undefined,
+  folder: string,
 ): ReadonlyMap<string, unknown> | undefined {
   if (!map) return undefined;
   const out = new Map<string, unknown>();
-  for (const [id, json] of Object.entries(map)) out.set(withNamespace(id), json);
+  const read =
+    folder === FOLDERS.noise ? legacyNoise : FEATURES.has(folder) ? legacyFeature : undefined;
+  for (const [id, json] of Object.entries(map)) {
+    out.set(withNamespace(id), read ? read(json) : json);
+  }
   return out;
 }
 
-/** The world's files: the project's over vanilla's, by folder key and id. */
+/**
+ * The files of one side by the engine's folder keys: a 1.21 folder (`worldgen/configured_feature`,
+ * `LEGACY_FOLDERS`; B1378) is read under its 26.x key when the side has no folder of that key.
+ */
+function byEngineFolder(
+  files: Readonly<Record<string, Readonly<Record<string, unknown>> | undefined>>,
+): [string, Readonly<Record<string, unknown>> | undefined][] {
+  const out: [string, Readonly<Record<string, unknown>> | undefined][] = [];
+  for (const [folder, map] of Object.entries(files)) {
+    const modern = LEGACY_FOLDERS[folder];
+    if (modern !== undefined && files[modern] !== undefined) continue;
+    out.push([modern ?? folder, map]);
+  }
+  return out;
+}
+
+/**
+ * The world's files: the project's over vanilla's, by folder key and id. A 1.21 noise or feature
+ * file is read in its 26.x shape and a 1.21 folder under its 26.x key (`legacy.ts`; B1378).
+ */
 export class WorldFiles {
   private readonly project = new Map<string, ReadonlyMap<string, unknown>>();
   private readonly vanilla = new Map<string, ReadonlyMap<string, unknown>>();
   private readonly hashes = new Map<string, string>();
 
   constructor(files: WorldgenFiles) {
-    for (const [folder, map] of Object.entries(files.project)) {
-      const n = normalised(map);
+    for (const [folder, map] of byEngineFolder(files.project)) {
+      const n = normalised(map, folder);
       if (n) this.project.set(folder, n);
     }
-    for (const [folder, map] of Object.entries(files.vanilla ?? {})) {
-      const n = normalised(map);
+    for (const [folder, map] of byEngineFolder(files.vanilla ?? {})) {
+      const n = normalised(map, folder);
       if (n) this.vanilla.set(folder, n);
     }
   }

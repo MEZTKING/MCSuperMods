@@ -63,7 +63,11 @@ describe('the attribute types from the schema (B626)', () => {
     expect(builtInTargets.length).toBeGreaterThanOrEqual(2);
     for (const bundle of builtInTargets) {
       const id = bundle.target.id;
-      expect(kinds(id).structured?.sort()).toEqual(STRUCTURED);
+      // Of the seven, those the target's game has (`worldgen.environmentAttributes`): 1.21.11
+      // has five, without `natural_mob_spawns` and `straw_bed_rule` (B1378); the strip draws
+      // what the target names and leaves the rest out.
+      const names = bundle.target.worldgen.environmentAttributes ?? STRUCTURED;
+      expect(kinds(id).structured?.sort()).toEqual(STRUCTURED.filter((a) => names.includes(a)));
       expect(table(id).easings).toHaveLength(32);
     }
   });

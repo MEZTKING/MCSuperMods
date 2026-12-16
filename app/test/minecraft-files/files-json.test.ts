@@ -50,7 +50,12 @@ describe('every file of Minecraft is offered or named (ADR 0150 D1)', () => {
         });
       }
       expect([...unplaced].sort()).toEqual([]);
-      expect(offered).toBeGreaterThan(20_000);
+      // An older version has fewer files (1.21.11: 16,741 of 21,240 offered, B1378).
+      if (bundle.target.support === 'older') {
+        expect(offered).toBeGreaterThan(Object.keys(files.files).length * 0.75);
+      } else {
+        expect(offered).toBeGreaterThan(20_000);
+      }
       // Every rule but the newer targets' own is used on some target.
       expect(usedRules.has('sound-files')).toBe(true);
     });

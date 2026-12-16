@@ -256,9 +256,14 @@ const designs = (
   JSON.parse(readFileSync(join(FIXTURE, 'designs.json'), 'utf8')) as { designs: DesignEntry[] }
 ).designs;
 
-/** The target packages (`packages/targets/mc-*`): the fixture has a folder for each. */
+/**
+ * The target packages with the World designer's facts (`packages/targets/mc-*` with a
+ * `src/designer.ts`): the fixture has a folder for each. An older target without them (the World
+ * designer on 1.21.11 is a reserve, ADR 0158) has none (B1378).
+ */
 const TARGET_IDS = readdirSync(TARGET_SOURCES)
   .filter((name) => name.startsWith('mc-'))
+  .filter((name) => existsSync(join(TARGET_SOURCES, name, 'src', 'designer.ts')))
   .sort();
 const TARGETS = TARGET_IDS.filter((t) => existsSync(join(FIXTURE, t, 'expectations.json')));
 /** The target whose biome cells are gated (the default; B920 S10). */

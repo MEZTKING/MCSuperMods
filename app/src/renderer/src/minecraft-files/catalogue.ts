@@ -213,10 +213,36 @@ async function probe(
       data: await startData(kind, target),
       now: () => '1970-01-01T00:00:00.000Z',
     });
-    return placeFromOutput(kind, await kind.lower(element, target), path);
+    const files = await kind.lower(element, target);
+    return placeFromOutput(
+      kind,
+      files.map((file) => ({ ...file, path: renamedDataPath(file.path, target) })),
+      path,
+    );
   } catch {
     return null;
   }
+}
+
+/**
+ * A lowered file's pack path as the target's game reads it: a data path under a key of
+ * `folders.dataRenamed` (plugin API 1.54.0, ADR 0158 A4; the longest key, whole segments) moved
+ * to its value, as the host moves lowered files, so a kind's folder on an older target is the
+ * folder its Minecraft has (the older target's `worldgen/configured_feature`; B1378).
+ */
+function renamedDataPath(path: string, target: TargetFacts): string {
+  const renamed = target.folders.dataRenamed;
+  if (renamed === undefined) return path;
+  const parts = path.split('/');
+  if (parts[0] !== 'data' || parts.length < 3) return path;
+  const rest = parts.slice(2).join('/');
+  let best: string | undefined;
+  for (const key of Object.keys(renamed)) {
+    if (rest !== key && !rest.startsWith(`${key}/`)) continue;
+    if (best === undefined || key.length > best.length) best = key;
+  }
+  if (best === undefined) return path;
+  return `data/${parts[1]}/${renamed[best]}${rest.slice(best.length)}`;
 }
 
 /** The file name of `name` without its extension (`sounds.json` is `sounds`). */

@@ -69,6 +69,11 @@ export function makeDensityParser(options: {
   readonly hasFunction: (id: string) => boolean;
   readonly hasNoise: (id: string) => boolean;
   readonly extensions?: readonly unknown[];
+  /**
+   * The cell size of an `interpolated` node that names none: 1.21's noise settings give it as
+   * `size_horizontal` and `size_vertical` (`legacy.ts` `legacyCellSize`; B1378). 4 and 4 without.
+   */
+  readonly cell?: { readonly xz: number; readonly y: number };
 }): DensityParser {
   const extensions = densityTypesFrom(options.extensions ?? densityFunctionTypes);
   const parse: DensityParser = (json) => {
@@ -89,8 +94,8 @@ export function makeDensityParser(options: {
     if (type === 'interpolated') {
       return new CellInterpolated(
         parse(node.input ?? node.argument),
-        readInt(node.cell_size_xz, 4),
-        readInt(node.cell_size_y, 4),
+        readInt(node.cell_size_xz, options.cell?.xz ?? 4),
+        readInt(node.cell_size_y, options.cell?.y ?? 4),
         options.range,
       );
     }

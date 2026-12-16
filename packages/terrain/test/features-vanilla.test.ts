@@ -28,6 +28,8 @@ const RUNS = Number(process.env.TERRAIN_SPEED_RUNS ?? 3);
 /** The feature folders of a jar (`vanilla-jar.ts` reads the terrain folders only). */
 const FEATURE_FOLDERS = new Map([
   ['worldgen/feature', 2],
+  // A 1.21 jar's configured features (the engine reads them as `worldgen/feature`, B1378).
+  ['worldgen/configured_feature', 2],
   ['worldgen/placed_feature', 2],
   ['worldgen/block_state_provider', 2],
   ['tags/block', 2],

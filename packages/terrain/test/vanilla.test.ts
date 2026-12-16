@@ -23,6 +23,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { buildColumns, createTerrainWorld, sampleBiomes } from '../src';
 import { correctedTypes } from '../src/extensions/corrections';
 import { ChunkFill, HeightSearch } from '../src/fill';
+import { isLegacyNoiseSettings, legacyCellSize, legacyNoise } from '../src/legacy';
 import { prepassDensityFunction, prepassNoiseSettings, shortType } from '../src/prepass';
 import { forgetRegistries } from '../src/registries';
 import type { EngineWorld } from '../src/world';
@@ -35,12 +36,22 @@ afterEach(() => forgetRegistries());
 
 const corrected = new Map(correctedTypes.map((t) => [t.type, t]));
 
-/** deepslate's parser, with the types B581 corrects (`extensions/corrections.ts`) taken over. */
+/** The cell size an `interpolated` without one takes (1.21's noise settings; B1378). */
+let stockCell: { xz: number; y: number } | undefined;
+
+/**
+ * deepslate's parser, with the types B581 corrects (`extensions/corrections.ts`) taken over and a
+ * 1.21 `interpolated` given its settings' cell size, as deepslate reads only explicit sizes.
+ */
 function stockParse(json: unknown): DensityFunction {
   if (typeof json === 'object' && json !== null && !Array.isArray(json)) {
-    const node = json as Record<string, unknown>;
+    let node = json as Record<string, unknown>;
     const type = corrected.get(shortType(node.type) ?? '');
     if (type) return type.parse(node, stockParse);
+    if (shortType(node.type) === 'interpolated' && stockCell && !('cell_size_xz' in node)) {
+      node = { ...node, cell_size_xz: stockCell.xz, cell_size_y: stockCell.y };
+    }
+    return DensityFunction.fromJson(node, stockParse);
   }
   return DensityFunction.fromJson(json, stockParse);
 }
@@ -53,7 +64,7 @@ function stockState(vanilla: ReturnType<typeof readJarWorldgen>, settingsId: str
   const noises = WorldgenRegistries.NOISE;
   noises.clear();
   for (const [id, json] of Object.entries(vanilla['worldgen/noise'] ?? {})) {
-    noises.register(Identifier.parse(id), NormalNoise.fromJson(json));
+    noises.register(Identifier.parse(id), NormalNoise.fromJson(legacyNoise(json)));
   }
   const functions = WorldgenRegistries.DENSITY_FUNCTION;
   functions.clear();
@@ -61,6 +72,7 @@ function stockState(vanilla: ReturnType<typeof readJarWorldgen>, settingsId: str
     functions.register(Identifier.parse(id), () => stockParse(prepassDensityFunction(json)));
   }
   const settingsJson = vanilla['worldgen/noise_settings']?.[settingsId];
+  stockCell = legacyCellSize(settingsJson);
   const settings = NoiseGeneratorSettings.fromJson(prepassNoiseSettings(settingsJson));
   forgetRegistries();
   return { settings, randomState: new RandomState(settings, seed) };
@@ -115,12 +127,18 @@ describe.skipIf(jars.length === 0)('vanilla files from the Loom jars', { timeout
         }
         // What the spike found missing (WS1) and B581 did not add, or drew only about right
         // (bandlands, ore_vein), and the flat world's buildings; nothing else.
+        // A 1.21 jar (B1378) writes its surface rules inline, so the snow condition `temperature`
+        // (drawn about right) is reached by name, where the 26.x files reach it through a rule file.
+        const legacy = isLegacyNoiseSettings(
+          vanilla['worldgen/noise_settings']?.['minecraft:overworld'],
+        );
         expect([...seen].sort()).toEqual([
           'biome_source multi_noise.preset',
           'chunk_generator minecraft:debug',
           'debug',
           'field flat.structure_overrides',
           'flat',
+          ...(legacy ? ['material_condition minecraft:temperature'] : []),
           'material_rule minecraft:bandlands',
           'material_rule minecraft:ore_vein',
           'noise',
