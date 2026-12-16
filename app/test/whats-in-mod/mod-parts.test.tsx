@@ -164,18 +164,36 @@ describe('About this mod', () => {
     expect(screen.getByTestId('mod-card-breaks').textContent).toContain('Msm old');
   });
 
-  it('gives a NeoForge mod’s line', () => {
+  it('gives a NeoForge mod no line where Play runs it, and the reason where it cannot', () => {
+    const info = fabricInfo();
+    const neo = read({
+      ...info,
+      mod: { ...info.mod, mixins: [], meta: [meta({ loader: 'neoforge', id: 'msm_neo' })] },
+    });
+    const { unmount } = render(
+      <ModCard file={neo} target={{ mcVersion: '99.0', neoforge: 'beta' }} />,
+    );
+    expect(screen.queryByTestId('mod-card-loader')).toBeNull();
+    expect(screen.getByTestId('mod-card-meta').textContent).toContain('A NeoForge mod.');
+    unmount();
+    render(<ModCard file={neo} target={{ mcVersion: '1.90.1' }} />);
+    expect(screen.getByTestId('mod-card-loader').textContent).toBe(
+      'This is a NeoForge mod: MSM shows and changes its files; NeoForge has no build for Minecraft 1.90.1 yet, so test your changes in a NeoForge game.',
+    );
+  });
+
+  it('gives a Forge mod’s line', () => {
     const info = fabricInfo();
     render(
       <ModCard
         file={read({
           ...info,
-          mod: { ...info.mod, mixins: [], meta: [meta({ loader: 'neoforge', id: 'msm_neo' })] },
+          mod: { ...info.mod, mixins: [], meta: [meta({ loader: 'forge', id: 'msm_forged' })] },
         })}
       />,
     );
     expect(screen.getByTestId('mod-card-loader').textContent).toBe(
-      'This is a NeoForge mod: MSM shows and changes its files; Play runs Fabric mods only, so test your changes in a NeoForge game.',
+      'This is a Forge mod: MSM shows and changes its files; Play runs Fabric and NeoForge mods only, so test your changes in a Forge game.',
     );
   });
 

@@ -13,7 +13,8 @@
  * Test ids: `bring-in-review`, `bring-in-review-name`, `bring-in-what`, `bring-in-version-line`,
  * `bring-in-keep-original`, `bring-in-name`, `bring-in-folder`, `bring-in-change-folder`,
  * `bring-in-bring-it-in`, `bring-in-add-to-mod`, `bring-in-write-error`, `bring-in-back`,
- * `bring-in-licence`, `bring-in-where-from`, `bring-in-where-from-sentence`.
+ * `bring-in-licence`, `bring-in-where-from`, `bring-in-where-from-sentence`,
+ * `bring-in-add-neoforge` (a NeoForge mod going into a mod made for Fabric only, ADR 0159 D7).
  *
  * @packageDocumentation
  */
@@ -113,7 +114,7 @@ export interface ReviewStepProps {
 export function ReviewStep(props: ReviewStepProps) {
   const { review } = props;
   const { opened, report } = review;
-  const ids = { name: useId(), keep: useId() };
+  const ids = { name: useId(), keep: useId(), neoforge: useId() };
   const noCopy = noCopyReason(opened);
   const [keepOriginal, setKeepOriginal] = useState(noCopy === null);
   const [name, setName] = useState(() => reviewNameOf(review));
@@ -197,6 +198,12 @@ export function ReviewStep(props: ReviewStepProps) {
     [modOpen, add, review],
   );
   const [choices, setChoices] = useState<ReadonlyMap<string, AddChoice>>(() => new Map());
+  // A NeoForge mod into a mod made for Fabric only: NeoForge is added first, unless unticked.
+  const offersNeoForge = useMemo(
+    () => modOpen && add?.offersNeoForge?.(review) === true,
+    [modOpen, add, review],
+  );
+  const [addNeoForge, setAddNeoForge] = useState(true);
   const choose = (key: string, choice: AddChoice): void => {
     setChoices((held) => new Map(held).set(key, choice));
   };
@@ -333,6 +340,26 @@ export function ReviewStep(props: ReviewStepProps) {
               Add its files to {props.openMod.name} instead of making a new mod. Undo takes them all
               back out in one step.
             </p>
+            {offersNeoForge && props.openMod !== null && (
+              <label className="flex items-start gap-2 text-sm" htmlFor={ids.neoforge}>
+                <input
+                  id={ids.neoforge}
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={addNeoForge}
+                  disabled={busy}
+                  data-testid="bring-in-add-neoforge"
+                  onChange={(event) => setAddNeoForge(event.target.checked)}
+                />
+                <span className="flex flex-col">
+                  <span>Add NeoForge to {props.openMod.name} first</span>
+                  <span className="text-muted text-xs">
+                    This is a NeoForge mod, and {props.openMod.name} is made for Fabric only. With
+                    NeoForge added, {props.openMod.name} is made for both.
+                  </span>
+                </span>
+              </label>
+            )}
             {clashes.length > 0 && (
               <div className="flex flex-col gap-1" data-testid="bring-in-clashes">
                 <p className="m-0 text-sm">
@@ -372,7 +399,7 @@ export function ReviewStep(props: ReviewStepProps) {
                 onClick={() => {
                   if (add === undefined || busy) return;
                   const credit = found?.state === 'found' ? found.credit : undefined;
-                  finish(add.add(review, choices, credit));
+                  finish(add.add(review, choices, credit, offersNeoForge && addNeoForge));
                 }}
               >
                 Add to my open mod

@@ -1,5 +1,6 @@
 /**
- * **Bring in a modpack…**'s review, pure (ADR 0151 R3; B1343): a Modrinth modpack's index (read
+ * **Bring in a modpack…**'s review, pure (ADR 0151 R3; B1343; a NeoForge pack since ADR 0159 D7,
+ * B1416): a Modrinth modpack's index (read
  * by `@msm/interop`'s `readMrpackIndex` in the bring-in process) planned for MSM's targets by
  * `planModpackFromMrpack`, the mods Modrinth knows by SHA-512 made into the modpack's pinned
  * extra mods (ADR 0046 D6) with their licences in words, the files from the format's other
@@ -74,8 +75,15 @@ export interface ModpackReview {
   version: string;
   summary: string | null;
   targetId: string;
-  /** "Made for Minecraft <version> with Fabric Loader <version>." */
+  /** "Made for Minecraft <version> with Fabric Loader <version>." (or NeoForge's build). */
   madeFor: string;
+  /** The loader the modpack runs on: NeoForge for a NeoForge pack (ADR 0159 D7), else Fabric. */
+  loader: 'fabric' | 'neoforge';
+  /**
+   * A NeoForge pack's own NeoForge build, kept with the modpack as `fabricLoader` is (B1400 NQ11:
+   * often older than the version's pinned build); `null` for a Fabric pack.
+   */
+  neoforge: string | null;
   /**
    * The pack's own Fabric Loader version, kept with the modpack for its export (ADR 0151 F19,
    * B1351); `null` when it names none. Main keeps it only when it can compare it as a version.
@@ -160,6 +168,18 @@ function downloadOf(file: MrpackIndexFile, urls: readonly string[]): ModpackRevi
     hosts,
     file: { name: nameOf(file.path), urls: [...urls], sha512: file.sha512, size: file.fileSize },
   };
+}
+
+/** What the pack is made for, in words: its Minecraft, and its Fabric Loader or NeoForge build. */
+function madeForWords(plan: MrpackPlanReady): string {
+  if (plan.loader === 'neoforge') {
+    return plan.neoforge === null || plan.neoforge === undefined
+      ? `Made for Minecraft ${plan.minecraft} with NeoForge.`
+      : `Made for Minecraft ${plan.minecraft} with NeoForge ${plan.neoforge}.`;
+  }
+  return plan.fabricLoader === null
+    ? `Made for Minecraft ${plan.minecraft}; it names no loader, so it comes in with Fabric.`
+    : `Made for Minecraft ${plan.minecraft} with Fabric Loader ${plan.fabricLoader}.`;
 }
 
 /**
@@ -267,11 +287,10 @@ export function reviewModpack(
     summary:
       index.summary === undefined || index.summary.trim() === '' ? null : clip(index.summary),
     targetId: plan.targetId,
-    madeFor:
-      plan.fabricLoader === null
-        ? `Made for Minecraft ${plan.minecraft}; it names no loader, so it comes in with Fabric.`
-        : `Made for Minecraft ${plan.minecraft} with Fabric Loader ${plan.fabricLoader}.`,
-    fabricLoader: plan.fabricLoader,
+    madeFor: madeForWords(plan),
+    loader: plan.loader === 'neoforge' ? 'neoforge' : 'fabric',
+    neoforge: plan.loader === 'neoforge' ? (plan.neoforge ?? null) : null,
+    fabricLoader: plan.loader === 'neoforge' ? null : plan.fabricLoader,
     mods,
     downloads,
     leftOut,
@@ -314,6 +333,10 @@ export function modpackBringInRequest(
     ...(review.summary === null ? {} : { summary: review.summary }),
     targetId: review.targetId,
     ...(review.fabricLoader === null ? {} : { fabricLoader: review.fabricLoader }),
+    // A NeoForge pack comes in on NeoForge with its own build (ADR 0159 D7; B1415's members).
+    ...(review.loader === 'neoforge'
+      ? { loader: 'neoforge', ...(review.neoforge === null ? {} : { neoforge: review.neoforge }) }
+      : {}),
     mods: review.mods.map((entry) => entry.mod),
     kept,
   };

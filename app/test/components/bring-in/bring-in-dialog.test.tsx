@@ -502,6 +502,43 @@ describe('the review (ADR 0151 D4 to D7)', () => {
     expect(screen.queryByTestId('more-options-bring-in-review')).toBeNull();
   }, 30_000);
 
+  it('offers to add NeoForge to a mod made for Fabric only first, ticked (ADR 0159 D7)', async () => {
+    const user = userEvent.setup();
+    const addToMod = {
+      clashes: vi.fn(() => []),
+      offersNeoForge: vi.fn(() => true),
+      add: vi.fn<AddToMyMod['add']>(async () => 'Kept open for the test.'),
+    };
+    renderDialog(stubBringIn(madeUpDataPack()), { openMod: { name: 'Ruby' }, addToMod });
+    await user.click(screen.getByTestId('bring-in-choose-file'));
+    await screen.findByTestId('bring-in-review', {}, { timeout: 20_000 });
+    await user.click(screen.getByTestId('more-options-bring-in-review'));
+    const neoforge = screen.getByTestId('bring-in-add-neoforge') as HTMLInputElement;
+    expect(neoforge.checked).toBe(true);
+    expect(screen.getByText('Add NeoForge to Ruby first')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'This is a NeoForge mod, and Ruby is made for Fabric only. With NeoForge added, Ruby is made for both.',
+      ),
+    ).toBeTruthy();
+    await user.click(screen.getByTestId('bring-in-add-to-mod'));
+    expect(addToMod.add.mock.calls[0]?.[3]).toBe(true);
+    await user.click(neoforge);
+    await user.click(screen.getByTestId('bring-in-add-to-mod'));
+    expect(addToMod.add.mock.calls[1]?.[3]).toBe(false);
+    cleanup();
+    // Nothing offered (a Fabric pack, or a mod made for NeoForge already): no box, no NeoForge.
+    const plain = { clashes: vi.fn(() => []), add: vi.fn<AddToMyMod['add']>(async () => null) };
+    renderDialog(stubBringIn(madeUpDataPack()), { openMod: { name: 'Ruby' }, addToMod: plain });
+    await user.click(screen.getByTestId('bring-in-choose-file'));
+    await screen.findByTestId('bring-in-review', {}, { timeout: 20_000 });
+    // More options stays open as the user left it.
+    expect(screen.getByTestId('bring-in-add-to-mod')).toBeTruthy();
+    expect(screen.queryByTestId('bring-in-add-neoforge')).toBeNull();
+    await user.click(screen.getByTestId('bring-in-add-to-mod'));
+    expect(plain.add.mock.calls[0]?.[3]).toBe(false);
+  }, 30_000);
+
   it('asks Modrinth where a file came from only on the press, and fills the licence', async () => {
     const user = userEvent.setup();
     const made = madeUpDataPack();

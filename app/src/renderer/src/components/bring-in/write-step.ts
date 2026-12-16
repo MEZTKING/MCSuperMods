@@ -10,8 +10,10 @@
  * @packageDocumentation
  */
 
-import type { ElementKindRegistry } from '@msm/core';
+import type { ElementKindRegistry, ProjectLoader } from '@msm/core';
+import { LOADERS_SETTING, projectLoaders } from '@msm/core/loaders';
 import { readTga, TgaError } from '@msm/interop';
+import type { TargetFacts } from '@msm/plugin-api';
 import type { BringInPlatform } from '../../../../shared/bring-in';
 import {
   type AddChoice,
@@ -31,7 +33,7 @@ import {
   type SourceRecord,
   sourceRecordJson,
 } from '../../bring-in/source-record';
-import { writeNewMod } from '../../bring-in/write';
+import { broughtInLoaders, writeNewMod } from '../../bring-in/write';
 import { encodePng } from '../../liveviews/looks/banner/pixels';
 import type { OpenOutcome } from '../../session/project-session';
 import { modrinthPageUrl } from './ResultCard';
@@ -169,6 +171,8 @@ export interface WriteStepDeps {
   show?(root: string): void;
   /** The open mod, for Add to my open mod (the session). */
   readonly host: BringInSessionHost;
+  /** MSM's versions (`session.availableTargets`): a NeoForge mod comes in for NeoForge where one has it. */
+  readonly targets?: readonly Pick<TargetFacts, 'id' | 'neoforge'>[];
 }
 
 /** **Bring it in** over `writeNewMod`: `null` when written and opened, else the sentence to show. */
@@ -190,12 +194,26 @@ export async function bringItInWith(
       registry: deps.registry,
       plugins: deps.plugins,
       source: sourceRecordOf(review, choice.credit),
+      ...loadersOf(deps, review),
       handle: review.opened.handle,
       parent: choice.parent,
       keepOriginal: choice.keepOriginal,
     },
   );
   return outcome.ok ? null : outcome.reason;
+}
+
+/** A NeoForge mod's loaders for the new mod (ADR 0159 D7), as `writeNewMod`'s input takes them. */
+function loadersOf(
+  deps: Pick<WriteStepDeps, 'targets'>,
+  review: Pick<BringInReview, 'opened' | 'plan'>,
+): { loaders?: ProjectLoader[] } {
+  const target = deps.targets?.find((each) => each.id === review.plan.target.targetId);
+  const loaders = broughtInLoaders(
+    review.opened.identity.kind,
+    deps.targets === undefined ? undefined : (target ?? {}),
+  );
+  return loaders === undefined ? {} : { loaders };
 }
 
 /** The things of the pack that meet the open mod's own (D7), or none with no mod open. */
@@ -205,20 +223,44 @@ export function clashesWith(deps: Pick<WriteStepDeps, 'host'>, review: BringInRe
   return addToModClashes(review.plan, project, (kind) => deps.host.registry.idSpacesFor(kind));
 }
 
-/** **Add to my open mod** over `addToMod`: one undo step; `null` when done, else the sentence. */
+/**
+ * The open mod's loaders with NeoForge added, when a NeoForge mod's files go into a mod made for
+ * Fabric only on a version with NeoForge (ADR 0159 D7: **Add NeoForge to <mod> first**); `null`
+ * otherwise (no mod open, not a NeoForge mod, the mod has NeoForge, or its version has none).
+ */
+export function neoforgeOffer(
+  deps: Pick<WriteStepDeps, 'host' | 'targets'>,
+  review: Pick<BringInReview, 'opened'>,
+): ProjectLoader[] | null {
+  const project = deps.host.snapshot.project;
+  if (project === null || review.opened.identity.kind !== 'neoforge-mod') return null;
+  const loaders = projectLoaders(project.settings);
+  if (loaders.includes('neoforge')) return null;
+  const target = deps.targets?.find((each) => each.id === project.targets[0]);
+  if (deps.targets !== undefined && target?.neoforge === undefined) return null;
+  return [...loaders, 'neoforge'];
+}
+
+/**
+ * **Add to my open mod** over `addToMod`: one undo step; `null` when done, else the sentence.
+ * With `addNeoForge`, NeoForge joins the mod's loaders in the same step ({@link neoforgeOffer}).
+ */
 export async function addToModWith(
   deps: WriteStepDeps,
   review: BringInReview,
   choices: ReadonlyMap<string, AddChoice>,
   credit: WhereFromCredit | undefined,
+  addNeoForge = false,
 ): Promise<string | null> {
   if (deps.host.snapshot.project === null) return 'Open a mod first.';
+  const loaders = addNeoForge ? neoforgeOffer(deps, review) : null;
   await addToMod(deps.host, {
     plan: review.plan,
     packName: reviewNameOf(review),
     read: (paths) => readReviewFiles(deps.bringIn, review, paths),
     choices,
     source: sourceRecordOf(review, credit),
+    ...(loaders === null ? {} : { settings: { [LOADERS_SETTING]: loaders } }),
   });
   return null;
 }

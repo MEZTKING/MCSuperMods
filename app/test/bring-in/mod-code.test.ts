@@ -155,10 +155,15 @@ describe('other loaders', () => {
       ['neoforge', 'MSM "Neo" Mod'],
     ]);
     expect(info?.mod.mixins).toEqual([]);
-    expect(loaderLine('neoforge')).toBe(
-      'This is a NeoForge mod: MSM shows and changes its files; Play runs Fabric mods only, so test your changes in a NeoForge game.',
+    // Play runs a NeoForge mod where its version has NeoForge (ADR 0159 D7): no line.
+    expect(loaderLine('neoforge')).toBeUndefined();
+    expect(loaderLine('neoforge', { mcVersion: '99.0', neoforge: 'beta' })).toBeUndefined();
+    expect(loaderLine('neoforge', { mcVersion: '1.90.1' })).toBe(
+      'This is a NeoForge mod: MSM shows and changes its files; NeoForge has no build for Minecraft 1.90.1 yet, so test your changes in a NeoForge game.',
     );
-    expect(loaderLine('forge')).toContain('in a Forge game.');
+    expect(loaderLine('forge')).toBe(
+      'This is a Forge mod: MSM shows and changes its files; Play runs Fabric and NeoForge mods only, so test your changes in a Forge game.',
+    );
   });
 
   it('reads a Quilt jar and gives its line', async () => {

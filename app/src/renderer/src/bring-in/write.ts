@@ -22,10 +22,13 @@ import {
   createEmptyProject,
   type Element,
   type ElementKindRegistry,
+  LOADERS_SETTING,
   type Project,
+  type ProjectLoader,
   projectFilesOf,
 } from '@msm/core';
-import type { ElementKind } from '@msm/plugin-api';
+import type { PackKind } from '@msm/interop';
+import type { ElementKind, TargetFacts } from '@msm/plugin-api';
 import type {
   BringInOpened,
   BringInPlanCopy,
@@ -216,6 +219,11 @@ export interface NewModInput {
   readonly plugins: readonly string[];
   /** The source record (D13), or `null` when nothing is known of where it came from. */
   readonly source: SourceRecord | null;
+  /**
+   * The new mod's loaders (`settings['msm.loaders']`): NeoForge for a NeoForge mod (ADR 0159
+   * D7, `broughtInLoaders`); absent: Fabric's, with nothing written.
+   */
+  readonly loaders?: readonly ProjectLoader[];
   /** Clock for the elements' timestamps. */
   readonly now?: () => string;
 }
@@ -225,6 +233,21 @@ export interface NotWritten {
   /** Its path in the pack. */
   readonly path: string;
   readonly reason: string;
+}
+
+/**
+ * The loaders a mod made from a brought-in one is for (ADR 0159 D7, B1416; here, not in
+ * `loaders.ts`, so the dialog's and the page's chunks share no new one): NeoForge for a
+ * NeoForge mod on a version with NeoForge (`target` absent: not known, taken as with), so Play
+ * runs it, its add-on and its changed copy in a NeoForge instance; `undefined` for every other,
+ * which stays Fabric's with nothing written (ADR 0159 D12).
+ */
+export function broughtInLoaders(
+  kind: PackKind,
+  target?: Pick<TargetFacts, 'neoforge'>,
+): ProjectLoader[] | undefined {
+  if (kind !== 'neoforge-mod') return undefined;
+  return target === undefined || target.neoforge !== undefined ? ['neoforge'] : undefined;
 }
 
 /** The plan for `bringIn:writeProject`, and the project it writes. */
@@ -264,6 +287,9 @@ export function newModFiles(input: NewModInput): NewModFiles {
     plugins: [...input.plugins],
   });
   if (input.source !== null) project.settings = writeSourceRecord({}, input.source);
+  if (input.loaders !== undefined) {
+    project.settings = { ...project.settings, [LOADERS_SETTING]: [...input.loaders] };
+  }
 
   const notWritten: NotWritten[] = [];
   const copies: BringInPlanCopy[] = [];

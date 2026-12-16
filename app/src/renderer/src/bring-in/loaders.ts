@@ -1,12 +1,13 @@
 /**
- * Mod loaders in words (ADR 0151 D10; B1250): the loader's name, the line a Quilt, Forge or
- * NeoForge mod's card says (MSM shows and changes its files; Play runs Fabric mods only), the
- * kinds of entry point a mod names, and the mods it needs. Pure.
+ * Mod loaders in words (ADR 0151 D10; B1250): the loader's name, the line a Quilt or Forge mod's
+ * card says (MSM shows and changes its files; Play runs Fabric and NeoForge mods only, ADR 0159
+ * D7, B1416), the kinds of entry point a mod names, and the mods it needs. Pure.
  *
  * @packageDocumentation
  */
 
 import type { ModDependency, ModLoader } from '@msm/interop';
+import type { TargetFacts } from '@msm/plugin-api';
 
 /** A loader's name in words. */
 export function loaderWords(loader: ModLoader): string {
@@ -23,13 +24,22 @@ export function loaderWords(loader: ModLoader): string {
 }
 
 /**
- * The card's line for a mod of another loader than Fabric (D10), or `undefined` for a Fabric
- * mod (Play runs it).
+ * The card's line for a mod Play does not run, or `undefined` for one it runs: a Fabric mod, and
+ * a NeoForge mod on a version with NeoForge (ADR 0159 D7: Play runs it in a NeoForge instance).
+ * A NeoForge mod on a version without NeoForge says so; a Quilt or Forge mod says Play runs
+ * Fabric and NeoForge mods only (D10).
  */
-export function loaderLine(loader: ModLoader): string | undefined {
+export function loaderLine(
+  loader: ModLoader,
+  target?: Pick<TargetFacts, 'mcVersion' | 'neoforge'>,
+): string | undefined {
   if (loader === 'fabric') return undefined;
   const name = loaderWords(loader);
-  return `This is a ${name} mod: MSM shows and changes its files; Play runs Fabric mods only, so test your changes in a ${name} game.`;
+  if (loader === 'neoforge') {
+    if (target === undefined || target.neoforge !== undefined) return undefined;
+    return `This is a NeoForge mod: MSM shows and changes its files; NeoForge has no build for Minecraft ${target.mcVersion} yet, so test your changes in a NeoForge game.`;
+  }
+  return `This is a ${name} mod: MSM shows and changes its files; Play runs Fabric and NeoForge mods only, so test your changes in a ${name} game.`;
 }
 
 /** Entry point kinds of the loaders themselves, in words. */

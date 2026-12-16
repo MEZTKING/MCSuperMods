@@ -221,6 +221,97 @@ export function madeUpSignedModJar(): Uint8Array {
   ]);
 }
 
+/** The made-up NeoForge mod's nested jar's path (NeoForge's jar-in-jar folder, B1400 S7). */
+export const MADE_UP_NEOFORGE_NESTED = 'META-INF/jarjar/made-up-nested-neo.jar';
+
+/**
+ * The entries of a made-up NeoForge mod (ADR 0159 D7; B1416), as NeoForge's tooling lays a jar
+ * out: `META-INF/neoforge.mods.toml`, an access transformer, a nested jar under
+ * `META-INF/jarjar/` (stored) listed in `META-INF/jarjar/metadata.json`, a class, a Mixin
+ * configuration, `pack.mcmeta`, and the same pictures, words and data as the Fabric one. MSM's
+ * own bytes and words only.
+ */
+export function madeUpNeoForgeModEntries(): MadeUpEntry[] {
+  const ns = MADE_UP_MOD_NS;
+  const own = madeUpModEntries().filter(
+    (entry) => entry.name.startsWith('assets/') || entry.name.startsWith('data/'),
+  );
+  return [
+    { name: 'META-INF/MANIFEST.MF', data: strToU8('Manifest-Version: 1.0\r\n\r\n') },
+    {
+      name: 'META-INF/neoforge.mods.toml',
+      data: strToU8(
+        [
+          'modLoader = "javafml"',
+          'loaderVersion = "[1,)"',
+          'license = "MIT"',
+          '[[mods]]',
+          `modId = "${ns}"`,
+          'version = "1.0.0"',
+          'displayName = "Made-up NeoForge mod"',
+          '[[mixins]]',
+          `config = "${ns}.mixins.json"`,
+          `[[dependencies.${ns}]]`,
+          'modId = "neoforge"',
+          'type = "required"',
+          'versionRange = "[1,)"',
+          '',
+        ].join('\n'),
+      ),
+    },
+    { name: 'META-INF/accesstransformer.cfg', data: strToU8('# made-up\n'), descriptor: 'bare' },
+    {
+      name: 'META-INF/jarjar/metadata.json',
+      data: json({
+        jars: [
+          {
+            identifier: { group: 'dev.msm.madeup', artifact: 'made-up-nested-neo' },
+            version: { range: '[1.0.0,)', artifactVersion: '1.0.0' },
+            path: MADE_UP_NEOFORGE_NESTED,
+            isObfuscated: false,
+          },
+        ],
+      }),
+    },
+    {
+      name: MADE_UP_NEOFORGE_NESTED,
+      data: jarOf([
+        {
+          name: 'META-INF/neoforge.mods.toml',
+          data: strToU8(`modLoader = "javafml"\n[[mods]]\nmodId = "${ns}_nested"\n`),
+        },
+      ]),
+      method: 0,
+      descriptor: 'none',
+    },
+    { name: `${ns}.mixins.json`, data: json({ package: 'dev.msm.madeup.mixin', mixins: [] }) },
+    {
+      name: 'pack.mcmeta',
+      data: json({ pack: { description: 'Made-up NeoForge mod' } }),
+      method: 0,
+      descriptor: 'none',
+    },
+    { name: 'dev/msm/madeup/Init.class', data: MADE_UP_CLASS, descriptor: 'bare' },
+    ...own,
+  ];
+}
+
+/** The made-up NeoForge mod as a jar. */
+export function madeUpNeoForgeModJar(): Uint8Array {
+  return jarOf(madeUpNeoForgeModEntries(), 'MSM made-up NeoForge mod');
+}
+
+/** The made-up NeoForge mod with made-up signature files (the spike found no signed one, S11). */
+export function madeUpSignedNeoForgeModJar(): Uint8Array {
+  const entries = madeUpNeoForgeModEntries();
+  return jarOf([
+    entries[0] as MadeUpEntry,
+    { name: 'META-INF/MSMNEO.SF', data: strToU8('Signature-Version: 1.0\r\n\r\n') },
+    { name: 'META-INF/MSMNEO.EC', data: new Uint8Array([0x30, 0x82, 4, 5, 6]) },
+    ...entries.slice(1),
+  ]);
+}
+
 /** A Modrinth pin as an add-on's base names one (`ModrinthModFile` of `@msm/interop`). */
 export interface MadeUpPin {
   readonly projectId: string;

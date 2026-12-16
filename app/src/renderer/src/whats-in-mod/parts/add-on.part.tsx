@@ -99,6 +99,7 @@ function ChangeThisMod({ host }: WhatsInModPartProps) {
         root: host.root,
         mod: record,
         targetId: host.target.id,
+        target: host.target,
         plugins: [...new Set(host.session.kindPlugins.values())],
         registry: host.session.registry,
       },

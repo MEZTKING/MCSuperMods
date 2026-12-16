@@ -25,10 +25,13 @@
 import {
   createEmptyProject,
   type ElementKindRegistry,
+  LOADERS_SETTING,
   type Project,
+  type ProjectLoader,
   projectFilesOf,
 } from '@msm/core';
 import type { ModDependency, ModMeta } from '@msm/interop';
+import type { TargetFacts } from '@msm/plugin-api';
 import type {
   BringInOpened,
   BringInPlanFile,
@@ -46,7 +49,7 @@ import {
   type SourceRecord,
   sourceRecordJson,
 } from './source-record';
-import { newModFolderName } from './write';
+import { broughtInLoaders, newModFolderName } from './write';
 
 export {
   ADD_ON_SETTING,
@@ -133,7 +136,10 @@ export function baseListingOf(
   };
 }
 
-/** The mods the mod needs that Play does not put in (the game, its loader, Java and Fabric API are). */
+/**
+ * The mods the mod needs that Play does not put in (the game, its loader, Java and Fabric API
+ * are; NeoForge for a NeoForge mod, ADR 0159 D7).
+ */
 export function requiredModsOf(meta: Pick<ModMeta, 'depends'> | undefined): ModDependency[] {
   const given = new Set([
     'minecraft',
@@ -143,6 +149,7 @@ export function requiredModsOf(meta: Pick<ModMeta, 'depends'> | undefined): ModD
     'fabric-api',
     'fabric',
     'quilt_loader',
+    'neoforge',
   ]);
   return (meta?.depends ?? []).filter((dependency) => !given.has(dependency.id));
 }
@@ -159,6 +166,11 @@ export interface AddOnProjectInput {
   readonly targetId: string;
   readonly plugins: readonly string[];
   readonly registry: ElementKindRegistry;
+  /**
+   * The add-on's loaders (`settings['msm.loaders']`, ADR 0159 D7): NeoForge for a NeoForge mod,
+   * so Play puts the mod and its changed copy in a NeoForge instance; absent: Fabric's.
+   */
+  readonly loaders?: readonly ProjectLoader[];
   readonly now?: () => string;
 }
 
@@ -185,6 +197,7 @@ export function addOnProject(input: AddOnProjectInput): {
   project.settings = {
     [SOURCE_SETTING]: [sourceRecordJson(record)],
     [ADD_ON_SETTING]: { namespaces: [...input.namespaces].sort() },
+    ...(input.loaders === undefined ? {} : { [LOADERS_SETTING]: [...input.loaders] }),
   };
   const own = namespaceFromFolderName(input.folderName);
   project.namespaces = [...new Set([own, ...input.namespaces])]
@@ -213,6 +226,8 @@ export interface MakeAddOnRequest {
   readonly root: string;
   readonly mod: SourceRecord;
   readonly targetId: string;
+  /** The add-on's version's facts: a NeoForge mod's add-on is NeoForge's where it has a build. */
+  readonly target?: Pick<TargetFacts, 'neoforge'>;
   readonly plugins: readonly string[];
   readonly registry: ElementKindRegistry;
   readonly now?: () => string;
@@ -250,6 +265,7 @@ export async function makeAddOn(
     }
     // The extension it strips is ours, so a dot in the mod's name stays.
     const stem = newModFolderName(`${addOnName(request.mod.name)}.zip`);
+    const loaders = broughtInLoaders(opened.identity.kind, request.target);
     for (let attempt = 1; attempt <= 9; attempt += 1) {
       const folderName = attempt === 1 ? stem : `${stem} ${attempt}`;
       const laid = addOnProject({
@@ -260,6 +276,7 @@ export async function makeAddOn(
         targetId: request.targetId,
         plugins: request.plugins,
         registry: request.registry,
+        ...(loaders === undefined ? {} : { loaders }),
         ...(request.now === undefined ? {} : { now: request.now }),
       });
       const written = await deps.bringIn.writeProject({

@@ -4,9 +4,12 @@
  *
  * - Every entry the changes do not touch is copied **as stored**: its local header, extra field,
  *   compressed bytes and data descriptor, byte for byte, never inflated and deflated again
- *   (CJ8). Class files, `fabric.mod.json`, Mixin configurations, the access widener and nested
- *   jars under `META-INF/jars/` are such entries (CJ10): a change may name only a file below
- *   `assets/<namespace>/` or `data/<namespace>/`, never a class.
+ *   (CJ8). Class files, Mixin configurations, a Fabric mod's `fabric.mod.json`, access widener
+ *   and nested jars under `META-INF/jars/`, and a NeoForge mod's `META-INF/neoforge.mods.toml`,
+ *   access transformer and nested jars under `META-INF/jarjar/` with their `metadata.json` are
+ *   such entries (CJ10; the same writer for both loaders, ADR 0159 D7 and NQ11, B1416): a change
+ *   may name only a file below `assets/<namespace>/` or `data/<namespace>/`, never a class or
+ *   anything in `META-INF/`.
  * - A file the changes write is replaced in place or added after the copied entries, deflated
  *   afresh; a path the changes take out is left out (CJ1 to CJ5; never a `filter`, CJ6).
  * - A signed jar's signature files (`META-INF/<name>.SF` and its `.RSA`, `.DSA` or `.EC` block,

@@ -114,11 +114,20 @@ export type BringItIn = (review: BringInReview, choice: BringItInChoice) => Prom
 export interface AddToMyMod {
   /** The things of the pack that meet the open mod's own (B1246's `addToModClashes`). */
   clashes(review: BringInReview): readonly AddClash[];
-  /** Adds them, each clash as chosen; resolves with `null` when done, else the sentence to show. */
+  /**
+   * Whether to offer **Add NeoForge to <mod> first** (ADR 0159 D7): a NeoForge mod going into a
+   * mod made for Fabric only; absent: never offered.
+   */
+  offersNeoForge?(review: BringInReview): boolean;
+  /**
+   * Adds them, each clash as chosen, with NeoForge added to the mod's loaders first when
+   * `addNeoForge`; resolves with `null` when done, else the sentence to show.
+   */
   add(
     review: BringInReview,
     choices: ReadonlyMap<string, AddChoice>,
     credit: WhereFromCredit | undefined,
+    addNeoForge?: boolean,
   ): Promise<string | null>;
 }
 

@@ -1903,6 +1903,14 @@
       "reason": "B1407 (ADR 0159 D6): a mod is made for NeoForge, Fabric or both in Pack settings' Which mod loader is it for? (and in New project's), so the words for making a mod work on NeoForge find Pack settings."
     },
     {
+      "q": "bring in a neoforge mod",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:bringIn",
+      "same": ["guide:bring-in-a-pack-or-mod#bring-in-a-pack-or-mod"],
+      "reason": "B1416 (ADR 0159 D7): a NeoForge mod comes in through Bring in a pack or mod… as a Fabric one does, so the words for bringing in a NeoForge mod find the palette's Bring in a pack or mod…."
+    },
+    {
       "q": "make an instance",
       "class": "plain",
       "mode": "very-easy",

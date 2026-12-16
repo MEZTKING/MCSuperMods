@@ -199,6 +199,32 @@ describe('the review of a modpack', () => {
     }
   });
 
+  it('brings a NeoForge modpack in on NeoForge with its own build (ADR 0159 D7)', async () => {
+    const neo = targets.find((entry) => entry.neoforge !== undefined);
+    if (neo === undefined) throw new Error('No version with NeoForge');
+    const build = '99.0.1-beta';
+    const index = await indexOf(packOf({ minecraft: neo.mcVersion, neoforge: build }));
+    const review = reviewModpack(index, ready(index), found);
+    expect(review.targetId).toBe(neo.id);
+    expect(review.madeFor).toBe(`Made for Minecraft ${neo.mcVersion} with NeoForge ${build}.`);
+    expect(review).toMatchObject({ loader: 'neoforge', neoforge: build, fabricLoader: null });
+    expect(review.mods.map((entry) => entry.mod.fileName)).toEqual(['msm-soft-stone.jar']);
+    const request = modpackBringInRequest(review, 'handle-1', new Set());
+    expect(request).toMatchObject({ loader: 'neoforge', neoforge: build, targetId: neo.id });
+    expect(request).not.toHaveProperty('fabricLoader');
+    // A Fabric pack's request names no NeoForge.
+    const fabric = await indexOf(
+      packOf({ minecraft: neo.mcVersion, 'fabric-loader': MADE_UP_LOADER }),
+    );
+    const fabricRequest = modpackBringInRequest(
+      reviewModpack(fabric, ready(fabric), found),
+      'handle-2',
+      new Set(),
+    );
+    expect(fabricRequest).not.toHaveProperty('loader');
+    expect(fabricRequest).not.toHaveProperty('neoforge');
+  });
+
   it('keeps a download on the side its env says', () => {
     expect(sideOfEnv({ client: 'unsupported', server: 'required' })).toBe('server');
     expect(sideOfEnv({ client: 'required', server: 'unsupported' })).toBe('client');

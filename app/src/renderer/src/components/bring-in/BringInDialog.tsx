@@ -53,7 +53,13 @@ import {
   bytesWords,
   useBringIn,
 } from './use-bring-in';
-import { addToModWith, bringItInWith, clashesWith, type WriteStepDeps } from './write-step';
+import {
+  addToModWith,
+  bringItInWith,
+  clashesWith,
+  neoforgeOffer,
+  type WriteStepDeps,
+} from './write-step';
 
 /** The dialog's title, the menu's and the palette's words. */
 export const BRING_IN_TITLE = 'Bring in a pack or mod';
@@ -474,6 +480,7 @@ export default function BringInHost(props: {
       // The new mod opens on What this mod does (B1248).
       show: showWhatsInMod,
       host: session,
+      targets: session.availableTargets,
     };
     const closing = async (work: Promise<string | null>): Promise<string | null> => {
       const said = await work;
@@ -483,7 +490,9 @@ export default function BringInHost(props: {
     const bringItIn: BringItIn = (review, choice) => closing(bringItInWith(deps, review, choice));
     const addToMod: AddToMyMod = {
       clashes: (review) => clashesWith(deps, review),
-      add: (review, choices, credit) => closing(addToModWith(deps, review, choices, credit)),
+      offersNeoForge: (review) => neoforgeOffer(deps, review) !== null,
+      add: (review, choices, credit, addNeoForge) =>
+        closing(addToModWith(deps, review, choices, credit, addNeoForge)),
     };
     return { bringItIn, addToMod };
   }, [session, bridge.bringIn]);

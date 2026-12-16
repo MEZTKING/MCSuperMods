@@ -244,9 +244,12 @@ function Needs(props: { title: string; lines: readonly NeedLine[]; testId: strin
   );
 }
 
-function MetaCard(props: { meta: ModMeta; author: string | null }) {
+/** The version the card's loader line reads (a NeoForge mod plays where NeoForge has a build). */
+type CardTarget = Pick<WhatsInModHost['target'], 'mcVersion' | 'neoforge'>;
+
+function MetaCard(props: { meta: ModMeta; author: string | null; target?: CardTarget }) {
   const { meta } = props;
-  const loader = loaderLine(meta.loader);
+  const loader = loaderLine(meta.loader, props.target);
   const runs = environmentWords(meta.environment);
   const links = Object.entries(meta.contact).flatMap(([key, value]) => {
     const link = webLink(value);
@@ -303,7 +306,7 @@ function MetaCard(props: { meta: ModMeta; author: string | null }) {
 }
 
 /** The card for a mod's jar state (exported for the tests). */
-export function ModCard(props: { readonly file: ModFileState }) {
+export function ModCard(props: { readonly file: ModFileState; readonly target?: CardTarget }) {
   const { file } = props;
   if (file.state === 'none') return null;
   const { record } = file;
@@ -323,7 +326,12 @@ export function ModCard(props: { readonly file: ModFileState }) {
           ) : (
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {file.info.mod.meta.map((meta) => (
-                <MetaCard key={meta.id} meta={meta} author={record.authors[0] ?? null} />
+                <MetaCard
+                  key={meta.id}
+                  meta={meta}
+                  author={record.authors[0] ?? null}
+                  {...(props.target === undefined ? {} : { target: props.target })}
+                />
               ))}
             </ul>
           )}
@@ -355,7 +363,7 @@ export function ModCard(props: { readonly file: ModFileState }) {
 
 function ModCardOnPage(props: WhatsInModPartProps) {
   const file = useModFile(props.host);
-  return <ModCard file={file} />;
+  return <ModCard file={file} target={props.host.target} />;
 }
 
 // The things -----------------------------------------------------------------------------------

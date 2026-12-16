@@ -394,6 +394,11 @@ export interface AddToModRequest {
   readonly choices?: ReadonlyMap<string, AddChoice>;
   /** The source record to add to the mod's list, or `null`. */
   readonly source: SourceRecord | null;
+  /**
+   * More project settings set in the same undo step: the mod's loaders with NeoForge added before
+   * a NeoForge mod's files go in (ADR 0159 D7, `write-step.ts`' `neoforgeOffer`); absent: none.
+   */
+  readonly settings?: Readonly<Record<string, Json>>;
 }
 
 /** What {@link addToMod} did. */
@@ -595,9 +600,14 @@ export async function addToMod(
   }
 
   const settings =
-    request.source === null
+    request.source === null && request.settings === undefined
       ? undefined
-      : { [SOURCE_SETTING]: sourceListWith(project.settings, request.source) };
+      : {
+          ...request.settings,
+          ...(request.source === null
+            ? {}
+            : { [SOURCE_SETTING]: sourceListWith(project.settings, request.source) }),
+        };
   const result = await host.applyChangeset(
     [...deletes, ...updates, ...creates, ...assets],
     addToModLabel(request.packName),
@@ -615,7 +625,8 @@ export async function addToMod(
     keptMine,
     leftOut,
     recordWritten:
-      settings !== undefined && JSON.stringify(after) === JSON.stringify(settings[SOURCE_SETTING]),
+      settings?.[SOURCE_SETTING] !== undefined &&
+      JSON.stringify(after) === JSON.stringify(settings[SOURCE_SETTING]),
   };
 }
 
