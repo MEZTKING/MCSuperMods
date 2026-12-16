@@ -136,3 +136,7 @@ node tools/run-fabric-server/index.ts --jar build/sample-script/msm_sample_scrip
 ```
 
 This README is not generated and is kept as it is.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+15 of 15 parity GameTests pass on the 1.21.11 content jar, as on 26.4. The parity jar on 1.21.11 makes the Nether and the End flat (a `flat` world preset of its own), as the runtime's GameTests do, so the script's Nether test is not timed out by noise generation.

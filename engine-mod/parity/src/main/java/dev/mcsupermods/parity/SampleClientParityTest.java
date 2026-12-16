@@ -22,14 +22,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -53,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
  * Behaviour parity over {@code fixtures/sample-client} (namespace {@code msm_sample_client}, the client batch, ADR 0142),
  * against vanilla and Fabric API only (ADR 0033 D5): every check goes through vanilla types ({@link Container}, vanilla
  * menus and {@link Slot}s, {@link Portal}, hoppers, arrows, thrown items), vanilla calls ({@code useItemOn},
- * {@code clicked} with {@link ContainerInput#QUICK_MOVE}), commands, the packets a joined player is sent
+ * {@code clicked} with {@link ParityClick#QUICK_MOVE}), commands, the packets a joined player is sent
  * ({@link ParityEars}) and the chat lines of the sample script ({@link ParityChat}). What only a client shows (the
  * screens drawn, the lid swinging, the fog, the emitters, the wand's sparkles, the trail, the portal's overlay) is in the
  * fixture's README and the runtime's client GameTests. Run with {@code --gametest-filter msm_parity_tests:sample_client_*}.
@@ -183,7 +181,7 @@ public class SampleClientParityTest {
         for (int i = 0; i < 250; i++) {
             p.connection.chunkSender.sendNextChunks(p);
             p.connection.chunkSender.onChunkBatchReceivedByClient(64f);
-            if (i > 50 && !p.connection.chunkSender.isPending(ChunkPos.containing(p.blockPosition()).pack())) {
+            if (i > 50 && !p.connection.chunkSender.isPending(ParityCalls.chunkKey(p.blockPosition()))) {
                 break;
             }
         }
@@ -282,17 +280,17 @@ public class SampleClientParityTest {
             int copper = menuIndex(menu, player.getInventory(), 9);
             int coal = menuIndex(menu, player.getInventory(), 10);
             helper.assertTrue(copper >= 0 && coal >= 0, "the player's slots are not in the menu");
-            menu.clicked(copper, 0, ContainerInput.QUICK_MOVE, player);
+            ParityCalls.click(menu, copper, 0, ParityClick.QUICK_MOVE, player);
             helper.assertValueEqual(count(furnace, 0, Items.COPPER_INGOT), 16, "copper in the first input");
             helper.assertValueEqual(count(furnace, 1, Items.COPPER_INGOT), 0, "copper in the second input");
-            menu.clicked(coal, 0, ContainerInput.QUICK_MOVE, player);
+            ParityCalls.click(menu, coal, 0, ParityClick.QUICK_MOVE, player);
             helper.assertValueEqual(count(furnace, ALLOY_FUEL, Items.COAL), 8, "coal in the fuel slot");
             furnace.setItem(0, ItemStack.EMPTY);
             furnace.setItem(ALLOY_FUEL, ItemStack.EMPTY);
             furnace.setItem(ALLOY_OUTPUT, new ItemStack(Items.GOLD_INGOT, 2));
             int output = menuIndex(menu, furnace, ALLOY_OUTPUT);
             helper.assertTrue(output >= 0, "the output slot is not in the menu");
-            menu.clicked(output, 0, ContainerInput.QUICK_MOVE, player);
+            ParityCalls.click(menu, output, 0, ParityClick.QUICK_MOVE, player);
             helper.assertTrue(furnace.getItem(ALLOY_OUTPUT).isEmpty(), "the output still holds " + furnace.getItem(ALLOY_OUTPUT));
             helper.assertValueEqual(player.getInventory().countItem(Items.GOLD_INGOT), 2, "gold ingots taken by the player");
         } finally {
@@ -475,7 +473,7 @@ public class SampleClientParityTest {
 
     /** Records the first use of the launcher of the archer {@code path} aiming at a pig. */
     private static Use watchFirstUse(GameTestHelper helper, String path) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, WEST.east(6));
+        Mob pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, WEST.east(6));
         Mob archer = type(helper, path).spawn(helper.getLevel(), helper.absolutePos(WEST), EntitySpawnReason.SPAWN_ITEM_USE);
         helper.assertTrue(archer != null, "no " + path + " spawned");
         archer.setTarget(pig);

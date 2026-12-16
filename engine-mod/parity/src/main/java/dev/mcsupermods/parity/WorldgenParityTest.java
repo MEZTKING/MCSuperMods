@@ -218,9 +218,9 @@ public class WorldgenParityTest {
                         JsonArray runs = new JsonArray();
                         int k = 0;
                         for (int[] at : carvedChunks()) {
-                            ChunkAccess chunk = level.getChunkSource().getChunk(at[0], at[1], ChunkStatus.TERRAIN,
+                            ChunkAccess chunk = level.getChunkSource().getChunk(at[0], at[1], ParityCalls.TERRAIN,
                                     true);
-                            ChunkAccess before = twin.getChunkSource().getChunk(at[0], at[1], ChunkStatus.TERRAIN,
+                            ChunkAccess before = twin.getChunkSource().getChunk(at[0], at[1], ParityCalls.TERRAIN,
                                     true);
                             JsonArray one = kept && k % 9 == 0 ? new JsonArray() : null;
                             counts.add(CarvedCells.count(chunk, before, type.minY(), type.height(), one));
@@ -380,7 +380,7 @@ public class WorldgenParityTest {
                 Map<Long, ChunkAccess> biomeChunks = new java.util.HashMap<>();
                 JsonArray biomeIndexes = new JsonArray();
                 for (int[] cell : cells) {
-                    ChunkAccess chunk = biomeChunks.computeIfAbsent(ChunkPos.pack(cell[0] >> 2, cell[2] >> 2),
+                    ChunkAccess chunk = biomeChunks.computeIfAbsent(ParityCalls.chunkKey(cell[0] >> 2, cell[2] >> 2),
                             packed -> WorldgenLevels.biomeChunk(level, cell[0] >> 2, cell[2] >> 2));
                     biomeIndexes.add(biomes.index(WorldgenLevels.stored(chunk, cell[0], cell[1], cell[2])
                             .getRegisteredName()));
@@ -388,7 +388,7 @@ public class WorldgenParityTest {
                 JsonArray columnRuns = new JsonArray();
                 for (int[] column : columns) {
                     ChunkAccess chunk = level.getChunkSource().getChunk(column[0] >> 4, column[1] >> 4,
-                            ChunkStatus.TERRAIN, true);
+                            ParityCalls.TERRAIN, true);
                     columnRuns.add(runs(chunk, blocks, column[0], column[1], minY, height));
                     checkBiomeChunk(chunk, level, id, seed);
                 }
@@ -422,7 +422,7 @@ public class WorldgenParityTest {
      * scattered biome cells from: checked on every run, for every column chunk, dimension and seed.
      */
     private static void checkBiomeChunk(ChunkAccess chunk, ServerLevel level, Identifier id, long seed) {
-        ChunkAccess fresh = WorldgenLevels.biomeChunk(level, chunk.getPos().x(), chunk.getPos().z());
+        ChunkAccess fresh = WorldgenLevels.biomeChunk(level, ParityCalls.chunkX(chunk.getPos()), ParityCalls.chunkZ(chunk.getPos()));
         int qx0 = chunk.getPos().getMinBlockX() >> 2;
         int qz0 = chunk.getPos().getMinBlockZ() >> 2;
         for (int qy = chunk.getMinY() >> 2; qy < (chunk.getMinY() + chunk.getHeight()) >> 2; qy++) {

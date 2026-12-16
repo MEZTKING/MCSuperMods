@@ -1,0 +1,9 @@
+{
+  "add": true,
+  "count": {
+    "max": 2,
+    "min": 0,
+    "type": "minecraft:uniform"
+  },
+  "function": "minecraft:set_count"
+}

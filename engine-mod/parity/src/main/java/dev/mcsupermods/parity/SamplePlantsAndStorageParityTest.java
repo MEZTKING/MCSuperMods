@@ -21,7 +21,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -390,7 +389,7 @@ public class SamplePlantsAndStorageParityTest {
         helper.setBlock(new BlockPos(4, 0, 2), Blocks.SAND);
         helper.setBlock(at[1], Blocks.CACTUS);
         for (int i = 0; i < 2; i++) {
-            Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, at[i].above(i == 0 ? 4 : 1));
+            Pig pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, at[i].above(i == 0 ? 4 : 1));
             float before = pig.getHealth();
             BlockPos abs = helper.absolutePos(at[i]);
             level.getBlockState(abs).entityInside(level, abs, pig, InsideBlockEffectApplier.NOOP, true);
@@ -567,7 +566,7 @@ public class SamplePlantsAndStorageParityTest {
             }
         }
         BlockPos struck = new BlockPos(3, 1, 3);
-        LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+        LightningBolt bolt = ParityEntityTypes.LIGHTNING_BOLT.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         helper.assertTrue(bolt != null, "no bolt");
         bolt.setVisualOnly(true);
         bolt.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(struck.above())));

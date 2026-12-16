@@ -184,3 +184,7 @@ node tools/run-fabric-server/index.ts --jar build/sample-rules/msm_sample_rules.
 `MSM_SAMPLE_RULES_JAVA_OUT` (an absolute folder) writes the ejected 26.3 Java project with `sample-rules.java.golden.test.ts`; it builds with its own `./gradlew build`, and its jar starts with `node tools/run-fabric-server/index.ts --jar <jar> --facts build/sample-rules/fabric-facts.json --no-runtime --extra <GeckoLib jar>`.
 
 This README is not generated and is kept as it is.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+9 of 9 parity GameTests (filter `sample_rules_*`: the 8 of this fixture and the rules for Paper class's 1) pass on the 1.21.11 content jar, as on 26.4.

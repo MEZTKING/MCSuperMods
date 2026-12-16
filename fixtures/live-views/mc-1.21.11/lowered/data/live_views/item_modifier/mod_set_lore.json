@@ -1,0 +1,10 @@
+{
+  "function": "minecraft:set_lore",
+  "lore": [
+    {
+      "text": "Line one"
+    },
+    "Line two"
+  ],
+  "mode": "append"
+}

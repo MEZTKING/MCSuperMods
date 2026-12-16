@@ -28,7 +28,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -362,7 +361,7 @@ public class SampleRulesPaperParityTest {
         private Entity tagged(String tag) {
             for (ServerLevel level : server.getAllLevels()) {
                 for (Entity entity : level.getAllEntities()) {
-                    if (entity.entityTags().contains(tag)) {
+                    if (ParityCalls.entityTags(entity).contains(tag)) {
                         return entity;
                     }
                 }
@@ -406,7 +405,7 @@ public class SampleRulesPaperParityTest {
                 case "interact" -> player.interact(tagged(entry.get("entity").getAsString()));
                 case "click" -> {
                     ServerPlayer clicker = player.player();
-                    clicker.containerMenu.clicked(entry.get("slot").getAsInt(), 0, ContainerInput.PICKUP, clicker);
+                    ParityCalls.click(clicker.containerMenu, entry.get("slot").getAsInt(), 0, ParityClick.PICKUP, clicker);
                     clicker.containerMenu.broadcastChanges();
                     player.answer();
                 }
@@ -441,7 +440,7 @@ public class SampleRulesPaperParityTest {
 
         private boolean holds(JsonObject read) {
             if (read.has("test")) {
-                return run("execute " + read.get("test").getAsString()) > 0;
+                return run("execute " + ParityCalls.command(read.get("test").getAsString())) > 0;
             }
             if (read.has("count")) {
                 return count("execute if entity " + read.get("count").getAsString()) == read.get("is").getAsInt();

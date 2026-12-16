@@ -162,3 +162,7 @@ node tools/run-fabric-server/index.ts --jar build/sample-creatures/msm_sample_cr
 ```
 
 This README is not generated and is kept as it is.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+12 of 12 parity GameTests pass on the 1.21.11 content jar, as on 26.4.

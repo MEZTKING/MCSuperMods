@@ -44,11 +44,29 @@ base {
 dependencies {
     minecraft("com.mojang:minecraft:${fact("minecraft_version")}")
     if (remapping) {
-        "mappings"(extensions.getByType<LoomGradleExtensionAPI>().officialMojangMappings())
+        // `project.`: inside `dependencies {}` a bare `extensions` is the dependency handler's own.
+        "mappings"(project.extensions.getByType<LoomGradleExtensionAPI>().officialMojangMappings())
     }
     val fabricConfiguration = if (remapping) "modImplementation" else "implementation"
     fabricConfiguration("net.fabricmc:fabric-loader:${fact("loader_version")}")
     fabricConfiguration("net.fabricmc.fabric-api:fabric-api:${fact("fabric_api_version")}")
+}
+
+// The parity jar a production server loads: `jar` on 26.x; on a game run in intermediary names (1.21.11, the remapping
+// Loom) `jar` keeps Mojang's names for the dev run, and `remapJar` makes the jar in the game's names (B1383).
+val parityJar: TaskProvider<out AbstractArchiveTask> =
+    if (remapping) tasks.named<AbstractArchiveTask>("remapJar") else tasks.jar
+
+// The game's own Java for the servers the tasks below start through tools/run-fabric-server (ADR 0158 D8; B1383): when
+// the jar's Java level is not the build's (Java 21 for 1.21.11), `--java` names setup-java's JAVA_HOME_<n>_X64 (CI) or
+// JAVA_HOME_<n> (locally) when set; otherwise the tool runs the build's own Java, as on 26.x.
+val gameJava: String? = if (javaRelease == JavaVersion.current().majorVersion.toInt()) null else
+    (providers.environmentVariable("JAVA_HOME_${javaRelease}_X64").orNull ?: providers.environmentVariable("JAVA_HOME_$javaRelease").orNull)
+        ?.let { "$it/bin/java" }
+tasks.withType<Exec>().configureEach {
+    val java = gameJava
+    // Added when the task starts, so it follows the task's own arguments (the tool's path comes first).
+    if (java != null && name != "pistonSweepFacts") doFirst { argumentProviders.add(CommandLineArgumentProvider { listOf("--java", java) }) }
 }
 
 // The worldgen parity fixture (ADR 0119 D13, B579): the committed expectations and the target id go
@@ -92,6 +110,114 @@ tasks.processResources {
 val overlayDir = layout.projectDirectory.dir("src/mc/$mc/java")
 require(overlayDir.asFile.isDirectory) { "No engine-mod/parity/src/mc/$mc/java: every version provides its seams" }
 sourceSets.main { java.srcDir(overlayDir) }
+// Data the parity jar needs on one version only, when that version has the folder: src/mc/<mc>/resources (1.21.11:
+// `minecraft:flat` with a flat Nether and End, as engine-mod's `flat_everywhere` pack gives its GameTests (B1395b), for
+// 1.21.11's GameTest server builds its world from `minecraft:flat`, whose Nether and End are the noise ones, where 26.x's
+// uses `flat_all_dimensions`). The parity jar runs only on GameTest servers; 26.x has none, so its jar is unchanged.
+layout.projectDirectory.dir("src/mc/$mc/resources").let { dir ->
+    if (dir.asFile.isDirectory) sourceSets.main { resources.srcDir(dir) }
+}
+
+// Parity GameTests left out on a version (ADR 0158 D8; B1383), as engine-mod's own GameTests are (B1395):
+// src/mc/<mc>/gametest-left-out.properties names each reason (`reason.<KEY> = why`), each test it leaves out
+// (`<TestClass>.<method> = <KEY>`; the test says `manualOnly = LeftOut.<KEY>` in its @GameTest) and each test class that
+// stands on what the version lacks (`class.<TestClass> = <KEY>`: its source and its entrypoints are left out of the
+// jar). The build generates LeftOut with every key any version names, true where this version's list has it, so a
+// version without a list (26.x) runs every test as before, and refuses lists that do not match the annotations.
+fun loadLeftOut(file: File): Properties = Properties().also { it.load(StringReader(file.readText())) }
+val leftOutLists: List<File> = layout.projectDirectory.dir("src/mc").asFile.listFiles().orEmpty()
+    .map { it.resolve("gametest-left-out.properties") }.filter { it.isFile }.sortedBy { it.parentFile.name }
+val leftOutClasses: Set<String> = leftOutLists.filter { it.parentFile.name == mc }.flatMap { file ->
+    loadLeftOut(file).stringPropertyNames().filter { it.startsWith("class.") }.map { it.removePrefix("class.") }
+}.toSortedSet()
+val leftOutDir = layout.buildDirectory.dir("generated/sources/leftOut/java")
+val generateLeftOut = tasks.register("generateLeftOut") {
+    val lists = leftOutLists
+    val classes = leftOutClasses
+    val sources = fileTree("src/main/java") { include("**/*.java") }
+    val selected = mc
+    val outDir = leftOutDir
+    inputs.files(lists).withPropertyName("leftOutLists")
+    inputs.files(sources).withPropertyName("paritySources")
+    inputs.property("mc", selected)
+    outputs.dir(outDir)
+    doLast {
+        fun load(file: File): Properties = Properties().also { it.load(StringReader(file.readText())) }
+        val reasons = sortedMapOf<String, String>()
+        val listed = sortedMapOf<String, String>()
+        var thisVersion = Properties()
+        for (file in lists) {
+            val list = load(file)
+            if (file.parentFile.name == selected) thisVersion = list
+            for (name in list.stringPropertyNames()) {
+                val value = list.getProperty(name).trim()
+                if (name.startsWith("reason.")) {
+                    reasons.putIfAbsent(name.removePrefix("reason."), value)
+                } else {
+                    require(value.isNotEmpty()) { "$file: $name names no reason key" }
+                    if (name.startsWith("class.")) continue
+                    val earlier = listed.putIfAbsent(name, value)
+                    require(earlier == null || earlier == value) { "$file: $name is left out for $value and elsewhere for $earlier" }
+                }
+            }
+        }
+        for (list in lists.map { load(it) }) {
+            for (name in list.stringPropertyNames().filterNot { it.startsWith("reason.") }) {
+                val key = list.getProperty(name).trim()
+                require(key in reasons) { "a left-out list names $name under $key, which has no reason.$key" }
+            }
+        }
+        val annotated = sortedMapOf<String, String>()
+        val testsByClass = mutableMapOf<String, Int>()
+        val pattern = Regex("""@GameTest\(([^)]*)\)\s*(?:(?:@\w+(?:\([^)]*\))?|//[^\n]*)\s*)*(?:(?:public|protected|private|static|final)\s+)*void\s+(\w+)""")
+        val keyPattern = Regex("""manualOnly\s*=\s*LeftOut\.(\w+)""")
+        sources.forEach { file ->
+            val text = file.readText()
+            testsByClass[file.nameWithoutExtension] = Regex("""@GameTest\b""").findAll(text).count()
+            for (match in pattern.findAll(text)) {
+                val found = keyPattern.find(match.groupValues[1]) ?: continue
+                annotated["${file.nameWithoutExtension}.${match.groupValues[2]}"] = found.groupValues[1]
+            }
+        }
+        require(annotated == listed) {
+            "The left-out lists (parity/src/mc/*/gametest-left-out.properties) and the tests' `manualOnly = LeftOut.<KEY>` " +
+                "differ: only listed ${listed - annotated.keys}, only annotated ${annotated - listed.keys}"
+        }
+        for (name in classes) require(name in testsByClass) { "the left-out list of $selected names class.$name, which is not a parity source" }
+        val keys = thisVersion.stringPropertyNames().filter { it.startsWith("reason.") }.map { it.removePrefix("reason.") }.toSet()
+        val constants = reasons.entries.joinToString("\n\n") { (name, why) ->
+            "    /** ${why.replace("*/", "* /")} */\n    static final boolean $name = ${name in keys};"
+        }
+        val out = outDir.get().file("dev/mcsupermods/parity/LeftOut.java").asFile
+        out.parentFile.mkdirs()
+        out.writeText(
+            "package dev.mcsupermods.parity;\n\n" +
+                "/** Generated by engine-mod/parity/build.gradle.kts from src/mc/<version>/gametest-left-out.properties for Minecraft $selected. */\n" +
+                "final class LeftOut {\n    private LeftOut() {}\n\n$constants\n}\n",
+        )
+        val methods = thisVersion.stringPropertyNames().count { !it.startsWith("reason.") && !it.startsWith("class.") }
+        val count = methods + classes.sumOf { testsByClass.getValue(it) }
+        logger.lifecycle("Parity GameTests left out on Minecraft $selected: $count" + if (count == 0) "" else " (${keys.sorted().joinToString()})")
+    }
+}
+sourceSets.main {
+    java.srcDir(files(leftOutDir).builtBy(generateLeftOut))
+    java.exclude(leftOutClasses.map { "dev/mcsupermods/parity/$it.java" })
+}
+// The left-out classes' entrypoints out of the jar's fabric.mod.json, with the comma before a list's new end.
+val leftOutEntrypoints: Set<String> = leftOutClasses.map { "\"dev.mcsupermods.parity.$it\"" }.toSet()
+val modJsonOut = layout.buildDirectory.file("resources/main/fabric.mod.json")
+tasks.processResources {
+    val entrypoints = leftOutEntrypoints
+    val out = modJsonOut
+    inputs.property("leftOutEntrypoints", entrypoints.sorted())
+    doLast {
+        if (entrypoints.isEmpty()) return@doLast
+        val file = out.get().asFile
+        val kept = file.readLines().filterNot { it.trim().trimEnd(',') in entrypoints }.joinToString("\n", postfix = "\n")
+        file.writeText(kept.replace(Regex(""",(\s*\n\s*\])"""), "$1"))
+    }
+}
 
 tasks.withType<JavaCompile>().configureEach {
     options.release = javaRelease
@@ -134,8 +260,8 @@ val worldgenFixtureJar = tasks.register<Jar>("worldgenFixtureJar") {
 tasks.register<Exec>("worldgenParity") {
     group = "verification"
     description = "Measures the worldgen parity fixture on the real game and checks (or with -PupdateWorldgenParity rewrites) its expectations."
-    dependsOn(tasks.jar, worldgenFixtureJar)
-    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    dependsOn(parityJar, worldgenFixtureJar)
+    val jarFile = parityJar.flatMap { it.archiveFile }
     val fixtureJarFile = worldgenFixtureJar.flatMap { it.archiveFile }
     val repository = layout.projectDirectory.dir("../..").asFile
     val expectations = worldgenFixture.file("expectations.json").asFile
@@ -170,8 +296,8 @@ tasks.register<Exec>("worldgenParity") {
 tasks.register<Exec>("worldgenVanilla") {
     group = "verification"
     description = "Measures the worldgen parity fixture's test dimensions over vanilla's noise settings on the real game."
-    dependsOn(tasks.jar, worldgenFixtureJar)
-    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    dependsOn(parityJar, worldgenFixtureJar)
+    val jarFile = parityJar.flatMap { it.archiveFile }
     val fixtureJarFile = worldgenFixtureJar.flatMap { it.archiveFile }
     val repository = layout.projectDirectory.dir("../..").asFile
     val work = layout.buildDirectory.dir("worldgen-vanilla-server").get().asFile
@@ -232,8 +358,8 @@ val worldDesignerParityTasks = worldDesignerFixtureJars.map { (group, fixtureJar
     tasks.register<Exec>("worldDesignerParity${group.uppercase()}") {
         this.group = "verification"
         description = "Measures group $group of the World designer parity fixture on the real game and checks (or with -PupdateWorldDesignerParity rewrites) its expectations."
-        dependsOn(tasks.jar, fixtureJar)
-        val jarFile = tasks.jar.flatMap { it.archiveFile }
+        dependsOn(parityJar, fixtureJar)
+        val jarFile = parityJar.flatMap { it.archiveFile }
         val fixtureJarFile = fixtureJar.flatMap { it.archiveFile }
         val repository = layout.projectDirectory.dir("../..").asFile
         val work = layout.buildDirectory.dir("world-designer-parity-server-$group").get().asFile
@@ -275,7 +401,8 @@ tasks.register("worldDesignerParity") {
 
 // The live views parity fixture (ADR 0120 D9, B607): fixtures/live-views/lowered/data as a mod jar of its own, loaded
 // only by liveViewsParity, so its wool loot tables, merged and replaced vanilla tags and load function are never
-// active in another parity run. One data pack serves every version (the data format is the same on both targets).
+// active in another parity run. One data pack serves 26.3 and 26.4 (the data format is the same on both); 1.21.11 has its
+// own (B1383).
 val liveViewsFixture: Directory = layout.projectDirectory.dir("../../fixtures/live-views")
 
 val liveViewsFixtureJar = tasks.register<Jar>("liveViewsFixtureJar") {
@@ -290,7 +417,10 @@ val liveViewsFixtureJar = tasks.register<Jar>("liveViewsFixtureJar") {
         include("fabric.mod.json")
         expand("version" to version)
     }
-    from(liveViewsFixture.dir("lowered")) {
+    // An older version reads its own copy (`mc-<mc>/lowered`, B1383: the export for that version, without what it has
+    // not got and in its own formats); 26.x share `lowered`.
+    val own = liveViewsFixture.dir("mc-$mc/lowered")
+    from(if (own.asFile.isDirectory) own else liveViewsFixture.dir("lowered")) {
         include("data/**")
     }
 }
@@ -301,8 +431,8 @@ val liveViewsFixtureJar = tasks.register<Jar>("liveViewsFixtureJar") {
 tasks.register<Exec>("liveViewsParity") {
     group = "verification"
     description = "Measures the live views parity fixture on the real game and checks (or with -PupdateLiveViewsParity rewrites) its expectations."
-    dependsOn(tasks.jar, liveViewsFixtureJar)
-    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    dependsOn(parityJar, liveViewsFixtureJar)
+    val jarFile = parityJar.flatMap { it.archiveFile }
     val fixtureJarFile = liveViewsFixtureJar.flatMap { it.archiveFile }
     val repository = layout.projectDirectory.dir("../..").asFile
     val expectations = liveViewsFixture.file("expectations.json").asFile
@@ -361,8 +491,8 @@ val structuresFixtureJar = tasks.register<Jar>("structuresFixtureJar") {
 tasks.register<Exec>("structuresParity") {
     group = "verification"
     description = "Measures the structures parity fixture on the real game and checks (or with -PupdateStructuresParity rewrites) its expectations."
-    dependsOn(tasks.jar, structuresFixtureJar)
-    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    dependsOn(parityJar, structuresFixtureJar)
+    val jarFile = parityJar.flatMap { it.archiveFile }
     val fixtureJarFile = structuresFixtureJar.flatMap { it.archiveFile }
     val repository = layout.projectDirectory.dir("../..").asFile
     val expectations = structuresFixture.file("expectations.json").asFile
@@ -420,8 +550,8 @@ val sampleBuildingsFixtureJar = tasks.register<Jar>("sampleBuildingsFixtureJar")
 tasks.register<Exec>("sampleBuildingsParity") {
     group = "verification"
     description = "Builds the sample buildings fixture's buildings on the real game with their functions and checks them block for block."
-    dependsOn(tasks.jar, sampleBuildingsFixtureJar)
-    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    dependsOn(parityJar, sampleBuildingsFixtureJar)
+    val jarFile = parityJar.flatMap { it.archiveFile }
     val fixtureJarFile = sampleBuildingsFixtureJar.flatMap { it.archiveFile }
     val repository = layout.projectDirectory.dir("../..").asFile
     val expectations = sampleBuildingsFixture.file("expectations.json").asFile
@@ -484,8 +614,8 @@ val redstoneFixtureJar = tasks.register<Jar>("redstoneFixtureJar") {
 tasks.register<Exec>("redstoneParity") {
     group = "verification"
     description = "Plays the redstone parity fixture on the real game and checks (or with -PupdateRedstoneParity rewrites) its traces."
-    dependsOn(tasks.jar, redstoneFixtureJar)
-    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    dependsOn(parityJar, redstoneFixtureJar)
+    val jarFile = parityJar.flatMap { it.archiveFile }
     val fixtureJarFile = redstoneFixtureJar.flatMap { it.archiveFile }
     val repository = layout.projectDirectory.dir("../..").asFile
     val fixtureDir = redstoneFixture.asFile
@@ -546,8 +676,8 @@ val pistonSweepFacts = tasks.register<Exec>("pistonSweepFacts") {
 tasks.register<Exec>("pistonSweepParity") {
     group = "verification"
     description = "Pushes, pulls and drags every block of the registry on the real game and checks the redstone facts' sweep."
-    dependsOn(tasks.jar, redstoneFixtureJar, pistonSweepFacts)
-    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    dependsOn(parityJar, redstoneFixtureJar, pistonSweepFacts)
+    val jarFile = parityJar.flatMap { it.archiveFile }
     val fixtureJarFile = redstoneFixtureJar.flatMap { it.archiveFile }
     val repository = layout.projectDirectory.dir("../..").asFile
     val runtimeVersion = loadProperties("../gradle.properties").getProperty("mod_version")?.trim()
@@ -605,8 +735,8 @@ val blockStateSweepFixtureJar = tasks.register<Jar>("blockStateSweepFixtureJar")
 tasks.register<Exec>("blockStateSweepParity") {
     group = "verification"
     description = "Reads every block state and item on the real game and checks (or with -PupdateBlockStates rewrites) the preview facts."
-    dependsOn(tasks.jar, blockStateSweepFixtureJar)
-    val jarFile = tasks.jar.flatMap { it.archiveFile }
+    dependsOn(parityJar, blockStateSweepFixtureJar)
+    val jarFile = parityJar.flatMap { it.archiveFile }
     val fixtureJarFile = blockStateSweepFixtureJar.flatMap { it.archiveFile }
     val repository = layout.projectDirectory.dir("../..").asFile
     val facts = File(repository, "packages/targets/mc-$mc/src/preview-facts/measured.jsonl")

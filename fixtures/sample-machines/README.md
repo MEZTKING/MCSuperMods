@@ -197,3 +197,7 @@ node tools/run-fabric-server/index.ts --jar build/sample-machines/msm_sample_mac
 `MSM_SAMPLE_MACHINES_JAVA_OUT` writes the ejected Java project; it builds with its own `./gradlew build`.
 
 This README is not generated and is kept as it is.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+19 of 19 parity GameTests pass on the 1.21.11 content jar, as on 26.4.

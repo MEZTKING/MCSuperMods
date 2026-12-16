@@ -113,3 +113,7 @@ JAVA_HOME=<jdk 25> python3 fixtures/worldgen-parity/check_real_world.py --target
 ```
 
 The pack format is the target's data pack format (`packages/targets`); the server jar is the one `tools/run-fabric-server` caches. Delete the work folder afterwards.
+
+## On Minecraft 1.21.11 (B1383)
+
+No 1.21.11 project yet: the fixture's dimensions use density functions, named surface rules and conditions, ore veins by a surface rule and noise shapes 1.21.11 lacks (`node tools/check-project/index.ts` on a 1.21.11 copy names each), so `make_fixture.py` needs a 1.21.11 set of dimensions of its own before `worldgenParity` can record one; until then the step fails on 1.21.11 with "no worldgen_parity dimension". `worldgenVanilla` (MSM's own test dimensions over vanilla's noise settings, `vanilla/`) runs on 1.21.11: its one GameTest passes, and `@msm/terrain`'s `vanilla-parity.test.ts` with the 1.21.11 Loom jar passes 11 of 11 (all but the End: biomes 100.00 %, cells 99.15 %, height exact 98.63 %, within one 99.08 %, top four 98.30 %; the End reported). The 1.21.11 `WorldgenLevels` seam gives the biome step's chunk a noise chunk with the empty beardifier first: 1.21.11's step otherwise asks the level for the structures around the chunk and never returns on the server thread.

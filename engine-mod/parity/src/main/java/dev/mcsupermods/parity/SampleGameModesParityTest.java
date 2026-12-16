@@ -271,7 +271,7 @@ public class SampleGameModesParityTest {
         for (String[] team : new String[][] {{RED, "red", "[Red] "}, {BLUE, "blue", "[Blue] "}}) {
             PlayerTeam t = scoreboard.getPlayerTeam(team[0]);
             helper.assertTrue(t != null, "no team " + team[0]);
-            helper.assertValueEqual(t.getColor().map(c -> c.getSerializedName()).orElse("none"), team[1], team[0] + " colour");
+            helper.assertValueEqual(ParityCalls.teamColour(t), team[1], team[0] + " colour");
             helper.assertValueEqual(t.getPlayerPrefix().getString(), team[2], team[0] + " prefix");
             helper.assertFalse(t.isAllowFriendlyFire(), team[0] + " friendly fire");
         }
@@ -284,7 +284,7 @@ public class SampleGameModesParityTest {
         // The round's boss bar, made at load.
         CustomBossEvent bar = server.getCustomBossEvents().get(Identifier.parse(ROUND_BAR));
         helper.assertTrue(bar != null, "no boss bar " + ROUND_BAR);
-        helper.assertValueEqual(bar.max(), 300, "the round's seconds");
+        helper.assertValueEqual(ParityCalls.bossBarMax(bar), 300, "the round's seconds");
         helper.succeed();
     }
 
@@ -331,7 +331,7 @@ public class SampleGameModesParityTest {
                     second[0].player.teleportTo(ISLAND_SPAWN.x, ISLAND_SPAWN.y, ISLAND_SPAWN.z);
                     run(helper, "summon minecraft:pig 3.5 67 3.5 {NoAI:1b,Tags:[\"msm_b559_pig\"]}");
                 }),
-                () -> second[0].player.entityTags().contains(ISLAND_TAG),
+                () -> ParityCalls.entityTags(second[0].player).contains(ISLAND_TAG),
                 once(() -> {
                     helper.assertTrue(test(helper, "entity @e[type=minecraft:pig,tag=msm_b559_pig]"), "no pig to clear");
                     run(helper, "function " + NAMESPACE + ":msm_games/area/sky_survival/home_island/reset");
@@ -427,7 +427,7 @@ public class SampleGameModesParityTest {
                     ears.read();
                     run(helper, "function " + NAMESPACE + ":msm_games/timer/arena/round/start");
                     helper.assertTrue(bar.isVisible(), "the boss bar is hidden while the round runs");
-                    helper.assertValueEqual(bar.value(), 300, "the boss bar at the start");
+                    helper.assertValueEqual(ParityCalls.bossBarValue(bar), 300, "the boss bar at the start");
                     helper.assertValueEqual(score(server, "#arena.round", TIMERS), 300, "seconds left at the start");
                     helper.assertValueEqual(score(server, "#arena.round.on", TIMERS), 1, "running");
                     run(helper, "scoreboard players set #arena.round " + TIMERS + " 2");
@@ -470,10 +470,10 @@ public class SampleGameModesParityTest {
                     helper.assertValueEqual(name(block(helper, ARENA_CORNER)), "minecraft:stone_bricks", "the arena floor");
                     helper.assertValueEqual(name(block(helper, ARENA_CORNER.above())), "minecraft:mossy_stone_bricks", "the arena wall");
                     helper.assertValueEqual(name(block(helper, ARENA_CORNER.above(4))), "minecraft:lantern", "the corner lantern");
-                    helper.assertFalse(ears.player.entityTags().contains(ARENA_TAG), "tagged before walking in");
+                    helper.assertFalse(ParityCalls.entityTags(ears.player).contains(ARENA_TAG), "tagged before walking in");
                     ears.player.teleportTo(ARENA_MIDDLE.x, ARENA_MIDDLE.y, ARENA_MIDDLE.z);
                 }),
-                () -> ears.player.entityTags().contains(ARENA_TAG),
+                () -> ParityCalls.entityTags(ears.player).contains(ARENA_TAG),
                 waitTicks(2),
                 once(() -> {
                     PlayerTeam team = server.getScoreboard().getPlayersTeam(ears.player.getScoreboardName());
@@ -484,7 +484,7 @@ public class SampleGameModesParityTest {
                     }
                     ears.player.teleportTo(0.5, 120, 40.5);
                 }),
-                () -> !ears.player.entityTags().contains(ARENA_TAG),
+                () -> !ParityCalls.entityTags(ears.player).contains(ARENA_TAG),
                 once(() -> {
                     forceLoad(helper);
                     run(helper, "setblock 2 101 2 minecraft:dirt");

@@ -16,7 +16,6 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MoverType;
@@ -117,7 +116,7 @@ public class SampleMobParityTest {
         helper.assertTrue(BuiltInRegistries.ITEM.containsKey(eggId), "spawn egg " + eggId + " is not registered");
         Item egg = BuiltInRegistries.ITEM.getValue(eggId);
         helper.assertTrue(egg instanceof SpawnEggItem, "egg is not a SpawnEggItem: " + egg);
-        helper.assertTrue(SpawnEggItem.spawnsEntity(new ItemStack(egg), type), "the spawn egg does not spawn glow_golem");
+        helper.assertTrue(ParityCalls.spawnsEntity(new ItemStack(egg), type), "the spawn egg does not spawn glow_golem");
         helper.succeed();
     }
 
@@ -126,21 +125,19 @@ public class SampleMobParityTest {
         EntityType<Mob> type = golem(helper);
         var biomes = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME);
         for (ResourceKey<Biome> key : List.of(Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.PLAINS)) {
-            Weighted<MobSpawnSettings.SpawnerData> entry = spawn(biomes.getOrThrow(key).value(), type);
+            NaturalSpawn entry = spawn(biomes.getOrThrow(key).value(), type);
             helper.assertTrue(entry != null, key.identifier() + " has no natural creature spawn for glow_golem");
             helper.assertValueEqual(entry.weight(), 5, key.identifier() + " spawn weight");
-            helper.assertValueEqual(entry.value().count().minInclusive(), 1, key.identifier() + " min_group");
-            helper.assertValueEqual(entry.value().count().maxInclusive(), 2, key.identifier() + " max_group");
+            helper.assertValueEqual(entry.minCount(), 1, key.identifier() + " min_group");
+            helper.assertValueEqual(entry.maxCount(), 2, key.identifier() + " max_group");
         }
         helper.assertTrue(spawn(biomes.getOrThrow(Biomes.DESERT).value(), type) == null, "desert must not spawn glow_golem");
         helper.succeed();
     }
 
-    /** Fabric's BiomeModifications.addSpawn on 26.3 writes the minecraft:gameplay/natural_mob_spawns attribute. */
-    private static Weighted<MobSpawnSettings.SpawnerData> spawn(Biome biome, EntityType<?> type) {
-        MobSpawnSettings spawns = biome.getAttributes().applyModifier(EnvironmentAttributes.NATURAL_MOB_SPAWNS,
-                EnvironmentAttributes.NATURAL_MOB_SPAWNS.defaultValue());
-        return spawns.getMobsInCategory(MobCategory.CREATURE).unwrap().stream().filter(w -> w.value().type() == type).findFirst().orElse(null);
+    /** The biome's natural creature spawn of {@code type}, as Fabric's BiomeModifications.addSpawn writes it, or null. */
+    private static NaturalSpawn spawn(Biome biome, EntityType<?> type) {
+        return ParityCalls.creatureSpawns(biome).stream().filter(w -> w.type() == type).findFirst().orElse(null);
     }
 
     /** Pathfinding: the golem walks across the arena when told to (re-told whenever its path ends). */
@@ -164,7 +161,7 @@ public class SampleMobParityTest {
     /** Melee: a targeted pig (10 health, no armour) loses exactly the golem's 5 attack damage per hit. */
     @GameTest(structure = ARENA, maxTicks = 300)
     public void golemMeleeDealsItsAttackDamage(GameTestHelper helper) {
-        Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, MID.east(2));
+        Pig pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, MID.east(2));
         Mob mob = helper.spawn(golem(helper), MID.west(1));
         mob.setTarget(pig);
         float start = pig.getHealth();
@@ -190,7 +187,7 @@ public class SampleMobParityTest {
         helper.kill(mob);
         helper.assertValueEqual(ParityChat.since(mark), List.of(FADES), "chat after the golem died (run_function golem/glow_burst)");
         helper.succeedWhen(() -> {
-            List<ItemEntity> drops = helper.getEntities(EntityTypes.ITEM, MID, 3.0);
+            List<ItemEntity> drops = helper.getEntities(ParityEntityTypes.ITEM, MID, 3.0);
             helper.assertTrue(drops.stream().anyMatch(i -> i.getItem().is(Items.GLOWSTONE_DUST)), "no glowstone dust dropped: " + drops);
         });
     }
@@ -269,7 +266,7 @@ public class SampleMobParityTest {
         helper.assertTrue(spawned != null, "no glow golem spawned");
         helper.assertTrue(spawned.hasEffect(MobEffects.GLOWING), "the spawned golem is not glowing");
         helper.assertTrue(ParityChat.since(mark).contains(ARRIVES), "no chat line after the egg spawn: " + ParityChat.since(mark));
-        helper.assertTrue(spawned.entityTags().contains(ARRIVED_TAG), "golem/arrive did not run as the golem: " + spawned.entityTags());
+        helper.assertTrue(ParityCalls.entityTags(spawned).contains(ARRIVED_TAG), "golem/arrive did not run as the golem: " + ParityCalls.entityTags(spawned));
         // The effect would be saved with the golem: take it off, so a second on_spawn would show.
         spawned.removeEffect(MobEffects.GLOWING);
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());

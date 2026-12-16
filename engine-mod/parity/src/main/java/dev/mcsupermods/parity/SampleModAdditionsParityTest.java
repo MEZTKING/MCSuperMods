@@ -22,7 +22,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -192,7 +191,7 @@ public class SampleModAdditionsParityTest {
         JsonObject json = json(helper, table);
         helper.assertValueEqual(json.getAsJsonArray("pools").size(), VANILLA_ZOMBIE_POOLS + 1, "zombie pools " + when);
         helper.assertTrue(json.toString().contains("minecraft:rotten_flesh"), "the vanilla rotten flesh pool is gone " + when);
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT);
+        Zombie zombie = helper.spawnWithNoFreeWill(ParityEntityTypes.ZOMBIE, AT);
         LootParams params = new LootParams.Builder(helper.getLevel())
                 .withParameter(LootContextParams.THIS_ENTITY, zombie)
                 .withParameter(LootContextParams.ORIGIN, zombie.position())
@@ -215,12 +214,12 @@ public class SampleModAdditionsParityTest {
 
     @GameTest
     public void killedZombieDropsARuby(GameTestHelper helper) {
-        Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, AT);
+        Zombie zombie = helper.spawnWithNoFreeWill(ParityEntityTypes.ZOMBIE, AT);
         zombie.setBaby(false);
         helper.kill(zombie);
         Item ruby = item(helper, "ruby");
         helper.succeedWhen(() -> {
-            List<ItemEntity> drops = helper.getEntities(EntityTypes.ITEM, AT, 3.0);
+            List<ItemEntity> drops = helper.getEntities(ParityEntityTypes.ITEM, AT, 3.0);
             helper.assertTrue(drops.stream().anyMatch(i -> i.getItem().is(ruby)), "no ruby dropped: " + drops);
         });
     }
@@ -243,7 +242,7 @@ public class SampleModAdditionsParityTest {
 
     // Fuel and compost (ADR 0060 D4)
 
-    @GameTest(maxTicks = 320)
+    @GameTest(maxTicks = 320, manualOnly = LeftOut.COMPONENTS)
     public void rubyTinderLightsAFurnaceAndSmelts(GameTestHelper helper) {
         helper.setBlock(AT, Blocks.FURNACE);
         AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(AT, AbstractFurnaceBlockEntity.class);
@@ -260,7 +259,7 @@ public class SampleModAdditionsParityTest {
     }
 
     /** {@code "100%"}: every insert raises the composter, from empty to full. */
-    @GameTest
+    @GameTest(manualOnly = LeftOut.COMPONENTS)
     public void rubyTinderAlwaysRaisesTheComposter(GameTestHelper helper) {
         helper.setBlock(AT, Blocks.COMPOSTER);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -279,10 +278,10 @@ public class SampleModAdditionsParityTest {
     @GameTest
     public void rubySwordHitSlowsTheTargetForPlayerAndMob(GameTestHelper helper) {
         ServerPlayer player = player(helper, GameType.SURVIVAL);
-        Mob vindicator = helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, AT);
-        Mob byPlayer = helper.spawnWithNoFreeWill(EntityTypes.COW, AT.east());
-        Mob byMob = helper.spawnWithNoFreeWill(EntityTypes.COW, AT.south());
-        Mob control = helper.spawnWithNoFreeWill(EntityTypes.COW, AT.north());
+        Mob vindicator = helper.spawnWithNoFreeWill(ParityEntityTypes.VINDICATOR, AT);
+        Mob byPlayer = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, AT.east());
+        Mob byMob = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, AT.south());
+        Mob control = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, AT.north());
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item(helper, "ruby_sword")));
         player.attack(byPlayer);
         helper.assertTrue(byPlayer.hasEffect(MobEffects.SLOWNESS), "the cow hit by the player is not slowed");
@@ -359,7 +358,7 @@ public class SampleModAdditionsParityTest {
     public void rubyCrownGivesNightVisionOnlyWhenWorn(GameTestHelper helper) {
         ServerPlayer worn = player(helper, GameType.SURVIVAL);
         ServerPlayer held = player(helper, GameType.SURVIVAL);
-        Mob vindicator = helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, AT);
+        Mob vindicator = helper.spawnWithNoFreeWill(ParityEntityTypes.VINDICATOR, AT);
         Item crown = item(helper, "ruby_crown");
         worn.setItemSlot(EquipmentSlot.HEAD, new ItemStack(crown));
         held.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(crown));
@@ -434,7 +433,7 @@ public class SampleModAdditionsParityTest {
     public void rubyMistWeakensTheEntityInsideWithCooldown(GameTestHelper helper) {
         helper.setBlock(AT.below(), Blocks.STONE);
         helper.setBlock(AT, block(helper, "ruby_mist"));
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        Mob cow = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, AT);
         helper.runAfterDelay(4, () -> {
             helper.assertTrue(cow.hasEffect(MobEffects.WEAKNESS), "the cow in the mist has no Weakness");
             cow.removeEffect(MobEffects.WEAKNESS);

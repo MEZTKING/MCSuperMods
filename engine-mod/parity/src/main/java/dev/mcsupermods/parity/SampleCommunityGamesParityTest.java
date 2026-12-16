@@ -31,7 +31,6 @@ import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
@@ -252,8 +251,7 @@ public final class SampleCommunityGamesParityTest {
                 switch (packet) {
                     case ClientboundKeepAlivePacket k -> player.connection.handleKeepAlive(new ServerboundKeepAlivePacket(k.getId()));
                     case ClientboundPlayerPositionPacket p -> player.connection.handleAcceptTeleportPacket(
-                            new ServerboundAcceptTeleportationPacket(p.id(), player.getX(), player.getY(), player.getZ(), player.getYRot(),
-                                    player.getXRot()));
+                            ParityCalls.acceptTeleport(p, player));
                     case ClientboundSystemChatPacket c when !c.overlay() -> chat.add(c.content().getString());
                     case ClientboundSetTitleTextPacket t -> titles.add(t.text().getString());
                     case ClientboundShowDialogPacket d -> dialogs++;
@@ -335,14 +333,14 @@ public final class SampleCommunityGamesParityTest {
         /** Hits {@code target}, as a left click on it does. */
         void attack(Entity target) {
             answer();
-            player().connection.handleAttack(new ServerboundAttackPacket(target.getId()));
+            ParityCalls.attack(player(), target);
             answer();
         }
 
         /** Uses {@code target} with the main hand, as a right click on it does. */
         void interact(Entity target) {
             answer();
-            player().connection.handleInteract(new ServerboundInteractPacket(target.getId(), InteractionHand.MAIN_HAND, Vec3.ZERO, false));
+            ParityCalls.interact(player(), target);
             answer();
         }
 
@@ -360,7 +358,7 @@ public final class SampleCommunityGamesParityTest {
         }
 
         boolean has(String tag) {
-            return player().entityTags().contains(tag);
+            return ParityCalls.entityTags(player()).contains(tag);
         }
 
         GameType mode() {
@@ -418,7 +416,7 @@ public final class SampleCommunityGamesParityTest {
         steps.add(within(helper, 200, "the games' chunks loaded and ticking", () -> {
             for (int x = -ARENA_CHUNKS; x < ARENA_CHUNKS; x++) {
                 for (int z = -ARENA_CHUNKS; z < ARENA_CHUNKS; z++) {
-                    if (!helper.getLevel().shouldTickBlocksAt(ChunkPos.pack(x, z))) {
+                    if (!helper.getLevel().shouldTickBlocksAt(ParityCalls.chunkKey(x, z))) {
                         return false;
                     }
                 }
@@ -1118,7 +1116,7 @@ public final class SampleCommunityGamesParityTest {
     /** The entities of {@code type} near the arenas (within 96 blocks of 0 100 0) carrying {@code tag}. */
     private static <T extends Entity> List<T> tagged(GameTestHelper helper, Class<T> type, String tag) {
         AABB box = new AABB(-96, 0, -96, 96, 200, 96);
-        return helper.getLevel().getEntitiesOfClass(type, box, e -> e.entityTags().contains(tag));
+        return helper.getLevel().getEntitiesOfClass(type, box, e -> ParityCalls.entityTags(e).contains(tag));
     }
 
     /** A step that has {@code shooter} shoot {@code victim} with an arrow for {@code amount}, again until it hurts. */
@@ -1722,7 +1720,7 @@ public final class SampleCommunityGamesParityTest {
                     helper.assertValueEqual(nameOf(helper, MM_CHAIN.east(2)), "minecraft:chain_command_block", "the chain's last block");
                 }),
                 waitTicks(5),
-                within(helper, 100, "the chain's chunk ticking", () -> helper.getLevel().shouldTickBlocksAt(ChunkPos.pack(MM_CHAIN))),
+                within(helper, 100, "the chain's chunk ticking", () -> helper.getLevel().shouldTickBlocksAt(ParityCalls.chunkKey(MM_CHAIN))),
                 once(() -> {
                     for (BlockPos pos : MM_CHAIN_SETS) {
                         helper.assertValueEqual(nameOf(helper, pos), "minecraft:air", "a block the chain sets before it has redstone");

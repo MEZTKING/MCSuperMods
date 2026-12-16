@@ -123,3 +123,7 @@ node tools/run-fabric-server/index.ts --jar build/sample-mob/msm_sample_mob.jar 
 ```
 
 This README is not generated and is kept as it is.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+10 of 10 parity GameTests pass on the 1.21.11 content jar, as on 26.4.

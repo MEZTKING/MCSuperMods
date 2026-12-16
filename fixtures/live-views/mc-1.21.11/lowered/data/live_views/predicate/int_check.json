@@ -1,0 +1,8 @@
+{
+  "condition": "minecraft:value_check",
+  "range": {
+    "max": 5,
+    "min": 3
+  },
+  "value": 4
+}

@@ -172,7 +172,7 @@ public class StructuresParityTest {
             vertical = distance.getAsJsonObject().has("vertical")
                     ? distance.getAsJsonObject().get("vertical").getAsInt() : null;
         }
-        StructureTemplateManager templates = level.getStructureTemplateManager();
+        StructureTemplateManager templates = ParityCalls.templates(level);
         Stats pieces = new Stats();
         Map<String, Integer> templateCounts = new TreeMap<>();
         Map<String, Integer> depths = new TreeMap<>();
@@ -296,9 +296,9 @@ public class StructuresParityTest {
             for (int j = 0; j < i && !legal; j++) {
                 Piece q = pieces.get(j);
                 for (StructureTemplate.JigsawBlockInfo pj : q.jigsaws()) {
-                    BlockPos front = pj.pos().relative(JigsawBlock.getFrontFacing(pj.state()));
+                    BlockPos front = ParityCalls.jigsawPos(pj).relative(JigsawBlock.getFrontFacing(ParityCalls.jigsawState(pj)));
                     for (StructureTemplate.JigsawBlockInfo cj : p.jigsaws()) {
-                        if (!cj.pos().equals(front)) continue;
+                        if (!ParityCalls.jigsawPos(cj).equals(front)) continue;
                         boolean ok = canJoin(pj, cj);
                         if (parent < 0 || ok) {
                             parent = j;
@@ -326,7 +326,7 @@ public class StructuresParityTest {
             int turn = Math.floorMod(p.rotation().ordinal() - q.rotation().ordinal(), 4) * 90;
             turns.computeIfAbsent(p.key(), k -> new TreeMap<>()).merge(Integer.toString(turn), 1, Integer::sum);
             if (parent == 0) {
-                BlockPos local = StructureTemplate.transform(parentJigsaw.pos().subtract(start.piece().getPosition()),
+                BlockPos local = StructureTemplate.transform(ParityCalls.jigsawPos(parentJigsaw).subtract(start.piece().getPosition()),
                         Mirror.NONE, inverse(start.rotation()), BlockPos.ZERO);
                 branch[i] = local.getX() + "," + local.getY() + "," + local.getZ();
                 startJoins.computeIfAbsent(branch[i], k -> new TreeMap<>()).merge(p.key(), 1, Integer::sum);
@@ -365,11 +365,11 @@ public class StructuresParityTest {
         boolean feature = child.name() == null && parent.target() != null
                 && parent.target().toString().equals("minecraft:bottom");
         if (!feature && !java.util.Objects.equals(child.name(), parent.target())) return false;
-        Direction pf = JigsawBlock.getFrontFacing(parent.state());
-        Direction cf = JigsawBlock.getFrontFacing(child.state());
+        Direction pf = JigsawBlock.getFrontFacing(ParityCalls.jigsawState(parent));
+        Direction cf = JigsawBlock.getFrontFacing(ParityCalls.jigsawState(child));
         if (cf != pf.getOpposite()) return false;
-        Direction pt = JigsawBlock.getTopFacing(parent.state());
-        Direction ct = JigsawBlock.getTopFacing(child.state());
+        Direction pt = JigsawBlock.getTopFacing(ParityCalls.jigsawState(parent));
+        Direction ct = JigsawBlock.getTopFacing(ParityCalls.jigsawState(child));
         if (pf.getAxis().isHorizontal()) return pt == ct;
         return parent.jointType() == JigsawBlockEntity.JointType.ROLLABLE || pt == ct;
     }
@@ -451,8 +451,8 @@ public class StructuresParityTest {
                 fill(level, box, background);
                 for (int dx = -1; dx <= 0; dx++) {
                     for (int dz = -1; dz <= 0; dz++) {
-                        int x = chunk.x() + dx;
-                        int z = chunk.z() + dz;
+                        int x = ParityCalls.chunkX(chunk) + dx;
+                        int z = ParityCalls.chunkZ(chunk) + dz;
                         start.placeInChunk(level, level.structureManager(), level.getChunkSource().getGenerator(),
                                 RandomSource.create(1000 + k), new BoundingBox(x << 4, level.getMinY(), z << 4,
                                         (x << 4) + 15, level.getMaxY(), (z << 4) + 15), new ChunkPos(x, z));

@@ -34,7 +34,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
@@ -49,7 +48,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -425,8 +423,8 @@ public class SampleVanillaBlocksParityTest {
     @GameTest(structure = ARENA, maxTicks = 40)
     public void tinAgesAtCoppersRateAndLowerNeighboursStopIt(GameTestHelper helper) {
         int n = 20000;
-        Block copper = Blocks.COPPER_BLOCK.weathering().unaffected();
-        Block exposedCopper = Blocks.COPPER_BLOCK.weathering().exposed();
+        Block copper = ParityCalls.copper();
+        Block exposedCopper = ParityCalls.exposedCopper();
         BlockState[] became = new BlockState[1];
         double tin = rate(helper, block(helper, "tin").defaultBlockState(), Map.of(), n, became);
         helper.assertTrue(became[0] != null && became[0].is(block(helper, "exposed_tin")), "tin aged into " + became[0]);
@@ -573,7 +571,7 @@ public class SampleVanillaBlocksParityTest {
     }
 
     private static int contained(ItemStack bag, Item item) {
-        return bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItemCopyStream()
+        return ParityCalls.containerItems(bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY))
                 .filter(s -> s.is(item)).mapToInt(ItemStack::getCount).sum();
     }
 
@@ -625,7 +623,7 @@ public class SampleVanillaBlocksParityTest {
             player.getInventory().setItem(5, new ItemStack(Items.DIAMOND, 5));
             player.getInventory().setSelectedSlot(0);
             AbstractContainerMenu menu = use(player);
-            menu.clicked(menuSlot(menu, player, 5), 0, ContainerInput.QUICK_MOVE, player);
+            ParityCalls.click(menu, menuSlot(menu, player, 5), 0, ParityClick.QUICK_MOVE, player);
             player.closeContainer();
             ItemStack after = player.getInventory().getItem(0);
             helper.assertTrue(after.is(item(helper, "tool_kit")), "the kit left its slot: " + after);
@@ -687,29 +685,29 @@ public class SampleVanillaBlocksParityTest {
             player.setShiftKeyDown(false);
             helper.assertTrue(menu != player.inventoryMenu, "the satchel did not open");
             int own = menuSlot(menu, player, 0);
-            record Route(String name, int slot, int button, ContainerInput input) {}
+            record Route(String name, int slot, int button, ParityClick input) {}
             List<Route> routes = List.of(
-                    new Route("shift-click of the shulker box", menuSlot(menu, player, 2), 0, ContainerInput.QUICK_MOVE),
-                    new Route("shift-click of the pouch", menuSlot(menu, player, 1), 0, ContainerInput.QUICK_MOVE),
-                    new Route("number key 3 onto a bag slot", 3, 2, ContainerInput.SWAP),
-                    new Route("number key 2 onto a bag slot", 4, 1, ContainerInput.SWAP),
-                    new Route("picking up the satchel", own, 0, ContainerInput.PICKUP),
-                    new Route("shift-click of the satchel", own, 0, ContainerInput.QUICK_MOVE),
-                    new Route("throwing the satchel", own, 1, ContainerInput.THROW),
-                    new Route("number key moving the satchel", own, 4, ContainerInput.SWAP),
-                    new Route("off-hand key on the satchel", own, Inventory.SLOT_OFFHAND, ContainerInput.SWAP),
-                    new Route("number key onto the satchel's slot", 0, 0, ContainerInput.SWAP));
+                    new Route("shift-click of the shulker box", menuSlot(menu, player, 2), 0, ParityClick.QUICK_MOVE),
+                    new Route("shift-click of the pouch", menuSlot(menu, player, 1), 0, ParityClick.QUICK_MOVE),
+                    new Route("number key 3 onto a bag slot", 3, 2, ParityClick.SWAP),
+                    new Route("number key 2 onto a bag slot", 4, 1, ParityClick.SWAP),
+                    new Route("picking up the satchel", own, 0, ParityClick.PICKUP),
+                    new Route("shift-click of the satchel", own, 0, ParityClick.QUICK_MOVE),
+                    new Route("throwing the satchel", own, 1, ParityClick.THROW),
+                    new Route("number key moving the satchel", own, 4, ParityClick.SWAP),
+                    new Route("off-hand key on the satchel", own, Inventory.SLOT_OFFHAND, ParityClick.SWAP),
+                    new Route("number key onto the satchel's slot", 0, 0, ParityClick.SWAP));
             for (Route r : routes) {
-                menu.clicked(r.slot(), r.button(), r.input(), player);
+                ParityCalls.click(menu, r.slot(), r.button(), r.input(), player);
                 checkGuard(helper, player, menu, satchel, pouch, r.name());
             }
             // The cursor: the shulker box, then the pouch, put down on a bag slot.
             for (int inventorySlot : List.of(2, 1)) {
-                menu.clicked(menuSlot(menu, player, inventorySlot), 0, ContainerInput.PICKUP, player);
-                menu.clicked(5, 0, ContainerInput.PICKUP, player);
+                ParityCalls.click(menu, menuSlot(menu, player, inventorySlot), 0, ParityClick.PICKUP, player);
+                ParityCalls.click(menu, 5, 0, ParityClick.PICKUP, player);
                 checkGuard(helper, player, menu, satchel, pouch, "cursor from inventory slot " + inventorySlot);
                 if (!menu.getCarried().isEmpty()) {
-                    menu.clicked(menuSlot(menu, player, inventorySlot), 0, ContainerInput.PICKUP, player);
+                    ParityCalls.click(menu, menuSlot(menu, player, inventorySlot), 0, ParityClick.PICKUP, player);
                 }
             }
             player.closeContainer();
@@ -745,10 +743,10 @@ public class SampleVanillaBlocksParityTest {
         player.getInventory().setItem(10, new ItemStack(item(helper, "seed_pouch")));
         AbstractContainerMenu menu = player.inventoryMenu;
         menu.setCarried(new ItemStack(bundle));
-        menu.clicked(menuSlot(menu, player, 9), button, ContainerInput.PICKUP, player);
+        ParityCalls.click(menu, menuSlot(menu, player, 9), button, ParityClick.PICKUP, player);
         ItemStack carried = menu.getCarried();
         if (carried.is(bundle)) {
-            menu.clicked(menuSlot(menu, player, 10), button, ContainerInput.PICKUP, player);
+            ParityCalls.click(menu, menuSlot(menu, player, 10), button, ParityClick.PICKUP, player);
         }
         List<ItemStack> inside = new ArrayList<>();
         List<ItemStack> all = new ArrayList<>(List.of(menu.getCarried()));
@@ -757,7 +755,7 @@ public class SampleVanillaBlocksParityTest {
         }
         for (ItemStack s : all) {
             if (s.is(bundle)) {
-                s.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY).itemCopies().forEach(inside::add);
+                ParityCalls.bundleItems(s.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)).forEach(inside::add);
             }
         }
         menu.setCarried(ItemStack.EMPTY);
@@ -940,13 +938,13 @@ public class SampleVanillaBlocksParityTest {
                 helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(p)) instanceof SignBlockEntity, "no sign block entity at " + p);
             }
             actor.player.setGameMode(GameType.SURVIVAL);
-            sign.updateSignText(actor.player, SignTextSlot.FRONT, List.of(FilteredText.passThrough("Cedar"), FilteredText.passThrough("signs"),
+            ParityCalls.writeFrontText(sign, actor.player, List.of(FilteredText.passThrough("Cedar"), FilteredText.passThrough("signs"),
                     FilteredText.passThrough("take"), FilteredText.passThrough("text")));
-            helper.assertValueEqual(sign.getText(SignTextSlot.FRONT).getMessages(false).get(0).getString(), "Cedar", "line 1");
-            click(helper, actor.player, new ItemStack(Items.DYE.red()), at, Direction.NORTH);
-            helper.assertValueEqual(sign.getText(SignTextSlot.FRONT).getColor(), DyeColor.RED, "dyed");
+            helper.assertValueEqual(ParityCalls.frontLine(sign, 0).getString(), "Cedar", "line 1");
+            click(helper, actor.player, new ItemStack(ParityCalls.redDye()), at, Direction.NORTH);
+            helper.assertValueEqual(ParityCalls.frontText(sign).getColor(), DyeColor.RED, "dyed");
             click(helper, actor.player, new ItemStack(Items.GLOW_INK_SAC), at, Direction.NORTH);
-            helper.assertTrue(sign.getText(SignTextSlot.FRONT).hasGlowingText(), "glowing");
+            helper.assertTrue(ParityCalls.frontText(sign).hasGlowingText(), "glowing");
             click(helper, actor.player, new ItemStack(Items.HONEYCOMB), at, Direction.NORTH);
             helper.assertTrue(sign.isWaxed(), "waxed");
             helper.assertValueEqual(count(Block.getDrops(helper.getBlockState(at), helper.getLevel(), helper.absolutePos(at), be, null,

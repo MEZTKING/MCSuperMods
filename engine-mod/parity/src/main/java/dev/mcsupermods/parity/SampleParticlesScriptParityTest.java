@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -53,20 +52,20 @@ public class SampleParticlesScriptParityTest {
         try (ParityEars ears = new ParityEars(helper, AT.west(), GameType.SURVIVAL, "msm-lamp-user")) {
             ears.particles();
             use(helper, ears.player, AT);
-            List<ClientboundLevelParticlesPacket> sent = ears.particles();
+            List<ParticleSeen> sent = ears.particles();
             Vec3 above = helper.absoluteVec(Vec3.atLowerCornerOf(AT).add(0.5, 1.5, 0.5));
             Vec3 centre = helper.absoluteVec(Vec3.atCenterOf(AT));
 
-            List<ClientboundLevelParticlesPacket> petals = near(sent, id("petal"), above, 0.5);
+            List<ParticleSeen> petals = near(sent, id("petal"), above, 0.5);
             helper.assertValueEqual(petals.size(), 1, "petal packets");
             helper.assertValueEqual(petals.getFirst().count(), 8, "petal count");
             assertAt(helper, petals.getFirst(), above, "petals");
             assertDistances(helper, petals.getFirst(), 0.3, 0.3, 0.3, "petals");
             helper.assertFalse(petals.getFirst().overrideLimiter(), "petals without force have the override flag");
 
-            List<ClientboundLevelParticlesPacket> pieces = near(sent, Identifier.withDefaultNamespace("block"), centre, 0.5);
+            List<ParticleSeen> pieces = near(sent, Identifier.withDefaultNamespace("block"), centre, 0.5);
             helper.assertValueEqual(pieces.size(), 1, "block particle packets");
-            ClientboundLevelParticlesPacket piece = pieces.getFirst();
+            ParticleSeen piece = pieces.getFirst();
             helper.assertValueEqual(piece.count(), 16, "block particle count");
             assertAt(helper, piece, centre, "lamp pieces");
             assertDistances(helper, piece, 0.4, 0.4, 0.4, "lamp pieces");

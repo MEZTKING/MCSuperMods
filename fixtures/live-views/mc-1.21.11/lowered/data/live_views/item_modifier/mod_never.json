@@ -1,0 +1,10 @@
+{
+  "conditions": [
+    {
+      "chance": 0,
+      "condition": "minecraft:random_chance"
+    }
+  ],
+  "count": 9,
+  "function": "minecraft:set_count"
+}

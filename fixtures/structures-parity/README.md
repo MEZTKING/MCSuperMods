@@ -104,3 +104,7 @@ The task builds the fixture jar and runs `tools/run-fabric-server` on a producti
 - One structure per structure set (a set's structure choice and start rotation come from one random draw), and the place commands only for single checks.
 - Carried facts for later briefs: 26.4 renames the registry `rule_test` to `rule_test_type` and reads `corner_constraint` (named only, ADR 0122 4L4); they belong to `packages/targets`. The fixture writes no `corner_constraint`.
 - Not measured here (B634's "only in the game"): terrain matching and terrain adaptation (a flat floor makes both flat, 4L5), `gravity` and `lava_submerged_block` over water, the `clear` and `passthrough` modifiers, pool aliases, `dimension_padding`, `liquid_settings`.
+
+## On Minecraft 1.21.11 (B1383)
+
+`lower.ts` lowers for 1.21.11 too, but `lowered/mc-1.21.11/` is not committed yet: the 1.21.11 server refuses the processor lists, since `minecraft:all_of`, `any_of` and `height_match` are not rule tests on 1.21.11 (`tools/check-project` names them) and the lowering writes a block state as a bare id (`output_state`; `tools/check-project` does not catch it) or with `id`/`properties`, where 1.21.11 reads only objects with `Name` and `Properties`. `structuresParity` fails on 1.21.11 until the lowering converts block states and the fixture leaves out those three rule tests there.

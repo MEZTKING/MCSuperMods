@@ -1,0 +1,35 @@
+{
+  "pools": [
+    {
+      "entries": [
+        {
+          "conditions": [
+            {
+              "block": "minecraft:brown_wool",
+              "condition": "minecraft:block_state_property"
+            }
+          ],
+          "name": "minecraft:apple",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "conditions": [
+            {
+              "block": "minecraft:stone",
+              "condition": "minecraft:block_state_property"
+            }
+          ],
+          "name": "minecraft:stick",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "type": "minecraft:block"
+}

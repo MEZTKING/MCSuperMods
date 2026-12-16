@@ -1,0 +1,8 @@
+{
+  "function": "minecraft:set_name",
+  "name": {
+    "color": "gold",
+    "text": "Fixture Sword"
+  },
+  "target": "custom_name"
+}

@@ -172,3 +172,7 @@ Kept from B1105's notes:
 ## Checking it by hand
 
 The in-game check waiting on the user (`docs/HANDOFF.md`, Waiting item 51) plays the scenarios of "The scenarios" above by hand, three ways: on a Paper server with the exported plugin (**Export as a Paper plugin…**), on a server or single-player world with the data pack alone, and with MSM's mod through **Play**. In each, note any scenario whose rule does nothing or does something else, with the column it belongs to; a scenario outside a column is expected not to run there.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+The `fabric` column: 41 of 41 scenarios pass on 1.21.11, as on 26.4. 1.21.11 keys an inline predicate by `condition`, not `type`, so the parity test runs a scenario's `test` command through the version seam `ParityCalls.command`. The `paper` and `datapack` columns stay on the versions that have them.

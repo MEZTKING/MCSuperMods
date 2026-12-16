@@ -1,0 +1,7 @@
+{
+  "condition": "minecraft:inverted",
+  "term": {
+    "chance": 0,
+    "condition": "minecraft:random_chance"
+  }
+}

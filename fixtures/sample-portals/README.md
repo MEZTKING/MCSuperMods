@@ -159,3 +159,7 @@ node tools/run-fabric-server/index.ts --jar build/sample-portals/msm_sample_port
 `MSM_SAMPLE_PORTALS_JAVA_OUT` (an absolute folder) writes the ejected 26.3 Java project with `sample-portals.java.golden.test.ts`; it builds with its own `./gradlew build`, and its jar starts with `node tools/run-fabric-server/index.ts --jar <jar> --minecraft 26.3 --loader 0.20.1 --fabric-api 0.165.2+26.3 --no-runtime`.
 
 This README is not generated and is kept as it is.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+13 of 13 parity GameTests pass on the 1.21.11 content jar, as on 26.4.

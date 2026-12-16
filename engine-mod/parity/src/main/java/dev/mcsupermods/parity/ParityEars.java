@@ -136,11 +136,11 @@ final class ParityEars implements AutoCloseable {
      * (type and options, the override flag, position, distances, speed and count), as {@code ServerLevel.sendParticles}
      * and {@code /particle} send them.
      */
-    List<ClientboundLevelParticlesPacket> particles() {
-        List<ClientboundLevelParticlesPacket> out = new ArrayList<>();
+    List<ParticleSeen> particles() {
+        List<ParticleSeen> out = new ArrayList<>();
         for (Packet<?> packet : packets()) {
             if (packet instanceof ClientboundLevelParticlesPacket p) {
-                out.add(p);
+                out.add(ParityCalls.particle(p));
             }
         }
         return out;

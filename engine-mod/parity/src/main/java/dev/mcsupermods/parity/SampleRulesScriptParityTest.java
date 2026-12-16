@@ -31,7 +31,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -78,8 +77,7 @@ public class SampleRulesScriptParityTest {
 
     /** The test level's time of day, 0 to 23999, as the script API's {@code dayTime} reads it. */
     private static long dayTime(ServerLevel level) {
-        long ticks = level.dimensionType().defaultClock().isPresent() ? level.getDefaultClockTime() : level.getOverworldClockTime();
-        return Math.floorMod(ticks, 24000L);
+        return Math.floorMod(ParityCalls.dayTicks(level), 24000L);
     }
 
     /** What "Try your luck" sent: the counts of its chat lines in order, the level-up sounds and the no-luck lines. */
@@ -293,13 +291,12 @@ public class SampleRulesScriptParityTest {
     public void rainStopsInTheDayButNotAtNight(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         MinecraftServer server = level.getServer();
-        WeatherData weather = server.getWeatherData();
         long oldTime = dayTime(level);
         ParityEars ears = ParityEars.listener(helper, AT);
         List<String> lines = new ArrayList<>();
         long[] dayFrom = {0};
         Runnable restore = () -> {
-            server.setWeatherParameters(6000, 0, false, false);
+            ParityCalls.setWeather(server, 6000, 0, false, false);
             command(helper, "time set " + oldTime);
             ears.close();
         };
@@ -312,14 +309,14 @@ public class SampleRulesScriptParityTest {
                 .thenExecute(() -> {
                     helper.assertTrue(command(helper, "time set 18000") >= 0, "/time set 18000 failed");
                     helper.assertValueEqual(dayTime(level), 18000L, "time of day after /time set 18000");
-                    server.setWeatherParameters(0, 6000, true, false);
-                    helper.assertTrue(weather.isRaining(), "no rain after setting it");
+                    ParityCalls.setWeather(server, 0, 6000, true, false);
+                    helper.assertTrue(ParityCalls.isRaining(server), "no rain after setting it");
                 })
                 .thenIdle(205)
                 .thenExecute(() -> {
                     try {
                         helper.assertTrue(dayTime(level) >= 13000 && dayTime(level) < 23000, "no longer night: " + dayTime(level));
-                        helper.assertTrue(weather.isRaining(), "the rain stopped at night");
+                        helper.assertTrue(ParityCalls.isRaining(server), "the rain stopped at night");
                         helper.assertFalse(lines.stream().anyMatch(l -> l.startsWith(RAIN_STOPS)), "told the rain stops at night: " + lines);
                         helper.assertTrue(command(helper, "time set 6000") >= 0, "/time set 6000 failed");
                         helper.assertValueEqual(dayTime(level), 6000L, "time of day after /time set 6000");
@@ -329,13 +326,13 @@ public class SampleRulesScriptParityTest {
                         throw e;
                     }
                 })
-                .thenWaitUntil(() -> helper.assertFalse(weather.isRaining(), "still raining in the day"))
+                .thenWaitUntil(() -> helper.assertFalse(ParityCalls.isRaining(server), "still raining in the day"))
                 .thenExecute(() -> {
                     try {
                         long waited = level.getGameTime() - dayFrom[0];
                         helper.assertTrue(waited <= 201, "the rain stopped " + waited + " ticks into the day");
-                        helper.assertTrue(weather.getClearWeatherTime() > 0 && weather.getClearWeatherTime() <= 6000,
-                                "clear weather for " + weather.getClearWeatherTime() + " ticks (300 s expected)");
+                        helper.assertTrue(ParityCalls.clearWeatherTime(server) > 0 && ParityCalls.clearWeatherTime(server) <= 6000,
+                                "clear weather for " + ParityCalls.clearWeatherTime(server) + " ticks (300 s expected)");
                         lines.addAll(systemLines(ears));
                         helper.assertTrue(lines.stream().anyMatch(l -> l.startsWith(RAIN_STOPS + "6")),
                                 "no '" + RAIN_STOPS + "6...' line: " + lines);

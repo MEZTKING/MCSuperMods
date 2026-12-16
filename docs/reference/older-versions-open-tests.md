@@ -11,7 +11,7 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 | B1384 | 10 | `@msm/app` 10 |
 | All | 10 | |
 
-The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 40 more rows (a suite row counts once): B1383 1, B1390 39.
+The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 39 more rows (a suite row counts once): B1390 39.
 
 ## B1377, the 1.21.11 formats and the lowered files
 
@@ -101,14 +101,6 @@ B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B13
 | reserve B1390 | 6 | `@msm/sim` 6 |
 | All | 17 | |
 
-
-### B1383, parity on 1.21.11
-
-#### `@msm/sim`, `packages/sim/test/live-views-parity.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| has expectations for every built-in target | `fixtures/live-views/expectations.json` has no 1.21.11 section: the parity GameTest `LiveViewsDataParityTest` has not been run on 1.21.11 |
 
 ### Reserve B1390, Try it on 1.21.11
 

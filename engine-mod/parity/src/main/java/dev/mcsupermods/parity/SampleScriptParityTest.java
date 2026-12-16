@@ -24,7 +24,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -104,14 +103,14 @@ public class SampleScriptParityTest {
 
     @GameTest
     public void entityRunCommandTagsTheEntityUsed(GameTestHelper helper) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, AT);
-        Mob other = helper.spawnWithNoFreeWill(EntityTypes.PIG, AT.east(2));
+        Mob pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, AT);
+        Mob other = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, AT.east(2));
         try (ParityEars ears = new ParityEars(helper, AT.west(), GameType.SURVIVAL)) {
             UseEntityCallback.EVENT.invoker().interact(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, pig,
                     new EntityHitResult(pig));
-            helper.assertTrue(pig.entityTags().contains(TOUCHED), "the pig used has no tag " + TOUCHED + ": " + pig.entityTags());
-            helper.assertFalse(other.entityTags().contains(TOUCHED), "@s reached another pig");
-            helper.assertFalse(ears.player.entityTags().contains(TOUCHED), "@s was the player, not the entity");
+            helper.assertTrue(ParityCalls.entityTags(pig).contains(TOUCHED), "the pig used has no tag " + TOUCHED + ": " + ParityCalls.entityTags(pig));
+            helper.assertFalse(ParityCalls.entityTags(other).contains(TOUCHED), "@s reached another pig");
+            helper.assertFalse(ParityCalls.entityTags(ears.player).contains(TOUCHED), "@s was the player, not the entity");
         }
         pig.discard();
         other.discard();
@@ -180,7 +179,7 @@ public class SampleScriptParityTest {
     }
 
     private static int[] killAndRead(GameTestHelper helper, ParityEars ears, BlockPos at) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, at);
+        Mob pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, at);
         ears.packets();
         pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(ears.player), 1000.0f);
         helper.assertFalse(pig.isAlive(), "the pig survived");
@@ -280,7 +279,7 @@ public class SampleScriptParityTest {
     }
 
     private static Mob bareZombie(GameTestHelper helper, BlockPos at) {
-        Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, at);
+        Mob zombie = helper.spawnWithNoFreeWill(ParityEntityTypes.ZOMBIE, at);
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             zombie.setItemSlot(slot, ItemStack.EMPTY);
         }
@@ -465,7 +464,7 @@ public class SampleScriptParityTest {
     /** {@code damage} with a type and the player as the attacker: a magic kill credited to the player (D5). */
     @GameTest
     public void smiteKillsWithThePlayerAsTheAttacker(GameTestHelper helper) {
-        Mob breeze = helper.spawnWithNoFreeWill(EntityTypes.BREEZE, AT.east(3));
+        Mob breeze = helper.spawnWithNoFreeWill(ParityEntityTypes.BREEZE, AT.east(3));
         openTheSky(helper, AT);
         try (ParityEars ears = new ParityEars(helper, AT, GameType.SURVIVAL, "msm-smite")) {
             stand(helper, ears, AT, 0f, -90f);
@@ -502,7 +501,7 @@ public class SampleScriptParityTest {
      */
     @GameTest(maxTicks = 200)
     public void netherTakesThePlayerAndACow(GameTestHelper helper) {
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, AT.east());
+        Mob cow = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, AT.east());
         ParityEars ears = new ParityEars(helper, AT, GameType.SURVIVAL, "msm-nether");
         ServerLevel nether;
         try {
@@ -522,7 +521,7 @@ public class SampleScriptParityTest {
         }
         BlockPos floor = ears.player.blockPosition();
         helper.succeedWhen(() -> {
-            List<Mob> cows = nether.getEntitiesOfClass(Mob.class, new AABB(floor).inflate(3), m -> m.getType() == EntityTypes.COW);
+            List<Mob> cows = nether.getEntitiesOfClass(Mob.class, new AABB(floor).inflate(3), m -> m.getType() == ParityEntityTypes.COW);
             helper.assertValueEqual(cows.size(), 1, "cows beside the player in the Nether");
             helper.assertValueEqual(cows.getFirst().getUUID(), cow.getUUID(), "the cow beside the player");
             helper.assertValueEqual(cows.getFirst().blockPosition(), floor.east(), "the cow's position");

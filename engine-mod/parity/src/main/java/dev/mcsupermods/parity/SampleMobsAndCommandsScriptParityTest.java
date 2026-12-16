@@ -16,7 +16,6 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -115,7 +114,7 @@ public class SampleMobsAndCommandsScriptParityTest {
             AbstractContainerMenu menu = p.containerMenu;
             helper.assertTrue(menu != p.inventoryMenu, "the crafting table did not open");
             menu.getSlot(1).set(new ItemStack(Items.OAK_LOG, 1));
-            menu.clicked(0, 0, ContainerInput.PICKUP, p);
+            ParityCalls.click(menu, 0, 0, ParityClick.PICKUP, p);
             menu.setCarried(ItemStack.EMPTY);
             p.closeContainer();
             helper.assertValueEqual(lines(ears, "You crafted"), List.of("You crafted 4 minecraft:oak_planks."), "the script's lines");

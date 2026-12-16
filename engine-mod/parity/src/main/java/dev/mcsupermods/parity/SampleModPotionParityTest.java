@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
@@ -31,7 +30,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.BrewingInput;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -146,13 +144,11 @@ public class SampleModPotionParityTest {
 
     /** The output of the brewing recipe for {@code input} and {@code reagent}, or empty. */
     private static Optional<ItemStack> brew(GameTestHelper helper, ItemStack input, Item reagent) {
-        ServerLevel level = helper.getLevel();
-        BrewingInput in = new BrewingInput(input, new ItemStack(reagent));
-        return level.recipeAccess().getRecipeFor(RecipeType.BREWING, in, level).map(h -> h.value().assemble(in));
+        return ParityCalls.brew(helper.getLevel(), input, reagent);
     }
 
     /** The fifteen brewing steps of ADR 0063 D3: base, long and strong per bottle; gunpowder and dragon's breath per entry. */
-    @GameTest
+    @GameTest(manualOnly = LeftOut.BREWING)
     public void everyBrewingStepIsFound(GameTestHelper helper) {
         Holder<Potion> draught = potion(helper, "ruby_draught");
         Holder<Potion> longer = potion(helper, "long_ruby_draught");
@@ -182,7 +178,7 @@ public class SampleModPotionParityTest {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 600)
+    @GameTest(maxTicks = 600, manualOnly = LeftOut.BREWING)
     public void brewingStandBrewsTheRubyDraught(GameTestHelper helper) {
         Holder<Potion> draught = potion(helper, "ruby_draught");
         helper.setBlock(AT, Blocks.BREWING_STAND);
@@ -218,7 +214,7 @@ public class SampleModPotionParityTest {
     }
 
     private static Mob cow(GameTestHelper helper) {
-        return helper.spawnWithNoFreeWill(EntityTypes.COW, AT);
+        return helper.spawnWithNoFreeWill(ParityEntityTypes.COW, AT);
     }
 
     /** The point {@code height} blocks above {@link #AT}, absolute. */
@@ -242,12 +238,17 @@ public class SampleModPotionParityTest {
         });
     }
 
+    /**
+     * The potion lands on the ground beside the cow, not on the cow: 1.21.11 leaves the cloud where the bottle broke (a
+     * hit on the cow's head puts it above the cow), 26.x moves it to the feet of a mob it hits (as the runtime's own
+     * {@code MsmPotionGameTest}, B1395b).
+     */
     @GameTest(maxTicks = 100)
     public void lingeringCloudGivesTheEffect(GameTestHelper helper) {
         Mob cow = cow(helper);
         Holder<Potion> draught = potion(helper, "ruby_draught");
         Holder<MobEffect> rush = rush(helper);
-        Vec3 from = above(helper, 3);
+        Vec3 from = above(helper, 3).add(1.25, 0, 0);
         ThrownLingeringPotion thrown = new ThrownLingeringPotion(helper.getLevel(), from.x, from.y, from.z,
                 bottle(Items.LINGERING_POTION, draught));
         thrown.setDeltaMovement(0, -0.5, 0);
@@ -273,7 +274,7 @@ public class SampleModPotionParityTest {
         CraftingInput input = CraftingInput.of(3, 3, grid);
         Optional<RecipeHolder<CraftingRecipe>> recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level);
         helper.assertTrue(recipe.isPresent(), "no crafting recipe for eight arrows around a lingering long ruby draught");
-        ItemStack arrows = recipe.get().value().assemble(input);
+        ItemStack arrows = ParityCalls.assemble(recipe.get().value(), input, level);
         helper.assertTrue(carries(arrows, Items.TIPPED_ARROW, longer), "crafted " + arrows + " " + arrows.get(DataComponents.POTION_CONTENTS));
         helper.assertValueEqual(arrows.getCount(), 8, "tipped arrows");
         Mob cow = cow(helper);

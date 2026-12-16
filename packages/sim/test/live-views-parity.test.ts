@@ -109,7 +109,12 @@ const EXPECTATIONS = JSON.parse(readFileSync(join(FIXTURE, 'expectations.json'),
   readonly targets: Record<string, TargetExpectations>;
 };
 
-/** The fixture's lowered data pack as the simulation reads it (`data/...` paths, JSON text). */
+/**
+ * The fixture's lowered data pack as the simulation reads it (`data/...` paths, JSON text), on
+ * every target. An older target's server measured its own export of the same project (its
+ * folder beside `lowered`, in its formats, B1383); MSM's evaluators play the project in the
+ * formats they read, and reading an older target's formats waits for reserve B1390.
+ */
 function loweredFiles(): Map<string, string> {
   const out = new Map<string, string>();
   const walk = (dir: string, rel: string): void => {

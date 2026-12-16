@@ -146,8 +146,10 @@ public class SampleRulesParityTest {
                 switch (packet) {
                     case ClientboundSoundPacket p -> heard.add(p.getSound().value().location());
                     case ClientboundSoundEntityPacket p -> heard.add(p.getSound().value().location());
-                    case ClientboundLevelParticlesPacket p when END_ROD.equals(BuiltInRegistries.PARTICLE_TYPE.getKey(p.particle().getType()))
-                            && new Vec3(p.x(), p.y(), p.z()).distanceTo(mob.position()) < 4.0 -> rods.add(p);
+                    case ClientboundLevelParticlesPacket lp when END_ROD.equals(BuiltInRegistries.PARTICLE_TYPE.getKey(
+                            ParityCalls.particle(lp).particle().getType()))
+                            && new Vec3(ParityCalls.particle(lp).x(), ParityCalls.particle(lp).y(), ParityCalls.particle(lp).z())
+                                    .distanceTo(mob.position()) < 4.0 -> rods.add(lp);
                     default -> {}
                 }
             }

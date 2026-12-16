@@ -46,6 +46,10 @@ cd engine-mod
 
 The task builds the fixture jar (`liveViewsFixtureJar`: `lowered/data/` as the mod `msm_live_views_fixture`, so its wool tables, tag changes and load function are never active in another parity run) and runs `tools/run-fabric-server` on a production GameTest server with it as the mod and the parity jar's `live_views_data_parity_test_*` tests (it needs `node` and JDK 25). After changing `make_fixture.py`, run it, then the task with `-PupdateLiveViewsParity` on both versions. CI's `engine-mod` job runs the check on every version.
 
+## On Minecraft 1.21.11 (B1383)
+
+`mc-1.21.11/lowered/data/` is MSM's export of the same project for 1.21.11, in 1.21.11's formats (`@msm/exporters`' `live-views-fixture.test.ts` checks the export against it on that target, and writes it with `UPDATE_GOLDENS=1`). It lacks what 1.21.11 has not: the loot tables `count_dispatch` and `count_weighted` (the number providers they stand on are newer) and the block transformer. `liveViewsFixtureJar` takes a version's own `mc-<version>/lowered/` when there is one, else `lowered/`. The 1.21.11 section of `expectations.json` holds the same cases as 26.x's but those two tables (loot 28 cases, not 30); `LiveViewsDataParityTest` passes 11 of 11 on 1.21.11. `@msm/sim`'s `live-views-parity.test.ts` plays the 1.21.11 section through the shared `lowered/` (current formats): reading 1.21.11's own formats in MSM's evaluators waits for reserve B1390.
+
 ## Rules
 
 - No vanilla file is ever committed here. Vanilla's own tables are compared only where a jar is present (the `engine-mod` CI job).

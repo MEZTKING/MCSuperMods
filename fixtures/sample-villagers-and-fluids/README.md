@@ -116,3 +116,7 @@ Do the whole list four times: on **26.3** and on **26.4**, each in **singleplaye
 | `/time set night` | The sky does not change (fixed time) |
 
 Report anything that differs, with the version, singleplayer or server, and a screenshot.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+Not run on 1.21.11 until B1377c: the export stops on the trader's vanilla trade sets. 26.4 runs 16 parity GameTests since B1383 (15 before): the trade sets were split out of `everythingRegistersWithTheCountsOfThisVersion` into `theGlassblowerTradesFromItsOwnSets`, which 1.21.11 leaves out (TRADERS).

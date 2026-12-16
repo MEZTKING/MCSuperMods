@@ -23473,3 +23473,64 @@ Next
 
 **Next**
 - `tools/check-project/check-project.test.ts` "checks a mirror example with no error but the Fabric mod jar its version has not got" fails at the base too: since B1382 1.21.11 has a Fabric mod jar, so the expected `['Fabric mod jar']` is stale.
+## 2026-12-16 — executor — B1383: parity on 1.21.11
+
+**What**
+- The parity GameTest mod (`engine-mod/parity/`) builds and runs on 1.21.11 with the remapping Loom. Its production jar is `remapJar` there and `jar` on 26.x (`parityJar`). The game runs on its own Java through `--java`, read from `JAVA_HOME_<n>_X64` or `JAVA_HOME_<n>`. Version-only resources come from `src/mc/<v>/resources`, and the live views fixture jar takes `fixtures/live-views/mc-<v>/lowered` when there is one.
+- The left-out list is engine-mod's B1395 mechanism, copied: `src/mc/1.21.11/gametest-left-out.properties` and a generated `LeftOut` class. 29 tests are left out on 1.21.11, under the keys TRADERS, COMPONENTS, BREWING, REDSTONE, PREVIEW_FACTS, WORLD_DESIGNER, BUILDINGS and PROBES. None is left out on 26.x.
+- About 320 compile differences go through version seams in `src/mc/<v>/java`: `ParityCalls`, `ParityEntityTypes`, and the light seams `SampleModLightTest` and `SampleVillagersLightTest`. There are also three shared types, `ParityClick`, `ParticleSeen` and `NaturalSpawn`. On 1.21.11 the parity jar carries a flat world preset, so the GameTest world's Nether and End are flat as in the runtime's GameTests.
+- `tools/run-fabric-server` (`gametest-module.ts`) gives a production server on an obfuscated game an unsigned copy of Fabric API's GameTest module. In that copy the `@GameTest` `rotation()` default is named `NONE`; the shipped module names it with the intermediary `field_11467`, which the JVM rejects (`AnnotationFormatError`), so no GameTest ran.
+- `WorldgenLevels` on 1.21.11 gives the biome step's chunk a noise chunk with the empty beardifier first. Without it, 1.21.11's step asks the level for nearby structures and never returns on the server thread.
+- Counts on 1.21.11, content jars:
+  - sample mod 78 of 79 (4 left out; leaves sheared fails, see Next);
+  - sample mob 10;
+  - sample creatures 12;
+  - sample machines 19;
+  - sample portals 13;
+  - sample particles 12;
+  - sample rules 9;
+  - sample vehicles 15;
+  - sample vanilla blocks 29;
+  - sample plants and storage 22;
+  - sample mobs and commands 30 (1 left out);
+  - sample game modes 7 and 7 on its data pack;
+  - sample script 15;
+  - sample client 15;
+  - rules for Paper's `fabric` column 41 of 41;
+  - live views 11 of 11 (recorded);
+  - `worldgenVanilla` 1 of 1, with the terrain comparison 11 of 11.
+- On 26.4 after the change, all green:
+  - sample mod 83;
+  - mob 10;
+  - creatures 12;
+  - machines 19;
+  - portals 13;
+  - particles 12;
+  - rules 9;
+  - vehicles 15;
+  - vanilla blocks 29;
+  - plants 22;
+  - mobs and commands 31;
+  - game modes 7 and 7;
+  - community games 40 and its data packs;
+  - script 15;
+  - client 15;
+  - villagers 16;
+  - rules for Paper 1;
+  - live views 11;
+  - structures 2;
+  - worldgen parity.
+- `docs/reference/older-versions-open-tests.md`: B1383's row (`live-views-parity.test.ts`) passes and is removed.
+
+**Decisions**
+- Villagers parity on 26.x goes from 15 to 16 tests. The trade sets were split out of `everythingRegistersWithTheCountsOfThisVersion` into `theGlassblowerTradesFromItsOwnSets`, so 1.21.11 can leave out only that test (TRADERS).
+- CI gates the world designer, redstone, piston sweep and buildings steps by the target's facts (`designer`, `redstone`, `placeTemplate`). Those steps' classes are not in a 1.21.11 parity jar. A step that fails on 1.21.11 is named in the matrix comment and never gated.
+- The live views evaluators in `@msm/sim` play the shared `lowered/` on every target. Reading 1.21.11's own formats is reserve B1390's work.
+
+**Next**
+- These CI steps stay red on 1.21.11 until other briefs land:
+  - villagers until B1377c;
+  - community games until B1398;
+  - the sample mod's leaves sheared: the 1.21.11 lowering refers to `minecraft:tool/can_shear` and `can_silk_touch`, which 1.21.11 lacks (`packages/plugins/blocks-items/src/lowering/types/loot-presets.ts`, `growing-plant.ts`, `multiface.ts`, `dripleaf.ts`);
+  - worldgen parity: the fixture needs a 1.21.11 set of dimensions;
+  - structures parity: the lowering's block states as bare ids or `id`/`properties`, and the fixture's `all_of`, `any_of` and `height_match` rule tests.

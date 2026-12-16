@@ -31,11 +31,9 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PlayerRideableJumping;
@@ -156,7 +154,7 @@ public class SampleMobsAndCommandsParityTest {
 
     static InteractionResult use(ServerPlayer player, Entity mob, ItemStack held) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        return player.interactOn(mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        return ParityCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, Vec3.ZERO);
     }
 
     /** A right click on the top of the block at {@code rel} with {@code stack} in the main hand, as the network handler does. */
@@ -292,7 +290,7 @@ public class SampleMobsAndCommandsParityTest {
         fish.setCustomName(Component.literal("Finn"));
         fish.setHealth(2.0f);
         ServerPlayer catcher = player(helper, new Vec3(3.5, 2, 0.5));
-        helper.assertTrue(fish instanceof Bucketable, BuiltInRegistries.ENTITY_TYPE.getKey(fish.getType()) + " is not Bucketable");
+        helper.assertTrue(ParityCalls.isBucketable(fish), BuiltInRegistries.ENTITY_TYPE.getKey(fish.getType()) + " is not Bucketable");
         helper.assertTrue(use(catcher, fish, new ItemStack(Items.WATER_BUCKET)).consumesAction(), "the water bucket did not take the fish");
         ItemStack held = catcher.getMainHandItem();
         helper.assertTrue(held.is(expected) && held.getCount() == 1, "held after the pickup: " + held);
@@ -307,7 +305,7 @@ public class SampleMobsAndCommandsParityTest {
         helper.assertValueEqual(back.size(), 1, "released fish");
         helper.assertValueEqual(back.getFirst().getCustomName() == null ? null : back.getFirst().getCustomName().getString(), "Finn", "the name");
         helper.assertTrue(Math.abs(back.getFirst().getHealth() - 2.0f) < 1.0e-4, "the health: " + back.getFirst().getHealth());
-        helper.assertTrue(((Bucketable) back.getFirst()).fromBucket() && back.getFirst().requiresCustomPersistence(),
+        helper.assertTrue(ParityCalls.fromBucket(back.getFirst()) && back.getFirst().requiresCustomPersistence(),
                 "not marked as from a bucket");
         back.getFirst().discard();
         leave(helper, catcher);
@@ -316,7 +314,7 @@ public class SampleMobsAndCommandsParityTest {
     @GameTest(maxTicks = 40)
     public void aWaterBucketTakesTheCarpAsVanillasCodBucketTakesACod(GameTestHelper helper) {
         pool(helper);
-        bucket(helper, helper.spawn(EntityTypes.COD, new BlockPos(3, 1, 3)), Items.COD_BUCKET, new BlockPos(4, 1, 4));
+        bucket(helper, helper.spawn(ParityEntityTypes.COD, new BlockPos(3, 1, 3)), Items.COD_BUCKET, new BlockPos(4, 1, 4));
         bucket(helper, spawn(helper, "pond_carp", new BlockPos(3, 1, 3)), item(helper, "pond_carp_bucket"), new BlockPos(4, 1, 4));
         helper.succeed();
     }
@@ -353,7 +351,7 @@ public class SampleMobsAndCommandsParityTest {
                 helper.setBlock(new BlockPos(4, y, z), Blocks.STONE);
             }
         }
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 1, 4));
+        LivingEntity pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, new BlockPos(6, 1, 4));
         Mob shade = spawn(helper, "shade", new BlockPos(1, 2, 4));
         shade.setTarget(pig);
         double wall = helper.absoluteVec(new Vec3(5, 0, 0)).x;
@@ -368,7 +366,7 @@ public class SampleMobsAndCommandsParityTest {
     @GameTest(maxTicks = 400)
     public void theDuskSwooperCirclesHighThenDivesAtItsTarget(GameTestHelper helper) {
         floor(helper);
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 4));
+        LivingEntity pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, new BlockPos(4, 1, 4));
         Mob swooper = spawn(helper, "dusk_swooper", new BlockPos(1, 3, 1));
         swooper.setTarget(pig);
         double[] highest = {-Double.MAX_VALUE};
@@ -451,7 +449,7 @@ public class SampleMobsAndCommandsParityTest {
         floor(helper);
         Mob newt = spawn(helper, "pond_newt", new BlockPos(4, 1, 4));
         Mob other = spawn(helper, "pond_newt", new BlockPos(1, 1, 1));
-        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 1, 6));
+        LivingEntity pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, new BlockPos(6, 1, 6));
         helper.assertTrue(TargetingConditions.forCombat().test(level, pig, newt), "not seen as an enemy before");
         other.hurtServer(level, level.damageSources().generic(), 2.0f);
         helper.assertFalse(other.hasEffect(MobEffects.REGENERATION), "a light hit made the newt play dead");
@@ -519,7 +517,7 @@ public class SampleMobsAndCommandsParityTest {
 
     @GameTest
     public void theStrawMatIsAVillagersHomeAsVanillasBedsAre(GameTestHelper helper) {
-        Holder<PoiType> home = PoiTypes.forState(Blocks.BED.red().defaultBlockState()
+        Holder<PoiType> home = PoiTypes.forState(ParityCalls.redBed().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD))
                 .orElseThrow();
         Block mat = block(helper, "straw_mat");
@@ -546,7 +544,7 @@ public class SampleMobsAndCommandsParityTest {
         helper.assertValueEqual(VillagerType.byBiome(biomes.getOrThrow(Biomes.MANGROVE_SWAMP)).identifier(), id("fen"), "mangrove swamp villagers");
         helper.assertValueEqual(VillagerType.byBiome(biomes.getOrThrow(Biomes.DESERT)).identifier(), VillagerType.DESERT.identifier(),
                 "desert villagers are vanilla's");
-        Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(1, 2, 1));
+        Villager villager = helper.spawnWithNoFreeWill(ParityEntityTypes.VILLAGER, new BlockPos(1, 2, 1));
         var fen = BuiltInRegistries.VILLAGER_TYPE.wrapAsHolder(BuiltInRegistries.VILLAGER_TYPE.getValue(id("fen")));
         villager.setVillagerData(villager.getVillagerData().withType(fen));
         CompoundTag tag = SampleVillagersParityTest.saved(helper, villager);
@@ -818,7 +816,7 @@ public class SampleMobsAndCommandsParityTest {
         return out;
     }
 
-    @GameTest(maxTicks = 20)
+    @GameTest(maxTicks = 20, manualOnly = LeftOut.TRADERS)
     public void aHitRaisesTheMerchantsPricesForThatPlayerAndAGiftBringsThemBack(GameTestHelper helper) {
         floor(helper);
         Mob merchant = helper.spawnWithNoFreeWill(SampleMobsAndCommandsParityTest.<Mob>type(helper, "kind_merchant"), MERCHANT_AT);

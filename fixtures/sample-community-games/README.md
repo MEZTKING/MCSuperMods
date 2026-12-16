@@ -326,3 +326,7 @@ The B740 spike had no client, so these are seen only in the game (any of the gam
 | Check | Expected |
 |---|---|
 | Each `<namespace>.zip` in a new world's `datapacks/` folder, alone, no mods | The world loads with no data pack error in `logs/latest.log`, and the game plays as above |
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+Not run on 1.21.11 until B1398: the export stops on the games' data forms. 26.4: 40 of 40.

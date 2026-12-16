@@ -17,7 +17,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.PathfinderMob;
@@ -106,7 +105,7 @@ public class SampleCreaturesParityTest {
     /** A right click on {@code mob} holding {@code held} (an empty stack for an empty hand). */
     private static void use(ServerPlayer player, Mob mob, ItemStack held) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        player.interactOn(mob, InteractionHand.MAIN_HAND, mob.position());
+        ParityCalls.interactOn(player, mob, InteractionHand.MAIN_HAND, mob.position());
     }
 
     /** Runs {@code /summon} of a sample creature at {@code pos} (relative) with {@code nbt} and finds it by {@code tag}. */
@@ -116,7 +115,7 @@ public class SampleCreaturesParityTest {
         CommandSourceStack source = level.getServer().createCommandSourceStack().withLevel(level).withPosition(at).withSuppressedOutput();
         level.getServer().getCommands().performPrefixedCommand(source, "summon " + id(path) + " ~ ~ ~ " + nbt);
         EntityType<Mob> type = type(helper, path);
-        Mob mob = helper.getEntities(type).stream().filter(m -> m.entityTags().contains(tag)).findFirst().orElse(null);
+        Mob mob = helper.getEntities(type).stream().filter(m -> ParityCalls.entityTags(m).contains(tag)).findFirst().orElse(null);
         helper.assertTrue(mob != null, "/summon " + id(path) + " " + nbt + " made no mob");
         return mob;
     }
@@ -305,7 +304,7 @@ public class SampleCreaturesParityTest {
     /** The archer's arrow hits a pig it targets; on_shoot says its line. */
     @GameTest(structure = ARENA, maxTicks = 200)
     public void archerArrowHits(GameTestHelper helper) {
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(8, 1, 5));
+        Mob pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, new BlockPos(8, 1, 5));
         Mob archer = helper.spawn(type(helper, "archer"), new BlockPos(2, 1, 5));
         int mark = ParityChat.mark();
         float full = pig.getHealth();
@@ -328,7 +327,7 @@ public class SampleCreaturesParityTest {
     /** The glider throws the project's spark at a zombie (its target type); the spark's on_hit_entity speaks. */
     @GameTest(structure = ARENA, maxTicks = 300)
     public void gliderSparkHitsZombie(GameTestHelper helper) {
-        Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(7, 1, 5));
+        Mob zombie = helper.spawnWithNoFreeWill(ParityEntityTypes.ZOMBIE, new BlockPos(7, 1, 5));
         Mob glider = helper.spawn(type(helper, "glider"), new BlockPos(3, 2, 5));
         int mark = ParityChat.mark();
         helper.onEachTick(() -> {
@@ -349,7 +348,7 @@ public class SampleCreaturesParityTest {
      */
     @GameTest(structure = ARENA, maxTicks = 200)
     public void bossThrowsSnowballs(GameTestHelper helper) {
-        Mob golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(8, 1, 5));
+        Mob golem = helper.spawnWithNoFreeWill(ParityEntityTypes.IRON_GOLEM, new BlockPos(8, 1, 5));
         Mob boss = helper.spawn(type(helper, "boss"), new BlockPos(2, 1, 5));
         boss.setNoGravity(true);
         boss.snapTo(boss.getX(), boss.getY() + 0.3, boss.getZ());
@@ -424,7 +423,7 @@ public class SampleCreaturesParityTest {
                     bars.close();
                 })
                 .thenWaitUntil(() -> {
-                    List<ItemEntity> drops = helper.getEntities(EntityTypes.ITEM, MID, 4.0);
+                    List<ItemEntity> drops = helper.getEntities(ParityEntityTypes.ITEM, MID, 4.0);
                     helper.assertTrue(drops.stream().anyMatch(i -> i.getItem().is(Items.NETHER_STAR)), "no nether star dropped: " + drops);
                 })
                 .thenSucceed();

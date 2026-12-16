@@ -113,3 +113,7 @@ Do the whole list on **26.3** and on **26.4**, in **singleplayer**; the shoulder
 | Pick up an item, eat, craft planks, sleep the night, earn an advancement | "You picked up ...", "You ate ...", "You crafted ...", "Sleep well.", "Good morning.", "Well done: ..." |
 
 Report anything that differs, with the version, singleplayer or server, and a screenshot.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+30 of the 30 parity GameTests that run on 1.21.11 pass on its content jar (31 on 26.4): `aHitRaisesTheMerchantsPricesForThatPlayerAndAGiftBringsThemBack` is left out (TRADERS, `engine-mod/parity/src/mc/1.21.11/gametest-left-out.properties`).

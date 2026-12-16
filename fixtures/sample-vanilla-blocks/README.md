@@ -160,3 +160,7 @@ Place each block from the tab and try it. Every block shows its own picture (no 
 | Drop rotten flesh, cobblestone and dirt next to the Sea Lamp, then right-click the lamp with an empty hand | The rotten flesh is gone, the cobblestone is stone, the dirt stays; the chat counts them ("The sea lamp tidied 1 and polished 1 stack(s).") |
 | `logs/latest.log` at the start (singleplayer and server) | No `Mixin apply failed`; the script's small explosion at start breaks nothing and makes no warning |
 | Export the Java project and build it | The build has no script or rule that needs one: placing, the creeper, the conveyor, `/kit`'s line, the cow, the sea lamp and the satchel lines do nothing there; `/greet` still gives the cookie |
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+29 of 29 parity GameTests (21 and the 8 script tests) pass on the 1.21.11 content jar, as on 26.4.

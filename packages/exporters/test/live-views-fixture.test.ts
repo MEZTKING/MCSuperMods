@@ -7,7 +7,7 @@
  * so this pins both to what MSM exports. `make_fixture.py` writes the project and `lowered/`;
  * after changing it, the two must still agree.
  */
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -275,6 +275,26 @@ describe('live views parity fixture', () => {
           }
         }
         const decoder = new TextDecoder();
+        if (older) {
+          // The older version's data pack as the parity build packs it for that version's server
+          // (`<target id>/lowered/`, B1383): written with UPDATE_GOLDENS=1, else equal to the export.
+          const ownRoot = join(fixtureRoot, bundle.target.id, 'lowered');
+          if (process.env.UPDATE_GOLDENS === '1') {
+            await rm(ownRoot, { recursive: true, force: true });
+            for (const [path, bytes] of Object.entries(exported)) {
+              await mkdir(dirname(join(ownRoot, path)), { recursive: true });
+              await writeFile(join(ownRoot, path), bytes);
+            }
+          }
+          const own: Record<string, string> = {};
+          for (const path of await walk(join(ownRoot, 'data'))) {
+            own[relative(ownRoot, path).split(sep).join('/')] = await readFile(path, 'utf8');
+          }
+          expect(Object.keys(own).sort()).toEqual(Object.keys(exported).sort());
+          for (const [path, bytes] of Object.entries(exported)) {
+            expect(own[path], path).toBe(decoder.decode(bytes));
+          }
+        }
         expect(Object.keys(exported).sort()).toEqual(Object.keys(committed).sort());
         for (const [path, bytes] of Object.entries(exported)) {
           const text = decoder.decode(bytes);

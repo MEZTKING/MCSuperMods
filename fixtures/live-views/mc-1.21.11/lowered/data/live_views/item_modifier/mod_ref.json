@@ -1,0 +1,9 @@
+{
+  "function": "minecraft:sequence",
+  "functions": [
+    {
+      "function": "minecraft:reference",
+      "name": "live_views:mod_set_count"
+    }
+  ]
+}

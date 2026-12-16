@@ -69,6 +69,7 @@ import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { gametestModuleForRun } from './gametest-module.ts';
 
 /** Everything a run needs. */
 export interface Options {
@@ -941,7 +942,15 @@ async function prepare(options: Options): Promise<{ launcher: string; runDir: st
     const moduleUrl = fabricApiModuleUrl(GAMETEST_MODULE, version);
     const moduleJar = join(options.cacheDir, `${GAMETEST_MODULE}-${version}.jar`);
     await cached(moduleUrl, moduleJar, { algorithm: 'sha1', hex: await fetchSha1(moduleUrl) });
-    modJars.push(moduleJar, resolve(options.gametest));
+    // On a game run in intermediary names (1.21.11) the module's @GameTest rotation default is
+    // named for the game's own enum names first (gametest-module.ts; B1383).
+    const renamed = gametestModuleForRun(new Uint8Array(await readFile(moduleJar)));
+    let gametestModule = moduleJar;
+    if (renamed !== undefined) {
+      gametestModule = join(options.cacheDir, `${GAMETEST_MODULE}-${version}-enum-names.jar`);
+      await writeFile(gametestModule, renamed);
+    }
+    modJars.push(gametestModule, resolve(options.gametest));
   }
   if (options.separateGeckolib) {
     const geckolib = options.geckolib;

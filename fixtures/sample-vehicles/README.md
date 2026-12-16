@@ -190,3 +190,7 @@ UPDATE_GOLDENS=1 pnpm --filter @msm/exporters exec vitest run test/sample-vehicl
 which rewrites this folder (except this README) and the jar hashes of both targets, then update the counts and the checklist here.
 
 With `MSM_RUNTIME_JAR` (a built `msm_runtime` jar for the selected target, `MSM_TARGET_ID` or the default target) and `MSM_SAMPLE_VEHICLES_OUT` (an absolute folder), the same test also writes `msm_sample_vehicles.jar` with the real runtime nested, `fabric-facts.json` for `node tools/run-fabric-server/index.ts --jar <jar> --facts <folder>/fabric-facts.json` and `expect-lines.txt` with the three log lines to pin with `--expect-line`. Vehicles, key binds and HUD elements are not ejected (known limit V11), so there is no Java project golden for this sample.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+15 of 15 parity GameTests pass on the 1.21.11 content jar, as on 26.4.

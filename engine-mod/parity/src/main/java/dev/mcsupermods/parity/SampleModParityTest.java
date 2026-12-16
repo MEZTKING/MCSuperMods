@@ -30,7 +30,6 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -106,7 +105,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * the {@code msm_parity_tests:arena} structure and the light engine.
  * Run with {@code --gametest-filter msm_parity_tests:sample_mod_*}.
  */
-public class SampleModParityTest {
+public class SampleModParityTest extends SampleModLightTest {
     static {
         ParityChat.register();
     }
@@ -305,7 +304,7 @@ public class SampleModParityTest {
         // Progress through the player: speed / hardness / 30 with drops, / 100 without (stone: speed 4, no drops).
         helper.setBlock(AT, Blocks.OBSIDIAN);
         BlockPos abs = helper.absolutePos(AT);
-        ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        ServerPlayer player = ParityCalls.mockServerPlayer(helper, GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe.copy());
         float rubyProgress = obsidian.getDestroyProgress(player, helper.getLevel(), abs);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE_PICKAXE));
@@ -521,8 +520,8 @@ public class SampleModParityTest {
         helper.assertTrue(equippable != null, "ruby_horse_armor is equippable (msm:armor slot horse)");
         helper.assertValueEqual(equippable.slot(), EquipmentSlot.BODY, "ruby_horse_armor slot");
         helper.assertValueEqual(equippable.assetId().map(k -> k.identifier()), Optional.of(id("ruby_armor")), "ruby_horse_armor equipment asset");
-        helper.assertTrue(equippable.canBeEquippedBy(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityTypes.HORSE)), "a horse cannot wear ruby_horse_armor");
-        helper.assertFalse(equippable.canBeEquippedBy(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityTypes.WOLF)), "a wolf can wear ruby_horse_armor");
+        helper.assertTrue(ParityCalls.canBeEquippedBy(equippable, ParityEntityTypes.HORSE), "a horse cannot wear ruby_horse_armor");
+        helper.assertFalse(ParityCalls.canBeEquippedBy(equippable, ParityEntityTypes.WOLF), "a wolf can wear ruby_horse_armor");
         assertClose(helper, modifier(armor, EquipmentSlot.BODY, Attributes.ARMOR), 9, "ruby_horse_armor armor (the chestplate defence)");
         assertClose(helper, modifier(armor, EquipmentSlot.BODY, Attributes.ARMOR_TOUGHNESS), 1, "ruby_horse_armor armor_toughness");
         helper.assertValueEqual(armor.getMaxStackSize(), 1, "ruby_horse_armor stacks to 1");
@@ -539,7 +538,7 @@ public class SampleModParityTest {
     }
 
     private static Mob cow(GameTestHelper helper, BlockPos at) {
-        return helper.spawnWithNoFreeWill(EntityTypes.COW, at);
+        return helper.spawnWithNoFreeWill(ParityEntityTypes.COW, at);
     }
 
     @GameTest
@@ -885,7 +884,7 @@ public class SampleModParityTest {
     /** Vanilla plays no equip sound in an entity's first tick, so the stand is dressed a few ticks after it spawns. */
     @GameTest(maxTicks = 20)
     public void helmetEquipPlaysTheProjectSound(GameTestHelper helper) {
-        ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, AT);
+        ArmorStand stand = helper.spawn(ParityEntityTypes.ARMOR_STAND, AT);
         helper.runAfterDelay(3, () -> {
             try (ParityEars ears = ParityEars.listener(helper, AT.above(2))) {
                 stand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(item(helper, "ruby_helmet")));
@@ -904,12 +903,12 @@ public class SampleModParityTest {
     public void rubySpringLaunchesAMob(GameTestHelper helper) {
         Block spring = block(helper, "ruby_spring");
         helper.setBlock(AT, spring);
-        Mob pig = helper.spawn(EntityTypes.PIG, AT.above());
+        Mob pig = helper.spawn(ParityEntityTypes.PIG, AT.above());
         double y = pig.getY();
         spring.stepOn(helper.getLevel(), helper.absolutePos(AT), helper.getBlockState(AT), pig);
         assertEffect(helper, pig, MobEffects.JUMP_BOOST, 0, 100, "ruby_spring on a pig");
         helper.assertTrue(pig.getDeltaMovement().y > 0.5, "launch did not set the pig's velocity: " + pig.getDeltaMovement());
-        helper.assertTrue(pig.entityTags().contains(SPRUNG), "ruby/spring did not run as the pig: " + pig.entityTags());
+        helper.assertTrue(ParityCalls.entityTags(pig).contains(SPRUNG), "ruby/spring did not run as the pig: " + ParityCalls.entityTags(pig));
         helper.runAfterDelay(3, () -> {
             helper.assertTrue(pig.getY() > y + 0.5, "the pig did not rise: " + y + " -> " + pig.getY());
             pig.discard();
@@ -927,7 +926,7 @@ public class SampleModParityTest {
             spring.stepOn(helper.getLevel(), helper.absolutePos(AT), helper.getBlockState(AT), player);
             assertEffect(helper, player, MobEffects.JUMP_BOOST, 0, 100, "ruby_spring on a player");
             helper.assertTrue(player.getDeltaMovement().y > 0.5, "launch did not set the player's velocity: " + player.getDeltaMovement());
-            helper.assertTrue(player.entityTags().contains(SPRUNG), "ruby/spring did not run as the player: " + player.entityTags());
+            helper.assertTrue(ParityCalls.entityTags(player).contains(SPRUNG), "ruby/spring did not run as the player: " + ParityCalls.entityTags(player));
         }
         helper.succeed();
     }
@@ -939,7 +938,7 @@ public class SampleModParityTest {
         helper.setBlock(AT, spring);
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(nether != null, "no nether level");
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, AT.above());
+        Mob pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, AT.above());
         BlockPos abs = helper.absolutePos(AT);
         BlockState state = helper.getBlockState(AT);
         spring.stepOn(helper.getLevel(), abs, state, pig);
@@ -986,12 +985,12 @@ public class SampleModParityTest {
         BlockPos abs = helper.absolutePos(AT);
         helper.assertFalse(state.canOcclude(), what + " occludes");
         helper.assertTrue(state.propagatesSkylightDown(), what + " stops sky light");
-        helper.assertValueEqual(state.getLightDampening(), 0, what + " light dampening");
+        helper.assertValueEqual(ParityCalls.lightDampening(state), 0, what + " light dampening");
         helper.assertValueEqual(state.getShadeBrightness(level, abs), 1.0f, what + " shade brightness");
         helper.assertFalse(state.isSuffocating(level, abs), what + " suffocates");
-        helper.assertFalse(state.isViewBlocking(level, abs, new AABB(abs)), what + " blocks the view");
+        helper.assertFalse(ParityCalls.isViewBlocking(state, level, abs), what + " blocks the view");
         helper.assertFalse(state.isRedstoneConductor(level, abs), what + " conducts redstone");
-        helper.assertFalse(state.isValidSpawn(level, abs, EntityTypes.ZOMBIE), what + " lets a zombie spawn on it");
+        helper.assertFalse(state.isValidSpawn(level, abs, ParityEntityTypes.ZOMBIE), what + " lets a zombie spawn on it");
         helper.assertTrue(state.getVisualShape(level, abs, CollisionContext.empty()).isEmpty(), what + " has a visual shape");
     }
 
@@ -1045,8 +1044,8 @@ public class SampleModParityTest {
         BlockState glass = Blocks.GLASS.defaultBlockState();
         helper.assertValueEqual(state.canOcclude(), glass.canOcclude(), "canOcclude against vanilla glass");
         helper.assertValueEqual(state.propagatesSkylightDown(), glass.propagatesSkylightDown(), "propagatesSkylightDown against vanilla glass");
-        helper.assertValueEqual(state.isValidSpawn(helper.getLevel(), helper.absolutePos(AT), EntityTypes.ZOMBIE),
-                glass.isValidSpawn(helper.getLevel(), helper.absolutePos(AT), EntityTypes.ZOMBIE), "isValidSpawn against vanilla glass");
+        helper.assertValueEqual(state.isValidSpawn(helper.getLevel(), helper.absolutePos(AT), ParityEntityTypes.ZOMBIE),
+                glass.isValidSpawn(helper.getLevel(), helper.absolutePos(AT), ParityEntityTypes.ZOMBIE), "isValidSpawn against vanilla glass");
         assertDropsItself(helper, block, state, "ruby_glass");
         assertBlockItem(helper, block, "ruby_glass", 64, Rarity.COMMON);
         helper.succeed();
@@ -1057,7 +1056,7 @@ public class SampleModParityTest {
     public void anEntityStandsAtTheRubySlabHeight(GameTestHelper helper) {
         BlockPos at = new BlockPos(3, 1, 5);
         helper.setBlock(at, block(helper, "ruby_slab"));
-        ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
+        ArmorStand stand = helper.spawn(ParityEntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
         double top = helper.absolutePos(at).getY() + 0.5;
         helper.succeedWhen(() -> {
             helper.assertTrue(stand.onGround(), "not on the ground yet at y " + stand.getY());
@@ -1071,7 +1070,7 @@ public class SampleModParityTest {
     public void anEntityFallsThroughTheRubySprout(GameTestHelper helper) {
         BlockPos at = new BlockPos(3, 1, 5);
         helper.setBlock(at, block(helper, "ruby_sprout"));
-        ArmorStand stand = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
+        ArmorStand stand = helper.spawn(ParityEntityTypes.ARMOR_STAND, new Vec3(3.5, 2.5, 5.5));
         double floor = helper.absolutePos(at).getY();
         helper.succeedWhen(() -> {
             helper.assertTrue(stand.onGround(), "not on the ground yet at y " + stand.getY());
@@ -1085,8 +1084,8 @@ public class SampleModParityTest {
     public void anEntityWalksThroughTheRubySproutNotTheGlass(GameTestHelper helper) {
         helper.setBlock(new BlockPos(4, 1, 3), block(helper, "ruby_sprout"));
         helper.setBlock(new BlockPos(4, 1, 7), block(helper, "ruby_glass"));
-        ArmorStand through = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 3.5));
-        ArmorStand blocked = helper.spawn(EntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 7.5));
+        ArmorStand through = helper.spawn(ParityEntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 3.5));
+        ArmorStand blocked = helper.spawn(ParityEntityTypes.ARMOR_STAND, new Vec3(3.5, 1, 7.5));
         double x1 = through.getX();
         double x2 = blocked.getX();
         through.move(MoverType.SELF, new Vec3(2, 0, 0));
@@ -1109,7 +1108,7 @@ public class SampleModParityTest {
      * test reaches it. It runs with {@link LightWait#PADDING} blocks of empty bounds around it, so no other test's
      * blocks light or shade its cells (FX6).
      */
-    @GameTest(structure = ARENA, maxTicks = 6000, padding = LightWait.PADDING)
+    @Override
     public void skyLightPassesTheRubyGlass(GameTestHelper helper) {
         BlockPos glass = new BlockPos(3, 2, 5);
         BlockPos stone = new BlockPos(7, 2, 5);

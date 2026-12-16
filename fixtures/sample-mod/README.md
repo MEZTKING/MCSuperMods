@@ -284,3 +284,7 @@ node tools/run-fabric-server/index.ts --jar build/sample-mod/msm_sample_mod.jar 
 ```
 
 This README is not generated and is kept as it is.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+78 of the 79 parity GameTests that run on 1.21.11 pass on its content jar (83 on 26.4). Left out by `engine-mod/parity/src/mc/1.21.11/gametest-left-out.properties`: `everyBrewingStepIsFound` and `brewingStandBrewsTheRubyDraught` (BREWING: brewing recipes as data, the `minecraft:brewing` recipe type, are 26.x only, ADR 0158 A5), `rubyTinderLightsAFurnaceAndSmelts` and `rubyTinderAlwaysRaisesTheComposter` (COMPONENTS: the `minecraft:cooking_fuel` and `minecraft:compostable` item components are 26.x only). One fails: the leaves sheared drop nothing, because the 1.21.11 lowering of leaves loot refers to `minecraft:tool/can_shear` and `can_silk_touch`, predicates 1.21.11 does not have (its own leaves tables use `match_tool`).

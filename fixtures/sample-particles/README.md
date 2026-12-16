@@ -158,3 +158,7 @@ node tools/run-fabric-server/index.ts --jar build/sample-particles/msm_sample_pa
 `MSM_SAMPLE_PARTICLES_JAVA_OUT` (an absolute folder) writes the ejected 26.3 Java project with `sample-particles.java.golden.test.ts`; it builds with its own `./gradlew build`, and its jar starts with `node tools/run-fabric-server/index.ts --jar <jar> --facts build/sample-particles/fabric-facts.json --no-runtime --forbid-line NoClassDefFoundError` (the dedicated server must load none of the client particle classes).
 
 This README is not generated and is kept as it is.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+12 of 12 parity GameTests pass on the 1.21.11 content jar, as on 26.4.

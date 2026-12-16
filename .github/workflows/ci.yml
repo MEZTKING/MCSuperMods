@@ -105,6 +105,15 @@ jobs:
         # literals (check-deps does not scan workflow files). The 26.3 entry runs everything. An
         # older version (1.21.11, ADR 0158 D8; B1395) builds and runs its GameTests and client
         # GameTests with the game on Java 21; its target's facts skip what it lacks (below).
+        # Parity on 1.21.11 (B1383): the parity jar leaves out the classes and tests of what 1.21.11
+        # lacks by the keys of engine-mod/parity/src/mc/1.21.11/gametest-left-out.properties. Steps
+        # still red there, each named, never gated: the villagers' export and parity until B1377c
+        # (vanilla trade sets); the community games' until B1398 (the games' data forms); the sample
+        # mod's "leaves sheared" until the 1.21.11 leaves loot names a match_tool, not 26.x's
+        # tool predicates; worldgen parity until fixtures/worldgen-parity has a 1.21.11 project
+        # (its dimensions use 26.x-only density functions and rules); structures parity until the
+        # 1.21.11 lowering writes block states as objects and the fixture leaves out the rule tests
+        # 1.21.11 lacks (all_of, any_of, height_match).
         mc: ["26.3", "26.4", "1.21.11"]
     env:
       CI: true
@@ -138,6 +147,12 @@ jobs:
           target="packages/targets/mc-${{ matrix.mc }}/src/target.ts"
           if grep -qE '^  fabric: \{' "$target"; then echo "content=true" >> "$GITHUB_OUTPUT"; else echo "content=false" >> "$GITHUB_OUTPUT"; fi
           if grep -qE '^  loadJavaProject:' "$target"; then echo "eject=true" >> "$GITHUB_OUTPUT"; else echo "eject=false" >> "$GITHUB_OUTPUT"; fi
+          # The features a fixture's parity run stands on (B1383): a version without them leaves
+          # their parity classes out (engine-mod/parity/src/mc/<mc>/gametest-left-out.properties,
+          # keys WORLD_DESIGNER, REDSTONE and BUILDINGS), so their steps have nothing to run there.
+          if grep -qE '^    designer,' "$target"; then echo "designer=true" >> "$GITHUB_OUTPUT"; else echo "designer=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qE '^  redstone:' "$target"; then echo "redstone=true" >> "$GITHUB_OUTPUT"; else echo "redstone=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -qE '^  placeTemplate:' "$target"; then echo "buildings=true" >> "$GITHUB_OUTPUT"; else echo "buildings=false" >> "$GITHUB_OUTPUT"; fi
           echo "Minecraft $minecraft on Java $game_java, GeckoLib id '${geckolib_id}'"
       # The game's own Java when it is not the build's (Java 21 for 1.21.11): installed first, so
       # JDK 25 stays the default; Gradle finds it through JAVA_HOME_<n>_X64 (build.gradle.kts).
@@ -1584,7 +1599,7 @@ jobs:
       # `-PupdateWorldDesignerParity` rewrites the file. 10 to 13 minutes a version on the cloud
       # machine (README of the fixture; about 6 to 8 on CI's runner by B928's factor), bounded at 35.
       - name: World designer parity GameTest (fixtures/world-designer-parity)
-        if: steps.facts.outputs.content == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.designer == 'true'
         working-directory: engine-mod
         timeout-minutes: 35
         run: ./gradlew -p parity worldDesignerParity -Pmc=${{ matrix.mc }} --no-daemon
@@ -1629,7 +1644,7 @@ jobs:
       # (fixtures/redstone-parity/record.sh). 163 cases in about two minutes a version (2 min 14 s
       # measured by B1086 off CI); bounded at 12.
       - name: Redstone parity GameTest (fixtures/redstone-parity)
-        if: steps.facts.outputs.content == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.redstone == 'true'
         working-directory: engine-mod
         timeout-minutes: 12
         run: ./gradlew -p parity redstoneParity -Pmc=${{ matrix.mc }} -PruntimeJar="$MSM_RUNTIME_JAR" --no-daemon
@@ -1639,7 +1654,7 @@ jobs:
       # fixtures/redstone-parity/write_sweep.ts from @msm/targets). Under half a minute a version
       # off CI (22 s and 29 s); bounded at 6.
       - name: Piston sweep GameTest (fixtures/redstone-parity)
-        if: steps.facts.outputs.content == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.redstone == 'true'
         working-directory: engine-mod
         timeout-minutes: 6
         run: ./gradlew -p parity pistonSweepParity -Pmc=${{ matrix.mc }} -PruntimeJar="$MSM_RUNTIME_JAR" --no-daemon
@@ -1649,7 +1664,7 @@ jobs:
       # and entity with expectations.json; keep (two parts) twice at once; the cottage's four over
       # land not loaded. About a minute a version off CI; bounded at 6.
       - name: Sample buildings parity GameTest (fixtures/sample-buildings)
-        if: steps.facts.outputs.content == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.buildings == 'true'
         working-directory: engine-mod
         timeout-minutes: 6
         run: ./gradlew -p parity sampleBuildingsParity -Pmc=${{ matrix.mc }} --no-daemon
@@ -1659,7 +1674,7 @@ jobs:
       # villagers claim the beds and bells, then Take it back out (tools/run-fabric-server/
       # vanilla-buildings.ts). Three server starts, about three minutes; bounded at 10.
       - name: Headless vanilla server check (a building written into a save)
-        if: steps.facts.outputs.content == 'true'
+        if: steps.facts.outputs.content == 'true' && steps.facts.outputs.buildings == 'true'
         timeout-minutes: 10
         run: >-
           node tools/run-fabric-server/vanilla-buildings.ts

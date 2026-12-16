@@ -18,7 +18,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -225,7 +224,7 @@ public class SamplePortalsParityTest {
     }
 
     private static <T extends Entity> List<T> tagged(ServerLevel level, Class<T> type, AABB box, String tag) {
-        return level.getEntitiesOfClass(type, box, e -> e.entityTags().contains(tag));
+        return level.getEntitiesOfClass(type, box, e -> ParityCalls.entityTags(e).contains(tag));
     }
 
     // Registration (ADR 0077 D1, D3)
@@ -449,7 +448,7 @@ public class SamplePortalsParityTest {
         thrown.setItem(new ItemStack(Items.NAUTILUS_SHELL, 5));
         thrown.setDeltaMovement(Vec3.ZERO);
         thrown.addTag("msm_parity_portal_item");
-        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, helper.relativeVec(inside));
+        Cow cow = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, helper.relativeVec(inside));
         cow.addTag("msm_parity_portal_cow");
         AtomicReference<Cow> arrived = new AtomicReference<>();
         AtomicReference<List<BlockPos>> exit = new AtomicReference<>();
@@ -505,7 +504,7 @@ public class SamplePortalsParityTest {
                     BlockPos min = exit.get().stream().reduce((a, b) -> new BlockPos(Math.min(a.getX(), b.getX()),
                             Math.min(a.getY(), b.getY()), Math.min(a.getZ(), b.getZ()))).orElseThrow();
                     Direction a = along(axis);
-                    Cow returning = EntityTypes.COW.create(nether, EntitySpawnReason.TRIGGERED);
+                    Cow returning = ParityEntityTypes.COW.create(nether, EntitySpawnReason.TRIGGERED);
                     returning.snapTo(Vec3.atBottomCenterOf(min).add(a.getStepX() * 0.5, 0, a.getStepZ() * 0.5));
                     helper.assertTrue(portal instanceof Portal, "ember_portal is not a vanilla Portal: " + portal.getClass());
                     TeleportTransition way = ((Portal) portal).getPortalDestination(nether, returning, min);
@@ -544,7 +543,7 @@ public class SamplePortalsParityTest {
             leave(helper, player);
         }
         assertLit(helper, portal, axis, "drift portal");
-        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, helper.relativeVec(middle(helper, axis)));
+        Cow cow = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, helper.relativeVec(middle(helper, axis)));
         helper.runAfterDelay(30, () -> {
             helper.assertFalse(cow.isRemoved(), "the cow left: " + cow.getRemovalReason());
             helper.assertTrue(cow.level() == helper.getLevel(), "the cow is in " + cow.level().dimension());
@@ -569,7 +568,7 @@ public class SamplePortalsParityTest {
         frame(helper, axis, WIDTH, HEIGHT, "msm_sample_portals:sky_stone");
         light(helper, GameType.CREATIVE, new ItemStack(Items.FLINT_AND_STEEL));
         assertLit(helper, portal, axis, "sky portal");
-        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, helper.relativeVec(middle(helper, axis)));
+        Cow cow = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, helper.relativeVec(middle(helper, axis)));
         helper.runAfterDelay(30, () -> {
             helper.assertFalse(cow.isRemoved(), "the cow left: " + cow.getRemovalReason());
             helper.assertTrue(cow.level() == helper.getLevel(), "the cow is in " + cow.level().dimension());

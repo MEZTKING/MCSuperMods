@@ -1,0 +1,4 @@
+{
+  "condition": "minecraft:match_tool",
+  "predicate": {}
+}

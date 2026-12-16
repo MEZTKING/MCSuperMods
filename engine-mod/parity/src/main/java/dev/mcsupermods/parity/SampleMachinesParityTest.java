@@ -21,7 +21,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.BlastFurnaceMenu;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.inventory.HopperMenu;
@@ -413,7 +412,7 @@ public class SampleMachinesParityTest {
         ItemStack stack = drops.getFirst().getItem().copy();
         drops.getFirst().discard();
         ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        helper.assertValueEqual(contents.nonEmptyItemCopyStream().mapToInt(ItemStack::getCount).sum(), 11, "items in the dropped crate");
+        helper.assertValueEqual(ParityCalls.containerItems(contents).mapToInt(ItemStack::getCount).sum(), 11, "items in the dropped crate");
         helper.setBlock(AT.below(), Blocks.STONE);
         ServerPlayer player = player(helper, GameType.SURVIVAL);
         try {
@@ -663,7 +662,7 @@ public class SampleMachinesParityTest {
                 use(helper, player, AT);
                 AbstractContainerMenu menu = player.containerMenu;
                 helper.assertTrue(menu instanceof AbstractFurnaceMenu, "not a furnace menu: " + menu);
-                menu.clicked(AbstractFurnaceMenu.RESULT_SLOT, 0, ContainerInput.QUICK_MOVE, player);
+                ParityCalls.click(menu, AbstractFurnaceMenu.RESULT_SLOT, 0, ParityClick.QUICK_MOVE, player);
                 helper.assertValueEqual(player.getInventory().countItem(Items.FLINT), 1, "flint taken");
                 helper.assertValueEqual(saved(helper, AT).getFloatOr("experience", -1.0f), 0.0f, "experience left in the grinder");
                 helper.assertValueEqual(orbs(helper, player.position()), 1, "experience orbs at the player");

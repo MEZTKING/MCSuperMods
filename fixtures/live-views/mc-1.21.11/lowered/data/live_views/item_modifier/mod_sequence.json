@@ -1,0 +1,14 @@
+{
+  "function": "minecraft:sequence",
+  "functions": [
+    {
+      "count": 3,
+      "function": "minecraft:set_count"
+    },
+    {
+      "function": "minecraft:set_name",
+      "name": "Three",
+      "target": "item_name"
+    }
+  ]
+}

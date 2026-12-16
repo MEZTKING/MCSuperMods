@@ -87,3 +87,7 @@ Get the jar from the latest CI run (Actions, CI, the run, Artifacts, `msm-sample
 | Eight gold ingots round a chest | Craft one lucky block |
 | The vanilla data pack zip (from the artefact or the app's vanilla data pack export) in a new world's `datapacks/` folder, no mods | The world loads; Part 1 and Part 2 work the same, with "Underground at last!", joining red on entering the arena and the point at the round's end, all from the data pack's run functions (ADR 0144 A2); no lucky block. `logs/latest.log` names no function that failed to load (before B1102 three `msm_rules/signal/...` functions did) |
 | The vanilla pack as a World Type | Create New World only lists **Sky Survival** when the pack is added on the Create New World screen's data pack list before the world is made (limit M2) |
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+7 of 7 parity GameTests pass on the 1.21.11 content jar and 7 of 7 on the vanilla data pack, as on 26.4.

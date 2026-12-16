@@ -1,0 +1,27 @@
+{
+  "functions": [
+    {
+      "add": true,
+      "count": 1,
+      "function": "minecraft:set_count"
+    }
+  ],
+  "pools": [
+    {
+      "entries": [
+        {
+          "functions": [
+            {
+              "count": 3,
+              "function": "minecraft:set_count"
+            }
+          ],
+          "name": "minecraft:apple",
+          "type": "minecraft:item"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "type": "minecraft:generic"
+}

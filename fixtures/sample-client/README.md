@@ -120,3 +120,7 @@ Spawn mobs with their eggs: a mob made by `/summon` with data skips the spawn se
 | Check | Expected |
 |---|---|
 | In the app, **Export as a Java project** for 26.3, build it with `gradlew build`, install the jar in place of the content jar (no `msm_runtime`) | It loads; every check above behaves the same, with the **script** (the crusher's line, the lid's bounce, `!captain`), the **key bind** (Y) and the **HUD** line |
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+15 of 15 parity GameTests pass on the 1.21.11 content jar, as on 26.4.

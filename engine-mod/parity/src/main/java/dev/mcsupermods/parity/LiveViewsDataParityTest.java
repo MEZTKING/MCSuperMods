@@ -115,7 +115,14 @@ public class LiveViewsDataParityTest {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         CommandSourceStack source = op(player.createCommandSourceStack());
         JsonObject section = new JsonObject();
+        var lootTables = server.reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE);
         for (String table : SOURCE_TABLES) {
+            // A table the version's export refuses (1.21.11: a count made of other numbers, B1394) is not in its data
+            // pack, so there is nothing to roll: it is named here, and that version's section has no case for it.
+            if (lootTables.get(ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(NS + ":" + table))).isEmpty()) {
+                System.out.println("[msm_parity] live views: " + NS + ":" + table + " is not in this version's data pack");
+                continue;
+            }
             JsonObject situation = new JsonObject();
             situation.addProperty("context", "minecraft:chest");
             situation.add("thisEntity", entity("minecraft:player"));
@@ -655,8 +662,7 @@ public class LiveViewsDataParityTest {
         section.add("enchantment", ids(access.lookupOrThrow(Registries.ENCHANTMENT).listElementIds().map(ResourceKey::identifier)));
         section.add("trial_spawner", ids(access.lookupOrThrow(Registries.TRIAL_SPAWNER_CONFIG).listElementIds()
                 .map(ResourceKey::identifier)));
-        section.add("block_transformer", ids(access.lookupOrThrow(Registries.BLOCK_TRANSFORMER).listElementIds()
-                .map(ResourceKey::identifier)));
+        section.add("block_transformer", ids(ParityCalls.blockTransformers(access)));
         var reloadable = server.reloadableRegistries().lookup();
         section.add("loot_table", ids(reloadable.lookupOrThrow(Registries.LOOT_TABLE).listElementIds().map(ResourceKey::identifier)));
         section.add("predicate", ids(reloadable.lookupOrThrow(Registries.PREDICATE).listElementIds().map(ResourceKey::identifier)));
@@ -724,12 +730,12 @@ public class LiveViewsDataParityTest {
             childIds.stream().sorted().forEach(children::add);
             e.add("children", children);
             n.advancement().display().ifPresentOrElse(d -> {
-                e.addProperty("frame", d.type().getSerializedName());
-                e.addProperty("hidden", d.hidden());
+                e.addProperty("frame", ParityCalls.frame(d));
+                e.addProperty("hidden", ParityCalls.hidden(d));
             }, () -> e.addProperty("display", false));
             // The column (x, the depth among advancements with a display). The row (y) follows the game's own
             // order of siblings, which changes from one server start to the next, so it is not recorded.
-            e.addProperty("x", n.x());
+            e.addProperty("x", ParityCalls.column(n));
             nodes.add(n.holder().id().toString(), e);
         }
         section.add("roots", roots);
@@ -792,7 +798,7 @@ public class LiveViewsDataParityTest {
         }
         out.add("scores", scores);
         JsonArray tags = new JsonArray();
-        player.entityTags().stream().filter(t -> t.startsWith("lv_")).sorted().forEach(tags::add);
+        ParityCalls.entityTags(player).stream().filter(t -> t.startsWith("lv_")).sorted().forEach(tags::add);
         out.add("tags", tags);
         Map<String, Integer> inventory = new TreeMap<>();
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {

@@ -31,7 +31,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -42,7 +41,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.BucketItem;
@@ -86,7 +84,7 @@ import net.minecraft.world.phys.Vec3;
  * flowing by their own numbers, sources, buckets, dispensers, light and what they do to entities (swimming, putting out
  * fire, drowning, glowing from {@code on_entity_inside}; burning).
  */
-public class SampleVillagersParityTest {
+public class SampleVillagersParityTest extends SampleVillagersLightTest {
     static final String NAMESPACE = "msm_sample_villagers";
     private static final String ARENA = "msm_parity_tests:arena";
     private static final BlockPos MID = new BlockPos(5, 1, 5);
@@ -139,7 +137,7 @@ public class SampleVillagersParityTest {
     static InteractionResult use(ServerPlayer player, Entity entity, ItemStack held, boolean sneaking) {
         player.setShiftKeyDown(sneaking);
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        InteractionResult result = player.interactOn(entity, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        InteractionResult result = ParityCalls.interactOn(player, entity, InteractionHand.MAIN_HAND, Vec3.ZERO);
         player.setShiftKeyDown(false);
         return result;
     }
@@ -189,7 +187,7 @@ public class SampleVillagersParityTest {
         menu.setSelectionHint(i);
         menu.getSlot(0).set(new ItemStack(cost, count));
         menu.slotsChanged(menu.getSlot(0).container);
-        menu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
+        ParityCalls.click(menu, 2, 0, ParityClick.QUICK_MOVE, player);
         MerchantOffer offer = menu.getOffers().get(i);
         menu.getSlot(0).set(ItemStack.EMPTY);
         return offer;
@@ -208,8 +206,8 @@ public class SampleVillagersParityTest {
 
     /**
      * The three mobs and their spawn eggs, the bench and its item, the two fluids (with {@code flowing_} fluids on 26.3)
-     * with their liquid blocks, buckets, tags and light, the glassblower with its point of interest and default trade
-     * sets, and the Glow Moon's dimension type.
+     * with their liquid blocks, buckets, tags and light, the glassblower with its point of interest, and the Glow Moon's
+     * dimension type. Its default trade sets are {@link #theGlassblowerTradesFromItsOwnSets}.
      */
     @GameTest
     public void everythingRegistersWithTheCountsOfThisVersion(GameTestHelper helper) {
@@ -249,9 +247,6 @@ public class SampleVillagersParityTest {
         VillagerProfession job = glassblower().value();
         helper.assertValueEqual(job.name().getContents() instanceof TranslatableContents t ? t.getKey() : "<literal>",
                 "entity." + NAMESPACE + ".villager.glassblower", "the job's name key");
-        for (int level = 1; level <= 5; level++) {
-            helper.assertValueEqual(job.getTrades(level).identifier(), id("glassblower/level_" + level), "trade set " + level);
-        }
         for (BlockState state : block(helper, "glassblower_bench").getStateDefinition().getPossibleStates()) {
             Optional<Holder<PoiType>> poi = PoiTypes.forState(state);
             helper.assertTrue(poi.isPresent(), "no point of interest for " + state);
@@ -267,6 +262,16 @@ public class SampleVillagersParityTest {
         helper.assertTrue(sky.hasSkyLight() && !sky.hasCeiling() && sky.hasFixedTime(), "glow_moon_sky's light, ceiling or fixed time");
         helper.assertValueEqual(sky.minY(), 0, "glow_moon_sky min_y");
         helper.assertValueEqual(sky.height(), 256, "glow_moon_sky height");
+        helper.succeed();
+    }
+
+    /** The glassblower's default trade sets, one a level, are its own (split from the test above, B1383). */
+    @GameTest(manualOnly = LeftOut.TRADERS)
+    public void theGlassblowerTradesFromItsOwnSets(GameTestHelper helper) {
+        VillagerProfession job = glassblower().value();
+        for (int level = 1; level <= 5; level++) {
+            helper.assertValueEqual(ParityCalls.tradeSet(job, level), id("glassblower/level_" + level), "trade set " + level);
+        }
         helper.succeed();
     }
 
@@ -370,7 +375,7 @@ public class SampleVillagersParityTest {
     /** A villager given the job trades from {@code glassblower/level_1}: both of the job's own trades, and they pay. */
     @GameTest(structure = ARENA, maxTicks = 20)
     public void aGlassblowerTradesFromItsOwnSet(GameTestHelper helper) {
-        Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, MID);
+        Villager villager = helper.spawnWithNoFreeWill(ParityEntityTypes.VILLAGER, MID);
         villager.setVillagerData(villager.getVillagerData().withProfession(glassblower()));
         helper.assertValueEqual(describe(villager.getOffers()),
                 List.of("1 emerald -> 4 glass uses 0/12", "12 sand -> 1 emerald uses 0/16"), "level 1 offers");
@@ -393,7 +398,7 @@ public class SampleVillagersParityTest {
     @GameTest(structure = ARENA, maxTicks = 2400)
     public void aVillagerTakesTheJobAtTheBenchAndLosesItWhenItBreaks(GameTestHelper helper) {
         BlockPos bench = new BlockPos(2, 1, 2);
-        Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(7, 1, 7));
+        Villager villager = helper.spawn(ParityEntityTypes.VILLAGER, new BlockPos(7, 1, 7));
         helper.setBlock(bench, block(helper, "glassblower_bench"));
         int[] stage = {0};
         helper.onEachTick(() -> {
@@ -602,7 +607,7 @@ public class SampleVillagersParityTest {
      * wait covers every chunk column of the structure, and the test runs with {@link LightWait#PADDING} blocks of empty
      * bounds around it, so no other test's light reaches its cells (FX6).
      */
-    @GameTest(structure = ARENA, maxTicks = 6000, padding = LightWait.PADDING)
+    @Override
     public void moltenAmberGivesLight(GameTestHelper helper) {
         BlockPos at = MID;
         for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -689,7 +694,7 @@ public class SampleVillagersParityTest {
     }
 
     private static Mob still(GameTestHelper helper, double x, double z) {
-        Mob cow = helper.spawn(EntityTypes.COW, new Vec3(x, 1, z));
+        Mob cow = helper.spawn(ParityEntityTypes.COW, new Vec3(x, 1, z));
         cow.setNoAi(true);
         return cow;
     }

@@ -156,7 +156,7 @@ public class SampleVehiclesParityTest {
 
     /** A main-hand right-click on {@code entity}, as the network handler does. */
     static InteractionResult use(ServerPlayer player, Entity entity) {
-        return player.interactOn(entity, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        return ParityCalls.interactOn(player, entity, InteractionHand.MAIN_HAND, Vec3.ZERO);
     }
 
     /** How many of {@code item} the player carries. */
@@ -267,7 +267,7 @@ public class SampleVehiclesParityTest {
 
     static long particles(List<Packet<?>> packets, Identifier type) {
         return packets.stream().filter(p -> p instanceof ClientboundLevelParticlesPacket lp
-                && type.equals(BuiltInRegistries.PARTICLE_TYPE.getKey(lp.particle().getType()))).count();
+                && type.equals(BuiltInRegistries.PARTICLE_TYPE.getKey(ParityCalls.particle(lp).particle().getType()))).count();
     }
 
     /** The thrown items near {@code at} (absolute), discarded after reading so no shell explodes in the arena. */

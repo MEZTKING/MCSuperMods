@@ -94,3 +94,7 @@ Do the whole list on **26.3** and on **26.4**, in **singleplayer**; the double c
 | Fire on a brown mushroom block | It burns away (vanilla's does not) |
 
 Report anything that differs, with the version, singleplayer or server, and a screenshot.
+
+## Parity on Minecraft 1.21.11 (B1383)
+
+22 of 22 parity GameTests pass on the 1.21.11 content jar, as on 26.4.

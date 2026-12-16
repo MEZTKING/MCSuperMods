@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -208,11 +207,11 @@ public class SampleVanillaBlocksScriptParityTest {
         BlockPos tin = new BlockPos(7, 1, 5);
         helper.setBlock(glass, Blocks.GLASS);
         setblock(helper, tin, NAMESPACE + ":tin");
-        Mob pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 5));
+        Mob pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, new BlockPos(4, 1, 5));
         float health = pig.getHealth();
         ParityEars watcher = new ParityEars(helper, new BlockPos(1, 1, 1), GameType.CREATIVE, "msm-svbs-creeper");
         watcher.packets();
-        Creeper creeper = (Creeper) helper.spawnWithNoFreeWill(EntityTypes.CREEPER, at);
+        Creeper creeper = (Creeper) helper.spawnWithNoFreeWill(ParityEntityTypes.CREEPER, at);
         creeper.ignite();
         List<String> lines = new ArrayList<>();
         helper.succeedWhen(() -> {
@@ -238,7 +237,7 @@ public class SampleVanillaBlocksScriptParityTest {
     @GameTest(structure = ARENA)
     public void aCowCarriesThePlayerUntilGreet(GameTestHelper helper) {
         clear(helper);
-        Mob mob = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(5, 1, 5));
+        Mob mob = helper.spawnWithNoFreeWill(ParityEntityTypes.COW, new BlockPos(5, 1, 5));
         helper.assertTrue(mob instanceof Cow, "not a cow: " + mob);
         try (ParityEars user = new ParityEars(helper, new BlockPos(4, 1, 5), GameType.SURVIVAL, "msm-svbs-ride")) {
             ServerPlayer player = user.player;
