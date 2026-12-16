@@ -176,7 +176,47 @@ function jsonFiles(dir: string, prefix: string): Map<string, unknown> {
 
 const withNs = (id: string): string => (id.includes(':') ? id : `minecraft:${id}`);
 
-function poolOf(id: string, json: unknown): PoolData {
+/**
+ * A block state in an older target's lowered processor list (`{ Name, Properties }`, the only form
+ * 1.21.11 reads, B1383b) in the form the engine reads, which the app's live views give it from
+ * the element's data (a name, or `{ id, properties }`). Anything else comes back unchanged.
+ */
+function olderState(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
+  const state = value as NbtJson;
+  if (typeof state.Name !== 'string' || 'id' in state) return value;
+  return state.Properties === undefined
+    ? state.Name
+    : { id: state.Name, properties: state.Properties };
+}
+
+/** An older target's processor list (a file or written inline) with its block states read as {@link olderState}. */
+function olderList(json: unknown): unknown {
+  const walk = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(walk);
+    if (typeof value !== 'object' || value === null) return value;
+    const out: NbtJson = {};
+    for (const [key, inner] of Object.entries(value as NbtJson)) {
+      out[key] =
+        key === 'output_state' || key === 'block_state'
+          ? olderState(inner)
+          : key === 'blocks' && Array.isArray(inner)
+            ? inner.map(olderState)
+            : walk(inner);
+    }
+    return out;
+  };
+  return walk(json);
+}
+
+/**
+ * The targets whose lowered files are in an older game's own formats (ADR 0158): their lists'
+ * block states are read by {@link olderList}. A current target's lists are read as they are, so
+ * a state the current game refuses stays refused.
+ */
+const OLDER_FORMATS = new Set(['mc-1.21.11']); // msm-allow-version
+
+function poolOf(id: string, json: unknown, older: boolean): PoolData {
   const pool = json as { fallback?: string; elements?: { weight?: number; element: NbtJson }[] };
   const elements: PoolElementData[] = (pool.elements ?? []).map(({ weight, element }) => {
     const out: Record<string, unknown> = {
@@ -185,7 +225,9 @@ function poolOf(id: string, json: unknown): PoolData {
       projection: element.projection === 'terrain_matching' ? 'terrain_matching' : 'rigid',
     };
     if (typeof element.location === 'string') out.location = withNs(element.location);
-    if (element.processors !== undefined) out.processors = element.processors;
+    if (element.processors !== undefined) {
+      out.processors = older ? olderList(element.processors) : element.processors;
+    }
     if (Array.isArray(element.elements)) out.elements = element.elements;
     return out as unknown as PoolElementData;
   });
@@ -224,13 +266,16 @@ function readFixture(target: string): Fixture {
   }
   const pools = new Map<string, PoolData>();
   for (const [id, json] of jsonFiles(join(worldgen, 'template_pool/pool'), `${NS}:pool/`)) {
-    pools.set(id, poolOf(id, json));
+    pools.set(id, poolOf(id, json, OLDER_FORMATS.has(target)));
   }
   const structures = new Map<string, JigsawStructureData>();
   for (const [name, json] of jsonFiles(join(worldgen, 'structure/structure'), '')) {
     structures.set(name, structureOf(json));
   }
   const lists = jsonFiles(join(worldgen, 'processor_list/processors'), `${NS}:processors/`);
+  if (OLDER_FORMATS.has(target)) {
+    for (const [id, json] of lists) lists.set(id, olderList(json));
+  }
   return { templates, pools, structures, lists };
 }
 
@@ -836,7 +881,14 @@ describe.each(TARGETS)('the structures parity fixture on %s', (target) => {
     for (const name of Object.keys(section?.assembly ?? {})) {
       expect(fixture.structures.has(name), name).toBe(true);
     }
-    expect(Object.keys(section?.processors.lists ?? {}).length).toBe(30);
+    // One list per `proc_` structure: 30 on 26.x; an older target's fixture leaves out the lists
+    // whose rule tests it has not got (`lower.ts`, B1383b).
+    const procs = [...fixture.structures.keys()]
+      .filter((name) => name.startsWith('proc_'))
+      .map((name) => name.slice('proc_'.length))
+      .sort();
+    expect(Object.keys(section?.processors.lists ?? {}).sort()).toEqual(procs);
+    expect(procs.length).toBeGreaterThanOrEqual(27);
   });
 
   it.each(Object.keys(section?.assembly ?? {}))(

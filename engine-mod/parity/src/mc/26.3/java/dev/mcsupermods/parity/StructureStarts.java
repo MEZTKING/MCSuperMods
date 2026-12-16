@@ -1,5 +1,6 @@
 package dev.mcsupermods.parity;
 
+import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -16,6 +17,9 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * start in a world by themselves). Only vanilla's own methods are called. 26.3: `Structure.generate` takes the start's reference count (0, as a fresh start has) before the height accessor.
  */
 final class StructureStarts {
+    /** The processor lists this version's fixture leaves out: none (every rule test is in this version's registry). */
+    static final Set<String> LEFT_OUT_LISTS = Set.of();
+
     private StructureStarts() {}
 
     /** The start, or {@code null} when the structure made none at this chunk. */

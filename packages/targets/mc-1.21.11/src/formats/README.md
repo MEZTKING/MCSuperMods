@@ -23,7 +23,7 @@ Every part left out is one of two problems, worded in `index.ts`:
 |---|---|---|---|---|
 | Loot functions | `loot_table`, `item_modifier`, `msm` loot additions | `type` to `function`, `condition` to `conditions` (a list), number providers by name | yes | converted |
 | Loot entries and pools | `loot_table`, `msm` loot additions | `modifier` to `functions`; an item tag entry as `name` and `expand` | yes | converted |
-| Predicates and conditions | `predicate`, inside loot, advancements and enchantments | `type` to `condition`; a string to `reference`; a list to `all_of`; `match_block` to `block_state_property`; `int_value_check` to `value_check` | yes | converted |
+| Predicates and conditions | `predicate`, inside loot, advancements and enchantments | `type` to `condition`; a string to `reference`, but a reference to one of 26.x's own predicate files (`minecraft:tool/can_shear`, `tool/can_silk_touch`, `block/fast_cooking`; 1.21.11's data pack has no `predicate` folder) as the condition written in its place, as 1.21.11's own leaves, vine and glow lichen tables write it (`match_tool`; B1383b); a list to `all_of`; `match_block` to `block_state_property`; `int_value_check` to `value_check` | yes | converted |
 | Entity predicates | the same | the sub-predicate map to the fixed fields (`type_specific` by `type`, one tag as `#tag`) | yes | converted |
 | Number providers | the same | the shared kinds by name | yes | converted |
 | Advancement triggers | `advancement` | `blocks`, `recipes`, `loot_tables` to the singular fields; entity fields as predicates; a damage test's kind test and its `source_entity` and `direct_entity` in 1.21.11's fields (B1398's spike, B1377c); `rewards.loot` as a list | yes | converted |
@@ -31,10 +31,10 @@ Every part left out is one of two problems, worded in `index.ts`:
 | Placed features | `worldgen/placed_feature` | `offset` to `random_offset`; `random_chance` to `rarity_filter` | yes | converted |
 | Patches | `worldgen/placed_feature` | a constant `count`, then an `offset` whose x, y and z are `trapezoid`s from -n to n with no plateau (x and z the same), then only block predicate, surface threshold and water depth filters: as an inline `random_patch` with `tries`, `xz_spread`, `y_spread` and an inline placed feature holding the feature and those filters; the placements before the count stay outside ("Patches" below, B1377d) | yes | converted |
 | Noises | `worldgen/noise` | `base_octave`, `octave_count` and `amplitude_modifiers` to `firstOctave` and `amplitudes` | yes | converted (a newer scaling dropped) |
-| Density functions | `worldgen/density_function`, inline | `input`, `left`, `right` to `argument`, `argument1`, `argument2`; `cache` to `cache_once`; `reciprocal` to `invert`; `gradient` to `y_clamped_gradient`; noise with shifts to `shifted_noise` | yes | converted |
+| Density functions | `worldgen/density_function`, inline | `input`, `left`, `right` to `argument`, `argument1`, `argument2`; `cache` to `cache_once`; `reciprocal` to `invert`; `gradient` to `y_clamped_gradient`; noise with shifts to `shifted_noise`; the functions inside `find_top_surface` (B1383b) | yes | converted |
 | Noise settings | `worldgen/noise_settings`, inline in dimensions | `aquifers` to `aquifers_enabled`; no ore veins; `material_rule` to `surface_rule`; `chunk_surface_level` to `preliminary_surface_level`; the noise size from the cell sizes; no `default_block` (26.4) as stone (B1377c) | no | converted |
 | Biomes | `worldgen/biome` | the mob spawns attribute to `spawners` and `spawn_costs`, a group size to `minCount` and `maxCount` | no | converted |
-| Processor lists, pools | `worldgen/processor_list`, `worldgen/template_pool` | block states as `Name` and `Properties` | yes | converted |
+| Processor lists, pools | `worldgen/processor_list`, `worldgen/template_pool` | block states as `Name` and `Properties`: a rule's `output_state`, `block_ignore`'s blocks, `blockstate_match`'s and `random_blockstate_match`'s state, in a list file or written in a pool element (B1383b) | yes | converted |
 | Trim materials | `trim_material` | `palette_id` `minecraft:trim/<name>` to `asset_name` `<name>` | yes | converted |
 | Enchantments | `enchantment` | effect requirements as conditions; a `replace_block` or `replace_disk` effect's block chooser by its older name, its block state as `Name` and `Properties` (B1377c) | no | converted |
 | Recipes | `recipe` | special recipes to `type` and `category`; `recipe_unlocked` | no | converted |
@@ -58,6 +58,7 @@ Every part left out is one of two problems, worded in `index.ts`:
 | Carvers | `worldgen/configured_carver` | a 26.x cave or canyon carver (count, thickness and room size; 1.21.11 needs `yScale` and `lava_level`) | | refused |
 | Surface rules | `worldgen/noise_settings` | a rule or condition given by its id; ore veins by a rule | | refused |
 | Density functions | `worldgen/density_function` | the kinds 26.x added; a slope along another axis or repeating | | refused |
+| Rule tests | `worldgen/processor_list`, `worldgen/template_pool` | `all_of`, `any_of`, `not` and `height_match` (1.21.11's `rule_test` registry has none of them, and none of its tests tests the same; B1383b) | | refused |
 | Number providers | loot and predicates | `sum` and the other kinds 26.x added | | refused |
 | Conditions | predicates | `float_value_check`, `environment_attribute_check`; entity tests on lists of kinds or tags; block tests on several blocks; brewed potion tests on effects; damage tests on kinds | | refused |
 | Loot | `loot_table`, `item_modifier` | entries of lists of items or several tables; random dyes or potions; a container's loot table by an item change; explorer maps to one structure; a horn from a list; slot sources by id | | refused |

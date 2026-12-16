@@ -224,6 +224,61 @@ export function damageSourceUp(value: Json): Json {
   return out;
 }
 
+// Vanilla predicates 26.x added -------------------------------------------------------------
+
+/**
+ * The predicate files of 26.x's own data pack (`data/minecraft/predicate/`) that 1.21.11's data
+ * pack has not got (it has no `predicate` folder at all), each as the condition 1.21.11's own
+ * tables write inline in their place (its leaves, vine and glow lichen tables test shears and
+ * Silk Touch with `match_tool`). Read from the two versions' data files on 2026-12-16 (B1383b).
+ * A reference to one of them comes down as that condition and goes back up as the reference.
+ */
+const VANILLA_PREDICATES: Readonly<Record<string, JsonObject>> = {
+  'minecraft:tool/can_shear': {
+    condition: 'minecraft:match_tool',
+    predicate: { items: 'minecraft:shears' },
+  },
+  'minecraft:tool/can_silk_touch': {
+    condition: 'minecraft:match_tool',
+    predicate: {
+      predicates: {
+        'minecraft:enchantments': [{ enchantments: 'minecraft:silk_touch', levels: { min: 1 } }],
+      },
+    },
+  },
+  'minecraft:block/fast_cooking': {
+    condition: 'minecraft:any_of',
+    terms: [
+      { condition: 'minecraft:block_state_property', block: 'minecraft:smoker' },
+      { condition: 'minecraft:block_state_property', block: 'minecraft:blast_furnace' },
+    ],
+  },
+};
+
+/** A JSON value with its object keys sorted, for comparing shapes whatever their key order. */
+function canonical(value: Json): string {
+  const sort = (inner: Json): Json => {
+    if (Array.isArray(inner)) return inner.map(sort);
+    if (!isObject(inner)) return inner;
+    const out: JsonObject = {};
+    for (const key of Object.keys(inner).sort()) out[key] = sort(inner[key] as Json);
+    return out;
+  };
+  return JSON.stringify(sort(value));
+}
+
+const VANILLA_PREDICATE_BY_SHAPE: ReadonlyMap<string, string> = new Map(
+  Object.entries(VANILLA_PREDICATES).map(([id, condition]) => [canonical(condition), id]),
+);
+
+/** A predicate's id: the inline condition 1.21.11 writes for a vanilla one it lacks, else `reference`. */
+function referenceDown(id: string): Json {
+  const inline = VANILLA_PREDICATES[namespaced(id)];
+  return inline === undefined
+    ? { condition: 'minecraft:reference', name: id }
+    : (structuredClone(inline) as Json);
+}
+
 // Loot conditions ---------------------------------------------------------------------------
 
 /**
@@ -231,7 +286,7 @@ export function damageSourceUp(value: Json): Json {
  * condition (an object with `condition`). A condition already in 1.21.11's form is unchanged.
  */
 export function conditionDown(value: Json, notes: Notes): Json {
-  if (typeof value === 'string') return { condition: 'minecraft:reference', name: value };
+  if (typeof value === 'string') return referenceDown(value);
   if (Array.isArray(value))
     return {
       condition: 'minecraft:all_of',
@@ -307,6 +362,8 @@ function matchBlockDown(body: JsonObject, notes: Notes): Json {
 /** One 1.21.11 condition in the current form. */
 export function conditionUp(value: Json): Json {
   if (!isObject(value) || value.condition === undefined) return value;
+  const vanilla = VANILLA_PREDICATE_BY_SHAPE.get(canonical(value));
+  if (vanilla !== undefined) return vanilla;
   const type = bare(value.condition);
   const body = without(value, 'condition');
   switch (type) {

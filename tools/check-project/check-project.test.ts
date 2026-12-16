@@ -275,6 +275,26 @@ describe.each(
       ['Fabric mod jar', hasFabric],
     ]);
   }, 120_000);
+
+  // B1383b: the data pack export checks each converted file with the older target's schema, so a
+  // block state the older game cannot read (a bare id where it reads only `Name`) fails here.
+  // The structures parity project holds every processor and block state form; on the older
+  // target only its three rule tests the target lacks cannot come.
+  it('checks the structures parity project: only the rule tests the target lacks fail', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'msm-check-project-'));
+    temps.push(root);
+    const folder = join(root, 'project');
+    const fixture = join(repoRoot, 'fixtures', 'structures-parity');
+    await mkdir(folder);
+    await cp(join(fixture, 'msm.project.json'), join(folder, 'msm.project.json'));
+    await cp(join(fixture, 'content'), join(folder, 'content'), { recursive: true });
+    const result = await checkProject(folder, { targets: [targetId] });
+    expect(result.targets[0]?.errors.map((problem) => problem.where).sort()).toEqual([
+      'structures_parity:processors/rule_allof',
+      'structures_parity:processors/rule_anyof',
+      'structures_parity:processors/rule_height',
+    ]);
+  }, 120_000);
 });
 
 describe('the command line', () => {

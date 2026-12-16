@@ -9,6 +9,7 @@ import { buildColumns, createTerrainWorld } from '../src';
 import {
   isLegacyNoiseSettings,
   LEGACY_FOLDERS,
+  legacyCarver,
   legacyCellSize,
   legacyDensityNode,
   legacyNoise,
@@ -197,11 +198,19 @@ describe('1.21 noise settings', () => {
     for (const key of ['surface_rule', 'aquifers_enabled', 'ore_veins_enabled'])
       expect(out).not.toHaveProperty(key);
     expect(Object.keys(out.noise_router).sort()).toEqual([
+      'chunk_surface_level',
       'depth',
       'erosion',
       'final_density',
-      'preliminary_surface_level',
     ]);
+    // 1.21's preliminary surface (B1383b): floored at 16-block corners and lerped on x and z.
+    expect(out.noise_router.chunk_surface_level).toEqual({
+      type: 'minecraft:upscale',
+      input: { type: 'minecraft:floor', input: 'msm:surface' },
+      x: { cell_size: 16, mode: 'interpolate_linear' },
+      y: { cell_size: 1, mode: 'nearest_neighbor' },
+      z: { cell_size: 16, mode: 'interpolate_linear' },
+    });
     expect(out.aquifers).toMatchObject({
       barrier: 1,
       fluid_level_floodedness: 2,
@@ -225,6 +234,72 @@ describe('1.21 noise settings', () => {
     }) as Record<string, unknown>;
     expect(out.aquifers).toBeUndefined();
     expect(out.material_rule).toEqual(settings.surface_rule);
+  });
+});
+
+describe('1.21 carvers (B1383b)', () => {
+  const uniform = (min: number, max: number) => ({
+    type: 'minecraft:uniform',
+    min_inclusive: min,
+    max_exclusive: max,
+  });
+
+  it("flattens a cave's config, names its yScale and writes out what its code keeps", () => {
+    expect(
+      legacyCarver({
+        type: 'minecraft:cave',
+        config: {
+          probability: 0.15,
+          y: 64,
+          yScale: uniform(0.1, 0.9),
+          floor_level: -0.7,
+          horizontal_radius_multiplier: 1,
+          vertical_radius_multiplier: 1,
+          lava_level: { above_bottom: 8 },
+          replaceable: '#minecraft:overworld_carver_replaceables',
+          debug_settings: {},
+        },
+      }),
+    ).toEqual({
+      type: 'minecraft:cave',
+      count: { type: 'minecraft:very_biased_to_bottom', min_inclusive: 0, max_inclusive: 14 },
+      thickness: { type: 'minecraft:trapezoid', min: 0, max: 3, plateau: 1 },
+      weird_thickness_bias: true,
+      probability: 0.15,
+      y: 64,
+      room_vertical_radius_multiplier: uniform(0.1, 0.9),
+      floor_level: -0.7,
+      horizontal_radius_multiplier: 1,
+      vertical_radius_multiplier: 1,
+    });
+  });
+
+  it('reads a nether cave as a cave with its own counts and a canyon with its y scale', () => {
+    expect(
+      legacyCarver({ type: 'minecraft:nether_cave', config: { probability: 0.2, yScale: 0.5 } }),
+    ).toEqual({
+      type: 'minecraft:cave',
+      count: { type: 'minecraft:very_biased_to_bottom', min_inclusive: 0, max_inclusive: 9 },
+      thickness: { type: 'minecraft:trapezoid', min: 0, max: 6, plateau: 2 },
+      start_vertical_radius_multiplier: 5,
+      probability: 0.2,
+      room_vertical_radius_multiplier: 0.5,
+    });
+    expect(
+      legacyCarver({
+        type: 'minecraft:canyon',
+        config: { probability: 0.01, yScale: 3, shape: { width_smoothness: 3 } },
+      }),
+    ).toEqual({
+      type: 'minecraft:canyon',
+      probability: 0.01,
+      shape: { width_smoothness: 3, y_scale: 3 },
+    });
+  });
+
+  it('reads a 26.x carver as it is', () => {
+    const modern = { type: 'minecraft:cave', probability: 0.1 };
+    expect(legacyCarver(modern)).toBe(modern);
   });
 });
 

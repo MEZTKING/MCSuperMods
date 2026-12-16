@@ -106,14 +106,13 @@ jobs:
         # older version (1.21.11, ADR 0158 D8; B1395) builds and runs its GameTests and client
         # GameTests with the game on Java 21; its target's facts skip what it lacks (below).
         # Parity on 1.21.11 (B1383): the parity jar leaves out the classes and tests of what 1.21.11
-        # lacks by the keys of engine-mod/parity/src/mc/1.21.11/gametest-left-out.properties. Steps
-        # still red there, each named, never gated: the villagers' export and parity until B1377c
-        # (vanilla trade sets); the community games' until B1398 (the games' data forms); the sample
-        # mod's "leaves sheared" until the 1.21.11 leaves loot names a match_tool, not 26.x's
-        # tool predicates; worldgen parity until fixtures/worldgen-parity has a 1.21.11 project
-        # (its dimensions use 26.x-only density functions and rules); structures parity until the
-        # 1.21.11 lowering writes block states as objects and the fixture leaves out the rule tests
-        # 1.21.11 lacks (all_of, any_of, height_match).
+        # lacks by the keys of engine-mod/parity/src/mc/1.21.11/gametest-left-out.properties. The
+        # steps B1383 left red there, each named and never gated, have their fixes merged: the
+        # villagers' (B1377c, vanilla trade sets), the community games' (B1398, the games' data
+        # forms), and B1383b's three, run green on 1.21.11: the sample mod's "leaves sheared" (26.x's
+        # tool predicates as 1.21.11's match_tool), structures parity (block states as objects; the
+        # lists whose rule tests 1.21.11 lacks left out of its fixture and its test) and worldgen
+        # parity (fixtures/worldgen-parity/mc-1.21.11, a set of dimensions of 1.21.11's own parts).
         mc: ["26.3", "26.4", "1.21.11"]
     env:
       CI: true

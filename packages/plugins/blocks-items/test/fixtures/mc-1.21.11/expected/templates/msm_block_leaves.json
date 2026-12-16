@@ -110,12 +110,25 @@
                       "condition": "minecraft:any_of",
                       "terms": [
                         {
-                          "condition": "minecraft:reference",
-                          "name": "minecraft:tool/can_shear"
+                          "condition": "minecraft:match_tool",
+                          "predicate": {
+                            "items": "minecraft:shears"
+                          }
                         },
                         {
-                          "condition": "minecraft:reference",
-                          "name": "minecraft:tool/can_silk_touch"
+                          "condition": "minecraft:match_tool",
+                          "predicate": {
+                            "predicates": {
+                              "minecraft:enchantments": [
+                                {
+                                  "enchantments": "minecraft:silk_touch",
+                                  "levels": {
+                                    "min": 1
+                                  }
+                                }
+                              ]
+                            }
+                          }
                         }
                       ]
                     }
@@ -161,12 +174,25 @@
                 "condition": "minecraft:any_of",
                 "terms": [
                   {
-                    "condition": "minecraft:reference",
-                    "name": "minecraft:tool/can_shear"
+                    "condition": "minecraft:match_tool",
+                    "predicate": {
+                      "items": "minecraft:shears"
+                    }
                   },
                   {
-                    "condition": "minecraft:reference",
-                    "name": "minecraft:tool/can_silk_touch"
+                    "condition": "minecraft:match_tool",
+                    "predicate": {
+                      "predicates": {
+                        "minecraft:enchantments": [
+                          {
+                            "enchantments": "minecraft:silk_touch",
+                            "levels": {
+                              "min": 1
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }
@@ -214,12 +240,25 @@
                 "condition": "minecraft:any_of",
                 "terms": [
                   {
-                    "condition": "minecraft:reference",
-                    "name": "minecraft:tool/can_shear"
+                    "condition": "minecraft:match_tool",
+                    "predicate": {
+                      "items": "minecraft:shears"
+                    }
                   },
                   {
-                    "condition": "minecraft:reference",
-                    "name": "minecraft:tool/can_silk_touch"
+                    "condition": "minecraft:match_tool",
+                    "predicate": {
+                      "predicates": {
+                        "minecraft:enchantments": [
+                          {
+                            "enchantments": "minecraft:silk_touch",
+                            "levels": {
+                              "min": 1
+                            }
+                          }
+                        ]
+                      }
+                    }
                   }
                 ]
               }

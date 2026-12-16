@@ -1,0 +1,15 @@
+{
+  "processors": [
+    {
+      "blocks": [
+        {
+          "Name": "minecraft:stone"
+        },
+        {
+          "Name": "minecraft:air"
+        }
+      ],
+      "processor_type": "minecraft:block_ignore"
+    }
+  ]
+}

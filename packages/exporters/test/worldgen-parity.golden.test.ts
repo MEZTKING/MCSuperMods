@@ -6,10 +6,16 @@
  * export writes `1`; the values are the same). The real game's expectations (`expectations.json`)
  * and `@msm/terrain`'s parity test both read `lowered/`, so this pins them to what MSM exports.
  * The fixture's `make_fixture.py` writes both; after changing it, the two must still agree.
+ *
+ * An older target's project (ADR 0158; B1383b) is written in the current formats and
+ * its `lowered/data/` is this export, in the older game's formats: with `UPDATE_GOLDENS=1` the test
+ * writes each exported file whose JSON differs from the committed one (or that is missing) and
+ * removes a committed file the export no longer has (`make_fixture.py` runs it so).
  */
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import {
   type DirEntry,
   ElementKindRegistry,
@@ -28,6 +34,7 @@ import { createZipSink, dataPackExporter, runExport } from '../src/index';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtureRoot = join(here, '..', '..', '..', 'fixtures', 'worldgen-parity');
+const update = process.env.UPDATE_GOLDENS === '1';
 
 async function exists(path: string): Promise<boolean> {
   try {
@@ -131,7 +138,7 @@ const withFixture = (
     builtInTargets.map(async (bundle) => ({
       bundle,
       root: join(fixtureRoot, bundle.target.id),
-      present: await exists(join(fixtureRoot, bundle.target.id, 'lowered')),
+      present: await exists(join(fixtureRoot, bundle.target.id, 'msm.project.json')),
     })),
   )
 ).filter((entry) => entry.present);
@@ -152,6 +159,23 @@ describe('worldgen parity fixture export', () => {
       it('exports exactly the committed lowered data pack', async () => {
         const exported = await exportData(bundle, root);
         const loweredRoot = join(root, 'lowered');
+        const decoder = new TextDecoder();
+        if (update) {
+          await mkdir(join(loweredRoot, 'data'), { recursive: true });
+          for (const path of await walk(join(loweredRoot, 'data'))) {
+            const name = relative(loweredRoot, path).split(sep).join('/');
+            if (exported[name] === undefined) await rm(path);
+          }
+          for (const [name, bytes] of Object.entries(exported)) {
+            const path = join(loweredRoot, ...name.split('/'));
+            const before = (await exists(path))
+              ? JSON.parse(await readFile(path, 'utf8'))
+              : undefined;
+            if (isDeepStrictEqual(before, JSON.parse(decoder.decode(bytes)))) continue;
+            await mkdir(dirname(path), { recursive: true });
+            await writeFile(path, bytes);
+          }
+        }
         const committed: Record<string, string> = {};
         for (const path of await walk(join(loweredRoot, 'data'))) {
           committed[relative(loweredRoot, path).split(sep).join('/')] = await readFile(
@@ -159,7 +183,6 @@ describe('worldgen parity fixture export', () => {
             'utf8',
           );
         }
-        const decoder = new TextDecoder();
         expect(Object.keys(exported).sort()).toEqual(Object.keys(committed).sort());
         for (const [path, bytes] of Object.entries(exported)) {
           expect(JSON.parse(decoder.decode(bytes)), path).toEqual(

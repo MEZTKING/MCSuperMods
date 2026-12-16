@@ -8,7 +8,7 @@
 
 import { Identifier, NormalNoise, WorldgenRegistries } from 'deepslate/worldgen';
 import type { WorldgenFiles } from './api';
-import { LEGACY_FOLDERS, legacyFeature, legacyNoise } from './legacy';
+import { LEGACY_FOLDERS, legacyCarver, legacyFeature, legacyNoise } from './legacy';
 import type { DensityParser } from './parser';
 import { prepassDensityFunction } from './prepass';
 
@@ -71,7 +71,13 @@ function normalised(
   if (!map) return undefined;
   const out = new Map<string, unknown>();
   const read =
-    folder === FOLDERS.noise ? legacyNoise : FEATURES.has(folder) ? legacyFeature : undefined;
+    folder === FOLDERS.noise
+      ? legacyNoise
+      : folder === FOLDERS.carver
+        ? legacyCarver
+        : FEATURES.has(folder)
+          ? legacyFeature
+          : undefined;
   for (const [id, json] of Object.entries(map)) {
     out.set(withNamespace(id), read ? read(json) : json);
   }

@@ -4,9 +4,9 @@ Parity fixture for the live world generation preview (ADR 0119 D13; plan brief B
 
 ## What is here
 
-- `mc-26.3/` and `mc-26.4/`: the project (`msm.project.json`, `content/`, plugins `msm.datapack` and `msm.worldgen`) and `lowered/data/`, the data pack MSM's export writes for it (worldgen, dimension, dimension type, tag and rule kinds lower one element to one file; no `pack.mcmeta`). Two projects because a project has one target: 26.4's noise settings have no `default_block`, 26.4 has `upscale` and `domain_warp` and no `interpolated`.
-- `make_fixture.py`: writes both projects and their lowered data (`python3 fixtures/worldgen-parity/make_fixture.py` from the repository root; `--table` prints the table below). Every file is MSM's own, written from the data format (the targets' vendored mcdoc), never copied from vanilla.
-- `expectations.json`: per target, per dimension, per seed (0, 12345, -7046235981325167892): the stored biome of 200 quart cells (`biomeCells`, quart x, y, z scattered over 2,048 blocks each way and the dimension's height) and 100 whole block columns (`columns`, block x and z: 25 in each of the chunks (0, 0), (-55, 66), (68, 27) and (45, -56)), each column from `minY` up as runs of block palette index and length. About 1.3 MB: 21 dimensions and 40,410 runs on 26.3, 29 dimensions and 44,616 runs on 26.4.
+- `mc-26.3/` and `mc-26.4/` (and `mc-1.21.11/`, below): the project (`msm.project.json`, `content/`, plugins `msm.datapack` and `msm.worldgen`) and `lowered/data/`, the data pack MSM's export writes for it (worldgen, dimension, dimension type, tag and rule kinds lower one element to one file; no `pack.mcmeta`). Two projects because a project has one target: 26.4's noise settings have no `default_block`, 26.4 has `upscale` and `domain_warp` and no `interpolated`.
+- `make_fixture.py`: writes the projects and their lowered data (`python3 fixtures/worldgen-parity/make_fixture.py` from the repository root; `--table` prints the table below). Every file is MSM's own, written from the data format (the targets' vendored mcdoc), never copied from vanilla.
+- `expectations.json`: per target, per dimension, per seed (0, 12345, -7046235981325167892): the stored biome of 200 quart cells (`biomeCells`, quart x, y, z scattered over 2,048 blocks each way and the dimension's height) and 100 whole block columns (`columns`, block x and z: 25 in each of the chunks (0, 0), (-55, 66), (68, 27) and (45, -56)), each column from `minY` up as runs of block palette index and length. About 1.3 MB: 21 dimensions and 40,410 runs on 26.3, 29 dimensions and 44,616 runs on 26.4 (19 dimensions on 1.21.11, B1383b).
 - `check_real_world.py`: checks the GameTest's way of measuring against an ordinary world (below).
 - `vanilla/data/worldgen_vanilla/dimension/`: MSM's own test dimensions over vanilla's own noise settings (overworld with a climate list and a checkerboard of its own, plains, large biomes, amplified, caves, floating islands, the Nether, the End), for D13's vanilla step (B581, below). Only dimension files, naming vanilla ids; no vanilla file.
 
@@ -19,26 +19,33 @@ Each isolates one group of types (namespace `worldgen_parity`):
 | Dimension | Isolates | Targets |
 |---|---|---|
 | `aquifers` | aquifers (barrier, floodedness, spread, lava, exclusion, surface level) in caves below sea level, a world from y -64 | mc-26.3, mc-26.4 |
-| `condition_hole` | the hole condition | mc-26.3, mc-26.4 |
-| `condition_steep` | the steep condition on tall, steep land | mc-26.3, mc-26.4 |
-| `condition_temperature` | the temperature condition over biomes near freezing on tall land | mc-26.3, mc-26.4 |
-| `flat` | a flat generator: layers stacked from the bottom, an air layer, its biome | mc-26.3, mc-26.4 |
+| `aquifers` | aquifers (barrier, floodedness, spread, lava, the preliminary surface level) in caves below sea level, a world from y -64 | mc-1.21.11 |
+| `condition_hole` | the hole condition | mc-26.3, mc-26.4, mc-1.21.11 |
+| `condition_steep` | the steep condition on tall, steep land | mc-26.3, mc-26.4, mc-1.21.11 |
+| `condition_temperature` | the temperature condition over biomes near freezing on tall land | mc-26.3, mc-26.4, mc-1.21.11 |
+| `flat` | a flat generator: layers stacked from the bottom, an air layer, its biome | mc-26.3, mc-26.4, mc-1.21.11 |
+| `functions_choice` | min, max, range_choice | mc-1.21.11 |
 | `functions_choice` | min, max, range_choice, interval_select (its last function too), lerp, sign | mc-26.3, mc-26.4 |
 | `functions_rounding` | floor, ceil, round, truncate (with and without multiple), sqrt, log, pow, div, reciprocal | mc-26.3, mc-26.4 |
 | `functions_shape` | abs, square, cube, half_negative, quarter_negative, squeeze, clamp, negate | mc-26.3, mc-26.4 |
+| `functions_shape` | abs, square, cube, half_negative, quarter_negative, squeeze, clamp, reciprocal | mc-1.21.11 |
+| `functions_space` | shift_a, shift_b, shift, noise shift fields | mc-1.21.11 |
 | `functions_space` | shift_a, shift_b, shift, noise shift fields, distance_to_point, gradient on x and z with tiling, slice | mc-26.3, mc-26.4 |
-| `markers` | cache, interpolated (26.3) or upscale with linear axes (26.4), blend_alpha, blend_offset, blend_density, beardifier, old_blended_noise | mc-26.3, mc-26.4 |
-| `plain` | noise terrain: gradient, noise, add, mul, constant, a named function, sea level, default block and fluid; one fixed biome | mc-26.3, mc-26.4 |
-| `plain_legacy` | the same land with legacy_random_source true | mc-26.3, mc-26.4 |
-| `rule_bandlands` | the bandlands rule | mc-26.3, mc-26.4 |
+| `markers` | cache, interpolated, blend_alpha, blend_offset, blend_density, beardifier, old_blended_noise | mc-26.3, mc-1.21.11 |
+| `markers` | cache, upscale (linear, as interpolated), blend_alpha, blend_offset, blend_density, beardifier, old_blended_noise | mc-26.4 |
+| `plain` | noise terrain: gradient, noise, add, mul, constant, a named function, sea level, default block and fluid; one fixed biome | mc-26.3, mc-26.4, mc-1.21.11 |
+| `plain_legacy` | the same land with legacy_random_source true | mc-26.3, mc-26.4, mc-1.21.11 |
+| `rule_bandlands` | the bandlands rule | mc-26.3, mc-26.4, mc-1.21.11 |
 | `rule_ore_vein` | the ore_vein rule underground | mc-26.3, mc-26.4 |
+| `rules_biome` | the biome condition by a list of one and of two, over a checkerboard | mc-1.21.11 |
 | `rules_biome` | the biome condition by list and by tag, a named rule and a named condition, over a checkerboard | mc-26.3, mc-26.4 |
-| `rules_depth` | sequence, condition, block; stone_depth (floor, ceiling, offset, surface depth, secondary range), y_above (multiplier, add_stone_depth), water, not | mc-26.3, mc-26.4 |
+| `rules_depth` | sequence, condition, block; stone_depth (floor, ceiling, offset, surface depth, secondary range), y_above (multiplier, add_stone_depth), water, not | mc-26.3, mc-26.4, mc-1.21.11 |
 | `rules_noise` | noise_threshold (2D and 3D), vertical_gradient, a y_above relative to sea level | mc-26.3, mc-26.4 |
-| `rules_preliminary` | above_preliminary_surface over the router chunk_surface_level (find_top_surface) | mc-26.3, mc-26.4 |
-| `source_checkerboard` | a checkerboard biome source (scale 2, four biomes) | mc-26.3, mc-26.4 |
-| `source_multi_noise` | a multi_noise biome source with a list of its own over the router's climate functions (depth from height) | mc-26.3, mc-26.4 |
-| `spline` | spline with a nested spline, named functions as coordinates | mc-26.3, mc-26.4 |
+| `rules_noise` | noise_threshold (2D), vertical_gradient, a y_above at sea level plus 12 | mc-1.21.11 |
+| `rules_preliminary` | above_preliminary_surface over the router chunk_surface_level (find_top_surface) | mc-26.3, mc-26.4, mc-1.21.11 |
+| `source_checkerboard` | a checkerboard biome source (scale 2, four biomes) | mc-26.3, mc-26.4, mc-1.21.11 |
+| `source_multi_noise` | a multi_noise biome source with a list of its own over the router's climate functions (depth from height) | mc-26.3, mc-26.4, mc-1.21.11 |
+| `spline` | spline with a nested spline, named functions as coordinates | mc-26.3, mc-26.4, mc-1.21.11 |
 | `upscale_b_spline` | upscale, every axis b_spline_cubic (cells 8, 4, 8) | mc-26.4 |
 | `upscale_cosine` | upscale, every axis interpolate_cosine (cells 8, 4, 8) | mc-26.4 |
 | `upscale_cubic` | upscale, every axis interpolate_cubic (cells 8, 4, 8) | mc-26.4 |
@@ -114,6 +121,35 @@ JAVA_HOME=<jdk 25> python3 fixtures/worldgen-parity/check_real_world.py --target
 
 The pack format is the target's data pack format (`packages/targets`); the server jar is the one `tools/run-fabric-server` caches. Delete the work folder afterwards.
 
-## On Minecraft 1.21.11 (B1383)
+## On Minecraft 1.21.11 (B1383, B1383b)
 
-No 1.21.11 project yet: the fixture's dimensions use density functions, named surface rules and conditions, ore veins by a surface rule and noise shapes 1.21.11 lacks (`node tools/check-project/index.ts` on a 1.21.11 copy names each), so `make_fixture.py` needs a 1.21.11 set of dimensions of its own before `worldgenParity` can record one; until then the step fails on 1.21.11 with "no worldgen_parity dimension". `worldgenVanilla` (MSM's own test dimensions over vanilla's noise settings, `vanilla/`) runs on 1.21.11: its one GameTest passes, and `@msm/terrain`'s `vanilla-parity.test.ts` with the 1.21.11 Loom jar passes 11 of 11 (all but the End: biomes 100.00 %, cells 99.15 %, height exact 98.63 %, within one 99.08 %, top four 98.30 %; the End reported). The 1.21.11 `WorldgenLevels` seam gives the biome step's chunk a noise chunk with the empty beardifier first: 1.21.11's step otherwise asks the level for the structures around the chunk and never returns on the server thread.
+`mc-1.21.11/` is a project of its own (B1383b): `make_fixture.py` builds it only from parts 1.21.11 has, writes its elements in the current formats (as every MSM project is) and has MSM's own data pack export lower it (`packages/exporters/test/worldgen-parity.golden.test.ts` with `UPDATE_GOLDENS=1` writes `mc-1.21.11/lowered/data/` in 1.21.11's formats: `firstOctave` and `amplitudes`, `argument` fields, `y_clamped_gradient`, `invert`, `shifted_noise`, `cache_once`, `surface_rule`, the router's aquifer fields and `preliminary_surface_level`). The golden test then checks the export against it as for 26.x. The 26.x projects and their files are unchanged.
+
+It has 19 dimensions, each isolating what the 26.x one does where 1.21.11 has the parts (the table above, with `--table`):
+
+- the same as 26.x: `plain`, `plain_legacy`, `markers` (with `interpolated`, as on 26.3), `spline`, `rules_depth`, `rules_preliminary`, `rule_bandlands`, `condition_hole`, `condition_steep`, `condition_temperature`, `source_checkerboard`, `source_multi_noise`, `flat`;
+- narrower: `functions_shape` (negate is 26.x's; `reciprocal`, written as 1.21.11's `invert`, comes here), `functions_choice` (min, max, range_choice), `functions_space` (the shifts and shifted noise), `rules_noise` (a 2D noise threshold; the sea level plus 12 written as y 60), `rules_biome` (lists of biomes, the named rule and condition written in place), `aquifers` (the aquifers' surface from the router's preliminary surface; the export leaves the newer `exclusion` and `surface_level` out with a warning);
+- left out: `functions_rounding`, `rule_ore_vein` and 26.4's `upscale_*` and `warp_*` (their parts are 26.x's).
+
+Its noises are written with `normalize` `legacy` and no `base_amplitude`, the scaling 1.21.11 reads, so they come with no warning; the biome tag and the named rule and condition are not written.
+
+Recorded on 2026-12-16 with `-Pmc=1.21.11 -PupdateWorldgenParity` and checked again: `worldgenParity` passes 3 of 3 GameTests (every dimension, the vanilla settings, the carved cells; about 5 minutes). Through the engine (`TERRAIN_PARITY=1`), beside 26.3's:
+
+| Rate | 1.21.11 | 26.3 |
+|---|---|---|
+| Biome cells | 100.00 % | 100.00 % |
+| Cells of the same class | 99.93 % | 99.93 % |
+| Surface height exact | 99.91 % | 99.94 % |
+| Within one block | 99.95 % | 99.98 % |
+| Top four blocks | 94.50 % | 94.66 % |
+
+Every dimension meets the floors. The only dimensions under 100 % are 26.x's too: `aquifers` (cells 99.06 %, height exact 98.33 %; 26.3 98.67 %) and the reported top four of `rule_bandlands` (8.67 %; 26.3 6.67 %), `rules_biome` (91.00 %; 26.3 92.33 %) and `condition_temperature` (97.00 %, as 26.3).
+
+Two engine fixes for the 1.21 line's files in `@msm/terrain`'s `src/legacy.ts` came with it (read with `javap` from the Loom cache's merged jars and the two versions' vanilla files side by side; facts only):
+
+- 1.21.11's `above_preliminary_surface` compares with the router's `preliminary_surface_level` floored at the corners of 16-block cells (y 0) and lerped x then z (`SurfaceRules.Context.getMinSurfaceLevel`), where 26.x reads it at the block. The rewrite writes that as an `upscale` of its `floor` in `chunk_surface_level`: `rules_preliminary`'s top four went from 88.33 % to 100 %.
+- 1.21.11's carvers (`config`, `yScale`, a `nether_cave` type, counts and thickness in the code) are read in their 26.x shape (`legacyCarver`), from what the 26.x vanilla carver files write for the same carvers. Before, the engine carved nothing from a 1.21 jar.
+
+**Carved cells** on 1.21.11 (the `carved` section, the vanilla test dimensions): the game carves as 26.3 does (three seeds: 0.736 to 0.738 % in the overworld sources, caves 0.561 %, floating islands 0.404 %, the Nether 1.807 %). Through the engine every source meets D19's gate on the three seeds, and the long-run ratios are 0.986 amplified, 0.904 caves plains, 0.969 large biomes, 0.873 the Nether and 0.994 to 0.995 the three overworld sources; `floating_islands_plains` is 0.815, held in `parity.test.ts` as on 26.x.
+
+**The vanilla step** (`worldgenVanilla`, `vanilla-parity.test.ts`) on 1.21.11 after the fixes: all but the End biomes 100.00 %, cells 99.15 %, height exact 98.63 %, within one 99.08 %, top four 98.30 % (as at B1383); the End reported. The 1.21.11 `WorldgenLevels` seam gives the biome step's chunk a noise chunk with the empty beardifier first: 1.21.11's step otherwise asks the level for the structures around the chunk and never returns on the server thread (B1383).

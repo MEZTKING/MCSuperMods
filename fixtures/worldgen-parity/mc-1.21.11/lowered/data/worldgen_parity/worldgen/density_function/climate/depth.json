@@ -1,0 +1,23 @@
+{
+  "argument1": {
+    "from_value": 1,
+    "from_y": 0,
+    "to_value": -1,
+    "to_y": 128,
+    "type": "minecraft:y_clamped_gradient"
+  },
+  "argument2": {
+    "argument1": {
+      "argument": 0.3,
+      "type": "minecraft:constant"
+    },
+    "argument2": {
+      "noise": "worldgen_parity:climate_noise/continents",
+      "type": "minecraft:noise",
+      "xz_scale": 0.25,
+      "y_scale": 0
+    },
+    "type": "minecraft:mul"
+  },
+  "type": "minecraft:add"
+}

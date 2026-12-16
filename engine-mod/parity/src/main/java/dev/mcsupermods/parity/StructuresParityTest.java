@@ -117,12 +117,15 @@ public class StructuresParityTest {
 
     /**
      * The processor lists ({@code structures_parity:processors/<name>}, each with the structure
-     * {@code structure/proc_<name>}), {@code none} first: the inputs of the others.
+     * {@code structure/proc_<name>}), {@code none} first: the inputs of the others. A version's fixture leaves out
+     * the lists of {@link StructureStarts#LEFT_OUT_LISTS} (B1383b: rule tests 1.21.11 has not got), and so does
+     * this test there.
      */
     static final List<String> LISTS = List.of("none", "nop", "ignore", "rot50", "rot50_tag", "rule_block",
             "rule_state", "rule_tag", "rule_two", "two_lists", "rule_rand", "rule_rstate", "rule_allof", "rule_anyof",
             "rule_height", "rule_loc", "rule_pos", "protected", "blackstone", "capped", "capped_u", "age0", "age50",
-            "age100", "lava", "jigsawrep", "loot", "static", "legacy", "inline");
+            "age100", "lava", "jigsawrep", "loot", "static", "legacy", "inline").stream()
+            .filter(list -> !StructureStarts.LEFT_OUT_LISTS.contains(list)).toList();
     /** Lists whose outcome depends on a random draw: compared as shares, not cells. */
     static final Set<String> RANDOM = Set.of("rot50", "rot50_tag", "rule_rand", "rule_rstate", "rule_pos", "capped",
             "capped_u", "age0", "age50", "age100");

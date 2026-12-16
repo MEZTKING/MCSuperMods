@@ -27,6 +27,12 @@
  *   `vein_ridged` and `vein_gap` become the two `ore_vein` rules ahead of the surface rule, as
  *   the 26.x overworld writes them (copper from y 0 to 50 in granite, iron from y -60 to -8 in
  *   tuff); the switches and the vein fields are then dropped.
+ * - **The preliminary surface** (B1383b): 1.21's `above_preliminary_surface` compares with the
+ *   router's `preliminary_surface_level` floored at the corners of 16-block cells and lerped
+ *   between them, which the 26.x shape writes as an `upscale` of its `floor` (linear over 16 on x
+ *   and z) in `chunk_surface_level`; the aquifers keep the function itself.
+ * - **Carvers** (B1383b): a 1.21 carver's `config` beside its `type`, `yScale` in the 26.x field
+ *   and what 1.21's cave code keeps written out (`legacyCarver`).
  * - **Folders:** `worldgen/configured_feature` and `worldgen/configured_carver` (and their tag
  *   folders) are read as `worldgen/feature` and `worldgen/carver` (the target's
  *   `folders.dataRenamed`, read back).
@@ -309,9 +315,79 @@ export function legacyNoiseSettings(json: unknown): unknown {
     };
   }
   if (rule !== undefined) out.material_rule = rule;
+  const preliminary = router.preliminary_surface_level;
+  if (preliminary !== undefined && !('chunk_surface_level' in router)) {
+    // What `above_preliminary_surface` compares with (B1383b): 1.21 floors the function at the
+    // corners of 16-block cells (y 0) and lerps between them, x then z; the 26.x files' field is
+    // read at the block itself. The aquifers above keep the function as it is.
+    const cell = { cell_size: 16, mode: 'interpolate_linear' };
+    router.chunk_surface_level = {
+      type: 'minecraft:upscale',
+      input: { type: 'minecraft:floor', input: preliminary },
+      x: cell,
+      y: { cell_size: 1, mode: 'nearest_neighbor' },
+      z: cell,
+    };
+    delete router.preliminary_surface_level;
+  }
   for (const key of [...AQUIFER_ROUTER, ...VEIN_ROUTER]) delete router[key];
   if (isObject(json.noise_router)) out.noise_router = router;
   return out;
+}
+
+/**
+ * What 1.21's cave carvers keep in their code and the 26.x files write in theirs, by 1.21 type:
+ * how many tunnels a start makes, how thick they are and (the overworld's) the thickness bias,
+ * and the Nether's taller start. Read from the two versions' vanilla carver files side by side
+ * (B1383b): the 26.x `cave`, `cave_extra_underground` and `nether_cave` give these for 1.21's
+ * `cave` and `nether_cave`, which carve the same cells at the same seeds on both games.
+ */
+const CAVE_CODE: Readonly<Record<string, Json>> = {
+  cave: {
+    count: { type: 'minecraft:very_biased_to_bottom', min_inclusive: 0, max_inclusive: 14 },
+    thickness: { type: 'minecraft:trapezoid', min: 0, max: 3, plateau: 1 },
+    weird_thickness_bias: true,
+  },
+  nether_cave: {
+    count: { type: 'minecraft:very_biased_to_bottom', min_inclusive: 0, max_inclusive: 9 },
+    thickness: { type: 'minecraft:trapezoid', min: 0, max: 6, plateau: 2 },
+    start_vertical_radius_multiplier: 5,
+  },
+};
+
+/**
+ * A carver file in its 26.x shape, or the file itself (B1383b): 1.21's `config` is flattened
+ * beside `type`; `yScale` is a cave's `room_vertical_radius_multiplier` and a canyon's
+ * `shape.y_scale`; a 1.21 `cave` or `nether_cave` gains what its code keeps ({@link CAVE_CODE}),
+ * a `nether_cave` as a `cave`; the fields 26.x has not got (`lava_level`, `replaceable`,
+ * `debug_settings`) are left out.
+ */
+export function legacyCarver(json: unknown): unknown {
+  if (!isObject(json) || !isObject(json.config)) return json;
+  const type = short(json.type) ?? '';
+  const {
+    yScale,
+    lava_level: _lava,
+    replaceable: _replaceable,
+    debug_settings: _debug,
+    ...config
+  } = json.config;
+  if (type === 'canyon') {
+    const shape = isObject(config.shape) ? config.shape : {};
+    return {
+      type: 'minecraft:canyon',
+      ...config,
+      shape: yScale === undefined ? shape : { ...shape, y_scale: yScale },
+    };
+  }
+  const code = CAVE_CODE[type];
+  if (code === undefined) return json;
+  return {
+    type: 'minecraft:cave',
+    ...code,
+    ...config,
+    ...(yScale === undefined ? {} : { room_vertical_radius_multiplier: yScale }),
+  };
 }
 
 /** 1.21's block state provider types and their 26.x names. */

@@ -72,6 +72,95 @@ const CASES: readonly Case[] = [
     roundTrip: true,
   },
   {
+    name: "a leaves table's shears or Silk Touch test by 26.x's own predicates",
+    path: 'data/demo/loot_table/blocks/ruby_leaves.json',
+    layer: 'datapack',
+    current: {
+      type: 'minecraft:block',
+      pools: [
+        {
+          rolls: 1,
+          entries: [
+            {
+              type: 'minecraft:item',
+              name: 'demo:ruby_leaves',
+              condition: {
+                type: 'minecraft:any_of',
+                terms: ['minecraft:tool/can_shear', 'minecraft:tool/can_silk_touch'],
+              },
+            },
+            {
+              type: 'minecraft:item',
+              name: 'demo:ruby_vine',
+              condition: 'minecraft:tool/can_shear',
+            },
+          ],
+        },
+      ],
+    },
+    older: {
+      type: 'minecraft:block',
+      pools: [
+        {
+          rolls: 1,
+          entries: [
+            {
+              type: 'minecraft:item',
+              name: 'demo:ruby_leaves',
+              conditions: [
+                {
+                  condition: 'minecraft:any_of',
+                  terms: [
+                    {
+                      condition: 'minecraft:match_tool',
+                      predicate: { items: 'minecraft:shears' },
+                    },
+                    {
+                      condition: 'minecraft:match_tool',
+                      predicate: {
+                        predicates: {
+                          'minecraft:enchantments': [
+                            { enchantments: 'minecraft:silk_touch', levels: { min: 1 } },
+                          ],
+                        },
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'minecraft:item',
+              name: 'demo:ruby_vine',
+              conditions: [
+                { condition: 'minecraft:match_tool', predicate: { items: 'minecraft:shears' } },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    kind: 'converted',
+    sentences: [],
+    roundTrip: true,
+  },
+  {
+    name: "a predicate file naming 26.x's fast cooking predicate",
+    path: 'data/demo/predicate/in_a_fast_oven.json',
+    layer: 'datapack',
+    current: 'minecraft:block/fast_cooking',
+    older: {
+      condition: 'minecraft:any_of',
+      terms: [
+        { condition: 'minecraft:block_state_property', block: 'minecraft:smoker' },
+        { condition: 'minecraft:block_state_property', block: 'minecraft:blast_furnace' },
+      ],
+    },
+    kind: 'converted',
+    sentences: [],
+    roundTrip: true,
+  },
+  {
     name: 'a predicate list with a reference',
     path: 'data/demo/predicate/sneaking_or_named.json',
     layer: 'datapack',
@@ -595,6 +684,109 @@ const CASES: readonly Case[] = [
       'The test environment "difficulty" is not on this older version of Minecraft (1.21.11), so this part cannot come and is left out of the mod.',
     ],
     roundTrip: false,
+  },
+  {
+    name: 'a processor list testing two blocks at once',
+    path: 'data/demo/worldgen/processor_list/either.json',
+    layer: 'datapack',
+    current: {
+      processors: [
+        {
+          processor_type: 'minecraft:capped',
+          limit: 4,
+          delegate: {
+            processor_type: 'minecraft:rule',
+            rules: [
+              {
+                input_predicate: {
+                  predicate_type: 'minecraft:any_of',
+                  rules: [
+                    { predicate_type: 'minecraft:block_match', block: 'minecraft:dirt' },
+                    { predicate_type: 'minecraft:block_match', block: 'minecraft:sand' },
+                  ],
+                },
+                location_predicate: { predicate_type: 'minecraft:always_true' },
+                output_state: 'minecraft:obsidian',
+              },
+            ],
+          },
+        },
+      ],
+    },
+    older: null,
+    kind: 'refused',
+    sentences: [
+      'The block test "any_of" of a structure processor is not on this older version of Minecraft (1.21.11), so this part cannot come and is left out of the mod.',
+    ],
+    roundTrip: false,
+  },
+  {
+    name: 'a template pool with a processor list written inline',
+    path: 'data/demo/worldgen/template_pool/huts.json',
+    layer: 'datapack',
+    current: {
+      fallback: 'minecraft:empty',
+      elements: [
+        {
+          weight: 1,
+          element: {
+            element_type: 'minecraft:single_pool_element',
+            location: 'demo:hut',
+            projection: 'rigid',
+            processors: {
+              processors: [
+                {
+                  processor_type: 'minecraft:rule',
+                  rules: [
+                    {
+                      input_predicate: {
+                        predicate_type: 'minecraft:block_match',
+                        block: 'minecraft:stone',
+                      },
+                      location_predicate: { predicate_type: 'minecraft:always_true' },
+                      output_state: 'minecraft:iron_block',
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
+    older: {
+      fallback: 'minecraft:empty',
+      elements: [
+        {
+          weight: 1,
+          element: {
+            element_type: 'minecraft:single_pool_element',
+            location: 'demo:hut',
+            projection: 'rigid',
+            processors: {
+              processors: [
+                {
+                  processor_type: 'minecraft:rule',
+                  rules: [
+                    {
+                      input_predicate: {
+                        predicate_type: 'minecraft:block_match',
+                        block: 'minecraft:stone',
+                      },
+                      location_predicate: { predicate_type: 'minecraft:always_true' },
+                      output_state: { Name: 'minecraft:iron_block' },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
+    kind: 'converted',
+    sentences: [],
+    roundTrip: true,
   },
   {
     name: 'a processor list',

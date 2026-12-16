@@ -65,7 +65,7 @@ const CARVED_HELD: Readonly<Record<string, { mean: number; p90: number; fill: nu
  * Long-run ratios outside `LONG_RUN_BAND`, held at what B1046 measured (2026-12-07, rounded down to
  * two places), by target and dimension. B1046 fitted the carvers on the seven long-run seeds that
  * are not the gate's, which brought every other source to 0.88 to 1.00; these two stay under:
- * - `floating_islands_plains` (0.815 on both): the engine carves about 0.72 of the game at the
+ * - `floating_islands_plains` (0.815 on every target): the engine carves about 0.72 of the game at the
  *   seven fit seeds under every walk length, ease and stream tried, against 0.9 to 1.1 for the
  *   other overworld sources; what the islands' carving does differently is not yet known;
  * - `nether_wastes` on the newer target (0.847; 0.874 on the default from the same engine
@@ -76,6 +76,9 @@ const LONG_RUN_HELD: Readonly<Record<string, { low: number; high: number }>> = {
   'mc-26.3 worldgen_vanilla:floating_islands_plains': { low: 0.81, high: 1.18 }, // msm-allow-version
   'mc-26.4 worldgen_vanilla:floating_islands_plains': { low: 0.81, high: 1.18 }, // msm-allow-version
   'mc-26.4 worldgen_vanilla:nether_wastes': { low: 0.84, high: 1.18 }, // msm-allow-version
+  // The same islands on the older target (B1383b: 0.815, as on 26.x; 1.21.11's carvers are read in
+  // their 26.x shape and the game carves the same cells).
+  'mc-1.21.11 worldgen_vanilla:floating_islands_plains': { low: 0.81, high: 1.18 }, // msm-allow-version
 };
 
 const expectations = readExpectations();

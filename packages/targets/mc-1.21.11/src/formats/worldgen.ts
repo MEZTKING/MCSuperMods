@@ -268,6 +268,10 @@ export function densityDown(value: Json, notes: Notes): Json {
       };
     case 'spline':
       return { ...value, spline: splineDown(value.spline ?? 0, notes) };
+    case 'find_top_surface':
+      // The same fields on 1.21.11 (its own overworld's preliminary surface level); the
+      // functions inside are converted.
+      return { ...value, density: down(value.density), upper_bound: down(value.upper_bound) };
   }
   if (
     SAME.has(type) ||
@@ -350,6 +354,8 @@ export function densityUp(value: Json): Json {
         when_in_range: up(value.when_in_range),
         when_out_of_range: up(value.when_out_of_range),
       };
+    case 'find_top_surface':
+      return { ...value, density: up(value.density), upper_bound: up(value.upper_bound) };
   }
   return value;
 }
@@ -1004,23 +1010,41 @@ export { climateDown };
 
 // Structure processors ---------------------------------------------------------------------------
 
-/** A block state rule test (`blockstate_match`) with its state converted by `state`. */
-function ruleTestWith(value: Json, state: (value: Json) => Json): Json {
-  if (!isObject(value) || bare(value.predicate_type) !== 'blockstate_match') return value;
-  return value.block_state === undefined
-    ? value
-    : { ...value, block_state: state(value.block_state) };
+/**
+ * The rule tests 26.x added (`all_of`, `any_of`, `not`, `height_match`): 1.21.11's
+ * `rule_test` registry has only `always_true`, `block_match`, `blockstate_match`,
+ * `random_block_match`, `random_blockstate_match` and `tag_match` (the vendored registries), and
+ * none of those tests what they test, so a list using one cannot come.
+ */
+const NEWER_RULE_TESTS = new Set(['all_of', 'any_of', 'not', 'height_match']);
+
+/** The rule tests that hold a block state (`block_state`). */
+const STATE_RULE_TESTS = new Set(['blockstate_match', 'random_blockstate_match']);
+
+/**
+ * A rule test with its block states converted by `state`: a `blockstate_match`'s or
+ * `random_blockstate_match`'s state; on the way down (`notes` given), a rule test 1.21.11 lacks
+ * refused.
+ */
+function ruleTestWith(value: Json, state: (value: Json) => Json, notes?: Notes): Json {
+  if (!isObject(value)) return value;
+  const type = bare(value.predicate_type);
+  if (notes !== undefined && NEWER_RULE_TESTS.has(type)) {
+    return notes.refuse(`The block test "${type}" of a structure processor`);
+  }
+  if (!STATE_RULE_TESTS.has(type) || value.block_state === undefined) return value;
+  return { ...value, block_state: state(value.block_state) };
 }
 
 /** One structure processor with its block states converted by `state`. */
-function processorWith(value: Json, state: (value: Json) => Json): Json {
+function processorWith(value: Json, state: (value: Json) => Json, notes?: Notes): Json {
   if (!isObject(value)) return value;
   const type = bare(value.processor_type);
   if (type === 'block_ignore' && Array.isArray(value.blocks)) {
     return { ...value, blocks: value.blocks.map(state) };
   }
   if (type === 'capped' && value.delegate !== undefined) {
-    return { ...value, delegate: processorWith(value.delegate, state) };
+    return { ...value, delegate: processorWith(value.delegate, state, notes) };
   }
   if (type === 'rule' && Array.isArray(value.rules)) {
     return {
@@ -1030,9 +1054,9 @@ function processorWith(value: Json, state: (value: Json) => Json): Json {
         const out: JsonObject = { ...rule };
         if (rule.output_state !== undefined) out.output_state = state(rule.output_state);
         if (rule.input_predicate !== undefined)
-          out.input_predicate = ruleTestWith(rule.input_predicate, state);
+          out.input_predicate = ruleTestWith(rule.input_predicate, state, notes);
         if (rule.location_predicate !== undefined) {
-          out.location_predicate = ruleTestWith(rule.location_predicate, state);
+          out.location_predicate = ruleTestWith(rule.location_predicate, state, notes);
         }
         return out;
       }),
@@ -1041,15 +1065,25 @@ function processorWith(value: Json, state: (value: Json) => Json): Json {
   return value;
 }
 
-/** A processor list (a file, or inline in a pool element) with its block states converted. */
-function processorsWith(value: Json, state: (value: Json) => Json): Json {
+/**
+ * A processor list (a file, or inline in a pool element: an object with `processors`, or the
+ * list itself) with its block states converted.
+ */
+function processorsWith(value: Json, state: (value: Json) => Json, notes?: Notes): Json {
+  if (Array.isArray(value)) return value.map((item) => processorWith(item, state, notes));
   if (!isObject(value) || !Array.isArray(value.processors)) return value;
-  return { ...value, processors: value.processors.map((item) => processorWith(item, state)) };
+  return {
+    ...value,
+    processors: value.processors.map((item) => processorWith(item, state, notes)),
+  };
 }
 
-/** A processor list in 1.21.11's form: block states as `Name` and `Properties`. */
-export function processorListDown(value: Json): Json {
-  return processorsWith(value, blockStateDown);
+/**
+ * A processor list in 1.21.11's form: block states as `Name` and `Properties`; a rule test
+ * 1.21.11 lacks refused.
+ */
+export function processorListDown(value: Json, notes: Notes): Json {
+  return processorsWith(value, blockStateDown, notes);
 }
 
 /** A 1.21.11 processor list in the current form. */
@@ -1061,7 +1095,9 @@ export function processorListUp(value: Json): Json {
 function poolElementWith(value: Json, list: (value: Json) => Json): Json {
   if (!isObject(value)) return value;
   const out: JsonObject = { ...value };
-  if (isObject(value.processors)) out.processors = list(value.processors);
+  if (isObject(value.processors) || Array.isArray(value.processors)) {
+    out.processors = list(value.processors);
+  }
   if (Array.isArray(value.elements))
     out.elements = value.elements.map((item) => poolElementWith(item, list));
   return out;
@@ -1080,9 +1116,9 @@ function templatePoolWith(value: Json, list: (value: Json) => Json): Json {
   };
 }
 
-/** A template pool in 1.21.11's form (its inline processors' block states). */
-export function templatePoolDown(value: Json): Json {
-  return templatePoolWith(value, processorListDown);
+/** A template pool in 1.21.11's form (its inline processors' block states and rule tests). */
+export function templatePoolDown(value: Json, notes: Notes): Json {
+  return templatePoolWith(value, (list) => processorListDown(list, notes));
 }
 
 /** A 1.21.11 template pool in the current form. */

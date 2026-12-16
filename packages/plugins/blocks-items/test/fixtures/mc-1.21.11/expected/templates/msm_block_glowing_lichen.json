@@ -218,8 +218,10 @@
             {
               "conditions": [
                 {
-                  "condition": "minecraft:reference",
-                  "name": "minecraft:tool/can_shear"
+                  "condition": "minecraft:match_tool",
+                  "predicate": {
+                    "items": "minecraft:shears"
+                  }
                 }
               ],
               "functions": [
