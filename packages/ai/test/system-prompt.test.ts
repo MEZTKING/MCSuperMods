@@ -1101,7 +1101,9 @@ describe('the prompt in topic files (B681)', () => {
   // mobs with GeckoLib, on some versions only in a project with a "geckolib" mob, else with MSM's
   // renderer, refusing "geckolib" ones on a version without GeckoLib (108,433 to 108,495
   // characters); the budget unchanged.
-  const PINNED = 'd3b8cb78447600cc0feb7a5fb8a98a126fc2415987fc338487dadc19cc24ee97';
+  // B1412 (Export as a mod, ADR 0159) moved it: the app map's export entry says "Export as a mod…"
+  // in place of "Fabric mod (.jar)…" (108,495 to 108,493 characters); the budget unchanged.
+  const PINNED = '7efb9fd3e2f1e4bd973d35170d14d3738a9a2ed8b100c1759f6cca6a927b54e2';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
