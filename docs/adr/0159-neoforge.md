@@ -1,8 +1,8 @@
 # ADR 0159: NeoForge: mods that run on NeoForge too, one runtime source built for two loaders, and brought-in NeoForge mods treated like Fabric ones
 
-Drafted by the orchestrator on 2026-12-15 beside ADR 0158 (older Minecraft versions, written by another orchestrator at the same time) and ADRs [0160](0160-bedrock-projects.md), [0161](0161-plugin-and-template-catalogue.md) and [0162](0162-working-together.md). The user's word of 2026-12-15, "do all of them", answered a list of five things to make next; this is the second. No plan is written yet: the four ADRs get a plan each, one after another, after ADR 0158's plan, and each plan starts with a spike. Docs only; nothing here is built.
+Drafted by the orchestrator on 2026-12-15 beside ADR 0158 (older Minecraft versions, written by another orchestrator at the same time) and ADRs [0160](0160-bedrock-projects.md), [0161](0161-plugin-and-template-catalogue.md) and [0162](0162-working-together.md). The user's word of 2026-12-15, "do all of them", answered a list of five things to make next; this is the second. The four ADRs get a plan each, one after another, after ADR 0158's plan, and each plan starts with a spike. **Planned 2026-12-16** in [`docs/PLAN-neoforge.md`](../PLAN-neoforge.md) (B1399, briefs B1400 to B1419, reserves B1420 to B1424); the choices the plan settles are marked "as planned" below. Docs only; nothing here is built yet.
 
-**Status: Proposed (2026-12-15).**
+**Status: Proposed (2026-12-15); planned 2026-12-16 (B1399).**
 
 ## Context
 
@@ -31,6 +31,8 @@ A target gains **`neoforge?: NeoForgeFacts`**: the NeoForge version, its channel
 
 **Which targets.** NeoForge comes to every target that has a NeoForge build when the plan starts: 26.4 and 26.3 first, and the older targets of ADR 0158 when that plan has given them a runtime (NeoForge's largest modpack following is on older versions, so the plan counts them; a target ADR 0158 leaves without a runtime gets none here). A `beta` build may be pinned, as GeckoLib's test build was for 26.4 (ADR 0157's amendment), and the version picker says "NeoForge's test build" (vetoable default 2).
 
+**As planned (B1399):** 26.4 and 26.3 in the plan's main waves. ADR 0158 has given 1.21.11 a runtime (B1385), so it counts: the spike answers NQ1 and NQ13 for it, and the plan carries it as brief B1417, which the fold (B1402) keeps if NeoForge has a 1.21.11 build and the port is estimated under about half the size of ADR 0158's overlay, or moves to reserve B1424 with its reason. 1.21.1 waits for ADR 0158's reserve B1386 (reserve B1423).
+
 ### D2. One runtime source, built for two loaders; no fork
 
 The "second copy of the runtime" is **a second build of the same source**, not a copy of the files: a fork would need every fix made twice and would drift from the Fabric runtime that the 974 GameTests and every parity fixture pin.
@@ -39,6 +41,7 @@ The "second copy of the runtime" is **a second build of the same source**, not a
 - **Loader seams** live in `engine-mod/src/loader/fabric/java` and `engine-mod/src/loader/neoforge/java` (resources beside them: `fabric.mod.json` and the Fabric Mixin configs' loader parts in one, `META-INF/neoforge.mods.toml` in the other), one class per seam per loader with the same name, exactly like the version seams of `src/mc/<mc>/`. A seam that differs by loader and version goes in `src/loader/<loader>/mc/<mc>/` (expected to be rare; the spike counts them).
 - **The Fabric build** keeps its commands (`./gradlew build [-Pmc=<mc>]`) and its jar name. **The NeoForge build** is a sibling Gradle build, `engine-mod/neoforge/` (as `parity/` is today), on NeoForge's own Gradle plugin, that compiles the shared core and the NeoForge seams: `./gradlew -p neoforge build [-Pmc=<mc>]`, jar `msm_runtime-<mod_version>+mc<mc>-neoforge.jar`. Same mod id `msm_runtime`, same `mod_version`, same `msm/` definition format, same Script API (`script-api-v1.json` and its contract test are loader-free).
 - **The move is mechanical first.** The plan's first runtime brief moves today's Fabric calls behind seams with no change of behaviour, proven by the 974 GameTests, the client GameTests and every parity count on both versions, before any NeoForge class is written.
+- **As planned (B1399):** the move is two briefs in one Gradle slot, the main source set with `check-deps`' Java import rule (B1404) and the GameTests behind one registration seam (B1405), each with every count unchanged on 26.3, 26.4 and 1.21.11 (974, 974 and 783 required GameTests, 17 client GameTests each); the NeoForge build (B1408) starts only after both. Counted again at `8d172b99`: `src/main` 46 of 401 files name `net.fabricmc`, the overlays 21, 19 and 25 (26.3, 26.4, 1.21.11), `src/gametest` 94 of 100, `parity/` 47 of 82; the "65 files" above were read before the 1.21.11 overlay existed.
 
 ### D3. The seams, by what they do
 
@@ -68,6 +71,7 @@ The seven common Mixins and the client ones stay in the core when they apply on 
 - **Client GameTests** keep Fabric's route. On NeoForge the spike finds the nearest route (NQ5); if there is none, NeoForge has a headless client start and the server GameTests only, a limit said in the guide and in CI's step names.
 - **Parity.** `parity/` gains a NeoForge build of the same parity tests (the same seam), run against NeoForge content jars of every sample fixture by `tools/run-neoforge-server` (NeoForge's server installer, pinned by URL and SHA-256 from the facts). Each fixture's count is reported a version and loader; a NeoForge count below the Fabric count is a finding until it is equal or each difference is named.
 - **CI.** The `engine-mod` job's matrix becomes version by loader. JUnit runs once (loader-free). The time added is measured by the spike and stated as a budget (D11).
+- **As planned (B1399):** the matrix is Fabric on 26.3, 26.4 and 1.21.11 and NeoForge on 26.3 and 26.4 (and 1.21.11 if B1417 runs); every leg runs the full required GameTests; NeoForge's parity steps run on every CI run unless NQ6's numbers make the fold (B1402) name another trigger. The test that cannot run on NeoForge is listed in `src/loader/neoforge/gametest-left-out.properties`, read by the build's existing left-out generator (ADR 0158 D8 as built).
 
 ### D5. The NeoForge content jar
 
@@ -75,11 +79,12 @@ The seven common Mixins and the client ones stay in the core when they apply on 
 - **Lowering does not change**: `lower(element, target)` writes the same files for both loaders. A kind or a part a loader cannot carry is left out by the exporter with one sentence, as the Paper route does (`export.neoforge.left-out`), through one plugin API member, **`ElementKind.neoforgeLeftOut?`** (a sentence, or a function of the element). The spike lists the parts (NQ9); the goal is none.
 - **NeoForge's own data** (biome modifiers, loot modifiers, data maps, conditions) is not written by lowering at first: the runtime reads MSM's `msm/` definitions on both loaders. Where NeoForge can do with data what Fabric needs the runtime for, the spike lists it (NQ9) and a later ADR may lower to it.
 - **Plugin API:** one minor (the next free one when the brief merges; ADR 0158 may take 1.54.0), every member `@experimental`: `Target.neoforge?`, `NeoForgeFacts`, `ElementKind.neoforgeLeftOut?`, and the instance and Modrinth loader names where they are typed.
+- **As planned (B1399):** **1.55.0** (ADR 0158 took 1.54.0), added once by B1403; the instance and Modrinth loader names are `@msm/interop`'s types (`RecipeLoaderKind` already names `neoforge`), not the plugin API's.
 
 ### D6. In the app: which loader a mod is for
 
 - **A project's loaders**: `settings['msm.loaders']`, `["fabric"]` when absent (every existing mod stays as it is). New project and Pack settings ask **Which mod loader is it for?**: **Fabric**, **NeoForge** or **Both**, in plain words with one line each ("Fabric: lighter, most mods for new versions"; "NeoForge: the big modpacks"); the choices a target lacks are greyed with the reason.
-- **Export:** the Fabric jar dialog becomes **Export as a mod…** with one row a loader (both ticked for **Both**); one jar a loader, named `<mod>-<version>+<loader>.jar`.
+- **Export:** the Fabric jar dialog becomes **Export as a mod…** with one row a loader (both ticked for **Both**); one jar a loader, named `<mod>-<version>+<loader>.jar`. **As planned (B1399):** a mod made for one loader keeps today's jar name (D12), and only **Both** adds `+fabric` and `+neoforge` (the plan's question 8).
 - **Play, Test in Minecraft, Reload and Measure in Minecraft** run on the project's first loader; **Play on NeoForge** (or **on Fabric**) is under More options for a mod made for both. The instance recipe makes `neoforge` instances (Prism's `net.neoforged` component; MultiMC and PolyMC where their metadata has it, NQ10); the dev mode's files are the same on both loaders, so nothing in main's Play code knows the loader beyond the recipe and the runtime jar it copies.
 - **Play with friends** can start a local NeoForge server (NeoForge's server installer, pinned) beside the Fabric and Paper ones.
 - **Modpacks:** a modpack's loader is Fabric or NeoForge (the Modpack Studio, its instance, **Update mods** asking Modrinth with that loader), and an extra mod of the other loader is refused by name.
@@ -119,6 +124,7 @@ Search words ("neoforge", "neo forge", "forge", "modpack loader", "make it work 
 - Renderer: at most +40 KB. `app.asar`: at most +40 KB (the exporter entry and the instance recipe); the NeoForge runtime jars are `extraResources`, counted against the installer's 150 MB line, each measured by the spike.
 - CI: the engine-mod job's time for both loaders is measured (NQ6) and stated in the plan; the GameTests are not cut to fit.
 - Runtime: a GameTest's time and the tick cost of the script host must match Fabric's within 10 per cent on the same machine.
+- **As planned (B1399):** the plan's shares by brief are in its section 3 (first paint +1,500: 1,200 for the loader question, 300 for the export dialog; renderer +40 KB; `app.asar` +40 KB, with B1409's exporter chunk the largest at 15 KB). `app.asar` had 75,396 bytes of room after ADR 0158 (its F3), so the plan's first app brief, B1401, makes room by minifying more of main's lazy chunks and asks for a raise in ADR 0126 only with numbers; that room serves ADRs 0159 to 0162 together. The AI helper's line is at most +300 characters (108,495 of 110,400).
 
 ### D12. What does not change
 
@@ -140,6 +146,8 @@ The plan starts with a spike on both versions, a scratch NeoForge build and no c
 - **NQ10** Launchers: Prism's NeoForge component for these versions, MultiMC and PolyMC metadata, and the official launcher's installer route for Play.
 - **NQ11** Bring in: the changed copy of a NeoForge jar (nested jars, manifest, signatures), `.mrpack` files with `neoforge`, and Modrinth's loader filter.
 - **NQ12** Does a Fabric content jar with the Fabric runtime run on NeoForge through Sinytra Connector (one sample, one run), to say so or not in the guide.
+- **NQ13** (added as planned, B1399) For 1.21.11: does NeoForge's 1.21.11 game run with Mojang names in production, does the shared code with the 1.21.11 overlay compile against it (errors by package), and how large is the port (brief B1417 or reserve B1424).
+- **NQ14** (added as planned, B1399) Sizes: each NeoForge runtime jar's bytes against the installer's 150 MB line, and the exporter entry's minified bytes in main.
 
 ## Risks
 

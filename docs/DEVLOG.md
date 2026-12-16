@@ -23660,3 +23660,19 @@ Next
 
 **Next**
 - CI's next runs of `ci` and `engine-paper`.
+## 2026-12-16 — orchestrator — plan NeoForge (ADR 0159)
+
+**What**
+- `docs/PLAN-neoforge.md` (B1399): the plan for [ADR 0159](adr/0159-neoforge.md), the second item of the user's "do all of them" list of 2026-12-15. Section 1 the goal and what was checked at `8d172b99` (C1 to C7 and the room), 2 exit criteria E1 to E12, decisions D-a to D-e and the user's eight questions, 3 the rules and budgets, 4 waves and owners, 5 the briefs, 6 reserves, 7 notes.
+- Waves: N0 the spike B1400 (NeoForge on 26.3 and 26.4: NQ1 to NQ12, with NQ13 for 1.21.11 and NQ14 for sizes) and B1401 (room in `app.asar`, ADR 0158 F3); N0b the fold B1402; N1 B1403 (plugin API 1.55.0, the targets' `neoforge` facts, `new-target`'s blanks) and B1404 (the seam move, part 1, with `check-deps`' Java import rule); N2 B1405 (the GameTests behind one registration seam), B1406 (`@msm/interop`: NeoForge instances, `.mrpack`, Modrinth's route and loader), B1407 (**Which mod loader is it for?**); N3 B1408 (the NeoForge build `engine-mod/neoforge/`) and B1409 (`@msm/exporters/neoforge-content-jar`); N4 B1410 (GameTests on NeoForge, CI by version and loader), B1411 (`tools/run-neoforge-server`, the installer's NeoForge jars) and B1412 (**Export as a mod…**, e2e `neoforge-path`); N5 B1413 (parity on NeoForge), B1414 (Play, Test in Minecraft, Reload, Measure and a local NeoForge server) and B1415 (modpacks and Publish's NeoForge route); N6 B1416 (brought-in NeoForge mods, e2e `bring-in-neoforge-path`) and B1417 (NeoForge on 1.21.11, if the fold keeps it); G B1418 (guide page `neoforge.md`, search words, changelog, the AI line); C B1419. Reserves B1420 (the Java project on NeoForge), B1421 (NeoForge's own data forms), B1422 (Quilt's check), B1423 (NeoForge on 1.21.1), B1424 (a client GameTest route, or 1.21.11 if the fold moves B1417).
+- ADR 0159 stays Proposed, with "as planned" lines in D1 (1.21.11 as B1417), D2 (the move in two briefs; the files counted again), D4 (the CI matrix, NeoForge's left-out list), D5 (plugin API 1.55.0), D6 (jar names), D11 (the shares, B1401) and the spike's NQ13 and NQ14. ROADMAP's NeoForge section lists the waves; HANDOFF's state line and "Next" item 0 point at the plan.
+
+**Decisions**
+- The runtime is one chain in one Gradle slot (B1404, B1405, B1408, B1410, B1417), as ADR 0158's port was; no NeoForge class is written until the seam move has kept every count (974, 974 and 783 required GameTests, 17 client GameTests each, parity) on all three versions.
+- `app.asar` first: B1401 minifies more of main's lazy chunks and asks for an ADR 0126 raise only with numbers; its room serves ADRs 0159 to 0162 together and is not lent to this plan's briefs. Shares follow ADR 0159 D11 (first paint +1,500, renderer +40 KB, `app.asar` +40 KB), with most briefs at 0 after ADR 0158's overruns.
+- 1.21.11 counts under D1 now that it has a runtime, but as a late, conditional brief (B1417) the fold keeps or moves to a reserve on NQ13.
+- A mod made for one loader keeps today's jar name; only **Both** adds `+<loader>` (D12's byte for byte holds for the name too; the user's question 8).
+- No network at planning: every NeoForge, installer, build tool, launcher and GeckoLib fact is the spike's or "(verify at implementation)".
+
+**Next**
+- After 1.5.39 and HANDOFF item 65: run wave N0 (B1400 and B1401), then fold the spike (B1402) before wave N1.
