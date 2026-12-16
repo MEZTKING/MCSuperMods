@@ -103,8 +103,23 @@ function dropVendoredDataFromRenderer(): Plugin {
  * history and `@msm/interop`'s Git reader, loaded on first use (`platform/project-history.ts`).
  * `bedrock-export-*.js` (B1311) is Export for Bedrock's service with the add-on assembler and its
  * command translator (`@msm/exporters/bedrock-addon`), loaded on first use
- * (`platform/bedrock-export-lazy.ts`). The rest of main stays unminified for readable stack
- * traces.
+ * (`platform/bedrock-export-lazy.ts`).
+ *
+ * B1401 (ADR 0158 F3) added four lazy chunks, each kept for saving at least 20 KB of `app.asar`
+ * (measured from an empty `app/out`, the chunk's bytes before and after):
+ * - `mcfunction-*.js`, the function checker (offline Spyglass, `@msm/schemas/mcfunction`),
+ *   loaded on the first check: 1,117,677 to 695,512 bytes (-422,165).
+ * - `java-project-*.js`, Export as a Java project: each target's seams (75,549 to 64,988 and
+ *   66,750 to 58,106) and the shared generator `java-project-generator-*.js` (ADR 0157;
+ *   1,927,308 to 1,633,653): -312,860 together.
+ * - `auto-updater-*.js`, electron-updater (ADR 0018), loaded on the first update check:
+ *   527,399 to 243,360 (-284,039).
+ * - `plan-*.js`, Copy a building's plan (`@msm/buildings`), shared by its worker and main:
+ *   75,311 to 34,291 (-41,020).
+ * The targets' other lazy fact chunks (`preview-facts`, `tables`, `building-facts`,
+ * `bedrock-addon-facts`, `conversion-facts`, `pack-history`, `load`, `names`) save 1.6 to
+ * 16.3 KB each, under the 20 KB line, and stay as written. The rest of main (the entries and the
+ * chunks on main's start path) stays unminified for readable stack traces.
  */
 const MINIFIED_CHUNK_PREFIXES = [
   'scripting-engine',
@@ -118,6 +133,10 @@ const MINIFIED_CHUNK_PREFIXES = [
   'history',
   'bedrock-export',
   'bedrock-states',
+  'mcfunction',
+  'java-project',
+  'auto-updater',
+  'plan',
 ] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
@@ -153,6 +172,20 @@ const HISTORY_SERVICE_ENTRY = /[\\/]src[\\/]main[\\/]history[\\/]service\.ts$/;
 
 /** `@msm/interop`'s Bedrock block states between the editions (`bedrock/states.ts`). */
 const BEDROCK_STATES_MODULE = /[\\/]packages[\\/]interop[\\/]src[\\/]bedrock[\\/]states\.ts$/;
+
+/**
+ * The shared Java project generator (`@msm/target-java-project`, ADR 0157), which both targets'
+ * lazy `java-project-*.js` chunks import: named `java-project-generator-*.js` (B1401) so the
+ * minifier finds it.
+ */
+const JAVA_PROJECT_MODULE = /[\\/]packages[\\/]targets[\\/]java-project[\\/]/;
+
+/**
+ * electron-updater's entry, loaded with `import()` by the updater on its first check (ADR 0018):
+ * named `auto-updater-*.js` (B1401) rather than after its `main.js`, so the minifier finds it.
+ */
+const AUTO_UPDATER_ENTRY =
+  /[\\/]node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?electron-updater[\\/]/;
 
 /** Modules of `@msm/interop`'s Modrinth client. */
 const MODRINTH_CLIENT_MODULE = /[\\/]packages[\\/]interop[\\/]src[\\/]modrinth[\\/]/;
@@ -193,6 +226,16 @@ function mainChunkFileName(chunk: {
     chunk.moduleIds.every((id) => BEDROCK_STATES_MODULE.test(id))
   ) {
     return 'bedrock-states-[hash].js';
+  }
+  if (chunk.facadeModuleId !== null && AUTO_UPDATER_ENTRY.test(chunk.facadeModuleId)) {
+    return 'auto-updater-[hash].js';
+  }
+  if (
+    chunk.facadeModuleId === null &&
+    chunk.moduleIds.length > 0 &&
+    chunk.moduleIds.every((id) => JAVA_PROJECT_MODULE.test(id))
+  ) {
+    return 'java-project-generator-[hash].js';
   }
   return '[name]-[hash].js';
 }

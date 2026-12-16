@@ -23676,3 +23676,19 @@ Next
 
 **Next**
 - After 1.5.39 and HANDOFF item 65: run wave N0 (B1400 and B1401), then fold the spike (B1402) before wave N1.
+
+## 2026-12-16 — executor — B1401: room in app.asar
+
+**What**
+- `app/electron.vite.config.ts`: four more of main's lazy chunks minified (`MINIFIED_CHUNK_PREFIXES`), each saving at least 20 KB, measured from an empty `app/out`: `mcfunction` (the function checker, -422,165 bytes), `java-project` (both targets' seams and the shared generator, now named `java-project-generator-*.js`, -312,860), `auto-updater` (electron-updater, now named `auto-updater-*.js` instead of `main-*.js`, -284,039) and `plan` (Copy a building's plan, -41,020). Each saving is in the config's comment.
+- `app.asar` (linux `dist:dir`): 36,630,679 bytes before, 35,570,627 after (-1,060,052); room under the stop line 36,700,160 now 1,129,533 bytes (was 69,481). Renderer assets 23,627,104 bytes before and after; first paint unchanged.
+- `app/test/main/copy-building-imports.test.ts` pins the four prefixes and the two chunk names.
+- Checked: smoke and smoke:packaged green; e2e `eject-path` (4) and `datapack-path` (1) green on the minified chunks; the minified updater chunk loaded in Electron (`autoUpdater.checkForUpdates` a function); vitest for main's mcfunction, updater and Copy a building tests, `@msm/target-java-project`, mc-26.4's Java project tests and `@msm/schemas`' mcfunction tests; typecheck, lint and check-deps green.
+
+**Decisions**
+- The targets' other lazy fact chunks (preview facts, tables, building facts, Bedrock add-on facts, conversion facts, pack history, `load`, `names`) save 1.6 to 16.3 KB each, under the 20 KB line, and stay as written.
+- No duplicated module was found among main's unminified chunks, so nothing was removed for step 3.
+- The room is over 400 KB, so no raise of the stop line is asked for; `tools/check-size` unchanged.
+
+**Next**
+- The fold (B1402) and wave N1; the room serves ADRs 0159 to 0162 together.

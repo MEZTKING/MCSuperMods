@@ -272,6 +272,13 @@ describe('the worker runs without Electron', () => {
     expect(entry).not.toContain('worker_threads');
     // Its file is minified with the two other large chunks of main.
     expect(config).toMatch(/MINIFIED_CHUNK_PREFIXES = \[[^\]]*'copy-building-worker'[^\]]*\]/);
+    // B1401 (ADR 0158 F3): four more lazy chunks of main are minified for room in `app.asar`,
+    // the shared plan of Copy a building among them; two are named so the minifier finds them.
+    for (const prefix of ['mcfunction', 'java-project', 'auto-updater', 'plan']) {
+      expect(config).toMatch(new RegExp(`MINIFIED_CHUNK_PREFIXES = \\[[^\\]]*'${prefix}'`));
+    }
+    expect(config).toContain("return 'java-project-generator-[hash].js';");
+    expect(config).toContain("return 'auto-updater-[hash].js';");
   });
 });
 
