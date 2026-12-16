@@ -195,6 +195,27 @@ export const target: Target = {
       context_int_provider: 'context_int_provider',
       context_float_provider: 'context_float_provider',
     },
+    // dataSince (plugin API 1.54.0, ADR 0158 A4): the fifteen data pack folders an older version
+    // lacks, as this version's game reads them: each a registry of the vendored
+    // `mcmeta/registries.json` with files under `data/minecraft/` in `mcmeta/files.json` (the
+    // three `worldgen/` ones below the `worldgen` folder; checked by `@msm/targets`' tests).
+    dataSince: {
+      villager_trade: 'villager_trade',
+      trade_set: 'trade_set',
+      cat_sound_variant: 'cat_sound_variant',
+      pig_sound_variant: 'pig_sound_variant',
+      cow_sound_variant: 'cow_sound_variant',
+      chicken_sound_variant: 'chicken_sound_variant',
+      world_clock: 'world_clock',
+      decorated_pot_pattern: 'decorated_pot_pattern',
+      block_transformer: 'block_transformer',
+      sulfur_cube_archetype: 'sulfur_cube_archetype',
+      context_int_provider: 'context_int_provider',
+      context_float_provider: 'context_float_provider',
+      'worldgen/block_state_provider': 'block_state_provider',
+      'worldgen/material_condition': 'material_condition',
+      'worldgen/material_rule': 'material_rule',
+    },
   },
   dataVersion: 5023,
   worldgen: {

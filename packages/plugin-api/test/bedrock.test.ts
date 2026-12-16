@@ -155,10 +155,6 @@ describe('1.52.0 additions (ADR 0155 D4)', () => {
 });
 
 describe('1.53.0 additions (ADR 0151 R4)', () => {
-  it('is 1.53.0', () => {
-    expect(API_VERSION).toBe('1.53.0');
-  });
-
   it('gives the add-on facts an optional reading part of plain data', () => {
     expectTypeOf<BedrockAddonFacts['reading']>().toEqualTypeOf<BedrockReadingFacts | undefined>();
     const reading: BedrockReadingFacts = {

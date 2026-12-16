@@ -2,6 +2,18 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.54.0 — 2026-12-16
+
+Older Minecraft versions (ADR 0158 D3, D6, D7 and its amendment A2 and A4 to A8; plan brief B1373 of `PLAN-older-versions.md`, wave D1). `API_VERSION` is `1.54.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. No migration note: nothing breaks. No built-in target is older yet and neither current target gives a new hook, so no output changes; the two current targets gain only the fifteen `folders.dataSince` entries, naming the folders `folders.data` already names.
+
+- `TargetFacts.support?: 'older'`: an older line of Minecraft kept beside the current versions on the user's word. Its `channel` stays `release`; a host never makes it the default for new projects, lists it after the current targets, labels it as an older version and may load its facts on first use.
+- `VersionedDataFolderKey` gains fifteen members, the data pack folders an older version lacks: `villager_trade`, `trade_set`, `cat_sound_variant`, `pig_sound_variant`, `cow_sound_variant`, `chicken_sound_variant`, `world_clock`, `decorated_pot_pattern`, `block_transformer`, `sulfur_cube_archetype`, `context_int_provider`, `context_float_provider`, and under the world generation folder `worldgen/block_state_provider`, `worldgen/material_condition` and `worldgen/material_rule` (each key the registry's name; a `worldgen/` key's value is the one folder name below `folders.data.worldgen`). The twelve top-level ones stay `DataFolderKey` members, so `folders.data` keeps naming them on every target; `folders.dataSince` says whether a target's game reads them.
+- `TargetFacts.folders.dataRenamed?: Readonly<Record<string, string>>`: a path under `data/<namespace>/` that the current versions read, to the path an older target's game reads instead (such as a world generation folder with a `configured_` name). The host moves lowered files by it before validation and export.
+- `Target.convertLowered?(files: readonly OutputFile[]): LoweredConversion` and `LoweredConversion` (`files`, `problems`): an older target's conversion of lowered files to its own formats, run by the host after every lowering on that target and after `dataRenamed`, with a problem in words for each part dropped or file refused.
+- `Target.loadChanges?(readJson): Promise<TargetChangeSet>` and `TargetChangeSetFile` (`'generated' | 'curated' | 'vanillaFiles'`): a change set kept as vendored data and loaded on first use; a target has `changes` or `loadChanges`, never both.
+- `Target.migrateTo?(next: Target, project: Project): MigrationReport`: an older target's move of a project up to a newer target, run before the newer target's `migrateFrom`.
+- `Target.migrateFrom`'s documentation: on an older target the host also calls it for a move down from a newer target, with everything that cannot come in the report's problems and what it drops in `reverses`.
+
 ## 1.53.0 — 2026-12-12
 
 Bring in a pack or mod, Bedrock packs (ADR 0151 amendment R4 with ADR 0155 D16; plan brief B1260 of `PLAN-approved-reserves.md`, wave R1). `API_VERSION` is `1.53.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only; no output changes.

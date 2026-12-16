@@ -11,6 +11,7 @@
 import type { BedrockAddonFacts } from './bedrock';
 import type { Json, JsonObject, ResourceLocation } from './json';
 import type { Project } from './model';
+import type { OutputFile } from './output';
 import type { Problem } from './problems';
 
 /**
@@ -537,13 +538,53 @@ export type DataFolderKey =
  * every target; one of these names a folder only where the target lists it, so a plugin asks
  * `folders.dataSince?.[key]` and gets `undefined` on a target whose game has no such folder.
  *
- * - `dispense_behavior`: dispense behaviours, what a dispenser does with an item (ADR 0149 D4).
+ * Each key is the folder's registry as Minecraft names it. A key starting `worldgen/` names a
+ * folder under the world generation folder (`folders.data.worldgen`), and its value is the one
+ * folder name below that folder, so every value stays a single path segment.
  *
- * Since 1.49.0.
+ * - `dispense_behavior`: dispense behaviours, what a dispenser does with an item (ADR 0149 D4).
+ *   Since 1.49.0.
+ * - `villager_trade`, `trade_set`: villager trades and the trade sets a villager level draws
+ *   from. Since 1.54.0 (ADR 0158 A4).
+ * - `cat_sound_variant`, `pig_sound_variant`, `cow_sound_variant`, `chicken_sound_variant`: the
+ *   sound variants of cats, pigs, cows and chickens. Since 1.54.0 (ADR 0158 A4).
+ * - `world_clock`: world clocks. Since 1.54.0 (ADR 0158 A4).
+ * - `decorated_pot_pattern`: decorated pot patterns. Since 1.54.0 (ADR 0158 A4).
+ * - `block_transformer`: block transformers. Since 1.54.0 (ADR 0158 A4).
+ * - `sulfur_cube_archetype`: sulfur cube archetypes. Since 1.54.0 (ADR 0158 A4).
+ * - `context_int_provider`, `context_float_provider`: named whole-number and decimal-number
+ *   providers. Since 1.54.0 (ADR 0158 A4).
+ * - `worldgen/block_state_provider`, `worldgen/material_condition`, `worldgen/material_rule`:
+ *   block state providers and the surface rule's conditions and rules as data, under the world
+ *   generation folder. Since 1.54.0 (ADR 0158 A4).
+ *
+ * A key in both unions (the twelve above from `villager_trade` to `context_float_provider`) is
+ * a {@link DataFolderKey} as well: {@link TargetFacts.folders}`.data` keeps naming its folder on
+ * every target, as before 1.54.0, so code that reads `folders.data` still compiles, while
+ * `folders.dataSince` says whether this target's game reads it. A kind that writes there asks `dataSince`; where the
+ * key is absent the kind lowers to no file and says so, as it does for `dispense_behavior`.
+ *
+ * Since 1.49.0; fifteen members since 1.54.0.
  *
  * @experimental
  */
-export type VersionedDataFolderKey = 'dispense_behavior';
+export type VersionedDataFolderKey =
+  | 'dispense_behavior'
+  | 'villager_trade'
+  | 'trade_set'
+  | 'cat_sound_variant'
+  | 'pig_sound_variant'
+  | 'cow_sound_variant'
+  | 'chicken_sound_variant'
+  | 'world_clock'
+  | 'decorated_pot_pattern'
+  | 'block_transformer'
+  | 'sulfur_cube_archetype'
+  | 'context_int_provider'
+  | 'context_float_provider'
+  | 'worldgen/block_state_provider'
+  | 'worldgen/material_condition'
+  | 'worldgen/material_rule';
 
 /**
  * World generation facts of a target. Since 0.5.0.
@@ -3852,6 +3893,17 @@ export interface TargetFacts {
    * targets are shown with a badge and are never the default for new projects. Since 1.0.0.
    */
   channel: TargetChannel;
+  /**
+   * `older` for an older line of Minecraft that the host keeps beside the current versions
+   * because a user asked for it (ADR 0158 D3); absent for a current version. An older target's
+   * {@link channel} stays `release`, but it is never the default for new projects, it is listed
+   * after the current targets, and a host labels it as an older version. A host may keep an
+   * older target's facts out of its start-up bundle and load them when a project or a choice
+   * names it. Since 1.54.0.
+   *
+   * @experimental
+   */
+  support?: 'older';
   /** The Java feature release the game requires, for example `25`. */
   java: number;
   /** Resource pack and data pack formats written into `pack.mcmeta`. */
@@ -3894,6 +3946,20 @@ export interface TargetFacts {
      * @experimental
      */
     dataSince?: Readonly<Partial<Record<VersionedDataFolderKey, string>>>;
+    /**
+     * Data pack paths this target's game reads under another name: each key is the path under
+     * `data/<namespace>/` that the current versions read (and that lowering writes), each value
+     * the path this target's game reads instead, such as `worldgen/<name>` to
+     * `worldgen/configured_<name>`. A path may have several segments; a tag folder is listed with
+     * its own entry (`tags/worldgen/<name>`). The host moves every lowered file whose path under
+     * `data/<namespace>/` starts with a key (a whole segment at a time) to the value before
+     * validation and export, and its schema lookup honours the rename, so the file keeps its kind.
+     * Absent on a target that renames nothing, which is
+     * every current target. Since 1.54.0 (ADR 0158 A4).
+     *
+     * @experimental
+     */
+    dataRenamed?: Readonly<Record<string, string>>;
   };
   /**
    * The game's data version (the world and NBT format version), written as `DataVersion`
@@ -4022,7 +4088,9 @@ export interface TargetFacts {
   /**
    * How Minecraft changed since {@link Target.previous} (ADR 0136 D2): the generated and curated
    * change set a target's migration and the host's upgrade report read. Absent on a target with
-   * no previous target or whose change set is not written yet. Since 1.29.0.
+   * no previous target or whose change set is not written yet. Since 1.29.0. Since 1.54.0 a target
+   * whose set is large gives {@link Target.loadChanges} instead; a target has one or the other,
+   * never both.
    */
   changes?: TargetChangeSet;
   /**
@@ -5354,11 +5422,70 @@ export interface Target extends TargetFacts {
    */
   loadBedrockAddonFacts?(): Promise<BedrockAddonFacts>;
   /**
+   * Converts lowered files from the current versions' formats to this older target's own
+   * (ADR 0158 A5): an older target reads some formats differently, and the conversion lives in
+   * the target so plugins stay free of versions. The host calls it after every lowering on this
+   * target and before validation, the live views and the exporters, once
+   * {@link TargetFacts.folders}`.dataRenamed` has moved the files' paths. Pure and deterministic:
+   * it returns new files and never changes the ones it is given; a file already in this target's
+   * shape comes back unchanged. What it cannot keep is dropped (a field or component this version
+   * lacks) or refused (a value or file this version cannot hold): the file is changed or left out
+   * and a problem says so in one plain sentence, naming the element when it can. Absent on every
+   * current target, whose lowered files are written as they are. Since 1.54.0.
+   *
+   * @param files - The lowered files, with their paths as this target's game reads them.
+   * @returns The converted files and the problems of anything dropped or refused.
+   * @experimental
+   */
+  convertLowered?(files: readonly OutputFile[]): LoweredConversion;
+  /**
+   * Loads this target's change set from {@link Target.previous} on first use (ADR 0158 A6): a
+   * set that spans several releases is kept as vendored data beside the target's other vendored
+   * files rather than as code, so a host keeps it out of its start-up bundle. The host passes
+   * `readJson`, which reads and parses one of the set's files by name; the target merges them
+   * into the same {@link TargetChangeSet} that {@link TargetFacts.changes} holds on other
+   * targets. A target has `changes` or `loadChanges`, never both. Every call resolves to an equal
+   * set; the promise rejects when a file cannot be read. The hook is not part of
+   * {@link TargetFacts}, so a plugin's own code never sees it. Since 1.54.0.
+   *
+   * @example
+   * ```ts
+   * loadChanges: (readJson) => import('./changes/load').then((m) => m.loadChanges(readJson)),
+   * ```
+   *
+   * @param readJson - Reads one file of the set, already parsed.
+   * @returns The merged change set.
+   * @experimental
+   */
+  loadChanges?(readJson: (file: TargetChangeSetFile) => Promise<unknown>): Promise<TargetChangeSet>;
+  /**
+   * Works out how to move a project written for this older target up to `next`, a newer target
+   * (ADR 0158 A6). The host calls it for a move up from this target before `next`'s own
+   * {@link Target.migrateFrom}, so the project reaches the newer target's formats first: it
+   * converts this target's formats to the current ones, the inverse of
+   * {@link Target.convertLowered}. Pure: returns the changes without mutating `project`; the host
+   * applies them, with the newer target's, as one undo step. Given only by an older target
+   * ({@link TargetFacts.support} `older`). Since 1.54.0.
+   *
+   * @param next - The newer target the project moves to.
+   * @param project - The project to migrate; read only.
+   * @returns What would change and what needs the user's attention.
+   * @experimental
+   */
+  migrateTo?(next: Target, project: Project): MigrationReport;
+  /**
    * Works out how to move a project written for `previous` to this target.
    *
    * Pure: returns the changes without mutating `project`; the host applies them as one undo
    * step (an `update` change replaces an element's data, a `remove` change deletes it). Omit
    * the hook when no migration is needed.
+   *
+   * On an older target ({@link TargetFacts.support} `older`, since 1.54.0) the host also calls it
+   * for a move down: `previous` is then the newer target the project was written for, and no
+   * saved report of an earlier move up can be reversed (ADR 0158 A6). The report lists in its
+   * problems everything that cannot come to this older version (kinds, folders, components and
+   * values it lacks), and records what it drops in {@link MigrationReport.reverses} so a move
+   * back up can put it again.
    *
    * @param previous - The target the project was written for.
    * @param project - The project to migrate; read only.
@@ -5366,3 +5493,26 @@ export interface Target extends TargetFacts {
    */
   migrateFrom?(previous: Target, project: Project): MigrationReport;
 }
+
+/**
+ * What {@link Target.convertLowered} gives back: the lowered files in an older target's formats
+ * and the problems of anything dropped or refused on the way. Since 1.54.0 (ADR 0158 A5).
+ *
+ * @experimental
+ */
+export interface LoweredConversion {
+  /** The files as the older target's game reads them, in the order given. */
+  files: OutputFile[];
+  /** One problem for each part dropped or file refused, in plain words; empty when none. */
+  problems: Problem[];
+}
+
+/**
+ * The files of a change set kept as vendored data, which {@link Target.loadChanges} reads by
+ * name (ADR 0158 A6): `generated`, the set the target tools wrote; `curated`, the part a person
+ * wrote, when it is vendored too; `vanillaFiles`, the paths of Minecraft's own files that
+ * changed ({@link TargetChangeSet.vanillaFiles}). Since 1.54.0.
+ *
+ * @experimental
+ */
+export type TargetChangeSetFile = 'generated' | 'curated' | 'vanillaFiles';

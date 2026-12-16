@@ -3,6 +3,7 @@ import { createSchemaIndex, parseVanillaMcdocSymbols } from '@msm/schemas';
 import { describe, expect, it } from 'vitest';
 import {
   builtInTargets,
+  CHANGE_SET_VENDORED_KEYS,
   defaultTargetId,
   readVendoredJson,
   releaseTargets,
@@ -217,8 +218,11 @@ describe('builtInTargets', () => {
     );
   });
 
-  it('defaults to the newest release target, never a snapshot', () => {
-    const firstRelease = builtInTargets.find((bundle) => bundle.target.channel === 'release');
+  it('defaults to the newest release target, never a snapshot or an older target', () => {
+    const firstRelease = builtInTargets.find(
+      (bundle) => bundle.target.channel === 'release' && bundle.target.support !== 'older',
+    );
+    expect(targetById(defaultTargetId)?.target.support).toBeUndefined();
     expect(defaultTargetId).toBe(firstRelease?.target.id);
     expect(targetById(defaultTargetId)?.target.channel).toBe('release');
     // A newest target that is a snapshot is never the default; a newest release is.
@@ -237,6 +241,9 @@ describe('builtInTargets', () => {
       expect(facts).not.toHaveProperty('javaProject');
       expect(facts).not.toHaveProperty('loadJavaProject');
       expect(facts).not.toHaveProperty('migrateFrom');
+      expect(facts).not.toHaveProperty('migrateTo');
+      expect(facts).not.toHaveProperty('convertLowered');
+      expect(facts).not.toHaveProperty('loadChanges');
       expect(facts.id).toBe(target.id);
       expect(facts.channel).toBe(target.channel);
       expect(facts.fabric).toEqual(target.fabric);
@@ -290,6 +297,11 @@ describe('builtInTargets', () => {
   it('gives every target that follows another its change set, through targetFacts too (B813)', () => {
     for (const { target } of builtInTargets) {
       if (target.previous === undefined) continue;
+      // A set kept as vendored data loads through `loadChanges` instead (ADR 0158 A6): never both.
+      if (target.loadChanges !== undefined) {
+        expect(target.changes, `${target.id}.changes beside loadChanges`).toBeUndefined();
+        continue;
+      }
       expect(target.changes, `${target.id}.changes`).toBeDefined();
       const facts = targetFacts(target.id);
       expect(facts?.changes).toEqual(target.changes);
@@ -344,7 +356,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     });
 
     it('lists exactly the vendored keys', () => {
-      expect(Object.keys(bundle.vendored).sort()).toEqual([...VENDORED_KEYS].sort());
+      // A change set's files are vendored only by a target that loads its set (ADR 0158 A6).
+      const changeSetKeys = Object.keys(bundle.vendored).filter((key) =>
+        (Object.values(CHANGE_SET_VENDORED_KEYS) as string[]).includes(key),
+      );
+      if (target.loadChanges === undefined) expect(changeSetKeys).toEqual([]);
+      else expect(changeSetKeys).toContain('changesGenerated');
+      expect(
+        Object.keys(bundle.vendored)
+          .filter((key) => !changeSetKeys.includes(key))
+          .sort(),
+      ).toEqual([...VENDORED_KEYS].sort());
     });
 
     it('has a vendored command tree and block states', async () => {

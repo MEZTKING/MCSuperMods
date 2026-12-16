@@ -23060,3 +23060,17 @@ Next
 
 **Next**
 - B1376 starts the overlay `engine-mod/src/mc/1.21.11/`; until then `-Pmc=1.21.11` stops at "No engine-mod/src/mc/1.21.11/java". No release is cut before the 1.21.11 runtime builds: `release.yml` builds every `versions/*.properties` and `stage-runtime.mjs --require` wants a jar for each (B1382 owns both).
+## 2026-12-16 — executor — B1373: plugin API 1.54.0 and `@msm/targets`' lazy older targets
+
+**What**
+- Plugin API 1.54.0 (ADR 0158 A8; every member `@experimental`, additive, no migration note): `TargetFacts.support?: 'older'`; fifteen `VersionedDataFolderKey` members keyed by registry (`villager_trade` to `context_float_provider`, and `worldgen/block_state_provider`, `worldgen/material_condition`, `worldgen/material_rule`, whose values are the one folder name below the world generation folder); `folders.dataRenamed?`; `Target.convertLowered?` with `LoweredConversion`; `Target.loadChanges?` with `TargetChangeSetFile`; `Target.migrateTo?`; `migrateFrom`'s words for a move down to an older target. Changelog, both stability tables, `test/older-targets.test.ts`.
+- mc-26.3 and mc-26.4 list the fifteen folders in `folders.dataSince` (nothing else changed in either; every golden and the examples' mirror unchanged); `@msm/targets`' `data-since.test.ts` holds each entry to the target's vendored registries and files list.
+- `@msm/targets` in two builds (ADR 0158 A2): `src/index.ts` (complete, Node) and `src/renderer.ts` (the renderer and its workers, chosen by the package's `browser` export condition), sharing `registry.ts`, `current.ts` and the older lists `older-bundles.ts` (whole) and `older-sources.ts` (identity, `import()` on first use), both empty until B1375. New in both: `targetChoices`, `loadTarget`, `TargetIdentity`, the change set's optional vendored keys (`changesGenerated`, `changesCurated`, `changesVanillaFiles`) with `CHANGE_SET_VENDORED_KEYS`; `defaultTargetId` skips older targets; `targetFacts` strips the three new hooks. Tests: the two builds' names and types, a made-up older target `mc-1.90.1` (`test/fixtures/older-target/`) in both builds through `vi.mock`, the registry.
+- Proved by a scratch build with the made-up target wired in (then taken out): its identity in a first-paint chunk, its full module alone in a lazy chunk (`full-*.js`, 307 bytes), the main process's bundle holding the full module statically. vitest's Node and happy-dom runs both resolve the complete build.
+
+**Decisions**
+- The `browser` condition serves, so `app/electron.vite.config.ts` is unchanged.
+- First paint +2,065 bytes (5,694,164 to 5,696,229): the thirty `dataSince` entries +1,230 (measured by a build without them), the registry +835; over the brief's 800-byte share, reported for the orchestrator. Renderer +2,434 bytes (within 3 KB).
+
+**Next**
+- B1375 wires `mc-1.21.11` into `older-bundles.ts` and `older-sources.ts`; B1379 calls `loadTarget` where an id enters (the sites are in the report).

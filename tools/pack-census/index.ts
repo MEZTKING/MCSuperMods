@@ -304,6 +304,7 @@ async function loadTarget(id: string): Promise<Loaded> {
     const found = targetById(targetId);
     if (found === undefined) throw new Error(`Unknown target ${targetId}.`);
     const url = found.vendored[key as keyof typeof found.vendored];
+    if (url === undefined) throw new Error(`The target ${targetId} has no vendored file ${key}.`);
     const buffer = await readFile(fileURLToPath(url));
     return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   };

@@ -392,6 +392,8 @@ describe('0.3.0 additions', () => {
       data: Readonly<Record<DataFolderKey, string>>;
       // Since 1.49.0 (ADR 0149 D4).
       dataSince?: Readonly<Partial<Record<VersionedDataFolderKey, string>>>;
+      // Since 1.54.0 (ADR 0158 A4).
+      dataRenamed?: Readonly<Record<string, string>>;
     }>();
   });
 });
@@ -2298,7 +2300,8 @@ describe('1.49.0 additions', () => {
   };
 
   it('types the versioned data folders and the dispense behaviours', () => {
-    expectTypeOf<VersionedDataFolderKey>().toEqualTypeOf<'dispense_behavior'>();
+    // Since 1.54.0 the union has more members (the 1.54.0 additions below pin it whole).
+    expectTypeOf<'dispense_behavior'>().toExtend<VersionedDataFolderKey>();
     expectTypeOf<TargetFacts['folders']['dataSince']>().toEqualTypeOf<
       Readonly<Partial<Record<VersionedDataFolderKey, string>>> | undefined
     >();

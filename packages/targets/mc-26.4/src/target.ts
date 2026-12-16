@@ -213,7 +213,28 @@ export const target: Target = {
     },
     // dataSince (ADR 0149 D4; plugin API 1.49.0): the release's new data pack folder, in the
     // vendored files list as `data/minecraft/dispense_behavior/` (27 files; B1212, 2026-12-10).
-    dataSince: { dispense_behavior: 'dispense_behavior' },
+    // dataSince (plugin API 1.54.0, ADR 0158 A4): the fifteen data pack folders an older version
+    // lacks, as this version's game reads them: each a registry of the vendored
+    // `mcmeta/registries.json` with files under `data/minecraft/` in `mcmeta/files.json` (the
+    // three `worldgen/` ones below the `worldgen` folder; checked by `@msm/targets`' tests).
+    dataSince: {
+      dispense_behavior: 'dispense_behavior',
+      villager_trade: 'villager_trade',
+      trade_set: 'trade_set',
+      cat_sound_variant: 'cat_sound_variant',
+      pig_sound_variant: 'pig_sound_variant',
+      cow_sound_variant: 'cow_sound_variant',
+      chicken_sound_variant: 'chicken_sound_variant',
+      world_clock: 'world_clock',
+      decorated_pot_pattern: 'decorated_pot_pattern',
+      block_transformer: 'block_transformer',
+      sulfur_cube_archetype: 'sulfur_cube_archetype',
+      context_int_provider: 'context_int_provider',
+      context_float_provider: 'context_float_provider',
+      'worldgen/block_state_provider': 'block_state_provider',
+      'worldgen/material_condition': 'material_condition',
+      'worldgen/material_rule': 'material_rule',
+    },
   },
   dataVersion: 5136,
   worldgen: {
