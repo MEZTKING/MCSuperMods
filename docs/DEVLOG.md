@@ -24139,3 +24139,22 @@ Next
 
 **Next**
 - The fold B1428 reads the README's "What it changes"; the user's agreement to Bedrock Dedicated Server's terms, if given, goes in `docs/HANDOFF.md` before B1441 or B1445 runs.
+
+## 2026-12-16 — orchestrator — B1428: the Bedrock projects spike folded in
+
+**What**
+- [ADR 0160](adr/0160-bedrock-projects.md) (still Proposed): "as found" lines from B1426's `docs/reference/spikes/b1426/` in D1 to D7 and D10, one under each of BPQ1 to BPQ13, and a consequence line; the header and status say the spike is folded in.
+- `docs/PLAN-bedrock-projects.md`: "As found (B1428)" lines in D-a, D-b, D-d, D-e and D-f and in briefs B1427 and B1429 to B1440; E3, E4, E8 and E13 reworded; wave P2 split; B1441 replaced by a stub and its brief moved to reserve B1445; the budget shares rebalanced; B1428 marked done; a section 7 note.
+- `docs/HANDOFF.md`: a state line, "Next" item 0 and a new "Waiting on the user" item 67 (Bedrock Dedicated Server's terms: waiting for the user's agreement); B1444's checks item becomes 68. `docs/ROADMAP.md`: the section's waves and budgets.
+
+**Decisions**
+- D-b holds; a Bedrock or Both project keeps its namespace to Bedrock's identifier rule from New project on and Home's made-for words follow the edition, both in B1427 (which runs beside this fold and was told), with `components/home/YourMods.tsx` and `recent-summary.ts` added to its files.
+- Main plans the whole project each time (2.4 to 5.8 ms warm for 300 elements): no per-element re-plan and no renderer cache for time. The plan is throttled at 250 ms with a trailing run rather than one a second, since a 1 s wait could not meet a field note's 300 ms; the ground loads when the project opens; main caches asset reads.
+- MSM's own add-on comes back byte for byte as Bedrock files of your own (IDs and version read from its manifests, its shared texture and sound lists merged with MSM's), not as its elements: the lowering is lossy.
+- Most of the exporter's own left-out parts sit in `assemble.ts`, which the plan gave to B1433 while B1431 needed it: B1431 holds it in P2 and B1433 follows as P2b beside P3, so no two running briefs share a file.
+- B1441 moves to reserve B1445 until the user agrees to Mojang's EULA and privacy policy; no agent agrees for them.
+- Budgets: first paint +9,000 (+5,000 as planned): B1433 1,500 for the plugin's index and B1440 2,500 for five starters' declarations, since every built-in plugin's index, the library's included, is first paint; the starters' bundles load on use. `app.asar` +190 KB (+180 KB): B1429 50 KB for about 48 KB of facts, rather than holding entities' component names back, which B1433's check of extras needs. Renderer +110 KB unchanged. Left for ADRs 0161 and 0162: 49,108, 101,226 and 827,464 bytes.
+
+**Next**
+- Wave P1: B1430 at once, B1429 once B1427 has merged (it takes `edition.ts`); then P2 (B1431 beside B1432), P2b (B1433) and P3.
+- Record the user's answer on Bedrock Dedicated Server's terms in HANDOFF item 67; B1445 runs only after a yes.
