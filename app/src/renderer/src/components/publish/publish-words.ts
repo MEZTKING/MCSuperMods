@@ -37,6 +37,7 @@ export const STEP_NAMES: Readonly<Record<PublishStep, string>> = {
 /** What each route holds, in words (ADR 0152 D3). */
 export const ROUTE_HOLDS: Readonly<Record<PublishRoute, string>> = {
   'fabric-mod': 'Your whole mod as one .jar, with MCSuperMods’ runtime inside. Needs Fabric.',
+  'neoforge-mod': 'Your whole mod as one .jar, with MCSuperMods’ runtime inside. Needs NeoForge.',
   'data-pack': 'Recipes, loot tables, tags, functions and other data, as a .zip for any world.',
   'resource-pack': 'Pictures, sounds, models and words, as a .zip for the resource packs menu.',
   'paper-plugin': 'Your game as one plugin for a Paper server, so players need no mods.',

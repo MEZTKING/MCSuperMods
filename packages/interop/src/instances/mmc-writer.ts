@@ -37,7 +37,10 @@ import {
 
 /** One row of the component table. */
 export interface LoaderComponent {
-  /** The `mmc-pack.json` uid, or `null` for no loader. */
+  /**
+   * The `mmc-pack.json` uid, or `null` for no loader and for NeoForge, whose uid differs by
+   * launcher and comes from the target's facts (the recipe's `loader.launchers`, B1400 NQ10).
+   */
   uid: string | null;
   /** The loader's name in plain words. */
   name: string;
@@ -47,13 +50,14 @@ export interface LoaderComponent {
 
 /**
  * The loaders' components (Prism's metadata index; the same uids as `MMC_LOADER_UIDS`).
- * Quilt, NeoForge and Forge are known and refused until their plans exist.
+ * NeoForge is made since ADR 0159 (B1406) with its uid from the facts; Quilt and Forge are known
+ * and refused until their plans exist.
  */
 export const LOADER_COMPONENTS: Readonly<Record<RecipeLoaderKind, LoaderComponent>> = {
   none: { uid: null, name: 'no mod loader', supported: true },
   fabric: { uid: FABRIC_LOADER_COMPONENT_UID, name: 'Fabric Loader', supported: true },
   quilt: { uid: 'org.quiltmc.quilt-loader', name: 'Quilt Loader', supported: false },
-  neoforge: { uid: 'net.neoforged', name: 'NeoForge', supported: false },
+  neoforge: { uid: null, name: 'NeoForge', supported: true },
   forge: { uid: 'net.minecraftforge', name: 'Forge', supported: false },
 };
 
@@ -69,15 +73,67 @@ export function assertLoaderSupported(loader: RecipeLoader): void {
   if (loader.kind === 'none' ? loader.version !== null : !SAFE_VERSION.test(loader.version ?? '')) {
     throw new InstanceError('recipe.bad-input', `The ${row.name} version is not valid.`);
   }
+  if (loader.kind === 'neoforge') {
+    const launchers = loader.launchers;
+    if (
+      launchers === undefined ||
+      !(['prism', 'multimc', 'polymc'] as const).every((launcher) =>
+        COMPONENT_UID.test(launchers[launcher]?.uid ?? ''),
+      )
+    ) {
+      throw new InstanceError(
+        'recipe.bad-input',
+        "The target's NeoForge facts do not name the launchers' components.",
+      );
+    }
+  }
 }
 
-/** The `mmc-pack.json` text for a Minecraft version and loader. */
-export function recipeMmcPack(mcVersion: string, loader: RecipeLoader): string {
+/** A component uid: dotted lower-case words (`net.neoforged`, `net.neoforged.neoforge`). */
+const COMPONENT_UID = /^[a-z0-9_-]+(?:\.[a-z0-9_-]+){1,7}$/;
+
+/**
+ * Why `launcher` cannot run the recipe's NeoForge build, in words naming Prism (B1400 NQ10:
+ * MultiMC lags behind and PolyMC may have no build), or `null` when its metadata has the
+ * pinned build, or the loader is not NeoForge.
+ */
+export function neoforgeLauncherRefusal(
+  mcVersion: string,
+  loader: RecipeLoader,
+  launcher: RecipeLauncher,
+): string | null {
+  if (loader.kind !== 'neoforge') return null;
+  const facts = loader.launchers?.[launcher];
+  if (facts?.offersPinned === true) return null;
+  const name = MMC_FLAVOURS[launcher].name;
+  if (launcher === 'prism') {
+    return `${name} has no NeoForge build for Minecraft ${mcVersion} yet. Try again when it has one.`;
+  }
+  return `${name} has no NeoForge build for Minecraft ${mcVersion} yet: use Prism Launcher.`;
+}
+
+/**
+ * The `mmc-pack.json` text for a Minecraft version and loader, in `launcher`'s data folder
+ * (Prism by default). NeoForge's uid is the launcher's from the recipe's facts.
+ *
+ * @throws {InstanceError} `instance.launcher-lacks-loader` when the launcher's metadata lacks
+ *   the pinned NeoForge build ({@link neoforgeLauncherRefusal}).
+ */
+export function recipeMmcPack(
+  mcVersion: string,
+  loader: RecipeLoader,
+  launcher: RecipeLauncher = 'prism',
+): string {
   assertLoaderSupported(loader);
+  const refusal = neoforgeLauncherRefusal(mcVersion, loader, launcher);
+  if (refusal !== null) throw new InstanceError('instance.launcher-lacks-loader', refusal);
   const components: Record<string, unknown>[] = [
     { important: true, uid: MINECRAFT_COMPONENT_UID, version: mcVersion },
   ];
-  const uid = LOADER_COMPONENTS[loader.kind].uid;
+  const uid =
+    loader.kind === 'neoforge'
+      ? (loader.launchers?.[launcher].uid ?? null)
+      : LOADER_COMPONENTS[loader.kind].uid;
   if (uid !== null && loader.version !== null) components.push({ uid, version: loader.version });
   return stableJson({ components, formatVersion: 1 });
 }

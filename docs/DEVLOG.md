@@ -23757,3 +23757,18 @@ Next
 **Next**
 - B1405: the GameTest source sets behind one registration seam, and the check-deps allow-list emptied.
 - For the plan: `tools/new-target` (`make.ts`, `retargetOverlay`) looks for the client seams and copies a version's overlay only in `engine-mod/src/mc/<line>/`; the Fabric version seams now in `src/loader/fabric/mc/<line>/` need the same (B1403's file, not touched). `engine-mod/CLAUDE.md` wants a line for `src/loader/fabric/` and the registration pass.
+
+## 2026-12-16 — executor — B1406: NeoForge in @msm/interop
+
+**What**
+- `instances/` (ADR 0159 D6): `RecipeTargetFacts` gains `neoforge?` (`RecipeNeoForgeFacts`: the loaded facts' version, channel, launchers and installer); `test`, `game`, `modpack` and `map` actions take `loader: 'neoforge'`, giving a loader with the pinned build, its channel and each launcher's component from the facts, the content jar without Fabric API, and the test instance `MCSuperMods Test NeoForge (<mc>)` beside the Fabric one; a target without facts is refused with "NeoForge has no build for Minecraft <version> yet." (`recipe.no-neoforge`). `mmc-writer.ts`: NeoForge supported with the uid of the launcher it is written for (PolyMC's differs, B1400 NQ10), never a literal; `neoforgeLauncherRefusal` ("MultiMC has no NeoForge build for Minecraft <version> yet: use Prism Launcher."), `instance.launcher-lacks-loader`. `ensureInstance` finds the launcher by its config file (or `deps.launcher`), refuses before writing anything, and never puts Fabric API beside NeoForge. The offer card says "NeoForge's test build <build>" for a beta. New `neoforge-official.ts`: the official launcher's route as the pinned installer's client install (the checked installer file, `-jar <installer> --install-client <game folder>`, the profile file it needs, the profile `NeoForge`/`custom`/`neoforge-<build>` it adds, readiness and `findNeoForgeOfficialProfile`), for B1414 to run.
+- `packs/mrpack.ts` (D7): a NeoForge pack is planned on a target with `neoforge` and keeps its own build (`neoforge`, with `loader`), refused in words on one without ("MSM makes NeoForge modpacks for Minecraft …"); a pack naming both loaders refused; Quilt and Forge still refused by name.
+- `modrinth/`: `PublishRoute` `'neoforge-mod'` (Modrinth's loader `neoforge`, both sides); `checkModrinthUpdates(…, loader)` asks with the modpack's loader (Fabric by default).
+- Tests: `test/instances/neoforge.test.ts` (19), `test/packs/mrpack-neoforge.test.ts` (7), `test/modrinth/neoforge.test.ts` (6); interop 1,067 passed, 2 skipped.
+
+**Decisions**
+- The uid lives in the recipe's loader per launcher, so `mmc-pack.json` is written for the data folder in hand. Two existing NeoForge-refusal assertions moved to Quilt (the marker and install tests), since NeoForge is now made.
+- Typecheck needed three app maps filled (`instances.ts`' error codes to `not-yet`, the publish route's name and words), without listing the route in the dialog (B1415).
+
+**Next**
+- B1414: Play on NeoForge with these recipes and the official route; B1415: the dialog's route and `Update mods`' loader; `launchers/mmc.ts`' `MMC_LOADER_UIDS` lacks PolyMC's `net.neoforged.neoforge`, and `curseforge-profile.ts` says "no mod loader" for a NeoForge recipe.

@@ -8,7 +8,8 @@
  * Which instance an action uses (D2):
  * - `test` (Play, Test in Minecraft) and `game` (Play my game): the test instance
  *   `MCSuperMods Test (<mc>)`, Fabric, with the content jar and Fabric API, on the test world
- *   `msm-test-<ns>` or the game world `msm-game-<ns>`, both made by the game itself;
+ *   `msm-test-<ns>` or the game world `msm-game-<ns>`, both made by the game itself; on NeoForge
+ *   (ADR 0159 D6) `MCSuperMods Test NeoForge (<mc>)` with the content jar alone;
  * - `plain` (a game played without mods): `MCSuperMods Plain (<mc>)`, no loader, no mods, on a
  *   world copied into it, or joining a server without mods (a local Paper server, B789);
  * - `modpack`: `MCSuperMods Pack <name> (<mc>)`, Fabric, the modpack's jars, Fabric API and its
@@ -16,9 +17,19 @@
  * - `map`: a map that plays without mods opens in the Plain instance; one that needs the mod
  *   gets `MCSuperMods Map <name> (<mc>)`, Fabric, with the content jar and Fabric API;
  * - `server`: a local server folder (`<msmHome>/servers/<name>/`, B762), never an instance.
+ *
+ * NeoForge (ADR 0159 D6, B1406): a `test`, `game`, `modpack` or `map` action asks for it with
+ * `loader: 'neoforge'`; the recipe's loader then carries the pinned build and each launcher's
+ * component from the target's NeoForge facts (`RecipeTargetFacts.neoforge`), never a literal,
+ * and never Fabric API beside it (NeoForge's component conflicts with Fabric Loader).
  */
 
-import type { TargetFacts } from '@msm/plugin-api';
+import type {
+  NeoForgeChannel,
+  NeoForgeFacts,
+  NeoForgeLauncherFacts,
+  TargetFacts,
+} from '@msm/plugin-api';
 import { devWorldFolder, gameWorldFolder } from '../fabric/dev-session';
 import { fabricApiFileName } from '../fabric/download';
 import { contentJarModsFileName } from '../fabric/mods-install';
@@ -33,15 +44,28 @@ export type RunPurpose = 'test' | 'game' | 'plain' | 'modpack' | 'map' | 'server
 export type InstanceRole = 'test' | 'plain' | 'pack' | 'map';
 
 /**
- * A recipe's mod loader. Only `none` and `fabric` are made today; the others are in the
- * component table (`mmc-writer.ts`) and refused until their plans exist.
+ * A recipe's mod loader. `none`, `fabric` and (since ADR 0159, B1406) `neoforge` are made; the
+ * others are in the component table (`mmc-writer.ts`) and refused until their plans exist.
  */
 export type RecipeLoaderKind = 'none' | 'fabric' | 'quilt' | 'neoforge' | 'forge';
+
+/** The loaders an action may ask its mod to run on. */
+export type RecipeModLoader = 'fabric' | 'neoforge';
+
+/**
+ * NeoForge's component in each launcher that shares the MultiMC format, as the target's facts
+ * read it (B1400 NQ10: PolyMC's uid differs from Prism's and MultiMC's).
+ */
+export type RecipeLoaderLaunchers = Readonly<Record<RecipeLauncher, NeoForgeLauncherFacts>>;
 
 /** The loader and its version (`null` for `none`). */
 export interface RecipeLoader {
   kind: RecipeLoaderKind;
   version: string | null;
+  /** NeoForge only: the pinned build's channel (`beta` is "NeoForge's test build"). */
+  channel?: NeoForgeChannel;
+  /** NeoForge only: each launcher's component and whether its metadata has the pinned build. */
+  launchers?: RecipeLoaderLaunchers;
 }
 
 /** A mod a recipe puts into `mods/`. Each is recorded in `mods/.msm-installed.json`. */
@@ -129,9 +153,9 @@ export interface RecipeExtraMod {
 /** What the user asked for. */
 export type RunAction =
   /** Play and Test in Minecraft: the test world in the test instance. */
-  | { kind: 'test'; join?: ServerAddress }
+  | { kind: 'test'; join?: ServerAddress; loader?: RecipeModLoader }
   /** Play my game: the game world in the test instance. */
-  | { kind: 'game'; join?: ServerAddress }
+  | { kind: 'game'; join?: ServerAddress; loader?: RecipeModLoader }
   /**
    * A game that plays without mods, in the Plain instance on a copied world, or joining a server
    * (a local Paper server, B789: the game needs no mod at all there).
@@ -143,9 +167,21 @@ export type RunAction =
       join?: ServerAddress;
     }
   /** Test a modpack in its own instance. */
-  | { kind: 'modpack'; name: string; modIds: string[]; extraMods?: RecipeExtraMod[] }
+  | {
+      kind: 'modpack';
+      name: string;
+      modIds: string[];
+      extraMods?: RecipeExtraMod[];
+      loader?: RecipeModLoader;
+    }
   /** Open an exported map. */
-  | { kind: 'map'; name: string; world: RecipeWorldSource; resourcePacks?: RecipePack[] }
+  | {
+      kind: 'map';
+      name: string;
+      world: RecipeWorldSource;
+      resourcePacks?: RecipePack[];
+      loader?: RecipeModLoader;
+    }
   /** A local server for the project. */
   | { kind: 'server'; world?: RecipeWorldSource };
 
@@ -159,16 +195,32 @@ export interface RecipeProjectFacts {
   playsWithoutMods: boolean;
 }
 
-/** The target's facts a recipe needs. */
-export type RecipeTargetFacts = Pick<TargetFacts, 'mcVersion' | 'channel' | 'java' | 'fabric'>;
+/**
+ * The NeoForge facts a recipe needs: the pinned build, its channel, the launchers and the
+ * installer (the official launcher's route, `neoforge-official.ts`).
+ */
+export type RecipeNeoForgeFacts = Pick<
+  NeoForgeFacts,
+  'version' | 'channel' | 'launchers' | 'installer'
+>;
+
+/**
+ * The target's facts a recipe needs. `neoforge` holds the target's loaded NeoForge facts
+ * (`Target.loadNeoForgeFacts`); absent when NeoForge has no build for the version.
+ */
+export type RecipeTargetFacts = Pick<TargetFacts, 'mcVersion' | 'channel' | 'java' | 'fabric'> & {
+  neoforge?: RecipeNeoForgeFacts;
+};
 
 /** Why a recipe or an instance step failed. */
 export type InstanceErrorCode =
   | 'recipe.bad-input'
   | 'recipe.needs-mod'
   | 'recipe.no-fabric'
+  | 'recipe.no-neoforge'
   | 'instance.server-recipe'
   | 'instance.loader-not-supported'
+  | 'instance.launcher-lacks-loader'
   | 'instance.no-launcher'
   | 'instance.no-free-name'
   | 'instance.outside-root'
@@ -267,6 +319,42 @@ function fabricOf(target: RecipeTargetFacts): { loader: string; api: string } {
   return { loader: fabric.loader, api: fabric.api };
 }
 
+/** The plan's words for a target without NeoForge (ADR 0159, the plan's plain words). */
+export function noNeoForgeSentence(mcVersion: string): string {
+  return `NeoForge has no build for Minecraft ${mcVersion} yet.`;
+}
+
+function neoforgeOf(target: RecipeTargetFacts): RecipeLoader {
+  const facts = target.neoforge;
+  if (facts === undefined) {
+    throw new InstanceError('recipe.no-neoforge', noNeoForgeSentence(target.mcVersion));
+  }
+  if (!SAFE_VERSION.test(facts.version)) {
+    throw bad('The target names a NeoForge version MCSuperMods cannot use.');
+  }
+  const { prism, multimc, polymc } = facts.launchers;
+  return {
+    kind: 'neoforge',
+    version: facts.version,
+    channel: facts.channel,
+    launchers: { prism, multimc, polymc },
+  };
+}
+
+/** The loader an action asks for, with its Fabric API when it is Fabric. */
+function modLoaderOf(
+  asked: RecipeModLoader | undefined,
+  target: RecipeTargetFacts,
+): { loader: RecipeLoader; api: RecipeMod[] } {
+  if (asked === 'neoforge') return { loader: neoforgeOf(target), api: [] };
+  if (asked !== undefined && asked !== 'fabric') throw bad('That is not a mod loader.');
+  const fabric = fabricOf(target);
+  return {
+    loader: { kind: 'fabric', version: fabric.loader },
+    api: [fabricApiMod(fabric.api)],
+  };
+}
+
 function contentMod(modId: string | null): RecipeMod {
   if (modId === null || !FABRIC_MOD_ID.test(modId)) {
     throw bad('The project has no mod to put into the instance. Export it once, then try again.');
@@ -314,19 +402,19 @@ export function recipeFor(
   switch (action.kind) {
     case 'test':
     case 'game': {
-      const fabric = fabricOf(target);
+      const { loader, api } = modLoaderOf(action.loader, target);
       return {
         ...base,
         purpose: action.kind,
         owner: ns,
-        loader: { kind: 'fabric', version: fabric.loader },
+        loader,
         place: {
           kind: 'instance',
           role: 'test',
           owner: null,
-          name: instanceBaseName('test', target.mcVersion, null),
+          name: instanceBaseName('test', target.mcVersion, null, loader.kind),
         },
-        mods: [contentMod(project.modId), fabricApiMod(fabric.api)],
+        mods: [contentMod(project.modId), ...api],
         resourcePacks: [],
         world: {
           folder: action.kind === 'game' ? gameWorldFolder(ns) : devWorldFolder(ns),
@@ -356,7 +444,7 @@ export function recipeFor(
     case 'modpack': {
       const name = action.name.trim();
       if (!isSafeOwner(name)) throw bad('The modpack needs a name.');
-      const fabric = fabricOf(target);
+      const { loader, api } = modLoaderOf(action.loader, target);
       const mods: RecipeMod[] = [];
       const seen = new Set<string>();
       const add = (mod: RecipeMod): void => {
@@ -376,12 +464,12 @@ export function recipeFor(
         }
         add({ role: 'extra', fileName: extra.fileName, projectId: extra.projectId });
       }
-      add(fabricApiMod(fabric.api));
+      for (const mod of api) add(mod);
       return {
         ...base,
         purpose: 'modpack',
         owner: name,
-        loader: { kind: 'fabric', version: fabric.loader },
+        loader,
         place: {
           kind: 'instance',
           role: 'pack',
@@ -412,19 +500,19 @@ export function recipeFor(
           join: null,
         };
       }
-      const fabric = fabricOf(target);
+      const { loader, api } = modLoaderOf(action.loader, target);
       return {
         ...base,
         purpose: 'map',
         owner: name,
-        loader: { kind: 'fabric', version: fabric.loader },
+        loader,
         place: {
           kind: 'instance',
           role: 'map',
           owner: name,
           name: instanceBaseName('map', target.mcVersion, name),
         },
-        mods: [contentMod(project.modId), fabricApiMod(fabric.api)],
+        mods: [contentMod(project.modId), ...api],
         resourcePacks,
         world: mapWorld,
         join: null,
@@ -475,17 +563,23 @@ export interface RecipeDescription {
   sentences: string[];
 }
 
+/** A loader and its version in words: `Fabric Loader 0.20.1`, `NeoForge's test build …`. */
+function loaderWords(loader: RecipeLoader): string {
+  const version = loader.version ?? '';
+  if (loader.kind === 'fabric') return `Fabric Loader ${version}`.trim();
+  if (loader.kind === 'neoforge') {
+    return `${loader.channel === 'beta' ? "NeoForge's test build" : 'NeoForge'} ${version}`.trim();
+  }
+  return `${loader.kind} ${version}`.trim();
+}
+
 function count(n: number, one: string, many: string): string {
   return n === 1 ? `1 ${one}` : `${n} ${many}`;
 }
 
 function contentsOf(recipe: RunRecipe): string {
   const parts: string[] = [];
-  if (recipe.loader.kind !== 'none') {
-    parts.push(
-      `${recipe.loader.kind === 'fabric' ? 'Fabric Loader' : recipe.loader.kind} ${recipe.loader.version ?? ''}`.trim(),
-    );
-  }
+  if (recipe.loader.kind !== 'none') parts.push(loaderWords(recipe.loader));
   const content = recipe.mods.filter((mod) => mod.role === 'content').length;
   const extras = recipe.mods.filter((mod) => mod.role === 'extra').length;
   if (recipe.purpose === 'modpack') {

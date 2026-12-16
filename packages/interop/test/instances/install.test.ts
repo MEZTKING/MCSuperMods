@@ -499,7 +499,7 @@ describe('staging', () => {
     const fs = prism();
     const recipe: RunRecipe = {
       ...recipeFor({ kind: 'test' }, modded, RELEASE),
-      loader: { kind: 'neoforge', version: '9.1.0.110' },
+      loader: { kind: 'quilt', version: '9.1.0.110' },
     };
     expect(await codeOf(() => ensureInstance(deps(fs), ROOT, recipe))).toBe(
       'instance.loader-not-supported',

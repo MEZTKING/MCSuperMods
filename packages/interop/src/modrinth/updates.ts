@@ -1,6 +1,6 @@
 /**
- * Which pinned Modrinth mods have a Fabric build for another Minecraft version (ADR 0136 D9,
- * B810 V17): one `POST /v2/version_files/update` with every pinned file's SHA-1 answers for
+ * Which pinned Modrinth mods have a build for another Minecraft version on the modpack's loader
+ * (ADR 0136 D9, B810 V17; NeoForge since ADR 0159 D6): one `POST /v2/version_files/update` with every pinned file's SHA-1 answers for
  * the whole pack, instead of two requests per mod. A hash missing from the answer has no build
  * for that version. Metadata only; the poster is injected, so tests never reach the network.
  *
@@ -26,6 +26,9 @@ export const MODRINTH_UPDATE_URL = `${MODRINTH_API}/version_files/update`;
 
 const SHA1 = /^[0-9a-f]{40}$/;
 const GAME_VERSION = /^[A-Za-z0-9._+-]{1,64}$/;
+
+/** The loaders a modpack's mods are checked for: Modrinth's loader names. */
+export type ModrinthModLoader = 'fabric' | 'neoforge';
 
 /** The newest file for the asked version of a pinned mod (a modpack `mods` entry without its title). */
 export interface ModrinthUpdatedFile {
@@ -89,8 +92,9 @@ function str(value: unknown): string {
 }
 
 /**
- * Asks Modrinth once which of the pinned files (`sha1s`) have a Fabric build for
- * `gameVersion`, and pins the primary file of the newest one for each. Hashes are checked,
+ * Asks Modrinth once which of the pinned files (`sha1s`) have a build for `gameVersion` on
+ * `loader` (the modpack's: Fabric by default, or NeoForge), and pins the primary file of the
+ * newest one for each. Hashes are checked,
  * lower-cased and de-duplicated; an empty list asks nothing.
  *
  * @returns One entry per pinned file with a build, in the order of `sha1s`. A file without a
@@ -102,9 +106,13 @@ export async function checkModrinthUpdates(
   post: Poster,
   sha1s: readonly string[],
   gameVersion: string,
+  loader: ModrinthModLoader = 'fabric',
 ): Promise<ModrinthUpdate[]> {
   if (!GAME_VERSION.test(gameVersion)) {
     throw new ModrinthLookupError('That is not a Minecraft version Modrinth knows.');
+  }
+  if (loader !== 'fabric' && loader !== 'neoforge') {
+    throw new ModrinthLookupError('That is not a mod loader Modrinth knows.');
   }
   const hashes = [...new Set(sha1s.map((hash) => hash.toLowerCase()))];
   if (hashes.some((hash) => !SHA1.test(hash))) {
@@ -119,7 +127,7 @@ export async function checkModrinthUpdates(
   const body = JSON.stringify({
     hashes,
     algorithm: 'sha1',
-    loaders: ['fabric'],
+    loaders: [loader],
     game_versions: [gameVersion],
   });
   let bytes: Uint8Array;

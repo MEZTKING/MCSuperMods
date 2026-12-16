@@ -522,8 +522,11 @@ function overrideOf(entry: PackEntry, below: string, side: MrpackSide): MrpackOv
 
 // The plan: which target, which files are whose (ADR 0151 R3).
 
-/** A target as the plan needs it. */
-export type MrpackTarget = Pick<Target, 'id' | 'mcVersion'>;
+/**
+ * A target as the plan needs it; `neoforge` (the channel of NeoForge's pinned build) says it runs
+ * NeoForge modpacks (ADR 0159 D7).
+ */
+export type MrpackTarget = Pick<Target, 'id' | 'mcVersion' | 'neoforge'>;
 
 /** Why a modpack cannot come in. */
 export type MrpackRefusalReason = 'no-minecraft' | 'minecraft-version' | 'loader';
@@ -534,7 +537,10 @@ export interface MrpackPlanRefused {
   reasons: MrpackRefusalReason[];
   /** The Minecraft version the pack names, or `null`. */
   minecraft: string | null;
-  /** The loaders it names that MSM does not make modpacks for, in words (Quilt, Forge, NeoForge). */
+  /**
+   * The loaders it names that MSM does not make modpacks for there, in words (Quilt, Forge, and
+   * NeoForge on a target without NeoForge).
+   */
   loaders: string[];
   /** One sentence or two for the user. */
   sentence: string;
@@ -560,8 +566,16 @@ export interface MrpackPlanReady {
   ok: true;
   targetId: string;
   minecraft: string;
-  /** The Fabric Loader version it names, or `null` when it names no loader. */
+  /** The Fabric Loader version it names, or `null` when it names no loader or NeoForge. */
   fabricLoader: string | null;
+  /**
+   * The NeoForge build it names, kept as the pack's own as `fabricLoader` is (B1400 NQ11: often
+   * older than the target's pinned build), or `null` when it is not a NeoForge pack. Absent from a
+   * plan made before ADR 0159.
+   */
+  neoforge?: string | null;
+  /** The loader the modpack runs on. */
+  loader?: 'fabric' | 'neoforge' | 'none';
   /** Jars in `mods/` on Modrinth's file host: the modpack's pinned extra mods once found by SHA-512. */
   modrinthMods: MrpackDownloadPlan[];
   /** Every other file on a host the format allows: downloaded on the user's press, checked, kept. */
@@ -614,21 +628,30 @@ const JAR_IN_MODS = /^mods\/[^/]+\.jar$/i;
 
 /**
  * Plans a modpack from its index: the target whose `mcVersion` is the pack's Minecraft (with
- * Fabric, or no loader), or the refusal naming the version and loaders; which files are mods on
- * Modrinth, which come from the format's other hosts (or are not mods on Modrinth's host) and
- * which are refused by host; the overrides kept.
+ * Fabric, NeoForge on a target with NeoForge (ADR 0159 D7), or no loader), or the refusal naming
+ * the version and loaders; which files are mods on Modrinth, which come from the format's other
+ * hosts (or are not mods on Modrinth's host) and which are refused by host; the overrides kept.
  */
 export function planModpackFromMrpack(
   index: MrpackIndex,
   targets: readonly MrpackTarget[],
 ): MrpackPlan {
-  const otherLoaders = index.loaders
-    .filter((loader) => loader.id !== 'fabric-loader')
-    .map((loader) => LOADER_WORDS[loader.id]);
   const target =
     index.minecraft === null
       ? undefined
       : targets.find((candidate) => candidate.mcVersion === index.minecraft);
+  const neoforgeTargets = targets.filter((candidate) => candidate.neoforge !== undefined);
+  const named = new Set(index.loaders.map((loader) => loader.id));
+  // NeoForge comes in on a target with NeoForge (or, before a version is matched, when any target
+  // has it); Quilt and Forge never do.
+  const neoforgeHere =
+    target === undefined ? neoforgeTargets.length > 0 : target.neoforge !== undefined;
+  const otherLoaders = index.loaders
+    .filter(
+      (loader) => loader.id !== 'fabric-loader' && !(loader.id === 'neoforge' && neoforgeHere),
+    )
+    .map((loader) => LOADER_WORDS[loader.id]);
+  const ours = neoforgeTargets.length > 0 ? 'Fabric and NeoForge' : 'Fabric';
   const reasons: MrpackRefusalReason[] = [];
   const sentences: string[] = [];
   if (index.minecraft === null) {
@@ -641,10 +664,24 @@ export function planModpackFromMrpack(
       `This modpack is for Minecraft ${index.minecraft}, and MSM makes modpacks for Minecraft ${ours}.`,
     );
   }
-  if (otherLoaders.length > 0) {
+  const subject = (): string => (sentences.length === 0 ? 'This modpack' : 'It');
+  const onlyNeoForgeHere =
+    otherLoaders.length === 1 && named.has('neoforge') && neoforgeTargets.length > 0;
+  if (onlyNeoForgeHere) {
+    // A NeoForge pack for a version whose target has no NeoForge facts.
     reasons.push('loader');
     sentences.push(
-      `${sentences.length === 0 ? 'This modpack' : 'It'} is made for ${listWords(otherLoaders)}, and MSM makes modpacks for Fabric only.`,
+      `${subject()} is made for NeoForge, and MSM makes NeoForge modpacks for Minecraft ${listWords(neoforgeTargets.map((candidate) => candidate.mcVersion))}.`,
+    );
+  } else if (otherLoaders.length > 0) {
+    reasons.push('loader');
+    sentences.push(
+      `${subject()} is made for ${listWords(otherLoaders)}, and MSM makes modpacks for ${ours} only.`,
+    );
+  } else if (named.has('fabric-loader') && named.has('neoforge')) {
+    reasons.push('loader');
+    sentences.push(
+      `${subject()} names both Fabric and NeoForge, and a modpack runs on one of them.`,
     );
   }
   if (target === undefined || reasons.length > 0) {
@@ -687,6 +724,8 @@ export function planModpackFromMrpack(
     targetId: target.id,
     minecraft: target.mcVersion,
     fabricLoader: index.loaders.find((loader) => loader.id === 'fabric-loader')?.version ?? null,
+    neoforge: index.loaders.find((loader) => loader.id === 'neoforge')?.version ?? null,
+    loader: named.has('neoforge') ? 'neoforge' : named.has('fabric-loader') ? 'fabric' : 'none',
     modrinthMods,
     downloads,
     refused,

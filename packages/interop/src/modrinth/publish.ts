@@ -20,8 +20,16 @@ import {
 } from './multipart';
 import { MODRINTH_API } from './resolve';
 
-/** A route a mod is published by, one Modrinth version each (ADR 0152 D3). */
-export type PublishRoute = 'fabric-mod' | 'data-pack' | 'resource-pack' | 'paper-plugin';
+/**
+ * A route a mod is published by, one Modrinth version each (ADR 0152 D3), with the NeoForge mod
+ * beside the Fabric one in the same project (ADR 0159 D6).
+ */
+export type PublishRoute =
+  | 'fabric-mod'
+  | 'neoforge-mod'
+  | 'data-pack'
+  | 'resource-pack'
+  | 'paper-plugin';
 
 /** Modrinth's `environment` values a version may send (M3). */
 export type ModrinthEnvironment =
@@ -59,6 +67,11 @@ export const MODRINTH_ROUTE_FACTS: Readonly<
   >
 > = Object.freeze({
   'fabric-mod': { loaders: ['fabric'], environment: 'client_and_server', words: 'the Fabric mod' },
+  'neoforge-mod': {
+    loaders: ['neoforge'],
+    environment: 'client_and_server',
+    words: 'the NeoForge mod',
+  },
   'data-pack': { loaders: ['datapack'], environment: null, words: 'the data pack' },
   'resource-pack': { loaders: ['minecraft'], environment: null, words: 'the resource pack' },
   'paper-plugin': {
@@ -320,7 +333,9 @@ function checkedIdOrRef(id: string): string {
 /** The deprecated `client_side` and `server_side` Modrinth still asks of a new project (M3, M12). */
 function sidesOf(versions: readonly PublishVersion[]): { client: string; server: string } {
   const routes = new Set(versions.map((version) => version.route));
-  if (routes.has('fabric-mod')) return { client: 'required', server: 'required' };
+  if (routes.has('fabric-mod') || routes.has('neoforge-mod')) {
+    return { client: 'required', server: 'required' };
+  }
   if (routes.has('resource-pack') && routes.size === 1) {
     return { client: 'required', server: 'unsupported' };
   }

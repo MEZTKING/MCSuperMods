@@ -27,6 +27,8 @@ export const PUBLISH_ROUTES: readonly PublishRoute[] = [
 /** Each route's name in words. */
 export const ROUTE_NAMES: Readonly<Record<PublishRoute, string>> = {
   'fabric-mod': 'Fabric mod',
+  // Listed in PUBLISH_ROUTES by B1415 (ADR 0159 D6).
+  'neoforge-mod': 'NeoForge mod',
   'data-pack': 'Data pack',
   'resource-pack': 'Resource pack',
   'paper-plugin': 'Paper plugin',

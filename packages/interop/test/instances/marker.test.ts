@@ -85,11 +85,10 @@ describe('the component table', () => {
     });
   });
 
-  it('knows Quilt, NeoForge and Forge and refuses them until their plans', () => {
+  it('knows Quilt and Forge and refuses them until their plans', () => {
     expect(LOADER_COMPONENTS.quilt.uid).toBe('org.quiltmc.quilt-loader');
-    expect(LOADER_COMPONENTS.neoforge.uid).toBe('net.neoforged');
     expect(LOADER_COMPONENTS.forge.uid).toBe('net.minecraftforge');
-    for (const kind of ['quilt', 'neoforge', 'forge'] as const) {
+    for (const kind of ['quilt', 'forge'] as const) {
       expect(() => recipeMmcPack('9.1', { kind, version: '1.0' })).toThrow(/cannot make instances/);
     }
     expect(() => recipeMmcPack('9.1', { kind: 'fabric', version: null })).toThrow();

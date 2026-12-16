@@ -2,6 +2,8 @@
  * Names of the instances and servers MSM makes (ADR 0133 D2).
  *
  * - `MCSuperMods Test (<mc>)`: the test instance, unchanged (`managedInstanceName`);
+ * - `MCSuperMods Test NeoForge (<mc>)`: the test instance on NeoForge (ADR 0159 D6, B1406), so
+ *   the Fabric one is never taken over;
  * - `MCSuperMods Plain (<mc>)`: no loader, for games and maps that play without mods;
  * - `MCSuperMods Pack <name> (<mc>)`: one per modpack;
  * - `MCSuperMods Map <name> (<mc>)`: one per map that needs its mod;
@@ -14,7 +16,7 @@
 
 import { managedInstanceName } from '../fabric/instance';
 import { isSafeSegment } from '../launchers/paths';
-import type { InstanceRole } from './recipe';
+import type { InstanceRole, RecipeLoaderKind } from './recipe';
 
 /** The highest suffix the taken-name rule tries. */
 export const MAX_NAME_SUFFIX = 99;
@@ -46,17 +48,21 @@ export function ownerLabel(owner: string): string {
   );
 }
 
-/** The base folder name of a managed instance before the taken-name rule. */
+/**
+ * The base folder name of a managed instance before the taken-name rule. `loader` names the
+ * NeoForge test instance apart from the Fabric one; every other name is the same on both.
+ */
 export function instanceBaseName(
   role: InstanceRole,
   mcVersion: string,
   owner: string | null,
+  loader: RecipeLoaderKind = 'fabric',
 ): string {
   // `managedInstanceName` checks the version for every role.
   const test = managedInstanceName(mcVersion);
   switch (role) {
     case 'test':
-      return test;
+      return loader === 'neoforge' ? `MCSuperMods Test NeoForge (${mcVersion})` : test;
     case 'plain':
       return `MCSuperMods Plain (${mcVersion})`;
     case 'pack':

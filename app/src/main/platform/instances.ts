@@ -178,6 +178,9 @@ const INSTANCE_CODES: Readonly<Record<InstanceError['code'], InstanceFailureCode
   'recipe.bad-input': 'bad-input',
   'recipe.needs-mod': 'needs-mod',
   'recipe.no-fabric': 'no-fabric',
+  // NeoForge in Play is B1414's (ADR 0159 D6); its refusals carry their own words.
+  'recipe.no-neoforge': 'not-yet',
+  'instance.launcher-lacks-loader': 'not-yet',
   'instance.server-recipe': 'bad-input',
   'instance.loader-not-supported': 'not-yet',
   'instance.no-launcher': 'no-launcher',

@@ -41,6 +41,8 @@ import { type InstallFileSystem, joinInstallPath } from '../minecraft-install/fs
 import { INSTANCE_MARKER_FORMAT, type InstanceMarker, instanceMarkerText } from './marker';
 import {
   assertLoaderSupported,
+  mmcFlavourOf,
+  neoforgeLauncherRefusal,
   placeInstance,
   recipeInstanceCfg,
   recipeMmcPack,
@@ -49,6 +51,7 @@ import {
   InstanceError,
   isPackFileName,
   isWorldFolderName,
+  type RecipeLauncher,
   type RecipeMod,
   type RecipePack,
   type RunRecipe,
@@ -67,6 +70,11 @@ export interface EnsureInstanceDeps {
   bytesOf(item: RecipeMod | RecipePack): Promise<Uint8Array>;
   /** A fresh staging id (tests); defaults to a random UUID. */
   stagingId?: () => string;
+  /**
+   * Which launcher the data folder is, for NeoForge's component uid (B1400 NQ10); found by its
+   * config file (`mmcFlavourOf`) when absent, Prism when it has none.
+   */
+  launcher?: RecipeLauncher;
 }
 
 /** What {@link ensureInstance} found or did. */
@@ -107,6 +115,12 @@ function checkRecipe(recipe: RunRecipe): void {
     throw new InstanceError(
       'recipe.bad-input',
       'An instance without a mod loader cannot hold mods.',
+    );
+  }
+  if (recipe.loader.kind === 'neoforge' && recipe.mods.some((mod) => mod.role === 'fabric-api')) {
+    throw new InstanceError(
+      'recipe.bad-input',
+      'NeoForge and Fabric API cannot run in one instance: NeoForge conflicts with Fabric Loader.',
     );
   }
   for (const mod of recipe.mods) {
@@ -204,6 +218,12 @@ export async function ensureInstance(
       "The launcher's folder was not found. Start the launcher once, then try again.",
     );
   }
+  const launcher =
+    recipe.loader.kind === 'neoforge'
+      ? (deps.launcher ?? (await mmcFlavourOf(fs, root)) ?? 'prism')
+      : (deps.launcher ?? 'prism');
+  const refusal = neoforgeLauncherRefusal(recipe.mcVersion, recipe.loader, launcher);
+  if (refusal !== null) throw new InstanceError('instance.launcher-lacks-loader', refusal);
   const [instancesDir] = (await readMmcConfig(fs, root)).instanceDirs;
   if (instancesDir === undefined) {
     throw new InstanceError('instance.no-launcher', 'The launcher has no instances folder.');
@@ -237,7 +257,10 @@ export async function ensureInstance(
     if (updated || !(await fs.exists(packPath))) {
       // Rewritten only when the versions change: the launcher adds its own dependency-only
       // components, and MSM leaves them alone otherwise.
-      await fs.writeFile(packPath, encode(recipeMmcPack(recipe.mcVersion, recipe.loader)));
+      await fs.writeFile(
+        packPath,
+        encode(recipeMmcPack(recipe.mcVersion, recipe.loader, launcher)),
+      );
       marker.loader = recipe.loader.version;
     }
     const cfgPath = joinInstallPath(instanceDir, 'instance.cfg');
@@ -288,7 +311,7 @@ export async function ensureInstance(
         );
         await fs.writeFile(
           joinInstallPath(staged, 'mmc-pack.json'),
-          encode(recipeMmcPack(recipe.mcVersion, recipe.loader)),
+          encode(recipeMmcPack(recipe.mcVersion, recipe.loader, launcher)),
         );
         const marker = freshMarker(recipe);
         const save = async (): Promise<void> => {
