@@ -2,7 +2,6 @@ package dev.mcsupermods.runtime.scripting;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -15,9 +14,10 @@ import net.minecraft.world.level.Level;
 
 /**
  * The script events of Script API 1.7 (ADR 0111 D3 and its amendment after B525): {@code player.slept} and
- * {@code player.woke} through Fabric's {@code EntitySleepEvents}, and the entry points of the four Mixins that feed
- * {@code item.crafted} ({@code CraftedMixin}), {@code item.picked_up} ({@code ItemPickupMixin}), {@code player.ate}
- * ({@code ConsumeMixin}) and {@code player.advancement} ({@code AdvancementMixin} with {@code AdvancementRewardsMixin}).
+ * {@code player.woke} through the loader's sleep events ({@code ScriptEventHooks}; on Fabric its
+ * {@code EntitySleepEvents}), and the entry points of the four Mixins that feed {@code item.crafted}
+ * ({@code CraftedMixin}), {@code item.picked_up} ({@code ItemPickupMixin}), {@code player.ate} ({@code ConsumeMixin})
+ * and {@code player.advancement} ({@code AdvancementMixin} with {@code AdvancementRewardsMixin}).
  * Every entry point runs on the server thread, skips the client and anything that is not a {@link ServerPlayer}, and
  * builds no event data unless a script handles the event. The events are not cancellable: they report what happened.
  *
@@ -46,8 +46,7 @@ public final class MoreEvents {
             return;
         }
         registered = true;
-        EntitySleepEvents.START_SLEEPING.register((entity, pos) -> bed(entity, pos, ScriptEvents.PLAYER_SLEPT_EVENT));
-        EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> bed(entity, pos, ScriptEvents.PLAYER_WOKE_EVENT));
+        ScriptEventHooks.sleep();
     }
 
     private static ScriptHost host(MinecraftServer server, String event) {
@@ -55,7 +54,8 @@ public final class MoreEvents {
         return host != null && server != null && host.server() == server && host.handles(event) ? host : null;
     }
 
-    private static void bed(LivingEntity entity, BlockPos pos, String event) {
+    /** A player started or stopped sleeping in the bed at {@code pos} (from {@code ScriptEventHooks}). */
+    static void bed(LivingEntity entity, BlockPos pos, String event) {
         if (!(entity instanceof ServerPlayer player) || player.level().isClientSide()) {
             return;
         }

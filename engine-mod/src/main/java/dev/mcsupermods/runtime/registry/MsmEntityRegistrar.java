@@ -8,6 +8,9 @@ import dev.mcsupermods.runtime.loader.DefinitionParser;
 import dev.mcsupermods.runtime.loader.EntityDefinition;
 import dev.mcsupermods.runtime.loader.ParseResult;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.platform.BiomeChanges;
+import dev.mcsupermods.runtime.platform.EntityTypes;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import dev.mcsupermods.runtime.registry.mob.MobBuckets;
 import dev.mcsupermods.runtime.registry.mob.TradeSets;
 import java.util.ArrayList;
@@ -17,11 +20,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Predicate;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -90,7 +88,7 @@ public final class MsmEntityRegistrar {
      * {@code items} (they count as items in the Phase 4 log line, ADR 0028 D5).
      */
     static List<Identifier> registerAll(List<RawDefinition> definitions, List<Identifier> items, List<String> errors, List<String> warnings) {
-        boolean geckolib = FabricLoader.getInstance().isModLoaded(GECKOLIB);
+        boolean geckolib = ModFiles.isLoaded(GECKOLIB);
         List<Identifier> registered = new ArrayList<>();
         for (RawDefinition raw : definitions) {
             if (!raw.kind().equals("entity")) {
@@ -164,8 +162,8 @@ public final class MsmEntityRegistrar {
         SpawnPlacementType placement = spawn == null ? SpawnPlacementTypes.ON_GROUND : placement(spawn.placement());
         Heightmap.Types heightmap = spawn == null ? Heightmap.Types.MOTION_BLOCKING_NO_LEAVES : heightmap(spawn.heightmap());
         SpawnPlacements.SpawnPredicate<T> rule = rule(spawn == null ? EntityDefinition.Rule.MOB : spawn.rule());
-        EntityType.Builder<T> builder = FabricEntityType.Builder.createMob(factory, category(def.category()), mob -> MobSpawnPlacement.set(
-                        mob.defaultAttributes(() -> attributes(def.components())), placement, heightmap, rule))
+        EntityType.Builder<T> builder = EntityTypes.mob(factory, category(def.category()), () -> attributes(def.components()), placement,
+                        heightmap, rule)
                 .sized(def.size().width(), def.size().height());
         if (def.eyeHeight().isPresent()) {
             builder = builder.eyeHeight(def.eyeHeight().get());
@@ -281,8 +279,7 @@ public final class MsmEntityRegistrar {
         for (String entry : spawn.biomes()) {
             LATE.add(new LateCheck(raw.describe(), "biome in spawn.biomes", entry));
         }
-        Predicate<BiomeSelectionContext> selector = BiomeSelection.of(spawn.biomes());
-        BiomeModifications.addSpawn(selector, category(def.category()), type, spawn.weight(), spawn.minGroup(), spawn.maxGroup());
+        BiomeChanges.addNaturalSpawn(spawn.biomes(), category(def.category()), type, spawn.weight(), spawn.minGroup(), spawn.maxGroup());
     }
 
     /**

@@ -1,7 +1,7 @@
 package dev.mcsupermods.runtime.net;
 
 import dev.mcsupermods.runtime.controls.KeyBinds;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import dev.mcsupermods.runtime.platform.Networking;
 
 /**
  * The runtime's networking channel (ADR 0088 D1): the serverbound {@code msm_runtime:key_v1} ({@link KeyPayload}) and
@@ -24,6 +24,6 @@ public final class MsmNetworking {
         PayloadTypes.serverbound(KeyPayload.TYPE, KeyPayload.CODEC);
         PayloadTypes.clientbound(HudPayload.TYPE, HudPayload.CODEC);
         // Fabric hands the payload over on the server thread (B406 S7).
-        ServerPlayNetworking.registerGlobalReceiver(KeyPayload.TYPE, (payload, context) -> KeyBinds.receive(context.player(), payload));
+        Networking.receiveOnServer(KeyPayload.TYPE, KeyBinds::receive);
     }
 }

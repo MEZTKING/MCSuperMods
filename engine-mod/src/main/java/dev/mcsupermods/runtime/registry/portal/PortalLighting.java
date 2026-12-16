@@ -1,11 +1,11 @@
 package dev.mcsupermods.runtime.registry.portal;
 
+import dev.mcsupermods.runtime.platform.Interaction;
 import dev.mcsupermods.runtime.registry.types.MsmPortalBlock;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,9 +22,9 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Lighting a portal (ADR 0077 D3), written from the ADR's rules: (a) one Fabric {@link UseBlockCallback} for every portal
- * block, on both sides, for a held igniter clicked against a frame; (b) {@link #lightNear} for the {@code light_portal}
- * action. A lit frame is filled with the portal block (axis set, {@link PortalFrame#FILL_FLAGS}) and recorded in the
+ * Lighting a portal (ADR 0077 D3), written from the ADR's rules: (a) one block use listener ({@link Interaction}; Fabric's
+ * {@code UseBlockCallback}) for every portal block, on both sides, for a held igniter clicked against a frame; (b)
+ * {@link #lightNear} for the {@code light_portal} action. A lit frame is filled with the portal block (axis set, {@link PortalFrame#FILL_FLAGS}) and recorded in the
  * level's portal index (D5). Fire placed by anything else (lightning, spread, a dispenser) lights nothing (limit P6).
  */
 public final class PortalLighting {
@@ -49,7 +49,7 @@ public final class PortalLighting {
     public static void register() {
         if (!installed) {
             installed = true;
-            UseBlockCallback.EVENT.register(PortalLighting::useIgniter);
+            Interaction.useBlock(PortalLighting::useIgniter);
         }
     }
 

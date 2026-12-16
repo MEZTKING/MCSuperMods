@@ -136,6 +136,11 @@ export function copyDisplayServer(context: GenerationContext): string {
         'registry.container.MsmDoubleChestBlock',
         'registry.screen.MsmScreens',
       ].map((name) => [`import ${RUNTIME_PACKAGE}.${name};\n`, ''] as const),
+      // The payload type is registered by the version seam in the runtime and here by the cut above.
+      [
+        'import java.util.Set;\n',
+        'import java.util.Set;\nimport net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;\n',
+      ],
       [
         '    private static final Map<Block, BlockEntityType<MsmDisplayBlockEntity>> OWN_TYPES = new IdentityHashMap<>();\n',
         '',

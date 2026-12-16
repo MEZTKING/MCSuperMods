@@ -5,6 +5,8 @@ import dev.mcsupermods.runtime.components.BlockComponents;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.RawDefinition;
 import dev.mcsupermods.runtime.loader.VanillaBlockRulesParser;
+import dev.mcsupermods.runtime.platform.Interaction;
+import dev.mcsupermods.runtime.platform.Lifecycle;
 import dev.mcsupermods.runtime.registry.weathering.Waxing;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,8 +17,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -41,9 +41,9 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * The block components that are not block class behaviour (ADR 0067 D3, D4; ADR 0105 D3, D4): {@code msm:flammable}
  * through the {@code Flammability} seam, once per block at start-up, and {@code msm:strippable}, {@code msm:flattenable}
- * and {@code msm:tillable} through one Fabric {@link UseBlockCallback}. Vanilla's strip, flatten and till pairs are the
- * {@code block_transformer} registry entries {@code minecraft:axe}, {@code shovel} and {@code hoe}, which a data pack can
- * only replace whole, so the runtime changes the blocks it knows before the item's transformer runs. The same callback
+ * and {@code msm:tillable} through one block use listener ({@link Interaction}; Fabric's {@code UseBlockCallback}).
+ * Vanilla's strip, flatten and till pairs are the {@code block_transformer} registry entries {@code minecraft:axe},
+ * {@code shovel} and {@code hoe}, which a data pack can only replace whole, so the runtime changes the blocks it knows before the item's transformer runs. The same callback
  * waxes with honeycomb and unwaxes or scrapes with an axe (ADR 0094 D9, {@link Waxing}), because vanilla's honeycomb and
  * axes know only vanilla's copper, and applies the strip, flatten, till and wax rules of {@code msm:vanilla_block_rules}
  * files ({@link #addRule}, from the {@code VanillaPairs} seam; ADR 0105 D4 and its amendment after B503: one callback on
@@ -256,8 +256,8 @@ public final class BlockExtras {
     public static void register() {
         if (!installed) {
             installed = true;
-            UseBlockCallback.EVENT.register(BlockExtras::use);
-            ServerLifecycleEvents.SERVER_STARTED.register(server -> checkTargets());
+            Interaction.useBlock(BlockExtras::use);
+            Lifecycle.serverStarted(server -> checkTargets());
         }
     }
 

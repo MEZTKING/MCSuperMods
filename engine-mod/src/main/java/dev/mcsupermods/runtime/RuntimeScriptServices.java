@@ -14,6 +14,7 @@ import dev.mcsupermods.runtime.events.TickLimiter;
 import dev.mcsupermods.runtime.hud.HudServer;
 import dev.mcsupermods.runtime.loader.EntityDefinition;
 import dev.mcsupermods.runtime.loader.VehicleDefinition;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import dev.mcsupermods.runtime.registry.container.MsmStorageBlockEntity;
 import dev.mcsupermods.runtime.registry.display.BlockDisplays;
@@ -28,8 +29,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
@@ -63,20 +62,19 @@ public final class RuntimeScriptServices implements ScriptServices {
 
     @Override
     public String runtimeVersion() {
-        return FabricLoader.getInstance().getModContainer(MsmRuntime.MOD_ID)
-                .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
+        return ModFiles.get(MsmRuntime.MOD_ID).map(ModFiles.Mod::version).orElse("unknown");
     }
 
     /** The {@code msm/} folder of every mod container that has one, in mod id order. */
     @Override
     public List<ScriptRoot> scriptRoots() {
-        List<ModContainer> mods = new ArrayList<>(FabricLoader.getInstance().getAllMods());
-        mods.sort(Comparator.comparing(m -> m.getMetadata().getId()));
+        List<ModFiles.Mod> mods = new ArrayList<>(ModFiles.all());
+        mods.sort(Comparator.comparing(ModFiles.Mod::id));
         List<ScriptRoot> roots = new ArrayList<>();
-        for (ModContainer mod : mods) {
-            Optional<Path> root = mod.findPath("msm");
+        for (ModFiles.Mod mod : mods) {
+            Optional<Path> root = mod.find("msm");
             if (root.isPresent() && Files.isDirectory(root.get())) {
-                roots.add(new ScriptRoot(mod.getMetadata().getId(), root.get(), "msm"));
+                roots.add(new ScriptRoot(mod.id(), root.get(), "msm"));
             }
         }
         return List.copyOf(roots);

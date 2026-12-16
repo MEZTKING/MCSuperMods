@@ -10,6 +10,7 @@ import dev.mcsupermods.runtime.loader.EntityDefinition;
 import dev.mcsupermods.runtime.loader.ItemDefinition;
 import dev.mcsupermods.runtime.model.GeoMesh;
 import dev.mcsupermods.runtime.model.GeoMeshReader;
+import dev.mcsupermods.runtime.platform.ClientLifecycle;
 import dev.mcsupermods.runtime.registry.MsmBowItem;
 import dev.mcsupermods.runtime.registry.MsmCrossbowItem;
 import dev.mcsupermods.runtime.registry.MsmEntityRegistrar;
@@ -30,7 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleOptions;
@@ -106,7 +106,7 @@ public final class EmitterClient {
 
     /** Called once from {@code MsmRuntimeClient.onInitializeClient}: starts the client tick. */
     public static void init() {
-        ClientTickEvents.END_CLIENT_TICK.register(EmitterClient::tick);
+        ClientLifecycle.clientTickEnd(EmitterClient::tick);
     }
 
     /** The counts so far (client GameTests). */

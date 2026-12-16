@@ -276,7 +276,10 @@ describe('the 26.3 generator, boats, mobs 2 and bed homes (B537b)', () => {
   it('keeps the code of the shared classes the runtime has', async () => {
     const files = sources(await all());
     const read = (path: string) => readFile(join(runtime, path), 'utf8');
-    const seam = join(engine, 'src/mc/26.3/java/dev/mcsupermods/runtime/registry/PoiTypes.java');
+    const seam = join(
+      engine,
+      'src/loader/fabric/mc/26.3/java/dev/mcsupermods/runtime/registry/PoiTypes.java',
+    );
     const pairs: [string, string[]][] = [
       [
         'boat/ModBoats.java',

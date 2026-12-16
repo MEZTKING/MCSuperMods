@@ -5,10 +5,12 @@
  * Usage:
  *   node tools/sync-runtime-sources/index.ts [--check] [--root <repo-root>]
  *
- * Reads `engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/*.java`, the seven script
- * Mixins in `mixin/` ({@link SCRIPT_MIXINS}), the client batch's classes ({@link CLIENT_SOURCES})
- * and each target's overlay copies of its version seams ({@link CLIENT_SEAMS} in the overlay
- * its {@link OVERLAY_FILE} names), `engine-mod/gradle.properties` (`mod_version`, `rhino_version`) and
+ * Reads `engine-mod/src/main/java/dev/mcsupermods/runtime/scripting/*.java` with the Fabric seams
+ * of `scripting/` (the same package in `engine-mod/src/loader/fabric/java/`, ADR 0159 D2), the
+ * seven script Mixins in `mixin/` ({@link SCRIPT_MIXINS}), the client batch's classes
+ * ({@link CLIENT_SOURCES}, with the two Fabric seams of `platform/` they call) and each target's
+ * overlay copies of its version seams ({@link CLIENT_SEAMS} in the overlay its {@link OVERLAY_FILE}
+ * names, or in the Fabric seams of that version, `engine-mod/src/loader/fabric/mc/<version>/`), `engine-mod/gradle.properties` (`mod_version`, `rhino_version`) and
  * the repository's `LICENSE`, and writes these TypeScript modules:
  *
  * - `packages/targets/java-project/src/runtime-sources.generated.ts`: the script sources as
@@ -44,6 +46,15 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 
 
 /** The runtime's Java root, relative to the repository. */
 export const RUNTIME_JAVA = 'engine-mod/src/main/java/dev/mcsupermods/runtime';
+
+/**
+ * The same package root in the runtime's Fabric seams (ADR 0159 D2, B1404): the classes that call
+ * Fabric API, which the eject (a Fabric project) copies like the shared ones.
+ */
+export const FABRIC_JAVA = 'engine-mod/src/loader/fabric/java/dev/mcsupermods/runtime';
+
+/** The runtime's loader seams package the eject copies from {@link FABRIC_JAVA}, by path. */
+export const PLATFORM_PREFIX = 'platform/';
 
 /**
  * The Mixins that feed script events (ADR 0111 D3, ADR 0096 D3): they call only `scripting/`,
@@ -88,6 +99,10 @@ export const CLIENT_SOURCES = [
   'model/GeoAnimationReader.java',
   'model/GeoMesh.java',
   'model/GeoMeshReader.java',
+  // The Fabric seams the copied client classes call (ADR 0159 D2): they name nothing else of the
+  // runtime, and the generator copies each one a copy imports.
+  'platform/ClientLifecycle.java',
+  'platform/Networking.java',
   'registry/container/SlotMaker.java',
   'registry/container/SlotRole.java',
   'registry/display/BlockAnimPayload.java',
@@ -327,12 +342,52 @@ function read(root: string, path: string): string {
   return text;
 }
 
+/**
+ * The path of the runtime's source `name` (under the runtime package): in the shared code, or else
+ * in the Fabric seams (ADR 0159 D2), where the classes that call Fabric API live.
+ */
+export function runtimeSource(root: string, name: string): string {
+  const shared = `${RUNTIME_JAVA}/${name}`;
+  return existsSync(join(root, shared)) ? shared : `${FABRIC_JAVA}/${name}`;
+}
+
+/**
+ * The path of the version seam `name` of `overlay` (`engine-mod/src/mc/<version>/java/...`): in
+ * the overlay, or else in the Fabric seams of that version (`engine-mod/src/loader/fabric/mc/<version>/`),
+ * where a version seam that calls Fabric API lives (ADR 0159 D2, B1404).
+ */
+export function overlaySource(root: string, overlay: string, name: string): string {
+  const shared = `${overlay}/${name}`;
+  return existsSync(join(root, shared))
+    ? shared
+    : `${overlay.replace(/^engine-mod\/src\/mc\//, 'engine-mod/src/loader/fabric/mc/')}/${name}`;
+}
+
+/** Throws when a copied `platform/` seam names a runtime class outside `platform/`: the eject copies it alone. */
+function checkPlatformClosure(name: string, text: string): void {
+  if (!name.startsWith(PLATFORM_PREFIX)) return;
+  for (const match of text.matchAll(/dev\.mcsupermods\.runtime(?:\.[A-Za-z_][A-Za-z0-9_]*)*/g)) {
+    if (!match[0].startsWith('dev.mcsupermods.runtime.platform')) {
+      throw new Error(
+        `${name} names ${match[0]}: a copied seam names nothing of the runtime outside platform/`,
+      );
+    }
+  }
+}
+
 /** The generated modules for the repository at `root`. */
 export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
   const scriptingDir = `${RUNTIME_JAVA}/scripting`;
-  const scripting = readdirSync(join(root, scriptingDir))
-    .filter((name) => name.endsWith('.java'))
-    .sort();
+  const javaIn = (dir: string): string[] =>
+    existsSync(join(root, dir))
+      ? readdirSync(join(root, dir)).filter((name) => name.endsWith('.java'))
+      : [];
+  const shared = javaIn(scriptingDir);
+  const fabric = javaIn(`${FABRIC_JAVA}/scripting`);
+  for (const name of fabric) {
+    if (shared.includes(name)) throw new Error(`scripting/${name} is both shared and Fabric's`);
+  }
+  const scripting = [...shared, ...fabric].sort();
   if (scripting.length === 0) throw new Error(`no sources in ${scriptingDir}`);
   const config = read(root, 'engine-mod/src/main/resources/msm_runtime.mixins.json');
   for (const mixin of SCRIPT_MIXINS) {
@@ -346,6 +401,10 @@ export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
 
   const entries = (names: readonly string[], dir: string): string[] =>
     names.map((name) => `  ${quoted(name)}: ${templateLiteral(read(root, `${dir}/${name}`))},`);
+  const scriptingEntries = scripting.map(
+    (name) =>
+      `  ${quoted(name)}: ${templateLiteral(read(root, runtimeSource(root, `scripting/${name}`)))},`,
+  );
   const sources = [
     '/**',
     ' * Generated by `node tools/sync-runtime-sources/index.ts` from `engine-mod/`; do not edit (B1013).',
@@ -367,7 +426,7 @@ export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
     '',
     '/** `scripting/*.java` by file name, sorted. */',
     'export const SCRIPTING_SOURCES: Readonly<Record<string, string>> = {',
-    ...entries(scripting, scriptingDir),
+    ...scriptingEntries,
     '};',
     '',
     "/** The script Mixins by file name, in `msm_runtime.mixins.json`'s order. */",
@@ -421,7 +480,8 @@ export function generateModules(root: string = REPO_ROOT): GeneratedModule[] {
     ' */',
     'export const RUNTIME_CLIENT_SOURCES: Readonly<Record<string, string>> = {',
     ...sorted([...CLIENT_SOURCES, ...MOB_RENDERER_SOURCES]).map((name) => {
-      const text = read(root, `${RUNTIME_JAVA}/${name}`);
+      const text = read(root, runtimeSource(root, name));
+      checkPlatformClosure(name, text);
       const edits = MOB_RENDERER_EDITS[name];
       return `  ${quotedPath(name)}: ${templateLiteral(edits === undefined ? text : applyEdits(name, text, edits))},`;
     }),
@@ -466,7 +526,8 @@ export function seamsModule(
       '/** The copied seams by path under the runtime package, sorted. */',
       'export const RUNTIME_CLIENT_SEAMS: Readonly<Record<string, string>> = {',
       ...sorted(CLIENT_SEAMS).map(
-        (name) => `  ${quotedPath(name)}: ${templateLiteral(read(root, `${overlay}/${name}`))},`,
+        (name) =>
+          `  ${quotedPath(name)}: ${templateLiteral(read(root, overlaySource(root, overlay, name)))},`,
       ),
       '};',
       '',

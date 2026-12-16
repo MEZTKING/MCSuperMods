@@ -2,15 +2,14 @@ package dev.mcsupermods.runtime.client.controls;
 
 import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.net.KeyPayload;
+import dev.mcsupermods.runtime.platform.ClientLifecycle;
+import dev.mcsupermods.runtime.platform.Networking;
 import dev.mcsupermods.runtime.registry.vehicle.VehicleDriver;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -45,8 +44,8 @@ public final class ControlsClient {
         RuntimeKeys.register().forEach((key, mapping) -> KEYS.put(mapping, key.id()));
         // The vehicle physics' "descend" input on the driver's client (ADR 0088 D5, B412's seam).
         VehicleDriver.descend = RuntimeKeys::isDescendDown;
-        ClientTickEvents.END_CLIENT_TICK.register(ControlsClient::tick);
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SENT_DOWN.clear());
+        ClientLifecycle.clientTickEnd(ControlsClient::tick);
+        ClientLifecycle.disconnected(client -> SENT_DOWN.clear());
     }
 
     /** How many key payloads this client sent (client GameTests). */
@@ -63,7 +62,7 @@ public final class ControlsClient {
         if (KEYS.isEmpty()) {
             return;
         }
-        boolean connected = client.player != null && client.getConnection() != null && ClientPlayNetworking.canSend(KeyPayload.TYPE);
+        boolean connected = client.player != null && client.getConnection() != null && Networking.Client.canSend(KeyPayload.TYPE);
         if (!connected) {
             SENT_DOWN.clear();
             KEYS.keySet().forEach(ControlsClient::drainClicks);
@@ -102,7 +101,7 @@ public final class ControlsClient {
         } else {
             SENT_DOWN.remove(id);
         }
-        ClientPlayNetworking.send(new KeyPayload(id, pressed));
+        Networking.Client.send(new KeyPayload(id, pressed));
         SENT.incrementAndGet();
     }
 }

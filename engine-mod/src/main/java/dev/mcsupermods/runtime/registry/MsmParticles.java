@@ -6,13 +6,13 @@ import dev.mcsupermods.runtime.loader.DefinitionParser;
 import dev.mcsupermods.runtime.loader.ParseResult;
 import dev.mcsupermods.runtime.loader.ParticleDefinition;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.platform.Particles;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,7 +20,8 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Project particle types (ADR 0080 D1, D3): every {@code msm/<ns>/particle/*.json} becomes an option-less
- * {@link SimpleParticleType} made by {@code FabricParticleTypes.simple(always_show)} under the definition id. Registered
+ * {@link SimpleParticleType} made by the loader ({@link Particles}; Fabric's {@code FabricParticleTypes.simple(always_show)})
+ * under the definition id. Registered
  * right after sound events and before effects, potions, blocks and items ({@link MsmRegistrar#registerAll}), so every
  * later definition can name them. Fabric marks the particle type registry as synced (fact F18), so a client without the
  * same types is refused at join.
@@ -58,7 +59,7 @@ public final class MsmParticles {
                 }
                 ParticleDefinition def = parsed.definition().get();
                 SimpleParticleType type = Registry.register(BuiltInRegistries.PARTICLE_TYPE, raw.id(),
-                        FabricParticleTypes.simple(def.alwaysShow()));
+                        Particles.simple(def.alwaysShow()));
                 TYPES.put(raw.id(), type);
                 DEFINITIONS.put(raw.id(), def);
                 registered.add(raw.id());

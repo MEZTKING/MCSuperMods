@@ -12,7 +12,9 @@ import net.minecraft.server.MinecraftServer;
  * on entities ({@code Entity.data}; {@code copyOnDeath}, so a player keeps it on respawn and a converted mob keeps
  * it) and on the server's global attachments ({@code msm.storage}; Fabric saves them in the world's
  * {@code data/fabric/attachments.dat}). Not synced to clients. Registered once, from the mod initialiser, after the
- * {@link ScriptServices} are installed (the id takes their mod id).
+ * {@link ScriptServices} are installed (the id takes their mod id). A loader seam of {@code scripting/} (ADR 0159 D2,
+ * D3), Fabric: a holder is a Fabric {@code AttachmentTarget}, passed as an {@code Object} by the shared code, since the
+ * loaders name it differently.
  */
 public final class ScriptDataAttachment {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(ScriptServices.get().modId(), "script_data");
@@ -28,12 +30,13 @@ public final class ScriptDataAttachment {
     }
 
     /** The data on a target, or {@link ScriptData#EMPTY}. */
-    public static ScriptData get(AttachmentTarget target) {
-        return target.getAttachedOrElse(TYPE, ScriptData.EMPTY);
+    public static ScriptData get(Object holder) {
+        return target(holder).getAttachedOrElse(TYPE, ScriptData.EMPTY);
     }
 
     /** Stores the data; empty data removes the attachment, so nothing is saved for it. */
-    public static void set(AttachmentTarget target, ScriptData data) {
+    public static void set(Object holder, ScriptData data) {
+        AttachmentTarget target = target(holder);
         if (data.isEmpty()) {
             target.removeAttached(TYPE);
         } else {
@@ -42,7 +45,11 @@ public final class ScriptDataAttachment {
     }
 
     /** Where {@code msm.storage} lives: the server's global attachments (ADR 0062 D3 finding; {@link VersionedCalls#storage}). */
-    public static AttachmentTarget world(MinecraftServer server) {
+    public static Object world(MinecraftServer server) {
         return VersionedCalls.storage(server);
+    }
+
+    private static AttachmentTarget target(Object holder) {
+        return (AttachmentTarget) holder;
     }
 }

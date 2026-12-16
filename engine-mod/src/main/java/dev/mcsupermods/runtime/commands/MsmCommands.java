@@ -11,6 +11,8 @@ import dev.mcsupermods.runtime.loader.CommandParser;
 import dev.mcsupermods.runtime.loader.CommandParser.Command;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.platform.Commands;
+import dev.mcsupermods.runtime.platform.Lifecycle;
 import dev.mcsupermods.runtime.scripting.CommandEvents;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,8 +22,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -136,14 +136,14 @@ public final class MsmCommands {
             return;
         }
         registered = true;
-        CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> registerAll(dispatcher, buildContext));
+        Commands.register(MsmCommands::registerAll);
         // B440 S8: the callback runs again on /reload, but the players still have the old trees until they are sent.
-        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+        Lifecycle.dataPackReloaded((server, success) -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 server.getCommands().sendCommands(player);
             }
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> LOGGED.clear());
+        Lifecycle.serverStopped(server -> LOGGED.clear());
     }
 
     /**

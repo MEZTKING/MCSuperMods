@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.registry.mob;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.mcsupermods.runtime.loader.TraderParser;
+import dev.mcsupermods.runtime.platform.EntityEvents;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -10,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -107,7 +107,7 @@ public final class TraderReputation {
             return;
         }
         listening = true;
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
+        EntityEvents.damaged((entity, source, baseDamage, damageTaken, blocked) -> {
             if (!blocked && entity instanceof MsmMob mob && source.getEntity() instanceof Player player && player != entity) {
                 mob.driver().trader().hurtBy(player);
             }

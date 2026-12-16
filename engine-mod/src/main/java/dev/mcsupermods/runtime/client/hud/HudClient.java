@@ -5,9 +5,9 @@ import dev.mcsupermods.runtime.client.HudRegistration;
 import dev.mcsupermods.runtime.hud.HudServer;
 import dev.mcsupermods.runtime.hud.HudState;
 import dev.mcsupermods.runtime.net.HudPayload;
+import dev.mcsupermods.runtime.platform.ClientLifecycle;
+import dev.mcsupermods.runtime.platform.Networking;
 import java.util.List;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -36,9 +36,9 @@ public final class HudClient {
         initialised = true;
         state = new HudState(HudServer.ids().size(), HudServer.hash());
         // Fabric hands the payload over on the render thread (B406 S7), where the layer also reads it.
-        ClientPlayNetworking.registerGlobalReceiver(HudPayload.TYPE, (payload, context) -> state.apply(payload));
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> state.clear());
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> state.clear());
+        Networking.Client.receive(HudPayload.TYPE, payload -> state.apply(payload));
+        ClientLifecycle.joined(client -> state.clear());
+        ClientLifecycle.disconnected(client -> state.clear());
         if (!HudServer.ids().isEmpty() || !MsmRuntime.report().vehicles().isEmpty()) {
             HudRegistration.register(LAYER, MsmHudLayer::draw);
             layer = true;

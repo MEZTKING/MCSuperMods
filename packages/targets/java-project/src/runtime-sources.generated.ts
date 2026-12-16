@@ -97,7 +97,6 @@ public final class CommandEvents {
   'DataStore.java': `package dev.mcsupermods.runtime.scripting;
 
 import com.google.gson.JsonElement;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ScriptRuntime;
 
@@ -111,7 +110,7 @@ final class DataStore {
     private DataStore() {}
 
     /** One namespace's store on one holder; {@code label} names it in limit errors. */
-    record Target(AttachmentTarget holder, String namespace, int limitBytes, String label) {}
+    record Target(Object holder, String namespace, int limitBytes, String label) {}
 
     static final ScriptType TYPE = ScriptType.of("DataStore")
             .method("get", 1, 1, Target.class, (api, t, args) -> {
@@ -433,7 +432,6 @@ interface LiveTarget {
 
 import java.util.ArrayDeque;
 import java.util.Deque;
-import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -446,9 +444,10 @@ import net.minecraft.world.level.Level;
 
 /**
  * The script events of Script API 1.7 (ADR 0111 D3 and its amendment after B525): {@code player.slept} and
- * {@code player.woke} through Fabric's {@code EntitySleepEvents}, and the entry points of the four Mixins that feed
- * {@code item.crafted} ({@code CraftedMixin}), {@code item.picked_up} ({@code ItemPickupMixin}), {@code player.ate}
- * ({@code ConsumeMixin}) and {@code player.advancement} ({@code AdvancementMixin} with {@code AdvancementRewardsMixin}).
+ * {@code player.woke} through the loader's sleep events ({@code ScriptEventHooks}; on Fabric its
+ * {@code EntitySleepEvents}), and the entry points of the four Mixins that feed {@code item.crafted}
+ * ({@code CraftedMixin}), {@code item.picked_up} ({@code ItemPickupMixin}), {@code player.ate} ({@code ConsumeMixin})
+ * and {@code player.advancement} ({@code AdvancementMixin} with {@code AdvancementRewardsMixin}).
  * Every entry point runs on the server thread, skips the client and anything that is not a {@link ServerPlayer}, and
  * builds no event data unless a script handles the event. The events are not cancellable: they report what happened.
  *
@@ -477,8 +476,7 @@ public final class MoreEvents {
             return;
         }
         registered = true;
-        EntitySleepEvents.START_SLEEPING.register((entity, pos) -> bed(entity, pos, ScriptEvents.PLAYER_SLEPT_EVENT));
-        EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> bed(entity, pos, ScriptEvents.PLAYER_WOKE_EVENT));
+        ScriptEventHooks.sleep();
     }
 
     private static ScriptHost host(MinecraftServer server, String event) {
@@ -486,7 +484,8 @@ public final class MoreEvents {
         return host != null && server != null && host.server() == server && host.handles(event) ? host : null;
     }
 
-    private static void bed(LivingEntity entity, BlockPos pos, String event) {
+    /** A player started or stopped sleeping in the bed at {@code pos} (from {@code ScriptEventHooks}). */
+    static void bed(LivingEntity entity, BlockPos pos, String event) {
         if (!(entity instanceof ServerPlayer player) || player.level().isClientSide()) {
             return;
         }
@@ -681,7 +680,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -848,7 +846,7 @@ public final class ScriptApi {
         return store(entity, host.runningNamespace(), ScriptData.ENTITY_LIMIT_BYTES, "entity.data");
     }
 
-    private Scriptable store(AttachmentTarget holder, String namespace, int limit, String label) {
+    private Scriptable store(Object holder, String namespace, int limit, String label) {
         return new HostObject(this, DataStore.TYPE, new DataStore.Target(holder, namespace, limit, label));
     }
 
@@ -1118,17 +1116,6 @@ final class ScriptBossBars {
 `,
   'ScriptBridges.java': `package dev.mcsupermods.runtime.scripting;
 
-import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -1160,7 +1147,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Fabric API events to script events (ADR 0031 D4, ADR 0032 D2), server side only. Lifecycle: the host lives from
+ * The loader's events to script events (ADR 0031 D4, ADR 0032 D2), server side only; the loader's own calls are
+ * {@code ScriptEventHooks} (ADR 0159 D2). Lifecycle: the host lives from
  * {@code SERVER_STARTING} to {@code SERVER_STOPPED} and reloads on {@code END_DATA_PACK_RELOAD}. Cancelling:
  * {@code UseBlockCallback}, {@code UseItemCallback} and {@code UseEntityCallback} return {@code FAIL} (the result that
  * stops the block, the item and the client's hand loop, B130), {@code PlayerBlockBreakEvents.BEFORE} and
@@ -1178,36 +1166,24 @@ public final class ScriptBridges {
     private ScriptBridges() {}
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTING.register(ScriptHost::start);
-        ServerLifecycleEvents.SERVER_STARTED.register(ScriptBridges::serverStarted);
-        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
-            ScriptHost host = host(server);
-            if (host != null && success) {
-                host.reload();
-            }
-        });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ScriptHost.stop());
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            ScriptHost host = host(server);
-            if (host != null) {
-                host.tick();
-            }
-        });
-        UseBlockCallback.EVENT.register(ScriptBridges::useBlock);
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> breakBlock(level, player, pos, state));
-        UseItemCallback.EVENT.register(ScriptBridges::useItem);
-        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> useEntity(player, level, hand, entity));
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(ScriptBridges::allowDamage);
-        ServerLivingEntityEvents.ALLOW_DEATH.register(ScriptBridges::allowDeath);
-        ServerLivingEntityEvents.AFTER_DEATH.register(ScriptBridges::afterDeath);
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> playerJoined(handler.player));
-        ServerPlayerEvents.AFTER_RESPAWN.register(ScriptBridges::afterRespawn);
-        ServerPlayerEvents.LEAVE.register(ScriptBridges::playerLeft);
-        VersionedCalls.afterPlayerChangedLevel(ScriptBridges::changedDimension);
-        VersionedCalls.afterEntityChangedLevel((from, to, origin, destination) -> EntityHandle.moved(from, to));
-        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(ScriptBridges::allowChat);
-        ServerLivingEntityEvents.AFTER_DAMAGE.register(ScriptBridges::afterDamage);
+        ScriptEventHooks.bridges();
         ScriptServices.get().listen(LISTENER);
+    }
+
+    /** {@code END_DATA_PACK_RELOAD}: a successful reload reloads the scripts. */
+    static void dataPacksReloaded(MinecraftServer server, boolean success) {
+        ScriptHost host = host(server);
+        if (host != null && success) {
+            host.reload();
+        }
+    }
+
+    /** {@code END_SERVER_TICK}: the host's schedules and limits. */
+    static void serverTicked(MinecraftServer server) {
+        ScriptHost host = host(server);
+        if (host != null) {
+            host.tick();
+        }
     }
 
     /** The running host when it belongs to {@code server}. */
@@ -1315,11 +1291,11 @@ public final class ScriptBridges {
     // ---- cancel resync (ADR 0058 D3) -----------------------------------------------------------------------
 
     /**
-     * Whether resync packets go to {@code player}: a connected player, not a Fabric {@link FakePlayer} (whose
-     * connection drops packets anyway).
+     * Whether resync packets go to {@code player}: a connected player, not the loader's stand-in player (Fabric's
+     * {@code FakePlayer}, whose connection drops packets anyway).
      */
     private static boolean resyncs(ServerPlayer player) {
-        return player.connection != null && !(player instanceof FakePlayer);
+        return player.connection != null && !ScriptEventHooks.isFakePlayer(player);
     }
 
     /**
@@ -2006,7 +1982,9 @@ import net.minecraft.server.MinecraftServer;
  * on entities ({@code Entity.data}; {@code copyOnDeath}, so a player keeps it on respawn and a converted mob keeps
  * it) and on the server's global attachments ({@code msm.storage}; Fabric saves them in the world's
  * {@code data/fabric/attachments.dat}). Not synced to clients. Registered once, from the mod initialiser, after the
- * {@link ScriptServices} are installed (the id takes their mod id).
+ * {@link ScriptServices} are installed (the id takes their mod id). A loader seam of {@code scripting/} (ADR 0159 D2,
+ * D3), Fabric: a holder is a Fabric {@code AttachmentTarget}, passed as an {@code Object} by the shared code, since the
+ * loaders name it differently.
  */
 public final class ScriptDataAttachment {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(ScriptServices.get().modId(), "script_data");
@@ -2022,12 +2000,13 @@ public final class ScriptDataAttachment {
     }
 
     /** The data on a target, or {@link ScriptData#EMPTY}. */
-    public static ScriptData get(AttachmentTarget target) {
-        return target.getAttachedOrElse(TYPE, ScriptData.EMPTY);
+    public static ScriptData get(Object holder) {
+        return target(holder).getAttachedOrElse(TYPE, ScriptData.EMPTY);
     }
 
     /** Stores the data; empty data removes the attachment, so nothing is saved for it. */
-    public static void set(AttachmentTarget target, ScriptData data) {
+    public static void set(Object holder, ScriptData data) {
+        AttachmentTarget target = target(holder);
         if (data.isEmpty()) {
             target.removeAttached(TYPE);
         } else {
@@ -2036,8 +2015,12 @@ public final class ScriptDataAttachment {
     }
 
     /** Where {@code msm.storage} lives: the server's global attachments (ADR 0062 D3 finding; {@link VersionedCalls#storage}). */
-    public static AttachmentTarget world(MinecraftServer server) {
+    public static Object world(MinecraftServer server) {
         return VersionedCalls.storage(server);
+    }
+
+    private static AttachmentTarget target(Object holder) {
+        return (AttachmentTarget) holder;
     }
 }
 `,
@@ -2293,6 +2276,66 @@ final class ScriptEntity {
         return BuiltInRegistries.MOB_EFFECT.get(ScriptValues.id(id, "effect id"))
                 .<Holder<MobEffect>>map(h -> h)
                 .orElseThrow(() -> ScriptRuntime.typeError("unknown effect '" + id + "'"));
+    }
+}
+`,
+  'ScriptEventHooks.java': `package dev.mcsupermods.runtime.scripting;
+
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Loader seam of {@code scripting/} (ADR 0159 D2, D3), Fabric: the loader's events that feed script events, from
+ * {@link ScriptBridges} and {@link MoreEvents}, through Fabric API. It lives in {@code scripting/}, which names nothing of
+ * the runtime outside itself ({@code ScriptingClosureTest}), so an ejected Java project copies it with the script engine;
+ * the runtime's shared seams ({@code platform/}) carry the same events for the rest of the runtime.
+ */
+final class ScriptEventHooks {
+    private ScriptEventHooks() {}
+
+    /** {@link ScriptBridges}'s events, in the order the host needs them: its lifecycle first, then the game's events. */
+    static void bridges() {
+        ServerLifecycleEvents.SERVER_STARTING.register(ScriptHost::start);
+        ServerLifecycleEvents.SERVER_STARTED.register(ScriptBridges::serverStarted);
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> ScriptBridges.dataPacksReloaded(server, success));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ScriptHost.stop());
+        ServerTickEvents.END_SERVER_TICK.register(ScriptBridges::serverTicked);
+        UseBlockCallback.EVENT.register(ScriptBridges::useBlock);
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> ScriptBridges.breakBlock(level, player, pos, state));
+        UseItemCallback.EVENT.register(ScriptBridges::useItem);
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> ScriptBridges.useEntity(player, level, hand, entity));
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(ScriptBridges::allowDamage);
+        ServerLivingEntityEvents.ALLOW_DEATH.register(ScriptBridges::allowDeath);
+        ServerLivingEntityEvents.AFTER_DEATH.register(ScriptBridges::afterDeath);
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> ScriptBridges.playerJoined(handler.player));
+        ServerPlayerEvents.AFTER_RESPAWN.register(ScriptBridges::afterRespawn);
+        ServerPlayerEvents.LEAVE.register(ScriptBridges::playerLeft);
+        VersionedCalls.afterPlayerChangedLevel(ScriptBridges::changedDimension);
+        VersionedCalls.afterEntityChangedLevel((from, to, origin, destination) -> EntityHandle.moved(from, to));
+        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(ScriptBridges::allowChat);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register(ScriptBridges::afterDamage);
+    }
+
+    /** {@link MoreEvents}'s sleep events: {@code player.slept} and {@code player.woke}. */
+    static void sleep() {
+        EntitySleepEvents.START_SLEEPING.register((entity, pos) -> MoreEvents.bed(entity, pos, ScriptEvents.PLAYER_SLEPT_EVENT));
+        EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> MoreEvents.bed(entity, pos, ScriptEvents.PLAYER_WOKE_EVENT));
+    }
+
+    /** Whether {@code player} is the loader's stand-in player (Fabric's {@code FakePlayer}), whose connection drops packets. */
+    static boolean isFakePlayer(ServerPlayer player) {
+        return player instanceof FakePlayer;
     }
 }
 `,

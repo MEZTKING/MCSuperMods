@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.loader;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -13,8 +14,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -36,14 +35,14 @@ public final class DefinitionScanner {
         List<RawDefinition> found = new ArrayList<>();
         List<String> errors = new ArrayList<>();
         int files = 0;
-        List<ModContainer> mods = new ArrayList<>(FabricLoader.getInstance().getAllMods());
-        mods.sort(Comparator.comparing(m -> m.getMetadata().getId()));
-        for (ModContainer mod : mods) {
-            Optional<Path> root = mod.findPath("msm");
+        List<ModFiles.Mod> mods = new ArrayList<>(ModFiles.all());
+        mods.sort(Comparator.comparing(ModFiles.Mod::id));
+        for (ModFiles.Mod mod : mods) {
+            Optional<Path> root = mod.find("msm");
             if (root.isEmpty() || !Files.isDirectory(root.get())) {
                 continue;
             }
-            String modId = mod.getMetadata().getId();
+            String modId = mod.id();
             List<Path> jsonFiles;
             try (Stream<Path> walk = Files.walk(root.get())) {
                 jsonFiles = walk.filter(p -> p.getFileName() != null && p.getFileName().toString().endsWith(".json"))

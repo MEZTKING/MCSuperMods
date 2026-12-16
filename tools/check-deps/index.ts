@@ -34,6 +34,11 @@
  *    package, so no name list or schema of theirs is bundled. Their one version literal is the
  *    workspace catalog's line in `pnpm-workspace.yaml`, which this check reads only for its
  *    `packages:` list.
+ * 8. The runtime's shared Java (`engine-mod/src/` outside `src/loader/<loader>/`) names no mod
+ *    loader (ADR 0159 D2): no `net.fabricmc` or `net.neoforged` token, and none of the calls that
+ *    compile only because Fabric API adds methods to Minecraft's types or opens their access
+ *    ({@link LOADER_ONLY_CALLS}, the B1400 spike's list). A loader's folder names no other loader.
+ *    The GameTest folders are allowed until their seam move ({@link LOADER_ALLOWED_DIRS}).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative, resolve, sep } from 'node:path';
@@ -66,7 +71,8 @@ export interface Violation {
     | 'gradle-facts'
     | 'target-fabric-facts'
     | 'engine-import'
-    | 'tools-only';
+    | 'tools-only'
+    | 'loader-name';
   message: string;
 }
 
@@ -298,6 +304,106 @@ export function findEngineImports(files: readonly SourceFile[]): Violation[] {
     });
   }
   return violations;
+}
+
+/** Where a mod loader's seams live (ADR 0159 D2): `engine-mod/src/loader/<loader>/`. */
+export const LOADER_DIR = /^engine-mod\/src\/loader\/([a-z0-9_-]+)\//;
+
+/** A name of a mod loader's packages. */
+export const LOADER_TOKEN = /\bnet\.(fabricmc|neoforged)\b/;
+
+/** Each loader folder's own package root, which only that folder may name. */
+export const LOADER_PACKAGES: Readonly<Record<string, string>> = {
+  fabric: 'fabricmc',
+  neoforge: 'neoforged',
+};
+
+/**
+ * Calls on Minecraft's own types that compile only on Fabric (the B1400 spike's mode B, S2):
+ * methods Fabric API injects (data attachments, `addValidBlock`) and registrations whose access
+ * Fabric API widens. The shared code reaches them through the loader seams.
+ */
+export const LOADER_ONLY_CALLS: readonly { readonly pattern: RegExp; readonly name: string }[] = [
+  { pattern: /\bgetAttached\s*\(/, name: 'getAttached (a Fabric data attachment)' },
+  { pattern: /\bgetAttachedOrElse\s*\(/, name: 'getAttachedOrElse (a Fabric data attachment)' },
+  { pattern: /\bsetAttached\s*\(/, name: 'setAttached (a Fabric data attachment)' },
+  { pattern: /\bremoveAttached\s*\(/, name: 'removeAttached (a Fabric data attachment)' },
+  { pattern: /\bglobalAttachments\s*\(/, name: "globalAttachments (Fabric's global attachments)" },
+  { pattern: /\baddValidBlock\s*\(/, name: "addValidBlock (Fabric's block entity type extension)" },
+  {
+    pattern: /\bEntityRenderers\.register\s*\(/,
+    name: 'EntityRenderers.register (access Fabric widens)',
+  },
+  {
+    pattern: /\bBlockEntityRenderers\.register\s*\(/,
+    name: 'BlockEntityRenderers.register (access Fabric widens)',
+  },
+  { pattern: /\bMenuScreens\.register\s*\(/, name: 'MenuScreens.register (access Fabric widens)' },
+];
+
+/**
+ * Shared folders still allowed to name a loader (`*` is one path segment): the GameTests, until
+ * their seam move (B1405) empties this list. It may only shrink.
+ */
+export const LOADER_ALLOWED_DIRS: readonly string[] = [
+  'engine-mod/src/gametest/',
+  'engine-mod/src/mc/*/gametest/',
+];
+
+/** Whether `path` is in an allowed folder of {@link LOADER_ALLOWED_DIRS}. */
+export function isLoaderAllowedPath(path: string): boolean {
+  return LOADER_ALLOWED_DIRS.some((dir) =>
+    new RegExp(`^${dir.replaceAll('.', '\\.').replaceAll('*', '[^/]+')}`).test(path),
+  );
+}
+
+/**
+ * Reports every line of the runtime's Java under `engine-mod/src/` that names a mod loader
+ * outside that loader's folder, or calls a loader-only method in the shared code (check 8).
+ */
+export function findLoaderNames(files: readonly SourceFile[]): Violation[] {
+  const violations: Violation[] = [];
+  for (const file of files) {
+    if (!file.path.startsWith('engine-mod/src/') || !file.path.endsWith('.java')) continue;
+    const loader = LOADER_DIR.exec(file.path)?.[1];
+    if (loader === undefined && isLoaderAllowedPath(file.path)) continue;
+    file.content.split(/\r?\n/).forEach((line, index) => {
+      const at = `${file.path}:${index + 1}`;
+      const token = LOADER_TOKEN.exec(line);
+      if (token !== null && (loader === undefined || LOADER_PACKAGES[loader] !== token[1])) {
+        violations.push({
+          kind: 'loader-name',
+          message:
+            loader === undefined
+              ? `${at}: the shared runtime code names a mod loader (put the call behind a seam in engine-mod/src/loader/<loader>/): ${line.trim()}`
+              : `${at}: the ${loader} seams name another loader: ${line.trim()}`,
+        });
+      }
+      if (loader !== undefined) return;
+      for (const call of LOADER_ONLY_CALLS) {
+        if (call.pattern.test(line)) {
+          violations.push({
+            kind: 'loader-name',
+            message: `${at}: the shared runtime code calls ${call.name}; put it behind a seam in engine-mod/src/loader/<loader>/: ${line.trim()}`,
+          });
+        }
+      }
+    });
+  }
+  return violations;
+}
+
+/** Every Java file under `engine-mod/src/`, for check 8. */
+function collectRuntimeJava(root: string, start: string, out: SourceFile[]): void {
+  const absolute = join(root, start);
+  if (!existsSync(absolute)) return;
+  for (const entry of readdirSync(absolute, { withFileTypes: true })) {
+    const path = `${start}/${entry.name}`;
+    if (entry.isDirectory()) collectRuntimeJava(root, path, out);
+    else if (entry.isFile() && entry.name.endsWith('.java')) {
+      out.push({ path, content: readFileSync(join(root, path), 'utf8') });
+    }
+  }
 }
 
 const toPosix = (path: string): string => path.split(sep).join('/');
@@ -543,6 +649,8 @@ export function run(root: string): Violation[] {
       ? compareGradleFacts(readFileSync(engine, 'utf8'), readFileSync(parity, 'utf8'))
       : [];
   const packages = loadPackages(root);
+  const runtimeJava: SourceFile[] = [];
+  collectRuntimeJava(root, 'engine-mod/src', runtimeJava);
   return [
     ...checkLayers(packages, layers),
     ...checkToolsOnly(packages),
@@ -551,6 +659,7 @@ export function run(root: string): Violation[] {
     ...findEngineImports(sources),
     ...gradle,
     ...targetFabricFacts(root),
+    ...findLoaderNames(runtimeJava),
   ];
 }
 
@@ -563,7 +672,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    "check-deps: dependency direction, version facts, conversion facts, the shared target packages, Gradle facts, the targets' Fabric facts and the tools-only packages OK",
+    "check-deps: dependency direction, version facts, conversion facts, the shared target packages, Gradle facts, the targets' Fabric facts, the tools-only packages and the runtime's loader seams OK",
   );
 }
 

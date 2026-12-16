@@ -2,14 +2,13 @@ package dev.mcsupermods.runtime.registry.container;
 
 import com.mojang.serialization.Codec;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Attachments;
 import dev.mcsupermods.runtime.registry.screen.MsmScreens;
 import dev.mcsupermods.runtime.registry.weathering.Weathering;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
@@ -23,7 +22,7 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * Per-player storage (ADR 0104 D5 and its amendment after B503, X9): a chest with {@code per_player} shows each player
- * their own contents, kept in the persistent Fabric attachment {@code msm_runtime:player_stores} on the player, one store
+ * their own contents, kept in the persistent attachment ({@link Attachments}) {@code msm_runtime:player_stores} on the player, one store
  * per block family ({@link #key}), as vanilla's ender chest keeps one store for every ender chest (limit N7). The
  * attachment is copied on death (a respawned player is a new object) and is the same object after a dimension change; it
  * is saved with the player under {@code fabric:attachments}. Not synced to clients: the menu sends the contents.
@@ -35,8 +34,8 @@ public final class PlayerStores {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "player_stores");
 
     /** Store key (a block id) to the store's slots, empty slots included. */
-    public static final AttachmentType<Map<String, List<ItemStack>>> TYPE = AttachmentRegistry.create(ID,
-            builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, ItemStack.OPTIONAL_CODEC.listOf())).copyOnDeath());
+    public static final Attachments.Type<Map<String, List<ItemStack>>> TYPE = Attachments.persistent(ID,
+            Codec.unboundedMap(Codec.STRING, ItemStack.OPTIONAL_CODEC.listOf()), true);
 
     private PlayerStores() {}
 
@@ -55,7 +54,7 @@ public final class PlayerStores {
 
     /** A copy of {@code player}'s store for {@code key}; empty when the player has none. */
     public static List<ItemStack> contents(Player player, String key) {
-        return player.getAttachedOrElse(TYPE, Map.of()).getOrDefault(key, List.of()).stream().map(ItemStack::copy).toList();
+        return Attachments.getOrElse(player, TYPE, Map.of()).getOrDefault(key, List.of()).stream().map(ItemStack::copy).toList();
     }
 
     /**
@@ -118,13 +117,13 @@ public final class PlayerStores {
         }
 
         private void save() {
-            Map<String, List<ItemStack>> all = new TreeMap<>(player.getAttachedOrElse(TYPE, Map.of()));
+            Map<String, List<ItemStack>> all = new TreeMap<>(Attachments.getOrElse(player, TYPE, Map.of()));
             List<ItemStack> items = new ArrayList<>(getContainerSize());
             for (int i = 0; i < getContainerSize(); i++) {
                 items.add(getItem(i).copy());
             }
             all.put(key, List.copyOf(items));
-            player.setAttached(TYPE, all);
+            Attachments.set(player, TYPE, all);
         }
     }
 }

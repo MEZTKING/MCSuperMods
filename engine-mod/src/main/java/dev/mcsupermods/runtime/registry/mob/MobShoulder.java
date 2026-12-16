@@ -4,6 +4,8 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.goals.PerchOnOwnerGoal;
 import dev.mcsupermods.runtime.loader.EntityDefinition;
 import dev.mcsupermods.runtime.loader.StorageParser;
+import dev.mcsupermods.runtime.platform.EntityEvents;
+import dev.mcsupermods.runtime.platform.PlayerEvents;
 import dev.mcsupermods.runtime.registry.MsmAnimal;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import java.util.List;
@@ -12,8 +14,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.resources.Identifier;
@@ -504,12 +504,12 @@ public final class MobShoulder {
     /** Owner events that end a perch at once; registered when the first pet with the component is built. */
     private static final class Listeners {
         static {
-            ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damage, blocked) -> {
+            EntityEvents.damaged((entity, source, baseDamage, damage, blocked) -> {
                 if (!blocked && entity instanceof Player player) {
                     leave(player);
                 }
             });
-            ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> leave(handler.player));
+            PlayerEvents.disconnected(player -> leave(player));
         }
 
         static void ensure() {

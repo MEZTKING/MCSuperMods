@@ -3,8 +3,8 @@ package dev.mcsupermods.runtime.registry.inventory;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.ItemDefinition;
 import dev.mcsupermods.runtime.loader.ItemInventoryParser;
+import dev.mcsupermods.runtime.platform.EntityEvents;
 import java.util.Optional;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -58,7 +58,7 @@ public final class ItemInventories {
             return;
         }
         hooksRegistered = true;
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+        EntityEvents.died((entity, source) -> {
             if (entity instanceof ServerPlayer player && player.containerMenu instanceof BagGuard.Menu) {
                 player.closeContainer();
             }

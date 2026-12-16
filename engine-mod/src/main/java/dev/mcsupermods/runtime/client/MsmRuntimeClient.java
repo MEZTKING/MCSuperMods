@@ -15,6 +15,7 @@ import dev.mcsupermods.runtime.client.portal.PortalClient;
 import dev.mcsupermods.runtime.client.screen.ScreenClient;
 import dev.mcsupermods.runtime.client.vanilla.MsmVanillaRenderer;
 import dev.mcsupermods.runtime.client.vehicle.VehicleClient;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import dev.mcsupermods.runtime.registry.MsmEntityRegistrar;
 import dev.mcsupermods.runtime.registry.MsmParticles;
 import dev.mcsupermods.runtime.registry.MsmThrownItem;
@@ -22,8 +23,6 @@ import dev.mcsupermods.runtime.registry.fluid.MsmCauldrons;
 import dev.mcsupermods.runtime.registry.types.BlockTypes;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
@@ -31,22 +30,24 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Client entrypoint: renderers for runtime entities and block tints. The thrown item ({@code msm_runtime:thrown_item},
+ * The client's start (called by the loader's client entrypoint, the seam {@code platform.Entrypoints}): renderers for runtime entities and block tints. The thrown item ({@code msm_runtime:thrown_item},
  * ADR 0056 D4) always gets vanilla's {@link ThrownItemRenderer}, which draws its item as a camera-facing sprite;
  * definition entities of geo bodies get a GeckoLib renderer (only when GeckoLib is loaded, {@link GeckolibRenderers}), every
  * other definition entity (plain bodies: {@code renderer: vanilla}, or {@code auto} without GeckoLib) the vanilla
  * renderer {@link MsmVanillaRenderer} (ADR 0072 D1, D4). Tinted leaves
- * (ADR 0068 D6) register their tint with Fabric API ({@link BlockTints}, the version seam): vanilla's foliage, grass or
+ * (ADR 0068 D6) register their tint with the loader ({@link BlockTints}, the version seam): vanilla's foliage, grass or
  * dry foliage colour of the biome, or a constant colour. This is the runtime's first client block hook; it is an
  * in-game check (CI runs no client). Every project particle type (ADR 0080 D4) gets an {@link MsmParticleProvider}
- * through Fabric API ({@link ParticleProviders}, the version seam); this entrypoint is the only place that names the
+ * through the loader ({@link ParticleProviders}, the version seam); this class is the only place that names the
  * particle providers (and through them {@code MsmParticle}), so a dedicated server never loads them.
  */
-public final class MsmRuntimeClient implements ClientModInitializer {
-    @Override
-    public void onInitializeClient() {
+public final class MsmRuntimeClient {
+    private MsmRuntimeClient() {}
+
+    /** Registers the client's renderers, tints, providers and hooks; called once by the loader's client entrypoint. */
+    public static void initialise() {
         EntityRendererRegistration.register(MsmThrownItem.type(), ThrownItemRenderer<MsmThrownItem>::new);
-        if (FabricLoader.getInstance().isModLoaded(MsmEntityRegistrar.GECKOLIB)) {
+        if (ModFiles.isLoaded(MsmEntityRegistrar.GECKOLIB)) {
             GeckolibRenderers.registerAll();
         }
         registerVanillaRenderers();
@@ -72,7 +73,7 @@ public final class MsmRuntimeClient implements ClientModInitializer {
     }
 
     /**
-     * One pending provider per project particle type (ADR 0080 D4): Fabric hands it the type's sprites from the
+     * One pending provider per project particle type (ADR 0080 D4): the loader hands it the type's sprites from the
      * description {@code assets/<ns>/particles/<path>.json}, and it draws with the definition's {@code ParticleLook.Spec}.
      */
     private static void registerParticleProviders() {

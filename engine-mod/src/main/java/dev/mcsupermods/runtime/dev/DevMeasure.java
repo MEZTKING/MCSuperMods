@@ -6,6 +6,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Lifecycle;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -28,9 +30,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -237,9 +236,9 @@ public final class DevMeasure {
 
     /** Registers the tick and lifecycle listeners (from {@link DevMode#register()}). */
     static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(DevMeasure::tick);
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> cleanUp(server, DevMode.current()));
-        ServerLifecycleEvents.SERVER_STOPPED.register(DevMeasure::serverStopped);
+        Lifecycle.serverTickEnd(DevMeasure::tick);
+        Lifecycle.serverStarted(server -> cleanUp(server, DevMode.current()));
+        Lifecycle.serverStopped(DevMeasure::serverStopped);
     }
 
     /** Whether a measure is under way. */
@@ -647,7 +646,7 @@ public final class DevMeasure {
     private static List<Path> traceFolders(MinecraftServer server) {
         Set<Path> folders = new LinkedHashSet<>();
         folders.add(server.getServerDirectory().toAbsolutePath().normalize().resolve("debug"));
-        folders.add(FabricLoader.getInstance().getGameDir().toAbsolutePath().normalize().resolve("debug"));
+        folders.add(ModFiles.gameDir().toAbsolutePath().normalize().resolve("debug"));
         return new ArrayList<>(folders);
     }
 

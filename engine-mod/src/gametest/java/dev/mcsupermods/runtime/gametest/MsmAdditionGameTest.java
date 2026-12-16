@@ -222,7 +222,7 @@ public class MsmAdditionGameTest {
     public void dataPackTablesAreLeftAlone(GameTestHelper helper) {
         for (LootTableSource source : LootTableSource.values()) {
             LootTable.Builder builder = LootTable.lootTable();
-            MsmAdditions.modifyLootTable(ZOMBIE, builder, source, registries(helper));
+            MsmAdditions.modifyLootTable(ZOMBIE, builder, source.isBuiltin(), registries(helper));
             helper.assertValueEqual(pools(helper, builder.build()), source.isBuiltin() ? 1 : 0, "pools added for source " + source);
         }
         helper.succeed();

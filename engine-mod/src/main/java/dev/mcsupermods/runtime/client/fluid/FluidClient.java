@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import dev.mcsupermods.runtime.registry.fluid.FluidDefinition;
 import dev.mcsupermods.runtime.registry.fluid.MsmFluids;
 import java.io.IOException;
@@ -14,8 +15,6 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -90,11 +89,11 @@ public final class FluidClient {
 
     /** The {@code textures} object of the liquid block's model in mod {@code modId}, if it has one. */
     private static Optional<JsonObject> modelTextures(String modId, Identifier id) {
-        Optional<ModContainer> mod = FabricLoader.getInstance().getModContainer(modId);
+        Optional<ModFiles.Mod> mod = ModFiles.get(modId);
         if (mod.isEmpty()) {
             return Optional.empty();
         }
-        Optional<Path> file = mod.get().findPath("assets/" + id.getNamespace() + "/models/block/" + id.getPath() + ".json");
+        Optional<Path> file = mod.get().find("assets/" + id.getNamespace() + "/models/block/" + id.getPath() + ".json");
         if (file.isEmpty() || !Files.isRegularFile(file.get())) {
             return Optional.empty();
         }

@@ -1,12 +1,12 @@
 package dev.mcsupermods.runtime.registry.fluid;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Lifecycle;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -79,7 +79,7 @@ public final class FluidMixing {
     public static void init() {
         if (!installed) {
             installed = true;
-            ServerLifecycleEvents.SERVER_STARTING.register(server -> resolve());
+            Lifecycle.serverStarting(server -> resolve());
         }
     }
 

@@ -8,8 +8,8 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.mcsupermods.runtime.MsmRuntime"],
-    "client": ["dev.mcsupermods.runtime.client.MsmRuntimeClient"]
+    "main": ["dev.mcsupermods.runtime.platform.Entrypoints"],
+    "client": ["dev.mcsupermods.runtime.platform.Entrypoints"]
   },
   "mixins": [
     "msm_runtime.mixins.json",

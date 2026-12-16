@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.registry.fluid;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.components.ItemComponents;
 import dev.mcsupermods.runtime.loader.LoadReport;
+import dev.mcsupermods.runtime.platform.Interaction;
 import dev.mcsupermods.runtime.registry.CreativeTabEvents;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -10,8 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -179,8 +178,8 @@ public final class MsmCauldrons {
         }
         if (!installed) {
             installed = true;
-            UseBlockCallback.EVENT.register(MsmCauldrons::useOnVanillaCauldron);
-            UseItemCallback.EVENT.register(MsmCauldrons::useGlassBottle);
+            Interaction.useBlock(MsmCauldrons::useOnVanillaCauldron);
+            Interaction.useItem(MsmCauldrons::useGlassBottle);
         }
         errors.forEach(m -> MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, m));
         warnings.forEach(m -> MsmRuntime.LOGGER.warn("[{}] {}", MsmRuntime.MOD_ID, m));

@@ -1,7 +1,6 @@
 package dev.mcsupermods.runtime.scripting;
 
 import com.google.gson.JsonElement;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ScriptRuntime;
 
@@ -15,7 +14,7 @@ final class DataStore {
     private DataStore() {}
 
     /** One namespace's store on one holder; {@code label} names it in limit errors. */
-    record Target(AttachmentTarget holder, String namespace, int limitBytes, String label) {}
+    record Target(Object holder, String namespace, int limitBytes, String label) {}
 
     static final ScriptType TYPE = ScriptType.of("DataStore")
             .method("get", 1, 1, Target.class, (api, t, args) -> {

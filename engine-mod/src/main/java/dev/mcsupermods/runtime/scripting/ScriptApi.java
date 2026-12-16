@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -173,7 +172,7 @@ public final class ScriptApi {
         return store(entity, host.runningNamespace(), ScriptData.ENTITY_LIMIT_BYTES, "entity.data");
     }
 
-    private Scriptable store(AttachmentTarget holder, String namespace, int limit, String label) {
+    private Scriptable store(Object holder, String namespace, int limit, String label) {
         return new HostObject(this, DataStore.TYPE, new DataStore.Target(holder, namespace, limit, label));
     }
 

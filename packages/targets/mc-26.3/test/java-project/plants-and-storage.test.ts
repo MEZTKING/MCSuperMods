@@ -21,6 +21,7 @@ import type { DefinitionInput, GeneratedFile, JavaProjectInput, JsonObject } fro
 import { generateJavaProject as generate, PLANT_CLASSES } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
 import { seams } from '../../src/java-project/seams';
+import { asFabricCalls } from '../fixtures/java-project/fabric-calls';
 
 /** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
 const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
@@ -536,7 +537,10 @@ describe('the 26.3 generator and vanilla parity 3, batch 1 (B517)', () => {
 
   it('copies Lightning line by line', async () => {
     const files = sources(generateJavaProject(input(await gametestDefinitions())).files);
-    let runtime = await readFile(join(runtimeRoot, 'weathering/Lightning.java'), 'utf8');
+    // The runtime's loader seams as the Fabric calls the eject makes in place (ADR 0159 D2, B1404).
+    let runtime = asFabricCalls(
+      await readFile(join(runtimeRoot, 'weathering/Lightning.java'), 'utf8'),
+    );
     for (const [from, to] of [
       ['Weathering.isWeathering', 'BlockWaxing.isWeathering'],
       ['Weathering.firstStage', 'BlockWaxing.firstStage'],

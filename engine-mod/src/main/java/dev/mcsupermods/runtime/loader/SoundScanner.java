@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -15,9 +16,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.TreeSet;
 import java.util.stream.Stream;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.metadata.ModDependency;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -72,31 +70,26 @@ public final class SoundScanner {
     }
 
     /** Whether the runtime reads this mod's {@code sounds.json} files. */
-    static boolean optsIn(ModContainer mod) {
-        Optional<Path> msm = mod.findPath("msm");
+    static boolean optsIn(ModFiles.Mod mod) {
+        Optional<Path> msm = mod.find("msm");
         if (msm.isPresent() && Files.isDirectory(msm.get())) {
             return true;
         }
-        for (ModDependency dependency : mod.getMetadata().getDependencies()) {
-            if (dependency.getKind() == ModDependency.Kind.DEPENDS && dependency.getModId().equals(MsmRuntime.MOD_ID)) {
-                return true;
-            }
-        }
-        return false;
+        return mod.dependsOn(MsmRuntime.MOD_ID);
     }
 
     /** Reads {@code assets/<ns>/sounds.json} of every opted-in mod, in mod id then namespace order. */
     public static Keys scanAllMods() {
         List<Source> sources = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
-        List<ModContainer> mods = new ArrayList<>(FabricLoader.getInstance().getAllMods());
-        mods.sort(Comparator.comparing(m -> m.getMetadata().getId()));
-        for (ModContainer mod : mods) {
-            String modId = mod.getMetadata().getId();
+        List<ModFiles.Mod> mods = new ArrayList<>(ModFiles.all());
+        mods.sort(Comparator.comparing(ModFiles.Mod::id));
+        for (ModFiles.Mod mod : mods) {
+            String modId = mod.id();
             if (modId.equals(MsmRuntime.MOD_ID) || !optsIn(mod)) {
                 continue;
             }
-            Optional<Path> assets = mod.findPath("assets");
+            Optional<Path> assets = mod.find("assets");
             if (assets.isEmpty() || !Files.isDirectory(assets.get())) {
                 continue;
             }

@@ -59,9 +59,9 @@ public interface HudCanvas {
   'client/blockentity/BlockEntityClient.java': `package dev.mcsupermods.runtime.client.blockentity;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Networking;
 import dev.mcsupermods.runtime.registry.display.BlockAnimPayload;
 import dev.mcsupermods.runtime.registry.display.BlockDisplays;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -83,7 +83,7 @@ public final class BlockEntityClient {
             register(entry.type(), entry);
             count++;
         }
-        ClientPlayNetworking.registerGlobalReceiver(BlockAnimPayload.TYPE, (payload, context) -> play(payload));
+        Networking.Client.receive(BlockAnimPayload.TYPE, payload -> play(payload));
         MsmRuntime.LOGGER.info("[{}] registered {} display renderer(s)", MsmRuntime.MOD_ID, count);
     }
 
@@ -515,6 +515,7 @@ import dev.mcsupermods.runtime.loader.EntityDefinition;
 import dev.mcsupermods.runtime.loader.ItemDefinition;
 import dev.mcsupermods.runtime.model.GeoMesh;
 import dev.mcsupermods.runtime.model.GeoMeshReader;
+import dev.mcsupermods.runtime.platform.ClientLifecycle;
 import dev.mcsupermods.runtime.registry.MsmBowItem;
 import dev.mcsupermods.runtime.registry.MsmCrossbowItem;
 import dev.mcsupermods.runtime.registry.MsmEntityRegistrar;
@@ -535,7 +536,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleOptions;
@@ -611,7 +611,7 @@ public final class EmitterClient {
 
     /** Called once from {@code MsmRuntimeClient.onInitializeClient}: starts the client tick. */
     public static void init() {
-        ClientTickEvents.END_CLIENT_TICK.register(EmitterClient::tick);
+        ClientLifecycle.clientTickEnd(EmitterClient::tick);
     }
 
     /** The counts so far (client GameTests). */
@@ -1176,10 +1176,10 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.client.HudCanvas;
 import dev.mcsupermods.runtime.client.HudRegistration;
 import dev.mcsupermods.runtime.components.ClientComponents;
+import dev.mcsupermods.runtime.platform.ClientLifecycle;
 import dev.mcsupermods.runtime.registry.portal.PortalTravel;
 import dev.mcsupermods.runtime.registry.types.MsmPortalBlock;
 import java.util.Optional;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -1234,7 +1234,7 @@ public final class PortalClient {
         if (portals == 0) {
             return;
         }
-        ClientTickEvents.END_CLIENT_TICK.register(PortalClient::tick);
+        ClientLifecycle.clientTickEnd(PortalClient::tick);
         HudRegistration.wrapCameraOverlays(PortalClient::holdBack, PortalClient::putBack, PortalClient::draw);
         MsmRuntime.LOGGER.info("[{}] {} portal(s) with their own overlay", MsmRuntime.MOD_ID, portals);
     }
@@ -4502,6 +4502,108 @@ public final class GeoMeshReader {
     }
 }
 `,
+  'platform/ClientLifecycle.java': `package dev.mcsupermods.runtime.platform;
+
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+
+/**
+ * Loader seam ClientLifecycle (ADR 0159 D3), Fabric: the client's ticks, joining and leaving a world and a screen being
+ * opened, through Fabric API's {@code ClientTickEvents}, {@code ClientPlayConnectionEvents} and {@code ScreenEvents}. It
+ * names nothing of the runtime, so an ejected Java project copies it with the classes that call it.
+ */
+public final class ClientLifecycle {
+    private ClientLifecycle() {}
+
+    /** At the end of every client tick. */
+    public static void clientTickEnd(Consumer<Minecraft> listener) {
+        ClientTickEvents.END_CLIENT_TICK.register(listener::accept);
+    }
+
+    /** The client joined a world or server (its connection is ready for play). */
+    public static void joined(Consumer<Minecraft> listener) {
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> listener.accept(client));
+    }
+
+    /** The client's connection to a world or server closed. */
+    public static void disconnected(Consumer<Minecraft> listener) {
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> listener.accept(client));
+    }
+
+    /** After a screen was opened or resized and built its widgets. */
+    public static void screenOpened(BiConsumer<Minecraft, Screen> listener) {
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> listener.accept(client, screen));
+    }
+}
+`,
+  'platform/Networking.java': `package dev.mcsupermods.runtime.platform;
+
+import java.util.Collection;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Loader seam Networking (ADR 0159 D3), Fabric: receiving and sending the runtime's play payloads through Fabric API's
+ * networking. A payload type is registered by the version seam {@code net.PayloadTypes}; the client's side is
+ * {@link Client}, a class of its own, so a dedicated server never loads Fabric's client networking. It names nothing of
+ * the runtime, so an ejected Java project copies it with the classes that call it.
+ */
+public final class Networking {
+    private Networking() {}
+
+    /** Hands each {@code type} payload a client sends to {@code handler} on the server thread, with its sender. */
+    public static <T extends CustomPacketPayload> void receiveOnServer(CustomPacketPayload.Type<T> type, BiConsumer<ServerPlayer, T> handler) {
+        ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.accept(context.player(), payload));
+    }
+
+    /** Whether {@code player}'s client takes {@code type} payloads. */
+    public static boolean canSend(ServerPlayer player, CustomPacketPayload.Type<?> type) {
+        return ServerPlayNetworking.canSend(player, type);
+    }
+
+    /** Sends {@code payload} to {@code player}. */
+    public static void send(ServerPlayer player, CustomPacketPayload payload) {
+        ServerPlayNetworking.send(player, payload);
+    }
+
+    /** The players whose clients have the chunk of {@code pos} in {@code level} loaded. */
+    public static Collection<ServerPlayer> tracking(ServerLevel level, BlockPos pos) {
+        return PlayerLookup.tracking(level, pos);
+    }
+
+    /** The client's side. */
+    public static final class Client {
+        private Client() {}
+
+        /** Hands each {@code type} payload the server sends to {@code handler} (on the render thread). */
+        public static <T extends CustomPacketPayload> void receive(CustomPacketPayload.Type<T> type, Consumer<T> handler) {
+            ClientPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.accept(payload));
+        }
+
+        /** Whether the server takes {@code type} payloads (false without a connection). */
+        public static boolean canSend(CustomPacketPayload.Type<?> type) {
+            return ClientPlayNetworking.canSend(type);
+        }
+
+        /** Sends {@code payload} to the server. */
+        public static void send(CustomPacketPayload payload) {
+            ClientPlayNetworking.send(payload);
+        }
+    }
+}
+`,
   'registry/container/SlotMaker.java': `package dev.mcsupermods.runtime.registry.container;
 
 import net.minecraft.world.Container;
@@ -4600,6 +4702,7 @@ import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.BlockType;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.platform.Networking;
 import dev.mcsupermods.runtime.registry.types.DrivenBlock;
 import dev.mcsupermods.runtime.registry.container.BlockEntityHooks;
 import dev.mcsupermods.runtime.registry.container.MsmContainerBlock;
@@ -4614,9 +4717,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -4846,12 +4946,12 @@ public final class BlockDisplays {
         }
         BlockAnimPayload payload = new BlockAnimPayload(pos.immutable(), name);
         Listener observer = listener;
-        for (ServerPlayer player : PlayerLookup.tracking(level, pos)) {
+        for (ServerPlayer player : Networking.tracking(level, pos)) {
             if (observer != null) {
                 observer.addressed(player, payload);
             }
             if (canSend(player)) {
-                ServerPlayNetworking.send(player, payload);
+                Networking.send(player, payload);
             }
         }
         return true;
@@ -4864,7 +4964,7 @@ public final class BlockDisplays {
 
     private static boolean canSend(ServerPlayer player) {
         try {
-            return ServerPlayNetworking.canSend(player, BlockAnimPayload.TYPE);
+            return Networking.canSend(player, BlockAnimPayload.TYPE);
         } catch (RuntimeException e) {
             return false; // a GameTest's mock player has no real connection
         }

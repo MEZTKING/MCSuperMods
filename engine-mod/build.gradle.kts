@@ -224,6 +224,16 @@ for ((sourceSet, overlay) in listOf("main" to "java", "gametest" to "gametest", 
     require(dir.asFile.isDirectory) { "No engine-mod/src/mc/$mc/$overlay: every version provides its seams" }
     sourceSets.named(sourceSet) { java.srcDir(dir) }
 }
+// Loader seams (ADR 0159 D2, D3; B1404): src/loader/fabric/java joins the main source set with the Fabric calls behind
+// one class per seam (package dev.mcsupermods.runtime.platform, and scripting/'s own in its package), and
+// src/loader/fabric/mc/<mc>/java the seams that differ by loader and version (the version seams that call Fabric API,
+// moved whole from src/mc/<mc>/java). src/loader/fabric/resources holds fabric.mod.json. The shared code
+// (src/main, src/mc) names no loader: tools/check-deps fails a loader name outside src/loader/<loader>/.
+sourceSets.named("main") {
+    java.srcDir(layout.projectDirectory.dir("src/loader/fabric/java"))
+    layout.projectDirectory.dir("src/loader/fabric/mc/$mc/java").let { dir -> if (dir.asFile.isDirectory) java.srcDir(dir) }
+    resources.srcDir(layout.projectDirectory.dir("src/loader/fabric/resources"))
+}
 // The gametest mod's data that differs by version (B1395): src/mc/<mc>/gametest-resources (the test environments,
 // whose types differ: 26.x's `clock_time` and `difficulty`, 1.21.11's `time_of_day` and a function).
 sourceSets.named("gametest") { resources.srcDir(layout.projectDirectory.dir("src/mc/$mc/gametest-resources")) }

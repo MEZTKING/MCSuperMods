@@ -3,12 +3,11 @@ package dev.mcsupermods.runtime.dev;
 import com.mojang.serialization.Codec;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.commands.CommandRuns;
+import dev.mcsupermods.runtime.platform.Attachments;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -37,7 +36,7 @@ import net.minecraft.world.level.storage.LevelResource;
  */
 public final class DevSetup {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "dev_setup");
-    public static final AttachmentType<Boolean> MARKER = AttachmentRegistry.create(ID, builder -> builder.persistent(Codec.BOOL));
+    public static final Attachments.Type<Boolean> MARKER = Attachments.persistent(ID, Codec.BOOL, false);
 
     private static final AtomicBoolean RAN_THIS_START = new AtomicBoolean();
 
@@ -91,12 +90,12 @@ public final class DevSetup {
 
     /** Whether the overworld carries the marker (the setup has run in this world). */
     public static boolean marked(MinecraftServer server) {
-        return server.overworld().getAttachedOrElse(MARKER, false);
+        return Attachments.getOrElse(server.overworld(), MARKER, false);
     }
 
     /** Removes the marker (GameTests). */
     public static void clearMarker(MinecraftServer server) {
-        server.overworld().removeAttached(MARKER);
+        Attachments.remove(server.overworld(), MARKER);
     }
 
     /**
@@ -109,7 +108,7 @@ public final class DevSetup {
             return Result.NONE;
         }
         ServerLevel overworld = server.overworld();
-        boolean fresh = !overworld.getAttachedOrElse(MARKER, false);
+        boolean fresh = !Attachments.getOrElse(overworld, MARKER, false);
         List<String> lines = new ArrayList<>();
         if (fresh) {
             lines.addAll(fn.setup());
@@ -137,7 +136,7 @@ public final class DevSetup {
             }
         }
         if (fresh) {
-            overworld.setAttached(MARKER, true);
+            Attachments.set(overworld, MARKER, true);
         }
         MsmRuntime.LOGGER.info("[{}] dev setup: {} ({} line(s), {} did nothing, {} invalid)", MsmRuntime.MOD_ID,
                 fresh ? "set up the test world and filled the chests" : "refilled the chests", lines.size(), didNothing, invalid);

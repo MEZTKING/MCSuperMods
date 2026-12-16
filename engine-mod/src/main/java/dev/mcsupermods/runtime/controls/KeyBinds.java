@@ -9,6 +9,9 @@ import dev.mcsupermods.runtime.loader.KeyBindParser;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.net.InputGuard;
 import dev.mcsupermods.runtime.net.KeyPayload;
+import dev.mcsupermods.runtime.platform.EntityEvents;
+import dev.mcsupermods.runtime.platform.Lifecycle;
+import dev.mcsupermods.runtime.platform.PlayerEvents;
 import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,11 +21,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -168,17 +166,17 @@ public final class KeyBinds {
             return;
         }
         registered = true;
-        ServerTickEvents.END_SERVER_TICK.register(KeyBinds::tick);
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+        Lifecycle.serverTickEnd(KeyBinds::tick);
+        EntityEvents.died((entity, source) -> {
             if (entity instanceof ServerPlayer player) {
                 clear(player);
             }
         });
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> clear(newPlayer));
+        PlayerEvents.respawned((oldPlayer, newPlayer, alive) -> clear(newPlayer));
         LevelChangeEvents.afterPlayer((player, origin, destination) -> clear(player));
-        ServerPlayerEvents.LEAVE.register(KeyBinds::left);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> left(handler.player));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+        PlayerEvents.left(KeyBinds::left);
+        PlayerEvents.disconnected(KeyBinds::left);
+        Lifecycle.serverStopped(server -> {
             HeldKeys.clearAll();
             LAST_FIRED.clear();
             GUARD.clear();

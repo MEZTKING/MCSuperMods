@@ -1,16 +1,5 @@
 package dev.mcsupermods.runtime.scripting;
 
-import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -42,7 +31,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Fabric API events to script events (ADR 0031 D4, ADR 0032 D2), server side only. Lifecycle: the host lives from
+ * The loader's events to script events (ADR 0031 D4, ADR 0032 D2), server side only; the loader's own calls are
+ * {@code ScriptEventHooks} (ADR 0159 D2). Lifecycle: the host lives from
  * {@code SERVER_STARTING} to {@code SERVER_STOPPED} and reloads on {@code END_DATA_PACK_RELOAD}. Cancelling:
  * {@code UseBlockCallback}, {@code UseItemCallback} and {@code UseEntityCallback} return {@code FAIL} (the result that
  * stops the block, the item and the client's hand loop, B130), {@code PlayerBlockBreakEvents.BEFORE} and
@@ -60,36 +50,24 @@ public final class ScriptBridges {
     private ScriptBridges() {}
 
     public static void register() {
-        ServerLifecycleEvents.SERVER_STARTING.register(ScriptHost::start);
-        ServerLifecycleEvents.SERVER_STARTED.register(ScriptBridges::serverStarted);
-        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
-            ScriptHost host = host(server);
-            if (host != null && success) {
-                host.reload();
-            }
-        });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ScriptHost.stop());
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            ScriptHost host = host(server);
-            if (host != null) {
-                host.tick();
-            }
-        });
-        UseBlockCallback.EVENT.register(ScriptBridges::useBlock);
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> breakBlock(level, player, pos, state));
-        UseItemCallback.EVENT.register(ScriptBridges::useItem);
-        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> useEntity(player, level, hand, entity));
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(ScriptBridges::allowDamage);
-        ServerLivingEntityEvents.ALLOW_DEATH.register(ScriptBridges::allowDeath);
-        ServerLivingEntityEvents.AFTER_DEATH.register(ScriptBridges::afterDeath);
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> playerJoined(handler.player));
-        ServerPlayerEvents.AFTER_RESPAWN.register(ScriptBridges::afterRespawn);
-        ServerPlayerEvents.LEAVE.register(ScriptBridges::playerLeft);
-        VersionedCalls.afterPlayerChangedLevel(ScriptBridges::changedDimension);
-        VersionedCalls.afterEntityChangedLevel((from, to, origin, destination) -> EntityHandle.moved(from, to));
-        ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(ScriptBridges::allowChat);
-        ServerLivingEntityEvents.AFTER_DAMAGE.register(ScriptBridges::afterDamage);
+        ScriptEventHooks.bridges();
         ScriptServices.get().listen(LISTENER);
+    }
+
+    /** {@code END_DATA_PACK_RELOAD}: a successful reload reloads the scripts. */
+    static void dataPacksReloaded(MinecraftServer server, boolean success) {
+        ScriptHost host = host(server);
+        if (host != null && success) {
+            host.reload();
+        }
+    }
+
+    /** {@code END_SERVER_TICK}: the host's schedules and limits. */
+    static void serverTicked(MinecraftServer server) {
+        ScriptHost host = host(server);
+        if (host != null) {
+            host.tick();
+        }
     }
 
     /** The running host when it belongs to {@code server}. */
@@ -197,11 +175,11 @@ public final class ScriptBridges {
     // ---- cancel resync (ADR 0058 D3) -----------------------------------------------------------------------
 
     /**
-     * Whether resync packets go to {@code player}: a connected player, not a Fabric {@link FakePlayer} (whose
-     * connection drops packets anyway).
+     * Whether resync packets go to {@code player}: a connected player, not the loader's stand-in player (Fabric's
+     * {@code FakePlayer}, whose connection drops packets anyway).
      */
     private static boolean resyncs(ServerPlayer player) {
-        return player.connection != null && !(player instanceof FakePlayer);
+        return player.connection != null && !ScriptEventHooks.isFakePlayer(player);
     }
 
     /**

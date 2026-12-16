@@ -1,9 +1,9 @@
 package dev.mcsupermods.runtime.client.blockentity;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Networking;
 import dev.mcsupermods.runtime.registry.display.BlockAnimPayload;
 import dev.mcsupermods.runtime.registry.display.BlockDisplays;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -25,7 +25,7 @@ public final class BlockEntityClient {
             register(entry.type(), entry);
             count++;
         }
-        ClientPlayNetworking.registerGlobalReceiver(BlockAnimPayload.TYPE, (payload, context) -> play(payload));
+        Networking.Client.receive(BlockAnimPayload.TYPE, payload -> play(payload));
         MsmRuntime.LOGGER.info("[{}] registered {} display renderer(s)", MsmRuntime.MOD_ID, count);
     }
 

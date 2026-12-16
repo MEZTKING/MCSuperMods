@@ -2,11 +2,11 @@ package dev.mcsupermods.runtime.registry;
 
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.BlockDefinition;
+import dev.mcsupermods.runtime.platform.Lifecycle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -51,7 +51,7 @@ public final class OwnSounds {
         event(id, "block_sounds: fall", s.fall(), null, OwnSounds::warn);
         if (!listening) {
             listening = true;
-            ServerLifecycleEvents.SERVER_STARTED.register(OwnSounds::check);
+            Lifecycle.serverStarted(OwnSounds::check);
         }
         return props.sound(key);
     }

@@ -3,6 +3,9 @@ package dev.mcsupermods.runtime.hud;
 import dev.mcsupermods.runtime.events.LevelChangeEvents;
 import dev.mcsupermods.runtime.loader.HudDefinition;
 import dev.mcsupermods.runtime.net.HudPayload;
+import dev.mcsupermods.runtime.platform.Lifecycle;
+import dev.mcsupermods.runtime.platform.Networking;
+import dev.mcsupermods.runtime.platform.PlayerEvents;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -12,11 +15,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -92,12 +90,12 @@ public final class HudSync {
             return;
         }
         registered = true;
-        ServerTickEvents.END_SERVER_TICK.register(HudSync::tick);
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> resendAll(newPlayer));
+        Lifecycle.serverTickEnd(HudSync::tick);
+        PlayerEvents.respawned((oldPlayer, newPlayer, alive) -> resendAll(newPlayer));
         LevelChangeEvents.afterPlayer((player, origin, destination) -> resendAll(player));
-        ServerPlayerEvents.LEAVE.register(HudSync::forget);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
+        PlayerEvents.left(HudSync::forget);
+        PlayerEvents.disconnected(HudSync::forget);
+        Lifecycle.serverStopped(server -> STATES.clear());
     }
 
     private static PlayerState state(ServerPlayer player) {
@@ -210,7 +208,7 @@ public final class HudSync {
 
     private static boolean canSend(ServerPlayer player) {
         try {
-            return ServerPlayNetworking.canSend(player, HudPayload.TYPE);
+            return Networking.canSend(player, HudPayload.TYPE);
         } catch (RuntimeException e) {
             return false; // a GameTest's mock player has no real connection
         }
@@ -253,7 +251,7 @@ public final class HudSync {
                 observer.built(player, payload, now);
             }
             if (canSend) {
-                ServerPlayNetworking.send(player, payload);
+                Networking.send(player, payload);
             }
         }
     }

@@ -4,13 +4,13 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.CreativeTabParser.Tab;
 import dev.mcsupermods.runtime.loader.CreativeTabParser;
 import dev.mcsupermods.runtime.loader.LoadReport;
+import dev.mcsupermods.runtime.platform.Lifecycle;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -90,7 +90,7 @@ public final class MsmCreativeTabs {
         tabs = Map.copyOf(registered);
         if (!registered.isEmpty() && !listening) {
             listening = true;
-            ServerLifecycleEvents.SERVER_STARTED.register(server -> checkIcons());
+            Lifecycle.serverStarted(server -> checkIcons());
         }
         return report.withCreativeTabs(List.copyOf(registered.keySet()), errors, warnings);
     }

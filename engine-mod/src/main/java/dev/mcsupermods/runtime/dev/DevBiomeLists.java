@@ -1,6 +1,7 @@
 package dev.mcsupermods.runtime.dev;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Lifecycle;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -13,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
@@ -61,7 +61,7 @@ public final class DevBiomeLists {
 
     /** Registers the {@code SERVER_STARTED} listener (from {@link DevMode#register()}). */
     static void register() {
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> writeFor(DevMode.current()));
+        Lifecycle.serverStarted(server -> writeFor(DevMode.current()));
     }
 
     /**

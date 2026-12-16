@@ -4,6 +4,7 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.RawDefinition;
 import dev.mcsupermods.runtime.loader.VillagerTypeParser;
+import dev.mcsupermods.runtime.platform.Lifecycle;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -12,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -115,8 +115,8 @@ public final class VillagerTypes {
             }
             if (map != null && !listening) {
                 listening = true;
-                ServerLifecycleEvents.SERVER_STARTING.register(server -> resolve(server.registryAccess()));
-                ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+                Lifecycle.serverStarting(server -> resolve(server.registryAccess()));
+                Lifecycle.dataPackReloaded((server, success) -> {
                     if (success) {
                         resolve(server.registryAccess());
                     }

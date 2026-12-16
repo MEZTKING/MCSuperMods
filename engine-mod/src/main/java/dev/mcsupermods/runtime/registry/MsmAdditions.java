@@ -9,19 +9,14 @@ import dev.mcsupermods.runtime.loader.DefinitionParser;
 import dev.mcsupermods.runtime.loader.LootAdditionDefinition;
 import dev.mcsupermods.runtime.loader.ParseResult;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.platform.BiomeChanges;
+import dev.mcsupermods.runtime.platform.Loot;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
-import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableSource;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -29,7 +24,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -37,8 +31,9 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Additions to vanilla content (ADR 0060): {@code msm/<ns>/biome_addition/*.json} through Fabric
- * {@link BiomeModifications} and {@code msm/<ns>/loot_addition/*.json} through {@link LootTableEvents#MODIFY}.
+ * Additions to vanilla content (ADR 0060): {@code msm/<ns>/biome_addition/*.json} through the loader's biome changes
+ * ({@link BiomeChanges}; Fabric's {@code BiomeModifications}) and {@code msm/<ns>/loot_addition/*.json} through its
+ * loot table changes ({@link Loot}; Fabric's {@code LootTableEvents.MODIFY}).
  *
  * <p>Biome additions are registered at initialisation, one modification per feature or spawn entry, and Fabric applies
  * them when a server starts (fixed per world load). Fabric's {@code addFeature} throws for a placed feature key that is
@@ -48,7 +43,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
  *
  * <p>Loot additions keep each pool as JSON and decode it with {@link LootPool#CODEC} over the registries of every
  * {@code MODIFY} call, so project items and data pack registries (enchantments, predicates) resolve and a {@code /reload}
- * adds each pool once to the freshly loaded table. Only built-in tables ({@link LootTableSource#isBuiltin()}: vanilla
+ * adds each pool once to the freshly loaded table. Only built-in tables (Fabric's {@code LootTableSource.isBuiltin()}: vanilla
  * and mods) are changed: a table that a data pack replaced wins. A pool that does not decode is one logged error per
  * load (however many tables it names) and is skipped.
  */
@@ -90,19 +85,17 @@ public final class MsmAdditions {
         return List.copyOf(registered);
     }
 
-    /** The features and spawns of a {@code biome_addition}, through the version seam {@link BiomeChanges}. */
+    /** The features and spawns of a {@code biome_addition}, through the loader seam {@link BiomeChanges}. */
     private static void registerBiomeAddition(RawDefinition raw, BiomeAdditionDefinition def, List<String> errors) {
         for (String entry : def.biomes()) {
             LATE.add(new LateCheck(raw.describe(), "biome in biomes", entry));
         }
-        Predicate<BiomeSelectionContext> selector = BiomeSelection.of(def.biomes());
         for (int index = 0; index < def.features().size(); index++) {
             BiomeAdditionDefinition.Feature feature = def.features().get(index);
             ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, feature.feature());
             GenerationStep.Decoration step = GenerationStep.Decoration.valueOf(feature.step().name()); // same constant names
             LATE.add(new LateCheck(raw.describe(), "placed feature", feature.feature().toString()));
-            BiomeModifications.create(modificationId(raw, "feature", index)).add(ModificationPhase.ADDITIONS, selector,
-                    (selection, context) -> BiomeChanges.addFeature(selection, context, step, key));
+            BiomeChanges.addFeature(modificationId(raw, "feature", index), def.biomes(), step, key);
         }
         for (int index = 0; index < def.spawns().size(); index++) {
             BiomeAdditionDefinition.Spawn spawn = def.spawns().get(index);
@@ -116,11 +109,9 @@ public final class MsmAdditions {
             MobCategory category = MobCategory.valueOf(spawn.category().name()); // same constant names
             Identifier entity = spawn.entity();
             LATE.add(new LateCheck(raw.describe(), "entity type", entity.toString()));
-            BiomeModifications.create(modificationId(raw, "spawn", index)).add(ModificationPhase.ADDITIONS, selector, context -> {
-                // Resolved when the server starts: every mod has registered its entity types by then.
-                Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entity);
-                type.ifPresent(t -> BiomeChanges.addSpawn(context, category, t, spawn.minGroup(), spawn.maxGroup(), spawn.weight()));
-            });
+            // Resolved when the server starts: every mod has registered its entity types by then.
+            BiomeChanges.addSpawn(modificationId(raw, "spawn", index), def.biomes(), category,
+                    () -> BuiltInRegistries.ENTITY_TYPE.getOptional(entity), spawn.minGroup(), spawn.maxGroup(), spawn.weight());
         }
     }
 
@@ -153,19 +144,20 @@ public final class MsmAdditions {
         }
         if (!lootHooksInstalled) {
             lootHooksInstalled = true;
-            LootTableEvents.MODIFY.register(MsmAdditions::modifyLootTable);
-            LootTableEvents.ALL_LOADED.register((resources, tables) -> endLoad());
+            Loot.modify(MsmAdditions::modifyLootTable);
+            Loot.allLoaded(MsmAdditions::endLoad);
         }
         return List.copyOf(registered);
     }
 
     /**
-     * The {@code MODIFY} listener: adds the pools of every loot addition naming {@code key} to a built-in table. Public
-     * for the GameTests, which call it directly to check the source rule.
+     * The {@code MODIFY} listener: adds the pools of every loot addition naming {@code key} to a built-in table
+     * ({@code builtin}: the game's or a mod's, not a data pack's). Public for the GameTests, which call it directly to
+     * check the source rule.
      */
-    public static void modifyLootTable(ResourceKey<LootTable> key, LootTable.Builder builder, LootTableSource source,
+    public static void modifyLootTable(ResourceKey<LootTable> key, LootTable.Builder builder, boolean builtin,
             HolderLookup.Provider registries) {
-        if (!source.isBuiltin()) {
+        if (!builtin) {
             return; // a data pack replaced the table: it wins (ADR 0060 D3)
         }
         List<Pool> pools = POOLS.get(key.identifier());
@@ -176,7 +168,7 @@ public final class MsmAdditions {
         for (Pool pool : pools) {
             DataResult<LootPool> result = LootPool.CODEC.parse(ops, pool.json());
             if (result.result().isPresent()) {
-                builder.pool(result.result().get());
+                Loot.addPool(builder, result.result().get());
                 continue;
             }
             String message = pool.file() + ": pools[" + pool.index() + "]: " + result.error().map(DataResult.Error::message).orElse("invalid pool")

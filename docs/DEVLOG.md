@@ -23739,3 +23739,21 @@ Next
 **Next**
 - The facts behind a lazy hook (the coordinator's decision after a first version put them in `TargetFacts` and added 2,546 bytes to first paint): first paint 5,704,606 bytes (+340 on the plan's 5,704,266, the channel markers and the hooks; stop line 5,767,168); `app.asar` 35,578,759 bytes (+8,132 on B1401's 35,570,627: the facts' lazy chunk in main and the plugin API's code).
 - B1406, B1407 and B1409 read the facts; B1408 adds `neoforge_version` to `engine-mod/versions/` and check 6. Notes for the plan: `packages/plugin-api/CLAUDE.md` and `packages/targets/CLAUDE.md` still say 1.54.0 and name no `neoforge` facts (orchestrator files); B1403 also touched `packages/plugin-kit/src/api-stability.ts`, the app's copy of it and `packages/core/test/registry.test.ts` (the version pin), as B1373 did.
+## 2026-12-16 — executor — B1404: the seam move, part 1
+
+**What**
+- The runtime's main source set names no loader: every `net.fabricmc` use in `engine-mod/src/main/java` and `src/mc/<mc>/java` moved into `engine-mod/src/loader/fabric/`. Sixteen seam classes in `src/loader/fabric/java/dev/mcsupermods/runtime/platform/` (`Entrypoints`, `Registration`, `ModFiles`, `Lifecycle`, `PlayerEvents`, `EntityEvents`, `Interaction`, `Commands`, `Networking`, `ClientLifecycle`, `Attachments`, `BiomeChanges`, `Loot`, `EntityTypes`, `Particles`, `GameRules`), two in `scripting/` (`ScriptEventHooks`, the moved `ScriptDataAttachment`), and 59 version seams that call Fabric moved whole, text unchanged, to `src/loader/fabric/mc/<mc>/java/` (17 on each version, plus `DelayedComponents` and `OwnBlockEntityTypes` on 1.21.11 and `Flammability`, `PoiTypes` and `VanillaPairs` on 26.3 and 1.21.11).
+- The registration-time seam: `MsmRuntime` no longer is the entrypoint; `platform/Entrypoints` calls `MsmRuntime.initialise()`, which scans, hands every registration to `Registration.pass` (at once on Fabric) and then subscribes to the events. Every event keeps its listeners in the same order.
+- `fabric.mod.json` moved to `src/loader/fabric/resources/`; `build.gradle.kts` joins the Fabric folders to the main source set. Mixins stay shared.
+- `tools/check-deps` check 8 (README in `tools/check-deps/README.md`): a loader token in shared Java, or one of the nine hidden calls of B1400's S2, fails; a loader folder may not name the other loader; the GameTest folders are allowed until B1405 and the test holds that the list only shrinks.
+- `tools/sync-runtime-sources` reads a copied class from the shared code or else from the Fabric folders; the eject copies the two `platform/` seams its copied client classes call. Goldens moved: three mc-26.3 `BlockDisplays.java` and their `platform/Networking.java`, sixteen exporters tree hashes (Java projects copying scripting or block displays).
+- Checks: `./gradlew build` 974 required GameTests on 26.3 and 26.4, 783 on 1.21.11; JUnit 1585 on each; client GameTests 17 on each; `./gradlew -p parity build` on 26.3 and 26.4; sample mod parity on 26.4 through `tools/run-fabric-server` 83 of 83; `sync-runtime-sources --check`, `pnpm lint` and `pnpm typecheck` green.
+- Size: 18 new files in `src/loader/fabric/java` (790 lines), 59 moved whole (2,508 lines, unchanged), the shared code 285 lines in and 2,928 out (the moves included); against S2's estimate of 1,200 to 1,600 lines, the new seam code is about 800.
+
+**Decisions**
+- `scripting/`'s Fabric calls stay in the package (`ScriptEventHooks`, `ScriptDataAttachment`, in the Fabric folder) so the scripting closure the eject copies holds; `ScriptingClosureTest` reads both folders.
+- The 26.3 Java project tests that compare the eject's own classes with the runtime's line by line read the runtime through `asFabricCalls` (`test/fixtures/java-project/fabric-calls.ts`), the seam calls put back as the Fabric calls the eject keeps.
+
+**Next**
+- B1405: the GameTest source sets behind one registration seam, and the check-deps allow-list emptied.
+- For the plan: `tools/new-target` (`make.ts`, `retargetOverlay`) looks for the client seams and copies a version's overlay only in `engine-mod/src/mc/<line>/`; the Fabric version seams now in `src/loader/fabric/mc/<line>/` need the same (B1403's file, not touched). `engine-mod/CLAUDE.md` wants a line for `src/loader/fabric/` and the registration pass.

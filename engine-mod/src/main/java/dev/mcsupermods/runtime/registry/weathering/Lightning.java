@@ -1,8 +1,8 @@
 package dev.mcsupermods.runtime.registry.weathering;
 
+import dev.mcsupermods.runtime.platform.EntityEvents;
 import dev.mcsupermods.runtime.registry.BlockExtras;
 import java.util.Optional;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -46,7 +46,7 @@ public final class Lightning {
 
     /** Registers the listener; called once from {@code MsmRuntime} after {@code BlockExtras.register()}. */
     public static void init() {
-        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+        EntityEvents.loaded((entity, level) -> {
             if (entity instanceof LightningBolt bolt && bolt.tickCount == 0) {
                 strike(level, struckPos(bolt.position()), level.getRandom());
             }

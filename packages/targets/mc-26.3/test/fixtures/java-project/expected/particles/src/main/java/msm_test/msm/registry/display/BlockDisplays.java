@@ -3,6 +3,7 @@ package msm_test.msm.registry.display;
 
 import msm_test.msm.MsmRuntime;
 import msm_test.msm.components.ClientComponents;
+import msm_test.msm.platform.Networking;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -13,8 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -123,12 +122,12 @@ public final class BlockDisplays {
         }
         BlockAnimPayload payload = new BlockAnimPayload(pos.immutable(), name);
         Listener observer = listener;
-        for (ServerPlayer player : PlayerLookup.tracking(level, pos)) {
+        for (ServerPlayer player : Networking.tracking(level, pos)) {
             if (observer != null) {
                 observer.addressed(player, payload);
             }
             if (canSend(player)) {
-                ServerPlayNetworking.send(player, payload);
+                Networking.send(player, payload);
             }
         }
         return true;
@@ -141,7 +140,7 @@ public final class BlockDisplays {
 
     private static boolean canSend(ServerPlayer player) {
         try {
-            return ServerPlayNetworking.canSend(player, BlockAnimPayload.TYPE);
+            return Networking.canSend(player, BlockAnimPayload.TYPE);
         } catch (RuntimeException e) {
             return false; // a GameTest's mock player has no real connection
         }

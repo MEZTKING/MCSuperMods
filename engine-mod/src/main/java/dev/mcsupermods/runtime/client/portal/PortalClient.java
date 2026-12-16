@@ -4,10 +4,10 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.client.HudCanvas;
 import dev.mcsupermods.runtime.client.HudRegistration;
 import dev.mcsupermods.runtime.components.ClientComponents;
+import dev.mcsupermods.runtime.platform.ClientLifecycle;
 import dev.mcsupermods.runtime.registry.portal.PortalTravel;
 import dev.mcsupermods.runtime.registry.types.MsmPortalBlock;
 import java.util.Optional;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -62,7 +62,7 @@ public final class PortalClient {
         if (portals == 0) {
             return;
         }
-        ClientTickEvents.END_CLIENT_TICK.register(PortalClient::tick);
+        ClientLifecycle.clientTickEnd(PortalClient::tick);
         HudRegistration.wrapCameraOverlays(PortalClient::holdBack, PortalClient::putBack, PortalClient::draw);
         MsmRuntime.LOGGER.info("[{}] {} portal(s) with their own overlay", MsmRuntime.MOD_ID, portals);
     }

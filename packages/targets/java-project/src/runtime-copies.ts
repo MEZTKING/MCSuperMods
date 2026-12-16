@@ -133,6 +133,12 @@ export function copiedText(
   return `// Copied by MCSuperMods from its runtime (msm_runtime ${RUNTIME_VERSION}; MIT licence, see LICENSE-NOTES.md).\n${text}`;
 }
 
+/** An import of one of the runtime's loader seams (`platform/`), whose Fabric copy the eject carries. */
+const PLATFORM_IMPORT = new RegExp(
+  `^import ${RUNTIME_PACKAGE.replaceAll('.', '\\.')}\\.platform\\.(\\w+);$`,
+  'gm',
+);
+
 /** Writes the copy of the runtime class at `path` once; returns its fully qualified eject name. */
 export function copyRuntime(
   context: GenerationContext,
@@ -152,6 +158,11 @@ export function copyRuntime(
         context.seams.clientSeams,
       ),
     });
+    // The runtime's loader seams a copy imports (ADR 0159 D2): its Fabric ones, copied with it.
+    const source = RUNTIME_CLIENT_SOURCES[path] ?? context.seams.clientSeams[path] ?? '';
+    for (const match of source.matchAll(PLATFORM_IMPORT)) {
+      copyRuntime(context, `platform/${match[1]}.java`);
+    }
   }
   return copiedClass(context, path);
 }

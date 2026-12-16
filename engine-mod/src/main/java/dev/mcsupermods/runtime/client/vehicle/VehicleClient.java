@@ -3,14 +3,13 @@ package dev.mcsupermods.runtime.client.vehicle;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.client.EntityRendererRegistration;
 import dev.mcsupermods.runtime.loader.VehicleDefinition;
+import dev.mcsupermods.runtime.platform.ClientLifecycle;
 import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
 import dev.mcsupermods.runtime.registry.vehicle.MsmVehicles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -80,8 +79,8 @@ public final class VehicleClient {
             EntityRendererRegistration.<MsmVehicle>register(entry.type(), MsmVehicleRenderer.provider(entry));
         }
         if (!MsmVehicles.all().isEmpty()) {
-            ClientTickEvents.END_CLIENT_TICK.register(VehicleClient::tick);
-            ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(VehicleClient::forget));
+            ClientLifecycle.clientTickEnd(VehicleClient::tick);
+            ClientLifecycle.disconnected(client -> client.execute(VehicleClient::forget));
         }
         MsmRuntime.LOGGER.info("[{}] registered {} vehicle renderer(s)", MsmRuntime.MOD_ID, MsmVehicles.all().size());
     }

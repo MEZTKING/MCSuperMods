@@ -14,6 +14,7 @@ import type { DefinitionInput, GeneratedFile, JavaProjectInput, JsonObject } fro
 import { generateJavaProject as generate } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
 import { PARTICLE_OPTIONS, seams } from '../src/java-project/seams';
+import { asFabricCalls } from './fixtures/java-project/fabric-calls';
 
 /** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
 const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
@@ -260,7 +261,8 @@ function code(source: string): string[] {
 
 /** The runtime's source with the renames and a class's deliberate differences applied. */
 async function runtimeAsEjected(runtimePath: string, ejected: string): Promise<string> {
-  let source = await readFile(join(runtimeRoot, runtimePath), 'utf8');
+  // The runtime's loader seams as the Fabric calls the eject makes in place (ADR 0159 D2, B1404).
+  let source = asFabricCalls(await readFile(join(runtimeRoot, runtimePath), 'utf8'));
   for (const [from, to] of RENAMES) source = source.replaceAll(from, to);
   for (const [from, to] of DIFFERENCES[ejected] ?? []) {
     expect(source, `${ejected}: ${from}`).toContain(from);

@@ -9,11 +9,15 @@ import {
   FABRIC_BLOCK,
   findConversionFacts,
   findEngineImports,
+  findLoaderNames,
   findVersionFacts,
   GRADLE_PROJECT_DIRS,
+  isLoaderAllowedPath,
   isTestPath,
   isVersionCheckedPath,
   type LayerMap,
+  LOADER_ALLOWED_DIRS,
+  LOADER_ONLY_CALLS,
   matchesPattern,
   parseProperties,
   parseWorkspaceGlobs,
@@ -660,5 +664,99 @@ describe("the targets' Fabric facts against engine-mod/versions (B1211)", () => 
   it('holds for the repository', () => {
     const root = new URL('../..', import.meta.url).pathname;
     expect(run(root).filter((v) => v.kind === 'target-fabric-facts')).toEqual([]);
+  });
+});
+
+describe("the runtime's loader seams (ADR 0159 D2, B1404)", () => {
+  const shared = 'engine-mod/src/main/java/dev/mcsupermods/runtime/registry/Thing.java';
+  const at = (path: string, content: string) => findLoaderNames([{ path, content }]);
+
+  it('fails a loader import in the shared code', () => {
+    const found = at(shared, 'package a;\nimport net.fabricmc.api.ModInitializer;\n');
+    expect(found).toHaveLength(1);
+    expect(found[0]?.kind).toBe('loader-name');
+    expect(found[0]?.message).toContain('Thing.java:2');
+    expect(at(shared, 'import net.neoforged.fml.common.Mod;')).toHaveLength(1);
+    expect(
+      at(
+        shared,
+        '        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {});',
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('fails a loader name in a version overlay and a unit test too', () => {
+    expect(
+      at('engine-mod/src/mc/99.0/java/dev/X.java', 'import net.fabricmc.loader.api.FabricLoader;'),
+    ).toHaveLength(1);
+    expect(
+      at('engine-mod/src/test/java/dev/X.java', 'import net.fabricmc.loader.api.FabricLoader;'),
+    ).toHaveLength(1);
+  });
+
+  it('fails each call that compiles only with Fabric API in the shared code', () => {
+    const lines = [
+      'player.getAttached(TYPE);',
+      'level.getAttachedOrElse(TYPE, EMPTY);',
+      'level.setAttached(TYPE, index);',
+      'level.removeAttached(TYPE);',
+      'return server.globalAttachments();',
+      'BlockEntityType.SIGN.addValidBlock(block);',
+      'EntityRenderers.register(registry, type, provider);',
+      'BlockEntityRenderers.register(registry, type, provider);',
+      'MenuScreens.register(type, screen);',
+    ];
+    expect(LOADER_ONLY_CALLS).toHaveLength(lines.length);
+    for (const line of lines) expect(at(shared, line), line).toHaveLength(1);
+    expect(at(shared, 'Attachments.getOrElse(level, TYPE, EMPTY);')).toEqual([]);
+    expect(at(shared, 'EntityRendererRegistration.register(type, provider);')).toEqual([]);
+  });
+
+  it("lets a loader's folder name its own loader and its calls, not another loader", () => {
+    const fabric = 'engine-mod/src/loader/fabric/java/dev/mcsupermods/runtime/platform/Seam.java';
+    expect(
+      at(fabric, 'import net.fabricmc.api.ModInitializer;\nlevel.getAttachedOrElse(T, E);'),
+    ).toEqual([]);
+    expect(
+      at(
+        'engine-mod/src/loader/fabric/mc/99.0/java/dev/X.java',
+        'return server.globalAttachments();',
+      ),
+    ).toEqual([]);
+    expect(at(fabric, 'import net.neoforged.fml.common.Mod;')).toHaveLength(1);
+    expect(
+      at(
+        'engine-mod/src/loader/neoforge/java/dev/X.java',
+        'import net.fabricmc.api.ModInitializer;',
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('allows only the GameTest folders until their seam move, a list that may only shrink', () => {
+    expect(isLoaderAllowedPath('engine-mod/src/gametest/java/dev/X.java')).toBe(true);
+    expect(isLoaderAllowedPath('engine-mod/src/mc/99.0/gametest/dev/X.java')).toBe(true);
+    expect(isLoaderAllowedPath('engine-mod/src/main/java/dev/X.java')).toBe(false);
+    expect(isLoaderAllowedPath('engine-mod/src/mc/99.0/java/dev/X.java')).toBe(false);
+    expect(
+      at(
+        'engine-mod/src/gametest/java/dev/X.java',
+        'import net.fabricmc.fabric.api.gametest.v1.GameTest;',
+      ),
+    ).toEqual([]);
+    // B1405 empties the list; no folder is ever added to it.
+    const allowedAtB1404 = ['engine-mod/src/gametest/', 'engine-mod/src/mc/*/gametest/'];
+    for (const dir of LOADER_ALLOWED_DIRS) expect(allowedAtB1404).toContain(dir);
+  });
+
+  it('ignores files that are not Java under engine-mod/src', () => {
+    expect(at('engine-mod/src/main/resources/fabric.mod.json', '"net.fabricmc"')).toEqual([]);
+    expect(
+      at('engine-mod/parity/src/main/java/X.java', 'import net.fabricmc.api.ModInitializer;'),
+    ).toEqual([]);
+  });
+
+  it('finds no loader name in the repository', () => {
+    const root = new URL('../..', import.meta.url).pathname;
+    expect(run(root).filter((v) => v.kind === 'loader-name')).toEqual([]);
   });
 });

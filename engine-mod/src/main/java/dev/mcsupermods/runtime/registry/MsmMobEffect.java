@@ -4,11 +4,11 @@ import dev.mcsupermods.runtime.components.EffectComponents;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.loader.EffectDefinition;
+import dev.mcsupermods.runtime.platform.EntityEvents;
+import dev.mcsupermods.runtime.platform.Lifecycle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.fabric.api.entity.event.v1.effect.ServerMobEffectEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -115,13 +115,13 @@ public class MsmMobEffect extends MobEffect {
 
     /** Installs the {@code msm:on_end} hook and the end-of-tick queue once (from {@code MsmRegistrar.registerAll}). */
     static void registerHooks() {
-        ServerMobEffectEvents.AFTER_REMOVE.register((instance, entity, context) -> {
+        EntityEvents.effectRemoved((instance, entity) -> {
             if (instance.getEffect().value() instanceof MsmMobEffect effect && entity.level() instanceof ServerLevel level) {
                 effect.definition.components().onEnd().ifPresent(e -> effect.queue(level, entity, e.event(), false));
             }
         });
-        ServerTickEvents.END_SERVER_TICK.register(server -> flush());
+        Lifecycle.serverTickEnd(server -> flush());
         // A stopping server must not leave events for the next one (integrated server restarts).
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> PENDING.clear());
+        Lifecycle.serverStopped(server -> PENDING.clear());
     }
 }

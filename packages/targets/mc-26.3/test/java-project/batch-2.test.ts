@@ -21,6 +21,7 @@ import type { DefinitionInput, JavaProjectInput, JsonObject } from '@msm/plugin-
 import { generateJavaProject as generate } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
 import { seams } from '../../src/java-project/seams';
+import { asFabricCalls } from '../fixtures/java-project/fabric-calls';
 
 /** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
 const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
@@ -273,7 +274,8 @@ describe('the 26.3 generator, batch 2 (B537)', () => {
 
   it('keeps the code of the shared classes the runtime has', async () => {
     const files = sources(await allAccepted());
-    const read = (path: string) => readFile(join(runtime, path), 'utf8');
+    // The runtime's loader seams as the Fabric calls the eject makes in place (ADR 0159 D2, B1404).
+    const read = async (path: string) => asFabricCalls(await readFile(join(runtime, path), 'utf8'));
     const seam = join(engine, 'src/mc/26.3/java/dev/mcsupermods/runtime/registry/fluid');
     const fluid = 'registry/fluid';
     const pairs: [string, string[]][] = [
@@ -292,7 +294,7 @@ describe('the 26.3 generator, batch 2 (B537)', () => {
           await readFile(
             join(
               engine,
-              'src/mc/26.3/java/dev/mcsupermods/runtime/client/fluid/FluidRendering.java',
+              'src/loader/fabric/mc/26.3/java/dev/mcsupermods/runtime/client/fluid/FluidRendering.java',
             ),
             'utf8',
           ),

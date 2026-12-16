@@ -1,16 +1,15 @@
 package dev.mcsupermods.runtime.dev;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Lifecycle;
+import dev.mcsupermods.runtime.platform.ModFiles;
+import dev.mcsupermods.runtime.platform.PlayerEvents;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.function.Function;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -77,17 +76,17 @@ public final class DevMode {
         DevBiomeLists.register();
         DevRegistered.register();
         DevMeasure.register();
-        ServerLifecycleEvents.SERVER_STARTING.register(DevMode::decideFor);
-        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> dataPackReloaded(server));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+        Lifecycle.serverStarting(DevMode::decideFor);
+        Lifecycle.dataPackReloaded((server, success) -> dataPackReloaded(server));
+        Lifecycle.serverStopped(server -> {
             current = null;
             EventOverlay.clear();
             DevSetup.serverStopped();
         });
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+        PlayerEvents.joined((player, server) -> {
             State state = current;
             if (state != null) {
-                DevSetup.playerJoined(server, state, handler.player);
+                DevSetup.playerJoined(server, state, player);
             }
         });
     }
@@ -145,9 +144,8 @@ public final class DevMode {
      * class is first initialised when its first test runs, after the server started).
      */
     public static void decideFor(MinecraftServer server) {
-        FabricLoader loader = FabricLoader.getInstance();
-        Decision decision = decide(loader.getEnvironmentType() == EnvType.CLIENT, server.isDedicatedServer(),
-                System.getProperty(GAMETEST_PROPERTY) != null, loader.getGameDir(), System.getProperty(TEST_ROOT_PROPERTY), DevMode::readOrNull);
+        Decision decision = decide(ModFiles.isClient(), server.isDedicatedServer(),
+                System.getProperty(GAMETEST_PROPERTY) != null, ModFiles.gameDir(), System.getProperty(TEST_ROOT_PROPERTY), DevMode::readOrNull);
         if (decision.problem() != null) {
             MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, decision.problem());
         }

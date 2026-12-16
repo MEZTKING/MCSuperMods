@@ -4,18 +4,18 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.GameRuleParser;
 import dev.mcsupermods.runtime.loader.GameRuleParser.GameRule;
 import dev.mcsupermods.runtime.loader.LoadReport;
+import dev.mcsupermods.runtime.platform.GameRules;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
 
 /**
  * Project game rules (ADR 0111 D5 and its amendment after B525): one vanilla game rule per {@code game_rule} definition,
- * registered at start with Fabric's {@link GameRuleBuilder} (a boolean, or a whole number with its {@code min} and
+ * registered at start through the loader ({@link GameRules}; Fabric's {@code GameRuleBuilder}) (a boolean, or a whole number with its {@code min} and
  * {@code max} as the range) in its category, under the definition's id. Vanilla then does the rest, as B525 saw: the rule is
  * set and read with {@code /gamerule <ns>:<path>} (the namespace is required; out of range is refused), saved per world in
  * {@code data/minecraft/game_rules.dat}, and named by the language keys {@code gamerule.<ns>.<path>} and
@@ -56,11 +56,11 @@ public final class MsmGameRules {
     private static java.util.function.Function<Identifier, net.minecraft.world.level.gamerules.GameRule<?>> build(GameRule def) {
         GameRuleCategory category = category(def.category());
         if (def.kind() == GameRuleParser.Kind.BOOLEAN) {
-            return id -> GameRuleBuilder.forBoolean(def.booleanDefault()).category(category).buildAndRegister(id);
+            return id -> GameRules.registerBoolean(id, def.booleanDefault(), category);
         }
         Integer min = def.min().orElse(Integer.MIN_VALUE);
         Integer max = def.max().orElse(Integer.MAX_VALUE);
-        return id -> GameRuleBuilder.forInteger(def.integerDefault()).category(category).range(min, max).buildAndRegister(id);
+        return id -> GameRules.registerInteger(id, def.integerDefault(), category, min, max);
     }
 
     /** Vanilla's category of the same name (B525). */

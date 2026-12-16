@@ -1,11 +1,10 @@
 package dev.mcsupermods.runtime.registry.portal;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Attachments;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -13,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 
 /**
- * The persistent Fabric attachment {@code msm_runtime:portals} (ADR 0077 D5) holding each {@code ServerLevel}'s {@link
+ * The persistent attachment ({@link Attachments}) {@code msm_runtime:portals} (ADR 0077 D5) holding each {@code ServerLevel}'s {@link
  * PortalIndex}. Fabric saves level attachments in that level's saved data {@code fabric:attachments} (the file
  * {@code data/fabric/attachments.dat} in the level's own data folder); not synced to clients. Registered once, from
  * {@code MsmRuntime}. Entries whose block at {@code min} is no longer the portal's block are dropped when a lookup meets
@@ -22,7 +21,7 @@ import net.minecraft.world.level.block.Block;
 public final class PortalIndexAttachment {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "portals");
 
-    public static final AttachmentType<PortalIndex> TYPE = AttachmentRegistry.create(ID, builder -> builder.persistent(PortalIndex.CODEC));
+    public static final Attachments.Type<PortalIndex> TYPE = Attachments.persistent(ID, PortalIndex.CODEC, false);
 
     private PortalIndexAttachment() {}
 
@@ -33,15 +32,15 @@ public final class PortalIndexAttachment {
 
     /** The level's index, or {@link PortalIndex#EMPTY}. */
     public static PortalIndex get(ServerLevel level) {
-        return level.getAttachedOrElse(TYPE, PortalIndex.EMPTY);
+        return Attachments.getOrElse(level, TYPE, PortalIndex.EMPTY);
     }
 
     /** Stores the index; an empty index removes the attachment, so nothing is saved for it. */
     public static void set(ServerLevel level, PortalIndex index) {
         if (index.isEmpty()) {
-            level.removeAttached(TYPE);
+            Attachments.remove(level, TYPE);
         } else {
-            level.setAttached(TYPE, index);
+            Attachments.set(level, TYPE, index);
         }
     }
 

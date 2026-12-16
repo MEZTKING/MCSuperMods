@@ -15,6 +15,7 @@ import type { DefinitionInput, GeneratedFile, JavaProjectInput, JsonObject } fro
 import { generateJavaProject as generate } from '@msm/target-java-project/internals';
 import { describe, expect, it } from 'vitest';
 import { seams } from '../src/java-project/seams';
+import { asFabricCalls } from './fixtures/java-project/fabric-calls';
 
 /** The shared generator with 26.3's seams, as `loadJavaProject` makes it (ADR 0157 D1). */
 const generateJavaProject = (input: JavaProjectInput) => generate(input, seams);
@@ -306,7 +307,8 @@ async function runtimeAsEjected(
   ejected: string,
   screens = false,
 ): Promise<string> {
-  let source = await readFile(join(runtimeRoot, runtimePath), 'utf8');
+  // The runtime's loader seams as the Fabric calls the eject makes in place (ADR 0159 D2, B1404).
+  let source = asFabricCalls(await readFile(join(runtimeRoot, runtimePath), 'utf8'));
   for (const [from, to] of RENAMES) source = source.replaceAll(from, to);
   const differences = [
     ...(screens ? [] : (SCREENLESS[ejected] ?? [])),

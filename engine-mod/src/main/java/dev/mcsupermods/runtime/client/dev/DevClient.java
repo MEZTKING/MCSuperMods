@@ -12,6 +12,9 @@ import dev.mcsupermods.runtime.dev.DevFiles;
 import dev.mcsupermods.runtime.dev.DevFunctions;
 import dev.mcsupermods.runtime.dev.DevMeasure;
 import dev.mcsupermods.runtime.dev.DevSetup;
+import dev.mcsupermods.runtime.platform.ClientLifecycle;
+import dev.mcsupermods.runtime.platform.Lifecycle;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -24,10 +27,6 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -44,7 +43,8 @@ import net.minecraft.server.level.ServerLevel;
 /**
  * Runtime dev mode, client side (ADR 0084 D2, D4, D5, D6; B374). Inert unless {@code <gameDir>/msm-dev/dev.json} is a valid
  * dev file (looked at every {@value DevWorldSettings#REQUEST_POLL_TICKS} ticks, so a {@code dev.json} written while the game
- * runs counts from then on). Through Fabric events only, no Mixin:
+ * runs counts from then on). Through the loader's events only (the seams {@code ClientLifecycle} and {@code Lifecycle}; Fabric
+ * API's named below), no Mixin:
  *
  * <ul>
  *   <li>{@code ScreenEvents.AFTER_INIT} on the title screen looks at {@code play.json} at once (and the tick poll again
@@ -160,13 +160,13 @@ public final class DevClient {
 
     /** Registers the client hooks; called once from the client entrypoint. Inert without {@code msm-dev/dev.json}. */
     public static void register() {
-        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+        ClientLifecycle.screenOpened((client, screen) -> {
             if (screen instanceof TitleScreen) {
                 INSTANCE.titleShown = true;
             }
         });
-        ClientTickEvents.END_CLIENT_TICK.register(INSTANCE::tick);
-        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
+        ClientLifecycle.clientTickEnd(INSTANCE::tick);
+        Lifecycle.dataPackReloaded((server, success) -> {
             INSTANCE.lastReloadOk = success;
             INSTANCE.reloads.incrementAndGet();
         });
@@ -219,7 +219,7 @@ public final class DevClient {
 
     private void refreshInfo() {
         if (devDir == null) {
-            devDir = FabricLoader.getInstance().getGameDir().resolve(DevFiles.DEV_FOLDER);
+            devDir = ModFiles.gameDir().resolve(DevFiles.DEV_FOLDER);
         }
         Path info = devDir.resolve(DevFiles.DEV_INFO_FILE);
         FileTime time;
@@ -679,8 +679,7 @@ public final class DevClient {
         lastWorld = world;
         statusDirty = false;
         if (runtimeVersion == null) {
-            runtimeVersion = FabricLoader.getInstance().getModContainer(MsmRuntime.MOD_ID)
-                    .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
+            runtimeVersion = ModFiles.get(MsmRuntime.MOD_ID).map(ModFiles.Mod::version).orElse("unknown");
         }
         String text = DevClientFiles.statusText(
                 new DevClientFiles.Status(state, world, handled, System.currentTimeMillis(), runtimeVersion, seed(world), player(state)));
