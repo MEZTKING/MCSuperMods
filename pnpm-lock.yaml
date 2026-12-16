@@ -1042,6 +1042,9 @@ importers:
       '@msm/schemas':
         specifier: workspace:*
         version: link:../../schemas
+      '@msm/target-mc-1.21.11':
+        specifier: workspace:*
+        version: link:../mc-1.21.11
       '@msm/target-mc-26.3':
         specifier: workspace:*
         version: link:../mc-26.3
@@ -1061,6 +1064,25 @@ importers:
       '@msm/plugin-api':
         specifier: workspace:*
         version: link:../../plugin-api
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.0(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(happy-dom@21.0.4)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0))
+
+  packages/targets/mc-1.21.11:
+    dependencies:
+      '@msm/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@msm/plugin-api':
+        specifier: workspace:*
+        version: link:../../plugin-api
+      '@msm/schemas':
+        specifier: workspace:*
+        version: link:../../schemas
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import type { TargetFacts, VersionedDataFolderKey } from '@msm/plugin-api';
 import {
   createSchemaIndex,
   parseVanillaMcdocSymbols,
@@ -66,6 +67,29 @@ const COVERED_REFS: readonly string[] = [
   'resource:waypoint_style',
   'resource:shader',
 ];
+
+/**
+ * The covered refs whose folder only some targets read (plugin API 1.54.0, ADR 0158 A4): an
+ * older target lacking the folder has no schema to cover there.
+ */
+const VERSIONED_REFS: Readonly<Record<string, VersionedDataFolderKey>> = {
+  'resource:decorated_pot_pattern': 'decorated_pot_pattern',
+  'resource:block_transformer': 'block_transformer',
+  'resource:sulfur_cube_archetype': 'sulfur_cube_archetype',
+  'resource:context_int_provider': 'context_int_provider',
+  'resource:context_float_provider': 'context_float_provider',
+  'resource:worldgen/block_state_provider': 'worldgen/block_state_provider',
+  'resource:worldgen/material_condition': 'worldgen/material_condition',
+  'resource:worldgen/material_rule': 'worldgen/material_rule',
+};
+
+/** The covered refs `target` reads: all but a versioned folder its game lacks. */
+function coveredOn(target: TargetFacts): readonly string[] {
+  return COVERED_REFS.filter((ref) => {
+    const key = VERSIONED_REFS[ref];
+    return key === undefined || target.folders.dataSince?.[key] !== undefined;
+  });
+}
 
 /** Tier-B kinds: reported (not asserted), since unmodelled nodes may remain there. */
 const REPORTED_REFS: readonly string[] = [
@@ -138,11 +162,17 @@ function findUnsupported(root: SchemaNode): Finding[] {
 
 async function loadIndex({ target, vendored }: TargetBundle): Promise<SchemaIndex> {
   const raw = JSON.parse(await readFile(vendored.vanillaMcdocSymbols, 'utf8')) as unknown;
-  return createSchemaIndex(parseVanillaMcdocSymbols(raw), { mcVersion: target.mcVersion });
+  // An older target's renamed folders (ADR 0158 A4): `resource:worldgen/feature` finds
+  // `worldgen/configured_feature`'s schema there.
+  const dataRenamed = target.folders.dataRenamed;
+  return createSchemaIndex(parseVanillaMcdocSymbols(raw), {
+    mcVersion: target.mcVersion,
+    ...(dataRenamed !== undefined && { dataRenamed }),
+  });
 }
 
 describe.each(builtInTargets)('$target.id schema coverage', (bundle) => {
-  it.each(COVERED_REFS)('reaches no unsupported node from %s', async (ref) => {
+  it.each(coveredOn(bundle.target))('reaches no unsupported node from %s', async (ref) => {
     const index = await loadIndex(bundle);
     const findings = findUnsupported(index.resolveSchemaRef(ref));
     expect(findings.map((f) => `${f.path} (${f.reason})`)).toEqual([]);

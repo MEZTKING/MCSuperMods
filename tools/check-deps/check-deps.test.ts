@@ -6,6 +6,7 @@ import {
   checkToolsOnly,
   compareGradleFacts,
   compareTargetFabricFacts,
+  FABRIC_BLOCK,
   findConversionFacts,
   findEngineImports,
   findVersionFacts,
@@ -606,6 +607,13 @@ describe("the targets' Fabric facts against engine-mod/versions (B1211)", () => 
 
   it('passes when every fact agrees', () => {
     expect(compareTargetFabricFacts('t.ts', target, 'p.properties', properties)).toEqual([]);
+  });
+
+  it('finds the fabric block, so a target without one (an older target until B1382) is skipped', () => {
+    expect(FABRIC_BLOCK.test(target)).toBe(true);
+    expect(FABRIC_BLOCK.test(target.replace('  fabric: {', '  other: {'))).toBe(false);
+    // A nested member of that name is not the target's block.
+    expect(FABRIC_BLOCK.test('  items: {\n    fabric: {\n')).toBe(false);
   });
 
   it('reports a differing and a missing fact', () => {

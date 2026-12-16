@@ -938,6 +938,9 @@ export async function loadSchemaContext(
   const schemaIndex = createSchemaIndex(symbols, {
     mcVersion: target.mcVersion,
     extensions: BUILT_IN_EXTENSIONS,
+    // An older target's renamed folders (ADR 0158 A4): a feature element keeps its kind and is
+    // checked against the schema of the folder the target's game reads.
+    ...(target.folders.dataRenamed && { dataRenamed: target.folders.dataRenamed }),
   });
 
   // Both views are rebuilt only when the project's ids change; the ids are recomputed only

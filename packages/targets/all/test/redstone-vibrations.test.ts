@@ -8,7 +8,11 @@ import type {
   Target,
 } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { builtInTargets } from '../src/index';
+import { builtInTargets as allTargets } from '../src/index';
+
+// The current targets: an older one (ADR 0158 A1) leaves these measured facts out, as its own
+// target test says.
+const builtInTargets = allTargets.filter((bundle) => bundle.target.support !== 'older');
 
 /**
  * Plugin API 1.48.0's facts (ADR 0138 D23 as amended; plan brief B1185) against what the B1184

@@ -42,20 +42,33 @@ const checkers = new Map(
   ),
 );
 
-/** A block loot table in the shape vanilla data files use. */
-const table = (type: string, condition: Json): Json => ({
-  type,
-  pools: [
-    {
-      rolls: 1,
-      entries: [{ type: 'minecraft:item', name: 'minecraft:stone' }],
-      condition,
-    },
-  ],
-});
+/**
+ * A block loot table in the shape vanilla data files use: a pool's one `condition` keyed by
+ * `type` on 26.x, and on an older target (1.21.11) a list of `conditions` keyed by `condition`
+ * (its gated vanilla-mcdoc, read 2026-12-16).
+ */
+const tableOf =
+  (older: boolean) =>
+  (
+    type: string,
+    { type: conditionType, ...rest }: { type: string } & Record<string, Json>,
+  ): Json => ({
+    type,
+    pools: [
+      {
+        rolls: 1,
+        entries: [{ type: 'minecraft:item', name: 'minecraft:stone' }],
+        ...(older
+          ? { conditions: [{ condition: conditionType, ...rest }] }
+          : { condition: { type: conditionType, ...rest } }),
+      },
+    ],
+  });
 
 describe.each(builtInTargets)('$target.id loot table validation (real export)', ({ target }) => {
   const problems = checkers.get(target.id) as (value: Json) => [string, string, string][];
+  const older = target.support === 'older';
+  const table = tableOf(older);
   /** The errors of a value, as `[path, code]`. */
   const errors = (value: Json): [string, string][] =>
     problems(value)
@@ -76,11 +89,17 @@ describe.each(builtInTargets)('$target.id loot table validation (real export)', 
     // registry instead (vanilla-mcdoc retyped it in place for the 26.4 release; B826 section 2).
     const atType = problems(table('minecraft:nope', { type: 'minecraft:survives_explosion' }));
     expect(atType).toHaveLength(1);
+    // At 1.21.11's gate the field is a union of the two, so neither member matches.
     expect([
       ['/type', 'schema.invalid-enum', 'error'],
       ['/type', 'schema.unknown-id', 'warning'],
+      ...(older ? [['/type', 'schema.no-union-match', 'error']] : []),
     ]).toContainEqual(atType[0]);
     const unknown = errors(table('minecraft:block', { type: 'minecraft:made_up' }));
-    expect(unknown).toContainEqual(['/pools/0/condition/type', 'schema.unknown-dispatch-key']);
+    expect(unknown).toContainEqual(
+      older
+        ? ['/pools/0/conditions/0/condition', 'schema.unknown-dispatch-key']
+        : ['/pools/0/condition/type', 'schema.unknown-dispatch-key'],
+    );
   });
 });

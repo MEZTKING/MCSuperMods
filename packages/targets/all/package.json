@@ -17,6 +17,7 @@
   "dependencies": {
     "@msm/plugin-api": "workspace:*",
     "@msm/schemas": "workspace:*",
+    "@msm/target-mc-1.21.11": "workspace:*",
     "@msm/target-mc-26.3": "workspace:*",
     "@msm/target-mc-26.4": "workspace:*"
   },

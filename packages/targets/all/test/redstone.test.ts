@@ -10,7 +10,11 @@ import type {
   RedstonePushSweepFacts,
 } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
-import { builtInTargets, readVendoredJson, targetFacts } from '../src/index';
+import { builtInTargets as allTargets, readVendoredJson, targetFacts } from '../src/index';
+
+// The current targets: an older one (ADR 0158 A1) leaves these measured facts out, as its own
+// target test says.
+const builtInTargets = allTargets.filter((bundle) => bundle.target.support !== 'older');
 
 /**
  * `TargetFacts.redstone` (ADR 0138 D3; plugin API 1.35.0, plan brief B901) against what the B900

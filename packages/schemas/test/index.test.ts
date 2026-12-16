@@ -195,3 +195,72 @@ describe('createSchemaIndex over the fixture subset', () => {
     expect(counts.get('unsupported')).toBe(templates);
   });
 });
+
+describe('createSchemaIndex with renamed data folders (ADR 0158 A4)', () => {
+  const literal = (value: string) => ({ kind: 'literal', value: { kind: 'string', value } });
+  const gated = (gate: 'since' | 'until', fields: string[]) => ({
+    kind: 'struct',
+    fields: fields.map((key) => ({ kind: 'pair', key, type: { kind: 'string' } })),
+    attributes: [{ name: gate, value: literal('5.0') }],
+  });
+  // A made-up export: `thing` is read from `configured_thing` before 5.0 and as `thing` after.
+  const renamedSymbols = parseVanillaMcdocSymbols({
+    ref: 'made-up',
+    mcdoc: {
+      '::java::data::tag::Tag': {
+        kind: 'template',
+        typeParams: [{ path: '::java::data::tag::T' }],
+        child: {
+          kind: 'struct',
+          fields: [
+            {
+              kind: 'pair',
+              key: 'values',
+              type: { kind: 'list', item: { kind: 'reference', path: '::java::data::tag::T' } },
+            },
+          ],
+        },
+      },
+    },
+    'mcdoc/dispatcher': {
+      'minecraft:resource': {
+        'worldgen/configured_thing': gated('until', ['old']),
+        'worldgen/thing': gated('since', ['new']),
+      },
+    },
+  });
+  const dataRenamed = {
+    'worldgen/thing': 'worldgen/configured_thing',
+    'tags/worldgen/thing': 'tags/worldgen/configured_thing',
+  };
+
+  it('looks a renamed resource up as its new path', () => {
+    const older = createSchemaIndex(renamedSymbols, { mcVersion: '4.0', dataRenamed });
+    expect(older.resolveSchemaRef('resource:worldgen/thing')).toBe(
+      older.dispatch('minecraft:resource', 'worldgen/configured_thing'),
+    );
+    expect(field(older.resolveSchemaRef('resource:worldgen/thing'), 'old')).toBeDefined();
+    // The plain lookup has no member before 5.0, and the new path still resolves as itself.
+    const plain = createSchemaIndex(renamedSymbols, { mcVersion: '4.0' });
+    expect(() => plain.resolveSchemaRef('resource:worldgen/thing')).toThrow(SchemaNotFoundError);
+    expect(
+      field(older.resolveSchemaRef('resource:worldgen/configured_thing'), 'old'),
+    ).toBeDefined();
+  });
+
+  it('leaves every other resource as it was', () => {
+    const newer = createSchemaIndex(renamedSymbols, { mcVersion: '5.0' });
+    expect(field(newer.resolveSchemaRef('resource:worldgen/thing'), 'new')).toBeDefined();
+  });
+
+  it("checks a renamed tag folder's entries against the new folder's registry", () => {
+    const older = createSchemaIndex(renamedSymbols, { mcVersion: '4.0', dataRenamed });
+    const values = (node: SchemaNode) => {
+      const list = field(node, 'values')?.type;
+      return list?.kind === 'list' ? list.item : undefined;
+    };
+    const renamedTag = values(older.resolveSchemaRef('tag:worldgen/thing'));
+    expect(renamedTag).toEqual(values(older.resolveSchemaRef('tag:worldgen/configured_thing')));
+    expect(renamedTag).toMatchObject({ kind: 'string', idRegistry: 'worldgen/configured_thing' });
+  });
+});

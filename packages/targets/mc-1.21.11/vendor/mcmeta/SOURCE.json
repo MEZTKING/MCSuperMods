@@ -1,0 +1,31 @@
+{
+  "fetchedAt": "2026-12-16T00:44:35.877Z",
+  "files": [
+    {
+      "name": "blocks.json",
+      "path": "blocks/data.min.json"
+    },
+    {
+      "name": "commands.json",
+      "path": "commands/data.min.json"
+    },
+    {
+      "name": "registries.json",
+      "path": "registries/data.min.json"
+    },
+    {
+      "name": "version.json",
+      "path": "version.json"
+    }
+  ],
+  "refs": {
+    "registries": "1.21.11-registries",
+    "summary": "1.21.11-summary"
+  },
+  "repository": "https://github.com/misode/mcmeta",
+  "versions": {
+    "fetchedAt": "2026-12-16T00:44:35.988Z",
+    "path": "versions/data.json",
+    "ref": "1.21.11-summary"
+  }
+}

@@ -20,6 +20,14 @@ export interface SchemaIndexOptions {
    * a built-in one. Nodes are shared and must not be mutated.
    */
   extensions?: Readonly<Record<string, SchemaNode>>;
+  /**
+   * The target's `folders.dataRenamed` (ADR 0158 A4): data pack paths the target's game reads
+   * under another name, such as `worldgen/feature` to `worldgen/configured_feature`. Comes from the
+   * target, never from this package. `resolveSchemaRef` looks a renamed `resource:<path>` up as its
+   * new path, and a renamed tag folder's `tag:<registry>` (`tags/<registry>`) as the new folder's
+   * registry, so an element keeps its kind and finds the schema the target's game reads.
+   */
+  dataRenamed?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -56,9 +64,11 @@ export interface SchemaIndex {
   /**
    * Resolves a schema reference as used by `OutputFile.schema` and element kinds:
    * - an mcdoc type path (`::java::...`);
-   * - `resource:<category>`, a member of the `minecraft:resource` dispatcher;
+   * - `resource:<category>`, a member of the `minecraft:resource` dispatcher (a category that
+   *   `options.dataRenamed` renames is looked up as its new path);
    * - `tag:<registry>`, the tag file template `::java::data::tag::Tag` instantiated with
-   *   entries that are `<registry>` ids (`#` tag references included); memoised per registry;
+   *   entries that are `<registry>` ids (`#` tag references included); memoised per registry
+   *   (a registry whose tag folder `options.dataRenamed` renames is the new folder's);
    * - any other key of `BUILT_IN_EXTENSIONS` or `options.extensions`, e.g. `msm:function`;
    * - an MSM schema reference (`MSM_SCHEMA_REFS`, e.g. `msm:block`), resolved to its
    *   `::msm::...` type path. For `msm:loot_addition` and `msm:loot_addition_definition`
@@ -119,6 +129,10 @@ export function createSchemaIndex(
   options: SchemaIndexOptions,
 ): SchemaIndex {
   const { mcVersion } = options;
+  const renamed = options.dataRenamed ?? {};
+  /** A data path as the target names it (`options.dataRenamed`), or the path itself. */
+  const renamedPath = (path: string): string =>
+    hasOwn(renamed, path) ? (renamed[path] as string) : path;
   const symbols = mergeMsmSymbols(vanillaSymbols);
   const extensions: Readonly<Record<string, SchemaNode>> = {
     ...BUILT_IN_EXTENSIONS,
@@ -435,12 +449,15 @@ export function createSchemaIndex(
   const resolveSchemaRef = (ref: string): SchemaNode => {
     if (ref.startsWith(TYPE_PATH_PREFIX)) return resolvePath(ref);
     if (ref.startsWith(RESOURCE_REF_PREFIX)) {
-      const category = ref.slice(RESOURCE_REF_PREFIX.length);
+      const category = renamedPath(ref.slice(RESOURCE_REF_PREFIX.length));
       const node = category === '' ? undefined : dispatch('minecraft:resource', category);
       if (node === undefined) throw new SchemaNotFoundError(ref);
       return node;
     }
-    if (ref.startsWith(TAG_REF_PREFIX)) return tagSchema(ref, ref.slice(TAG_REF_PREFIX.length));
+    if (ref.startsWith(TAG_REF_PREFIX)) {
+      const folder = renamedPath(`tags/${ref.slice(TAG_REF_PREFIX.length)}`);
+      return tagSchema(ref, folder.startsWith('tags/') ? folder.slice('tags/'.length) : '');
+    }
     const extension = hasOwn(extensions, ref) ? extensions[ref] : undefined;
     if (extension !== undefined) return extension;
     const msmPath = hasOwn(MSM_SCHEMA_ALIASES, ref) ? MSM_SCHEMA_ALIASES[ref] : undefined;

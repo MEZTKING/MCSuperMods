@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { gzipSync } from 'node:zlib';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
@@ -11,28 +10,10 @@ import {
   MONACO_TS_LIB_MODULE,
   MONACO_WORKERS_MODULE,
 } from './monaco-trims';
+import { sharedVendoredFolder, vendoredAsset } from './vendored-assets';
 
 // The renderer CSP keeps style-src 'unsafe-inline' in production: Monaco and Radix inject
 // runtime <style> elements without nonce support. Scripts stay 'self' only (DEVLOG 2026-11-04).
-
-/**
- * A vendored file as emitted: `.json` compacted (ADR 0079 D1) and gzipped at level 9 under the
- * name `<file>.gz` (ADR 0123), anything else as is under its own name. The gzip header carries
- * no modification time, so rebuilding the same source on one platform gives the same bytes.
- */
-function vendoredAsset(path: string, file: string): { file: string; source: Uint8Array } {
-  const bytes = readFileSync(path);
-  if (!path.endsWith('.json')) return { file, source: bytes };
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Vendored file ${path} is not valid JSON: ${message}`);
-  }
-  const compact = new TextEncoder().encode(JSON.stringify(parsed));
-  return { file: `${file}.gz`, source: new Uint8Array(gzipSync(compact, { level: 9 })) };
-}
 
 /**
  * Emits each built-in target's vendored data into `out/main/vendor/<package folder>/` and
@@ -46,8 +27,14 @@ function vendoredAsset(path: string, file: string): { file: string; source: Uint
  * pretty-printed for reviewable sync diffs. A file that does not parse fails the build. Other
  * files are copied byte for byte. A `LICENSE` beside a vendored file (vanilla-mcdoc's) is
  * copied with it, so the packaged app carries the upstream licence next to the data.
+ *
+ * A file several targets vendor with the same bytes is written once (ADR 0158 A3: mc-1.21.11
+ * pins mc-26.4's vanilla-mcdoc): each target's URL names the one file, under the first of those
+ * targets' folders in sorted order (`sharedVendoredFolder`), and main's `readVendored` reads it
+ * through that URL for every one of them.
  */
 function bundleVendoredData(): Plugin {
+  const emitted = new Set<string>();
   return {
     name: 'msm:bundle-vendored-data',
     apply: 'build',
@@ -55,19 +42,22 @@ function bundleVendoredData(): Plugin {
       const match = /[\\/]packages[\\/]targets[\\/]([^\\/]+)[\\/]src[\\/]vendored\.ts$/.exec(id);
       if (match === null) return null;
       const folder = match[1] as string;
-      const packageDir = join(dirname(id), '..');
-      const licences = new Set<string>();
+      const targetsDir = join(dirname(id), '..', '..');
       return code.replace(
         /new URL\((['"])\.\.\/vendor\/([^'"]+)\1, import\.meta\.url\)/g,
         (_whole, _quote, file: string) => {
-          const path = join(packageDir, 'vendor', ...file.split('/'));
+          const owner = sharedVendoredFolder(targetsDir, folder, file);
+          const path = join(targetsDir, owner, 'vendor', ...file.split('/'));
           const asset = vendoredAsset(path, file);
-          const fileName = `vendor/${folder}/${asset.file}`;
-          this.emitFile({ type: 'asset', fileName, source: asset.source });
+          const fileName = `vendor/${owner}/${asset.file}`;
+          if (!emitted.has(fileName)) {
+            emitted.add(fileName);
+            this.emitFile({ type: 'asset', fileName, source: asset.source });
+          }
           const licence = join(dirname(path), 'LICENSE');
           const licenceName = `${fileName.slice(0, fileName.lastIndexOf('/'))}/LICENSE`;
-          if (!licences.has(licenceName) && existsSync(licence)) {
-            licences.add(licenceName);
+          if (!emitted.has(licenceName) && existsSync(licence)) {
+            emitted.add(licenceName);
             this.emitFile({ type: 'asset', fileName: licenceName, source: readFileSync(licence) });
           }
           return `new URL(${JSON.stringify(`./${fileName}`)}, import.meta.url)`;

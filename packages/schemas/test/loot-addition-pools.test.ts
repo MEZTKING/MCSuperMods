@@ -113,14 +113,23 @@ describe.each(TARGETS)('loot addition pools on %s', (mcVersion, path) => {
     ],
   };
 
-  it.each(LOOT_REFS)('%s accepts the current pool format', (ref) => {
-    expect(errors(current, index.resolveSchemaRef(ref))).toEqual([]);
+  // The pool format of the export at this version: the current one (`condition`, `modifier`),
+  // or, on an older target (ADR 0158), the lists `conditions` and `functions` it had before.
+  const lootPool = index.resolve('::java::data::loot::LootPool');
+  const isCurrent =
+    lootPool.kind === 'struct' && lootPool.fields.some((field) => field.key === 'condition');
+  const [accepted, refused, refusedKeys] = isCurrent
+    ? ([current, old, ['conditions', 'functions']] as const)
+    : ([old, current, ['condition', 'modifier']] as const);
+
+  it.each(LOOT_REFS)("%s accepts the export's pool format", (ref) => {
+    expect(errors(accepted, index.resolveSchemaRef(ref))).toEqual([]);
   });
 
-  it.each(LOOT_REFS)('%s rejects conditions and functions', (ref) => {
-    const paths = errors(old, index.resolveSchemaRef(ref)).map((problem) => problem.path);
-    expect(paths.some((p) => p.startsWith('/pools/0/conditions'))).toBe(true);
-    expect(paths.some((p) => p.startsWith('/pools/0/functions'))).toBe(true);
+  it.each(LOOT_REFS)("%s rejects the other version's pool fields", (ref) => {
+    const paths = errors(refused, index.resolveSchemaRef(ref)).map((problem) => problem.path);
+    for (const key of refusedKeys)
+      expect(paths.some((p) => p.startsWith(`/pools/0/${key}`))).toBe(true);
   });
 
   it.each(LOOT_REFS)('%s checks pool entries', (ref) => {

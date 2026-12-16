@@ -125,7 +125,11 @@ async function treeOf(id: string): Promise<TreeNode> {
   return (await readVendoredJson(bundle, 'mcmetaCommands', (url) => readFile(url))) as TreeNode;
 }
 
-const targets = builtInTargets.map((bundle) => bundle.target);
+// The current targets: an older one (ADR 0158 A1) leaves these measured facts out, as its own
+// target test says.
+const targets = builtInTargets
+  .filter((bundle) => bundle.target.support !== 'older')
+  .map((bundle) => bundle.target);
 
 describe("the command table's form rows (ADR 0155 D13, B1309)", () => {
   it.each(targets.map((target) => target.id))(

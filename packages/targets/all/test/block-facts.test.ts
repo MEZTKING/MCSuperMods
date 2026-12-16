@@ -88,21 +88,27 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
   'block facts of %s against the client jar',
   (id, target) => {
     const jar = clientJarPath(id, target.mcVersion);
+    // An older target's client jar is obfuscated and has no block transformers: its sound types
+    // and pairs were read by calling the game (its CHANGES.md) and its own test pins them.
+    const older = target.support === 'older';
 
-    it.skipIf(jar === undefined)('lists the sound type names of the sound model', async () => {
-      const bytes = await zipEntryBytes(jar ?? '', SOUND_TYPE_CLASS);
-      if (target.blocks?.soundModel === 'sound_type') {
-        expect(bytes, 'SoundType class').toBeDefined();
-        const names = staticFieldsOfType(bytes ?? Buffer.alloc(0), SOUND_TYPE_DESCRIPTOR)
-          .map((name) => name.toLowerCase())
-          .sort();
-        expect(target.blocks?.soundTypes).toEqual(names);
-      } else {
-        // `block_sound_set`: the class is gone; the names are the registry's (per-target test).
-        expect(target.blocks?.soundModel).toBe('block_sound_set');
-        expect(bytes).toBeUndefined();
-      }
-    });
+    it.skipIf(jar === undefined || older)(
+      'lists the sound type names of the sound model',
+      async () => {
+        const bytes = await zipEntryBytes(jar ?? '', SOUND_TYPE_CLASS);
+        if (target.blocks?.soundModel === 'sound_type') {
+          expect(bytes, 'SoundType class').toBeDefined();
+          const names = staticFieldsOfType(bytes ?? Buffer.alloc(0), SOUND_TYPE_DESCRIPTOR)
+            .map((name) => name.toLowerCase())
+            .sort();
+          expect(target.blocks?.soundTypes).toEqual(names);
+        } else {
+          // `block_sound_set`: the class is gone; the names are the registry's (per-target test).
+          expect(target.blocks?.soundModel).toBe('block_sound_set');
+          expect(bytes).toBeUndefined();
+        }
+      },
+    );
 
     it.skipIf(jar === undefined)(
       "lists each sound set's events, volume and pitch from the block sound sets",
@@ -133,7 +139,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       },
     );
 
-    it.skipIf(jar === undefined)(
+    it.skipIf(jar === undefined || older)(
       "lists vanilla's strip, flatten, till, wax and age pairs from the block transformers",
       async () => {
         const files = await zipJsonEntries(

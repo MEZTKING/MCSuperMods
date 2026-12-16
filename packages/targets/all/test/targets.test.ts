@@ -118,6 +118,9 @@ const FAMILY_BLOCK_TAGS = [
   'wooden_trapdoors',
 ];
 
+/** The family block tags an older target (1.21.11) lacks. */
+const OLDER_ABSENT_FAMILY_TAGS: readonly string[] = ['supports_crops', 'supports_vegetation'];
+
 /** The item tag counterparts vanilla has, plus `villager_plantable_seeds` (ADR 0068 D3). */
 const FAMILY_ITEM_TAGS = [
   'buttons',
@@ -249,7 +252,8 @@ describe('builtInTargets', () => {
       expect(facts.fabric).toEqual(target.fabric);
       expect(facts.geckolib).toEqual(target.geckolib);
       expect(structuredClone(facts)).toEqual(facts);
-      expect(facts.fabric).not.toBe(target.fabric);
+      // An older target has no Fabric facts yet (ADR 0158 A1; B1382 adds them).
+      if (target.fabric !== undefined) expect(facts.fabric).not.toBe(target.fabric);
     }
     expect(targetFacts('mc-0.0')).toBeUndefined();
   });
@@ -283,8 +287,13 @@ describe('builtInTargets', () => {
         next = targetById(next)?.target.previous;
       }
     }
-    // Exactly one target starts the chain, and every other one reaches it.
-    const roots = builtInTargets.filter((bundle) => bundle.target.previous === undefined);
+    // Exactly one target starts the chain, and every other one reaches it. An older target no
+    // target follows yet starts a chain of its own (B1381 links mc-26.3 to it, ADR 0158 A6).
+    const followed = new Set(builtInTargets.map((bundle) => bundle.target.previous));
+    const roots = builtInTargets.filter(
+      ({ target }) =>
+        target.previous === undefined && (target.support !== 'older' || followed.has(target.id)),
+    );
     expect(roots).toHaveLength(1);
     // A change set, where a target has one, runs from its previous target to itself.
     for (const { target } of builtInTargets) {
@@ -411,12 +420,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       )) as Record<string, string[]>;
       const blockTags = registries['tag/block'] ?? [];
       const itemTags = registries['tag/item'] ?? [];
-      for (const tag of FAMILY_BLOCK_TAGS) expect(blockTags, `block ${tag}`).toContain(tag);
+      // 1.21.11 has no soil tags (26.x's `supports_crops` and `supports_vegetation`): a crop's or
+      // plant's soil there is the block's own code, read 2026-12-16 from its vendored registries.
+      const absent = target.support === 'older' ? OLDER_ABSENT_FAMILY_TAGS : [];
+      for (const tag of FAMILY_BLOCK_TAGS) {
+        if (absent.includes(tag)) expect(blockTags, `block ${tag}`).not.toContain(tag);
+        else expect(blockTags, `block ${tag}`).toContain(tag);
+      }
       for (const tag of FAMILY_ITEM_TAGS) expect(itemTags, `item ${tag}`).toContain(tag);
       for (const tag of BLOCK_ONLY_FAMILY_TAGS) expect(itemTags, `item ${tag}`).not.toContain(tag);
     });
 
-    it('lists the block family set and wood type names, identical on every target (ADR 0067 D9)', () => {
+    it('lists the block family set and wood type names, identical on every current target (ADR 0067 D9)', () => {
       expect(target.blocks?.setTypes).toEqual([
         'wood',
         'cherry',
@@ -438,7 +453,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         'jungle',
         'dark_oak',
         'pale_oak',
-        'poplar',
+        // 26.x's; an older target (1.21.11) has no poplar.
+        ...(target.support === 'older' ? [] : ['poplar']),
         'crimson',
         'warped',
         'mangrove',
@@ -594,10 +610,15 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         'trim_material',
         'trim_pattern',
         'timeline',
-        'world_clock',
       ] as const) {
         expect(dataFolders).toContain(target.folders.data[key]);
         expect(folders, key).toContain(target.folders.data[key]);
+      }
+      // World clocks are a versioned folder (plugin API 1.54.0): read only where the game has it.
+      if (target.folders.dataSince?.world_clock === undefined) {
+        expect(folders).not.toContain(target.folders.data.world_clock);
+      } else {
+        expect(folders).toContain(target.folders.dataSince.world_clock);
       }
       expect(folders).toContain(`${target.folders.data.worldgen}/biome`);
       // Folders `/reload` reads stay out.
@@ -616,6 +637,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 
     it('has runtime key defaults that are no vanilla plain binding (ADR 0088 D5, D9)', () => {
       const facts = target.controls;
+      // An older target has no control facts until measured in its own client (B1375).
+      if (target.support === 'older') {
+        expect(facts).toBeUndefined();
+        return;
+      }
       expect(facts).toBeDefined();
       if (facts === undefined) return;
       // `key.debug.*` controls on another key than the debug modifier are F3 combinations: they
@@ -659,7 +685,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       )) as Record<string, string[]>;
       const facts = target.blocks;
       // Bed rules: the two MSM rule names, each an environment attribute of this version.
-      expect(Object.keys(facts?.bedRules ?? {})).toEqual(['bed', 'straw_bed']);
+      // The straw bed is 26.x's; an older target (1.21.11) has the bed rule only.
+      expect(Object.keys(facts?.bedRules ?? {})).toEqual(
+        target.support === 'older' ? ['bed'] : ['bed', 'straw_bed'],
+      );
       for (const id of Object.values(facts?.bedRules ?? {})) {
         expect(id).toMatch(/^minecraft:gameplay\/[a-z_]+$/);
         expect(registries.environment_attribute, id).toContain(id.slice('minecraft:'.length));
@@ -677,18 +706,23 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(facts?.dyeColours).toEqual((dye.values ?? []).map((entry) => entry.value));
       expect(facts?.dyeColours).toHaveLength(16);
       // Stem tags: the melon stem's two block tags (B440); the pumpkin stem's exist as well.
-      expect(facts?.stemTags).toEqual({
-        soil: 'minecraft:supports_melon_stem',
-        fruitSoil: 'minecraft:supports_melon_stem_fruit',
-      });
+      // 1.21.11 has none of the four (a stem's soil is its block's code), so no stem tags there.
       const blockTags = registries['tag/block'] ?? [];
-      for (const tag of [
-        facts?.stemTags?.soil ?? '',
-        facts?.stemTags?.fruitSoil ?? '',
-        'minecraft:supports_pumpkin_stem',
-        'minecraft:supports_pumpkin_stem_fruit',
-      ]) {
-        expect(blockTags, tag).toContain(tag.slice('minecraft:'.length));
+      const stemTagNames = [
+        'supports_melon_stem',
+        'supports_melon_stem_fruit',
+        'supports_pumpkin_stem',
+        'supports_pumpkin_stem_fruit',
+      ];
+      if (target.support === 'older') {
+        expect(facts?.stemTags).toBeUndefined();
+        for (const tag of stemTagNames) expect(blockTags, tag).not.toContain(tag);
+      } else {
+        expect(facts?.stemTags).toEqual({
+          soil: 'minecraft:supports_melon_stem',
+          fruitSoil: 'minecraft:supports_melon_stem_fruit',
+        });
+        for (const tag of stemTagNames) expect(blockTags, tag).toContain(tag);
       }
       // The torch particle: a registered particle type that takes no options.
       const particle = facts?.defaultTorchParticle ?? '';
@@ -710,10 +744,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         'template_wall_hanging_sign',
       ];
       expect(signs).toHaveLength(14);
-      for (const name of signs) expect(templates).toContain(`minecraft:block/${name}`);
+      // 1.21.11 draws signs and beds as block entities with no block model templates (its client
+      // jar, read 2026-12-16), so an older target names none of the sixteen.
+      const blockEntityDrawn = [...signs, 'template_bed_head', 'template_bed_foot'];
+      for (const name of blockEntityDrawn) {
+        if (target.support === 'older') expect(templates).not.toContain(`minecraft:block/${name}`);
+        else expect(templates).toContain(`minecraft:block/${name}`);
+      }
       for (const name of [
-        'template_bed_head',
-        'template_bed_foot',
         'template_torch',
         'template_torch_wall',
         'template_lantern',
@@ -765,7 +803,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       );
       for (const id of professions) expect(Object.keys(sites)).toContain(`minecraft:${id}`);
       expect(registries['tag/point_of_interest_type']).toContain('acquirable_job_site');
-      // Trade sets: exactly the vendored registry, counts consistent with the flag.
+      // Trade sets: exactly the vendored registry, counts consistent with the flag. 1.21.11 has
+      // no `trade_set` registry (its trades are code), so an older target lists none.
+      if (target.support === 'older') {
+        expect(registries.trade_set).toBeUndefined();
+        expect(facts?.vanillaTradeSets).toBeUndefined();
+        return;
+      }
       const sets = facts?.vanillaTradeSets ?? {};
       expect(Object.keys(sets)).toEqual(
         (registries.trade_set ?? []).map((id) => `minecraft:${id}`).sort(),

@@ -3,7 +3,11 @@ import type { BedrockAddonFacts, BedrockFileType, Target } from '@msm/plugin-api
 import { describe, expect, it } from 'vitest';
 import { builtInTargets, readVendoredJson, targetById } from '../src/index';
 
-const targets = builtInTargets.map((bundle) => bundle.target);
+// The current targets: an older one (ADR 0158 A1) leaves these measured facts out, as its own
+// target test says.
+const targets = builtInTargets
+  .filter((bundle) => bundle.target.support !== 'older')
+  .map((bundle) => bundle.target);
 
 /** A target's vendored JSON file. */
 async function vendoredOf(
@@ -74,7 +78,7 @@ const atLeast = (text: string, least: string): boolean => {
 };
 
 describe('the Bedrock add-on facts of the built-in targets (ADR 0155 D5, A2, A3)', () => {
-  it('every target gives them through a hook that is not enumerable', async () => {
+  it('every current target gives them through a hook that is not enumerable', async () => {
     expect(targets.length).toBeGreaterThanOrEqual(2);
     for (const target of targets) {
       expect(typeof target.loadBedrockAddonFacts, target.id).toBe('function');

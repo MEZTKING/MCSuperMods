@@ -12,7 +12,10 @@
  * ```
  */
 
+import { identity as mc_1_21_11 } from '@msm/target-mc-1.21.11/identity';
 import type { OlderTargetSource } from './registry';
 
-/** The older targets by identity with their loaders, newest first (none built in yet). */
-export const OLDER_SOURCES: readonly OlderTargetSource[] = [];
+/** The older targets by identity with their loaders, newest first. */
+export const OLDER_SOURCES: readonly OlderTargetSource[] = [
+  { identity: mc_1_21_11, load: () => import('@msm/target-mc-1.21.11') },
+];

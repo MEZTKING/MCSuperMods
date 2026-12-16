@@ -59,6 +59,30 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       }
     });
 
+    it('lists none of the fifteen on an older target, whose game lacks them', () => {
+      if (target.support !== 'older') return;
+      for (const key of OLDER_LACKS) expect(since[key], key).toBeUndefined();
+    });
+
+    it('renames only folders its own data has under the new name, not the old (ADR 0158 A4)', async () => {
+      const renamed = target.folders.dataRenamed ?? {};
+      if (target.support !== 'older') {
+        expect(target.folders.dataRenamed).toBeUndefined();
+        return;
+      }
+      const files = Object.keys(
+        (await vendored(target, 'mcmeta/files.json')).files as Record<string, string>,
+      );
+      const has = (folder: string): boolean =>
+        files.some((path) => path.startsWith(`data/minecraft/${folder}/`));
+      for (const [from, to] of Object.entries(renamed)) {
+        expect(from, from).not.toBe(to);
+        expect(has(from), `${from} on ${target.id}`).toBe(false);
+        // A tag folder is renamed with its folder; 1.21.11 ships no feature tags of its own.
+        if (!to.startsWith('tags/')) expect(has(to), `${to} on ${target.id}`).toBe(true);
+      }
+    });
+
     it('lists the fifteen folders an older version lacks on a current target', () => {
       if (target.support === 'older') return;
       for (const key of OLDER_LACKS) {

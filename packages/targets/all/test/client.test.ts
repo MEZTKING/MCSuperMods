@@ -52,7 +52,11 @@ function posed(arm: ClientArmRotation, yawDeg: number, pitchDeg: number): number
   return [arm.x + pitchDeg * rad, arm.y + yawDeg * rad, arm.z];
 }
 
-const TARGETS = builtInTargets.map((bundle) => bundle.target);
+// The current targets: an older one (ADR 0158 A1) leaves these measured facts out, as its own
+// target test says.
+const TARGETS = builtInTargets
+  .filter((bundle) => bundle.target.support !== 'older')
+  .map((bundle) => bundle.target);
 
 /** A target's client facts, or a failure naming it. */
 function clientOf(id: string): ClientFacts {

@@ -38,8 +38,12 @@ export {
 } from './msm/symbols';
 export {
   applyVanillaCorrections,
+  memberStructs,
   VANILLA_FIELD_CORRECTIONS,
+  VANILLA_MEMBER_CORRECTIONS,
   type VanillaFieldCorrection,
+  type VanillaMemberCorrection,
+  type VanillaMemberRef,
 } from './msm/vanilla-corrections';
 export {
   createRegistryIndex,

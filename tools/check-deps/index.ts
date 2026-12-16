@@ -465,7 +465,13 @@ export function compareTargetFabricFacts(
   return violations;
 }
 
-/** Check 6 over every `packages/targets/mc-<line>/` with a `src/target.ts`. */
+/** A target's `fabric: {` block, as `src/target.ts` writes it at the top level of the target. */
+export const FABRIC_BLOCK = /^ {2}fabric: \{/m;
+
+/**
+ * Check 6 over every `packages/targets/mc-<line>/` with a `src/target.ts` that has a `fabric`
+ * block.
+ */
 function targetFabricFacts(root: string): Violation[] {
   const targets = join(root, 'packages', 'targets');
   if (!existsSync(targets)) return [];
@@ -475,6 +481,10 @@ function targetFabricFacts(root: string): Violation[] {
     const source = join(targets, entry.name, 'src', 'target.ts');
     if (!entry.isDirectory() || line === undefined || !existsSync(source)) continue;
     const targetLabel = `packages/targets/${entry.name}/src/target.ts`;
+    const targetSource = readFileSync(source, 'utf8');
+    // A target without a `fabric` block (an older one until B1382 adds its facts, ADR 0158 A1)
+    // has nothing to compare; its runtime pin in `engine-mod/versions/` rules meanwhile.
+    if (!FABRIC_BLOCK.test(targetSource)) continue;
     const propertiesLabel = `engine-mod/versions/${line}.properties`;
     const properties = join(root, propertiesLabel);
     if (!existsSync(properties)) {
@@ -487,7 +497,7 @@ function targetFabricFacts(root: string): Violation[] {
     violations.push(
       ...compareTargetFabricFacts(
         targetLabel,
-        readFileSync(source, 'utf8'),
+        targetSource,
         propertiesLabel,
         readFileSync(properties, 'utf8'),
       ),

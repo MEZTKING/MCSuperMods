@@ -23090,3 +23090,18 @@ Next
 
 **Next**
 - B1393: `registry/mob` (traders left out at load, A7), `registry/machine`, `inventory`, `screen`, `fluid`, `scripting` and the rest outside `client/`; B1380: the client.
+## 2026-12-16 — executor — B1375: mc-1.21.11 made, verified and wired
+
+**What**
+- `packages/targets/mc-1.21.11/` made by `tools/new-target --older --from mc-26.3 --version 1.21.11 --mcdoc-ref c70c29dd` (dry run first), then read again for 1.21.11 by hand: every fact in `CHANGES.md` with its date and source (the vendored data, the cached client jar's entry names, a Java harness calling the Mojang-mapped jar for field values and method results, javap for names), or left out with its feature. `support: 'older'`, data version 4671, Java 21, no `dataSince`, `dataRenamed` for the two world generation folders and their tag folders, `worldgen.terrainPreview` (20 folders, 1,251 files, the End approximate), `src/identity.ts` and `./identity`. Left out beside the plan's list: `controls`, `dataForms`, `biomeAttributes`, `compostProviders`, `stemTags`, `plantSoils`, `vanillaTradeSets` and `bedrock-schemas/`.
+- `@msm/targets`: the complete build imports the target, the renderer build its identity; `all/test/` runs on three targets (measured-fact tests on the current targets only; the others branch on 1.21.11's own data).
+- `@msm/schemas`: `vanilla-corrections.ts` gains `until` and a dispatcher-member form (17 no-config feature types until 26.3) with `category` on the twelve special recipe types as a member-field correction until 26.3; `createSchemaIndex` honours `folders.dataRenamed`, and the app's schema context passes it.
+- The app's main build writes a vendored file once by content (`app/vendored-assets.ts`): vanilla-mcdoc's `symbols.json` is one file for mc-26.4 and mc-1.21.11 (156,832 bytes saved).
+- `tools/check-deps` check 6 skips a target without `fabric`; `tools/check-bedrock-addon` checks only targets that export for Bedrock.
+
+**Decisions**
+- 1.21.11's command lines and loot shapes are checked in their own shapes in the tests (`function`, `condition`, `Name`/`Properties`); its team colour parser is `minecraft:color`.
+- First paint +5,264 bytes (5,696,229 to 5,701,493): the identity and its glue about 2,450, the schema corrections and the renamed lookup about 2,810; over the 3,000-byte share, reported. Renderer +61,740 bytes; `app/out/main` +204,047 bytes.
+
+**Next**
+- B1377 (formats and the plugins' 1.21.11 cases), B1378 (coverage rows and terrain), B1381 (the change set kept for it), B1382 (Fabric facts), B1394 (the folders and goldens).

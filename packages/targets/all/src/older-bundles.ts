@@ -5,7 +5,10 @@
  * identity only; a test holds the two lists to the same ids.
  */
 
+import * as mc_1_21_11 from '@msm/target-mc-1.21.11';
 import type { TargetBundle } from './registry';
 
-/** The older targets' bundles, newest first (none built in yet). */
-export const OLDER_BUNDLES: readonly TargetBundle[] = [];
+/** The older targets' bundles, newest first. */
+export const OLDER_BUNDLES: readonly TargetBundle[] = [
+  { target: mc_1_21_11.target, vendored: mc_1_21_11.vendored },
+];

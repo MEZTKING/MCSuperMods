@@ -22,8 +22,13 @@ import {
 } from './run.ts';
 import { checkSample } from './sample.ts';
 
-/** Every built-in target id. */
-export const ALL_TARGETS: readonly string[] = builtInTargets.map((bundle) => bundle.target.id);
+/**
+ * Every built-in target id that exports for Bedrock: an older target leaves Export for Bedrock out
+ * (no `loadBedrockAddonFacts`, ADR 0158 D9), so it is not checked.
+ */
+export const ALL_TARGETS: readonly string[] = builtInTargets
+  .filter((bundle) => bundle.target.loadBedrockAddonFacts !== undefined)
+  .map((bundle) => bundle.target.id);
 
 /** Parsed command-line arguments. */
 export interface CliArgs {

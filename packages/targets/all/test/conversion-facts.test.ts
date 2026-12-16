@@ -3,7 +3,11 @@ import type { ConversionFacts } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import { builtInTargets } from '../src/index';
 
-const targets = builtInTargets.map((bundle) => bundle.target);
+// The current targets: an older one (ADR 0158 A1) leaves these measured facts out, as its own
+// target test says.
+const targets = builtInTargets
+  .filter((bundle) => bundle.target.support !== 'older')
+  .map((bundle) => bundle.target);
 
 /** The Bedrock facts without their loader, which is a function of each target's own. */
 function bedrockOf(facts: ConversionFacts): object {
@@ -11,7 +15,7 @@ function bedrockOf(facts: ConversionFacts): object {
 }
 
 describe('the conversion facts of the built-in targets (ADR 0146 A9)', () => {
-  it('every target gives them', async () => {
+  it('every current target gives them', async () => {
     expect(targets.length).toBeGreaterThanOrEqual(2);
     for (const target of targets) {
       expect(typeof target.loadConversionFacts, target.id).toBe('function');

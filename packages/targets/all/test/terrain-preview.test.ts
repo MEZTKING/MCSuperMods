@@ -38,14 +38,44 @@ const FOLDERS = [
 ];
 
 /**
+ * An older target's folders (1.21.11, ADR 0158 A4): its features and carvers under their old
+ * names (`folders.dataRenamed`), no feature tags, and its surface rules and block state providers
+ * inline, so none of those folders. Derived from the 1.21.11 client jar's entry names (B1375).
+ */
+const OLDER_FOLDERS = [
+  'dimension_type',
+  'tags/block',
+  'tags/worldgen/biome',
+  'tags/worldgen/flat_level_generator_preset',
+  'tags/worldgen/structure',
+  'tags/worldgen/world_preset',
+  'worldgen/biome',
+  'worldgen/configured_carver',
+  'worldgen/configured_feature',
+  'worldgen/density_function',
+  'worldgen/flat_level_generator_preset',
+  'worldgen/multi_noise_biome_source_parameter_list',
+  'worldgen/noise',
+  'worldgen/noise_settings',
+  'worldgen/placed_feature',
+  'worldgen/processor_list',
+  'worldgen/structure',
+  'worldgen/structure_set',
+  'worldgen/template_pool',
+  'worldgen/world_preset',
+];
+
+/**
  * Per target: the pinned facts and the JSON file count B574 (WS11) read from its jar, with B585's block
  * tags. 26.4: 1,643 on the release jar (B1215, 2026-12-10), snapshot-7's 1,640 and the release's three
  * new block tags (`triggers_ambient_ice_block_sounds`, `triggers_ambient_ice_crystal_sounds`,
- * `wall_side_shape_override`).
+ * `wall_side_shape_override`). 1.21.11: 1,251 on its release jar (B1375, 2026-12-16), its End
+ * approximate (B1370 OQ9).
  */
 const EXPECTED = {
-  'mc-26.3': { approximate: ['end'], files: 1571 },
-  'mc-26.4': { approximate: ['biome_layout', 'end'], files: 1643 },
+  'mc-26.3': { approximate: ['end'], files: 1571, folders: FOLDERS },
+  'mc-26.4': { approximate: ['biome_layout', 'end'], files: 1643, folders: FOLDERS },
+  'mc-1.21.11': { approximate: ['end'], files: 1251, folders: OLDER_FOLDERS },
 } as const;
 
 const DATA = 'data/minecraft/';
@@ -63,14 +93,14 @@ function folderOf(path: string, folders: readonly string[]): string | undefined 
 }
 
 describe('worldgen.terrainPreview', () => {
-  it('is pinned on both built-in targets', () => {
+  it('is pinned on every built-in target', () => {
     expect(builtInTargets.map((bundle) => bundle.target.id).sort()).toEqual(
       Object.keys(EXPECTED).sort(),
     );
     for (const [id, expected] of Object.entries(EXPECTED)) {
       const facts = targetById(id)?.target.worldgen.terrainPreview;
       expect(facts, id).toBeDefined();
-      expect(facts?.dataFolders, id).toEqual(FOLDERS);
+      expect(facts?.dataFolders, id).toEqual(expected.folders);
       expect(facts?.approximate, id).toEqual(expected.approximate);
       // No `dimension` folder: vanilla's dimensions are inline in its world presets.
       expect(facts?.dataFolders, id).not.toContain('dimension');

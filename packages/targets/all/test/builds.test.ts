@@ -6,7 +6,7 @@ import * as renderer from '../src/renderer';
 /**
  * The two builds of `@msm/targets` (ADR 0158 A2): the complete one (`index.ts`, Node) and the
  * renderer one (`renderer.ts`, the `browser` export condition) export the same names with the same
- * types, and with no older target loaded they answer the same.
+ * types, and they answer the same for the current targets, and for an older one once loaded.
  */
 describe('the complete and renderer builds', () => {
   it('are chosen by the browser export condition, with Node and types on the complete build', async () => {
@@ -49,22 +49,33 @@ describe('the complete and renderer builds', () => {
     expectTypeOf<renderer.ChangeSetVendoredKey>().toEqualTypeOf<complete.ChangeSetVendoredKey>();
   });
 
-  it('list, find and describe the current targets alike', async () => {
-    expect(renderer.builtInTargets).toEqual(complete.builtInTargets);
+  it('list, find and describe the current targets alike, and the older ones once loaded', async () => {
+    const current = complete.builtInTargets.filter((bundle) => bundle.target.support !== 'older');
+    const older = complete.builtInTargets.filter((bundle) => bundle.target.support === 'older');
+    // Before any older target is loaded, the renderer build answers the current ones only.
+    expect(renderer.builtInTargets).toEqual(current);
+    expect(renderer.releaseTargets.map((b) => b.target.id)).toEqual(
+      complete.releaseTargets.filter((b) => b.target.support !== 'older').map((b) => b.target.id),
+    );
+    for (const { target } of older) {
+      expect(renderer.targetById(target.id)).toBeUndefined();
+      expect(renderer.targetFacts(target.id)).toBeUndefined();
+    }
+    expect(renderer.targetChoices).toEqual(complete.targetChoices);
+    expect(renderer.defaultTargetId).toBe(complete.defaultTargetId);
+    for (const { target } of complete.builtInTargets) {
+      expect((await renderer.loadTarget(target.id))?.target).toBe(target);
+      expect((await complete.loadTarget(target.id))?.target).toBe(target);
+      expect(renderer.targetById(target.id)?.target).toBe(target);
+      expect(renderer.targetFacts(target.id)).toEqual(complete.targetFacts(target.id));
+    }
+    // Once loaded, the live bindings list every target as the complete build does.
     expect(renderer.builtInTargets.map((bundle) => bundle.target)).toEqual(
       complete.builtInTargets.map((bundle) => bundle.target),
     );
     expect(renderer.releaseTargets.map((b) => b.target.id)).toEqual(
       complete.releaseTargets.map((b) => b.target.id),
     );
-    expect(renderer.targetChoices).toEqual(complete.targetChoices);
-    expect(renderer.defaultTargetId).toBe(complete.defaultTargetId);
-    for (const { target } of complete.builtInTargets) {
-      expect(renderer.targetById(target.id)?.target).toBe(target);
-      expect(renderer.targetFacts(target.id)).toEqual(complete.targetFacts(target.id));
-      expect((await renderer.loadTarget(target.id))?.target).toBe(target);
-      expect((await complete.loadTarget(target.id))?.target).toBe(target);
-    }
     expect(await renderer.loadTarget('mc-0.0')).toBeUndefined();
     expect(await complete.loadTarget('mc-0.0')).toBeUndefined();
   });

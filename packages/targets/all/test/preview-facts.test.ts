@@ -10,7 +10,11 @@ import type {
 import { describe, expect, it } from 'vitest';
 import { builtInTargets, readVendoredJson, targetFacts } from '../src/index';
 
-const targets = builtInTargets.map((bundle) => bundle.target);
+// The current targets: an older one (ADR 0158 A1) leaves these measured facts out, as its own
+// target test says.
+const targets = builtInTargets
+  .filter((bundle) => bundle.target.support !== 'older')
+  .map((bundle) => bundle.target);
 
 const folder = (id: string): URL => new URL(`../../${id}/src/preview-facts/`, import.meta.url);
 
@@ -94,7 +98,7 @@ function factsOf(target: Target): Promise<PreviewFacts> {
 }
 
 describe('the preview facts of the built-in targets (ADR 0147 D16, A18)', () => {
-  it('every target gives them through a hook that is not one of its facts', async () => {
+  it('every current target gives them through a hook that is not one of its facts', async () => {
     expect(targets.length).toBeGreaterThanOrEqual(2);
     for (const target of targets) {
       expect(typeof target.loadPreviewFacts, target.id).toBe('function');

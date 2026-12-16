@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type { CommandFormName, Json } from '@msm/plugin-api';
+import type { CommandFormName, Json, TargetFacts } from '@msm/plugin-api';
 import {
   createRegistryIndex,
   createSchemaIndex,
@@ -510,6 +510,29 @@ function fillJson(form: Json, values: Readonly<Record<string, Json>>): Json {
   return form;
 }
 
+/**
+ * The same lines in an older target's shapes (ADR 0158 A5), read from 1.21.11's gated
+ * vanilla-mcdoc on 2026-12-16: an inline item modifier keyed by `function` and a predicate by
+ * `condition` (26.x keys both by `type`), a time check with no world clock (26.x's
+ * `world_clock` folder is not on 1.21.11), a block state by `Name` and `Properties`. The lines
+ * the spikes ran on 26.x are checked on an older target in these shapes; not run on its server.
+ */
+const OLDER_SHAPES: readonly (readonly [RegExp, string])[] = [
+  [/\{type:"minecraft:set_components"/g, '{function:"minecraft:set_components"'],
+  [
+    /\{type:"minecraft:(random_chance|weather_check|time_check|entity_properties)"/g,
+    '{condition:"minecraft:$1"',
+  ],
+  [/clock:"minecraft:overworld",/g, ''],
+  [/block_state:\{id:("[^"]*"),properties:/g, 'block_state:{Name:$1,Properties:'],
+];
+
+/** `line` as `target` writes it: unchanged on a current target, in its own shapes on an older one. */
+function ownShape(target: TargetFacts, line: string): string {
+  if (target.support !== 'older') return line;
+  return OLDER_SHAPES.reduce((text, [from, to]) => text.replace(from, to), line);
+}
+
 /** Fills every placeholder of `form` with its sample, optional ones included. */
 function fill(form: string): string {
   return form
@@ -538,7 +561,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           .sort()
           .map((id) => `minecraft:${id}`),
       );
-      expect(worlds?.structurePlacements).toContain('minecraft:dimension_origin');
+      // 26.x's start placement; 1.21.11 has none, so a start island is refused there by
+      // `games.world-setup.no-origin-placement`.
+      if (target.support === 'older') {
+        expect(worlds?.structurePlacements).not.toContain('minecraft:dimension_origin');
+      } else {
+        expect(worlds?.structurePlacements).toContain('minecraft:dimension_origin');
+      }
       const bare = (id: string | undefined): string => (id ?? '').replace(/^minecraft:/, '');
       expect(registries['worldgen/biome']).toContain(bare(worlds?.voidBiome));
       expect(registries['worldgen/noise_settings']).toContain(
@@ -581,7 +610,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(scoreboard?.nameTagVisibility).toEqual(literals(team?.nametagVisibility));
       expect(scoreboard?.collisionRules).toEqual(literals(team?.collisionRule));
       expect(scoreboard?.deathMessageVisibility).toEqual(literals(team?.deathMessageVisibility));
-      expect(team?.color?.children?.value?.parser).toBe('minecraft:team_color');
+      // `minecraft:team_color` on 26.x, `minecraft:color` on 1.21.11: the target's own argument type.
+      expect(team?.color?.children?.value?.parser).toBe(
+        target.commands?.argumentTypes?.team_colour?.parser,
+      );
       expect(scoreboard?.teamColours).toEqual(
         symbols.mcdoc['::java::util::text::TextColor']?.values?.map(({ value }) => value),
       );
@@ -680,7 +712,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       };
       const forms = (target.commands?.forms ?? {}) as Readonly<Record<CommandFormName, string>>;
       for (const [name, form] of Object.entries(forms)) {
-        const line = fill(form);
+        const line = ownShape(target, fill(form));
         const problems = await service.check(line, { uri, projectIds });
         expect(
           problems.filter((problem) => problem.severity === 'error'),
@@ -706,7 +738,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           SAMPLES.item_modifier as string,
           fill(fragments.lodestone_tracker_modifier),
         ),
-      ];
+      ].map((line) => ownShape(target, line));
       for (const line of gameTypeLines) {
         // No excuse on 26.4 any more: its "Unknown key" warnings on the inline item modifier of
         // `item modify` were the checker's snapshot gating, fixed by B831.
@@ -736,7 +768,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(BATCH_2_LINES.map(([name]) => name)).toEqual(BATCH_2_FORMS);
       for (const [name, values, line] of BATCH_2_LINES) {
         expect(fillWith(forms[name], values), name).toBe(line);
-        const problems = await service.check(line, { uri, projectIds });
+        const problems = await service.check(ownShape(target, line), { uri, projectIds });
         if (name === 'advancement_grant_only') {
           // K34: the checker reads the criterion as an advancement id and warns; the game ran
           // the line. Excused here by its message only (B742 fixes or excuses it in the stories).
@@ -924,7 +956,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           }),
         }),
       );
-      for (const line of lines) {
+      for (const line of lines.map((one) => ownShape(target, one))) {
         expect(await service.check(line, { uri, projectIds }), line).toEqual([]);
       }
       expect(target.gameRules?.forGames).toContain('max_block_modifications');
@@ -984,7 +1016,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           command: fillWith(forms.xp_add_levels, { players: '@s', amount: '1' }),
         }),
       );
-      for (const line of lines) {
+      for (const line of lines.map((one) => ownShape(target, one))) {
         expect(await service.check(line, { uri, projectIds }), line).toEqual([]);
       }
     }, 120_000);
@@ -1033,6 +1065,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         project: { advancement: ['msm:story/root', 'msm:story/talk'] },
       });
       const forms = target.dataForms;
+      if (target.support === 'older') {
+        // Measured on 26.x servers only, and 1.21.11 reads conditions differently (a list, keyed
+        // by `condition`): left out until measured there, so kill pairs and stories refuse.
+        expect(forms).toBeUndefined();
+        return;
+      }
       expect(forms).toBeDefined();
       if (forms === undefined) return;
       const condition = fillJson(forms.entity_is_type, { entity_type: 'minecraft:player' });
