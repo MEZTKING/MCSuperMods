@@ -16,6 +16,10 @@
     "./bedrock-addon": {
       "types": "./src/bedrock-addon/index.ts",
       "default": "./src/bedrock-addon/index.ts"
+    },
+    "./neoforge-content-jar": {
+      "types": "./src/neoforge-content-jar/index.ts",
+      "default": "./src/neoforge-content-jar/index.ts"
     }
   },
   "scripts": {

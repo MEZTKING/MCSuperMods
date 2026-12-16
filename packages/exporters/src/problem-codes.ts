@@ -178,6 +178,28 @@ export const ExportProblemCodes = {
    */
   paperPlainArgument: 'export.paper.plain-argument',
   /**
+   * NeoForge content jar (ADR 0159 D1, B1409): the target has no NeoForge build
+   * (`Target.neoforge`, `Target.loadNeoForgeFacts`), or its facts could not be loaded, so no
+   * NeoForge mod jar can be built for it. Nothing is written.
+   */
+  neoforgeNoTarget: 'export.neoforge.no-target',
+  /**
+   * NeoForge content jar (ADR 0159 D5): nesting the runtime was asked for but the host supplied
+   * no NeoForge runtime jar. Nothing is written.
+   */
+  neoforgeRuntimeMissing: 'export.neoforge.runtime-missing',
+  /**
+   * NeoForge content jar (ADR 0159 D5): the mod id cannot be a NeoForge mod id (NeoForge takes
+   * no "-", and reserves its own and the game's ids). Nothing is written.
+   */
+  neoforgeBadModId: 'export.neoforge.bad-mod-id',
+  /**
+   * NeoForge content jar (ADR 0159 D5): an element whose kind says NeoForge cannot carry it
+   * (`ElementKind.neoforgeLeftOut`) is left out with the kind's sentence. Warning, one an
+   * element; the export goes ahead.
+   */
+  neoforgeLeftOut: 'export.neoforge.left-out',
+  /**
    * Bedrock add-on (ADR 0155 D4, D8): the target gives no add-on facts or no measured tables
    * (`Target.loadBedrockAddonFacts`, `BedrockFacts.loadItemTables`), so no add-on can be made for
    * it. Raised by the host before the assembler runs. Nothing is written.

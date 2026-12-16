@@ -16,6 +16,7 @@ import { isPaperOnlyFile, utf8 } from '@msm/core';
 import type {
   Exporter,
   ExporterInput,
+  ExporterOption,
   FabricFacts,
   GeckolibFacts,
   Json,
@@ -38,6 +39,16 @@ export const FABRIC_MOD_JSON_FILE = 'fabric.mod.json';
 
 /** The id of the boolean option that leaves the runtime (and GeckoLib) out of the jar. */
 export const SEPARATE_RUNTIME_OPTION = 'separateRuntime';
+
+/** The option that leaves the runtime (and GeckoLib) out, shared by both loaders' jars. */
+export const SEPARATE_RUNTIME_EXPORTER_OPTION: ExporterOption = {
+  id: SEPARATE_RUNTIME_OPTION,
+  label: 'Separate runtime and GeckoLib (for modpacks)',
+  description:
+    'Leave msm_runtime and GeckoLib out of the jar. The modpack must then include both itself.',
+  type: 'boolean',
+  default: false,
+};
 
 /** The runtime mod's id, written into `depends`. */
 export const MSM_RUNTIME_MOD_ID = 'msm_runtime';
@@ -308,7 +319,7 @@ export function entityRenderers(files: readonly OutputFile[]): EntityRendererEnt
  */
 export function needsGeckolib(
   files: readonly OutputFile[],
-  target: { readonly geckolib?: GeckolibFacts | undefined },
+  target: { readonly geckolib?: unknown },
 ): boolean {
   return entityRenderers(files).some(
     (entry) =>
@@ -344,19 +355,35 @@ export function defaultFabricModJson(input: {
   fabric: FabricFacts;
   runtimeVersion: string;
 }): JsonObject {
-  const namespace = firstNamespace(input.files);
-  const id =
-    sanitiseModId(input.projectName) ??
-    (namespace === undefined ? undefined : sanitiseModId(namespace)) ??
-    'msm_mod';
+  const { id, name } = defaultModIdentity(input.projectName, input.files);
   return {
     depends: dependencies(input.fabric, input.runtimeVersion),
     environment: '*',
     id,
-    name: input.projectName.trim() === '' ? id : input.projectName,
+    name,
     schemaVersion: 1,
     version: DEFAULT_MOD_VERSION,
   };
+}
+
+/**
+ * The mod id and name of a project without an `msm:mod` element: the id from the project name
+ * (or the first namespace, or `msm_mod`), the name the project's own (or the id when blank).
+ * Shared by {@link defaultFabricModJson} and the NeoForge content jar.
+ *
+ * @param projectName - The project's name.
+ * @param files - The lowered files, for the namespace fallback.
+ */
+export function defaultModIdentity(
+  projectName: string,
+  files: readonly OutputFile[],
+): { id: string; name: string } {
+  const namespace = firstNamespace(files);
+  const id =
+    sanitiseModId(projectName) ??
+    (namespace === undefined ? undefined : sanitiseModId(namespace)) ??
+    'msm_mod';
+  return { id, name: projectName.trim() === '' ? id : projectName };
 }
 
 function isObject(value: Json | undefined): value is JsonObject {
@@ -429,8 +456,8 @@ function withGeckolib(
 }
 
 /** Where a file lands in the jar, or why it is left out. */
-function placement(file: OutputFile): 'jar' | 'reserved' | 'outside' {
-  if (file.path === EXPORT_MANIFEST_FILE || file.path.startsWith(NESTED_JARS_FOLDER)) {
+function placement(file: OutputFile, folder: string): 'jar' | 'reserved' | 'outside' {
+  if (file.path === EXPORT_MANIFEST_FILE || file.path.startsWith(folder)) {
     return 'reserved';
   }
   if (file.layer === 'msm') return file.path === FABRIC_MOD_JSON_FILE ? 'reserved' : 'jar';
@@ -464,6 +491,276 @@ async function loadRuntime(
       reason: `the runtime jar could not be read: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
+}
+
+/**
+ * The content jar's files but the nested jars and `msm.export.json`: the `assets/`, `data/` and
+ * `msm/` files (the transpiled scripts for the `.ts` sources, never a Paper-only file),
+ * `pack.mcmeta` and its keeper tag only when the pack settings take something out, and the
+ * loader's metadata files. Shared by the Fabric and NeoForge content jars, so both carry the same
+ * bytes (ADR 0159 D5). Reports `export.reserved-path`, the `export.outside-jar-folders` info,
+ * `export.invalid-mod-json` and `export.conflict`; returns `undefined` when an error stops the
+ * export.
+ */
+function assembleContentFiles<G extends ContentJarGeckolib>(
+  input: ExporterInput,
+  transpiled: readonly OutputFile[],
+  loader: ContentJarLoader<G>,
+  jar: ContentJarNesting<G>,
+): OutputFile[] | undefined {
+  const files: OutputFile[] = [];
+  let provided: OutputFile | undefined;
+  let packSettings: OutputFile | undefined;
+  let outside = 0;
+  // A version whose game draws signs from its sign atlas gets the boards' sources (B1382).
+  for (const file of withSignBoardAtlas(input.files, input.target)) {
+    // A game's Paper settings are for the Paper plugin alone (ADR 0134 D10): the Fabric
+    // runtime would warn about the unknown folder at every start.
+    if (isPaperOnlyFile(file)) continue;
+    if (file.layer === 'msm' && file.path === FABRIC_MOD_JSON_FILE) {
+      provided = file;
+      continue;
+    }
+    if (isScriptFile(file)) continue; // replaced by its transpiled .js below
+    const where = placement(file, loader.folder);
+    if (where === 'reserved') {
+      input.problems.report({
+        severity: 'error',
+        code: ExportProblemCodes.reservedPath,
+        file: file.path,
+        message: `${file.path} is written by the exporter; the ${file.layer} file at that path was not exported.`,
+      });
+      continue;
+    }
+    if (where === 'outside') {
+      if (file.layer === 'datapack' && file.path === MOD_PACK_MCMETA_FILE) {
+        packSettings = file;
+      }
+      outside++;
+      continue;
+    }
+    files.push(file);
+  }
+  files.push(...transpiled);
+  // ADR 0150 F5: the pack settings' filter takes Minecraft's files out here too (B1223 S6).
+  const jarMcmeta = modPackMcmeta(packSettings);
+  if (jarMcmeta !== undefined) outside--;
+  if (outside > 0) {
+    input.problems.report({
+      severity: 'info',
+      code: ExportProblemCodes.outsideJarFolders,
+      message: `${outside} resource or data pack file(s) outside assets/ and data/ (such as pack.mcmeta) are not needed in a mod jar and were left out.`,
+    });
+  }
+
+  let modJson: JsonObject;
+  if (provided === undefined) {
+    modJson = loader.defaultModJson(jar.dependsVersion);
+  } else {
+    const parsed = modJsonContents(provided);
+    if (parsed === undefined) {
+      input.problems.report({
+        severity: 'error',
+        code: ExportProblemCodes.invalidModJson,
+        file: FABRIC_MOD_JSON_FILE,
+        message: `${FABRIC_MOD_JSON_FILE} from the msm:mod element is not a JSON object.`,
+      });
+      return undefined;
+    }
+    modJson = parsed;
+  }
+  const own = loader.files(modJson, jar);
+  if (own === undefined) return undefined;
+  files.push(...own);
+  if (jarMcmeta !== undefined) {
+    files.push({ path: MOD_PACK_MCMETA_FILE, contents: jarMcmeta, layer: 'datapack' });
+    // The keeper tag is named by the mod id, which the loader's part never changes.
+    const filterTag = filterKeeperTag(
+      files.map((file) => file.path),
+      modJson,
+    );
+    if (filterTag !== undefined) files.push(filterTag);
+  }
+
+  const conflicts = new Set<string>();
+  const seen = new Set<string>();
+  for (const file of files) {
+    if (seen.has(file.path)) conflicts.add(file.path);
+    seen.add(file.path);
+  }
+  if (conflicts.size > 0) {
+    for (const path of [...conflicts].sort(comparePaths)) {
+      input.problems.report({
+        severity: 'error',
+        code: ExportProblemCodes.conflict,
+        file: path,
+        message: `Two layers write ${path}; a mod jar can hold only one file at that path.`,
+      });
+    }
+    return undefined;
+  }
+
+  return files;
+}
+
+/** What a GeckoLib build gives a content jar: its version and the file nested. */
+export interface ContentJarGeckolib {
+  version: string;
+  fileName: string;
+}
+
+/** What one loader's content jar ({@link runContentJar}) writes and says of its own. */
+export interface ContentJarLoader<G extends ContentJarGeckolib = ContentJarGeckolib> {
+  /** The exporter's id, written into `msm.export.json`. */
+  exporterId: string;
+  /** The folder nested jars go in, reserved for them. */
+  folder: string;
+  /** GeckoLib's build for the loader on this version, when there is one. */
+  geckolib: G | undefined;
+  /** The start of the sentence said when there is none, such as "Target x has no GeckoLib version". */
+  noGeckolib: string;
+  /** The runtime jar's name in words and the code reported when it cannot be nested. */
+  runtime: readonly [name: string, code: string];
+  /** The mod metadata of a project without an `msm:mod` element. */
+  defaultModJson: (dependsVersion: string) => JsonObject;
+  /** The loader's metadata files from the mod's `fabric.mod.json`; `undefined` stops the export. */
+  files: (modJson: JsonObject, jar: ContentJarNesting<G>) => OutputFile[] | undefined;
+}
+
+/** What one content jar nests and depends on. */
+export interface ContentJarNesting<G extends ContentJarGeckolib = ContentJarGeckolib> {
+  /** The `msm_runtime` floor of the dependency. */
+  dependsVersion: string;
+  /** The nested runtime's version. */
+  runtimeVersion: string;
+  /** The nested runtime's path, when it is nested. */
+  runtimePath: string | undefined;
+  /** GeckoLib, when a mob needs it. */
+  geckolib: G | undefined;
+  /** The nested GeckoLib's path, when it is nested. */
+  geckolibPath: string | undefined;
+}
+
+/**
+ * Builds one loader's content jar into `input.sink` (shared by the Fabric and NeoForge content
+ * jars, ADR 0159 D5): scripts first (a syntax error stops the export before any jar is read), the
+ * GeckoLib checks (ADR 0072 D5), the runtime and GeckoLib jars unless `separateRuntime` is set,
+ * the files of {@link assembleContentFiles} with the loader's metadata, the nested jars under the
+ * loader's folder and `msm.export.json` last.
+ *
+ * @param input - The exporter's input.
+ * @param options - Where the jars come from, the runtime version and the transpiler.
+ * @param loader - What the loader writes and says of its own.
+ */
+export async function runContentJar<G extends ContentJarGeckolib>(
+  input: ExporterInput,
+  options: FabricContentJarOptions,
+  loader: ContentJarLoader<G>,
+): Promise<void> {
+  // Scripts first: a syntax error stops the export before any jar is read.
+  // A Paper-only script (the Rules' Paper script, ADR 0144 A2) is not the Fabric jar's.
+  const transpiled = await transpileScripts(
+    input.files.filter((file) => isScriptFile(file) && !isPaperOnlyFile(file)),
+    options.transpileScript,
+    input.problems,
+  );
+  if (transpiled === undefined) return;
+
+  const runtimeVersion = options.runtimeVersion ?? input.meta.msmVersion;
+  // The `msm_runtime` floor in `depends`: scripts need SCRIPT_RUNTIME_MINIMUM or later.
+  const dependsVersion =
+    transpiled.length > 0 ? laterVersion(runtimeVersion, SCRIPT_RUNTIME_MINIMUM) : runtimeVersion;
+  const nest = input.options[SEPARATE_RUNTIME_OPTION] !== true;
+  if (loader.geckolib === undefined) {
+    // ADR 0072 D5: `auto` entities fall back to the vanilla renderer; `geckolib` ones stop.
+    let blocked = false;
+    for (const entry of entityRenderers(input.files)) {
+      if (entry.renderer === 'auto') {
+        input.problems.report({
+          severity: 'info',
+          code: ExportProblemCodes.entityVanillaRenderer,
+          file: entry.path,
+          message: `${loader.noGeckolib}, so entity ${entry.id} is exported without GeckoLib and drawn by the runtime's vanilla renderer (Molang, easings and sound or particle keyframes do not play).`,
+        });
+      } else if (entry.renderer === 'geckolib') {
+        blocked = true;
+        input.problems.report({
+          severity: 'error',
+          code: ExportProblemCodes.noGeckolibTarget,
+          file: entry.path,
+          message: `${loader.noGeckolib}, so a mod jar with entity ${entry.id} (renderer "geckolib") cannot be built for it. Choose the renderer "auto" or "vanilla", or target a version with GeckoLib.`,
+        });
+      }
+    }
+    if (blocked) return;
+  }
+  const geckolib = needsGeckolib(input.files, loader) ? loader.geckolib : undefined;
+
+  let runtimeBytes: Uint8Array | undefined;
+  if (nest) {
+    const runtime = await loadRuntime(options.loadRuntimeJar);
+    if ('reason' in runtime) {
+      input.problems.report({
+        severity: 'error',
+        code: loader.runtime[1],
+        message: `${loader.runtime[0]} jar cannot be nested: ${runtime.reason}. Build the runtime, or choose "Separate runtime and GeckoLib (for modpacks)".`,
+      });
+      return;
+    }
+    runtimeBytes = runtime.bytes;
+  }
+
+  let geckolibBytes: Uint8Array | undefined;
+  if (nest && geckolib !== undefined) {
+    geckolibBytes = await loadGeckolib(options.loadGeckolibJar);
+    if (geckolibBytes === undefined) {
+      input.problems.report({
+        severity: 'error',
+        code: ExportProblemCodes.geckolibMissing,
+        message: `GeckoLib ${geckolib.version} is needed for animated entities; connect to the internet once so MCSuperMods can download it.`,
+      });
+      return;
+    }
+  }
+
+  const nestedPath = nest
+    ? `${loader.folder}${MSM_RUNTIME_MOD_ID}-${runtimeVersion}.jar`
+    : undefined;
+  const geckolibPath =
+    geckolib !== undefined && geckolibBytes !== undefined
+      ? `${loader.folder}${geckolib.fileName}`
+      : undefined;
+  const files = assembleContentFiles(input, transpiled, loader, {
+    dependsVersion,
+    runtimeVersion,
+    runtimePath: nestedPath,
+    geckolib,
+    geckolibPath,
+  });
+  if (files === undefined) return;
+  const entries: { path: string; data: Uint8Array }[] = files.map((file) => ({
+    path: file.path,
+    data: outputFileBytes(file),
+  }));
+  if (nestedPath !== undefined && runtimeBytes !== undefined) {
+    entries.push({ path: nestedPath, data: runtimeBytes });
+  }
+  if (geckolibPath !== undefined && geckolibBytes !== undefined) {
+    entries.push({ path: geckolibPath, data: geckolibBytes });
+  }
+  entries.sort((a, b) => comparePaths(a.path, b.path));
+  for (const entry of entries) await input.sink.writeFile(entry.path, entry.data);
+
+  const manifest = exportManifest({
+    target: input.target,
+    meta: input.meta,
+    exporterId: loader.exporterId,
+    fileCount: entries.length,
+  });
+  await input.sink.writeFile(
+    EXPORT_MANIFEST_FILE,
+    outputFileBytes({ path: EXPORT_MANIFEST_FILE, contents: manifest, layer: 'msm' }),
+  );
 }
 
 /**
@@ -502,16 +799,7 @@ export function createFabricContentJarExporter(options: FabricContentJarOptions 
     id: FABRIC_CONTENT_JAR_EXPORTER_ID,
     displayName: 'Fabric mod jar',
     layers: ['resourcepack', 'datapack', 'msm'],
-    options: [
-      {
-        id: SEPARATE_RUNTIME_OPTION,
-        label: 'Separate runtime and GeckoLib (for modpacks)',
-        description:
-          'Leave msm_runtime and GeckoLib out of the jar. The modpack must then include both itself.',
-        type: 'boolean',
-        default: false,
-      },
-    ],
+    options: [SEPARATE_RUNTIME_EXPORTER_OPTION],
     async run(input: ExporterInput) {
       const fabric = input.target.fabric;
       if (fabric === undefined) {
@@ -522,201 +810,27 @@ export function createFabricContentJarExporter(options: FabricContentJarOptions 
         });
         return;
       }
-      // Scripts first: a syntax error stops the export before any jar is read.
-      // A Paper-only script (the Rules' Paper script, ADR 0144 A2) is not the Fabric jar's.
-      const transpiled = await transpileScripts(
-        input.files.filter((file) => isScriptFile(file) && !isPaperOnlyFile(file)),
-        options.transpileScript,
-        input.problems,
-      );
-      if (transpiled === undefined) return;
-
-      const runtimeVersion = options.runtimeVersion ?? input.meta.msmVersion;
-      // The `msm_runtime` floor in `depends`: scripts need SCRIPT_RUNTIME_MINIMUM or later.
-      const dependsVersion =
-        transpiled.length > 0
-          ? laterVersion(runtimeVersion, SCRIPT_RUNTIME_MINIMUM)
-          : runtimeVersion;
-      const nest = input.options[SEPARATE_RUNTIME_OPTION] !== true;
-      if (input.target.geckolib === undefined) {
-        // ADR 0072 D5: `auto` entities fall back to the vanilla renderer; `geckolib` ones stop.
-        let blocked = false;
-        for (const entry of entityRenderers(input.files)) {
-          if (entry.renderer === 'auto') {
-            input.problems.report({
-              severity: 'info',
-              code: ExportProblemCodes.entityVanillaRenderer,
-              file: entry.path,
-              message: `Target ${input.target.id} has no GeckoLib version, so entity ${entry.id} is exported without GeckoLib and drawn by the runtime's vanilla renderer (Molang, easings and sound or particle keyframes do not play).`,
-            });
-          } else if (entry.renderer === 'geckolib') {
-            blocked = true;
-            input.problems.report({
-              severity: 'error',
-              code: ExportProblemCodes.noGeckolibTarget,
-              file: entry.path,
-              message: `Target ${input.target.id} has no GeckoLib version, so a mod jar with entity ${entry.id} (renderer "geckolib") cannot be built for it. Choose the renderer "auto" or "vanilla", or target a version with GeckoLib.`,
-            });
-          }
-        }
-        if (blocked) return;
-      }
-      const geckolib = needsGeckolib(input.files, input.target) ? input.target.geckolib : undefined;
-
-      let runtimeBytes: Uint8Array | undefined;
-      if (nest) {
-        const runtime = await loadRuntime(options.loadRuntimeJar);
-        if ('reason' in runtime) {
-          input.problems.report({
-            severity: 'error',
-            code: ExportProblemCodes.runtimeMissing,
-            message: `The msm_runtime jar cannot be nested: ${runtime.reason}. Build the runtime, or choose "Separate runtime and GeckoLib (for modpacks)".`,
-          });
-          return;
-        }
-        runtimeBytes = runtime.bytes;
-      }
-
-      let geckolibBytes: Uint8Array | undefined;
-      if (nest && geckolib !== undefined) {
-        geckolibBytes = await loadGeckolib(options.loadGeckolibJar);
-        if (geckolibBytes === undefined) {
-          input.problems.report({
-            severity: 'error',
-            code: ExportProblemCodes.geckolibMissing,
-            message: `GeckoLib ${geckolib.version} is needed for animated entities; connect to the internet once so MCSuperMods can download it.`,
-          });
-          return;
-        }
-      }
-
-      const files: OutputFile[] = [];
-      let provided: OutputFile | undefined;
-      let packSettings: OutputFile | undefined;
-      let outside = 0;
-      // A version whose game draws signs from its sign atlas gets the boards' sources (B1382).
-      for (const file of withSignBoardAtlas(input.files, input.target)) {
-        // A game's Paper settings are for the Paper plugin alone (ADR 0134 D10): the Fabric
-        // runtime would warn about the unknown folder at every start.
-        if (isPaperOnlyFile(file)) continue;
-        if (file.layer === 'msm' && file.path === FABRIC_MOD_JSON_FILE) {
-          provided = file;
-          continue;
-        }
-        if (isScriptFile(file)) continue; // replaced by its transpiled .js below
-        const where = placement(file);
-        if (where === 'reserved') {
-          input.problems.report({
-            severity: 'error',
-            code: ExportProblemCodes.reservedPath,
-            file: file.path,
-            message: `${file.path} is written by the exporter; the ${file.layer} file at that path was not exported.`,
-          });
-          continue;
-        }
-        if (where === 'outside') {
-          if (file.layer === 'datapack' && file.path === MOD_PACK_MCMETA_FILE) {
-            packSettings = file;
-          }
-          outside++;
-          continue;
-        }
-        files.push(file);
-      }
-      files.push(...transpiled);
-      // ADR 0150 F5: the pack settings' filter takes Minecraft's files out here too (B1223 S6).
-      const jarMcmeta = modPackMcmeta(packSettings);
-      if (jarMcmeta !== undefined) outside--;
-      if (outside > 0) {
-        input.problems.report({
-          severity: 'info',
-          code: ExportProblemCodes.outsideJarFolders,
-          message: `${outside} resource or data pack file(s) outside assets/ and data/ (such as pack.mcmeta) are not needed in a mod jar and were left out.`,
-        });
-      }
-
-      let modJson: JsonObject;
-      if (provided === undefined) {
-        modJson = defaultFabricModJson({
-          projectName: input.projectName,
-          files: input.files,
-          fabric,
-          runtimeVersion: dependsVersion,
-        });
-      } else {
-        const parsed = modJsonContents(provided);
-        if (parsed === undefined) {
-          input.problems.report({
-            severity: 'error',
-            code: ExportProblemCodes.invalidModJson,
-            file: FABRIC_MOD_JSON_FILE,
-            message: `${FABRIC_MOD_JSON_FILE} from the msm:mod element is not a JSON object.`,
-          });
-          return;
-        }
-        modJson = parsed;
-      }
-      const nestedPath = nest ? nestedRuntimePath(runtimeVersion) : undefined;
-      let finalModJson = withRuntime(modJson, dependsVersion, nestedPath);
-      const geckolibPath =
-        geckolib !== undefined && geckolibBytes !== undefined
-          ? nestedGeckolibPath(geckolib)
-          : undefined;
-      if (geckolib !== undefined) {
-        finalModJson = withGeckolib(finalModJson, geckolib, geckolibPath);
-      }
-      files.push({ path: FABRIC_MOD_JSON_FILE, contents: finalModJson, layer: 'msm' });
-      if (jarMcmeta !== undefined) {
-        files.push({ path: MOD_PACK_MCMETA_FILE, contents: jarMcmeta, layer: 'datapack' });
-        const filterTag = filterKeeperTag(
-          files.map((file) => file.path),
-          finalModJson,
-        );
-        if (filterTag !== undefined) files.push(filterTag);
-      }
-
-      const conflicts = new Set<string>();
-      const seen = new Set<string>();
-      for (const file of files) {
-        if (seen.has(file.path)) conflicts.add(file.path);
-        seen.add(file.path);
-      }
-      if (conflicts.size > 0) {
-        for (const path of [...conflicts].sort(comparePaths)) {
-          input.problems.report({
-            severity: 'error',
-            code: ExportProblemCodes.conflict,
-            file: path,
-            message: `Two layers write ${path}; a mod jar can hold only one file at that path.`,
-          });
-        }
-        return;
-      }
-
-      files.sort((a, b) => comparePaths(a.path, b.path));
-      const entries: { path: string; data: Uint8Array }[] = files.map((file) => ({
-        path: file.path,
-        data: outputFileBytes(file),
-      }));
-      if (nestedPath !== undefined && runtimeBytes !== undefined) {
-        entries.push({ path: nestedPath, data: runtimeBytes });
-      }
-      if (geckolibPath !== undefined && geckolibBytes !== undefined) {
-        entries.push({ path: geckolibPath, data: geckolibBytes });
-      }
-      entries.sort((a, b) => comparePaths(a.path, b.path));
-      for (const entry of entries) await input.sink.writeFile(entry.path, entry.data);
-
-      const manifest = exportManifest({
-        target: input.target,
-        meta: input.meta,
+      await runContentJar(input, options, {
         exporterId: FABRIC_CONTENT_JAR_EXPORTER_ID,
-        fileCount: entries.length,
+        folder: NESTED_JARS_FOLDER,
+        geckolib: input.target.geckolib,
+        noGeckolib: `Target ${input.target.id} has no GeckoLib version`,
+        runtime: ['The msm_runtime', ExportProblemCodes.runtimeMissing],
+        defaultModJson: (dependsVersion) =>
+          defaultFabricModJson({
+            projectName: input.projectName,
+            files: input.files,
+            fabric,
+            runtimeVersion: dependsVersion,
+          }),
+        files: (modJson, jar) => {
+          let finalModJson = withRuntime(modJson, jar.dependsVersion, jar.runtimePath);
+          if (jar.geckolib !== undefined) {
+            finalModJson = withGeckolib(finalModJson, jar.geckolib, jar.geckolibPath);
+          }
+          return [{ path: FABRIC_MOD_JSON_FILE, contents: finalModJson, layer: 'msm' }];
+        },
       });
-      await input.sink.writeFile(
-        EXPORT_MANIFEST_FILE,
-        outputFileBytes({ path: EXPORT_MANIFEST_FILE, contents: manifest, layer: 'msm' }),
-      );
     },
   };
 }
