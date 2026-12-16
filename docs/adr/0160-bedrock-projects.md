@@ -1,8 +1,8 @@
 # ADR 0160: Bedrock projects: start a mod for Bedrock and see what Bedrock takes while you build it
 
-Drafted by the orchestrator on 2026-12-15 beside ADR 0158 (older Minecraft versions, written by another orchestrator at the same time) and ADRs [0159](0159-neoforge.md), [0161](0161-plugin-and-template-catalogue.md) and [0162](0162-working-together.md). The user's word of 2026-12-15, "do all of them", answered a list of five things to make next; this is the third. No plan is written yet: the four ADRs get a plan each, one after another, after ADR 0158's plan, and each plan starts with a spike. Docs only; nothing here is built.
+Drafted by the orchestrator on 2026-12-15 beside ADR 0158 (older Minecraft versions, written by another orchestrator at the same time) and ADRs [0159](0159-neoforge.md), [0161](0161-plugin-and-template-catalogue.md) and [0162](0162-working-together.md). The user's word of 2026-12-15, "do all of them", answered a list of five things to make next; this is the third. The four ADRs get a plan each, one after another, after ADR 0158's plan, and each plan starts with a spike. **Planned 2026-12-16 in `docs/PLAN-bedrock-projects.md` (B1425): briefs B1426 to B1444, reserves B1445 to B1449; the choices the plan settles are marked "as planned" below.** Docs only; nothing here is built.
 
-**Status: Proposed (2026-12-15).**
+**Status: Proposed (2026-12-15); planned 2026-12-16 (B1425).**
 
 ## Context
 
@@ -24,12 +24,15 @@ Drafted by the orchestrator on 2026-12-15 beside ADR 0158 (older Minecraft versi
 
 A project gains **`settings['msm.edition']`**: `"java"` (the default when absent, so every mod made so far is unchanged), `"bedrock"` or `"both"`. A Bedrock project is still a project with a Java target, which pairs with the Bedrock version as today; everything below reads that pairing. ADR 0155 D2 stands; it is amended only to say that a project may be **made for** Bedrock, which changes what the editor offers and says first, not what the project is. Version facts stay in each target's `bedrock-addon-facts/`.
 
+**As planned (B1425):** a Bedrock project is a setting over a Java target, neither a target nor a kind. `msm.edition` is one string read by `projectEdition(settings)` in `packages/core/src/project/edition.ts` (the key in `edition-setting.ts`, the pattern of `msm.loaders`); an unknown value reads as `"java"` with the warning `project.edition-unknown`. A Bedrock or Both project starts on the default target among those with Bedrock add-on facts (chosen by presence, never by id; `mc-26.4` today), its version picker names the paired Bedrock version first ("For Bedrock 1.26.60, made with Minecraft Java 26.4") with the Java version under **More options**, and a move to a target without Bedrock facts (`mc-1.21.11`) is refused in words. `msm.loaders` is untouched: a Both project's Java side keeps its loaders. The spike's BPQ12 confirms or moves this.
+
 Why not a Bedrock target after all: the reasons of ADR 0155 D2 hold, and the request is about seeing Bedrock's limits while building, which a setting over the existing pairing gives without a second set of Studios, migrations and a Try it for Bedrock. Why not a separate app mode: ADR 0130 removed modes; one setting that each part of the editor reads is the pattern of the version picker.
 
 ### D2. Starting a mod for Bedrock
 
 - **New project** asks **Which Minecraft is it for?**: **Java** (Windows, Mac and Linux computers, with mods), **Bedrock** (phones, tablets, consoles and Windows), **Both**. Plain words, one line each. Home's **What do you want to make?** gains "a Bedrock add-on" as a search phrase that starts one.
 - **Starters for Bedrock**: the library's starters and examples whose export leaves nothing out on Bedrock are marked **Works on Bedrock** (computed by the library's existing floor test, so the mark cannot drift), and a Bedrock project's New project shows those first. Three to five new starters made for Bedrock (a block set, a tool and armour set, a mob with spawn rules, a crafting set, a structure) join the library (BPQ8 counts what exists).
+- **As planned (B1425):** **Works on Bedrock** means nothing left out (the floor's 73 entries on each target today), not "whole" (5); an entry that goes with changes is marked **Goes with changes**. The tool writes the marks (`tools/check-bedrock-addon --library --write-marks`) into `packages/plugins/library/src/bedrock-marks.json` and `floor.test.ts` checks them, since the library may not import the exporter (`tools/check-deps/layers.json`). The new starters are brief B1440, chosen by BPQ8.
 - **The Creator's flows** in a Bedrock project show the flows whose result leaves nothing out; the others sit under **Java only** with the reason.
 - **Change an existing mod's edition** in Pack settings; turning a Java mod into a Bedrock one lists, before it applies, what Bedrock will leave out (the existing plan of the exporter), and changes nothing in the mod's elements.
 
@@ -42,6 +45,8 @@ Why not a Bedrock target after all: the reasons of ADR 0155 D2 hold, and the req
 - **The status bar** shows the whole add-on's count: "Bedrock: 41 things go, 3 with changes, 2 left out", opening What Bedrock gets. It is computed by the same `plan` the export runs (ADR 0155 D8 and D12), debounced, in main, so what the editor says is what the files hold.
 - **The element list** marks a Java-only element in a Bedrock project with a small badge and its reason in the tooltip.
 
+- **As planned (B1425):** the renderer keeps each element's Bedrock lowering in a cache keyed by the element's content and sends what changed over a new `bedrockExport:projectPlan` channel; main keeps the last plan and re-plans only the changed elements if BPQ2 finds a whole plan misses 1 s; the export dialog's `plan` is unchanged. The plan's store starts only in a Bedrock or Both project, so a Java project makes no request.
+
 ### D4. Bedrock's own things a project can hold
 
 A mod made for Bedrock should not stop at what Java and Bedrock share:
@@ -49,11 +54,13 @@ A mod made for Bedrock should not stop at what Java and Bedrock share:
 - **Bedrock extras** for an element (**More options > Bedrock only** in the block, item and mob Studios): Bedrock components and values added to the element's Bedrock file, kept as a new kind **`msm:bedrock_extras`** (`for`: the element's id; `file`: which of its Bedrock files; `merge`: the JSON merged into it, keys sorted), so Java's element schemas are untouched. Component names and their value shapes are checked against the facts (BPQ3); an unknown component is a warning, not a refusal. The On Bedrock tab shows the merged file; Java ignores the kind: `lower` writes nothing, and a Java export's report lists it under **Bedrock only**.
 - **A Bedrock file of your own** (`msm:bedrock_file`): any behaviour or resource pack file by its pack and path, as text or JSON, exported as written after the same path and identifier checks as the assembler's. It is the "kept as is" of ADR 0151 for Bedrock: a file MSM has no Studio for still travels with the add-on. Its live view is the file's text, and for JSON files the On Bedrock view of the file type when the tab has one.
 - **Bring in a Bedrock pack into a Bedrock project**: a behaviour pack's blocks, items, mobs, functions and other files come in as `msm:bedrock_file` elements, byte for byte, with What this pack does listing them (amends vetoable default R-h for Bedrock projects only; a Java project keeps R-h). Its resource pack comes in as R4 says. A `.mcaddon` exported by MSM comes back with its elements as they were made (the round trip), and only what is not MSM's own becomes Bedrock files.
+- **As planned (B1425):** both kinds live in one new plugin, `@msm/plugin-bedrock` (`packages/plugins/bedrock/`), unless BPQ9's sizes say otherwise (D6's last line). A Bedrock file of your own is `{ pack, path, text }`, text so a brought-in file goes back byte for byte; a binary behaviour-pack file, if BPQ4 finds any, is kept as `kept/bedrock/<pack>/<path>` by ADR 0151's kept route.
 - **Left out of this ADR**: Bedrock's Script API (reserve B1323, its own spike and ADR), particles (B1325), world generation (B1326), block types that need code (B1324). A Bedrock project offers them only as Bedrock files of your own.
 
 ### D5. Testing on Bedrock
 
 - **Test in Bedrock** (Windows only; the toolbar's Play in a Bedrock project): MSM writes the add-on's two packs as folders into the development pack folders of the user's Bedrock (found through the paths in the facts, BPQ6; the user may choose another folder in Settings > **Bedrock**), where Bedrock reads them without a version change, then opens Minecraft Bedrock by its registered link (BPQ7). The first time, MSM says in words how to switch the packs on in a world; **Put it in a Bedrock world…** writes the pack references into a closed world's `world_behavior_packs.json` and `world_resource_packs.json` (a backup first, as Copy a building's writes into a save, ADR 0145), so after that one world always has the mod's newest files. No Bedrock file is read beyond those two lists and the world's name (ADR 0146's reader).
+- **As planned (B1425):** the development pack folders are facts of a computer, not of a version, so they join the worlds folders in `@msm/interop` `bedrock/locations.ts` (ADR 0146 A7's rule, after ADR 0019), not the targets' facts as "the paths in the facts" above first said; a folder chosen in Settings > **Bedrock** wins. MSM replaces only its own earlier pack folders (found by the manifest's UUID) and writes a world's pack lists after a backup of both files, never removing another entry. The door is tested on Linux through an injected platform and made-up folders, and in e2e through `MSM_E2E_BEDROCK_DEV_DIR`.
 - **Reload**: Bedrock reads development packs when a world is opened, so **Reload** writes the folders and says "Leave the world and open it again in Bedrock". MSM does not drive the Bedrock game.
 - **Try it** stays MSM's Java-shaped preview and says so in a line in a Bedrock project ("Try it shows Java's behaviour; Bedrock can look and act a little differently"); a Bedrock Try it is not planned.
 - On other systems (Mac, Linux), **Test in Bedrock** is replaced by **Export for Bedrock…** with a line saying the add-on opens on any device where Bedrock can import it.
@@ -65,6 +72,7 @@ One minor (the next free one when the brief merges), every member `@experimental
 - **`BedrockLeftOut.at?`**: a JSON pointer into the element's data (and `section?`, a Studio section id) for the part left out or changed, so a Studio can mark the field. Built-in kinds give it for every left-out part they name; a part without it is noted at the Studio's head.
 - **`ElementKind.bedrockSupport?`**: `"full" | "partial" | "none"`, the kind's static answer for the Add dialog and the Creator, so nothing has to be lowered to sort a list. A kind without it is `"partial"` when it has `lowerBedrock`, else `"none"`.
 - **`ProjectEdition`** (`"java" | "bedrock" | "both"`) and its reading from `settings`, in the context that templates, starters and validators get, so a plugin's template can give a Bedrock-shaped default (`TemplateContext.edition?`).
+- **As planned (B1425):** **1.56.0** (ADR 0159 took 1.55.0), added once by brief B1429, with three members this list did not name: `at?` on a `BedrockRef`'s `$msm` object (copied into the part the exporter leaves out when a reference has no answer), `ValidationInput.edition?` (validators get the edition beside templates), and in `BedrockAddonFacts` `components?` (blocks', items' and entities' component names with their value kind, enumeration and range, BPQ3) and `behaviourFiles?` (the behaviour-pack file types MSM has no element for and their checks, BPQ4). The development folders are interop's (D5 as planned), not a plugin API member.
 - The two kinds of D4 belong to the Bedrock-aware plugins (`@msm/plugin-blocks-items` for extras, a new `bedrock` group in `@msm/plugin-resourcepack` or its own plugin for files; BPQ9 decides, by size).
 
 ### D7. Where the work runs
@@ -85,12 +93,13 @@ Search words ("bedrock project", "make a bedrock add-on", "bedrock only", "works
 - Renderer: at most +60 KB. `app.asar`: at most +30 KB.
 - Time: the status bar's plan within 1 s for a 300-element project; a field note within 300 ms of an edit (ADR 0155 D17's tab budget).
 - e2e: one spec file, `bedrock-project-path`.
+- **As planned (B1425):** the first guesses above are amended from what the last five plans spent (ADRs 0151's reserves, 0152, 0153, 0155 and 0159 each overran its first-paint share by about 2,200 to 5,600 bytes; ADR 0155's renderer took +115 KB and its `app.asar` +275 KB with the renderer's chunks): first paint at most **+5,000** bytes (five first-paint files touched: `App.tsx`, the Add dialog, Things to fix, the status bar, the toolbar; the question itself is in the lazy New project), renderer at most **+110 KB** (lazy), `app.asar` at most **+180 KB**, which holds the renderer's +110 KB and main's +70 KB (40 KB of it the facts' new members, one copy a target). The shares by brief are in the plan's section 3 and sum to these totals. Measured at `426d7f97`: first paint 5,709,060 (stop line 5,767,168), renderer 23,693,666 (stop line 23,907,532), `app.asar` 35,678,136 at ADR 0159's close (stop line 36,700,160); after the plan 53,108, 101,226 and 837,704 bytes are left for ADRs 0161 and 0162. The AI prompt: +300 characters.
 
 ### D11. What does not change
 
 Java projects (no edition set) look and behave exactly as today. Export for Bedrock, its report and its files for a Java project are unchanged; a Bedrock project's export is the same function with Bedrock extras and Bedrock files added. Every Java export of a Bedrock project still works.
 
-## The spike's questions (BPQ1 to BPQ10)
+## The spike's questions (BPQ1 to BPQ13)
 
 - **BPQ1** For each built-in kind with `lowerBedrock`, can every left-out part name its place in the element's data (`at`), and which need the lowering's code changed to do so.
 - **BPQ2** The cost of planning a whole project in main after each edit: time for the sample add-on and a 300-element project, and whether planning only the changed elements with a cached rest is needed.
@@ -102,6 +111,9 @@ Java projects (no edition set) look and behave exactly as today. Export for Bedr
 - **BPQ8** How many of the library's starters, examples and Creator flows leave nothing out today on each target, and which new Bedrock starters fill the gaps.
 - **BPQ9** Where the two new kinds belong, by the plugins' chunk sizes.
 - **BPQ10** Whether `world_behavior_packs.json` and `world_resource_packs.json` with the packs' UUIDs and versions are all a world needs to load development packs, on the user's check.
+- **BPQ11** (added as planned, B1425) Bedrock tooling a Linux container can run: Bedrock Dedicated Server for Linux at or after the paired version (its version, download terms and whether they allow an automated local check, all "(verify at implementation)"), run in the scratchpad only once the user has agreed to its terms (an agent never accepts them), whether it loads the sample add-on from a world's pack lists and reports content errors; Microsoft's Creator Tools command line if an MIT package validates add-ons offline; and what is checked offline instead. It keeps the plan's server brief B1441 or moves it to reserve B1445.
+- **BPQ12** (added as planned, B1425) What "a Bedrock project" is in the model: every place that reads the project's targets (the version picker, Upgrade project target, migrations, Play, Try it, the export doors) and what each does under D1 as planned; anything a Bedrock project needs that a setting over a Java target does not give.
+- **BPQ13** (added as planned, B1425) Sizes: the field notes' machinery, the marks' data, the facts' new members and the new plugin's chunk, against the plan's shares.
 
 ## Risks
 

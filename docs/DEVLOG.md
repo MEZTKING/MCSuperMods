@@ -24107,3 +24107,22 @@ Next
 
 **Next**
 - CI on every leg, then the 1.5.40 cut.
+
+## 2026-12-16 — orchestrator — plan Bedrock projects (ADR 0160)
+
+**What**
+- `docs/PLAN-bedrock-projects.md` (B1425): the plan for [ADR 0160](adr/0160-bedrock-projects.md), the third item of the user's "do all of them" list of 2026-12-15. Section 1 the goal, what was checked at `426d7f97` (C1 to C8), the room measured from an empty `app/out` and how the last five plans spent their shares (H); 2 exit criteria E1 to E13, decisions D-a to D-h and the user's nine questions; 3 the rules and budgets; 4 waves and owners; 5 the briefs; 6 reserves; 7 notes.
+- Waves: P0 the spike B1426 (BPQ1 to BPQ10, with BPQ11 Bedrock tooling in a Linux container, BPQ12 what a Bedrock project is in the model and BPQ13 sizes) and B1427 (`msm.edition` in `@msm/core`, **Which Minecraft is it for?**, Pack settings); P0b the fold B1428; P1 B1429 (plugin API 1.56.0: `BedrockLeftOut.at?` and `section?`, `bedrockSupport`, `ProjectEdition`, the references' `at`, the facts' component shapes and behaviour-pack file types) and B1430 (`@msm/interop`: development packs and a world's pack lists); P2 B1431 (`at` in every built-in lowering and the exporter), B1432 (the project's plan in main), B1433 (`@msm/plugin-bedrock`: `msm:bedrock_extras`, `msm:bedrock_file`, the assembler); P3 B1435 (Works on Bedrock marks, the Add dialog, the Creator), B1436 (field notes, Things to fix, names as you type), B1437 (the status bar, the badge, the tabs, Try it's line), B1438 (Bedrock only and the Bedrock file Studio); P4 B1434 (Test in Bedrock), B1439 (a Bedrock pack into a Bedrock project, the round trip), B1440 (new starters), B1441 (a Bedrock Dedicated Server check, only if the fold keeps it); G B1442 (e2e) and B1443 (guide, search, AI); C B1444.
+- ADR 0160 stays Proposed, with "as planned" lines in D1 (the setting's reader, the starting target, the picker's words, `msm.loaders`), D2 (the marks), D3 (the plan's route), D4 (the plugin, text storage), D5 (the folders as computer facts), D6 (1.56.0 and three more members) and D10 (the budgets), and BPQ11 to BPQ13. ROADMAP's section lists the waves; HANDOFF's state line and "Next" item 0 point at the plan.
+- Measured at `426d7f97`: first paint 5,709,060 bytes, renderer 23,693,666 (`pnpm --filter @msm/app build`, `tools/check-size`); `app.asar` taken from ADR 0159's close (35,678,136).
+
+**Decisions**
+- A Bedrock project is a setting over a Java target, not a target or a kind (D-b); it starts on the default target with Bedrock facts, chosen by presence, and a move to a target without them is refused.
+- Bedrock's development folders join the worlds folders in `@msm/interop` `bedrock/locations.ts` as computer facts (ADR 0146 A7's rule), amending ADR 0160 D5's "paths in the facts".
+- Budgets from measured overruns rather than ADR 0160 D10's guesses: first paint +5,000 (D10 said +2,000; the last five plans overran theirs by about 2,200 to 5,600 bytes), renderer +110 KB, `app.asar` +180 KB with the renderer's chunks; the shares sum to these totals.
+- No runtime change and no Gradle brief; the only server brief is conditional on the user agreeing to Bedrock Dedicated Server's terms, which no agent accepts for the user.
+- Parallel briefs share no file: Test in Bedrock waits for wave P4 because the IPC files and `App.tsx` are held in P2 and P3.
+
+**Next**
+- Ask the user whether they agree to Bedrock Dedicated Server's terms for a local check in the scratchpad (BPQ11); run wave P0 (B1426, B1427), then fold the spike (B1428) before wave P1.
+- ADR 0161's plan should start by measuring the renderer's room (101,226 bytes left after this plan) and trim or ask for an ADR 0126 amendment with numbers.
