@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.TallFlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -26,7 +25,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * default) bone meal drops a copy of the plant, as tall flowers; with {@code "none"} the plant takes no bone meal, as tall
  * grass.
  */
-public class MsmTallPlantBlock extends TallFlowerBlock implements DrivenBlock {
+public class MsmTallPlantBlock extends VersionedBlocks.TallFlower implements DrivenBlock {
     private final BlockBehaviourDriver driver;
 
     private final boolean dropsCopy;
@@ -43,8 +42,8 @@ public class MsmTallPlantBlock extends TallFlowerBlock implements DrivenBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
-        return dropsCopy && super.isValidBonemealTarget(level, pos, state, source);
+    protected boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
+        return dropsCopy && super.canBonemeal(level, pos, state, bonemeal);
     }
 
     // Events and triggers: delegated to the driver after vanilla's own behaviour (ADR 0067 D3, D4).

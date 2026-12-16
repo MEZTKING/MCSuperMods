@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.registry.types;
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.types.GrowingPlantFields;
 import dev.mcsupermods.runtime.registry.BlockBehaviourDriver;
+import dev.mcsupermods.runtime.registry.BuildHeight;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.SmallDripleafBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -36,7 +36,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * {@code grows_into} that is not a registered project big dripleaf leaves bone meal without effect (the validators
  * report it).
  */
-public class MsmSmallDripleafBlock extends SmallDripleafBlock implements DrivenBlock {
+public class MsmSmallDripleafBlock extends VersionedBlocks.SmallDripleaf implements DrivenBlock {
     /** The highest a small dripleaf grows into (our own number; verify at implementation). */
     static final int MAX_GROWN_HEIGHT = 4;
 
@@ -61,17 +61,17 @@ public class MsmSmallDripleafBlock extends SmallDripleafBlock implements DrivenB
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
+    protected boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         return bigLeaf().isPresent();
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected boolean bonemealSucceeds(Level level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected void bonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         Optional<MsmBigDripleafBlock> found = bigLeaf();
         if (found.isEmpty()) {
             return;
@@ -98,7 +98,7 @@ public class MsmSmallDripleafBlock extends SmallDripleafBlock implements DrivenB
 
     private static boolean room(LevelReader level, BlockPos at) {
         BlockState state = level.getBlockState(at);
-        return level.isInsideBuildHeight(at) && (state.isAir() || state.is(net.minecraft.world.level.block.Blocks.WATER)
+        return BuildHeight.inside(level, at) && (state.isAir() || state.is(net.minecraft.world.level.block.Blocks.WATER)
                 && state.getFluidState().isSource());
     }
 

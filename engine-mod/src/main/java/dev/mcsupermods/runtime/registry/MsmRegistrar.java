@@ -5,8 +5,8 @@ import dev.mcsupermods.runtime.components.BlockComponents;
 import dev.mcsupermods.runtime.components.ItemComponents;
 import dev.mcsupermods.runtime.events.Action;
 import dev.mcsupermods.runtime.events.EventRunner;
-import dev.mcsupermods.runtime.events.ParticleSpecs;
 import dev.mcsupermods.runtime.events.Events;
+import dev.mcsupermods.runtime.events.ParticleSpecs;
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.BlockType;
 import dev.mcsupermods.runtime.loader.DefinitionException;
@@ -31,41 +31,15 @@ import dev.mcsupermods.runtime.registry.portal.PortalLighting;
 import dev.mcsupermods.runtime.registry.portal.PortalTravel;
 import dev.mcsupermods.runtime.registry.types.BlockTypes;
 import dev.mcsupermods.runtime.registry.types.Companions;
-import dev.mcsupermods.runtime.registry.weathering.Weathering;
 import dev.mcsupermods.runtime.registry.types.MsmPortalBlock;
+import dev.mcsupermods.runtime.registry.weathering.Weathering;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
-import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.ItemUseAnimation;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.MaceItem;
-import net.minecraft.world.item.component.BlocksAttacks;
-import net.minecraft.world.item.component.ChargedProjectiles;
-import net.minecraft.world.item.component.Consumable;
-import net.minecraft.world.item.component.Consumables;
-import net.minecraft.world.item.component.DeathProtection;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.component.UseRemainder;
-import net.minecraft.world.item.component.Weapon;
-import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
-import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
-import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -77,13 +51,34 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.DeathProtection;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.Weapon;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ClearAllStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
@@ -776,7 +771,8 @@ public final class MsmRegistrar {
 
     /**
      * {@code cooldown_seconds} as {@code use_cooldown}, {@code converts_to} as {@code use_remainder}; the remainder item
-     * is looked up once registries are complete (it may be another mod's or a later definition's item).
+     * is looked up once registries are complete (it may be another mod's or a later definition's item; version seam
+     * {@link DelayedComponents}).
      */
     private static Item.Properties consumableExtras(Item.Properties props, RawDefinition raw, ItemComponents.Consumable spec) {
         if (spec.cooldownSeconds().isPresent() && spec.cooldownSeconds().get() > 0) {
@@ -784,14 +780,14 @@ public final class MsmRegistrar {
         }
         if (spec.convertsTo().isPresent()) {
             Identifier remainder = spec.convertsTo().get();
-            props = props.delayedComponent(DataComponents.USE_REMAINDER, provider -> {
+            props = DelayedComponents.delayed(props, raw.id(), DataComponents.USE_REMAINDER, provider -> {
                 Optional<Item> item = BuiltInRegistries.ITEM.getOptional(remainder);
                 if (item.isEmpty() || item.get() == Items.AIR) {
                     MsmRuntime.LOGGER.error("[{}] {}: msm:consumable: unknown converts_to item {}; nothing is left over", MsmRuntime.MOD_ID,
                             raw.describe(), remainder);
                     return null;
                 }
-                return new UseRemainder(new ItemStackTemplate(item.get()));
+                return ItemStackTemplates.useRemainder(item.get());
             });
         }
         return props;
@@ -825,31 +821,19 @@ public final class MsmRegistrar {
 
     /**
      * {@code msm:shield} (ADR 0044 D3) as vanilla's shield setup: {@code blocks_attacks} (a plain item with it blocks;
-     * {@code Item.use} starts using it), 336 durability, enchantable 1, off-hand equippable without swapping, the shield sounds. The
-     * component is delayed like vanilla's because {@code bypassed_by} is a tag of the data pack registry
-     * {@code damage_type}.
+     * {@code Item.use} starts using it), 336 durability, enchantable 1, off-hand equippable without swapping, the shield sounds.
+     * {@code bypassed_by} is a tag of the data pack registry {@code damage_type} (version seam {@link BlocksAttacksComponent}).
      */
     static Item.Properties shield(Item.Properties props, RawDefinition raw, ItemComponents.Shield spec) {
         TagKey<DamageType> bypass = TagKey.create(Registries.DAMAGE_TYPE,
                 spec.bypassedBy().orElse(Identifier.withDefaultNamespace("bypasses_shield")));
         Holder<SoundEvent> blockSound = SoundEvents.SHIELD_BLOCK;
         Holder<SoundEvent> breakSound = SoundEvents.SHIELD_BREAK;
-        return props.durability(336)
+        props = props.durability(336)
                 .enchantable(1) // vanilla's shield has none; B186's lowering adds the enchanting tags (unbreaking, mending)
                 .equippableUnswappable(EquipmentSlot.OFFHAND)
-                .component(DataComponents.BREAK_SOUND, breakSound)
-                .delayedComponent(DataComponents.BLOCKS_ATTACKS, provider -> {
-                    Optional<HolderSet<DamageType>> bypassedBy = provider.lookupOrThrow(Registries.DAMAGE_TYPE).get(bypass)
-                            .map(set -> (HolderSet<DamageType>) set);
-                    if (bypassedBy.isEmpty()) {
-                        MsmRuntime.LOGGER.warn("[{}] {}: msm:shield: unknown damage type tag #{}; nothing bypasses the block",
-                                MsmRuntime.MOD_ID, raw.describe(), bypass.location());
-                    }
-                    return new BlocksAttacks(spec.blockDelaySeconds(), spec.disableCooldownScale(),
-                            List.of(new BlocksAttacks.DamageReduction(90.0f, Optional.empty(), 0.0f, spec.damageReduction())),
-                            new BlocksAttacks.ItemDamageFunction(3.0f, 1.0f, 1.0f), bypassedBy, Optional.of(blockSound),
-                            Optional.of(breakSound));
-                });
+                .component(DataComponents.BREAK_SOUND, breakSound);
+        return BlocksAttacksComponent.apply(props, raw.describe(), spec, bypass, blockSound, breakSound);
     }
 
     private static void warn(List<String> warnings, String message) {
@@ -1073,8 +1057,7 @@ public final class MsmRegistrar {
         TABS.add(new LateCheck(raw.describe(), "creative_tab", tab));
         // Tabs are resolved by key when the tab is built; an unknown key never fires (checked after start-up).
         // A project tab (ADR 0096 D2) resolves to its registered id; any other id is used as written.
-        CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, MsmCreativeTabs.resolve(tab).orElse(tab)))
-                .register(output -> output.accept(item));
+        CreativeTabEvents.add(ResourceKey.create(Registries.CREATIVE_MODE_TAB, MsmCreativeTabs.resolve(tab).orElse(tab)), item);
     }
 
     /**

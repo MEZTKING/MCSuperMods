@@ -159,9 +159,8 @@ public final class MsmEntityRegistrar {
         SpawnPlacementType placement = spawn == null ? SpawnPlacementTypes.ON_GROUND : placement(spawn.placement());
         Heightmap.Types heightmap = spawn == null ? Heightmap.Types.MOTION_BLOCKING_NO_LEAVES : heightmap(spawn.heightmap());
         SpawnPlacements.SpawnPredicate<T> rule = rule(spawn == null ? EntityDefinition.Rule.MOB : spawn.rule());
-        EntityType.Builder<T> builder = FabricEntityType.Builder.createMob(factory, category(def.category()), mob -> mob
-                        .defaultAttributes(() -> attributes(def.components()))
-                        .spawnPlacement(placement, heightmap, rule))
+        EntityType.Builder<T> builder = FabricEntityType.Builder.createMob(factory, category(def.category()), mob -> MobSpawnPlacement.set(
+                        mob.defaultAttributes(() -> attributes(def.components())), placement, heightmap, rule))
                 .sized(def.size().width(), def.size().height());
         if (def.eyeHeight().isPresent()) {
             builder = builder.eyeHeight(def.eyeHeight().get());

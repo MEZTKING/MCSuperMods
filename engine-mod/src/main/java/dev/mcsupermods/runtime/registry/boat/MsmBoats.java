@@ -7,13 +7,13 @@ import dev.mcsupermods.runtime.loader.DefinitionException;
 import dev.mcsupermods.runtime.loader.ItemDefinition;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.registry.CreativeTabEvents;
 import dev.mcsupermods.runtime.registry.Dispensing;
 import dev.mcsupermods.runtime.registry.MsmCreativeTabs;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -149,9 +149,8 @@ public final class MsmBoats {
                 Dispensing.registerBoat(chest, boat.chest().get());
                 ids.add(boat.chestId().orElseThrow());
                 // After MsmRegistrar's listener for the boat item, so the chest boat comes right after it.
-                boat.tab().ifPresent(tab -> CreativeModeTabEvents.modifyOutputEvent(
-                        ResourceKey.create(Registries.CREATIVE_MODE_TAB, MsmCreativeTabs.resolve(tab).orElse(tab)))
-                        .register(output -> output.accept(chest)));
+                boat.tab().ifPresent(tab -> CreativeTabEvents.add(
+                        ResourceKey.create(Registries.CREATIVE_MODE_TAB, MsmCreativeTabs.resolve(tab).orElse(tab)), chest));
             }
         }
         // Errors and warnings of itemFor went into MsmRegistrar's lists (and the report) with the item.

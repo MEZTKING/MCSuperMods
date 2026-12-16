@@ -4,6 +4,10 @@ import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.BlockType;
 import dev.mcsupermods.runtime.registry.BlockSetTypes;
 import dev.mcsupermods.runtime.registry.MsmBlock;
+import dev.mcsupermods.runtime.registry.PushReactions;
+import dev.mcsupermods.runtime.registry.VanillaEntityTypes;
+import dev.mcsupermods.runtime.registry.ViewBlocking;
+import dev.mcsupermods.runtime.registry.WoodTypes;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -13,13 +17,10 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.phys.AABB;
 
 /**
  * The block class and vanilla {@code Properties} of each block type (ADR 0067 D4). The {@code Properties} below are the
@@ -67,22 +68,22 @@ public final class BlockTypes {
     /** The definition's properties plus the family's own vanilla ones. */
     public static BlockBehaviour.Properties properties(BlockType type, BlockBehaviour.Properties props) {
         return switch (type) {
-            case STAIRS, SLAB -> props.isViewBlocking(BlockTypes::nearPlaneIntersectsOutline);
+            case STAIRS, SLAB -> ViewBlocking.nearPlaneIntersectsOutline(props);
             case WALL, FENCE, FENCE_GATE -> props.forceSolidOn();
             case PANE -> props.noOcclusion();
-            case DOOR -> props.noOcclusion().pushReaction(PushReaction.POPPED);
+            case DOOR -> props.noOcclusion().pushReaction(PushReactions.POPPED);
             case TRAPDOOR -> props.noOcclusion().isValidSpawn((state, level, pos, entityType) -> false);
-            case BUTTON -> props.noCollision().pushReaction(PushReaction.POPPED);
-            case PRESSURE_PLATE -> props.forceSolidOn().noCollision().pushReaction(PushReaction.POPPED);
-            case CROP, SAPLING -> props.noCollision().randomTicks().pushReaction(PushReaction.POPPED);
+            case BUTTON -> props.noCollision().pushReaction(PushReactions.POPPED);
+            case PRESSURE_PLATE -> props.forceSolidOn().noCollision().pushReaction(PushReactions.POPPED);
+            case CROP, SAPLING -> props.noCollision().randomTicks().pushReaction(PushReactions.POPPED);
             case LEAVES -> props.randomTicks().noOcclusion().isValidSpawn(BlockTypes::ocelotOrParrot)
-                    .isSuffocating((state, level, pos) -> false).ignitedByLava().pushReaction(PushReaction.POPPED)
+                    .isSuffocating((state, level, pos) -> false).ignitedByLava().pushReaction(PushReactions.POPPED)
                     .isRedstoneConductor((state, level, pos) -> false);
-            case PORTAL -> props.noCollision().pushReaction(PushReaction.IMMOVEABLE);
-            case GROWING_PLANT -> props.noCollision().pushReaction(PushReaction.POPPED);
-            case COLUMN_PLANT -> props.randomTicks().pushReaction(PushReaction.POPPED);
-            case MULTIFACE -> props.replaceable().noCollision().pushReaction(PushReaction.POPPED);
-            case DRIPLEAF -> props.pushReaction(PushReaction.POPPED);
+            case PORTAL -> props.noCollision().pushReaction(PushReactions.IMMOVEABLE);
+            case GROWING_PLANT -> props.noCollision().pushReaction(PushReactions.POPPED);
+            case COLUMN_PLANT -> props.randomTicks().pushReaction(PushReactions.POPPED);
+            case MULTIFACE -> props.replaceable().noCollision().pushReaction(PushReactions.POPPED);
+            case DRIPLEAF -> props.pushReaction(PushReactions.POPPED);
             default -> props;
         };
     }
@@ -90,18 +91,7 @@ public final class BlockTypes {
     /** Vanilla's {@code Blocks.ocelotOrParrot} (private there): leaves are a valid spawn for ocelots and parrots only. */
     private static Boolean ocelotOrParrot(BlockState state, net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
             EntityType<?> entityType) {
-        return entityType == EntityTypes.OCELOT || entityType == EntityTypes.PARROT;
-    }
-
-    /** Vanilla's {@code Blocks.NEAR_PLANE_INTERSECTS_OUTLINE} (private there): the occlusion shape meets the box. */
-    private static boolean nearPlaneIntersectsOutline(BlockState state, net.minecraft.world.level.BlockGetter level,
-            net.minecraft.core.BlockPos pos, AABB nearPlane) {
-        for (AABB box : state.getOcclusionShape().toAabbs()) {
-            if (box.move(pos).intersects(nearPlane)) {
-                return true;
-            }
-        }
-        return false;
+        return entityType == VanillaEntityTypes.OCELOT || entityType == VanillaEntityTypes.PARROT;
     }
 
     /**
@@ -186,22 +176,8 @@ public final class BlockTypes {
         return Collections.unmodifiableMap(TINTED_LEAVES);
     }
 
-    /** The vanilla {@link WoodType} of an MSM wood type name; the constants are named alike on both targets. */
+    /** The vanilla {@link WoodType} of an MSM wood type name (version seam {@link WoodTypes}). */
     public static WoodType woodType(BlockType.WoodKind kind) {
-        return switch (kind) {
-            case OAK -> WoodType.OAK;
-            case SPRUCE -> WoodType.SPRUCE;
-            case BIRCH -> WoodType.BIRCH;
-            case ACACIA -> WoodType.ACACIA;
-            case CHERRY -> WoodType.CHERRY;
-            case JUNGLE -> WoodType.JUNGLE;
-            case DARK_OAK -> WoodType.DARK_OAK;
-            case PALE_OAK -> WoodType.PALE_OAK;
-            case POPLAR -> WoodType.POPLAR;
-            case CRIMSON -> WoodType.CRIMSON;
-            case WARPED -> WoodType.WARPED;
-            case MANGROVE -> WoodType.MANGROVE;
-            case BAMBOO -> WoodType.BAMBOO;
-        };
+        return WoodTypes.of(kind);
     }
 }

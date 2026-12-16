@@ -26,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * fruit, turning back into the stem at age 7 when the fruit goes. Same properties and events as the stem; no item of its
  * own (pick block gives the seed).
  */
-public class MsmAttachedStemBlock extends AttachedStemBlock implements DrivenBlock {
+public class MsmAttachedStemBlock extends VersionedBlocks.AttachedStem implements DrivenBlock {
     private final BlockBehaviourDriver driver;
 
     public MsmAttachedStemBlock(Identifier id, BlockDefinition definition, ResourceKey<Block> stem, ResourceKey<Block> fruit,

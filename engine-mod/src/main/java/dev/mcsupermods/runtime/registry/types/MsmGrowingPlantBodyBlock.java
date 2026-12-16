@@ -18,7 +18,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.CaveVines;
 import net.minecraft.world.level.block.GrowingPlantBodyBlock;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
@@ -34,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * naming the element as its tip. Bone meal on the strand grows the tip, or with {@code berries} ripens this block; a use
  * picks its berries; pick block gives the element's item (or the berry).
  */
-public class MsmGrowingPlantBodyBlock extends GrowingPlantBodyBlock implements DrivenBlock {
+public class MsmGrowingPlantBodyBlock extends VersionedBlocks.GrowingPlantBody implements DrivenBlock {
     private final MsmGrowingPlantHeadBlock head;
     private final MsmGrowingPlantHeadBlock.Rules rules;
 
@@ -99,21 +98,21 @@ public class MsmGrowingPlantBodyBlock extends GrowingPlantBodyBlock implements D
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
-        return rules.berries() ? !GrowingPlantTypes.hasBerries(state) : super.isValidBonemealTarget(level, pos, state, source);
+    protected boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
+        return rules.berries() ? !GrowingPlantTypes.hasBerries(state) : super.canBonemeal(level, pos, state, bonemeal);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
-        return rules.berries() || super.isBonemealSuccess(level, random, pos, state, source);
+    protected boolean bonemealSucceeds(Level level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
+        return rules.berries() || super.bonemealSucceeds(level, random, pos, state, bonemeal);
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected void bonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         if (rules.berries()) {
             MsmGrowingPlantHeadBlock.Rules.ripen(level, pos, state);
         } else {
-            super.performBonemeal(level, random, pos, state, source);
+            super.bonemeal(level, random, pos, state, bonemeal);
         }
     }
 
@@ -170,7 +169,7 @@ public class MsmGrowingPlantBodyBlock extends GrowingPlantBodyBlock implements D
     }
 
     /** The strand of a water plant: vanilla's {@link KelpPlantBlock} naming the element as its tip. */
-    public static class Water extends KelpPlantBlock implements DrivenBlock {
+    public static class Water extends VersionedBlocks.KelpPlant implements DrivenBlock {
         private final MsmGrowingPlantHeadBlock.Water head;
         private final MsmGrowingPlantHeadBlock.Rules rules;
 
@@ -212,21 +211,21 @@ public class MsmGrowingPlantBodyBlock extends GrowingPlantBodyBlock implements D
         }
 
         @Override
-        public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
-            return rules.berries() ? !GrowingPlantTypes.hasBerries(state) : super.isValidBonemealTarget(level, pos, state, source);
+        protected boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
+            return rules.berries() ? !GrowingPlantTypes.hasBerries(state) : super.canBonemeal(level, pos, state, bonemeal);
         }
 
         @Override
-        public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
-            return rules.berries() || super.isBonemealSuccess(level, random, pos, state, source);
+        protected boolean bonemealSucceeds(Level level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
+            return rules.berries() || super.bonemealSucceeds(level, random, pos, state, bonemeal);
         }
 
         @Override
-        public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+        protected void bonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
             if (rules.berries()) {
                 MsmGrowingPlantHeadBlock.Rules.ripen(level, pos, state);
             } else {
-                super.performBonemeal(level, random, pos, state, source);
+                super.bonemeal(level, random, pos, state, bonemeal);
             }
         }
 

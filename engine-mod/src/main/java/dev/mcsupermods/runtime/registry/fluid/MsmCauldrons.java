@@ -3,13 +3,13 @@ package dev.mcsupermods.runtime.registry.fluid;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.components.ItemComponents;
 import dev.mcsupermods.runtime.loader.LoadReport;
+import dev.mcsupermods.runtime.registry.CreativeTabEvents;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
@@ -227,7 +227,7 @@ public final class MsmCauldrons {
             props = props.component(DataComponents.CONSUMABLE, drink.build());
         }
         MsmBottleItem bottle = Registry.register(BuiltInRegistries.ITEM, key, new MsmBottleItem(props, entry.id(), entry.definition()));
-        CreativeModeTabEvents.modifyOutputEvent(BOTTLE_TAB).register(output -> output.accept(bottle));
+        CreativeTabEvents.add(BOTTLE_TAB, bottle);
         return bottle;
     }
 

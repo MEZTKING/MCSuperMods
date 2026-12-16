@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.registry.types;
 
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.types.PlantFields;
+import dev.mcsupermods.runtime.registry.PushReactions;
 import java.util.function.Consumer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.PushReaction;
 
 /**
  * The block classes of the plant and food types {@code cake}, {@code berry_bush}, {@code tall_plant},
@@ -54,27 +54,27 @@ public final class PlantTypes {
                 PlantFields.Cake cake = (PlantFields.Cake) definition.typeFields();
                 cake.onEat().filter(event -> !definition.events().contains(event)).ifPresent(event -> warn.accept("on_eat names event "
                         + event + ", which is not declared in events (or was dropped); nothing fires when a slice is eaten"));
-                yield new MsmCakeBlock(id, definition, props.forceSolidOn().pushReaction(PushReaction.POPPED));
+                yield new MsmCakeBlock(id, definition, props.forceSolidOn().pushReaction(PushReactions.POPPED));
             }
             case BERRY_BUSH -> new MsmBerryBushBlock(id, definition,
-                    props.randomTicks().noCollision().pushReaction(PushReaction.POPPED));
+                    props.randomTicks().noCollision().pushReaction(PushReactions.POPPED));
             case TALL_PLANT -> new MsmTallPlantBlock(id, definition,
-                    props.noCollision().offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
+                    props.noCollision().offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReactions.POPPED));
             // A plant in a project pot (ADR 0103 D2, B510) is that pot's own block, never a FlowerPotBlock.
             case POTTED_PLANT -> ((PlantFields.PottedPlant) definition.typeFields()).pot().equals(PlantFields.PottedPlant.VANILLA_POT)
-                    ? new MsmPottedPlantBlock(id, definition, plant(definition), props.noOcclusion().pushReaction(PushReaction.POPPED))
-                    : PotTypes.potted(id, definition, props.noOcclusion().pushReaction(PushReaction.POPPED));
+                    ? new MsmPottedPlantBlock(id, definition, plant(definition), props.noOcclusion().pushReaction(PushReactions.POPPED))
+                    : PotTypes.potted(id, definition, props.noOcclusion().pushReaction(PushReactions.POPPED));
             case VINE -> {
-                BlockBehaviour.Properties p = props.replaceable().noCollision().pushReaction(PushReaction.POPPED);
+                BlockBehaviour.Properties p = props.replaceable().noCollision().pushReaction(PushReactions.POPPED);
                 yield new MsmVineBlock(id, definition, ((PlantFields.Vine) definition.typeFields()).spreads() ? p.randomTicks() : p);
             }
             case SEA_PICKLE -> new MsmSeaPickleBlock(id, definition,
-                    props.noOcclusion().pushReaction(PushReaction.POPPED).lightLevel(MsmSeaPickleBlock::light));
+                    props.noOcclusion().pushReaction(PushReactions.POPPED).lightLevel(MsmSeaPickleBlock::light));
             case CARPET -> new MsmCarpetBlock(id, definition, props);
-            case LAYERS -> new MsmLayersBlock(id, definition, props.pushReaction(PushReaction.POPPED));
-            case COCOA -> new MsmCocoaBlock(id, definition, props.randomTicks().noOcclusion().pushReaction(PushReaction.POPPED));
+            case LAYERS -> new MsmLayersBlock(id, definition, props.pushReaction(PushReactions.POPPED));
+            case COCOA -> new MsmCocoaBlock(id, definition, props.randomTicks().noOcclusion().pushReaction(PushReactions.POPPED));
             case CANDLE -> new MsmCandleBlock(id, definition,
-                    props.noOcclusion().pushReaction(PushReaction.POPPED).lightLevel(CandleBlock.LIGHT_EMISSION));
+                    props.noOcclusion().pushReaction(PushReactions.POPPED).lightLevel(CandleBlock.LIGHT_EMISSION));
             default -> throw new IllegalArgumentException("block type '" + definition.type().id() + "' is not a plant or food type");
         };
     }

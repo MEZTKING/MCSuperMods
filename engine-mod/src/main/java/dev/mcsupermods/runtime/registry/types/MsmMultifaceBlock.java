@@ -17,7 +17,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.GlowLichenBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -29,7 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * definition's {@code light} (from the block's properties, see {@link GrowingPlantTypes}). With {@code spreads: false}
  * bone meal does nothing; with {@code waterloggable: false} the plant is placed dry and takes no water from a bucket.
  */
-public class MsmMultifaceBlock extends GlowLichenBlock implements DrivenBlock {
+public class MsmMultifaceBlock extends VersionedBlocks.GlowLichen implements DrivenBlock {
     private final BlockBehaviourDriver driver;
     private final GrowingPlantFields.Multiface fields;
 
@@ -50,8 +49,8 @@ public class MsmMultifaceBlock extends GlowLichenBlock implements DrivenBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
-        return fields.spreads() && super.isValidBonemealTarget(level, pos, state, source);
+    protected boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
+        return fields.spreads() && super.canBonemeal(level, pos, state, bonemeal);
     }
 
     @Override

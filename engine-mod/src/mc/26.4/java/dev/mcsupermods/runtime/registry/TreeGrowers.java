@@ -1,14 +1,13 @@
 package dev.mcsupermods.runtime.registry;
 
 import java.util.Optional;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.grower.TreeGrower;
-import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
  * Version seam (ADR 0038 D2, ADR 0068 D4, D8): the {@link TreeGrower} of a project sapling, holding configured feature
- * keys only (the server looks them up when the sapling grows).
+ * keys only (the server looks them up when the sapling grows); the keys come from {@link ConfiguredFeatures#key}.
  * 26.4 (snapshot-7 and the release, B1211): the constructor has no name, and the name map and {@code TreeGrower.CODEC} are gone (checked with
  * {@code javap}, 2026-11-14).
  */
@@ -21,9 +20,9 @@ public final class TreeGrowers {
      * @param megaTree the 2x2 tree; empty for none
      * @param flowerTree the tree grown when flowers are near
      */
-    public static TreeGrower create(String sapling, ResourceKey<Feature> tree, Optional<ResourceKey<Feature>> megaTree,
-            ResourceKey<Feature> flowerTree) {
-        return new TreeGrower(WeightedList.of(tree), megaTree.map(WeightedList::of).orElseGet(WeightedList::of),
-                WeightedList.of(flowerTree), tree);
+    public static TreeGrower create(String sapling, Identifier tree, Optional<Identifier> megaTree, Identifier flowerTree) {
+        return new TreeGrower(WeightedList.of(ConfiguredFeatures.key(tree)),
+                megaTree.map(id -> WeightedList.of(ConfiguredFeatures.key(id))).orElseGet(WeightedList::of),
+                WeightedList.of(ConfiguredFeatures.key(flowerTree)), ConfiguredFeatures.key(tree));
     }
 }

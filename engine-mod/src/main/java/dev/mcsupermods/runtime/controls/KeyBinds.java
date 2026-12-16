@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.controls;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventRunner;
+import dev.mcsupermods.runtime.events.LevelChangeEvents;
 import dev.mcsupermods.runtime.loader.KeyBindDefinition;
 import dev.mcsupermods.runtime.loader.KeyBindParser;
 import dev.mcsupermods.runtime.loader.LoadReport;
@@ -17,7 +18,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -175,7 +175,7 @@ public final class KeyBinds {
             }
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> clear(newPlayer));
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> clear(player));
+        LevelChangeEvents.afterPlayer((player, origin, destination) -> clear(player));
         ServerPlayerEvents.LEAVE.register(KeyBinds::left);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> left(handler.player));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

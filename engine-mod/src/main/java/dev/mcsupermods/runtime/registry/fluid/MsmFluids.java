@@ -3,14 +3,15 @@ package dev.mcsupermods.runtime.registry.fluid;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.FluidParser;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.registry.CreativeTabEvents;
 import dev.mcsupermods.runtime.registry.Dispensing;
 import dev.mcsupermods.runtime.registry.MsmRegistrar;
+import dev.mcsupermods.runtime.registry.PushReactions;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,7 +35,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.level.material.PushReaction;
 
 /**
  * Project fluids (ADR 0099 D1, D2 and the amendment after B470): per {@code fluid} definition, the fluid (two registry
@@ -185,7 +185,7 @@ public final class MsmFluids {
                 .replaceable()
                 .noCollision()
                 .strength(100.0f, def.explosionResistance())
-                .pushReaction(PushReaction.POPPED)
+                .pushReaction(PushReactions.POPPED)
                 .noLootTable()
                 .liquid()
                 .lightLevel(state -> light);
@@ -195,7 +195,7 @@ public final class MsmFluids {
                 new BucketItem(fluids.source(), Dispensing.bucket(new Item.Properties().setId(bucketKey).craftRemainder(Items.BUCKET).stacksTo(1))));
         bucket[0] = item;
         Dispensing.registerBucket(item);
-        CreativeModeTabEvents.modifyOutputEvent(BUCKET_TAB).register(output -> output.accept(item));
+        CreativeTabEvents.add(BUCKET_TAB, item);
         return new Entry(id, modId, def, fluids, liquid, item);
     }
 

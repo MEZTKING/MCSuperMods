@@ -6,11 +6,12 @@ import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.BlockType;
 import dev.mcsupermods.runtime.registry.BlockExtras;
 import dev.mcsupermods.runtime.registry.BlockSetTypes;
+import dev.mcsupermods.runtime.registry.PushReactions;
 import dev.mcsupermods.runtime.registry.Waterlogging;
 import dev.mcsupermods.runtime.registry.container.BlockEntityHooks;
 import dev.mcsupermods.runtime.registry.container.MsmWeatheringContainerBlock;
-import dev.mcsupermods.runtime.registry.types.DrivenBlock;
 import dev.mcsupermods.runtime.registry.types.BlockTypes;
+import dev.mcsupermods.runtime.registry.types.DrivenBlock;
 import dev.mcsupermods.runtime.registry.types.FurnitureTypes;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,7 +43,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.TagValueInput;
 
 /**
@@ -156,7 +156,7 @@ public final class Weathering {
             // The properties FurnitureTypes adds for its chains and lanterns (B446), here because these are made instead.
             case CHAIN -> new MsmWeatheringChainBlock(id, definition, stage, props.forceSolidOn().noOcclusion());
             case LANTERN -> {
-                BlockBehaviour.Properties p = props.forceSolidOn().noOcclusion().pushReaction(PushReaction.POPPED);
+                BlockBehaviour.Properties p = props.forceSolidOn().noOcclusion().pushReaction(PushReactions.POPPED);
                 yield new MsmWeatheringLanternBlock(id, definition, stage, definition.components().lightEmitter().isPresent()
                         ? p : p.lightLevel(state -> FurnitureTypes.LANTERN_LIGHT));
             }

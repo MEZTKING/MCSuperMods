@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.registry.types;
 
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.registry.BlockBehaviourDriver;
+import dev.mcsupermods.runtime.registry.BuildHeight;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BigDripleafStemBlock;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -25,7 +25,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * our own survival (below: this stem or {@code #minecraft:supports_big_dripleaf}; above: this stem or the leaf), bone meal
  * (grows the leaf on top) and pick block (the leaf's item), because vanilla's name vanilla's leaf.
  */
-public class MsmDripleafStemBlock extends BigDripleafStemBlock implements DrivenBlock {
+public class MsmDripleafStemBlock extends VersionedBlocks.DripleafStem implements DrivenBlock {
     private final MsmBigDripleafBlock leaf;
     private final BlockBehaviourDriver driver;
 
@@ -55,25 +55,25 @@ public class MsmDripleafStemBlock extends BigDripleafStemBlock implements Driven
     /** The leaf on top of the stem through {@code pos}, or {@code null}. */
     private BlockPos leafAbove(LevelReader level, BlockPos pos) {
         BlockPos at = pos.above();
-        while (level.getBlockState(at).is(this) && level.isInsideBuildHeight(at)) {
+        while (level.getBlockState(at).is(this) && BuildHeight.inside(level, at)) {
             at = at.above();
         }
         return level.getBlockState(at).is(leaf) ? at : null;
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
+    protected boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         BlockPos top = leafAbove(level, pos);
-        return top != null && leaf.isValidBonemealTarget(level, top, level.getBlockState(top), source);
+        return top != null && leaf.canBonemeal(level, top, level.getBlockState(top), bonemeal);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected boolean bonemealSucceeds(Level level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected void bonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         BlockPos top = leafAbove(level, pos);
         if (top != null) {
             leaf.grow(level, top, level.getBlockState(top));

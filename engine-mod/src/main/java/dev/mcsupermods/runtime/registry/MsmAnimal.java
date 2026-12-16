@@ -14,7 +14,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -47,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
  * 0071 D1 and D2. {@code canBeABaby} and {@code setAgeLocked} are never overridden (their access differs between
  * 26.3 and 26.4). Registered from B286 on.
  */
-public class MsmAnimal extends TamableAnimal implements MsmMob, RangedAttackMob, PlayerRideableJumping, Bucketable {
+public class MsmAnimal extends VersionedTamableAnimal implements MsmMob, RangedAttackMob, PlayerRideableJumping, BucketableBody {
     public static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(MsmAnimal.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> DATA_ANIM = SynchedEntityData.defineId(MsmAnimal.class, EntityDataSerializers.INT);
     /** Hanging under a block ({@code roost}, ADR 0109 D3 as amended): the renderer draws the mob upside down. */
@@ -422,8 +421,8 @@ public class MsmAnimal extends TamableAnimal implements MsmMob, RangedAttackMob,
     }
 
     @Override
-    protected int getBabyStartAge() {
-        return driver().breeding().getBabyStartAge(super.getBabyStartAge());
+    protected int babyStartAge(int vanilla) {
+        return driver().breeding().getBabyStartAge(vanilla);
     }
 
     @Override

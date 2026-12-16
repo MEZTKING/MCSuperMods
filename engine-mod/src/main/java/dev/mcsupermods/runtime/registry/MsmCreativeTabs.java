@@ -1,8 +1,8 @@
 package dev.mcsupermods.runtime.registry;
 
 import dev.mcsupermods.runtime.MsmRuntime;
-import dev.mcsupermods.runtime.loader.CreativeTabParser;
 import dev.mcsupermods.runtime.loader.CreativeTabParser.Tab;
+import dev.mcsupermods.runtime.loader.CreativeTabParser;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,10 +10,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
-import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Project creative tabs (ADR 0096 D2): one tab per {@code creative_tab} definition, built with Fabric's
- * {@link FabricCreativeModeTab#builder()} and registered into the vanilla registry before the blocks and items, so that
+ * Fabric's tab builder (version seam {@link CreativeTabEvents}) and registered into the vanilla registry before the blocks and items, so that
  * their {@code creative_tab} fields can name it (extra tabs go to Fabric's further pages, B440 S9).
  *
  * <ul>
@@ -72,21 +68,17 @@ public final class MsmCreativeTabs {
             }
             try {
                 ResourceKey<CreativeModeTab> key = ResourceKey.create(Registries.CREATIVE_MODE_TAB, id);
-                CreativeModeTab tab = FabricCreativeModeTab.builder()
+                CreativeModeTab tab = CreativeTabEvents.builder()
                         .title(Component.translatable(def.translationKey(id)))
                         .icon(() -> icon(def.icon()))
                         .displayItems((parameters, output) -> {})
                         .build();
                 Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, key, tab);
                 if (def.order() == CreativeTabParser.Order.BY_NAME) {
-                    Event<CreativeModeTabEvents.ModifyOutput> event = CreativeModeTabEvents.modifyOutputEvent(key);
-                    event.addPhaseOrdering(Event.DEFAULT_PHASE, SORT_PHASE);
-                    event.register(SORT_PHASE, MsmCreativeTabs::sortByName);
+                    CreativeTabEvents.reorder(key, SORT_PHASE, MsmCreativeTabs::sortByName);
                 } else if (def.order() == CreativeTabParser.Order.BY_HAND) {
-                    Event<CreativeModeTabEvents.ModifyOutput> event = CreativeModeTabEvents.modifyOutputEvent(key);
-                    event.addPhaseOrdering(Event.DEFAULT_PHASE, SORT_PHASE);
                     List<Identifier> items = def.items();
-                    event.register(SORT_PHASE, output -> orderByHand(output, items));
+                    CreativeTabEvents.reorder(key, SORT_PHASE, (display, search) -> orderByHand(display, items));
                 }
                 registered.put(id, def);
             } catch (RuntimeException e) {
@@ -126,15 +118,14 @@ public final class MsmCreativeTabs {
     }
 
     /** Stable sort by display name, as the eject's {@code members(ids, true)}. */
-    static void sortByName(FabricCreativeModeTabOutput output) {
+    static void sortByName(List<ItemStack> display, List<ItemStack> search) {
         Comparator<ItemStack> byName = Comparator.comparing(stack -> stack.getHoverName().getString());
-        output.getDisplayStacks().sort(byName);
-        output.getSearchTabStacks().sort(byName);
+        display.sort(byName);
+        search.sort(byName);
     }
 
     /** {@code by_hand}: the tab's own page in the order of {@code items}, then the other members ({@link #handOrder}). */
-    static void orderByHand(FabricCreativeModeTabOutput output, List<Identifier> items) {
-        List<ItemStack> display = output.getDisplayStacks();
+    static void orderByHand(List<ItemStack> display, List<Identifier> items) {
         List<ItemStack> ordered = handOrder(display, items);
         display.clear();
         display.addAll(ordered);

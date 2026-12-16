@@ -7,7 +7,6 @@ import dev.mcsupermods.runtime.registry.TreeGrowers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -23,7 +22,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -43,15 +41,10 @@ public class MsmSaplingBlock extends SaplingBlock implements DrivenBlock {
     }
 
     private MsmSaplingBlock(Identifier id, BlockDefinition definition, BlockType.Sapling fields, Properties properties) {
-        super(TreeGrowers.create(id.toString(), feature(fields.tree()), fields.megaTree().map(MsmSaplingBlock::feature),
-                feature(fields.flowerTree())), properties);
+        super(TreeGrowers.create(id.toString(), fields.tree(), fields.megaTree(), fields.flowerTree()), properties);
         this.driver = new BlockBehaviourDriver(id, definition);
         this.soil = TagKey.create(Registries.BLOCK, fields.soil());
         this.fields = fields;
-    }
-
-    private static ResourceKey<Feature> feature(Identifier id) {
-        return ResourceKey.create(Registries.FEATURE, id);
     }
 
     @Override

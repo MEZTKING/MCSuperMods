@@ -28,7 +28,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * (its own {@code item.id}, as melon seeds); pick block gives it. Vanilla looks the fruit, the attached stem and the seed
  * up by key when it needs them, so they may register in any order (B440: a project fruit grows and attaches).
  */
-public class MsmStemBlock extends StemBlock implements DrivenBlock {
+public class MsmStemBlock extends VersionedBlocks.Stem implements DrivenBlock {
     private final BlockBehaviourDriver driver;
 
     public MsmStemBlock(Identifier id, BlockDefinition definition, ResourceKey<Block> fruit, ResourceKey<Block> attached, ResourceKey<Item> seed,

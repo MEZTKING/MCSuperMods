@@ -4,6 +4,7 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.VehicleDefinition;
 import dev.mcsupermods.runtime.loader.VehicleParser;
+import dev.mcsupermods.runtime.registry.CreativeTabEvents;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -11,7 +12,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -78,9 +78,9 @@ public final class MsmVehicles {
         errors.forEach(message -> MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, message));
         warnings.forEach(message -> MsmRuntime.LOGGER.warn("[{}] {}", MsmRuntime.MOD_ID, message));
         if (!registered.isEmpty()) {
-            CreativeModeTabEvents.modifyOutputEvent(TAB).register(output -> {
+            CreativeTabEvents.addAll(TAB, accept -> {
                 for (Identifier id : registered) {
-                    output.accept(BY_ID.get(id).item());
+                    accept.accept(BY_ID.get(id).item());
                 }
             });
         }

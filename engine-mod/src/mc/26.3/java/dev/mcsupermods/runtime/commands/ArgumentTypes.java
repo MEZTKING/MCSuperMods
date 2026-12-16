@@ -111,6 +111,11 @@ public final class ArgumentTypes {
         };
     }
 
+    /** The colour name of a {@code team_colour} argument ({@code dark_blue}, {@code reset}). */
+    static String teamColour(CommandContext<CommandSourceStack> context, String name) {
+        return TeamColorArgument.getTeamColor(context, name).getSerializedName();
+    }
+
     /** The one score holder of a {@code score_holder} argument. */
     static ScoreHolder scoreHolder(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         return ScoreHolderArgument.getName(context, name);

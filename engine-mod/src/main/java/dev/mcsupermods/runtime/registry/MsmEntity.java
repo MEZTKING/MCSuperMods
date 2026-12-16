@@ -14,7 +14,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -46,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
  * overrides cover every trigger, so no Mixin is needed. {@link MsmAnimal} and {@link MsmMonster} carry the same
  * overrides.
  */
-public class MsmEntity extends PathfinderMob implements MsmMob, RangedAttackMob, PlayerRideableJumping, Bucketable {
+public class MsmEntity extends PathfinderMob implements MsmMob, RangedAttackMob, PlayerRideableJumping, BucketableBody {
     public static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(MsmEntity.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> DATA_ANIM = SynchedEntityData.defineId(MsmEntity.class, EntityDataSerializers.INT);
     /** Hanging under a block ({@code roost}, ADR 0109 D3 as amended): the renderer draws the mob upside down. */

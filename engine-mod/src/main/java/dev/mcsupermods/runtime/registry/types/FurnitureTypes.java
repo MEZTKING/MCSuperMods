@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.registry.types;
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.BlockType;
 import dev.mcsupermods.runtime.loader.types.FurnitureFields;
+import dev.mcsupermods.runtime.registry.PushReactions;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
@@ -17,7 +18,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import net.minecraft.world.level.material.PushReaction;
 
 /**
  * The block classes of the furniture, light and sign types {@code bed}, {@code ladder}, {@code torch}, {@code lantern},
@@ -71,21 +71,21 @@ public final class FurnitureTypes {
             case BED -> {
                 FurnitureFields.Bed bed = (FurnitureFields.Bed) definition.typeFields();
                 yield new MsmBedBlock(id, definition, DyeColor.byName(bed.colour().id(), DyeColor.WHITE),
-                        bed.rule() == FurnitureFields.BedRule.STRAW_BED, props.noOcclusion().pushReaction(PushReaction.POPPED));
+                        bed.rule() == FurnitureFields.BedRule.STRAW_BED, props.noOcclusion().pushReaction(PushReactions.POPPED));
             }
-            case LADDER -> new MsmLadderBlock(id, definition, props.forceSolidOff().noOcclusion().pushReaction(PushReaction.POPPED));
+            case LADDER -> new MsmLadderBlock(id, definition, props.forceSolidOff().noOcclusion().pushReaction(PushReactions.POPPED));
             case TORCH -> new MsmTorchBlock(id, definition, particle(definition, warn),
-                    light(props.noCollision().pushReaction(PushReaction.POPPED), ownLight, TORCH_LIGHT));
+                    light(props.noCollision().pushReaction(PushReactions.POPPED), ownLight, TORCH_LIGHT));
             case LANTERN -> new MsmLanternBlock(id, definition,
-                    light(props.forceSolidOn().noOcclusion().pushReaction(PushReaction.POPPED), ownLight, LANTERN_LIGHT));
+                    light(props.forceSolidOn().noOcclusion().pushReaction(PushReactions.POPPED), ownLight, LANTERN_LIGHT));
             case CHAIN -> new MsmChainBlock(id, definition, props.forceSolidOn().noOcclusion());
             case ROD -> new MsmRodBlock(id, definition, light(props.forceSolidOff().noOcclusion(), ownLight, ROD_LIGHT));
             case SIGN -> new MsmSignBlock(id, definition, woodType(id, definition), props.forceSolidOn().noCollision());
             case HANGING_SIGN -> new MsmCeilingHangingSignBlock(id, definition, woodType(id, definition), props.forceSolidOn().noCollision());
-            case STEM -> stem(id, definition, props.noCollision().randomTicks().pushReaction(PushReaction.POPPED));
+            case STEM -> stem(id, definition, props.noCollision().randomTicks().pushReaction(PushReactions.POPPED));
             case SCAFFOLDING -> new MsmScaffoldingBlock(id, definition, props.noCollision().dynamicShape()
                     .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
-                    .pushReaction(PushReaction.POPPED));
+                    .pushReaction(PushReactions.POPPED));
             default -> throw new IllegalArgumentException("block type '" + definition.type().id() + "' is not a furniture, light or sign type");
         };
     }

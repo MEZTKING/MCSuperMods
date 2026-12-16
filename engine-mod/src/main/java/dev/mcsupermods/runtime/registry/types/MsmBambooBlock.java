@@ -22,7 +22,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
 import net.minecraft.world.phys.BlockHitResult;
@@ -47,7 +46,7 @@ import net.minecraft.world.phys.BlockHitResult;
  *   <li>{@code touch_damage} above 0 hurts an entity inside the block by that much.</li>
  * </ul>
  */
-public class MsmBambooBlock extends BambooStalkBlock implements DrivenBlock {
+public class MsmBambooBlock extends VersionedBlocks.Bamboo implements DrivenBlock {
     /** The column turns thick when the new block is at least this high (B503 X1; verify at implementation). */
     static final int THICK_FROM = 4;
     /** The light needed above the top to grow on a random tick, as vanilla's bamboo (verify at implementation). */
@@ -212,7 +211,7 @@ public class MsmBambooBlock extends BambooStalkBlock implements DrivenBlock {
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
+    protected boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         int above = getHeightAboveUpToMax(level, pos);
         int below = getHeightBelowUpToMax(level, pos);
         BlockPos top = pos.above(above);
@@ -222,13 +221,13 @@ public class MsmBambooBlock extends BambooStalkBlock implements DrivenBlock {
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected boolean bonemealSucceeds(Level level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         return true;
     }
 
     /** One or two blocks on the top, up to {@code max_height} (our own rule from B503's one to two a bone meal). */
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected void bonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         int times = 1 + random.nextInt(2);
         for (int i = 0; i < times; i++) {
             int above = getHeightAboveUpToMax(level, pos);

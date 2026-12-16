@@ -24,11 +24,11 @@ import net.minecraft.world.phys.BlockHitResult;
  * {@code #minecraft:prevents_nearby_leaf_decay}, which holds {@code #minecraft:logs} on both targets. No ambient sound
  * (version seam {@link Leaves}). The texture's own colours are drawn.
  */
-public class MsmLeavesBlock extends LeavesBlock implements DrivenBlock {
+public class MsmLeavesBlock extends Leaves.Plain implements DrivenBlock {
     private final BlockBehaviourDriver driver;
 
     public MsmLeavesBlock(Identifier id, BlockDefinition definition, Properties properties) {
-        super(Leaves.NO_AMBIENT_SOUND, properties);
+        super(properties);
         this.driver = new BlockBehaviourDriver(id, definition);
     }
 

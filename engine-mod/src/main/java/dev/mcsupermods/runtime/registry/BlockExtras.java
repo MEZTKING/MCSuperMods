@@ -19,8 +19,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.component.BlockTransformer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -322,17 +320,16 @@ public final class BlockExtras {
         if (stack.is(Items.HONEYCOMB)) {
             return change(Change.WAX, player, level, hand, hit, state, stack);
         }
-        Holder<BlockTransformer> transformer = stack.get(DataComponents.BLOCK_TRANSFORMER);
-        if (transformer == null) {
+        if (!ToolTransformers.any(stack)) { // version seam
             return InteractionResult.PASS;
         }
-        if (transformer.is(SHOVEL_TRANSFORMER)) {
+        if (ToolTransformers.is(stack, SHOVEL_TRANSFORMER)) {
             return change(Change.FLATTEN, player, level, hand, hit, state, stack);
         }
-        if (transformer.is(HOE_TRANSFORMER)) {
+        if (ToolTransformers.is(stack, HOE_TRANSFORMER)) {
             return change(Change.TILL, player, level, hand, hit, state, stack);
         }
-        if (!transformer.is(AXE_TRANSFORMER)) {
+        if (!ToolTransformers.is(stack, AXE_TRANSFORMER)) {
             return InteractionResult.PASS;
         }
         if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
@@ -370,7 +367,7 @@ public final class BlockExtras {
             level.setBlock(pos, into, Block.UPDATE_ALL_IMMEDIATE);
             if (change == Change.WAX) {
                 // A null source, as Waxing does: the waxing player's own client shows the effect too.
-                level.levelEvent(null, LevelEvent.PARTICLES_WAX_ON, pos, 0);
+                level.levelEvent(null, LevelEvents.WAX_ON, pos, 0);
             } else {
                 level.playSound(null, pos, sound(change), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
@@ -388,9 +385,9 @@ public final class BlockExtras {
 
     private static SoundEvent sound(Change change) {
         return switch (change) {
-            case STRIP -> SoundEvents.AXE_STRIP.value();
-            case FLATTEN -> SoundEvents.SHOVEL_FLATTEN.value();
-            case TILL -> SoundEvents.HOE_TILL.value();
+            case STRIP -> SoundValues.of(SoundEvents.AXE_STRIP);
+            case FLATTEN -> SoundValues.of(SoundEvents.SHOVEL_FLATTEN);
+            case TILL -> SoundValues.of(SoundEvents.HOE_TILL);
             case WAX -> throw new IllegalArgumentException("waxing plays a level event");
         };
     }
@@ -404,7 +401,7 @@ public final class BlockExtras {
         BlockState into = copyProperties(state, BuiltInRegistries.BLOCK.getValue(back).defaultBlockState());
         if (!level.isClientSide()) {
             level.setBlock(pos, into, Block.UPDATE_ALL_IMMEDIATE);
-            level.playSound(null, pos, SoundEvents.AXE_WAX_OFF.value(), SoundSource.BLOCKS, 1.0f, 1.0f);
+            level.playSound(null, pos, SoundValues.of(SoundEvents.AXE_WAX_OFF), SoundSource.BLOCKS, 1.0f, 1.0f);
             level.levelEvent(null, LevelEvent.PARTICLES_WAX_OFF, pos, 0);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, into));
             stack.hurtAndBreak(1, player, hand.asEquipmentSlot());

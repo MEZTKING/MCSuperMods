@@ -29,12 +29,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.valueproviders.ConstantInt;
-import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -94,12 +90,7 @@ public final class MsmAdditions {
         return List.copyOf(registered);
     }
 
-    /**
-     * The spawn uses {@code addSpawn(MobCategory, SpawnerData, int)}, deprecated by Fabric on 26.3 and 26.4 in favour of
-     * overloads that take the category from the entity type; the definition names its category explicitly, and Fabric's
-     * own {@code BiomeModifications.addSpawn} still calls this method on both versions.
-     */
-    @SuppressWarnings("deprecation")
+    /** The features and spawns of a {@code biome_addition}, through the version seam {@link BiomeChanges}. */
     private static void registerBiomeAddition(RawDefinition raw, BiomeAdditionDefinition def, List<String> errors) {
         for (String entry : def.biomes()) {
             LATE.add(new LateCheck(raw.describe(), "biome in biomes", entry));
@@ -110,11 +101,8 @@ public final class MsmAdditions {
             ResourceKey<PlacedFeature> key = ResourceKey.create(Registries.PLACED_FEATURE, feature.feature());
             GenerationStep.Decoration step = GenerationStep.Decoration.valueOf(feature.step().name()); // same constant names
             LATE.add(new LateCheck(raw.describe(), "placed feature", feature.feature().toString()));
-            BiomeModifications.create(modificationId(raw, "feature", index)).add(ModificationPhase.ADDITIONS, selector, (selection, context) -> {
-                if (selection.getRegistryAccess().lookupOrThrow(Registries.PLACED_FEATURE).get(key).isPresent()) {
-                    context.getGenerationSettings().addFeature(step, key);
-                }
-            });
+            BiomeModifications.create(modificationId(raw, "feature", index)).add(ModificationPhase.ADDITIONS, selector,
+                    (selection, context) -> BiomeChanges.addFeature(selection, context, step, key));
         }
         for (int index = 0; index < def.spawns().size(); index++) {
             BiomeAdditionDefinition.Spawn spawn = def.spawns().get(index);
@@ -126,14 +114,12 @@ public final class MsmAdditions {
                 continue;
             }
             MobCategory category = MobCategory.valueOf(spawn.category().name()); // same constant names
-            IntProvider count = spawn.minGroup() == spawn.maxGroup() ? ConstantInt.of(spawn.minGroup())
-                    : UniformInt.of(spawn.minGroup(), spawn.maxGroup());
             Identifier entity = spawn.entity();
             LATE.add(new LateCheck(raw.describe(), "entity type", entity.toString()));
             BiomeModifications.create(modificationId(raw, "spawn", index)).add(ModificationPhase.ADDITIONS, selector, context -> {
                 // Resolved when the server starts: every mod has registered its entity types by then.
                 Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(entity);
-                type.ifPresent(t -> context.getMobSpawnSettings().addSpawn(category, new MobSpawnSettings.SpawnerData(t, count), spawn.weight()));
+                type.ifPresent(t -> BiomeChanges.addSpawn(context, category, t, spawn.minGroup(), spawn.maxGroup(), spawn.weight()));
             });
         }
     }

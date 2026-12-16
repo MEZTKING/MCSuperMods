@@ -5,6 +5,7 @@ import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.RawDefinition;
 import dev.mcsupermods.runtime.loader.types.GrowingPlantFields;
 import dev.mcsupermods.runtime.loader.types.PlantFields;
+import dev.mcsupermods.runtime.registry.PushReactions;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -23,7 +24,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.material.PushReaction;
 
 /**
  * The blocks of the {@code flower_pot} type and of a {@code potted_plant} whose {@code pot} is a project pot (ADR 0103 D2
@@ -165,6 +165,6 @@ public final class PotTypes {
     }
 
     private static BlockBehaviour.Properties properties(BlockBehaviour.Properties props) {
-        return props.noOcclusion().pushReaction(PushReaction.POPPED);
+        return props.noOcclusion().pushReaction(PushReactions.POPPED);
     }
 }

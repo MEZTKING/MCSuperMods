@@ -9,9 +9,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.attribute.BedRule;
-import net.minecraft.world.attribute.EnvironmentAttribute;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,22 +24,20 @@ import net.minecraft.world.phys.BlockHitResult;
  * A bed ({@code type: "bed"}, ADR 0094 D1, D2): vanilla {@link BedBlock}'s two halves (the plain block item places the foot
  * and the block places the head beyond it), sleeping, spawn setting, Sweet Dreams and exploding where the rule says, with
  * the definition's {@code colour}. The rule is the environment attribute {@code gameplay/bed_rule} or, with
- * {@code rule: "straw_bed"}, {@code gameplay/straw_bed_rule}; the bed keeps vanilla's bed shape and destroy behaviour
- * either way. Villagers claim and sleep in project beds (ADR 0107 D4 as amended after the B524 spike): the constructor
+ * {@code rule: "straw_bed"}, {@code gameplay/straw_bed_rule} (version seam {@link VersionedBlocks.Bed}); the bed keeps
+ * vanilla's bed shape and destroy behaviour either way. Villagers claim and sleep in project beds (ADR 0107 D4 as amended after the B524 spike): the constructor
  * makes every head state a {@code minecraft:home} point of interest through the {@link PoiTypes} seam, which runs during
  * registration, before any world loads. If that fails the bed still works for players and one warning says villagers
  * will not use it.
  */
-public class MsmBedBlock extends BedBlock implements DrivenBlock {
+public class MsmBedBlock extends VersionedBlocks.Bed implements DrivenBlock {
     private static boolean homesWarned;
 
     private final BlockBehaviourDriver driver;
-    private final boolean strawRule;
 
     public MsmBedBlock(Identifier id, BlockDefinition definition, DyeColor colour, boolean strawRule, Properties properties) {
-        super(colour, properties);
+        super(id, colour, strawRule, properties);
         this.driver = new BlockBehaviourDriver(id, definition);
-        this.strawRule = strawRule;
         becomeHome(id);
     }
 
@@ -62,12 +57,6 @@ public class MsmBedBlock extends BedBlock implements DrivenBlock {
     @Override
     public BlockBehaviourDriver driver() {
         return driver;
-    }
-
-    /** {@code gameplay/straw_bed_rule} for {@code rule: "straw_bed"}, else vanilla's bed rule. */
-    @Override
-    protected EnvironmentAttribute<BedRule> getBedEnvironmentAttribute() {
-        return strawRule ? EnvironmentAttributes.STRAW_BED_RULE : super.getBedEnvironmentAttribute();
     }
 
     // Events and triggers: delegated to the driver after vanilla's own behaviour (ADR 0067 D3, D4).

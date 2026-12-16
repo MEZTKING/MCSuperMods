@@ -26,9 +26,9 @@ import net.minecraft.world.item.Item;
  * the item's properties. Runs before MSM's own components, so those win on a clash.
  *
  * <p>A value that needs a data pack registry (an enchantment, a jukebox song, a trim material) cannot be decoded while
- * mods initialise. The components in {@link #DELAYED} are decoded later instead, through
- * {@code Item.Properties.delayedComponent}, against the registries the game passes once data packs are loaded; any other
- * such component is a load error and is not applied.
+ * mods initialise. The components in {@link #DELAYED} are decoded later instead, through the version seam
+ * {@link DelayedComponents} ({@code Item.Properties.delayedComponent} on 26.x), against the registries the game passes
+ * once data packs are loaded; any other such component is a load error and is not applied.
  */
 public final class ComponentPassthrough {
     /**
@@ -92,7 +92,7 @@ public final class ComponentPassthrough {
             // A value that names a block tag (minecraft:can_break, minecraft:can_place_on) throws "Tags not bound" while
             // mods initialise instead of returning an error; a DELAYED component then waits for the data packs.
             if (DELAYED.contains(id)) {
-                return props.delayedComponent(type, provider -> decodeLate(raw, id, codec, json, provider));
+                return DelayedComponents.delayed(props, raw.id(), type, provider -> decodeLate(raw, id, codec, json, provider));
             }
             error(errors, where + unbound.getMessage());
             return props;
@@ -101,7 +101,7 @@ public final class ComponentPassthrough {
             return props.component(type, result.result().get());
         }
         if (DELAYED.contains(id)) {
-            return props.delayedComponent(type, provider -> decodeLate(raw, id, codec, json, provider));
+            return DelayedComponents.delayed(props, raw.id(), type, provider -> decodeLate(raw, id, codec, json, provider));
         }
         String message = result.error().map(DataResult.Error::message).orElse("invalid value");
         if (!missing.isEmpty()) {

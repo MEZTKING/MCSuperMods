@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.hud;
 
+import dev.mcsupermods.runtime.events.LevelChangeEvents;
 import dev.mcsupermods.runtime.loader.HudDefinition;
 import dev.mcsupermods.runtime.net.HudPayload;
 import java.util.ArrayList;
@@ -11,7 +12,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -94,7 +94,7 @@ public final class HudSync {
         registered = true;
         ServerTickEvents.END_SERVER_TICK.register(HudSync::tick);
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> resendAll(newPlayer));
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> resendAll(player));
+        LevelChangeEvents.afterPlayer((player, origin, destination) -> resendAll(player));
         ServerPlayerEvents.LEAVE.register(HudSync::forget);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());

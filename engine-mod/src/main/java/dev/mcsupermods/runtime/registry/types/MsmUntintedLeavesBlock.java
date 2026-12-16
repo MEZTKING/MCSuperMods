@@ -23,12 +23,12 @@ import net.minecraft.world.phys.BlockHitResult;
  * Untinted leaves with a falling leaf particle ({@code type: "leaves"} with {@code falling_particle}, ADR 0068 D6), as
  * vanilla's cherry leaves: {@link UntintedParticleLeavesBlock}, no ambient sound (version seam {@link Leaves}).
  */
-public class MsmUntintedLeavesBlock extends UntintedParticleLeavesBlock implements DrivenBlock {
+public class MsmUntintedLeavesBlock extends Leaves.Untinted implements DrivenBlock {
     private final BlockBehaviourDriver driver;
 
     public MsmUntintedLeavesBlock(Identifier id, BlockDefinition definition, float particleChance, ParticleOptions particle,
             Properties properties) {
-        super(particleChance, particle, Leaves.NO_AMBIENT_SOUND, properties);
+        super(particleChance, particle, properties);
         this.driver = new BlockBehaviourDriver(id, definition);
     }
 

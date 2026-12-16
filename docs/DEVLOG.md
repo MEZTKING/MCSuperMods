@@ -23074,3 +23074,19 @@ Next
 
 **Next**
 - B1375 wires `mc-1.21.11` into `older-bundles.ts` and `older-sources.ts`; B1379 calls `loadTarget` where an id enters (the sites are in the report).
+
+## 2026-12-16 — executor — B1376: the runtime's 1.21.11 overlay, part 1 (shared seams, `registry/`, `registry/types/`)
+
+**What**
+- `engine-mod/src/mc/1.21.11/java/` (45 files, 2,546 lines) starts the overlay: every existing seam (26.3's file where it compiles against 1.21.11 as Loom maps it, each with a note saying so) and 1.21.11 versions of the nine that did not: `HudRegistration`, `VersionedContainerScreen` and `ScreenDraw` (`GuiGraphics`, `renderBg`, `renderLabels`, `drawString`, the size set after the constructor), `Leaves`, `PoiTypes` (Fabric's `PointOfInterestHelper`; vanilla's state map found by its type, `Blocks.RED_BED`), `RecordingOps` (`RegistryInfo`), `ArgumentTypes` (`ColorArgument`), `VanillaPairs` (`registerOxidizableBlockPair`) and `TreeGrowers`; `BlockSounds` reads a table of 1.21.11's 123 sound types instead of the fields' names. `src/mc/1.21.11/gametest/` holds a placeholder so the build finds the overlay (its seams are B1395's).
+- 19 new seam classes, each with its 26.3 and 26.4 implementations moving the existing code unchanged: `PushReactions`, `LevelEvents`, `VanillaEntityTypes`, `VanillaBlockEntityTypes` (with `allow`), `WoodTypes`, `ViewBlocking`, `BuildHeight`, `ConfiguredFeatures`, `BucketableBody`, `VersionedTamableAnimal`, `DelayedComponents`, `ItemStackTemplates`, `BlocksAttacksComponent`, `ToolTransformers`, `BiomeChanges`, `MobSpawnPlacement`, `CreativeTabEvents` (`creativetab.v1`), `events/LevelChangeEvents` (`ServerEntityLevelChangeEvents`), `registry/types/VersionedBlocks` (`BonemealSource` and twelve bases: bamboo, dripleaf, growing plants, kelp, glow lichen, sea pickle, tall flower, bed, stems), and new members on existing seams: `Leaves.Plain` and `Leaves.Untinted`, `ArgumentTypes.teamColour`; one shared helper, `registry/SoundValues` (an overload, no seam). 40 shared files call them (each named in the report).
+- `./gradlew -Pmc=1.21.11 compileJava` (with `-Xmaxerrs` raised): 445 unique errors before, 225 after, none in `registry/` (top level), `registry/types/` or the overlay; 145 outside `client/`, 80 in it. `./gradlew build` and `-Pmc=26.4`: 974 required GameTests each, green.
+
+**Decisions**
+- The game is obfuscated on 1.21.11 outside the development run, so reflection by a Mojang name (`SoundType` fields, `PoiTypes.TYPE_BY_STATE`) is replaced by a table or a search by type on 1.21.11; `registry/mob/VillagerTypes` still reads `BY_BIOME` by name (B1393).
+- What 1.21.11 lacks is said in the log, not hidden: poplar wood refuses its block, the bed rule `straw_bed` falls back to vanilla's with a warning, a stem's `fruit_soil` is not read, delayed passthrough components that need a world's registries fail with a logged error.
+- `scripting/` stays on Fabric's `ServerEntityLevelChangeEvents`: `ScriptingClosureTest` forbids it naming the runtime outside `scripting/` (the eject copies it), so its 1.21.11 route is B1393's, inside `scripting/`.
+- The package-specific seams the brief listed (`ContainerInput`, `menu.v1` and `ExtendedMenuType`, `CauldronInteractions`, `BlockTintSource`, the data-driven traders) are left to B1393 and B1380, whose packages hold every use.
+
+**Next**
+- B1393: `registry/mob` (traders left out at load, A7), `registry/machine`, `inventory`, `screen`, `fluid`, `scripting` and the rest outside `client/`; B1380: the client.

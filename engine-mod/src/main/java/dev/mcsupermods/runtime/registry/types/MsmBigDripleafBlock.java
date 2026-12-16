@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.registry.types;
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.types.GrowingPlantFields;
 import dev.mcsupermods.runtime.registry.BlockBehaviourDriver;
+import dev.mcsupermods.runtime.registry.BuildHeight;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BigDripleafBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Tilt;
@@ -48,7 +48,7 @@ import net.minecraft.world.phys.BlockHitResult;
  *       tilted (dropping the entity) after the third; it springs back after 100 ticks, or at once when powered.</li>
  * </ul>
  */
-public class MsmBigDripleafBlock extends BigDripleafBlock implements DrivenBlock {
+public class MsmBigDripleafBlock extends VersionedBlocks.BigDripleaf implements DrivenBlock {
     /** Ticks a full tilt lasts before the leaf springs back, as vanilla's (B503 X3: 98 to 100). */
     static final int FULL_TILT_TICKS = 100;
     /** The lowest height above the block's floor at which a standing entity tilts the leaf (vanilla's leaf top). */
@@ -107,19 +107,19 @@ public class MsmBigDripleafBlock extends BigDripleafBlock implements DrivenBlock
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, BonemealSource source) {
+    protected boolean canBonemeal(LevelReader level, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         BlockState above = level.getBlockState(pos.above());
         return stem().isPresent() && (above.isAir() || above.is(Blocks.WATER) && above.getFluidState().isSource())
-                && level.isInsideBuildHeight(pos.above());
+                && BuildHeight.inside(level, pos.above());
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected boolean bonemealSucceeds(Level level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected void bonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         grow(level, pos, state);
     }
 

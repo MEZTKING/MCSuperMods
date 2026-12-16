@@ -34,7 +34,6 @@ import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.commands.arguments.SlotArgument;
 import net.minecraft.commands.arguments.TeamArgument;
-import net.minecraft.commands.arguments.TeamColorArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
@@ -160,7 +159,7 @@ public final class CommandArguments {
                 macros.putInt(name, ticks);
                 json.addProperty(name, ticks);
             }
-            case TEAM_COLOUR -> text(macros, json, name, TeamColorArgument.getTeamColor(context, name).getSerializedName());
+            case TEAM_COLOUR -> text(macros, json, name, ArgumentTypes.teamColour(context, name));
             case HEX_COLOUR -> text(macros, json, name, String.format(Locale.ROOT, "#%06X", HexColorArgument.getHexColor(context, name) & 0xFFFFFF));
             case ROTATION -> {
                 // Typed as yaw then pitch; the parsed Vec2 holds the pitch in x and the yaw in y (B525).

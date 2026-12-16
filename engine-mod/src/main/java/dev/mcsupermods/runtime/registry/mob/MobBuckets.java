@@ -3,11 +3,12 @@ package dev.mcsupermods.runtime.registry.mob;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.components.EntityComponents;
 import dev.mcsupermods.runtime.loader.EntityDefinition;
+import dev.mcsupermods.runtime.registry.BucketableBody;
+import dev.mcsupermods.runtime.registry.CreativeTabEvents;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -21,7 +22,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -41,15 +41,15 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Fish buckets of project mobs (ADR 0109 D1 and its amendment after B524, {@code msm:bucketable} on a {@code swim} mob):
- * vanilla's {@link Bucketable} contract, which every body implements and hands to this module, and the bucket item
+ * vanilla's bucket contract ({@link BucketableBody}), which every body implements and hands to this module, and the bucket item
  * {@code <ns>:<path>_bucket} ({@link EntityComponents.Bucketable#itemId}).
  *
  * <p>With {@code water} (the default) the item is vanilla's {@link MobBucketItem} with water, stacking to 1, with an empty
- * {@code bucket_entity_data}: a water bucket used on the mob takes it ({@link Bucketable#bucketMobPickup}), and the bucket
+ * {@code bucket_entity_data}: a water bucket used on the mob takes it ({@link BucketableBody#bucketMobPickup}), and the bucket
  * places water and the mob, which keeps its custom name, health, variant and "from a bucket" (it never despawns).
  * Without {@code water} the item is {@link DryBucketItem}: an empty bucket takes the mob, and using the bucket on a block
  * puts the mob on that block's face and gives the empty bucket back, with no water. The bucket data is vanilla's default
- * data ({@code Bucketable.saveDefaultDataToBucketTag}) plus the variant id under {@code Variant} ({@code MobVariants.KEY}).
+ * data ({@code BucketableBody.saveDefaultDataToBucketTag}) plus the variant id under {@code Variant} ({@code MobVariants.KEY}).
  * The item goes into the Tools and Utilities tab, after vanilla's buckets.
  */
 public final class MobBuckets {
@@ -91,7 +91,7 @@ public final class MobBuckets {
                 : new DryBucketItem(type, properties);
         Registry.register(BuiltInRegistries.ITEM, key, item);
         ITEMS.put(type, item);
-        CreativeModeTabEvents.modifyOutputEvent(TOOLS).register(output -> output.accept(item));
+        CreativeTabEvents.add(TOOLS, item);
         return Optional.of(item);
     }
 
@@ -118,13 +118,13 @@ public final class MobBuckets {
     /** Vanilla's default bucket data (name, health, persistence and the other mob flags), plus the variant id. */
     public void saveToBucketTag(ItemStack stack) {
         PathfinderMob body = mob.asMob();
-        Bucketable.saveDefaultDataToBucketTag(body, stack);
+        BucketableBody.saveDefaultDataToBucketTag(body, stack);
         mob.driver().variants().id().ifPresent(variant -> CustomData.update(DataComponents.BUCKET_ENTITY_DATA, stack,
                 tag -> tag.putString(MobVariants.KEY, variant)));
     }
 
     public void loadFromBucketTag(CompoundTag tag) {
-        Bucketable.loadDefaultDataFromBucketTag(mob.asMob(), tag);
+        BucketableBody.loadDefaultDataFromBucketTag(mob.asMob(), tag);
         tag.getString(MobVariants.KEY).ifPresent(mob.driver().variants()::setById);
     }
 
@@ -166,11 +166,9 @@ public final class MobBuckets {
         return InteractionResult.SUCCESS;
     }
 
-    /** Vanilla's pickup for a body, which every runtime body is (they all implement {@link Bucketable}). */
-    @SuppressWarnings("unchecked")
-    private static <T extends net.minecraft.world.entity.LivingEntity & Bucketable> Optional<InteractionResult> pickup(Player player,
-            InteractionHand hand, PathfinderMob body) {
-        return Bucketable.bucketMobPickup(player, hand, (T) body);
+    /** Vanilla's pickup for a body, which every runtime body is (they all implement {@link BucketableBody}). */
+    private static Optional<InteractionResult> pickup(Player player, InteractionHand hand, PathfinderMob body) {
+        return BucketableBody.bucketMobPickup(player, hand, body);
     }
 
     /** A mob from a bucket stays (vanilla's fish rule); otherwise the earlier answer. */
@@ -213,7 +211,7 @@ public final class MobBuckets {
             if (spawned == null) {
                 return InteractionResult.FAIL;
             }
-            if (spawned instanceof Bucketable bucketable) {
+            if (spawned instanceof BucketableBody bucketable) {
                 bucketable.loadFromBucketTag(stack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag());
                 bucketable.setFromBucket(true);
             }

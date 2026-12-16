@@ -7,6 +7,7 @@ import dev.mcsupermods.runtime.loader.BlockType;
 import dev.mcsupermods.runtime.loader.RawDefinition;
 import dev.mcsupermods.runtime.loader.types.FurnitureFields;
 import dev.mcsupermods.runtime.loader.types.GrowingPlantFields;
+import dev.mcsupermods.runtime.registry.VanillaBlockEntityTypes;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SignBlock;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /**
@@ -128,11 +128,11 @@ public final class Companions {
             Registry.register(BuiltInRegistries.BLOCK, key, companion);
             COMPANIONS.put(block, companion);
             if (block instanceof MsmSignBlock) {
-                BlockEntityTypes.SIGN.addValidBlock(block);
-                BlockEntityTypes.SIGN.addValidBlock(companion);
+                VanillaBlockEntityTypes.allow(VanillaBlockEntityTypes.SIGN, block);
+                VanillaBlockEntityTypes.allow(VanillaBlockEntityTypes.SIGN, companion);
             } else if (block instanceof MsmCeilingHangingSignBlock) {
-                BlockEntityTypes.HANGING_SIGN.addValidBlock(block);
-                BlockEntityTypes.HANGING_SIGN.addValidBlock(companion);
+                VanillaBlockEntityTypes.allow(VanillaBlockEntityTypes.HANGING_SIGN, block);
+                VanillaBlockEntityTypes.allow(VanillaBlockEntityTypes.HANGING_SIGN, companion);
             }
         } catch (RuntimeException e) {
             String message = raw.describe() + ": the " + kind(definition) + " " + companionId.get() + " could not be registered: "

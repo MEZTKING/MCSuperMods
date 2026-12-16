@@ -15,7 +15,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -28,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * (B440): on a coral block in water the clump grows to four and up to eight clumps of this block appear on coral blocks
  * in water around it.
  */
-public class MsmSeaPickleBlock extends SeaPickleBlock implements DrivenBlock {
+public class MsmSeaPickleBlock extends VersionedBlocks.SeaPickle implements DrivenBlock {
     private final BlockBehaviourDriver driver;
 
     public MsmSeaPickleBlock(Identifier id, BlockDefinition definition, Properties properties) {
@@ -47,7 +46,7 @@ public class MsmSeaPickleBlock extends SeaPickleBlock implements DrivenBlock {
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, BonemealSource source) {
+    protected void bonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state, VersionedBlocks.Bonemeal bonemeal) {
         if (!state.getValue(WATERLOGGED) || !level.getBlockState(pos.below()).is(BlockTags.CORAL_BLOCKS)) {
             return;
         }
