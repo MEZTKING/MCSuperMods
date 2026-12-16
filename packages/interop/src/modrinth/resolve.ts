@@ -80,9 +80,15 @@ function str(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+/** A loader's name in words, for the sentence of a project without a version for it. */
+const LOADER_NAMES: Readonly<Record<'fabric' | 'neoforge', string>> = {
+  fabric: 'Fabric',
+  neoforge: 'NeoForge',
+};
+
 /**
  * Looks up `input` (slug, id or URL) and pins the primary file of its newest version for
- * loader `fabric` and `gameVersion`.
+ * `loader` (Fabric by default; a NeoForge modpack's, ADR 0159 D6) and `gameVersion`.
  *
  * @throws ModrinthLookupError When the project is unknown, not a mod, or has no matching
  *   version.
@@ -91,7 +97,11 @@ export async function resolveModrinthMod(
   download: Downloader,
   input: string,
   gameVersion: string,
+  loader: 'fabric' | 'neoforge' = 'fabric',
 ): Promise<ModrinthResolution> {
+  if (loader !== 'fabric' && loader !== 'neoforge') {
+    throw new ModrinthLookupError('That is not a mod loader Modrinth knows.');
+  }
   const ref = modrinthProjectRef(input);
   if (ref === null) {
     throw new ModrinthLookupError('Enter a Modrinth project name, id or modrinth.com link.');
@@ -107,13 +117,15 @@ export async function resolveModrinthMod(
       `${title} is not a mod (it is a ${str(project.project_type) || 'different kind of project'}).`,
     );
   }
-  const query = `loaders=${encodeURIComponent('["fabric"]')}&game_versions=${encodeURIComponent(JSON.stringify([gameVersion]))}`;
+  const query = `loaders=${encodeURIComponent(JSON.stringify([loader]))}&game_versions=${encodeURIComponent(JSON.stringify([gameVersion]))}`;
   const versions = await getJson(download, `${MODRINTH_API}/project/${projectId}/version?${query}`);
   const newest = Array.isArray(versions) ? record(versions[0]) : {};
   const files = Array.isArray(newest.files) ? newest.files.map(record) : [];
   const file = files.find((entry) => entry.primary === true) ?? files[0];
   if (newest.id === undefined || file === undefined) {
-    throw new ModrinthLookupError(`${title} has no Fabric version for Minecraft ${gameVersion}.`);
+    throw new ModrinthLookupError(
+      `${title} has no ${LOADER_NAMES[loader]} version for Minecraft ${gameVersion}.`,
+    );
   }
   const hashes = record(file.hashes);
   const pinned: ModrinthModFile = {

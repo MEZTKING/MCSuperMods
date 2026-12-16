@@ -387,10 +387,18 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
       ipcRenderer.invoke(InvokeChannels.modpacksReadProject, { root, path }),
     memberSummary: (root, path) =>
       ipcRenderer.invoke(InvokeChannels.modpacksMemberSummary, { root, path }),
-    lookupMod: (input, gameVersion) =>
-      ipcRenderer.invoke(InvokeChannels.modpacksLookupMod, { input, gameVersion }),
-    checkMods: (sha1s, gameVersion) =>
-      ipcRenderer.invoke(InvokeChannels.modpacksCheckMods, { sha1s, gameVersion }),
+    lookupMod: (input, gameVersion, loader) =>
+      ipcRenderer.invoke(InvokeChannels.modpacksLookupMod, {
+        input,
+        gameVersion,
+        ...(loader === undefined ? {} : { loader }),
+      }),
+    checkMods: (sha1s, gameVersion, loader) =>
+      ipcRenderer.invoke(InvokeChannels.modpacksCheckMods, {
+        sha1s,
+        gameVersion,
+        ...(loader === undefined ? {} : { loader }),
+      }),
     // ADR 0151 R3 (B1343): Bring in a modpack….
     findMods: (sha512s) => ipcRenderer.invoke(InvokeChannels.modpacksFindMods, { sha512s }),
     downloadFiles: (files) => ipcRenderer.invoke(InvokeChannels.modpacksDownloadFiles, { files }),

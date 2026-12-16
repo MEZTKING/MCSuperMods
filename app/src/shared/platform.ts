@@ -2644,14 +2644,25 @@ export interface PlatformAdapter {
      * member of a remembered modpack. Optional so that older test doubles may omit it.
      */
     memberSummary?(root: string, path: string): Promise<ModpackMemberSummary>;
-    /** Looks a mod up on Modrinth for `gameVersion` and pins its newest Fabric file. */
-    lookupMod(input: string, gameVersion: string): Promise<ModrinthModLookup>;
+    /**
+     * Looks a mod up on Modrinth for `gameVersion` and pins its newest file for `loader` (Fabric
+     * when absent; a NeoForge modpack's, ADR 0159 D6).
+     */
+    lookupMod(
+      input: string,
+      gameVersion: string,
+      loader?: 'fabric' | 'neoforge',
+    ): Promise<ModrinthModLookup>;
     /**
      * Asks Modrinth once (`POST /v2/version_files/update`) which pinned files, by SHA-1, have a
-     * Fabric build for `gameVersion` (ADR 0136 D9). Only on the user's click (**Check my
-     * mods**). Files without a build are absent from the answer.
+     * build for `loader` (Fabric when absent; ADR 0159 D6) and `gameVersion` (ADR 0136 D9). Only
+     * on the user's click (**Check my mods**). Files without a build are absent from the answer.
      */
-    checkMods(sha1s: string[], gameVersion: string): Promise<ModrinthModUpdate[]>;
+    checkMods(
+      sha1s: string[],
+      gameVersion: string,
+      loader?: 'fabric' | 'neoforge',
+    ): Promise<ModrinthModUpdate[]>;
   } & Partial<ModpackBringInPlatform>;
   testInMinecraft: {
     /** What a run would do with the selected location. */

@@ -87,3 +87,15 @@ describe('What players get (B750)', () => {
     expect(versionFromFileName('modmenu.jar')).toBeNull();
   });
 });
+
+describe('What players get in a NeoForge modpack (ADR 0159 D6)', () => {
+  it('lists no Fabric library: a NeoForge modpack needs nothing beside NeoForge', () => {
+    const rows = whatPlayersGet(
+      { ...view, modpack: { ...modpack, loader: 'neoforge' } },
+      new Map(),
+      target,
+    );
+    expect(rows.map((row) => row.name)).not.toContain(FABRIC_API_NAME);
+    expect(rows.map((row) => row.name)).toEqual(['Amber Things', 'Ruby', 'Sodium']);
+  });
+});

@@ -101,6 +101,7 @@ export function descriptionDraft(model: DescriptionModel, input: DescriptionInpu
   if (worldgen !== null) parts.push(worldgen);
   const needs = [`- Minecraft ${input.mcVersion}`];
   if (input.routes.includes('fabric-mod')) needs.push('- Fabric Loader and Fabric API');
+  if (input.routes.includes('neoforge-mod')) needs.push('- NeoForge');
   parts.push(`## What you need\n\n${needs.join('\n')}`);
   const credits = model.sources.filter(asksForCredit).map(creditLine);
   if (credits.length > 0) parts.push(`## Credits\n\n${credits.join('\n')}`);

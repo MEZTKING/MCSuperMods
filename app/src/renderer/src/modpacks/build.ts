@@ -6,9 +6,11 @@
  * @packageDocumentation
  */
 
-import { createMemoryFileSystem, type Modpack } from '@msm/core';
+import { createMemoryFileSystem, type Modpack, type ModpackLoader } from '@msm/core';
+import { projectLoaders } from '@msm/core/loaders';
 import { chooseMrpackFabricLoader, createMrpack, mrpackFileName } from '@msm/exporters';
 import type { Problem, TargetFacts } from '@msm/plugin-api';
+import { targetById } from '@msm/targets';
 import type { ModpackKeptBytes } from '../../../shared/modpack-bring-in';
 import type { ModpackView, PlatformAdapter } from '../../../shared/platform';
 import { licenceShareProblems } from '../bring-in/licences';
@@ -22,7 +24,31 @@ export const ModpackProblemCodes = {
   duplicateModId: 'modpack.duplicate-mod-id',
   empty: 'modpack.empty',
   noFabricApiFile: 'modpack.no-fabric-api-file',
+  memberLoader: 'modpack.member-loader',
+  noNeoForge: 'modpack.no-neoforge',
 } as const;
+
+/**
+ * Why a member is left out of a modpack on another loader (ADR 0159 D6): it names the member and
+ * both loaders, and where the member's loader is chosen.
+ */
+export function memberLoaderMessage(label: string, loader: ModpackLoader): string {
+  // As `loader-words.ts`' names, written here so this module, which main's tests also build, stands alone.
+  const name = loader === 'neoforge' ? 'NeoForge' : 'Fabric';
+  return `${label} is not made for ${name}, and this modpack is a ${name} one. Open it and choose ${name} or Both in Pack settings, under Which mod loader is it for?`;
+}
+
+/**
+ * The NeoForge build a NeoForge modpack names: its own (a brought-in pack's, B1400 NQ11) or the
+ * one MCSuperMods pins for the target, read from the target's NeoForge facts; `null` when the
+ * target has none.
+ */
+export async function modpackNeoForgeBuild(modpack: Modpack): Promise<string | null> {
+  if (modpack.neoforge !== undefined) return modpack.neoforge;
+  const target = targetById(modpack.targetId)?.target;
+  if (target?.neoforge === undefined || target.loadNeoForgeFacts === undefined) return null;
+  return (await target.loadNeoForgeFacts().catch(() => null))?.version ?? null;
+}
 
 /** One built member. */
 export interface ModpackJar {
@@ -48,6 +74,10 @@ export interface ModpackBuild {
 
 const error = (code: string, message: string): Problem => ({ severity: 'error', code, message });
 
+/** A modpack's loader (as `@msm/core`'s `modpackLoader`, written here to keep it out of first paint). */
+const modpackLoader = (modpack: Pick<Modpack, 'loader'>): ModpackLoader =>
+  modpack.loader === 'neoforge' ? 'neoforge' : 'fabric';
+
 /**
  * Builds every member's content jar. Members are built one at a time, each in its own scratch
  * session that is disposed afterwards.
@@ -63,6 +93,7 @@ export async function buildModpackJars(
   const problems: Problem[] = [];
   const jars: ModpackJar[] = [];
   const { modpack } = view;
+  const loader = modpackLoader(modpack);
   // A brought-in modpack (ADR 0151 R3) may hold only Modrinth mods and kept files.
   if (
     modpack.projects.length === 0 &&
@@ -119,7 +150,15 @@ export async function buildModpackJars(
       for (const warning of licenceShareProblems(scratch.snapshot.project)) {
         problems.push({ ...warning, message: `${label}: ${warning.message}` });
       }
-      const built = await scratch.buildContentJar();
+      // A member is built for the modpack's loader, and only when it is made for it (ADR 0159 D6).
+      if (!projectLoaders(scratch.snapshot.project?.settings ?? {}).includes(loader)) {
+        problems.push(error(ModpackProblemCodes.memberLoader, memberLoaderMessage(label, loader)));
+        continue;
+      }
+      const built =
+        loader === 'neoforge'
+          ? await scratch.buildNeoForgeJar({})
+          : await scratch.buildContentJar();
       if (built.data === undefined) {
         const errors = built.report.problems.filter((problem) => problem.severity === 'error');
         const first = errors[0]?.message.replace(/\.$/, '');
@@ -163,10 +202,11 @@ export function modpackLoaderLine(own: string, written: string, mcVersion: strin
 /**
  * The `.mrpack` bytes and file name for built jars (ADR 0046 D4), with the Fabric Loader the
  * file names: a brought-in modpack's own when not older than the target's, else the target's
- * with {@link modpackLoaderLine} as `loaderLine` (ADR 0151 F19, B1351).
+ * with {@link modpackLoaderLine} as `loaderLine` (ADR 0151 F19, B1351). A NeoForge modpack
+ * names `neoforgeBuild` ({@link modpackNeoForgeBuild}) and no Fabric API (ADR 0159 D6).
  *
  * @throws Error With `modpack.no-fabric-api-file` in the message when the target has no
- *   Modrinth Fabric API facts.
+ *   Modrinth Fabric API facts, or `modpack.no-neoforge` when a NeoForge modpack has no build.
  */
 export function modpackMrpack(
   modpack: Modpack,
@@ -174,7 +214,40 @@ export function modpackMrpack(
   jars: readonly ModpackJar[],
   /** A brought-in modpack's kept files (ADR 0151 R3, B1343), written back to their overrides. */
   kept: readonly ModpackKeptBytes[] = [],
+  /** A NeoForge modpack's NeoForge build; `null` when the target has none. */
+  neoforgeBuild: string | null = null,
 ): { fileName: string; data: Uint8Array; loaderLine: string | null } {
+  const common = {
+    name: modpack.name,
+    version: modpack.version,
+    ...(modpack.summary === undefined ? {} : { summary: modpack.summary }),
+    minecraft: target.mcVersion,
+    jars: jars.map((jar) => ({ fileName: `${jar.modId}.jar`, data: jar.data })),
+    ...(kept.length === 0
+      ? {}
+      : { kept: kept.map((file) => ({ path: file.path, side: file.side, data: file.data })) }),
+  };
+  const extras = modpack.mods.map((mod) => ({
+    fileName: mod.fileName,
+    url: mod.url,
+    sha1: mod.sha1,
+    sha512: mod.sha512,
+    size: mod.size,
+    // As a brought-in modpack said (ADR 0151 R3); both `required` when left out.
+    ...(mod.env === undefined ? {} : { env: mod.env }),
+  }));
+  if (modpackLoader(modpack) === 'neoforge') {
+    if (neoforgeBuild === null) {
+      throw new Error(
+        `NeoForge has no build for Minecraft ${target.mcVersion} yet, so a NeoForge modpack file cannot be written (${ModpackProblemCodes.noNeoForge}).`,
+      );
+    }
+    return {
+      fileName: mrpackFileName(modpack.name, modpack.version),
+      data: createMrpack({ ...common, neoforge: neoforgeBuild, downloads: extras }),
+      loaderLine: null,
+    };
+  }
   const fabric = target.fabric;
   const api = fabric?.apiModrinth;
   if (fabric === undefined || api === undefined) {
@@ -184,27 +257,12 @@ export function modpackMrpack(
   }
   const loader = chooseMrpackFabricLoader(modpack.fabricLoader, fabric.loader);
   const data = createMrpack({
-    name: modpack.name,
-    version: modpack.version,
-    ...(modpack.summary === undefined ? {} : { summary: modpack.summary }),
-    minecraft: target.mcVersion,
+    ...common,
     fabricLoader: loader.version,
     downloads: [
       { fileName: api.fileName, url: api.url, sha1: api.sha1, sha512: api.sha512, size: api.size },
-      ...modpack.mods.map((mod) => ({
-        fileName: mod.fileName,
-        url: mod.url,
-        sha1: mod.sha1,
-        sha512: mod.sha512,
-        size: mod.size,
-        // As a brought-in modpack said (ADR 0151 R3); both `required` when left out.
-        ...(mod.env === undefined ? {} : { env: mod.env }),
-      })),
+      ...extras,
     ],
-    jars: jars.map((jar) => ({ fileName: `${jar.modId}.jar`, data: jar.data })),
-    ...(kept.length === 0
-      ? {}
-      : { kept: kept.map((file) => ({ path: file.path, side: file.side, data: file.data })) }),
   });
   return {
     fileName: mrpackFileName(modpack.name, modpack.version),

@@ -154,7 +154,7 @@ import {
   PACK_MCMETA_KIND,
   presentSingletonKinds,
 } from './element-defaults';
-import type { ExportModResult, ModJarHost } from './export-mod';
+import type { BuiltModJar, ExportModResult, ModJarHost } from './export-mod';
 import {
   deleteWarning,
   EXPORTED_IDS_FILE,
@@ -3912,6 +3912,16 @@ export class ProjectSession {
     return (await import('../publish/build-files')).buildPublishFiles(this, routes);
   }
 
+  /**
+   * Builds the NeoForge mod jar in memory, as **Export as a mod…** builds it, without asking where
+   * to save it (ADR 0159 D6: Publish's NeoForge route and a NeoForge modpack's members; B1415).
+   *
+   * @throws Error If no project is open.
+   */
+  buildNeoForgeJar(options: Record<string, Json>): Promise<BuiltModJar> {
+    return this.#exportModModule().then((m) => m.buildNeoForgeJar(this.#modJarHost(), options));
+  }
+
   /** {@link buildContentJar} with the project and target it built. */
   async #buildContentJar(options: Record<string, Json>): Promise<{
     report: ExportResult;
@@ -3991,7 +4001,12 @@ export class ProjectSession {
     options: Record<string, Json>,
     loaders: readonly ProjectLoader[],
   ): Promise<ExportModResult> {
-    return (await import('./export-mod')).exportMod(this.#modJarHost(), options, loaders);
+    return (await this.#exportModModule()).exportMod(this.#modJarHost(), options, loaders);
+  }
+
+  /** `export-mod.ts`, loaded on first use: one `import()` for both of its doors. */
+  #exportModModule(): Promise<typeof import('./export-mod')> {
+    return import('./export-mod');
   }
 
   /** What `export-mod.ts` borrows of the session. */

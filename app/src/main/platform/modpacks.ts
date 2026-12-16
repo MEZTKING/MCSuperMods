@@ -27,11 +27,13 @@ import {
   createModpack,
   isFabricLoaderVersion,
   isModpackKeptPath,
+  isModpackLoaderVersion,
   isModpackProjectPath,
   MODPACK_FILE,
   type Modpack,
   type ModpackKeptFile,
   modpackKeptLocation,
+  modpackLoader,
   parseModpack,
   serialiseModpack,
 } from '@msm/core';
@@ -49,6 +51,8 @@ import {
   MRPACK_DOWNLOAD_HOSTS,
   modrinthFilesBySha512,
   type Poster,
+  type RecipeTargetFacts,
+  type RunAction,
   resolveModrinthMod,
 } from '@msm/interop';
 import type { OnlinePacksErrorCode, OnlinePacksFailure } from '../../shared/bring-in';
@@ -98,8 +102,16 @@ export interface ModpackService extends ModpackBringInPlatform {
   addProject(root: string, projectRoot: string | null): Promise<ModpackView | null>;
   readProject(root: string, path: string): Promise<ProjectSnapshotFile[]>;
   memberSummary(root: string, path: string): Promise<ModpackMemberSummary>;
-  lookupMod(input: string, gameVersion: string): Promise<ModrinthModLookup>;
-  checkMods(sha1s: string[], gameVersion: string): Promise<ModrinthModUpdate[]>;
+  lookupMod(
+    input: string,
+    gameVersion: string,
+    loader?: 'fabric' | 'neoforge',
+  ): Promise<ModrinthModLookup>;
+  checkMods(
+    sha1s: string[],
+    gameVersion: string,
+    loader?: 'fabric' | 'neoforge',
+  ): Promise<ModrinthModUpdate[]>;
 }
 
 /** What the service needs from its host. */
@@ -165,6 +177,48 @@ function onlineFailure(error: unknown): OnlinePacksFailure {
 /** Lower-case hex SHA-512 of bytes. */
 function sha512Of(bytes: Uint8Array): string {
   return createHash('sha512').update(bytes).digest('hex');
+}
+
+/**
+ * The run action of a modpack's own instance (ADR 0133 D2; ADR 0159 D6, B1415): its jars by mod
+ * id, its Modrinth mods, and its loader (NeoForge for a NeoForge modpack, so the instance runs
+ * NeoForge and gets no Fabric API). For `test-in-minecraft.ts`' modpack run.
+ */
+export function modpackRunAction(
+  modpack: Pick<Modpack, 'name' | 'mods' | 'loader'>,
+  modIds: readonly string[],
+): Extract<RunAction, { kind: 'modpack' }> {
+  return {
+    kind: 'modpack',
+    name: modpack.name,
+    modIds: [...modIds],
+    extraMods: modpack.mods.map((mod) => ({ fileName: mod.fileName, projectId: mod.projectId })),
+    ...(modpackLoader(modpack) === 'neoforge' ? { loader: 'neoforge' as const } : {}),
+  };
+}
+
+/**
+ * The target's recipe facts for a modpack's own instance: a NeoForge modpack that came with its
+ * own NeoForge build (B1400 NQ11) runs on that build, with the channel its name says; any other
+ * modpack on the target's. A target without NeoForge facts is left as it is (the recipe then says
+ * NeoForge has no build for the version).
+ */
+export function modpackRecipeTargetFacts(
+  facts: RecipeTargetFacts,
+  modpack: Pick<Modpack, 'loader' | 'neoforge'>,
+): RecipeTargetFacts {
+  const own = modpack.neoforge;
+  if (modpackLoader(modpack) !== 'neoforge' || own === undefined || facts.neoforge === undefined) {
+    return facts;
+  }
+  return {
+    ...facts,
+    neoforge: {
+      ...facts.neoforge,
+      version: own,
+      channel: own.endsWith('-beta') ? 'beta' : 'stable',
+    },
+  };
 }
 
 /** The address's host when it is HTTPS on a host a modpack may download from, else `null`. */
@@ -469,10 +523,18 @@ export function createModpackService(deps: ModpackDeps): ModpackService {
           : { summary: request.summary.trim() }),
         mods: request.mods,
         ...(kept.length === 0 ? {} : { kept }),
-        // The pack's own loader, kept only when it reads as a version (ADR 0151 F19, B1351).
-        ...(request.fabricLoader === undefined || !isFabricLoaderVersion(request.fabricLoader)
-          ? {}
-          : { fabricLoader: request.fabricLoader }),
+        // The pack's own loader, kept only when it reads as a version (ADR 0151 F19, B1351);
+        // a NeoForge pack's own NeoForge build the same way (ADR 0159 D7, B1415).
+        ...(request.loader === 'neoforge'
+          ? {
+              loader: 'neoforge' as const,
+              ...(request.neoforge === undefined || !isModpackLoaderVersion(request.neoforge)
+                ? {}
+                : { neoforge: request.neoforge }),
+            }
+          : request.fabricLoader === undefined || !isFabricLoaderVersion(request.fabricLoader)
+            ? {}
+            : { fabricLoader: request.fabricLoader }),
       }),
     );
 
@@ -724,18 +786,18 @@ export function createModpackService(deps: ModpackDeps): ModpackService {
       return { ...summary, modId: mod.modId, modName: mod.name, modVersion: mod.version };
     },
 
-    async lookupMod(input, gameVersion) {
+    async lookupMod(input, gameVersion, loader) {
       try {
-        return await resolveModrinthMod(download, input, gameVersion);
+        return await resolveModrinthMod(download, input, gameVersion, loader ?? 'fabric');
       } catch (error) {
         if (error instanceof ModrinthLookupError) throw new Error(error.message);
         throw error;
       }
     },
 
-    async checkMods(sha1s, gameVersion) {
+    async checkMods(sha1s, gameVersion, loader) {
       try {
-        return await checkModrinthUpdates(post, sha1s, gameVersion);
+        return await checkModrinthUpdates(post, sha1s, gameVersion, loader ?? 'fabric');
       } catch (error) {
         if (error instanceof ModrinthLookupError) throw new Error(error.message);
         throw error;

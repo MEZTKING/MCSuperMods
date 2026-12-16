@@ -94,6 +94,13 @@ export interface ModpackBringInRequest {
    * over the channel as `undefined`, which main reads as none.
    */
   fabricLoader?: string | undefined;
+  /**
+   * The modpack's loader (ADR 0159 D6, B1415): `neoforge` for a NeoForge `.mrpack`, whose
+   * `fabricLoader` is then not read; Fabric when absent.
+   */
+  loader?: 'fabric' | 'neoforge' | undefined;
+  /** A NeoForge pack's own NeoForge build, kept as `fabricLoader` is (B1400 NQ11). */
+  neoforge?: string | undefined;
   mods: ModpackMod[];
   kept: ModpackBringInKept[];
 }

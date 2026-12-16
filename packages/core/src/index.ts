@@ -61,6 +61,7 @@ export * from './model/index';
 export type {
   Modpack,
   ModpackKeptFile,
+  ModpackLoader,
   ModpackMod,
   ModpackModEnv,
   ModpackProject,
@@ -72,6 +73,7 @@ export {
   createModpack,
   isFabricLoaderVersion,
   isModpackKeptPath,
+  isModpackLoaderVersion,
   isModpackProjectPath,
   isModrinthCdnUrl,
   MODPACK_FILE,
@@ -81,8 +83,10 @@ export {
   MODPACK_MAX_KEPT_FILES,
   ModpackFormatError,
   modpackKeptLocation,
+  modpackLoader,
   parseModpack,
   serialiseModpack,
+  withModpackLoader,
 } from './modpack/modpack';
 export type { ProblemCode } from './problems/codes';
 export { ProblemCodes } from './problems/codes';

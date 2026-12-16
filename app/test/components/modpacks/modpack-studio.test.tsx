@@ -153,4 +153,36 @@ describe('ModpackStudio', () => {
       expect(screen.getByRole('alert').textContent).toBe('Modrinth has no such project.'),
     );
   });
+
+  it('makes the modpack a NeoForge one and asks Modrinth with NeoForge (ADR 0159 D6)', async () => {
+    const api = renderDialog();
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId('modpack-new'));
+    await user.type(await screen.findByTestId('modpack-mod-input'), 'sodium');
+    await user.click(screen.getByTestId('modpack-add-mod'));
+    await within(screen.getByTestId('modpack-mods')).findByText('Sodium');
+    const loader = screen.getByTestId('modpack-loader') as HTMLSelectElement;
+    expect(loader.value).toBe('fabric');
+    await user.selectOptions(loader, 'neoforge');
+    await waitFor(() =>
+      expect(screen.getByTestId('modpack-message').textContent).toBe(
+        "The modpack is now a NeoForge one: choose Update mods to get each Modrinth mod's NeoForge version.",
+      ),
+    );
+    expect((screen.getByTestId('modpack-loader') as HTMLSelectElement).value).toBe('neoforge');
+    vi.mocked(api.checkMods).mockResolvedValue([]);
+    await user.click(screen.getByTestId('modpack-update-mods'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'No NeoForge version for this Minecraft version was found for: Sodium.',
+      ),
+    );
+    expect(api.checkMods).toHaveBeenLastCalledWith([sodium.sha1], expect.any(String), 'neoforge');
+    await user.clear(screen.getByTestId('modpack-mod-input'));
+    await user.type(screen.getByTestId('modpack-mod-input'), 'iris');
+    await user.click(screen.getByTestId('modpack-add-mod'));
+    await waitFor(() =>
+      expect(api.lookupMod).toHaveBeenLastCalledWith('iris', expect.any(String), 'neoforge'),
+    );
+  });
 });

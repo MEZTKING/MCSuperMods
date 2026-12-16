@@ -25,7 +25,7 @@
  * @packageDocumentation
  */
 
-import type { Modpack, ModpackKeptFile } from '@msm/core';
+import type { Modpack, ModpackKeptFile, ModpackLoader } from '@msm/core';
 import type { Problem, TargetFacts } from '@msm/plugin-api';
 import { X } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -49,7 +49,7 @@ import {
   type InstanceOfferOutcome,
   useInstancesStore,
 } from '../store/instances-store';
-import { buildModpackJars, modpackMrpack } from './build';
+import { buildModpackJars, modpackMrpack, modpackNeoForgeBuild } from './build';
 import {
   KEPT_LISTED_MAX,
   type KeptLook,
@@ -62,6 +62,15 @@ import {
   pendingMemberFor,
   setPendingMember,
 } from './kept-files';
+import {
+  loaderChangedLine,
+  MODPACK_LOADER_WORDS,
+  missingModsLine,
+  loaderOf as modpackLoader,
+  modpackLoaderNote,
+  modpackLoaderOptions,
+  onLoader as withModpackLoader,
+} from './loader-words';
 import { MemberCards } from './MemberCards';
 import { ModpackBringIn, type ModpackBringInOpen } from './ModpackBringIn';
 import { ModpackInstance } from './ModpackInstance';
@@ -184,6 +193,7 @@ export function ModpackStudio(props: ModpackStudioProps) {
     version: useId(),
     summary: useId(),
     target: useId(),
+    loader: useId(),
     mod: useId(),
     members: useId(),
     mods: useId(),
@@ -405,7 +415,17 @@ export function ModpackStudio(props: ModpackStudioProps) {
         return;
       }
       const kept = await readKept(view);
-      const { fileName, data, loaderLine } = modpackMrpack(view.modpack, target, built.jars, kept);
+      const neoforge =
+        modpackLoader(view.modpack) === 'neoforge'
+          ? await modpackNeoForgeBuild(view.modpack)
+          : null;
+      const { fileName, data, loaderLine } = modpackMrpack(
+        view.modpack,
+        target,
+        built.jars,
+        kept,
+        neoforge,
+      );
       const location = await props.saveFile({
         title: 'Export modpack',
         defaultName: fileName,
@@ -424,6 +444,10 @@ export function ModpackStudio(props: ModpackStudioProps) {
   const testModpack = (): Promise<void> =>
     run('Building…', async () => {
       if (view === null) return;
+      if (modpackLoader(view.modpack) === 'neoforge') {
+        setMessage({ kind: 'error', text: MODPACK_LOADER_WORDS.testNeoForge });
+        return;
+      }
       const built = await build(view);
       if (!built.ok) {
         setMessage({ kind: 'error', text: 'Nothing was installed: fix the problems below first.' });
@@ -474,6 +498,18 @@ export function ModpackStudio(props: ModpackStudioProps) {
     });
 
   /**
+   * Makes the modpack a Fabric or a NeoForge one (ADR 0159 D6): its members are then built for
+   * that loader, and its pinned Modrinth mods are files for the other one until Update mods.
+   */
+  const changeLoader = (loader: ModpackLoader): Promise<void> =>
+    run('Saving…', async () => {
+      if (view === null || modpackLoader(view.modpack) === loader) return;
+      show(await modpacks.write(view.root, withModpackLoader(view.modpack, loader)));
+      await listChanged();
+      setMessage({ kind: 'info', text: loaderChangedLine(loader, view.modpack.mods.length) });
+    });
+
+  /**
    * Looks every pinned mod up again for the modpack's Minecraft version, in one batched Modrinth
    * call for the whole pack by the pinned files' hashes (ADR 0136 F14, B1213), as the move's
    * **Check my mods** does.
@@ -483,13 +519,21 @@ export function ModpackStudio(props: ModpackStudioProps) {
       if (view === null) return;
       const gameVersion = targetOf(view)?.mcVersion ?? view.modpack.targetId;
       const pinned = view.modpack.mods;
+      const loader = modpackLoader(view.modpack);
+      // Modrinth is asked with the modpack's loader; Fabric's call is as before (ADR 0159 D6).
       const updates =
         pinned.length === 0
           ? []
-          : await modpacks.checkMods(
-              pinned.map((mod) => mod.sha1),
-              gameVersion,
-            );
+          : loader === 'fabric'
+            ? await modpacks.checkMods(
+                pinned.map((mod) => mod.sha1),
+                gameVersion,
+              )
+            : await modpacks.checkMods(
+                pinned.map((mod) => mod.sha1),
+                gameVersion,
+                loader,
+              );
       const rows = modRows(pinned, updates);
       // A mod without a build is kept as it is: the user decides whether to remove it.
       const mods = rows.map((row) => (row.status === 'build' ? row.next : row.mod));
@@ -500,9 +544,7 @@ export function ModpackStudio(props: ModpackStudioProps) {
         kind: missing.length === 0 ? 'info' : 'error',
         text:
           `${changed} mod(s) updated.` +
-          (missing.length === 0
-            ? ''
-            : ` No version for this Minecraft version was found for: ${missing.join(', ')}. Remove them or try again later.`),
+          (missing.length === 0 ? '' : missingModsLine(loader, missing)),
       });
     });
 
@@ -510,7 +552,13 @@ export function ModpackStudio(props: ModpackStudioProps) {
     run('Looking up on Modrinth…', async () => {
       if (view === null) return;
       const target = targetOf(view);
-      const lookup = await modpacks.lookupMod(modInput, target?.mcVersion ?? view.modpack.targetId);
+      const gameVersion = target?.mcVersion ?? view.modpack.targetId;
+      const loader = modpackLoader(view.modpack);
+      // A NeoForge modpack pins NeoForge files: a mod without one is refused by name (ADR 0159 D6).
+      const lookup =
+        loader === 'fabric'
+          ? await modpacks.lookupMod(modInput, gameVersion)
+          : await modpacks.lookupMod(modInput, gameVersion, loader);
       if (view.modpack.mods.some((mod) => mod.projectId === lookup.file.projectId)) {
         throw new Error(`${lookup.file.title} is already in the modpack.`);
       }
@@ -734,6 +782,30 @@ export function ModpackStudio(props: ModpackStudioProps) {
                       </option>
                     ))}
                   </select>
+                  <label htmlFor={ids.loader}>{MODPACK_LOADER_WORDS.label}</label>
+                  <select
+                    id={ids.loader}
+                    className={fieldClass}
+                    data-testid="modpack-loader"
+                    value={modpackLoader(view.modpack)}
+                    disabled={busy !== null}
+                    onChange={(event) => void changeLoader(event.target.value as ModpackLoader)}
+                  >
+                    {modpackLoaderOptions(targetOf(view)).map((option) => (
+                      <option
+                        key={option.loader}
+                        value={option.loader}
+                        disabled={!option.offered && option.loader !== modpackLoader(view.modpack)}
+                      >
+                        {option.name}
+                      </option>
+                    ))}
+                  </select>
+                  {modpackLoaderNote(modpackLoader(view.modpack), targetOf(view)) !== null && (
+                    <p className="col-start-2 text-muted text-xs" data-testid="modpack-loader-note">
+                      {modpackLoaderNote(modpackLoader(view.modpack), targetOf(view))}
+                    </p>
+                  )}
                 </div>
 
                 <section className="flex flex-col gap-1" aria-labelledby={ids.members}>

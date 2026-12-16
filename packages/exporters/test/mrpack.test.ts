@@ -5,6 +5,7 @@ import {
   compareFabricLoaderVersions,
   createMrpack,
   MRPACK_OVERRIDES_FOLDERS,
+  type MrpackCommonInput,
   type MrpackDownload,
   type MrpackEnv,
   type MrpackInput,
@@ -21,7 +22,7 @@ const fabricApi = {
   size: 10,
 };
 
-function input(overrides: Partial<MrpackInput> = {}): MrpackInput {
+function input(overrides: Partial<MrpackCommonInput> = {}): MrpackInput {
   return {
     name: 'Ruby pack',
     version: '1.0.0',
@@ -62,6 +63,19 @@ describe('mrpack', () => {
       summary: 'Shiny',
       versionId: '1.0.0',
     });
+  });
+
+  it('names NeoForge in place of Fabric Loader for a NeoForge modpack (ADR 0159 D6)', () => {
+    const { fabricLoader: _fabric, ...rest } = input({ downloads: [] });
+    const index = mrpackIndex({ ...rest, neoforge: '99.0.1-beta' });
+    expect(JSON.parse(JSON.stringify(index.dependencies))).toStrictEqual({
+      minecraft: '9.9-msm-test',
+      neoforge: '99.0.1-beta',
+    });
+    const fabric = mrpackIndex(input());
+    expect(JSON.stringify(fabric.dependencies)).toBe(
+      '{"fabric-loader":"0.20.1","minecraft":"9.9-msm-test"}',
+    );
   });
 
   it('is deterministic', () => {

@@ -1,6 +1,6 @@
 /**
- * Which routes a mod can be published by (ADR 0152 D3): the Fabric mod, the data pack, the
- * resource pack and the Paper plugin, each one Modrinth version, with its loaders, game version,
+ * Which routes a mod can be published by (ADR 0152 D3): the Fabric mod, the NeoForge mod (ADR 0159
+ * D6), the data pack, the resource pack and the Paper plugin, each one Modrinth version, with its loaders, game version,
  * file names and, when a route is not offered, the reason in words. Pure: what the mod holds is
  * read through an injected lowering, the facts from the target.
  *
@@ -8,6 +8,7 @@
  */
 
 import { isPaperOnlyFile, type Project } from '@msm/core';
+import { type ProjectLoader, projectLoaders } from '@msm/core/loaders';
 import { MODRINTH_ROUTE_FACTS, type PublishRoute } from '@msm/interop';
 import type { Element, OutputLayer, Target } from '@msm/plugin-api';
 
@@ -19,6 +20,7 @@ export type LowerElement = (
 /** The routes in the order the dialog lists them. */
 export const PUBLISH_ROUTES: readonly PublishRoute[] = [
   'fabric-mod',
+  'neoforge-mod',
   'data-pack',
   'resource-pack',
   'paper-plugin',
@@ -27,7 +29,6 @@ export const PUBLISH_ROUTES: readonly PublishRoute[] = [
 /** Each route's name in words. */
 export const ROUTE_NAMES: Readonly<Record<PublishRoute, string>> = {
   'fabric-mod': 'Fabric mod',
-  // Listed in PUBLISH_ROUTES by B1415 (ADR 0159 D6).
   'neoforge-mod': 'NeoForge mod',
   'data-pack': 'Data pack',
   'resource-pack': 'Resource pack',
@@ -45,6 +46,8 @@ export interface RouteContent {
   readonly resourcePack: boolean;
   /** Blocks, items, mobs or other things only the Fabric mod carries. */
   readonly modOnly: boolean;
+  /** The mod loaders the mod is made for (`msm.loaders`); Fabric's when absent. */
+  readonly loaders?: readonly ProjectLoader[];
 }
 
 /**
@@ -77,7 +80,7 @@ export function routeContentOf(project: Project, lower: LowerElement): RouteCont
       }
     }
   }
-  return { dataPack, resourcePack, modOnly };
+  return { dataPack, resourcePack, modOnly, loaders: projectLoaders(project.settings ?? {}) };
 }
 
 /** One route as the dialog offers it. */
@@ -101,13 +104,15 @@ export const DATA_PACK_LEAVES_OUT =
   'Your mod has blocks, items or other things only the Fabric mod carries; the data pack leaves them out.';
 
 /**
- * The four routes for a mod holding `content`, built for `target` (D3). The Fabric mod is always
- * offered; the data pack when the mod has data a data pack holds; the resource pack when the mod
+ * The routes for a mod holding `content`, built for `target` (D3). The Fabric mod is always
+ * offered, ticked when the mod is made for Fabric; the NeoForge mod when the target has a NeoForge
+ * build, ticked when the mod is made for NeoForge (ADR 0159 D6); the data pack when the mod has data a data pack holds; the resource pack when the mod
  * has only pictures, sounds, models and words; the Paper plugin when the target has Paper facts
  * (the Paper exporter's own check then says what a server cannot run).
  */
 export function publishRoutes(content: RouteContent, target: Target): RouteOption[] {
   const resourceOnly = content.resourcePack && !content.dataPack && !content.modOnly;
+  const loaders = content.loaders ?? ['fabric'];
   const option = (
     route: PublishRoute,
     offered: boolean,
@@ -123,7 +128,17 @@ export function publishRoutes(content: RouteContent, target: Target): RouteOptio
     gameVersions: [target.mcVersion],
   });
   return [
-    option('fabric-mod', true, !resourceOnly, null),
+    option('fabric-mod', true, !resourceOnly && loaders.includes('fabric'), null),
+    option(
+      'neoforge-mod',
+      target.neoforge !== undefined,
+      !resourceOnly && loaders.includes('neoforge'),
+      target.neoforge === undefined
+        ? `NeoForge has no build for Minecraft ${target.mcVersion} yet.`
+        : target.neoforge === 'beta'
+          ? "Made with NeoForge's test build."
+          : null,
+    ),
     option(
       'data-pack',
       content.dataPack,
@@ -161,7 +176,8 @@ function nameSafe(text: string): string {
 }
 
 /**
- * The name of a route's file (D3): `<mod id>-<version>.jar`, `-data-pack.zip`,
+ * The name of a route's file (D3): `<mod id>-<version>.jar`, `+neoforge.jar` (ADR 0159 D6, as the
+ * jars of a mod for both loaders are named), `-data-pack.zip`,
  * `-resource-pack.zip` (also the data pack's second file) and `-paper.jar`.
  */
 export function publishFileName(
@@ -171,6 +187,7 @@ export function publishFileName(
 ): string {
   const base = `${nameSafe(modId)}-${nameSafe(version)}`;
   if (route === 'fabric-mod') return `${base}.jar`;
+  if (route === 'neoforge-mod') return `${base}+neoforge.jar`;
   if (route === 'data-pack') return `${base}-data-pack.zip`;
   if (route === 'paper-plugin') return `${base}-paper.jar`;
   return `${base}-resource-pack.zip`;

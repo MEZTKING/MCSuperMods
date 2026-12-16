@@ -4,11 +4,15 @@
  * requests. Nothing is sent: no `fetch` exists here.
  */
 
-import { publishRequests } from '@msm/interop';
+import { planHash, publishRequests } from '@msm/interop';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { modJsonOf } from '../../src/renderer/src/publish/build-files';
-import { routeDependencies } from '../../src/renderer/src/publish/dependencies';
+import { modJsonOf, neoforgeJarFactsOf } from '../../src/renderer/src/publish/build-files';
+import { publishChecks } from '../../src/renderer/src/publish/checks';
+import {
+  neoforgeNestsRuntime,
+  routeDependencies,
+} from '../../src/renderer/src/publish/dependencies';
 import {
   currentModId,
   modElementChange,
@@ -18,7 +22,14 @@ import {
   setVersionForModrinth,
 } from '../../src/renderer/src/publish/mod-element';
 import { buildPublishPlan, type PublishForm } from '../../src/renderer/src/publish/plan';
-import { openMod, projectOf, RUNTIME_BYTES, withGeckolib } from './publish-fixture';
+import { targetWith } from '../helpers/target-with';
+import {
+  NEOFORGE_RUNTIME_BYTES,
+  openMod,
+  projectOf,
+  RUNTIME_BYTES,
+  withGeckolib,
+} from './publish-fixture';
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
@@ -80,6 +91,66 @@ describe('ProjectSession.buildPublishFiles', () => {
         (entry) => entry.type,
       ),
     ).toEqual(['required']);
+  });
+
+  it('builds the NeoForge mod with its runtime nested, as Export as a mod… builds it (ADR 0159 D6)', async () => {
+    const { session } = await openMod({ blocks: true, targetId: targetWith('neoforge') });
+    const [built] = await session.buildPublishFiles(['neoforge-mod']);
+    expect(built?.report.ok, JSON.stringify(built?.report.problems)).toBe(true);
+    const entries = unzipSync(built?.data ?? new Uint8Array());
+    expect(entries['META-INF/neoforge.mods.toml']).toBeInstanceOf(Uint8Array);
+    expect(entries['fabric.mod.json']).toBeUndefined();
+    expect(built?.neoforge?.dependsOn).toEqual(
+      expect.arrayContaining(['neoforge', 'minecraft', 'msm_runtime']),
+    );
+    expect(built?.neoforge && neoforgeNestsRuntime(built.neoforge)).toBe(true);
+    const nested = built?.neoforge?.nested.find((path) => path.includes('msm_runtime-')) ?? '';
+    expect(entries[nested]).toEqual(NEOFORGE_RUNTIME_BYTES);
+    expect(
+      routeDependencies('neoforge-mod', session.target, null, built?.neoforge ?? null),
+    ).toEqual({ dependencies: [], missing: [] });
+  });
+
+  it('carries GeckoLib’s NeoForge build inside a mob mod and names its Modrinth project as embedded', async () => {
+    const { session } = await openMod({ mob: true, targetId: targetWith('neoforge') });
+    const [built] = await session.buildPublishFiles(['neoforge-mod']);
+    expect(built?.report.ok, JSON.stringify(built?.report.problems)).toBe(true);
+    const target = session.target;
+    expect(built?.neoforge?.dependsOn).toContain(target.geckolib?.modId);
+    expect(
+      routeDependencies('neoforge-mod', target, null, built?.neoforge ?? null).dependencies,
+    ).toEqual([{ projectId: expect.any(String), type: 'embedded' }]);
+  });
+
+  it('blocks a NeoForge mod that does not carry the runtime, and reads nothing from bytes that are not a jar', () => {
+    expect(neoforgeJarFactsOf(bytes('not a zip'))).toBeNull();
+    expect(neoforgeJarFactsOf(undefined)).toBeNull();
+    const checks = publishChecks({
+      form: {
+        where: { kind: 'recorded', projectId: 'AbCd1234' },
+        version: { number: '1.0.0', changelog: '', type: 'release' },
+        routes: ['neoforge-mod'],
+      },
+      target: withGeckolib(),
+      built: [
+        {
+          route: 'neoforge-mod',
+          report: { ok: true, problems: [], files: [] },
+          data: bytes('jar'),
+          neoforge: { dependsOn: ['neoforge'], nested: [] },
+        },
+      ],
+      licence: null,
+      taken: new Set(),
+      icon: null,
+      gallery: [],
+      modrinthGameVersions: null,
+    });
+    expect(checks.find((check) => check.id === 'neoforge-mod.runtime')).toMatchObject({
+      level: 'blocks',
+      sentence:
+        'The NeoForge mod does not carry MCSuperMods’ runtime inside, so players could not play it.',
+    });
   });
 
   it('reads no fabric.mod.json from bytes that are not a jar', () => {
@@ -204,6 +275,42 @@ describe('buildPublishPlan', () => {
     expect(requests[1]?.data?.dependencies).toEqual([
       expect.objectContaining({ dependency_type: 'required' }),
     ]);
+  });
+
+  it('plans the NeoForge mod as its own version in the same project, its hash the same for the same files', async () => {
+    const { session } = await openMod({ blocks: true, targetId: targetWith('neoforge') });
+    const built = await session.buildPublishFiles(['fabric-mod', 'neoforge-mod']);
+    const input = {
+      form: form({ kind: 'recorded', projectId: 'AbCd1234' }, ['neoforge-mod', 'fabric-mod']),
+      target: session.target,
+      modId: 'ruby',
+      modName: 'Ruby Things',
+      built,
+      icon: null,
+      gallery: [],
+    };
+    const result = buildPublishPlan(input);
+    if (!result.ok) throw new Error(result.reason);
+    const { plan } = result;
+    expect(plan.versions.map((version) => version.route)).toEqual(['fabric-mod', 'neoforge-mod']);
+    expect(plan.versions[1]?.files.map((file) => file.fileName)).toEqual([
+      'ruby-1.0.0+neoforge.jar',
+    ]);
+    expect(plan.versions[1]?.data).toMatchObject({
+      name: 'Ruby Things 1.0.0 (NeoForge mod)',
+      loaders: ['neoforge'],
+      gameVersions: [session.target.mcVersion],
+      dependencies: [],
+      environment: 'client_and_server',
+    });
+    const requests = await publishRequests(plan);
+    expect(requests.map((request) => [request.kind, request.route])).toEqual([
+      ['create-version', 'fabric-mod'],
+      ['create-version', 'neoforge-mod'],
+    ]);
+    const again = buildPublishPlan(input);
+    if (!again.ok) throw new Error(again.reason);
+    expect(await planHash(again.plan)).toBe(await planHash(plan));
   });
 
   it('plans a recorded project’s new version without a project request', async () => {

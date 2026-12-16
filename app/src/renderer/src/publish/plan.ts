@@ -122,7 +122,12 @@ export function buildPublishPlan(input: PublishPlanInput): PublishPlanResult {
         name: `${input.modName} ${number} (${ROUTE_NAMES[route]})`,
         versionNumber: number,
         changelog: form.version.changelog,
-        dependencies: routeDependencies(route, input.target, built.modJson ?? null).dependencies,
+        dependencies: routeDependencies(
+          route,
+          input.target,
+          built.modJson ?? null,
+          built.neoforge ?? null,
+        ).dependencies,
         gameVersions: [input.target.mcVersion],
         versionType: form.version.type,
         loaders: [...facts.loaders],

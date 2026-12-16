@@ -7,6 +7,7 @@ import {
   type RouteContent,
   routeContentOf,
 } from '../../src/renderer/src/publish/routes';
+import { targetsWith, targetsWithout } from '../helpers/target-with';
 import { openMod, projectOf, withoutPaper, withPaper } from './publish-fixture';
 
 const BLOCKS: RouteContent = { dataPack: true, resourcePack: true, modOnly: true };
@@ -56,25 +57,40 @@ describe('routeContentOf', () => {
         'made:recipe': ['datapack'],
       }),
     );
-    expect(read).toEqual({ dataPack: true, resourcePack: false, modOnly: false });
+    expect(read).toEqual({
+      dataPack: true,
+      resourcePack: false,
+      modOnly: false,
+      loaders: ['fabric'],
+    });
   });
 
   it('counts pictures as looks, msm files as mod-only, and a failing thing as every pack', () => {
-    expect(routeContentOf(project([], 1), lower({}))).toEqual({
+    expect(routeContentOf(project([], 1), lower({}))).toMatchObject({
       dataPack: false,
       resourcePack: true,
       modOnly: false,
     });
-    expect(routeContentOf(project(['made:block']), lower({ 'made:block': ['msm'] }))).toEqual({
-      dataPack: false,
-      resourcePack: false,
-      modOnly: true,
-    });
-    expect(routeContentOf(project(['made:broken']), lower({ 'made:broken': 'throws' }))).toEqual({
+    expect(routeContentOf(project(['made:block']), lower({ 'made:block': ['msm'] }))).toMatchObject(
+      {
+        dataPack: false,
+        resourcePack: false,
+        modOnly: true,
+      },
+    );
+    expect(
+      routeContentOf(project(['made:broken']), lower({ 'made:broken': 'throws' })),
+    ).toMatchObject({
       dataPack: true,
       resourcePack: true,
       modOnly: false,
     });
+  });
+
+  it('reads the mod loaders the mod is made for, Fabric’s when it names none', () => {
+    const both = { ...project([]), settings: { 'msm.loaders': ['neoforge', 'fabric'] } };
+    expect(routeContentOf(both, lower({})).loaders).toEqual(['neoforge', 'fabric']);
+    expect(routeContentOf(project([]), lower({})).loaders).toEqual(['fabric']);
   });
 
   it('does not count a game’s Paper settings as mod-only', () => {
@@ -155,9 +171,44 @@ describe('publishRoutes (ADR 0152 D3)', () => {
     }
   });
 
-  it('lists the four routes in the dialog’s order', () => {
+  it('offers the NeoForge mod where the target has NeoForge, ticked for a mod made for NeoForge (ADR 0159 D6)', () => {
+    for (const { target } of targetsWith((entry) => entry.neoforge)) {
+      const fabricOnly = byRoute(BLOCKS, target);
+      expect(fabricOnly['neoforge-mod']).toMatchObject({
+        offered: true,
+        ticked: false,
+        loaders: ['neoforge'],
+        gameVersions: [target.mcVersion],
+      });
+      expect(fabricOnly['fabric-mod']?.ticked).toBe(true);
+      const both = byRoute({ ...BLOCKS, loaders: ['fabric', 'neoforge'] }, target);
+      expect(both['neoforge-mod']?.ticked).toBe(true);
+      expect(both['fabric-mod']?.ticked).toBe(true);
+      const neoforge = byRoute({ ...BLOCKS, loaders: ['neoforge'] }, target);
+      expect(neoforge['neoforge-mod']?.ticked).toBe(true);
+      expect(neoforge['fabric-mod']).toMatchObject({ offered: true, ticked: false });
+      expect(neoforge['neoforge-mod']?.note).toBe(
+        target.neoforge === 'beta' ? "Made with NeoForge's test build." : null,
+      );
+      // A mod of looks only is a resource pack, whichever loader it is made for.
+      expect(
+        byRoute({ ...LOOKS_ONLY, loaders: ['neoforge'] }, target)['neoforge-mod']?.ticked,
+      ).toBe(false);
+    }
+  });
+
+  it('says NeoForge has no build where the target has none', () => {
+    for (const { target } of targetsWithout((entry) => entry.neoforge)) {
+      const option = byRoute({ ...BLOCKS, loaders: ['neoforge'] }, target)['neoforge-mod'];
+      expect(option).toMatchObject({ offered: false, ticked: false });
+      expect(option?.note).toBe(`NeoForge has no build for Minecraft ${target.mcVersion} yet.`);
+    }
+  });
+
+  it('lists the five routes in the dialog’s order', () => {
     expect(publishRoutes(BLOCKS, withPaper()).map((option) => option.name)).toEqual([
       'Fabric mod',
+      'NeoForge mod',
       'Data pack',
       'Resource pack',
       'Paper plugin',
@@ -168,6 +219,7 @@ describe('publishRoutes (ADR 0152 D3)', () => {
 describe('publishFileName', () => {
   it('names each route’s file after the mod id and the version', () => {
     expect(publishFileName('fabric-mod', 'ruby', '1.2.0')).toBe('ruby-1.2.0.jar');
+    expect(publishFileName('neoforge-mod', 'ruby', '1.2.0')).toBe('ruby-1.2.0+neoforge.jar');
     expect(publishFileName('data-pack', 'ruby', '1.2.0')).toBe('ruby-1.2.0-data-pack.zip');
     expect(publishFileName('resource-pack', 'ruby', '1.2.0')).toBe('ruby-1.2.0-resource-pack.zip');
     expect(publishFileName('data-pack-resources', 'ruby', '1.2.0')).toBe(

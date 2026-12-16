@@ -45,16 +45,21 @@ export interface MrpackKeptFile {
   data: Uint8Array;
 }
 
-/** What {@link createMrpack} packages. */
-export interface MrpackInput {
+/**
+ * What {@link createMrpack} packages: one loader, Fabric Loader or NeoForge (ADR 0159 D6), held by
+ * the type alone, so the writer in the window's first paint stays as small as it was.
+ */
+export type MrpackInput = MrpackCommonInput &
+  ({ fabricLoader: string; neoforge?: never } | { neoforge: string; fabricLoader?: never });
+
+/** What every {@link MrpackInput} has. */
+export interface MrpackCommonInput {
   name: string;
   /** The modpack version, written as `versionId`. */
   version: string;
   summary?: string;
   /** `minecraft` dependency: the target's game version. */
   minecraft: string;
-  /** `fabric-loader` dependency. */
-  fabricLoader: string;
   /** Listed downloads, installed as `mods/<fileName>`. */
   downloads: readonly MrpackDownload[];
   /** The member projects' jars, written to `overrides/mods/<fileName>`. */
@@ -99,7 +104,12 @@ export function mrpackIndex(input: MrpackInput): Record<string, unknown> {
     }))
     .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   return {
-    dependencies: { 'fabric-loader': input.fabricLoader, minecraft: input.minecraft },
+    // One loader is given; JSON leaves the other out, so a Fabric pack's index is as before.
+    dependencies: {
+      'fabric-loader': input.fabricLoader,
+      minecraft: input.minecraft,
+      neoforge: input.neoforge,
+    },
     files,
     formatVersion: 1,
     game: 'minecraft',

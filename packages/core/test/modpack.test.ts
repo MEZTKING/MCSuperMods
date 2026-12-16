@@ -3,13 +3,16 @@ import {
   createModpack,
   isFabricLoaderVersion,
   isModpackKeptPath,
+  isModpackLoaderVersion,
   isModpackProjectPath,
   type Modpack,
   ModpackFormatError,
   type ModpackKeptFile,
   modpackKeptLocation,
+  modpackLoader,
   parseModpack,
   serialiseModpack,
+  withModpackLoader,
 } from '../src/index';
 
 const mod = {
@@ -213,5 +216,48 @@ describe("a brought-in modpack's own Fabric Loader (ADR 0151 F19, B1351)", () =>
     for (const good of ['0.20.1', '1', '0.17.0-beta.1', '0.0.1-msm', '0.16.14+build.3']) {
       expect(isFabricLoaderVersion(good), good).toBe(true);
     }
+  });
+});
+
+describe('a NeoForge modpack and its own NeoForge build (ADR 0159 D6, D7; B1415)', () => {
+  it('round-trips loader and neoforge, and reads a Fabric modpack as before', () => {
+    const value = pack({ mods: [mod], loader: 'neoforge', neoforge: '99.0.1-beta' });
+    const text = serialiseModpack(value);
+    expect(text).toContain('  "loader": "neoforge",');
+    expect(text).toContain('  "neoforge": "99.0.1-beta",');
+    expect(parseModpack(text)).toEqual(value);
+    expect(modpackLoader(parseModpack(text))).toBe('neoforge');
+    const fabric = parseModpack(serialiseModpack(pack({ mods: [mod] })));
+    expect(fabric).not.toHaveProperty('loader');
+    expect(modpackLoader(fabric)).toBe('fabric');
+  });
+
+  it('reads a file that names Fabric as one that names none', () => {
+    const base = JSON.parse(serialiseModpack(pack())) as Record<string, unknown>;
+    expect(parseModpack(JSON.stringify({ ...base, loader: 'fabric' }))).toEqual(pack());
+  });
+
+  it('refuses a loader it does not know, a bad build, and a build of the other loader', () => {
+    const base = JSON.parse(serialiseModpack(pack())) as Record<string, unknown>;
+    for (const bad of [
+      { loader: 'quilt' },
+      { loader: 'neoforge', neoforge: 'latest' },
+      { neoforge: '99.0.1' },
+      { loader: 'neoforge', fabricLoader: '0.99.0' },
+    ]) {
+      expect(() => parseModpack(JSON.stringify({ ...base, ...bad })), JSON.stringify(bad)).toThrow(
+        ModpackFormatError,
+      );
+    }
+    expect(isModpackLoaderVersion('99.0.0.34-beta')).toBe(true);
+    expect(isModpackLoaderVersion('90.1.48')).toBe(true);
+  });
+
+  it('moves a modpack between loaders, dropping the other loader’s own build', () => {
+    const fabric = pack({ fabricLoader: '0.99.0' });
+    const neo = withModpackLoader(fabric, 'neoforge');
+    expect(neo).toEqual({ ...pack(), loader: 'neoforge' });
+    expect(withModpackLoader({ ...neo, neoforge: '99.0.1-beta' }, 'fabric')).toEqual(pack());
+    expect(withModpackLoader(neo, 'neoforge')).toEqual(neo);
   });
 });

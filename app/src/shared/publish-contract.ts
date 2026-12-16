@@ -65,7 +65,7 @@ const sha512 = z.string().regex(/^[0-9a-f]{128}$/);
 const hash = z.string().regex(/^[0-9a-f]{64}$/);
 const scope = z.string().regex(/^[A-Z_]{1,32}$/);
 const imageExt = z.enum(['png', 'jpg', 'jpeg', 'gif', 'webp']);
-const route = z.enum(['fabric-mod', 'data-pack', 'resource-pack', 'paper-plugin']);
+const route = z.enum(['fabric-mod', 'neoforge-mod', 'data-pack', 'resource-pack', 'paper-plugin']);
 const requestKind = z.enum(['create-project', 'create-version', 'add-gallery-image']);
 /** A plain file name: no separators, quotes or line breaks; not `.` or `..`. */
 const fileName = z

@@ -95,6 +95,37 @@ export interface Modpack {
    * Left out for a modpack made in MSM, which names the target's loader.
    */
   fabricLoader?: string;
+  /**
+   * The mod loader the modpack runs on (ADR 0159 D6): written only for NeoForge, so a Fabric
+   * modpack's file is as before.
+   */
+  loader?: ModpackLoader;
+  /**
+   * The NeoForge build a brought-in NeoForge `.mrpack` named (ADR 0159 D7, B1400 NQ11), checked by
+   * {@link isModpackLoaderVersion}; used by its instance and written back on export. Only with
+   * `loader: "neoforge"`; left out for a modpack made in MSM, which names the target's build.
+   */
+  neoforge?: string;
+}
+
+/** The mod loader of a modpack: Fabric when the file names none. */
+export type ModpackLoader = 'fabric' | 'neoforge';
+
+/** A modpack's loader: `fabric` when it names none (ADR 0159 D6). */
+export function modpackLoader(modpack: Pick<Modpack, 'loader'>): ModpackLoader {
+  return modpack.loader === 'neoforge' ? 'neoforge' : 'fabric';
+}
+
+/**
+ * `modpack` on `loader`: the `loader` member written only for NeoForge, and the other loader's own
+ * build (a brought-in pack's `fabricLoader` or `neoforge`) dropped, since it no longer applies.
+ */
+export function withModpackLoader(modpack: Modpack, loader: ModpackLoader): Modpack {
+  const { loader: _loader, fabricLoader, neoforge, ...rest } = modpack;
+  if (loader === 'neoforge') {
+    return { ...rest, loader, ...(neoforge === undefined ? {} : { neoforge }) };
+  }
+  return { ...rest, ...(fabricLoader === undefined ? {} : { fabricLoader }) };
 }
 
 /** Why {@link parseModpack} refused a file. */
@@ -124,6 +155,14 @@ export function isFabricLoaderVersion(version: string): boolean {
   return /^[0-9]{1,9}(\.[0-9]{1,9}){0,5}(-[0-9A-Za-z.-]{1,64})?(\+[0-9A-Za-z.-]{1,64})?$/.test(
     version,
   );
+}
+
+/**
+ * Whether `version` is a NeoForge build a modpack file keeps: the same shape as
+ * {@link isFabricLoaderVersion} (for example `90.1.48` or `99.0.1-beta`).
+ */
+export function isModpackLoaderVersion(version: string): boolean {
+  return isFabricLoaderVersion(version);
 }
 
 /** The folder inside the modpack folder that holds kept files' bytes. */
@@ -361,6 +400,25 @@ export function parseModpack(source: string): Modpack {
       'fabricLoader must be a Fabric Loader version: numbers separated by dots.',
     );
   }
+  const loader = root.loader;
+  if (loader !== undefined && loader !== 'fabric' && loader !== 'neoforge') {
+    throw new ModpackFormatError('loader must be fabric or neoforge.');
+  }
+  const neoforge = root.neoforge;
+  if (
+    neoforge !== undefined &&
+    (typeof neoforge !== 'string' || !isModpackLoaderVersion(neoforge))
+  ) {
+    throw new ModpackFormatError('neoforge must be a NeoForge version: numbers separated by dots.');
+  }
+  if (neoforge !== undefined && loader !== 'neoforge') {
+    throw new ModpackFormatError('neoforge names a NeoForge build, so loader must be neoforge.');
+  }
+  if (fabricLoader !== undefined && loader === 'neoforge') {
+    throw new ModpackFormatError(
+      'fabricLoader names a Fabric Loader, so loader cannot be neoforge.',
+    );
+  }
   return {
     formatVersion: 1,
     name: text(root.name, 'name') as string,
@@ -371,13 +429,16 @@ export function parseModpack(source: string): Modpack {
     mods,
     ...(kept === undefined ? {} : { kept }),
     ...(fabricLoader === undefined ? {} : { fabricLoader }),
+    // Fabric is the default, so a file that names it reads as one that names none.
+    ...(loader === 'neoforge' ? { loader } : {}),
+    ...(neoforge === undefined ? {} : { neoforge }),
   };
 }
 
 /**
  * Writes a modpack as `msm.modpack.json` text: 2-space JSON with sorted keys, kept files sorted
- * by path and then side. A modpack without `kept` or `fabricLoader` is written exactly as before
- * they existed.
+ * by path and then side. A modpack without `kept`, `fabricLoader`, `loader` or `neoforge` is
+ * written exactly as before they existed.
  */
 export function serialiseModpack(modpack: Modpack): string {
   const value =

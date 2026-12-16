@@ -68,6 +68,7 @@ export type PublishRecordRead =
 
 const ROUTES: ReadonlySet<string> = new Set([
   'fabric-mod',
+  'neoforge-mod',
   'data-pack',
   'resource-pack',
   'paper-plugin',

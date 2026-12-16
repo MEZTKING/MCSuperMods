@@ -8,6 +8,7 @@ import {
   MODRINTH_API,
   MODRINTH_PUBLISH_MAX_BYTES,
   MODRINTH_PUBLISH_MAX_REQUESTS,
+  MODRINTH_ROUTE_FACTS,
   type PublishPlan,
 } from '@msm/interop';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -373,6 +374,47 @@ describe('Publish to Modrinth: the dry run and the send', () => {
     );
     expect(again).toMatchObject({ ok: false, code: 'no-dry-run' });
     expect(stub.requests).toHaveLength(5);
+  });
+
+  it('sends a NeoForge version beside the Fabric one after its dry run, its hash and files matching (ADR 0159 D6)', async () => {
+    const { service, stub } = serviceOf();
+    const plan = madeUpPlan();
+    const fabric = at(plan.versions, 0);
+    plan.versions.splice(1, 0, {
+      route: 'neoforge-mod',
+      data: {
+        ...fabric.data,
+        name: 'Made-up Mod 1.0.0 (NeoForge mod)',
+        dependencies: [],
+        loaders: [...MODRINTH_ROUTE_FACTS['neoforge-mod'].loaders],
+        featured: false,
+        environment: MODRINTH_ROUTE_FACTS['neoforge-mod'].environment,
+      },
+      files: [{ fileName: 'made-up-mod-1.0.0+neoforge.jar', bytes: new Uint8Array([7, 8, 9]) }],
+    });
+    const dry = await record(service.dryRun({ plan }));
+    if (!dry.ok) throw new Error(dry.message);
+    expect(ipcContract[InvokeChannels.publishDryRun].request.safeParse({ plan }).success).toBe(
+      true,
+    );
+    expect(dry.lines.join('\n')).toContain('made-up-mod-1.0.0+neoforge.jar');
+    const changed = structuredClone(plan);
+    at(at(changed.versions, 1).files, 0).bytes = new Uint8Array([7, 8, 0]);
+    expect(
+      await record(service.send({ hash: dry.hash, files: await publishFileDigests(changed) })),
+    ).toMatchObject({ ok: false, code: 'files-changed' });
+    const sent = await record(
+      service.send({ hash: dry.hash, files: await publishFileDigests(plan) }),
+    );
+    if (!sent.ok) throw new Error(sent.message);
+    expect(sent.answer.versions.map((version) => version.route)).toEqual([
+      'fabric-mod',
+      'neoforge-mod',
+      'data-pack',
+    ]);
+    const versions = stub.requests.filter((request) => request.path === '/version');
+    expect(versions).toHaveLength(3);
+    expect(new TextDecoder().decode(versions[1]?.body)).toContain('"loaders":["neoforge"]');
   });
 
   it('refuses a send without a matching dry run', async () => {

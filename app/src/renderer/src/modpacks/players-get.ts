@@ -2,7 +2,8 @@
  * "What players get" (B750): the mods list of a modpack as the launcher will show it, worked out
  * from the modpack file and its members' card facts alone (no build), so it follows every change
  * at once. One row a mod file: each member found on disk (from MCSuperMods), Fabric API (named
- * "Fabric's mod library" in plain words; from Modrinth, always in the pack) and every extra Modrinth mod; sorted by name as Prism Launcher
+ * "Fabric's mod library" in plain words; from Modrinth, in every Fabric pack, none in a NeoForge
+ * one) and every extra Modrinth mod; sorted by name as Prism Launcher
  * sorts its Mods page. Pure; no DOM.
  *
  * @packageDocumentation
@@ -64,7 +65,8 @@ export function whatPlayersGet(
       fileName: modId === null ? null : `${modId}.jar`,
     });
   }
-  const api = target?.fabric;
+  // A NeoForge modpack needs nothing beside NeoForge itself (ADR 0159 D6).
+  const api = view.modpack.loader === 'neoforge' ? undefined : target?.fabric;
   if (api !== undefined) {
     rows.push({
       name: FABRIC_API_NAME,

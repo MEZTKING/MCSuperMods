@@ -292,9 +292,9 @@ export function createIpcHandlers(
     [InvokeChannels.modpacksMemberSummary]: (req) =>
       platform.modpacks.memberSummary(req.root, req.path),
     [InvokeChannels.modpacksLookupMod]: (req) =>
-      platform.modpacks.lookupMod(req.input, req.gameVersion),
+      platform.modpacks.lookupMod(req.input, req.gameVersion, req.loader),
     [InvokeChannels.modpacksCheckMods]: (req) =>
-      platform.modpacks.checkMods(req.sha1s, req.gameVersion),
+      platform.modpacks.checkMods(req.sha1s, req.gameVersion, req.loader),
     // ADR 0151 R3 (B1343): Bring in a modpack….
     [InvokeChannels.modpacksFindMods]: (req) => platform.modpacks.findMods(req.sha512s),
     [InvokeChannels.modpacksDownloadFiles]: (req) => platform.modpacks.downloadFiles(req.files),

@@ -15,6 +15,9 @@ import { newSession } from '../session-fixture';
 /** A stand-in for the runtime jar: the end of an empty zip and three bytes. */
 export const RUNTIME_BYTES = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 1, 2, 3]);
 
+/** A stand-in for the NeoForge runtime jar (ADR 0159 D6). */
+export const NEOFORGE_RUNTIME_BYTES = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 4, 5, 6]);
+
 /** A stand-in for the GeckoLib jar. */
 export const GECKOLIB_BYTES = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 9, 9, 9]);
 
@@ -60,6 +63,8 @@ export async function openMod(mod: MadeUpMod = {}) {
     ...platform.exports,
     runtimeJar: async () => RUNTIME_BYTES,
     geckolibJar: async () => GECKOLIB_BYTES,
+    neoforgeRuntimeJar: async () => NEOFORGE_RUNTIME_BYTES,
+    neoforgeGeckolibJar: async () => GECKOLIB_BYTES,
   };
   const opened = await session.newProject(
     mod.targetId === undefined ? {} : { targetId: mod.targetId },

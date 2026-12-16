@@ -7,7 +7,9 @@ import { describe, expect, it } from 'vitest';
 import {
   buildModpackJars,
   ModpackProblemCodes,
+  memberLoaderMessage,
   modpackMrpack,
+  modpackNeoForgeBuild,
 } from '../src/renderer/src/modpacks/build';
 import type { ModpackView, ProjectSnapshotFile } from '../src/shared/platform';
 import { newSession } from './session-fixture';
@@ -36,16 +38,33 @@ function snapshot(root: string): ProjectSnapshotFile[] {
   return files;
 }
 
-function setup() {
+/** A stand-in for the NeoForge runtime jar. */
+const neoforgeRuntime = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 4, 5, 6]);
+
+/** The sample mod's snapshot made for `loaders` (`msm.loaders`, ADR 0159 D6). */
+function snapshotFor(loaders: readonly string[]): ProjectSnapshotFile[] {
+  return snapshot(SAMPLE_MOD).map((file) => {
+    if (file.path !== 'msm.project.json') return file;
+    const project = JSON.parse(strFromU8(file.data)) as { settings: Record<string, unknown> };
+    project.settings = { ...project.settings, 'msm.loaders': [...loaders] };
+    return { path: file.path, data: new TextEncoder().encode(JSON.stringify(project)) };
+  });
+}
+
+function setup(loaders?: readonly string[]) {
   const { session, platform } = newSession(createMemoryFileSystem());
-  platform.exports = { ...platform.exports, runtimeJar: async () => runtime };
+  platform.exports = {
+    ...platform.exports,
+    runtimeJar: async () => runtime,
+    neoforgeRuntimeJar: async () => neoforgeRuntime,
+  };
   // The fake platform refuses function checks; scratch sessions then check none.
   delete (platform as { mcfunction?: unknown }).mcfunction;
   const reads: string[] = [];
   const modpacks = {
     readProject: async (_root: string, path: string) => {
       reads.push(path);
-      return snapshot(SAMPLE_MOD);
+      return loaders === undefined ? snapshot(SAMPLE_MOD) : snapshotFor(loaders);
     },
   } as unknown as NonNullable<Parameters<typeof buildModpackJars>[1]>;
   return { session, modpacks, reads };
@@ -128,5 +147,70 @@ describe('modpack builds', () => {
     const { session, modpacks } = setup();
     const build = await buildModpackJars(session, modpacks, view([]));
     expect(build.problems.map((problem) => problem.code)).toEqual([ModpackProblemCodes.empty]);
+  });
+});
+
+describe('NeoForge modpacks (ADR 0159 D6; B1415)', () => {
+  const neoforgeView = (members: ModpackView['members']): ModpackView => {
+    const base = view(members);
+    return { ...base, modpack: { ...base.modpack, loader: 'neoforge' } };
+  };
+
+  it('builds a member made for NeoForge as a NeoForge jar and names NeoForge in the .mrpack', async () => {
+    const { session, modpacks } = setup(['fabric', 'neoforge']);
+    const current = neoforgeView([member('../sample-mod')]);
+    const build = await buildModpackJars(session, modpacks, current);
+    expect(build.problems).toEqual([]);
+    const jar = unzipSync(build.jars[0]?.data ?? new Uint8Array());
+    expect(jar['META-INF/neoforge.mods.toml']).toBeDefined();
+    expect(jar['fabric.mod.json']).toBeUndefined();
+    const target = targetById('mc-26.3')?.target;
+    if (target === undefined) throw new Error('no target');
+    const build26 = await modpackNeoForgeBuild(current.modpack);
+    expect(build26).toBe((await target.loadNeoForgeFacts?.())?.version);
+    const mrpack = modpackMrpack(current.modpack, target, build.jars, [], build26);
+    const index = JSON.parse(
+      strFromU8(unzipSync(mrpack.data)['modrinth.index.json'] ?? new Uint8Array()),
+    );
+    expect(index.dependencies).toEqual({ minecraft: target.mcVersion, neoforge: build26 });
+    // No Fabric API in a NeoForge pack.
+    expect(index.files).toEqual([]);
+    expect(mrpack.loaderLine).toBeNull();
+  });
+
+  it('names a brought-in pack’s own NeoForge build, and refuses a pack with no build', async () => {
+    const pack = { ...neoforgeView([]).modpack, neoforge: '99.0.1-beta' };
+    expect(await modpackNeoForgeBuild(pack)).toBe('99.0.1-beta');
+    const target = targetById('mc-26.3')?.target;
+    if (target === undefined) throw new Error('no target');
+    expect(() => modpackMrpack(pack, target, [], [], null)).toThrow(ModpackProblemCodes.noNeoForge);
+  });
+
+  it('refuses a member made only for Fabric in a NeoForge pack, and one made only for NeoForge in a Fabric pack, by name', async () => {
+    const fabricOnly = setup();
+    const neo = await buildModpackJars(
+      fabricOnly.session,
+      fabricOnly.modpacks,
+      neoforgeView([member('../sample-mod')]),
+    );
+    expect(neo.ok).toBe(false);
+    expect(neo.problems).toEqual([
+      expect.objectContaining({
+        code: ModpackProblemCodes.memberLoader,
+        message: memberLoaderMessage('MSM Sample Mod', 'neoforge'),
+      }),
+    ]);
+    expect(neo.problems[0]?.message).toBe(
+      'MSM Sample Mod is not made for NeoForge, and this modpack is a NeoForge one. Open it and choose NeoForge or Both in Pack settings, under Which mod loader is it for?',
+    );
+    const neoforgeOnly = setup(['neoforge']);
+    const fabric = await buildModpackJars(
+      neoforgeOnly.session,
+      neoforgeOnly.modpacks,
+      view([member('../sample-mod')]),
+    );
+    expect(fabric.problems.map((problem) => problem.code)).toEqual([
+      ModpackProblemCodes.memberLoader,
+    ]);
   });
 });

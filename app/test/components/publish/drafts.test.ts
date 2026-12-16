@@ -207,6 +207,20 @@ describe('the description draft (ADR 0152 D6)', () => {
     expect(text).not.toContain('amber:');
   });
 
+  it('names NeoForge in what you need when the NeoForge mod is published (ADR 0159 D6)', () => {
+    const model = whatsInModModel({ project: madeUpMod(defaultTarget.id) });
+    const text = descriptionDraft(model, {
+      mcVersion: defaultTarget.mcVersion,
+      routes: ['fabric-mod', 'neoforge-mod'],
+    });
+    expect(text).toContain(
+      `- Minecraft ${defaultTarget.mcVersion}\n- Fabric Loader and Fabric API\n- NeoForge`,
+    );
+    expect(
+      descriptionDraft(model, { mcVersion: defaultTarget.mcVersion, routes: ['neoforge-mod'] }),
+    ).toContain(`- Minecraft ${defaultTarget.mcVersion}\n- NeoForge\n`);
+  });
+
   it('leaves out Fabric API without a Fabric version and a credit for a public-domain pack', () => {
     const project = madeUpMod(defaultTarget.id);
     project.settings = {

@@ -86,6 +86,7 @@ export {
   createMrpack,
   MRPACK_INDEX_FILE,
   MRPACK_OVERRIDES_FOLDERS,
+  type MrpackCommonInput,
   type MrpackDownload,
   type MrpackEnv,
   type MrpackInput,

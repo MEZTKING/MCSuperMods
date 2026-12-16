@@ -17,7 +17,12 @@ import {
 } from '@msm/interop';
 import type { Target } from '@msm/plugin-api';
 import type { BuiltRoute } from './build-files';
-import { nestsRuntime, publishJarOptions, routeDependencies } from './dependencies';
+import {
+  neoforgeNestsRuntime,
+  nestsRuntime,
+  publishJarOptions,
+  routeDependencies,
+} from './dependencies';
 import { modrinthLicence } from './licence';
 import type { PublishForm } from './plan';
 import { isSemverLike, versionNumberProblem } from './version';
@@ -66,6 +71,9 @@ const errorsOf = (problems: readonly Problem[]): Problem[] =>
 
 /** A pack's notes that something was left out for the Fabric mod (ADR 0066, the needs-jar notes). */
 const LEFT_OUT = /(?:^|\.)(?:mod-only-reference|needs-jar)$/;
+
+/** The NeoForge jar's note for each element NeoForge cannot carry (B1409). */
+const NEOFORGE_LEFT_OUT = 'export.neoforge.left-out';
 
 function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
@@ -141,7 +149,34 @@ function routeChecks(
       (problem) => problem.severity !== 'error' && LEFT_OUT.test(problem.code),
     ),
   );
-  if (route !== 'fabric-mod' && leftOut.length > 0) {
+  if (route === 'neoforge-mod' && built.data !== undefined) {
+    if (built.neoforge == null || !neoforgeNestsRuntime(built.neoforge)) {
+      out.push({
+        id: 'neoforge-mod.runtime',
+        level: 'blocks',
+        route,
+        sentence:
+          'The NeoForge mod does not carry MCSuperMods’ runtime inside, so players could not play it.',
+      });
+    }
+    const dependencies = routeDependencies(route, target, null, built.neoforge ?? null);
+    for (const [index, sentence] of dependencies.missing.entries()) {
+      out.push({ id: `neoforge-mod.dependency.${index}`, level: 'blocks', route, sentence });
+    }
+    const neoforgeLeftOut = built.report.problems.filter(
+      (problem) => problem.code === NEOFORGE_LEFT_OUT,
+    );
+    if (neoforgeLeftOut.length > 0) {
+      out.push({
+        id: 'neoforge-mod.left-out',
+        level: 'says',
+        route,
+        problems: neoforgeLeftOut,
+        sentence: `The NeoForge mod leaves out ${plural(neoforgeLeftOut.length, 'thing', 'things')} NeoForge cannot carry.`,
+      });
+    }
+  }
+  if (route !== 'fabric-mod' && route !== 'neoforge-mod' && leftOut.length > 0) {
     out.push({
       id: `${route}.left-out`,
       level: 'says',
@@ -230,6 +265,8 @@ export function publishChecks(input: PublishCheckInput): PublishCheck[] {
   const refused = publishJarOptions(input.jarOptions).refused;
   if (refused !== null && form.routes.includes('fabric-mod'))
     say('fabric-mod.separate-runtime', refused);
+  else if (refused !== null && form.routes.includes('neoforge-mod'))
+    say('neoforge-mod.separate-runtime', refused);
   if (numberProblem === null && !isSemverLike(number)) {
     say(
       'version.semver',

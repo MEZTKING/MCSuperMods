@@ -832,6 +832,9 @@ const modpackShapeObject = z
     kept: z.array(modpackKept).max(MODPACK_KEPT_MAX).optional(),
     /** A brought-in pack's own Fabric Loader (ADR 0151 F19, B1351); `parseModpack` checks it. */
     fabricLoader: z.string().min(1).max(256).optional(),
+    /** The modpack's loader and a NeoForge pack's own build (ADR 0159 D6, B1415). */
+    loader: z.enum(['fabric', 'neoforge']).optional(),
+    neoforge: z.string().min(1).max(256).optional(),
   })
   .strict();
 /** {@link Modpack} as a schema: its optional `summary` and `kept` are left out when absent. */
@@ -2699,7 +2702,11 @@ export const ipcContract = {
   },
   [InvokeChannels.modpacksLookupMod]: {
     request: z
-      .object({ input: z.string().min(1).max(512), gameVersion: z.string().min(1).max(64) })
+      .object({
+        input: z.string().min(1).max(512),
+        gameVersion: z.string().min(1).max(64),
+        loader: z.enum(['fabric', 'neoforge']).optional(),
+      })
       .strict(),
     response: z
       .object({
@@ -2714,6 +2721,7 @@ export const ipcContract = {
       .object({
         sha1s: z.array(z.string().regex(/^[0-9a-f]{40}$/)).max(MODPACK_IPC_MAX),
         gameVersion: z.string().min(1).max(64),
+        loader: z.enum(['fabric', 'neoforge']).optional(),
       })
       .strict(),
     response: z
@@ -2802,6 +2810,8 @@ export const ipcContract = {
         summary: modpackText.optional(),
         targetId,
         fabricLoader: z.string().min(1).max(256).optional(),
+        loader: z.enum(['fabric', 'neoforge']).optional(),
+        neoforge: z.string().min(1).max(256).optional(),
         mods: z.array(modpackMod).max(MODPACK_IPC_MAX),
         kept: z
           .array(
