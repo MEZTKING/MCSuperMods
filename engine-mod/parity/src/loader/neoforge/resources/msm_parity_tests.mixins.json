@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.mcsupermods.parity.mixin",
+  "compatibilityLevel": "JAVA_${java_release}",
+  "mixins": [
+    "ParityCommandMessageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

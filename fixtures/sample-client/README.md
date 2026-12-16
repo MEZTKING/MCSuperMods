@@ -124,3 +124,13 @@ Spawn mobs with their eggs: a mob made by `/summon` with data skips the spawn se
 ## Parity on Minecraft 1.21.11 (B1383)
 
 15 of 15 parity GameTests pass on the 1.21.11 content jar, as on 26.4.
+
+## Parity on NeoForge (B1413)
+
+The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neoforge-content-jar` with the NeoForge runtime nested), run by `engine-mod/parity/neoforge` on ModDevGradle's GameTest server; Fabric's column is the same filter on the Fabric content jar through `tools/run-fabric-server`, measured the same day on 26.4.
+
+| Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
+| --- | --- | --- | --- |
+| `sample_client_*` | 15 | 15 | 15 |
+
+Every test run passed. Left out on NeoForge: None. The mock players opening the screens get NeoForge's mock network, so `neoforge:advanced_open_screen` reaches them. Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).

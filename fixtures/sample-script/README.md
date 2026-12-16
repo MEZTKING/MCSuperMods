@@ -140,3 +140,13 @@ This README is not generated and is kept as it is.
 ## Parity on Minecraft 1.21.11 (B1383)
 
 15 of 15 parity GameTests pass on the 1.21.11 content jar, as on 26.4. The parity jar on 1.21.11 makes the Nether and the End flat (a `flat` world preset of its own), as the runtime's GameTests do, so the script's Nether test is not timed out by noise generation.
+
+## Parity on NeoForge (B1413)
+
+The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neoforge-content-jar` with the NeoForge runtime nested), run by `engine-mod/parity/neoforge` on ModDevGradle's GameTest server; Fabric's column is the same filter on the Fabric content jar through `tools/run-fabric-server`, measured the same day on 26.4.
+
+| Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
+| --- | --- | --- | --- |
+| `sample_script_*` | 15 | 14 | 14 |
+
+Every test run passed. Left out on NeoForge: `SampleScriptParityTest.bossBarFollowsRespawnAndLeave` (`NEOFORGE_RESPAWN_BAR`): after a respawn on NeoForge the script's boss bar does not move to the new player (the runtime's respawn hook runs, but the old player is no longer on the bar when `ScriptBossBars.playerRespawned` looks), a runtime fault named as a follow-up. Chat goes through NeoForge's chat event before the broadcast (`ParityEvents.chat`), as a player's chat packet does. Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).

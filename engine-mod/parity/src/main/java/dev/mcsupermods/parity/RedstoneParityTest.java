@@ -24,8 +24,6 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -455,10 +453,10 @@ public class RedstoneParityTest {
             if (instance == null || instance.server != server) {
                 Driver driver = new Driver(server);
                 instance = driver;
-                ServerTickEvents.START_SERVER_TICK.register(s -> {
+                ParityEvents.onServerTickStart(s -> {
                     if (s == driver.server) driver.start();
                 });
-                ServerTickEvents.END_SERVER_TICK.register(s -> {
+                ParityEvents.onServerTickEnd(s -> {
                     if (s == driver.server) driver.end();
                 });
                 driver.command("gamerule random_tick_speed 0");
@@ -1003,6 +1001,7 @@ public class RedstoneParityTest {
             ServerPlayer player = new ServerPlayer(server, level, profile, cookie.clientInformation());
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             channel = new EmbeddedChannel(connection);
+            ParityConnections.prepare(connection);
             server.getPlayerList().placeNewPlayer(connection, player, cookie);
             player().connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
             player().setGameMode(GameType.CREATIVE);

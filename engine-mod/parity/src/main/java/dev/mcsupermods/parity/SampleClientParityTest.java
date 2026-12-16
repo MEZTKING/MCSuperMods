@@ -3,7 +3,6 @@ package dev.mcsupermods.parity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -125,6 +124,7 @@ public class SampleClientParityTest {
     @SuppressWarnings("removal") // the only GameTestHelper player that is in the level; no replacement in 26.3
     private static ServerPlayer player(GameTestHelper helper, GameType mode) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ParityConnections.prepare(player);
         player.setGameMode(mode);
         player.setPos(helper.absoluteVec(new Vec3(AT.getX() + 0.5, AT.getY(), AT.getZ() + 2.5)));
         return player;

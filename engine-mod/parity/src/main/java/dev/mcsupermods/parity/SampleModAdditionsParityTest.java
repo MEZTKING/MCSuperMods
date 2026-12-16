@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -396,7 +395,10 @@ public class SampleModAdditionsParityTest {
         ServerPlayer player = player(helper, GameType.SURVIVAL);
         Block beacon = block(helper, "ruby_beacon");
         helper.setBlock(AT.below(), Blocks.STONE);
-        helper.placeAt(player, new ItemStack(item(helper, "ruby_beacon")), AT.below(), Direction.UP);
+        // The stack in the hand, as a player places it: NeoForge places from the player's hand (B1410, B1413).
+        ItemStack stack = new ItemStack(item(helper, "ruby_beacon"));
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        helper.placeAt(player, stack, AT.below(), Direction.UP);
         helper.assertBlockPresent(beacon, AT);
         helper.assertBlockPresent(Blocks.LAPIS_BLOCK, AT.above());
 

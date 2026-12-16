@@ -43,6 +43,8 @@
  *    compile only because Fabric API adds methods to Minecraft's types or opens their access
  *    ({@link LOADER_ONLY_CALLS}, the B1400 spike's list). A loader's folder names no other loader.
  *    No shared folder is allowed ({@link LOADER_ALLOWED_DIRS}, emptied by the GameTests' seam move).
+ *    The parity GameTests (`engine-mod/parity/src/` outside `parity/src/loader/<loader>/`) follow
+ *    the same rule since their seam move (B1413).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative, resolve, sep } from 'node:path';
@@ -311,8 +313,17 @@ export function findEngineImports(files: readonly SourceFile[]): Violation[] {
   return violations;
 }
 
-/** Where a mod loader's seams live (ADR 0159 D2): `engine-mod/src/loader/<loader>/`. */
-export const LOADER_DIR = /^engine-mod\/src\/loader\/([a-z0-9_-]+)\//;
+/**
+ * Where a mod loader's seams live (ADR 0159 D2): `engine-mod/src/loader/<loader>/`, and the parity
+ * GameTests' `engine-mod/parity/src/loader/<loader>/` (B1413).
+ */
+export const LOADER_DIR = /^engine-mod\/(?:parity\/)?src\/loader\/([a-z0-9_-]+)\//;
+
+/** The Java folders check 8 reads: the runtime's and the parity GameTests'. */
+export const LOADER_CHECKED_ROOTS: readonly string[] = [
+  'engine-mod/src/',
+  'engine-mod/parity/src/',
+];
 
 /** A name of a mod loader's packages. */
 export const LOADER_TOKEN = /\bnet\.(fabricmc|neoforged)\b/;
@@ -361,15 +372,22 @@ export function isLoaderAllowedPath(path: string): boolean {
 }
 
 /**
- * Reports every line of the runtime's Java under `engine-mod/src/` that names a mod loader
- * outside that loader's folder, or calls a loader-only method in the shared code (check 8).
+ * Reports every line of the runtime's Java under `engine-mod/src/`, and the parity GameTests' under
+ * `engine-mod/parity/src/`, that names a mod loader outside that loader's folder, or calls a
+ * loader-only method in the shared code (check 8).
  */
 export function findLoaderNames(files: readonly SourceFile[]): Violation[] {
   const violations: Violation[] = [];
   for (const file of files) {
-    if (!file.path.startsWith('engine-mod/src/') || !file.path.endsWith('.java')) continue;
+    if (!LOADER_CHECKED_ROOTS.some((root) => file.path.startsWith(root))) continue;
+    if (!file.path.endsWith('.java')) continue;
     const loader = LOADER_DIR.exec(file.path)?.[1];
     if (loader === undefined && isLoaderAllowedPath(file.path)) continue;
+    const parity = file.path.startsWith('engine-mod/parity/');
+    const code = parity ? 'the shared parity code' : 'the shared runtime code';
+    const seams = parity
+      ? 'engine-mod/parity/src/loader/<loader>/'
+      : 'engine-mod/src/loader/<loader>/';
     file.content.split(/\r?\n/).forEach((line, index) => {
       const at = `${file.path}:${index + 1}`;
       const token = LOADER_TOKEN.exec(line);
@@ -378,7 +396,7 @@ export function findLoaderNames(files: readonly SourceFile[]): Violation[] {
           kind: 'loader-name',
           message:
             loader === undefined
-              ? `${at}: the shared runtime code names a mod loader (put the call behind a seam in engine-mod/src/loader/<loader>/): ${line.trim()}`
+              ? `${at}: ${code} names a mod loader (put the call behind a seam in ${seams}): ${line.trim()}`
               : `${at}: the ${loader} seams name another loader: ${line.trim()}`,
         });
       }
@@ -387,7 +405,7 @@ export function findLoaderNames(files: readonly SourceFile[]): Violation[] {
         if (call.pattern.test(line)) {
           violations.push({
             kind: 'loader-name',
-            message: `${at}: the shared runtime code calls ${call.name}; put it behind a seam in engine-mod/src/loader/<loader>/: ${line.trim()}`,
+            message: `${at}: ${code} calls ${call.name}; put it behind a seam in ${seams}: ${line.trim()}`,
           });
         }
       }
@@ -396,7 +414,7 @@ export function findLoaderNames(files: readonly SourceFile[]): Violation[] {
   return violations;
 }
 
-/** Every Java file under `engine-mod/src/`, for check 8. */
+/** Every Java file under `start` (`engine-mod/src`, `engine-mod/parity/src`), for check 8. */
 function collectRuntimeJava(root: string, start: string, out: SourceFile[]): void {
   const absolute = join(root, start);
   if (!existsSync(absolute)) return;
@@ -745,6 +763,7 @@ export function run(root: string): Violation[] {
   const packages = loadPackages(root);
   const runtimeJava: SourceFile[] = [];
   collectRuntimeJava(root, 'engine-mod/src', runtimeJava);
+  collectRuntimeJava(root, 'engine-mod/parity/src', runtimeJava);
   return [
     ...checkLayers(packages, layers),
     ...checkToolsOnly(packages),
@@ -767,7 +786,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    "check-deps: dependency direction, version facts, conversion facts, the shared target packages, Gradle facts, the targets' Fabric and NeoForge facts, the tools-only packages and the runtime's loader seams OK",
+    "check-deps: dependency direction, version facts, conversion facts, the shared target packages, Gradle facts, the targets' Fabric and NeoForge facts, the tools-only packages and the loader seams of the runtime and the parity GameTests OK",
   );
 }
 

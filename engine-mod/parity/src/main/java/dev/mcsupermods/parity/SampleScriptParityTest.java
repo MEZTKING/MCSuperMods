@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -77,7 +75,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code tools/run-fabric-server --runs 2}, since a GameTest server cannot restart.
  *
  * <p>Interactions go through {@code ServerPlayerGameMode.useItemOn} (as the network handler calls it; Fabric API's
- * {@code UseBlockCallback} fires there) and Fabric API's {@code UseEntityCallback}. Packets are read from a
+ * {@code UseBlockCallback} fires there) and the loader's use-entity event ({@link ParityEvents#useEntity}). Packets are read from a
  * {@link ParityEars} player. Run with {@code --gametest-filter msm_parity_tests:sample_script_*}.
  */
 public class SampleScriptParityTest {
@@ -106,7 +104,7 @@ public class SampleScriptParityTest {
         Mob pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, AT);
         Mob other = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, AT.east(2));
         try (ParityEars ears = new ParityEars(helper, AT.west(), GameType.SURVIVAL)) {
-            UseEntityCallback.EVENT.invoker().interact(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, pig,
+            ParityEvents.useEntity(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, pig,
                     new EntityHitResult(pig));
             helper.assertTrue(ParityCalls.entityTags(pig).contains(TOUCHED), "the pig used has no tag " + TOUCHED + ": " + ParityCalls.entityTags(pig));
             helper.assertFalse(ParityCalls.entityTags(other).contains(TOUCHED), "@s reached another pig");
@@ -339,12 +337,12 @@ public class SampleScriptParityTest {
         zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         try (ParityEars ears = new ParityEars(helper, AT, GameType.SURVIVAL, "msm-crown")) {
             ears.read();
-            UseEntityCallback.EVENT.invoker().interact(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, zombie,
+            ParityEvents.useEntity(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, zombie,
                     new EntityHitResult(zombie));
             helper.assertValueEqual(said(ears), List.of("This zombie holds minecraft:iron_sword and wears a new golden helmet."), "first use");
             helper.assertTrue(zombie.getItemBySlot(EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET), "zombie head: " + zombie.getItemBySlot(EquipmentSlot.HEAD));
             helper.assertTrue(zombie.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.IRON_SWORD), "the sword was taken");
-            UseEntityCallback.EVENT.invoker().interact(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, zombie,
+            ParityEvents.useEntity(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, zombie,
                     new EntityHitResult(zombie));
             helper.assertValueEqual(said(ears), List.of("This zombie holds minecraft:iron_sword and wears minecraft:golden_helmet."), "second use");
         }
@@ -400,7 +398,7 @@ public class SampleScriptParityTest {
      * Boss bars (D4): shown and filled; after a respawn the new player takes the old one's place (the client is sent the
      * bar again, and later updates reach it); a player who leaves is taken off the bar; the last "!bar off" removes it.
      */
-    @GameTest
+    @GameTest(manualOnly = LeftOut.NEOFORGE_RESPAWN_BAR)
     public void bossBarFollowsRespawnAndLeave(GameTestHelper helper) {
         ParityEars a = new ParityEars(helper, AT, GameType.SURVIVAL, "msm-bar-a");
         try (ParityEars b = new ParityEars(helper, AT.east(2), GameType.SURVIVAL, "msm-bar-b")) {

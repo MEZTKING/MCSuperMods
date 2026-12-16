@@ -330,3 +330,13 @@ The B740 spike had no client, so these are seen only in the game (any of the gam
 ## Parity on Minecraft 1.21.11 (B1383)
 
 Not run on 1.21.11 until B1398: the export stops on the games' data forms. 26.4: 40 of 40. Since B1398 the export runs on 1.21.11 and the 19 games' 1.21.11 data packs load together on a vanilla 1.21.11 server with no error; the parity count on 1.21.11 is recorded by CI's first 1.21.11 run after the close (ADR 0158 "Close (B1385)"). That run (49801660608) stopped at Bed Wars; with the stand-ins answering a teleport and a click as a 1.21.11 client does (2026-12-16), 1.21.11 runs 40 of 40 on the content jars and 40 of 40 on the vanilla data packs locally.
+
+## Parity on NeoForge (B1413)
+
+The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neoforge-content-jar` with the NeoForge runtime nested), run by `engine-mod/parity/neoforge` on ModDevGradle's GameTest server; Fabric's column is the same filter on the Fabric content jar through `tools/run-fabric-server`, measured the same day on 26.4.
+
+| Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
+| --- | --- | --- | --- |
+| `sample_community_games_parity_test_<game>_*`, one run a game (20 runs: the 19 games and the game night by its menu) | 40 | 40 | 40 |
+
+Every test run passed. Left out on NeoForge: None. The tick costs are logged as on Fabric (`[msm_parity] tick cost`); the vanilla data pack runs (`--no-runtime`) stay Fabric's. Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).

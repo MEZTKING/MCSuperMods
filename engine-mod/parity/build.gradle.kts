@@ -110,6 +110,33 @@ tasks.processResources {
 val overlayDir = layout.projectDirectory.dir("src/mc/$mc/java")
 require(overlayDir.asFile.isDirectory) { "No engine-mod/parity/src/mc/$mc/java: every version provides its seams" }
 sourceSets.main { java.srcDir(overlayDir) }
+
+// Loader seams (ADR 0159 D2, D4; B1413): src/main and src/mc name no mod loader; Fabric's calls (the registrar of the
+// tests, ParityEvents, the probes that are Fabric entrypoints and the client GameTests) and fabric.mod.json are in
+// src/loader/fabric, NeoForge's in src/loader/neoforge, built by ./neoforge (`./gradlew -p parity/neoforge build`).
+sourceSets.main {
+    java.srcDir("src/loader/fabric/java")
+    resources.srcDir("src/loader/fabric/resources")
+}
+
+// MSM's GameTest annotation, the one registration seam of the runtime's GameTests (B1405): the parity build compiles the
+// runtime's own GameTest, GameTests and this version's GameTestInstances into its package, so a test reads
+// `@GameTest(...)` on either loader and keeps its id (`msm_parity_tests:<class>_<method>` in snake case, as Fabric API's).
+val msmGameTestDir = layout.buildDirectory.dir("generated/sources/msmGameTest/java")
+val msmGameTestSources = tasks.register<Sync>("msmGameTestSources") {
+    from(layout.projectDirectory.dir("../src/gametest/java/dev/mcsupermods/runtime/gametest")) {
+        include("GameTest.java", "GameTests.java")
+    }
+    from(layout.projectDirectory.dir("../src/mc/$mc/gametest/dev/mcsupermods/runtime/gametest")) {
+        include("GameTestInstances.java")
+    }
+    into(msmGameTestDir.map { it.dir("dev/mcsupermods/parity") })
+    filter { line: String ->
+        line.replace("package dev.mcsupermods.runtime.gametest;", "package dev.mcsupermods.parity;")
+            .replace("[msm_runtime_gametest]", "[msm_parity_tests]")
+    }
+}
+sourceSets.main { java.srcDir(files(msmGameTestDir).builtBy(msmGameTestSources)) }
 // Data the parity jar needs on one version only, when that version has the folder: src/mc/<mc>/resources (1.21.11:
 // `minecraft:flat` with a flat Nether and End, as engine-mod's `flat_everywhere` pack gives its GameTests (B1395b), for
 // 1.21.11's GameTest server builds its world from `minecraft:flat`, whose Nether and End are the noise ones, where 26.x's
@@ -125,16 +152,22 @@ layout.projectDirectory.dir("src/mc/$mc/resources").let { dir ->
 // jar). The build generates LeftOut with every key any version names, true where this version's list has it, so a
 // version without a list (26.x) runs every test as before, and refuses lists that do not match the annotations.
 fun loadLeftOut(file: File): Properties = Properties().also { it.load(StringReader(file.readText())) }
-val leftOutLists: List<File> = layout.projectDirectory.dir("src/mc").asFile.listFiles().orEmpty()
+// NeoForge's lists (src/loader/neoforge/gametest-left-out.properties and src/loader/neoforge/mc/<mc>/, B1413) are read
+// for their keys, false here, as engine-mod's build reads the runtime's NeoForge list.
+val versionLeftOutLists: List<File> = layout.projectDirectory.dir("src/mc").asFile.listFiles().orEmpty()
     .map { it.resolve("gametest-left-out.properties") }.filter { it.isFile }.sortedBy { it.parentFile.name }
-val leftOutClasses: Set<String> = leftOutLists.filter { it.parentFile.name == mc }.flatMap { file ->
+val leftOutLists: List<File> = versionLeftOutLists + (layout.projectDirectory.dir("src/loader/neoforge/mc").asFile.listFiles().orEmpty()
+    .map { it.resolve("gametest-left-out.properties") } + layout.projectDirectory.file("src/loader/neoforge/gametest-left-out.properties").asFile)
+    .filter { it.isFile }.sortedBy { it.path }
+val leftOutClasses: Set<String> = versionLeftOutLists.filter { it.parentFile.name == mc }.flatMap { file ->
     loadLeftOut(file).stringPropertyNames().filter { it.startsWith("class.") }.map { it.removePrefix("class.") }
 }.toSortedSet()
 val leftOutDir = layout.buildDirectory.dir("generated/sources/leftOut/java")
 val generateLeftOut = tasks.register("generateLeftOut") {
     val lists = leftOutLists
     val classes = leftOutClasses
-    val sources = fileTree("src/main/java") { include("**/*.java") }
+    val versionList = layout.projectDirectory.file("src/mc/$mc/gametest-left-out.properties").asFile
+    val sources = fileTree("src/main/java") { include("**/*.java") } + fileTree("src/loader/fabric/java") { include("**/*.java") }
     val selected = mc
     val outDir = leftOutDir
     inputs.files(lists).withPropertyName("leftOutLists")
@@ -148,7 +181,7 @@ val generateLeftOut = tasks.register("generateLeftOut") {
         var thisVersion = Properties()
         for (file in lists) {
             val list = load(file)
-            if (file.parentFile.name == selected) thisVersion = list
+            if (file == versionList) thisVersion = list
             for (name in list.stringPropertyNames()) {
                 val value = list.getProperty(name).trim()
                 if (name.startsWith("reason.")) {

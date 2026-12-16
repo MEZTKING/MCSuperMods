@@ -16,12 +16,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -390,9 +387,7 @@ public class SampleRulesPaperParityTest {
                 case "respawn" -> player.respawn();
                 case "chat" -> {
                     // As the network handler does for a chat packet (ParityEars.chat).
-                    ServerPlayer sender = player.player();
-                    server.getPlayerList().broadcastChatMessage(PlayerChatMessage.system(entry.get("text").getAsString()), sender,
-                            ChatType.bind(ChatType.CHAT, sender));
+                    ParityEvents.chat(server.getPlayerList(), player.player(), entry.get("text").getAsString());
                     player.answer();
                 }
                 case "command" -> player.command(entry.get("text").getAsString());

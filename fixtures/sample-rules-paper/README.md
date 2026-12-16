@@ -176,3 +176,13 @@ The in-game check waiting on the user (`docs/HANDOFF.md`, Waiting item 51) plays
 ## Parity on Minecraft 1.21.11 (B1383)
 
 The `fabric` column: 41 of 41 scenarios pass on 1.21.11, as on 26.4. 1.21.11 keys an inline predicate by `condition`, not `type`, so the parity test runs a scenario's `test` command through the version seam `ParityCalls.command`. The `paper` and `datapack` columns stay on the versions that have them.
+
+## Parity on NeoForge (B1413)
+
+The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neoforge-content-jar` with the NeoForge runtime nested), run by `engine-mod/parity/neoforge` on ModDevGradle's GameTest server; Fabric's column is the same filter on the Fabric content jar through `tools/run-fabric-server`, measured the same day on 26.4.
+
+| Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
+| --- | --- | --- | --- |
+| `sample_rules_paper_parity_test_*` | 1 (41 of 41 scenarios) | 1 (41 of 41 scenarios) | 1 (41 of 41 scenarios) |
+
+Every test run passed. Left out on NeoForge: None in the `fabric` column, which is the column a content jar plays on either loader; the `datapack` column (the vanilla data pack, no runtime) stays Fabric's. Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).

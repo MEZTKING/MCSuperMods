@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -536,7 +535,7 @@ public class SampleMobsAndCommandsParityTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.NEOFORGE_VILLAGER_TYPE_MAP)
     public void villagersOfSwampsAreFenVillagers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);

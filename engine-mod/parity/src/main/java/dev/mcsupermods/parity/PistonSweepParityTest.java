@@ -16,8 +16,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -255,10 +253,10 @@ public class PistonSweepParityTest {
             }
             level.getServer().getCommands().performPrefixedCommand(
                     level.getServer().createCommandSourceStack().withSuppressedOutput(), "gamerule random_tick_speed 0");
-            ServerTickEvents.START_SERVER_TICK.register(s -> {
+            ParityEvents.onServerTickStart(s -> {
                 if (s == level.getServer() && !finished) start();
             });
-            ServerTickEvents.END_SERVER_TICK.register(s -> {
+            ParityEvents.onServerTickEnd(s -> {
                 if (s == level.getServer() && !finished) end();
             });
         }

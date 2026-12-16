@@ -3,8 +3,6 @@ package dev.mcsupermods.parity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>Black box, as {@link SampleVanillaBlocksParityTest}: placing through {@code ServerPlayerGameMode.useItemOn} (which
  * reaches {@code BlockItem.place}, where the runtime's placing Mixin fires {@code block.place}), uses through
  * {@code useItemOn} and {@code useItem} (Fabric API's {@code UseBlockCallback} and {@code UseItemCallback}), an entity
- * use through Fabric API's {@code UseEntityCallback} (as {@code SampleScriptParityTest} does), stepping through
+ * use through the loader's use-entity event ({@link ParityEvents#useEntity}) (as {@code SampleScriptParityTest} does), stepping through
  * {@code Block.stepOn}, a real creeper's explosion, commands run as a player, and the chat lines a {@link ParityEars}
  * player receives.
  *
@@ -243,10 +241,10 @@ public class SampleVanillaBlocksScriptParityTest {
             ServerPlayer player = user.player;
             user.packets();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
-            UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, mob, new EntityHitResult(mob));
+            ParityEvents.useEntity(player, helper.getLevel(), InteractionHand.MAIN_HAND, mob, new EntityHitResult(mob));
             helper.assertTrue(player.getVehicle() == null, "a player holding a stick got on the cow");
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, mob, new EntityHitResult(mob));
+            ParityEvents.useEntity(player, helper.getLevel(), InteractionHand.MAIN_HAND, mob, new EntityHitResult(mob));
             helper.assertTrue(player.getVehicle() == mob, "the player did not get on the cow: " + player.getVehicle());
             helper.assertValueEqual(times(chat(user.packets()), COW_TEXT), 1L, "the cow line");
             CommandSourceStack source = player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);

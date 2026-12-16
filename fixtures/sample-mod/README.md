@@ -288,3 +288,13 @@ This README is not generated and is kept as it is.
 ## Parity on Minecraft 1.21.11 (B1383)
 
 78 of the 79 parity GameTests that run on 1.21.11 pass on its content jar (83 on 26.4). Left out by `engine-mod/parity/src/mc/1.21.11/gametest-left-out.properties`: `everyBrewingStepIsFound` and `brewingStandBrewsTheRubyDraught` (BREWING: brewing recipes as data, the `minecraft:brewing` recipe type, are 26.x only, ADR 0158 A5), `rubyTinderLightsAFurnaceAndSmelts` and `rubyTinderAlwaysRaisesTheComposter` (COMPONENTS: the `minecraft:cooking_fuel` and `minecraft:compostable` item components are 26.x only). One fails: the leaves sheared drop nothing, because the 1.21.11 lowering of leaves loot refers to `minecraft:tool/can_shear` and `can_silk_touch`, predicates 1.21.11 does not have (its own leaves tables use `match_tool`). Since B1383b all 79 pass: the 1.21.11 converter writes those references as the `match_tool` conditions 1.21.11's own tables use.
+
+## Parity on NeoForge (B1413)
+
+The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neoforge-content-jar` with the NeoForge runtime nested), run by `engine-mod/parity/neoforge` on ModDevGradle's GameTest server; Fabric's column is the same filter on the Fabric content jar through `tools/run-fabric-server`, measured the same day on 26.4.
+
+| Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
+| --- | --- | --- | --- |
+| `sample_mod_*` | 83 | 83 | 83 |
+
+Every test run passed. Left out on NeoForge: None. One test changed at its cause: the ruby beacon is placed from the player's hand, as NeoForge places a block (B1410's rule for the runtime's GameTests). Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).

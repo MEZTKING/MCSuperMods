@@ -841,11 +841,48 @@ describe("the runtime's loader seams (ADR 0159 D2, B1404)", () => {
     ).toEqual([]);
   });
 
-  it('ignores files that are not Java under engine-mod/src', () => {
+  it('ignores files that are not Java under engine-mod/src and engine-mod/parity/src', () => {
     expect(at('engine-mod/src/main/resources/fabric.mod.json', '"net.fabricmc"')).toEqual([]);
     expect(
-      at('engine-mod/parity/src/main/java/X.java', 'import net.fabricmc.api.ModInitializer;'),
+      at('engine-mod/parity/src/loader/fabric/resources/fabric.mod.json', '"net.fabricmc"'),
     ).toEqual([]);
+    expect(
+      at('engine-mod/parity/neoforge/build.gradle.kts', 'import net.neoforged.fml.common.Mod;'),
+    ).toEqual([]);
+  });
+
+  it('holds the parity GameTests to the same rule since their seam move (B1413)', () => {
+    const found = at(
+      'engine-mod/parity/src/main/java/dev/mcsupermods/parity/X.java',
+      'import net.fabricmc.fabric.api.gametest.v1.GameTest;',
+    );
+    expect(found).toHaveLength(1);
+    expect(found[0]?.message).toContain('the shared parity code');
+    expect(found[0]?.message).toContain('engine-mod/parity/src/loader/<loader>/');
+    expect(
+      at('engine-mod/parity/src/mc/99.0/java/dev/X.java', 'import net.neoforged.fml.common.Mod;'),
+    ).toHaveLength(1);
+    expect(
+      at('engine-mod/parity/src/main/java/dev/X.java', 'level.setAttached(T, v);'),
+    ).toHaveLength(1);
+    expect(
+      at(
+        'engine-mod/parity/src/loader/fabric/java/dev/X.java',
+        'import net.fabricmc.fabric.api.event.player.UseEntityCallback;',
+      ),
+    ).toEqual([]);
+    expect(
+      at(
+        'engine-mod/parity/src/loader/neoforge/java/dev/X.java',
+        'import net.neoforged.neoforge.common.NeoForge;',
+      ),
+    ).toEqual([]);
+    expect(
+      at(
+        'engine-mod/parity/src/loader/neoforge/java/dev/X.java',
+        'import net.fabricmc.api.ModInitializer;',
+      ),
+    ).toHaveLength(1);
   });
 
   it('finds no loader name in the repository', () => {

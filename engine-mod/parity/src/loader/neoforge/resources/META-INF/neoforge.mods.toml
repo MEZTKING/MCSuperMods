@@ -1,0 +1,29 @@
+# The parity GameTest mod on NeoForge (ADR 0159 D4; B1413), the counterpart of src/loader/fabric/resources/fabric.mod.json:
+# the same mod id and tests, vanilla and NeoForge only (no dependency on msm_runtime: the mod under test is a content jar
+# in the run's mods folder). Never shipped: only engine-mod/parity/neoforge's parity runs load it.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "msm_parity_tests"
+version = "${version}"
+displayName = "MSM parity GameTests"
+description = "Behaviour-parity GameTests over the sample mods' public behaviour, run by engine-mod/parity/neoforge against NeoForge content jars."
+
+[[mixins]]
+config = "msm_parity_tests.mixins.json"
+
+[[dependencies.msm_parity_tests]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_dependency}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.msm_parity_tests]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_dependency}"
+ordering = "NONE"
+side = "BOTH"

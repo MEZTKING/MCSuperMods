@@ -1869,7 +1869,8 @@ jobs:
   # engine-mod/src/loader/neoforge/gametest-left-out.properties, each with its reason), and a
   # headless client start to the title screen stands in for the client GameTests (NeoForge has
   # none). Each step that starts the game has a timeout, and its Gradle task watches for "Failed
-  # to start FML" (a NeoForge that fails to start never exits, S6). A leg should end within 40
+  # to start FML" (a NeoForge that fails to start never exits, S6). Then the parity GameTests of
+  # every sample fixture on its NeoForge content jar (B1413, below). A leg should end within 40
   # minutes (D-j); the local run of B1410 took about 3 minutes a version for the build.
   engine-mod-neoforge:
     runs-on: ubuntu-latest
@@ -1899,7 +1900,9 @@ jobs:
           neoforge_version=$(sed -n 's/^neoforge_version=//p' "$file" | tr -d '[:space:]')
           moddev_version=$(sed -n 's/^moddev_version=//p' "$file" | tr -d '[:space:]')
           game_java=$(sed -n 's/^java_release=//p' "$file" | tr -d '[:space:]')
+          geckolib_id=$(sed -n 's/^neoforge_geckolib_modrinth_version_id=//p' "$file" | tr -d '[:space:]')
           echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
+          echo "geckolib_id=$geckolib_id" >> "$GITHUB_OUTPUT"
           # The NeoForge legs' steps run only where the version's facts name a NeoForge build.
           if [ -n "$neoforge_version" ] && [ -n "$moddev_version" ]; then
             echo "neoforge=true" >> "$GITHUB_OUTPUT"
@@ -1926,7 +1929,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-neoforge-${{ runner.os }}-mc${{ matrix.mc }}-${{ hashFiles('engine-mod/neoforge/*.gradle.kts', 'engine-mod/*.gradle.kts', 'engine-mod/gradle.properties', format('engine-mod/versions/{0}.properties', matrix.mc), 'engine-mod/gradle/wrapper/gradle-wrapper.properties') }}
+          key: gradle-neoforge-${{ runner.os }}-mc${{ matrix.mc }}-${{ hashFiles('engine-mod/neoforge/*.gradle.kts', 'engine-mod/parity/neoforge/*.gradle.kts', 'engine-mod/*.gradle.kts', 'engine-mod/gradle.properties', format('engine-mod/versions/{0}.properties', matrix.mc), 'engine-mod/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-neoforge-${{ runner.os }}-mc${{ matrix.mc }}-
       - name: Build msm_runtime on NeoForge (GameTests)
         if: steps.facts.outputs.neoforge == 'true'
@@ -1945,11 +1948,229 @@ jobs:
           sudo apt-get install -y --no-install-recommends xvfb libegl1 libegl-mesa0 libgl1-mesa-dri
           SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
             ./gradlew -p neoforge runClientStart -Pmc=${{ matrix.mc }} --no-daemon
+      # Parity on NeoForge (ADR 0159 D4, D-j; B1413): the parity GameTests of every sample fixture on its NeoForge
+      # content jar, made by @msm/exporters/neoforge-content-jar with this leg's runtime nested (and GeckoLib's NeoForge
+      # build where a mob needs it), on every run. The tests are engine-mod/parity's own, built by engine-mod/parity/neoforge
+      # with NeoForge's seams (src/loader/neoforge), and run on ModDevGradle's GameTest server with the content jar in its
+      # mods folder: an installed NeoForge server's GameTest mode never finishes a test (tools/run-neoforge-server's
+      # README). Each run's Gradle task fails on a failed required test, on "Failed to start FML" or a crash report, and
+      # after 30 minutes; the steps share one Gradle daemon. The ejected jars have no NeoForge Java project (reserve
+      # B1420), and the fixtures loaded as data-only mods (worldgen, the World designer, live views, structures, redstone,
+      # buildings, the block state sweep) and the vanilla data pack columns do not run on NeoForge (the B1413 report).
+      - uses: pnpm/action-setup@v6
+        if: steps.facts.outputs.neoforge == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.facts.outputs.neoforge == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: steps.facts.outputs.neoforge == 'true'
+      - name: Export the samples as NeoForge content jars with the real runtime
+        if: steps.facts.outputs.neoforge == 'true'
+        env:
+          MSM_TARGET_ID: mc-${{ matrix.mc }}
+        run: |
+          mapfile -t jars < <(ls "$GITHUB_WORKSPACE"/engine-mod/neoforge/build/libs/msm_runtime-*+mc${{ matrix.mc }}-neoforge.jar)
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "::error::Expected one NeoForge msm_runtime +mc${{ matrix.mc }} jar in engine-mod/neoforge/build/libs, found ${#jars[@]}: ${jars[*]}"
+            exit 1
+          fi
+          # GeckoLib's NeoForge build, which the runtime build downloaded from the Modrinth Maven by the version's id.
+          mapfile -t geckolib < <(find ~/.gradle/caches/modules-2/files-2.1/maven.modrinth/geckolib/${{ steps.facts.outputs.geckolib_id }} -name '*.jar' ! -name '*-sources.jar')
+          if [ "${#geckolib[@]}" -ne 1 ]; then
+            echo "::error::Expected GeckoLib's NeoForge jar ${{ steps.facts.outputs.geckolib_id }} in Gradle's cache, found ${#geckolib[@]}"
+            exit 1
+          fi
+          out="$RUNNER_TEMP/neoforge-parity"
+          MSM_NEOFORGE_RUNTIME_JAR="${jars[0]}" MSM_NEOFORGE_GECKOLIB_JAR="${geckolib[0]}" MSM_NEOFORGE_PARITY_OUT="$out" \
+            pnpm --filter @msm/exporters exec vitest run test/neoforge-parity-jars.test.ts
+          test -f "$out/msm_sample_mod.jar"
+          cat "$out/community-games.txt"
+          echo "MSM_NEOFORGE_PARITY_OUT=$out" >> "$GITHUB_ENV"
+      - name: Build the parity GameTests on NeoForge
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 15
+        run: ./gradlew -p parity/neoforge build -Pmc=${{ matrix.mc }}
+      - name: NeoForge parity GameTests (sample mod, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_mod.jar"
+          -PparityTests='msm_parity_tests:sample_mod_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-mod.xml"
+      - name: NeoForge parity GameTests (sample mob, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_mob.jar"
+          -PparityTests='msm_parity_tests:sample_mob_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-mob.xml"
+      - name: NeoForge parity GameTests (sample creatures, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_creatures.jar"
+          -PparityTests='msm_parity_tests:sample_creatures_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-creatures.xml"
+      - name: NeoForge parity GameTests (sample machines, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_machines.jar"
+          -PparityTests='msm_parity_tests:sample_machines_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-machines.xml"
+      - name: NeoForge parity GameTests (sample portals, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_portals.jar"
+          -PparityTests='msm_parity_tests:sample_portals_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-portals.xml"
+      - name: NeoForge parity GameTests (sample particles, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_particles.jar"
+          -PparityTests='msm_parity_tests:sample_particles_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-particles.xml"
+      - name: NeoForge parity GameTests (sample rules, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_rules.jar"
+          -PparityTests='msm_parity_tests:sample_rules_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-rules.xml"
+      - name: NeoForge parity GameTests (sample vehicles, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_vehicles.jar"
+          -PparityTests='msm_parity_tests:sample_vehicles_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-vehicles.xml"
+      - name: NeoForge parity GameTests (sample vanilla blocks, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_vanilla_blocks.jar"
+          -PparityTests='msm_parity_tests:sample_vanilla_blocks_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-vanilla-blocks.xml"
+          -PparityForbid='NoClassDefFoundError|Mixin apply|MixinTransformerError'
+      - name: NeoForge parity GameTests (sample villagers and fluids, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_villagers.jar"
+          -PparityTests='msm_parity_tests:sample_villagers_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-villagers.xml"
+          -PparityForbid='NoClassDefFoundError|Mixin apply|MixinTransformerError'
+      - name: NeoForge parity GameTests (sample plants and storage, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_plants.jar"
+          -PparityTests='msm_parity_tests:sample_plants_and_storage_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-plants.xml"
+          -PparityForbid='NoClassDefFoundError|Mixin apply|MixinTransformerError'
+      - name: NeoForge parity GameTests (sample mobs and commands, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_mobs.jar"
+          -PparityTests='msm_parity_tests:sample_mobs_and_commands_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-mobs-commands.xml"
+          -PparityForbid='NoClassDefFoundError|Mixin apply|MixinTransformerError'
+      - name: NeoForge parity GameTests (sample game modes, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_game_modes.jar"
+          -PparityTests='msm_parity_tests:sample_game_modes_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-game-modes.xml"
+      - name: NeoForge parity GameTests (sample script, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_script.jar"
+          -PparityTests='msm_parity_tests:sample_script_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-script.xml"
+      - name: NeoForge parity GameTests (sample client, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        run: >-
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_client.jar"
+          -PparityTests='msm_parity_tests:sample_client_*'
+          -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-client.xml"
+          -PparityForbid='NoClassDefFoundError|Mixin apply|MixinTransformerError'
+      # The Rules on Paper fixture's content-jar column (ADR 0144 D11): every scenario green, as the Fabric step requires
+      # (the column is named "fabric" after the content jar's commands; the data pack column does not involve the loader).
+      - name: NeoForge parity GameTests (sample rules for Paper, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} \
+            -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_rules_paper.jar" \
+            -PparityTests='msm_parity_tests:sample_rules_paper_parity_test_*' \
+            -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-rules-paper.xml" 2>&1 | tee "$RUNNER_TEMP/neoforge-rules-paper.log"
+          if ! grep -Eq "\[msm_parity\] sample rules paper fabric: ([0-9]+) of \1 scenarios green" "$RUNNER_TEMP/neoforge-rules-paper.log"; then
+            echo "::error::The content jar column of fixtures/sample-rules-paper did not play on NeoForge: no count line with every scenario green"
+            exit 1
+          fi
+      # The community games (ADR 0132): each game alone, its own jar and only its own tests, as on Fabric
+      # (community-games.txt: the jar and the test prefix, the game night once more chosen by the menu).
+      - name: NeoForge parity GameTests (sample community games, content jar)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 25
+        run: |
+          failed=0
+          while read -r jar tests; do
+            ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} \
+              -PparityMods="$MSM_NEOFORGE_PARITY_OUT/$jar.jar" \
+              -PparityTests="msm_parity_tests:sample_community_games_parity_test_${tests}_*" \
+              -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-community-games-$tests.xml" < /dev/null || failed=1
+          done < "$MSM_NEOFORGE_PARITY_OUT/community-games.txt"
+          exit "$failed"
       - if: always() && steps.facts.outputs.neoforge == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: neoforge-gametest-report-mc${{ matrix.mc }}
-          path: engine-mod/neoforge/build/gametest/report.xml
+          path: |
+            engine-mod/neoforge/build/gametest/report.xml
+            ${{ runner.temp }}/neoforge-parity-reports
           if-no-files-found: ignore
       - if: failure() && steps.facts.outputs.neoforge == 'true'
         uses: actions/upload-artifact@v7
@@ -1960,4 +2181,6 @@ jobs:
             engine-mod/neoforge/build/run/gametest/crash-reports
             engine-mod/neoforge/build/run/clientStart/logs
             engine-mod/neoforge/build/run/clientStart/crash-reports
+            engine-mod/parity/neoforge/build/run/parity/logs
+            engine-mod/parity/neoforge/build/run/parity/crash-reports
           if-no-files-found: ignore

@@ -1,6 +1,5 @@
 package dev.mcsupermods.parity;
 
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 /**

@@ -98,3 +98,13 @@ Report anything that differs, with the version, singleplayer or server, and a sc
 ## Parity on Minecraft 1.21.11 (B1383)
 
 22 of 22 parity GameTests pass on the 1.21.11 content jar, as on 26.4.
+
+## Parity on NeoForge (B1413)
+
+The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neoforge-content-jar` with the NeoForge runtime nested), run by `engine-mod/parity/neoforge` on ModDevGradle's GameTest server; Fabric's column is the same filter on the Fabric content jar through `tools/run-fabric-server`, measured the same day on 26.4.
+
+| Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
+| --- | --- | --- | --- |
+| `sample_plants_and_storage_*` | 22 | 22 | 22 |
+
+Every test run passed. Left out on NeoForge: None. Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).

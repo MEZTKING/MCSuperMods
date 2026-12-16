@@ -9,7 +9,6 @@ import static dev.mcsupermods.parity.SampleParticlesParityTest.id;
 import static dev.mcsupermods.parity.SampleParticlesParityTest.near;
 
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;

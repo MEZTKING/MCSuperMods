@@ -8,9 +8,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
-import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -71,6 +69,7 @@ final class ParityEars implements AutoCloseable {
         player = new ServerPlayer(server, helper.getLevel(), profile, cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         channel = new EmbeddedChannel(connection);
+        ParityConnections.prepare(connection);
         server.getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(mode);
         player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(at)));
@@ -147,11 +146,11 @@ final class ParityEars implements AutoCloseable {
     }
 
     /**
-     * Says {@code text} in chat as the player: {@code PlayerList.broadcastChatMessage}, which the network handler calls
-     * for a chat packet and where Fabric API's {@code ServerMessageEvents.ALLOW_CHAT_MESSAGE} decides.
+     * Says {@code text} in chat as the player, as the network handler does for a chat packet, so the loader's chat event
+     * decides ({@link ParityEvents#chat}).
      */
     void chat(String text) {
-        server.getPlayerList().broadcastChatMessage(PlayerChatMessage.system(text), player, ChatType.bind(ChatType.CHAT, player));
+        ParityEvents.chat(server.getPlayerList(), player, text);
     }
 
     /** Respawns the player as vanilla does after a death: a new {@code ServerPlayer} on the same connection. */

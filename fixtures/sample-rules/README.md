@@ -188,3 +188,13 @@ This README is not generated and is kept as it is.
 ## Parity on Minecraft 1.21.11 (B1383)
 
 9 of 9 parity GameTests (filter `sample_rules_*`: the 8 of this fixture and the rules for Paper class's 1) pass on the 1.21.11 content jar, as on 26.4.
+
+## Parity on NeoForge (B1413)
+
+The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neoforge-content-jar` with the NeoForge runtime nested), run by `engine-mod/parity/neoforge` on ModDevGradle's GameTest server; Fabric's column is the same filter on the Fabric content jar through `tools/run-fabric-server`, measured the same day on 26.4.
+
+| Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
+| --- | --- | --- | --- |
+| `sample_rules_*` | 9 | 9 | 9 |
+
+Every test run passed. Left out on NeoForge: None (the count holds `sample_rules_paper_parity_test_scenarios`, which passes at once without its own jar, as on Fabric). Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).

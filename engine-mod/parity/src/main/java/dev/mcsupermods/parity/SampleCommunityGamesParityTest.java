@@ -8,7 +8,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -209,6 +208,7 @@ public final class SampleCommunityGamesParityTest {
             ServerPlayer player = new ServerPlayer(server, helper.getLevel(), profile, cookie.clientInformation());
             Connection connection = new Connection(PacketFlow.SERVERBOUND);
             channel = new EmbeddedChannel(connection);
+            ParityConnections.prepare(connection);
             server.getPlayerList().placeNewPlayer(connection, player, cookie);
             player.snapTo(at.x, at.y, at.z);
             player().connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());

@@ -120,3 +120,13 @@ Report anything that differs, with the version, singleplayer or server, and a sc
 ## Parity on Minecraft 1.21.11 (B1383)
 
 Not run on 1.21.11 until B1377c: the export stops on the trader's vanilla trade sets. 26.4 runs 16 parity GameTests since B1383 (15 before): the trade sets were split out of `everythingRegistersWithTheCountsOfThisVersion` into `theGlassblowerTradesFromItsOwnSets`, which 1.21.11 leaves out (TRADERS). Since B1377c and B1383c the export runs on 1.21.11 (the trader and the job's trade sets left out in words) and 13 of 13 parity GameTests pass on its content jar, the three trading tests left out (TRADERS) and `thePedlarDoesNotTradeWhereTradesAreLeftOut` run there only.
+
+## Parity on NeoForge (B1413)
+
+The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neoforge-content-jar` with the NeoForge runtime nested), run by `engine-mod/parity/neoforge` on ModDevGradle's GameTest server; Fabric's column is the same filter on the Fabric content jar through `tools/run-fabric-server`, measured the same day on 26.4.
+
+| Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
+| --- | --- | --- | --- |
+| `sample_villagers_*` | 16 | 16 | 16 |
+
+Every test run passed. Left out on NeoForge: None. Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).
