@@ -260,29 +260,56 @@ public class MsmWeathering2GameTest {
     }
 
     /**
+     * The struck block as the bolt left it: the block at the middle of the floor once it is no longer {@code was}, or
+     * null while the bolt has not struck. A struck oxidized block can only go to its first stage (a walk's scrape takes
+     * it one stage back, and the last stage does not age), so its first change is the bolt's.
+     */
+    private static String struckBlock(GameTestHelper helper, BlockState was) {
+        BlockState s = helper.getBlockState(MIDDLE);
+        return s == was ? null : BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+    }
+
+    /**
      * Alternating bolts on a floor of vanilla oxidized copper and on one of project oxidized bronze, each counted after
-     * vanilla's bolt has struck; then the counts are compared.
+     * vanilla's bolt has struck; then the counts are compared. The struck block is read as the bolt leaves it, not in the
+     * count 12 ticks later: the floor random-ticks as any floor near a player does, and a struck first-stage block among
+     * older ones may age a stage on in those ticks at vanilla copper's rate, on either floor (a CI run of 26.4 on
+     * 2026-12-16 counted a struck project block at its second stage). The project's rule runs as the bolt is added
+     * ({@code Lightning.init}) and vanilla's on the bolt's first tick, after that tick's random ticks; a GameTest runs
+     * after the level's tick, so reading at once and after each tick sees the strike before a random tick can age it.
      */
     @GameTest(structure = ARENA, maxTicks = 600)
     public void aBoltScrapesProjectBlocksAsItScrapesVanillaCopper(GameTestHelper helper) {
         BlockState copper = TestVanilla.OXIDIZED_COPPER.defaultBlockState();
         BlockState bronze = block("weathering2_oxidized_bronze").defaultBlockState();
         int strikes = 12;
+        int wait = 12;
         List<Map<String, String>> vanilla = new ArrayList<>();
         List<Map<String, String>> project = new ArrayList<>();
+        List<String> vanillaStruck = new ArrayList<>();
+        List<String> projectStruck = new ArrayList<>();
         Runnable[] next = new Runnable[1];
         int[] n = {0};
         next[0] = () -> {
             if (n[0] == 2 * strikes) {
-                finish(helper, vanilla, project);
+                finish(helper, vanilla, project, vanillaStruck, projectStruck);
                 return;
             }
             boolean ours = n[0] % 2 == 1;
             BlockState was = ours ? bronze : copper;
             floor(helper, was);
             strike(helper, MIDDLE.above());
-            helper.runAfterDelay(12, () -> {
+            String[] struck = {struckBlock(helper, was)};
+            for (int t = 1; t < wait; t++) {
+                helper.runAfterDelay(t, () -> {
+                    if (struck[0] == null) {
+                        struck[0] = struckBlock(helper, was);
+                    }
+                });
+            }
+            helper.runAfterDelay(wait, () -> {
                 (ours ? project : vanilla).add(changes(helper, was));
+                (ours ? projectStruck : vanillaStruck).add(struck[0]);
                 n[0]++;
                 next[0].run();
             });
@@ -290,16 +317,20 @@ public class MsmWeathering2GameTest {
         next[0].run();
     }
 
-    private static void finish(GameTestHelper helper, List<Map<String, String>> vanilla, List<Map<String, String>> project) {
+    private static void finish(GameTestHelper helper, List<Map<String, String>> vanilla, List<Map<String, String>> project,
+            List<String> vanillaStruck, List<String> projectStruck) {
         MsmRuntime.LOGGER.info("[{}] B510 lightning on vanilla oxidized copper: {}", MsmRuntime.MOD_ID, vanilla);
         MsmRuntime.LOGGER.info("[{}] B510 lightning on project oxidized bronze: {}", MsmRuntime.MOD_ID, project);
-        for (Map<String, String> m : vanilla) {
-            helper.assertValueEqual(m.get("0,0"), "copper_block", "vanilla's struck block " + m);
+        MsmRuntime.LOGGER.info("[{}] B510 the struck blocks as the bolts left them: vanilla copper {}, project {}", MsmRuntime.MOD_ID,
+                vanillaStruck, projectStruck);
+        for (int i = 0; i < vanilla.size(); i++) {
+            helper.assertValueEqual(vanillaStruck.get(i), "copper_block", "vanilla's struck block (then " + vanilla.get(i) + ")");
         }
         double vanillaCells = 0;
         double projectCells = 0;
-        for (Map<String, String> m : project) {
-            helper.assertValueEqual(m.get("0,0"), "weathering2_bronze", "the struck project block " + m);
+        for (int i = 0; i < project.size(); i++) {
+            Map<String, String> m = project.get(i);
+            helper.assertValueEqual(projectStruck.get(i), "weathering2_bronze", "the struck project block (then " + m + ")");
             helper.assertTrue(m.size() >= 2, "no neighbour scraped: " + m);
             for (var e : m.entrySet()) {
                 if (!e.getKey().equals("0,0")) {

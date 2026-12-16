@@ -54,10 +54,11 @@ public final class ParityEvents {
 
     /**
      * The loader's use-entity event, which fires from the network handler a mock player cannot drive: the result a
-     * listener ended the use with, or {@link InteractionResult#PASS}.
+     * listener ended the use with, or {@link InteractionResult#PASS}. The event's constructor differs by
+     * version ({@code ParityEventsVersion} in src/loader/neoforge/mc/&lt;mc&gt;/java).
      */
     static InteractionResult useEntity(Player player, Level level, InteractionHand hand, Entity entity, EntityHitResult hit) {
-        PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, hand, entity, hit.getLocation()));
+        PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(ParityEventsVersion.entityInteract(player, hand, entity, hit));
         return event.isCanceled() ? event.getCancellationResult() : InteractionResult.PASS;
     }
 

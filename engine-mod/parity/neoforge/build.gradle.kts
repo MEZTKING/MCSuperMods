@@ -8,7 +8,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 // The NeoForge build of the parity GameTests (ADR 0159 D4; B1413): the same tests as engine-mod/parity's Fabric build,
 // from the same source. It compiles ../src/main/java and the version overlay ../src/mc/<mc>/java with the NeoForge seams
-// (../src/loader/neoforge/java: the registrar, ParityEvents and the command message Mixin) into
+// (../src/loader/neoforge/java: the registrar, ParityEvents and the command message Mixin; and
+// ../src/loader/neoforge/mc/<mc>/java, what differs by version, such as ParityEventsVersion) into
 // msm_parity_tests-<version>+mc<mc>-neoforge.jar, and runs the tests on ModDevGradle's GameTest server against content
 // jars made by @msm/exporters/neoforge-content-jar, which a run copies into its game folder's mods/:
 //

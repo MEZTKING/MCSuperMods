@@ -24094,3 +24094,16 @@ Next
 **Next**
 - Release **1.5.40** when CI is green on every leg of `engine-mod` and `engine-mod-neoforge` (F20), measuring the installer against 150 MiB at the cut; ask the user HANDOFF item 66.
 - Then ADR 0160's plan (Bedrock projects). F4 to F22 to a polish batch or the reserves on the user's or the main session's word; reserves B1420 to B1424 on the user's word.
+
+## 2026-12-16 — executor — NeoForge parity on 1.21.11 and the lightning test
+
+**What**
+- CI run 49904674394, `engine-mod-neoforge (1.21.11)`: the parity mod did not compile, as NeoForge 1.21.11's `PlayerInteractEvent.EntityInteract` takes no hit location (B1417 added the leg; B1413 had built parity on 26.3 and 26.4 only). The constructor is now a per-version seam as the runtime's `TestEventsVersion` is: `ParityEventsVersion` in `engine-mod/parity/src/loader/neoforge/mc/<mc>/java` for 1.21.11, 26.3 and 26.4, which `parity/neoforge` already compiled when present; `ParityEvents.useEntity` calls it. Run locally as the leg does (the runtime built on 1.21.11 with the game on Java 21, the jars from `neoforge-parity-jars.test.ts`, every runParity step): all green, 33 parity GameTests left out by the existing lists (1.21.11's, as on Fabric, and NeoForge's villager type map). Counts: sample mod 79, mob 10, creatures 12, machines 19, portals 13, particles 12, rules 9, vehicles 15, vanilla blocks 29, villagers 13, plants and storage 22, mobs and commands 29, game modes 7, script 15, client 15, rules for Paper 41 of 41 scenarios, community games 20 runs of 2 (murder mystery 3, the menu night 1). Sample script (which fires the event) and sample mob also on NeoForge 26.4: 15 and 10.
+- CI run 49904674394, `engine-mod (26.4)`: `MsmWeathering2GameTest.aBoltScrapesProjectBlocksAsItScrapesVanillaCopper` failed with the struck project block at its second stage. Not a regression of B1405: the test read the struck block 12 ticks after each bolt, and a floor near any player random-ticks, so a struck first-stage block among older ones may age a stage on at vanilla copper's rate, on either floor (the failing map had the first stage at another cell, from the walks, and 0,0 one stage on). Shown with the test alone in vanilla's verify mode (400 runs, all four turns) beside a player with `random_tick_speed` 300: the old test failed 213 of 400, the struck cell aged on both floors (106 vanilla `exposed_copper`, 105 `weathering2_exposed_bronze`); the fixed test passed 400 of 400 under the same raise. The fix reads the struck block as the bolt leaves it: at once (the project's rule runs as the bolt is added) and after each tick (vanilla's on the bolt's first tick, after that tick's random ticks; GameTests run after the level's tick). Then 3 verify runs at the normal rate, 1,200 runs green.
+- Fabric GameTests 974 (26.3), 974 (26.4), 783 (1.21.11), the 17 client GameTests on 26.4; NeoForge 972, 972, 781. `node tools/sync-runtime-sources/index.ts --check`, `pnpm lint` and `pnpm typecheck` green.
+
+**Decisions**
+- No change to `ci.yml`: the 1.21.11 leg's export step passes whatever GeckoLib jar it finds when the version names none, but 1.21.11's NeoForge facts have no GeckoLib, so the exporter never nests it.
+
+**Next**
+- CI on every leg, then the 1.5.40 cut.
