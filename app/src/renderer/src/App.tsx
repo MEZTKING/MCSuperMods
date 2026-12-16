@@ -4,6 +4,7 @@ import {
   type Problem,
   type Project,
   type Element as ProjectElement,
+  type ProjectLoader,
   type Reference,
   type ResourceLocation,
 } from '@msm/core';
@@ -100,20 +101,19 @@ import { drawsOwnPreview, EditorArea, type UsedByEntry } from './components/Edit
 import { ElementSidebar, GROUP_LABELS, TECHNICAL_GROUPS } from './components/ElementSidebar';
 import { ExamplesDialog, mergedPhrase } from './components/ExamplesDialog';
 import {
-  defaultOptionValues,
-  ExportFabricJarDialog,
-  GECKOLIB_DOWNLOAD_MESSAGE,
-  GECKOLIB_MISSING_CODE,
-  GECKOLIB_TEST_DOWNLOAD_MESSAGE,
-  projectNeedsGeckolib,
-} from './components/ExportFabricJarDialog';
-import {
   ExportJavaProjectDialog,
   FOLDER_NOT_EMPTY_CODE,
   JAVA_PROJECT_REVEAL_LABEL,
   javaProjectWrittenMessage,
   rulesNotInEject,
 } from './components/ExportJavaProjectDialog';
+import {
+  defaultOptionValues,
+  GECKOLIB_DOWNLOAD_MESSAGE,
+  GECKOLIB_MISSING_CODE,
+  GECKOLIB_TEST_DOWNLOAD_MESSAGE,
+  projectNeedsGeckolib,
+} from './components/exporter-options';
 import {
   type FunctionCaret,
   GO_TO_DEFINITION_EVENT,
@@ -414,6 +414,8 @@ const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 const ExportMapDialog = lazy(() => import('./components/ExportMapDialog'));
 // Export as a Paper plugin (B788): the dialog and the Paper exporter are chunks of their own.
 const ExportPaperDialog = lazy(() => import('./components/ExportPaperDialog'));
+// Export as a mod… (ADR 0159 D6; B1412): one row a mod loader, loaded on first use.
+const ExportModDialog = lazy(() => import('./components/ExportModDialog'));
 /** Copy a building (ADR 0145 D1; B1125), a lazy chunk with the building view in one of its own. */
 const copyBuilding = () => import('./copybuilding/Host');
 const CopyBuildingHost = lazy(copyBuilding);
@@ -1597,11 +1599,21 @@ export function App({
     }
   };
 
-  /** Runs the Fabric mod jar export with the dialog's option values and reports the outcome. */
-  const runFabricJarExport = async (values: Record<string, Json>, share = false): Promise<void> => {
+  /**
+   * Runs the Fabric mod jar export with the dialog's option values and reports the outcome; with
+   * `loaders`, Export as a mod… for them, one jar a loader (ADR 0159 D6; B1412).
+   */
+  const runFabricJarExport = async (
+    values: Record<string, Json>,
+    share = false,
+    loaders?: readonly ProjectLoader[],
+  ): Promise<void> => {
     setExporting(true);
     try {
-      const result = await session.exportFabricJar(values);
+      const result =
+        loaders === undefined
+          ? await session.exportFabricJar(values)
+          : await session.exportMod(values, loaders);
       setExportProblems(userFacingExportProblems(result.problems));
       if (!result.ok) {
         if (!share) setRightDock('problems');
@@ -1630,7 +1642,7 @@ export function App({
       const suffix = warnings > 0 ? ` ${warnings} warning(s), see Problems.` : '';
       setMessage({
         kind: 'info',
-        text: `Exported the Fabric mod jar to the place you chose. Put it in the mods folder with Fabric’s mod library.${suffix}`,
+        text: `${'said' in result ? result.said : 'Exported the Fabric mod jar to the place you chose. Put it in the mods folder with Fabric’s mod library.'}${suffix}`,
         action: showInFolder(result.location),
       });
     } catch (error) {
@@ -6576,24 +6588,33 @@ export function App({
                 </Suspense>
               )}
               {dialog?.type === 'fabric-jar' && (
-                <ExportFabricJarDialog
-                  options={session.fabricJarOptions}
-                  hasEntities={
-                    project?.namespaces.some((namespace) =>
-                      namespace.elements.some((element) => element.kind === 'msm:entity'),
-                    ) === true
-                  }
-                  needsGeckolib={projectNeedsGeckolib(project, target)}
-                  onClose={() => setDialog(null)}
-                  onExport={(values) => {
-                    setDialog(null);
-                    void runFabricJarExport(values);
-                  }}
-                  onCheckOtherVersions={() => setDialog({ type: 'upgrade-target' })}
-                  {...(publishToModrinth === undefined
-                    ? {}
-                    : { onPublish: (values: Record<string, Json>) => publishToModrinth(values) })}
-                />
+                <Suspense fallback={null}>
+                  <ExportModDialog
+                    options={session.fabricJarOptions}
+                    project={project}
+                    target={target}
+                    {...(target === null ? {} : { leftOut: { kinds: session.registry, target } })}
+                    hasEntities={
+                      project?.namespaces.some((namespace) =>
+                        namespace.elements.some((element) => element.kind === 'msm:entity'),
+                      ) === true
+                    }
+                    needsGeckolib={projectNeedsGeckolib(project, target)}
+                    onClose={() => setDialog(null)}
+                    onExport={(values) => {
+                      setDialog(null);
+                      void runFabricJarExport(values);
+                    }}
+                    onExportMod={(values, loaders) => {
+                      setDialog(null);
+                      void runFabricJarExport(values, false, loaders);
+                    }}
+                    onCheckOtherVersions={() => setDialog({ type: 'upgrade-target' })}
+                    {...(publishToModrinth === undefined
+                      ? {}
+                      : { onPublish: (values: Record<string, Json>) => publishToModrinth(values) })}
+                  />
+                </Suspense>
               )}
               {dialog?.type === 'java-project' && (
                 <ExportJavaProjectDialog

@@ -154,6 +154,7 @@ import {
   PACK_MCMETA_KIND,
   presentSingletonKinds,
 } from './element-defaults';
+import type { ExportModResult, ModJarHost } from './export-mod';
 import {
   deleteWarning,
   EXPORTED_IDS_FILE,
@@ -3977,6 +3978,34 @@ export class ProjectSession {
     if (location === null) return { ...report, cancelled: true };
     await this.#recordExport(built.project, built.target, 'jar', 'content-jar');
     return { ...report, location };
+  }
+
+  /**
+   * **Export as a mod…** (ADR 0159 D6; B1412): a jar for each of `loaders`, each saved where the
+   * user chooses (`export-mod.ts`, which also builds a NeoForge jar alone for a host given
+   * {@link #modJarHost}). Every error in any jar blocks all; nothing is asked then.
+   *
+   * @throws Error If no project is open.
+   */
+  async exportMod(
+    options: Record<string, Json>,
+    loaders: readonly ProjectLoader[],
+  ): Promise<ExportModResult> {
+    return (await import('./export-mod')).exportMod(this.#modJarHost(), options, loaders);
+  }
+
+  /** What `export-mod.ts` borrows of the session. */
+  #modJarHost(): ModJarHost {
+    return {
+      fabric: (options) => this.#buildContentJar(options),
+      pipeline: (exporter, sink, options, prepare) =>
+        this.#runPipeline(exporter, sink, options, undefined, prepare),
+      words: (problems, target) => this.#versionWords(problems, target),
+      registry: this.registry,
+      platform: this.#platform,
+      transpile: this.#transpileScript,
+      record: (project, target) => this.#recordExport(project, target, 'jar', 'content-jar'),
+    };
   }
 
   /**

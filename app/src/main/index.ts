@@ -360,11 +360,24 @@ const platform = createNodePlatform({
   },
   // ADR 0038 D4: packaged, `resources/runtime/msm_runtime-mc-<mc>.jar`; from source, the
   // Gradle output of `engine-mod/` next to `app/` (the app path is `app/` under electron-vite).
+  // ADR 0159 D6 (B1412): the NeoForge runtime beside it, `msm_runtime-neoforge-mc-<mc>.jar`, from
+  // source `engine-mod/neoforge/`'s output; an e2e folder holds both (the patterns never mix).
   runtimeJar: {
     isPackaged: app.isPackaged,
     resourcesPath: process.resourcesPath,
-    devLibsDir:
-      readE2eRuntimeDir(process.env) ?? join(app.getAppPath(), '..', 'engine-mod', 'build', 'libs'),
+    ...(readE2eRuntimeDir(process.env) === null
+      ? {
+          devLibsDir: join(app.getAppPath(), '..', 'engine-mod', 'build', 'libs'),
+          devNeoForgeLibsDir: join(
+            app.getAppPath(),
+            '..',
+            'engine-mod',
+            'neoforge',
+            'build',
+            'libs',
+          ),
+        }
+      : { devLibsDir: readE2eRuntimeDir(process.env) as string }),
   },
   // ADR 0134 (B788): packaged, `resources/runtime/msm_paper-mc-<mc>.jar` beside the Fabric
   // runtime; from source, the Gradle output of `engine-paper/`. The e2e folder may hold both

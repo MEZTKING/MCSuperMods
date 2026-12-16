@@ -12,8 +12,8 @@ import type { TargetFacts } from '@msm/plugin-api';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { ExportFabricJarDialog } from '../../src/renderer/src/components/ExportFabricJarDialog';
 import { ExportJavaProjectDialog } from '../../src/renderer/src/components/ExportJavaProjectDialog';
+import { ExportModDialog } from '../../src/renderer/src/components/ExportModDialog';
 import {
   type MoveReport,
   UpgradeTargetDialog,
@@ -292,7 +292,7 @@ describe('The export dialogs’ More options line', () => {
     window.msmMoreOptionsOpen = true;
     const onJar = vi.fn();
     render(
-      <ExportFabricJarDialog
+      <ExportModDialog
         options={[]}
         onExport={vi.fn()}
         onClose={vi.fn()}

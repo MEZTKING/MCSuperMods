@@ -4,7 +4,7 @@
  * from the "Block interaction script" template; the Script Studio shows Monaco with
  * TypeScript and offers completions after `msm.` and after `player.data.` (saved data,
  * ADR 0062); a call to a missing API member is a `typescript.semantic` warning on its line; a syntax error is a `typescript.syntax` error
- * that disables "Fabric mod (.jar)…" until it is fixed. The jar is exported with "Separate
+ * that disables "Export as a mod…" until it is fixed. The jar is exported with "Separate
  * runtime and GeckoLib (for modpacks)" and holds the script transpiled to ES5 JavaScript (no
  * TypeScript source); `.msm/msm-runtime.d.ts` is in the project folder; a second launch
  * reopens the project with no problems.
@@ -261,7 +261,7 @@ test('scripting: template, Monaco TypeScript, problems, Fabric jar with ES5 scri
   await expect(studio.getByTestId('problem-line')).toContainText(`Line ${TYPED_LINE}:`);
   // A warning does not block the jar.
   const allowed = await exportItem(window, 'export-fabric-jar');
-  await expect(allowed).toHaveText(/Fabric mod \(\.jar\)…/);
+  await expect(allowed).toHaveText(/Export as a mod…/);
   await expect(allowed).not.toHaveAttribute('data-disabled', /.*/);
   await window.keyboard.press('Escape');
 
@@ -269,7 +269,7 @@ test('scripting: template, Monaco TypeScript, problems, Fabric jar with ES5 scri
   await removeLastLine(window, templateText);
   await expectNoProblems(window);
 
-  // A syntax error: a typescript.syntax error that blocks "Fabric mod (.jar)…". -------------
+  // A syntax error: a typescript.syntax error that blocks "Export as a mod…". -------------
   await newLastLine(window);
   await window.keyboard.type(SYNTAX_ERROR);
   await window.keyboard.press('Escape');
@@ -280,7 +280,7 @@ test('scripting: template, Monaco TypeScript, problems, Fabric jar with ES5 scri
   await expect(errors.first()).toContainText(new RegExp(`line ${TYPED_LINE}\\b`));
   await expect(errors.first()).toContainText('(TS1109)');
   const blocked = await exportItem(window, 'export-fabric-jar');
-  await expect(blocked).toHaveText(/Fabric mod \(\.jar\)…/);
+  await expect(blocked).toHaveText(/Export as a mod…/);
   await expect(blocked).toHaveAttribute('data-disabled', /.*/);
   await expect(window.getByTestId('export-fabric-jar-reason')).toContainText('Fix 1 error');
   await window.keyboard.press('Escape');

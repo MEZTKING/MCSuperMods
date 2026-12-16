@@ -328,9 +328,20 @@ export const BUILT_IN_COMMANDS: Readonly<
     words: ['schematic', 'schem', 'worldedit', 'sponge', 'export build'],
   },
   exportFabricJar: {
-    title: 'Export Fabric mod jar…',
-    sentence: 'Build the mod as a Fabric jar to put in a mods folder.',
-    words: ['jar', 'fabric', 'build mod', 'mod file', 'export mod', 'share'],
+    title: 'Export as a mod…',
+    sentence: 'Build the mod as a jar for each mod loader it is for, to put in a mods folder.',
+    // The dialog's old name stays findable (ADR 0159 D10).
+    words: [
+      'jar',
+      'fabric',
+      'neoforge',
+      'build mod',
+      'mod file',
+      'export mod',
+      'share',
+      'fabric mod jar',
+      'export fabric mod jar',
+    ],
   },
   exportJavaProject: {
     title: 'Export Java project…',

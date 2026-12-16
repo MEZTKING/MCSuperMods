@@ -20,9 +20,9 @@ import {
   type SourceRecord,
   sourceRecordJson,
 } from '../../src/renderer/src/bring-in/source-record';
-import { ExportFabricJarDialog } from '../../src/renderer/src/components/ExportFabricJarDialog';
 import { ExportJavaProjectDialog } from '../../src/renderer/src/components/ExportJavaProjectDialog';
 import ExportMapDialog from '../../src/renderer/src/components/ExportMapDialog';
+import { ExportModDialog } from '../../src/renderer/src/components/ExportModDialog';
 import { paperCard } from '../../src/renderer/src/components/export-paper-model';
 import type { PaperPluginPreview } from '../../src/renderer/src/session/project-session';
 import { useUiStore } from '../../src/renderer/src/store/ui-store';
@@ -73,13 +73,13 @@ describe('the licence warning on each export route', () => {
     open(modWith(record(ARR)));
     const onExport = vi.fn();
     const { unmount } = render(
-      <ExportFabricJarDialog options={[]} onExport={onExport} onClose={vi.fn()} />,
+      <ExportModDialog options={[]} onExport={onExport} onClose={vi.fn()} />,
     );
     expect((await screen.findByTestId('fabric-jar-licence')).textContent).toBe(WARNING);
     expect(screen.getByRole('button', { name: 'Export…' })).toBeTruthy();
     unmount();
     open(modWith(record('MIT')));
-    render(<ExportFabricJarDialog options={[]} onExport={onExport} onClose={vi.fn()} />);
+    render(<ExportModDialog options={[]} onExport={onExport} onClose={vi.fn()} />);
     await act(async () => {
       await import('../../src/renderer/src/bring-in/licences');
     });

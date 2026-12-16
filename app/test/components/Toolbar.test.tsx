@@ -737,7 +737,7 @@ describe('the Export submenu', () => {
     expect(screen.getByTestId('export-structures').textContent).toBe(
       'Structures (.nbt) into a folder…',
     );
-    expect(screen.getByTestId('export-fabric-jar').textContent).toBe('Fabric mod (.jar)…');
+    expect(screen.getByTestId('export-fabric-jar').textContent).toBe('Export as a mod…');
     expect(screen.getByTestId('export-java-project').textContent).toBe(
       'Fabric Java project (eject)…',
     );

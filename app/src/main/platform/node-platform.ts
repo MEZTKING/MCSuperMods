@@ -46,7 +46,7 @@ import {
   type CopyBuildingService,
   createCopyBuildingService,
 } from './copy-building';
-import { createExportsService } from './exports';
+import { createExportsService, createNeoForgeJarsService } from './exports';
 import { createGeckolibJarService } from './geckolib-jar';
 import { type GradleWrapperLocation, readGradleWrapper } from './gradle-wrapper';
 import { createFolderQueue, createInstancesService, type InstancesService } from './instances';
@@ -438,6 +438,18 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     cacheDir: downloadsDir,
     ...(testOptions.download === undefined ? {} : { download: testOptions.download }),
   });
+  // B1412: the jars a NeoForge mod jar nests; GeckoLib's NeoForge build shares the cache folder.
+  const neoforgeJars = createNeoForgeJarsService({
+    target: (targetId) => targetById(targetId)?.target,
+    runtime: deps.runtimeJar,
+    geckolib: (facts) =>
+      createGeckolibJarService({
+        fs: installFs,
+        cacheDir: downloadsDir,
+        facts,
+        ...(testOptions.download === undefined ? {} : { download: testOptions.download }),
+      }),
+  });
   // B765: one queue per launcher folder for every step that makes or changes an instance.
   const launcherFolders = createFolderQueue();
   const testInMinecraft = createTestInMinecraftService({
@@ -811,6 +823,8 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
         return readRhinoJar(deps.paperRuntimeJar);
       },
       geckolibJar: (targetId) => geckolib.jar(targetId),
+      neoforgeRuntimeJar: (targetId) => neoforgeJars.runtimeJar(targetId),
+      neoforgeGeckolibJar: (targetId) => neoforgeJars.geckolibJar(targetId),
       // B822: an ejected Java project, only read, for its upgrade notes (ADR 0136 D8).
       scanJavaProject: (title) =>
         createJavaProjectScanService({

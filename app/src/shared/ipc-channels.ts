@@ -61,6 +61,8 @@ export const InvokeChannels = {
   exportsPaperRuntimeJar: 'msm:v1:exports:paperRuntimeJar',
   exportsPaperRhinoJar: 'msm:v1:exports:paperRhinoJar',
   exportsGeckolibJar: 'msm:v1:exports:geckolibJar',
+  exportsNeoForgeRuntimeJar: 'msm:v1:exports:neoforgeRuntimeJar',
+  exportsNeoForgeGeckolibJar: 'msm:v1:exports:neoforgeGeckolibJar',
   exportsWriteTree: 'msm:v1:exports:writeTree',
   exportsGradleWrapper: 'msm:v1:exports:gradleWrapper',
   exportsScanJavaProject: 'msm:v1:exports:scanJavaProject',

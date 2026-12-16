@@ -354,6 +354,10 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
     paperRhinoJar: (targetId) =>
       ipcRenderer.invoke(InvokeChannels.exportsPaperRhinoJar, { targetId }),
     geckolibJar: (targetId) => ipcRenderer.invoke(InvokeChannels.exportsGeckolibJar, { targetId }),
+    neoforgeRuntimeJar: (targetId) =>
+      ipcRenderer.invoke(InvokeChannels.exportsNeoForgeRuntimeJar, { targetId }),
+    neoforgeGeckolibJar: (targetId) =>
+      ipcRenderer.invoke(InvokeChannels.exportsNeoForgeGeckolibJar, { targetId }),
     writeTree: (folder, files) =>
       ipcRenderer.invoke(InvokeChannels.exportsWriteTree, {
         folder,

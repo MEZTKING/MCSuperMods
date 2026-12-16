@@ -2562,6 +2562,21 @@ export interface PlatformAdapter {
      */
     geckolibJar(targetId: string): Promise<Uint8Array | null>;
     /**
+     * The NeoForge `msm_runtime` jar a NeoForge mod jar nests (ADR 0159 D5, D6; B1412), for the
+     * target named by `targetId`: the packaged app's `resources/runtime/msm_runtime-neoforge-mc-<mc>.jar`,
+     * or in development the newest `msm_runtime-*+mc<mc>-neoforge.jar` in
+     * `engine-mod/neoforge/build/libs/`. `null` when there is none or the target has no NeoForge
+     * facts; the export then reports `export.neoforge.runtime-missing`. Optional: a host without it
+     * exports no NeoForge jar with the runtime inside.
+     */
+    neoforgeRuntimeJar?(targetId: string): Promise<Uint8Array | null>;
+    /**
+     * GeckoLib's NeoForge jar for a mod with mobs (ADR 0159 D5; B1412), from the target's NeoForge
+     * facts, cached or downloaded once and checked as {@link geckolibJar} is. `null` when there is
+     * none; optional, as {@link neoforgeRuntimeJar}.
+     */
+    neoforgeGeckolibJar?(targetId: string): Promise<Uint8Array | null>;
+    /**
      * Writes a file tree into a folder returned by {@link pickFolder} in this session (the
      * Java project export, ADR 0033 D4). Every path starts with the same first segment, the
      * tree's root folder (`<mod_id>`), which must not exist or must be empty; segments are

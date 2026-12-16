@@ -10,18 +10,27 @@
  * folder: a tree of checked relative paths under one root folder (`<mod_id>`), which must not
  * exist or must be empty; `gradlew` at the root is made executable.
  *
+ * **Export as a mod…** (ADR 0159 D5 and D6; B1412): the jars a NeoForge mod jar nests, found by
+ * {@link createNeoForgeJarsService}: the NeoForge `msm_runtime` (found by `runtime-jar.ts` with
+ * the `neoforge` loader, B1411) and GeckoLib's
+ * NeoForge jar from the target's NeoForge facts, through the GeckoLib download cache. Each is
+ * `null` when missing, never an error: the exporter then says so in words.
+ *
  * @packageDocumentation
  */
 
 import { randomBytes } from 'node:crypto';
 import { chmod, mkdir, readdir, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, normalize, relative, sep } from 'node:path';
+import type { GeckolibFacts, Target } from '@msm/plugin-api';
 import {
   EXPORT_TREE_MAX_FILES,
   isExportFileName,
   isExportTreePath,
 } from '../../shared/ipc-contract';
 import type { PlatformAdapter } from '../../shared/platform';
+import type { GeckolibJarService } from './geckolib-jar';
+import { type RuntimeJarLocation, readRuntimeJar, runtimeVersionKey } from './runtime-jar';
 
 /** Whether the resolved `child` is `parent` or inside it. */
 function isInside(parent: string, child: string): boolean {
@@ -32,7 +41,12 @@ function isInside(parent: string, child: string): boolean {
 /** The main-process exports service. */
 export type ExportsService = Omit<
   PlatformAdapter['exports'],
-  'runtimeJar' | 'paperRuntimeJar' | 'geckolibJar' | 'gradleWrapper'
+  | 'runtimeJar'
+  | 'paperRuntimeJar'
+  | 'geckolibJar'
+  | 'gradleWrapper'
+  | 'neoforgeRuntimeJar'
+  | 'neoforgeGeckolibJar'
 >;
 
 /** Root-level files of an export tree that are made executable (the Gradle wrapper script). */
@@ -195,6 +209,58 @@ export function createExportsService(deps: ExportsServiceDeps): ExportsService {
       }
       deps.onWritten?.(root);
       return { ok: true, root, count: sorted.length };
+    },
+  };
+}
+
+// Export as a mod… on NeoForge (ADR 0159 D5, D6; B1412) -------------------------------------
+
+/** What {@link createNeoForgeJarsService} needs. */
+export interface NeoForgeJarsDeps {
+  /** A target by id, or `undefined` (the built-in targets in the app). */
+  target(targetId: string): Target | undefined;
+  /** Where the runtime jars are (`runtime-jar.ts`, the NeoForge ones by its loader); absent: none. */
+  runtime?: RuntimeJarLocation | undefined;
+  /** A GeckoLib download service over the given facts (`createGeckolibJarService`). */
+  geckolib(facts: (targetId: string) => GeckolibFacts | undefined): GeckolibJarService;
+}
+
+/** The jars a NeoForge mod jar nests, by target. */
+export interface NeoForgeJarsService {
+  /** The NeoForge `msm_runtime` jar, or `null` (no NeoForge build for the version, none built). */
+  runtimeJar(targetId: string): Promise<Uint8Array | null>;
+  /** GeckoLib's NeoForge jar, or `null` (none for the version, offline, a wrong SHA-512). */
+  geckolibJar(targetId: string): Promise<Uint8Array | null>;
+}
+
+/**
+ * Creates the service. Only a target with NeoForge facts (`Target.neoforge`) has either jar;
+ * GeckoLib's NeoForge build comes from `loadNeoForgeFacts()`' `geckolib.file`, downloaded once and
+ * checked by its SHA-512 as the Fabric one is.
+ */
+export function createNeoForgeJarsService(deps: NeoForgeJarsDeps): NeoForgeJarsService {
+  const facts = new Map<string, GeckolibFacts>();
+  const geckolib = deps.geckolib((targetId) => facts.get(targetId));
+  return {
+    async runtimeJar(targetId) {
+      const target = deps.target(targetId);
+      if (deps.runtime === undefined || target?.neoforge === undefined) return null;
+      return readRuntimeJar(deps.runtime, runtimeVersionKey(target.mcVersion), 'neoforge');
+    },
+    async geckolibJar(targetId) {
+      const target = deps.target(targetId);
+      if (target?.neoforge === undefined || target.loadNeoForgeFacts === undefined) return null;
+      const own = (await target.loadNeoForgeFacts().catch(() => undefined))?.geckolib;
+      if (own === undefined) return null;
+      facts.set(targetId, {
+        version: own.version,
+        modId: own.modId,
+        dependency: own.dependency,
+        fileName: own.file.fileName,
+        url: own.file.url,
+        sha512: own.file.sha512,
+      });
+      return geckolib.jar(targetId);
     },
   };
 }

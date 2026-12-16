@@ -2505,6 +2505,14 @@ export const ipcContract = {
     request: z.object({ targetId }).strict(),
     response: bytes.nullable(),
   },
+  [InvokeChannels.exportsNeoForgeRuntimeJar]: {
+    request: z.object({ targetId }).strict(),
+    response: bytes.nullable(),
+  },
+  [InvokeChannels.exportsNeoForgeGeckolibJar]: {
+    request: z.object({ targetId }).strict(),
+    response: bytes.nullable(),
+  },
   [InvokeChannels.exportsWriteTree]: {
     request: z
       .object({

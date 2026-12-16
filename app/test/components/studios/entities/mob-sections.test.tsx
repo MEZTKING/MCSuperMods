@@ -22,11 +22,11 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { useEffect, useReducer } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
-  ExportFabricJarDialog,
+  ExportModDialog,
   FABRIC_JAR_GECKOLIB_NOTE,
   FABRIC_JAR_VANILLA_RENDERER_NOTE,
   projectNeedsGeckolib,
-} from '../../../../src/renderer/src/components/ExportFabricJarDialog';
+} from '../../../../src/renderer/src/components/ExportModDialog';
 import { EntityPreviewOptions } from '../../../../src/renderer/src/preview/geo/EntityPreviewOptions';
 import {
   entityPreviewChoices,
@@ -512,7 +512,7 @@ describe('jar dialog GeckoLib note by renderer', () => {
 
   it('shows the built-in renderer note when no entity needs GeckoLib', () => {
     render(
-      <ExportFabricJarDialog
+      <ExportModDialog
         options={[]}
         hasEntities
         needsGeckolib={false}
@@ -526,7 +526,7 @@ describe('jar dialog GeckoLib note by renderer', () => {
     expect(screen.queryByTestId('fabric-jar-geckolib-note')).toBeNull();
     cleanup();
     render(
-      <ExportFabricJarDialog
+      <ExportModDialog
         options={[]}
         hasEntities
         needsGeckolib

@@ -76,7 +76,7 @@ export const APP_MAP_LABELS = Object.freeze({
   /** The Help menu's Wishlist (`main/menu.ts`) and the command palette's title. */
   wishlist: 'Wishlist…',
   /** The export of the mod jar (`main/menu.ts` and the toolbar's Export). */
-  exportJar: 'Fabric mod (.jar)…',
+  exportJar: 'Export as a mod…',
   /** Play's menu entries of ADR 0133 (`PlainPlay.tsx` `PLAIN_PLAY_WORDS`, `server-words.ts` `SERVER_WORDS`). */
   playWithoutMods: 'Play without mods',
   playWithFriends: 'Play with friends',

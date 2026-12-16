@@ -319,6 +319,21 @@ describe('plain-language problems', () => {
     });
   });
 
+  it('says the NeoForge jar’s problems in plain words (B1412)', async () => {
+    // Merged by Export as a mod…'s module when it loads (B1412).
+    await import('../src/renderer/src/session/export-mod');
+    const codes = [
+      ExportProblemCodes.neoforgeNoTarget,
+      ExportProblemCodes.neoforgeRuntimeMissing,
+      ExportProblemCodes.neoforgeBadModId,
+      ExportProblemCodes.neoforgeLeftOut,
+    ];
+    expect(codes.filter((code) => PLAIN_PROBLEMS[code] === undefined)).toEqual([]);
+    expect(plainProblem(problem(ExportProblemCodes.neoforgeRuntimeMissing), 'your mod').text).toBe(
+      'MCSuperMods is missing the part it needs to make NeoForge mods. Reinstall MCSuperMods, or choose "Separate runtime and GeckoLib (for modpacks)" under More options.',
+    );
+  });
+
   it('offers "Paint the picture" for a missing mob picture at the right asset path', () => {
     const mob = element('ruby:spark', 'msm:entity', {
       components: { 'msm:animated_model': { texture: 'ruby:entity/spark' } },

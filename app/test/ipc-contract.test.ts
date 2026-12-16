@@ -724,6 +724,14 @@ const samples: Record<
     request: [{ targetId: 'mc-26.3' }, { targetId: '' }],
     response: [bytes, '/tmp/geckolib.jar'],
   },
+  [InvokeChannels.exportsNeoForgeRuntimeJar]: {
+    request: [{ targetId: 'mc-26.4' }, { targetId: '' }],
+    response: [null, '/tmp/msm_runtime-neoforge.jar'],
+  },
+  [InvokeChannels.exportsNeoForgeGeckolibJar]: {
+    request: [{ targetId: 'mc-26.4' }, { targetId: '' }],
+    response: [bytes, '/tmp/geckolib-neoforge.jar'],
+  },
   [InvokeChannels.exportsWriteTree]: {
     request: [
       { folder: '/exports', files: [{ path: 'demo_mod/build.gradle.kts', data: bytes }] },

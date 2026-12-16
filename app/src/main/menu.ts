@@ -195,7 +195,7 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
             { label: 'Resource pack (.zip)…', click: () => send('exportResourcePack') },
             { label: 'Data pack (.zip)…', click: () => send('exportDataPack') },
             { label: 'Both packs into a folder…', click: () => send('exportCombined') },
-            { label: 'Fabric mod (.jar)…', click: () => send('exportFabricJar') },
+            { label: 'Export as a mod…', click: () => send('exportFabricJar') },
             { label: 'Fabric Java project (eject)…', click: () => send('exportJavaProject') },
             { label: 'Export as a map…', click: () => send('exportMap') },
             // ADR 0155 D1, D15: a Bedrock add-on, with what goes and what is left out.

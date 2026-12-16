@@ -72,7 +72,7 @@ describe('paletteCommands', () => {
       { modKey: 'Ctrl', onError: vi.fn() },
     );
     expect(commands.map((command) => [command.id, command.title])).toEqual([
-      ['exportFabricJar', 'Export Fabric mod jar…'],
+      ['exportFabricJar', 'Export as a mod…'],
       ['exportJavaProject', 'Export Java project…'],
       ['testInMinecraft', 'Test in Minecraft…'],
     ]);

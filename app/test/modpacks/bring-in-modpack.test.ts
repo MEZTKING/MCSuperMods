@@ -188,8 +188,13 @@ describe('the review of a modpack', () => {
     const forgePlan = planModpackFromMrpack(forge, targets);
     expect(forgePlan).toMatchObject({ ok: false, loaders: ['Forge'] });
     if (!forgePlan.ok) {
+      // The loaders MSM makes modpacks for follow the targets' facts (B1406): NeoForge too when a
+      // version has it.
+      const ours = targets.some((entry) => entry.neoforge !== undefined)
+        ? 'Fabric and NeoForge'
+        : 'Fabric';
       expect(forgePlan.sentence).toBe(
-        'This modpack is made for Forge, and MSM makes modpacks for Fabric only. MSM cannot bring it in.',
+        `This modpack is made for Forge, and MSM makes modpacks for ${ours} only. MSM cannot bring it in.`,
       );
     }
   });

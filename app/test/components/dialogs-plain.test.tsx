@@ -14,9 +14,9 @@ import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { ExportFabricJarDialog } from '../../src/renderer/src/components/ExportFabricJarDialog';
 import { ExportJavaProjectDialog } from '../../src/renderer/src/components/ExportJavaProjectDialog';
 import ExportMapDialog from '../../src/renderer/src/components/ExportMapDialog';
+import { ExportModDialog } from '../../src/renderer/src/components/ExportModDialog';
 import { ImportAssetsDialog } from '../../src/renderer/src/components/ImportAssetsDialog';
 import {
   BLOCKBENCH_IMPORT_NOTE,
@@ -219,7 +219,7 @@ const DIALOGS: {
   {
     name: 'Save the mod as a file',
     render: () => (
-      <ExportFabricJarDialog
+      <ExportModDialog
         options={jarOptions}
         hasEntities
         needsGeckolib

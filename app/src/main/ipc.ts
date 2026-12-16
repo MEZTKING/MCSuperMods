@@ -245,6 +245,14 @@ export function createIpcHandlers(
         ? Promise.resolve(null)
         : platform.exports.paperRhinoJar(req.targetId),
     [InvokeChannels.exportsGeckolibJar]: (req) => platform.exports.geckolibJar(req.targetId),
+    [InvokeChannels.exportsNeoForgeRuntimeJar]: (req) =>
+      platform.exports.neoforgeRuntimeJar === undefined
+        ? Promise.resolve(null)
+        : platform.exports.neoforgeRuntimeJar(req.targetId),
+    [InvokeChannels.exportsNeoForgeGeckolibJar]: (req) =>
+      platform.exports.neoforgeGeckolibJar === undefined
+        ? Promise.resolve(null)
+        : platform.exports.neoforgeGeckolibJar(req.targetId),
     [InvokeChannels.exportsWriteTree]: (req) => platform.exports.writeTree(req.folder, req.files),
     [InvokeChannels.exportsGradleWrapper]: () => platform.exports.gradleWrapper(),
     [InvokeChannels.exportsScanJavaProject]: (req) =>

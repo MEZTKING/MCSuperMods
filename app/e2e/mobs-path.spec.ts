@@ -377,7 +377,7 @@ test('mobs: Mount exports: optional saddle entry, jar with nested GeckoLib, none
   test.setTimeout(150_000);
   // `release` has GeckoLib; `snapshot`, a version without it, is moved to when there is one. Since
   // B1219 every built-in version has GeckoLib, the default included, so that half waits for a
-  // version without it; the jar without GeckoLib is covered by ExportFabricJarDialog.test.tsx
+  // version without it; the jar without GeckoLib is covered by ExportModDialog.test.tsx
   // and the exporters' tests on a made-up target (ADR 0072 D5).
   const release = builtInTargets.find((entry) => entry.target.geckolib !== undefined)?.target;
   if (release === undefined) throw new Error('No built-in target has GeckoLib facts.');

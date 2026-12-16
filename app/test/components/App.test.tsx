@@ -23,13 +23,13 @@ import { App, focusedLocation, templatesFirst } from '../../src/renderer/src/App
 import { useAiPanelStore } from '../../src/renderer/src/components/ai/ai-controller';
 import { fuzzyScore } from '../../src/renderer/src/components/CommandPalette';
 import {
-  FABRIC_JAR_GECKOLIB_NOTE,
-  GECKOLIB_DOWNLOAD_MESSAGE,
-} from '../../src/renderer/src/components/ExportFabricJarDialog';
-import {
   FOLDER_NOT_EMPTY_CODE,
   JAVA_PROJECT_DIALOG_NOTE,
 } from '../../src/renderer/src/components/ExportJavaProjectDialog';
+import {
+  FABRIC_JAR_GECKOLIB_NOTE,
+  GECKOLIB_DOWNLOAD_MESSAGE,
+} from '../../src/renderer/src/components/ExportModDialog';
 import { registerCaretReader } from '../../src/renderer/src/components/function-editor/caret';
 import { BLOCKBENCH_IMPORT_NOTE } from '../../src/renderer/src/components/ImportFilesDialog';
 import { useHubStore } from '../../src/renderer/src/gamehub/hub-store';

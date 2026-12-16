@@ -789,7 +789,7 @@ function MoreMenu(props: ToolbarProps) {
       onSelect: props.onExportCombined,
     },
     {
-      label: 'Fabric mod (.jar)…',
+      label: 'Export as a mod…',
       testId: 'export-fabric-jar',
       reason: busyReason ?? fabricJarReason,
       onSelect: props.onExportFabricJar,

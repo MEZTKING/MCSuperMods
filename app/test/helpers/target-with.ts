@@ -8,7 +8,7 @@
 import type { Target } from '@msm/plugin-api';
 import { builtInTargets, type TargetBundle } from '@msm/targets';
 
-export type TargetMember = 'geckolib' | 'loadJavaProject' | 'paper';
+export type TargetMember = 'geckolib' | 'loadJavaProject' | 'neoforge' | 'paper';
 
 /** The id of the first built-in target (newest first) that has `member`. */
 export function targetWith(member: TargetMember): string {

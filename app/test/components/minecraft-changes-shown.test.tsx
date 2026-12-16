@@ -14,7 +14,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AssetList } from '../../src/renderer/src/components/AssetList';
 import { EditorArea } from '../../src/renderer/src/components/EditorArea';
 import { ElementSidebar } from '../../src/renderer/src/components/ElementSidebar';
-import { ExportFabricJarDialog } from '../../src/renderer/src/components/ExportFabricJarDialog';
+import { ExportModDialog } from '../../src/renderer/src/components/ExportModDialog';
 import { MyThings } from '../../src/renderer/src/components/home/MyThings';
 import type { ThingCard } from '../../src/renderer/src/components/home/things';
 import {
@@ -277,7 +277,7 @@ describe('the lists say what changes Minecraft (ADR 0150 D8)', () => {
 
   it('counts the changes in the Fabric jar dialog', () => {
     setUp();
-    render(<ExportFabricJarDialog options={[]} onExport={vi.fn()} onClose={vi.fn()} />);
+    render(<ExportModDialog options={[]} onExport={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByTestId('fabric-jar-minecraft-changes').textContent).toBe(
       "Changes 3 of Minecraft's own files.",
     );

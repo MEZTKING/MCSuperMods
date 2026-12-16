@@ -15,7 +15,7 @@ import { targetById } from '@msm/targets';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withAiNote } from '../../../src/renderer/src/components/ai-pictures/ai-note';
-import { ExportFabricJarDialog } from '../../../src/renderer/src/components/ExportFabricJarDialog';
+import { ExportModDialog } from '../../../src/renderer/src/components/ExportModDialog';
 import { ModrinthTokenSection } from '../../../src/renderer/src/components/publish/ModrinthTokenSection';
 import { PublishDialog } from '../../../src/renderer/src/components/publish/PublishDialog';
 import {
@@ -783,12 +783,7 @@ describe('the Fabric jar dialog’s door', () => {
   it('opens Publish to Modrinth with the chosen options', () => {
     const onPublish = vi.fn();
     render(
-      <ExportFabricJarDialog
-        options={[]}
-        onExport={vi.fn()}
-        onClose={vi.fn()}
-        onPublish={onPublish}
-      />,
+      <ExportModDialog options={[]} onExport={vi.fn()} onClose={vi.fn()} onPublish={onPublish} />,
     );
     fireEvent.click(screen.getByTestId('fabric-jar-publish'));
     expect(onPublish).toHaveBeenCalledWith({});

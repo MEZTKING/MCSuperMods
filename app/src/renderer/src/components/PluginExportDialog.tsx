@@ -9,7 +9,7 @@
 import type { Json } from '@msm/core';
 import type { ExporterOption } from '@msm/plugin-api';
 import { useState } from 'react';
-import { defaultOptionValues, ExporterOptionFields } from './ExportFabricJarDialog';
+import { defaultOptionValues, ExporterOptionFields } from './exporter-options';
 import { Modal } from './NewElementDialog';
 
 /** The dialog's first line: what it does, in the user's words (ADR 0130 D2). */

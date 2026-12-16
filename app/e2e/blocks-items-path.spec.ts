@@ -363,7 +363,7 @@ test('blocks and items: templates, Block Studio, unknown event, Fabric jar, reso
   await expect(resourceItem).not.toHaveAttribute('data-disabled', /.*/);
   await resourceItem.click();
   await expect.poll(() => filesIn(folders.outDir, '.zip'), { timeout: 20_000 }).toHaveLength(1);
-  await expect(toast(window)).toContainText('Export Fabric mod jar');
+  await expect(toast(window)).toContainText('Export as a mod…');
   {
     const [zipName] = filesIn(folders.outDir, '.zip');
     if (zipName === undefined) throw new Error('No resource pack zip.');

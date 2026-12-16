@@ -247,7 +247,7 @@ export function noFabricReason(
  * items, the mod element): packs cannot carry it.
  */
 export const MSM_CONTENT_NOTE =
-  'Blocks and items do not fit in resource or data packs; use Export Fabric mod jar for them.';
+  'Blocks and items do not fit in resource or data packs; use Export as a mod… for them.';
 
 /**
  * Whether any element of `project` lowers to an `msm` layer file (blocks, items, the mod
