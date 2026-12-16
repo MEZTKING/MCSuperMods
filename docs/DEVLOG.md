@@ -23009,3 +23009,21 @@ Next
 
 **Next**
 - B1371 folds the answers into ADR 0158 and the plan (the briefs the README names as moved).
+
+## 2026-12-15 — orchestrator — B1371: the spike folded into ADR 0158 and the plan
+
+**What**
+- [ADR 0158](adr/0158-older-minecraft-versions.md) gains "Amendment after the spike (B1370)": OQ1 to OQ17 in brief and the amended decisions A1 to A11, plus a note of the polish batch; D9's GeckoLib row and vetoable default 5 follow it. Status: proposed, amended.
+- `docs/PLAN-older-versions.md`: the "Carried by" table, E2, E5, E6, E7, E9, D-a, D-b and questions 5 and 8; section 3's budgets as shared after the spike, the Java rule with the scratch JDK 21's path, the plugin API rule (only B1373, every member), the renderer rule for older targets, the Loom cache rule; section 4's waves D1 to D7, G and C and both owner tables; section 5's briefs rewritten where the answers moved them, four new briefs (B1393 the runtime's packages outside `client/`, B1394 refusals by folder, vanilla packs and the library's counts, B1395 GameTests and CI's 1.21.11 leg, B1396 the app's move and the library on an older target); reserve B1397 (GeckoLib on 1.21.11); section 7's wave 0 and fold notes.
+- ROADMAP "Older Minecraft versions": W0 and W0b ticked with commits, the new waves, reserves and question 5; DESIGN section 9 a paragraph on older targets; ADR 0151 records F35, F20, F31's first half and F34 as done by FX10, FX8, FX7 and FX9.
+
+**Decisions**
+- An older target is in first paint by its identity only (A2): `./identity` per older target; `@msm/targets` one API in two builds, complete for Node and lazy for the renderer, with `targetChoices` and `loadTarget`; the app loads a target where an id enters. A third target's full facts cost about 79 KB of first paint against a 6,000-byte share.
+- vanilla-mcdoc `c70c29dd` (26.4's pin) for 1.21.11, written once by content into `app.asar`; two `until` corrections, one of them a new dispatcher-member form (A3).
+- `pack.mcmeta` unchanged; the fifteen missing folders as `VersionedDataFolderKey` members without a breaking change (the twelve `DataFolderKey` members stay; 26.x gain `dataSince` entries); `folders.dataRenamed` for `configured_feature` and `configured_carver` (A4).
+- The 26.x formats 1.21.11 reads differently are converters in `mc-1.21.11/src/formats/`, classified converted, dropped or refused, applied to lowered files by `Target.convertLowered?` and to content by the older target's `migrateFrom` and `migrateTo?`; the plugins stay version-free (A5, A6).
+- mc-26.3's change set from 1.21.11 is vendored JSON read through `Target.loadChanges?` (1.12 MB as code would cross even the renderer's stop line); a move to an older target is a move down, with the older target's conversions (A6).
+- The runtime is a port with the data-driven traders and GeckoLib left out (GeckoLib 5.4.6 as reserve B1397), split into four briefs in one Gradle slot (A7). Plugin API 1.54.0 is B1373's alone (A8).
+
+**Next**
+- Start wave D1: B1372 (medium), B1373 (high), B1374 (high; the one Gradle slot).
