@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>net.fabricmc.fabric-loom-remap</groupId>
+  <artifactId>net.fabricmc.fabric-loom-remap.gradle.plugin</artifactId>
+  <versioning>
+    <versions>
+      <version>1.29.3</version>
+      <version>1.29.4</version>
+      <version>1.30.0-alpha.1</version>
+    </versions>
+  </versioning>
+</metadata>

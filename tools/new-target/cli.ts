@@ -25,6 +25,7 @@ import {
 export const USAGE = [
   'Usage:',
   '  node tools/new-target/index.ts --from mc-<a> --version <new> [--mcdoc-ref <sha>] [--dry-run [--out <dir>]]',
+  '  node tools/new-target/index.ts --older --from mc-<oldest current> --version <older> [--mcdoc-ref <sha>] [--dry-run [--out <dir>]]',
   '  node tools/new-target/index.ts --repin mc-<b> --version <new> [--mcdoc-ref <sha>] [--dry-run [--out <dir>]]',
   '  node tools/new-target/index.ts --check',
 ].join('\n');
@@ -33,7 +34,7 @@ export const USAGE = [
 export type CliArgs =
   | { kind: 'check' }
   | {
-      kind: 'new' | 'repin';
+      kind: 'new' | 'repin' | 'older';
       base: string;
       version: string;
       mcdocRef?: string;
@@ -48,6 +49,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
   const values = new Map<string, string>();
   let check = false;
   let dryRun = false;
+  let older = false;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] as string;
     if (arg === '--check') {
@@ -56,6 +58,10 @@ export function parseArgs(argv: readonly string[]): CliArgs {
     }
     if (arg === '--dry-run') {
       dryRun = true;
+      continue;
+    }
+    if (arg === '--older') {
+      older = true;
       continue;
     }
     const name = arg.startsWith('--') ? arg.slice(2).split('=')[0] : undefined;
@@ -67,7 +73,8 @@ export function parseArgs(argv: readonly string[]): CliArgs {
     values.set(name, value);
   }
   if (check) {
-    if (values.size > 0 || dryRun) throw new Error(`--check takes nothing else.\n${USAGE}`);
+    if (values.size > 0 || dryRun || older)
+      throw new Error(`--check takes nothing else.\n${USAGE}`);
     return { kind: 'check' };
   }
   const from = values.get('from');
@@ -77,6 +84,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
     throw new Error(`Name one of --from and --repin.\n${USAGE}`);
   }
   if (version === undefined) throw new Error(`Name the new version with --version.\n${USAGE}`);
+  if (older && from === undefined) throw new Error(`--older goes with --from.\n${USAGE}`);
   const base = (from ?? repin) as string;
   if (!/^mc-[0-9.]+$/.test(base)) throw new Error(`A target is named mc-<version>, got ${base}.`);
   if (values.has('out') && !dryRun) throw new Error(`--out goes with --dry-run.\n${USAGE}`);
@@ -86,7 +94,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
   }
   const out = values.get('out');
   return {
-    kind: from === undefined ? 'repin' : 'new',
+    kind: from === undefined ? 'repin' : older ? 'older' : 'new',
     base,
     version,
     dryRun,

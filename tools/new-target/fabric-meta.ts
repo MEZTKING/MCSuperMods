@@ -17,6 +17,13 @@ export const FABRIC_META = 'https://meta.fabricmc.net/v2';
 export const FABRIC_MAVEN = 'https://maven.fabricmc.net/net/fabricmc';
 export const FABRIC_API_METADATA = `${FABRIC_MAVEN}/fabric-api/fabric-api/maven-metadata.xml`;
 export const LOOM_METADATA = `${FABRIC_MAVEN}/fabric-loom/maven-metadata.xml`;
+/**
+ * The Gradle plugin marker of `net.fabricmc.fabric-loom-remap`, the Loom that remaps an
+ * obfuscated game with Mojang's mappings: what an older target's runtime builds with (ADR 0158
+ * A7, the spike's OQ10), drafted from here for `--older`.
+ */
+export const LOOM_REMAP_PLUGIN = 'net.fabricmc.fabric-loom-remap';
+export const LOOM_REMAP_METADATA = `${FABRIC_MAVEN}/fabric-loom-remap/${LOOM_REMAP_PLUGIN}.gradle.plugin/maven-metadata.xml`;
 /** Modrinth's API (one GET for the Fabric API builds of a version). */
 export const MODRINTH_API = 'https://api.modrinth.com/v2';
 
@@ -184,7 +191,9 @@ export async function draftUpstream(
   version: string,
   fetcher: FetchText,
   manifest: Manifest | undefined,
+  options: { loom?: 'remap' } = {},
 ): Promise<UpstreamDraft> {
+  const loomUrl = options.loom === 'remap' ? LOOM_REMAP_METADATA : LOOM_METADATA;
   const loaderUrl = `${FABRIC_META}/versions/loader/${encodeURIComponent(version)}`;
   return {
     version,
@@ -192,9 +201,7 @@ export async function draftUpstream(
       newestLoader(JSON.parse(await fetcher(loaderUrl))),
     ),
     api: await draftFabricApi(version, fetcher),
-    loom: await attempt(LOOM_METADATA, async () =>
-      newestLoom(mavenVersions(await fetcher(LOOM_METADATA))),
-    ),
+    loom: await attempt(loomUrl, async () => newestLoom(mavenVersions(await fetcher(loomUrl)))),
     java: await attempt("Mojang's version JSON (`javaVersion.majorVersion`)", async () => {
       if (manifest === undefined) throw new Error("Mojang's version manifest could not be read");
       const major = await javaVersionOf(manifest, version, fetcher);
@@ -211,7 +218,12 @@ export async function draftUpstream(
  * The draft of `engine-mod/versions/<line>.properties`; `line` is the target's line (a patch
  * release is on its line's file), the version's own release line when left out.
  */
-export function propertiesDraft(draft: UpstreamDraft, date: string, line?: string): string {
+export function propertiesDraft(
+  draft: UpstreamDraft,
+  date: string,
+  line?: string,
+  options: { loom?: 'remap' } = {},
+): string {
   const value = (d: DraftValue) => d.value ?? '';
   line ??= releaseLine(draft.version);
   return [
@@ -228,6 +240,13 @@ export function propertiesDraft(draft: UpstreamDraft, date: string, line?: strin
     `loader_version=${value(draft.loader)}`,
     `fabric_api_version=${value(draft.api)}`,
     `loom_version=${value(draft.loom)}`,
+    ...(options.loom === 'remap'
+      ? [
+          '# An older version: the remapping Loom and the Java release of the game (ADR 0158 A7).',
+          `loom_plugin=${LOOM_REMAP_PLUGIN}`,
+          `java_release=${value(draft.java)}`,
+        ]
+      : []),
     '# GeckoLib is not looked up here: Modrinth lists a build some days after a release and none',
     '# for test versions; leave both blank until one exists (verify at implementation).',
     'geckolib_version=',

@@ -344,8 +344,22 @@ export interface OverlayState {
   own: boolean;
 }
 
+/** What `--older` did beyond a new target (ADR 0158 A11). */
+export interface OlderState {
+  /** The oldest current target: the source, and where the change set from this target lives. */
+  oldest: string;
+  /** Each measured fact or hook left out, with its words and reserve (`featureLine`). */
+  leftOut: readonly { path: string; kind: 'fact' | 'hook'; reason: string; line: string }[];
+  /** Paths deleted with them (modules, tests, fixtures, dependencies). */
+  deleted: readonly string[];
+  /** The change set's files, relative to the repository (written into the oldest target). */
+  changeSetFiles: readonly string[];
+}
+
 export interface VerifyInput {
-  mode: 'new' | 'repin';
+  mode: 'new' | 'repin' | 'older';
+  /** `--older` only. */
+  older?: OlderState;
   /** The target this file belongs to (`mc-<line>`) and the version it is pinned to now. */
   id: string;
   version: string;
@@ -394,15 +408,29 @@ export function verifyText(input: VerifyInput): string {
   push(
     `# Verify ${input.id} (${input.version})`,
     '',
-    input.mode === 'new'
-      ? `Made by \`tools/new-target\` on ${input.date} from ${code(input.base.id)} (${input.base.version}). Every fact in \`src/target.ts\` but the identity facts below is still ${input.base.id}'s value: nothing here is verified for ${input.version} until a person has worked through this list.`
-      : `Re-pinned by \`tools/new-target\` on ${input.date} from ${input.base.version} to ${input.version}. Only the vendored data, the generated change set and the drafts changed; \`src/target.ts\` still holds the facts of ${input.base.version}.`,
+    input.mode === 'older'
+      ? `Made by \`tools/new-target --older\` on ${input.date} from ${code(input.base.id)} (${input.base.version}), the oldest current target: an older target (\`support: 'older'\`, no \`previous\`, ADR 0158). Its identity facts are in \`src/identity.ts\`, which \`src/target.ts\` spreads; the facts and hooks ${input.base.id} measured on its own version are left out (section 0); every other fact in \`src/target.ts\` is still ${input.base.id}'s value: nothing here is verified for ${input.version} until a person has worked through this list.`
+      : input.mode === 'new'
+        ? `Made by \`tools/new-target\` on ${input.date} from ${code(input.base.id)} (${input.base.version}). Every fact in \`src/target.ts\` but the identity facts below is still ${input.base.id}'s value: nothing here is verified for ${input.version} until a person has worked through this list.`
+        : `Re-pinned by \`tools/new-target\` on ${input.date} from ${input.base.version} to ${input.version}. Only the vendored data, the generated change set and the drafts changed; \`src/target.ts\` still holds the facts of ${input.base.version}.`,
     '',
     'Work through each list. Record every value read again in `CHANGES.md` with its date and source, mark it "(verify at implementation)" where it could not be read, and delete this file when nothing is left (ADR 0136 D11).',
     '',
   );
 
-  if (input.changeSet !== undefined) {
+  if (input.changeSet !== undefined && input.older !== undefined) {
+    push(
+      `The generated change set runs from this older target to the oldest current one, ${code(input.changeSet.from)} to ${code(input.changeSet.to)}: ${input.changeSet.changes} changes, ${input.changeSet.manual} of them needing a person. It is written as ${input.older.oldest}'s vendored data (ADR 0158 A6): ${input.older.changeSetFiles.map(code).join(', ')}. Never edit the generated files; section 6 lists the hand steps.`,
+      '',
+    );
+    const files = input.changeSet.vanillaFiles;
+    push(
+      files === undefined
+        ? 'No vanilla files list was written: one of the two targets has no file index for its version (`vendor/mcmeta/files.json`).'
+        : `The vanilla files list beside it (paths only) names ${files.added ?? 0} added, ${files.removed ?? 0} removed, ${files.moved ?? 0} moved and ${files.changed ?? 0} changed files.`,
+      '',
+    );
+  } else if (input.changeSet !== undefined) {
     push(
       `The generated change set (\`src/changes/generated.json\`, words in \`CHANGES-draft.md\`) runs from ${code(input.changeSet.from)} to ${code(input.changeSet.to)}: ${input.changeSet.changes} changes, ${input.changeSet.manual} of them needing a person. Confirm renames, and write sentences, hints and in-game checks, in the curated change file; never edit the generated one.`,
       '',
@@ -421,10 +449,33 @@ export function verifyText(input: VerifyInput): string {
     );
   }
 
+  if (input.older !== undefined) {
+    push(
+      `## 0. Left out: measured on ${input.base.id}`,
+      '',
+      `Each fact or hook below was measured on ${input.base.version} (found from ${input.base.id}'s \`src/target.ts\`, \`src/index.ts\` and the plugin API's tags, never from a list in the tool) and is not in this target. Put one back only once it is measured on ${input.version}, with its date and source in \`CHANGES.md\`; until then the app says the thing is not on this older version (ADR 0158 D9).`,
+      '',
+      ...(input.older.leftOut.length === 0
+        ? ['None.']
+        : input.older.leftOut.map(
+            (l) => `- [ ] ${code(l.path)} (${l.kind}; ${l.reason}): ${l.line}.`,
+          )),
+      '',
+    );
+    if (input.older.deleted.length > 0) {
+      push(
+        "Deleted with them (only they used each; a deleted test asserted the source version's values, so write this target's own):",
+        '',
+        ...input.older.deleted.map((d) => `- ${code(d)}`),
+        '',
+      );
+    }
+  }
+
   push(
     '## 1. Derived facts, recomputed from the vendored data',
     '',
-    input.mode === 'new'
+    input.mode !== 'repin'
       ? `Set in \`src/target.ts\` by the tool: ${input.applied.length === 0 ? 'none' : input.applied.map(code).join(', ')}. Carry every other "changed" row across by hand${input.notApplied.length === 0 ? '' : `, and these, which the tool could not find in the file: ${input.notApplied.map(code).join(', ')}`}.`
       : 'Carry every "changed" row into `src/target.ts` by hand (a re-pin does not touch it); the target tests tie most of them to the vendored data.',
     '',
@@ -454,7 +505,9 @@ export function verifyText(input: VerifyInput): string {
     '',
     '## 2. Facts from upstream services (drafts)',
     '',
-    `Drafted values are also in \`drafts/engine-mod.properties\`; copy that file to \`engine-mod/versions/${line}.properties\` once each value is checked.`,
+    input.older !== undefined
+      ? `\`fabric\` is left out of this target (section 0) until B1382: these drafts are for B1382 and B1374 only. Loom is drafted from the \`net.fabricmc.fabric-loom-remap\` marker (ADR 0158 A7), and \`java\` is set in \`src/identity.ts\` from the version JSON. Drafted values are also in \`drafts/engine-mod.properties\` (with \`loom_plugin\` and \`java_release\`); \`engine-mod/versions/${line}.properties\` is made from it by hand.`
+      : `Drafted values are also in \`drafts/engine-mod.properties\`; copy that file to \`engine-mod/versions/${line}.properties\` once each value is checked.`,
     '',
     '| Fact | Draft | Source |',
     '|---|---|---|',
@@ -466,7 +519,9 @@ export function verifyText(input: VerifyInput): string {
     '',
     `- [ ] \`fabric.apiModrinth\`: the Modrinth version of that Fabric API build (version id, file name, URL, SHA-1, SHA-512 equal to the Fabric Maven \`.sha512\`, size).`,
     '- [ ] `fabric.gradle`: equal to `engine-mod/gradle/wrapper/gradle-wrapper.properties`.',
-    '- [ ] `geckolib`: whether Modrinth lists a GeckoLib build for this version (never for a test version); set the fact, or leave it out so `renderer: geckolib` mobs report `export.no-geckolib-target`.',
+    input.older !== undefined
+      ? '- [ ] `geckolib`: left out (section 0); a build for this version and the bridge behind a seam are a reserve, never part of making the target.'
+      : '- [ ] `geckolib`: whether Modrinth lists a GeckoLib build for this version (never for a test version); set the fact, or leave it out so `renderer: geckolib` mobs report `export.no-geckolib-target`.',
     '',
   );
 
@@ -530,9 +585,11 @@ export function verifyText(input: VerifyInput): string {
     '',
     `- [ ] \`pnpm --filter ${pkg} test\`: ${input.tests.length === 0 ? 'no test files' : input.tests.map(code).join(', ')}. They still assert ${input.base.version}'s values where those were typed into them: update each with the fact.`,
     '- [ ] `pnpm --filter @msm/targets test` (the chain of `previous`, the client jar tests with the Loom-cached jar of this version).',
-    input.previous === undefined
-      ? '- [ ] `tools/diff-targets` once `previous` is set.'
-      : `- [ ] \`node tools/diff-targets/index.ts --from packages/targets/${input.previous} --to ${folder} --out ${folder}/src/changes/generated.json --draft ${folder}/CHANGES-draft.md --check\``,
+    input.older !== undefined
+      ? `- [ ] \`node tools/diff-targets/index.ts --from ${folder} --to packages/targets/${input.older.oldest} --out packages/targets/${input.older.oldest}/vendor/changes/generated.json --draft packages/targets/${input.older.oldest}/CHANGES-draft.md --check\` (from this older target to the oldest current one).`
+      : input.previous === undefined
+        ? '- [ ] `tools/diff-targets` once `previous` is set.'
+        : `- [ ] \`node tools/diff-targets/index.ts --from packages/targets/${input.previous} --to ${folder} --out ${folder}/src/changes/generated.json --draft ${folder}/CHANGES-draft.md --check\``,
     '- [ ] `UPDATE_GOLDENS=1` for the plugin and exporter goldens of this target, each difference read: `pnpm --filter "@msm/plugin-*" test`, `pnpm --filter @msm/exporters test` (its library test exports every mirror project on every target).',
     '- [ ] The `examples/` mirror (`UPDATE_GOLDENS=1` in `@msm/plugin-library`) and `node tools/check-project/index.ts examples/... --target ' +
       `${input.id}\`.`,
@@ -569,6 +626,29 @@ export function verifyText(input: VerifyInput): string {
     "- [ ] Re-read the Bedrock add-on facts' `notInPairedVersion`: this target's blocks and items that the paired Bedrock version has by no name (`@minecraft/vanilla-data`), and measure the block and item tables again (`tools/measure-bedrock-blocks`).",
     "- [ ] Re-read the Bedrock command table (`src/bedrock-addon-facts/commands.ts`): a row for each of this version's command roots; then `node tools/bedrock-names/index.ts --check` and `pnpm --filter @msm/targets test`.",
   );
+  if (input.older !== undefined) {
+    const oldest = input.older.oldest;
+    push(
+      '',
+      '### Wiring an older target (ADR 0158 A2)',
+      '',
+      `- [ ] \`pnpm i\`, then the root \`tsconfig.json\` and \`tools/tsconfig.json\` references.`,
+      `- [ ] \`packages/targets/all\`: the dependency on \`${pkg}\`; the complete build imports it statically, the renderer build imports its \`./identity\` only and the rest with \`loadTarget\` (B1373, B1375).`,
+      '- [ ] `src/identity.ts`: `id`, `mcVersion`, `channel`, `support`, `dataVersion`, `java`, `packFormats` and `folders` as verified; `folders.dataSince` and `folders.dataRenamed` for the folders this version names differently or lacks (ADR 0158 A4).',
+      `- [ ] \`engine-mod/versions/${line}.properties\` from \`drafts/engine-mod.properties\` (B1374); \`tools/check-deps\` (version pattern, Gradle facts) and the CI matrix.`,
+      '- [ ] The header comment and every "Verified" comment in `src/target.ts`, `CHANGES.md` row by row.',
+      '- [ ] `bedrock-schemas/` came with the copy; only Export for Bedrock reads it, which is left out here: keep it or delete it with that decision.',
+      '',
+      `## 6. The change set in ${oldest} (ADR 0158 A6; B1381)`,
+      '',
+      `The generated half is written into \`packages/targets/${oldest}/\` as vendored data. The hand steps, none taken by the tool:`,
+      '',
+      `- [ ] \`packages/targets/${oldest}/src/changes/curated.ts\`: the curated half (renames proved by shape, sentences, hints, in-game checks), as mc-26.4's.`,
+      `- [ ] \`src/changes/index.ts\` and \`src/vendored.ts\` in ${oldest}: the vendored keys for the generated files, read through \`readVendored\` in the app and from disk in Node.`,
+      `- [ ] \`src/migrate.ts\` and \`src/removed-ids.ts\` in ${oldest}: the change set's renames only (nothing of this version's formats).`,
+      `- [ ] \`previous: '${input.id}'\` in ${oldest}'s \`src/target.ts\`, and \`loadChanges\` answering the merged set (never \`changes\` beside it).`,
+    );
+  }
   if (input.mode === 'new') {
     push(
       '',

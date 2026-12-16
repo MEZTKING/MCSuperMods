@@ -152,9 +152,17 @@ export function checkToolsOnly(packages: readonly WorkspacePackage[]): Violation
  * numbering (year, drop from 1, hotfix from 1) has no `.0` part, so Java's `31.0.1` and a
  * loader's `47.2.0` are not matched; versions from 90 on are left free for invented test
  * versions (`99.0`).
+ *
+ * An older Minecraft release (ADR 0158 D13): one with a two-digit patch written as a string
+ * (`'1.21.11'`, `"1.21.11"`), and any `1.<12 to 89>` release in a target id (`mc-1.21.11`,
+ * `mc-1.21`). As a string only a two-digit patch is matched, neither digit 0: the one-digit patches
+ * (`'1.21.5'`) are the schemas' gate fixtures, the plugin API's own versions end in `.0`
+ * (`1.21.0`), Bedrock's are three digits (`1.21.130`) and Blockbench's format numbers end in 0
+ * (`1.21.20`). `1.90.1` (and `mc-1.90.1`) is left free as the invented older test version, as
+ * 90 and above are for newer ones; `mc-1.0` and `mc-1.2` stay free for the tests' made-up ids.
  */
 export const VERSION_FACT =
-  /(?<![0-9.])\b26\.[0-9]+(\.[0-9]+)?\b|(?:['"`]|\bmc-)(?:2[7-9]|[3-8][0-9])\.[1-9][0-9]*(?:\.[1-9][0-9]*)?(?:-[a-z]+(?:-[0-9]+)?)?(?=['"`]|[^0-9.a-z-]|$)/;
+  /(?<![0-9.])\b26\.[0-9]+(\.[0-9]+)?\b|(?:['"`]|\bmc-)(?:2[7-9]|[3-8][0-9])\.[1-9][0-9]*(?:\.[1-9][0-9]*)?(?:-[a-z]+(?:-[0-9]+)?)?(?=['"`]|[^0-9.a-z-]|$)|['"`]1\.(?:1[2-9]|[2-8][0-9])\.[1-9][1-9](?:-[a-z]+(?:-[0-9]+)?)?['"`]|\bmc-1\.(?:1[2-9]|[2-8][0-9])(?:\.[1-9][0-9]*)?(?:-[a-z]+(?:-[0-9]+)?)?(?=['"`]|[^0-9.a-z-]|$)/;
 export const ALLOW_MARKER = 'msm-allow-version';
 
 /**

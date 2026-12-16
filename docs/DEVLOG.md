@@ -23027,3 +23027,15 @@ Next
 
 **Next**
 - Start wave D1: B1372 (medium), B1373 (high), B1374 (high; the one Gradle slot).
+
+## 2026-12-16 — executor — B1372: `tools/new-target --older` and `check-deps` for the older line
+
+**What.** ADR 0158 D13 as A11 amends it (plan `docs/PLAN-older-versions.md`, wave D1).
+
+- `tools/new-target --older --from <oldest current target> --version <v>` (new `older.ts`, `make.ts`, `cli.ts`, `upstream.ts`, `fabric-meta.ts`, `verify.ts`): the target is `mc-<whole version>` with no `previous`, `support: 'older'` and `java` from the version JSON; `vendor/mcmeta/versions.json` is vendored for the older version by a new syncer step (`sync-mcmeta --only versions`), never the source's copy; the identity facts move into `src/identity.ts` (plain data), spread first by `src/target.ts`, exported as `./identity` and re-exported by `src/index.ts`; the facts and hooks the source measured are left out, found from the source's `target.ts`/`index.ts` and the plugin API (optional and `@experimental`, or from an upstream service; every hook but one reading only vendored data), with their modules, tests, fixtures and dependencies deleted and each named in `VERIFY.md` section 0 with its feature and reserve from ADR 0158 D9; the change set runs from the older target to the oldest current one and is written as that target's vendored data (`vendor/changes/generated*.json`, `CHANGES-draft.md`), with `VERIFY.md` section 6 naming B1381's hand steps; Loom is drafted from the `net.fabricmc.fabric-loom-remap` marker. It refuses a source that is not the oldest current target and a version that is not older. `--check` lists an older line's newer patch releases and never suggests a re-pin.
+- `tools/check-deps`' `VERSION_FACT` also catches an older release with a two-digit patch as a string (`'1.21.11'`, `"1.21.11"`) and `mc-1.<12 to 89>` ids, not the plugin API's `x.y.0`, Bedrock's three-digit patches, Blockbench's format numbers or the schemas' one-digit fixtures; `1.90.1` named as the invented older test version.
+- Verified: the real dry run `--older --from mc-26.3 --version 1.21.11 --mcdoc-ref c70c29dd... --dry-run` into the scratchpad (10 s): data version 4671, Java 21, packs 94.1 and 75.0, 13 facts and hooks left out, the change set 2,041 changes (1,252 manual) and vanilla files 4,298/422/110/4,989, as the spike's OQ4; nothing written into the repository. `pnpm --filter @msm/tools test` (667), typecheck, lint, `node tools/check-deps/index.ts` green.
+
+**Decisions.** "Measured" is read from the plugin API's `@experimental` tag and `FACT_CLASSES`' `U`, not a list in the tool, so `gameRules.defaults`, `client` and `placeTemplate` are left out too (no D9 row: said so in `VERIFY.md`). `loadPackHistory` is kept (its module reads only `vendor/`). `tools/check-deps` has no README; the pattern's comment carries the words.
+
+**Next.** B1375 makes the real target with this tool; B1381 takes the change set's hand steps; ADR 0158 D9 may want rows for `gameRules.defaults`, `client` and `placeTemplate`.

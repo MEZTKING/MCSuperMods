@@ -44,7 +44,30 @@ import {
   VERSION_PATTERN,
 } from './derive.ts';
 import { draftUpstream, propertiesDraft } from './fabric-meta.ts';
-import { type FetchText, type Manifest, readManifest, type Syncers } from './upstream.ts';
+import {
+  d9Rows,
+  featureLine,
+  hookSummaries,
+  type LeftOut,
+  leftOutFacts,
+  leftOutHooks,
+  OLDER_ADR,
+  PLUGIN_API_TARGET,
+  pruneLeftOut,
+  reachable,
+  removeHookBlocks,
+  removeMember,
+  removeUnused,
+  sourceHooks,
+  splitIdentity,
+} from './older.ts';
+import {
+  type FetchText,
+  javaVersionOf,
+  type Manifest,
+  readManifest,
+  type Syncers,
+} from './upstream.ts';
 import {
   type ChangeSetSummary,
   factPaths,
@@ -131,8 +154,12 @@ export const loadFacts: LoadFacts = async (folder) => {
 export interface RunOptions {
   /** The repository root (the folder holding `packages/targets/`). */
   root: string;
-  /** `new`: make `mc-<line of version>` from `base`; `repin`: refresh `base` to `version`. */
-  mode: 'new' | 'repin';
+  /**
+   * `new`: make `mc-<line of version>` from `base`; `repin`: refresh `base` to `version`;
+   * `older`: make `mc-<version>`, an older target, from `base`, the oldest current target, with
+   * the change set from it to `base` written as `base`'s vendored data (ADR 0158 A11).
+   */
+  mode: 'new' | 'repin' | 'older';
   base: string;
   version: string;
   /** The vanilla-mcdoc commit to vendor; the newest on its default branch when left out. */
@@ -157,6 +184,58 @@ export interface RunResult {
   notApplied: string[];
   /** The paths written, relative to `folder`. */
   written: string[];
+  /** `--older`: the facts and hooks left out, and the change set's files in the oldest target. */
+  older?: {
+    leftOut: LeftOut[];
+    deleted: string[];
+    /** Relative to the repository; in a dry run, under the dry run's folder instead. */
+    changeSetFiles: string[];
+  };
+}
+
+/** Where the change set from an older target is written, in the oldest current target (A6). */
+export const OLDER_CHANGE_SET = {
+  changes: 'vendor/changes/generated.json',
+  additions: 'vendor/changes/generated.additions.json',
+  vanillaFiles: 'vendor/changes/generated.vanilla-files.json',
+  draft: 'CHANGES-draft.md',
+} as const;
+
+/** A target folder's data version, from its vendored `version.json`. */
+async function dataVersionOf(folder: string): Promise<number | undefined> {
+  try {
+    const v = JSON.parse(
+      await readFile(join(folder, 'vendor', 'mcmeta', 'version.json'), 'utf8'),
+    ) as { data_version?: unknown };
+    return typeof v.data_version === 'number' ? v.data_version : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The oldest current target (not `support: 'older'`) among `packages/targets/mc-*`, by data
+ * version; `undefined` when none has vendored data.
+ */
+export async function oldestCurrentTarget(targets: string): Promise<string | undefined> {
+  let best: { id: string; dataVersion: number } | undefined;
+  for (const name of (await readdir(targets)).sort()) {
+    if (!name.startsWith('mc-')) continue;
+    const folder = join(targets, name);
+    const dataVersion = await dataVersionOf(folder);
+    if (dataVersion === undefined) continue;
+    let older = false;
+    for (const rel of ['src/identity.ts', 'src/target.ts']) {
+      try {
+        if (/^\s*support: 'older',/m.test(await readFile(join(folder, rel), 'utf8'))) older = true;
+      } catch {
+        // Not there.
+      }
+    }
+    if (older) continue;
+    if (best === undefined || dataVersion < best.dataVersion) best = { id: name, dataVersion };
+  }
+  return best?.id;
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -289,12 +368,23 @@ export function removeStepWiring(text: string): { text: string; removed: string[
 export function rewriteTargetSource(
   text: string,
   facts: readonly FactComparison[],
-  options: { previous: string; version: string; base: string; date: string },
+  options: {
+    /** The previous target; `undefined` for an older target, which has none (ADR 0158 A1). */
+    previous: string | undefined;
+    version: string;
+    base: string;
+    date: string;
+    /** An older target's Java, from the version JSON (ADR 0158 A1). */
+    java?: number;
+  },
 ): { text: string; applied: string[]; notApplied: string[] } {
   const applied: string[] = [];
   const notApplied: string[] = [];
   let out = text;
-  const header = `/**\n * Facts for Minecraft Java ${releaseLine(options.version)}, pinned to ${options.version}. Drafted by\n * \`tools/new-target\` on ${options.date} from ${options.base}: every value but the identity facts is\n * still ${options.base}'s until \`VERIFY.md\` has been worked through (ADR 0136 D11).\n */\n`;
+  const header =
+    options.previous === undefined
+      ? `/**\n * Facts for Minecraft Java ${options.version}, an older target (ADR 0158). Drafted by\n * \`tools/new-target --older\` on ${options.date} from ${options.base}: the identity facts are in\n * \`./identity.ts\`; every other value is still ${options.base}'s until \`VERIFY.md\` has been worked\n * through, and the facts ${options.base} measured on its own version are left out (ADR 0158 A1).\n */\n`
+      : `/**\n * Facts for Minecraft Java ${releaseLine(options.version)}, pinned to ${options.version}. Drafted by\n * \`tools/new-target\` on ${options.date} from ${options.base}: every value but the identity facts is\n * still ${options.base}'s until \`VERIFY.md\` has been worked through (ADR 0136 D11).\n */\n`;
   if (out.startsWith('/**')) {
     const close = out.indexOf('*/');
     out = header + out.slice(close + 2).replace(/^\r?\n/, '');
@@ -315,18 +405,37 @@ export function rewriteTargetSource(
       applied.push(literal.fact);
     }
   }
-  const previous = replaceOnce(out, /^ {2}previous: '([^']*)',/m, options.previous);
-  if (previous === undefined) notApplied.push('previous');
-  else {
-    out = previous;
+  if (options.previous === undefined) {
+    out = out.replace(/^ {2}previous: '[^']*',\r?\n/m, '');
     applied.push('previous');
+  } else {
+    const previous = replaceOnce(out, /^ {2}previous: '([^']*)',/m, options.previous);
+    if (previous === undefined) notApplied.push('previous');
+    else {
+      out = previous;
+      applied.push('previous');
+    }
+  }
+  if (options.java !== undefined) {
+    const java = replaceOnce(out, /^ {2}java: (\d+),/m, String(options.java));
+    if (java === undefined) notApplied.push('java');
+    else {
+      out = java;
+      applied.push('java');
+    }
   }
   const wiring = removeStepWiring(out);
   return { text: wiring.text, applied, notApplied };
 }
 
 /** The new target's `CHANGES.md` until facts are verified. */
-export function changesStub(id: string, version: string, base: string, date: string): string {
+export function changesStub(
+  id: string,
+  version: string,
+  base: string,
+  date: string,
+  older = false,
+): string {
   return [
     `# Target ${id} — changes and facts`,
     '',
@@ -345,10 +454,19 @@ export function changesStub(id: string, version: string, base: string, date: str
     '- `vendor/mcmeta/`: `version.json`, `registries.json`, `commands.json`, `blocks.json`, regenerated by `tools/sync-mcmeta`.',
     '- `vendor/worldgen/feature-order.json`: regenerated by `tools/sync-feature-order`.',
     '',
-    `## What changed from ${base}`,
-    '',
-    '`src/changes/generated.json` (written by `tools/diff-targets`; in words in `CHANGES-draft.md`).',
-    '',
+    ...(older
+      ? [
+          `## What changes from here to ${base}`,
+          '',
+          `An older target has no \`previous\` (ADR 0158 A1): the change set runs from it to ${base} and is ${base}'s vendored data (\`packages/targets/${base}/vendor/changes/generated.json\`; in words in \`packages/targets/${base}/CHANGES-draft.md\`).`,
+          '',
+        ]
+      : [
+          `## What changed from ${base}`,
+          '',
+          '`src/changes/generated.json` (written by `tools/diff-targets`; in words in `CHANGES-draft.md`).',
+          '',
+        ]),
   ].join('\n');
 }
 
@@ -418,11 +536,22 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
   if (!(await exists(join(baseFolder, 'src', 'index.ts')))) {
     throw new Error(`no target folder ${posix(relative(root, baseFolder))}`);
   }
-  // A patch release (`26.3.1`) is on its line's target and re-pins it (ADR 0136 F16).
+  const making = mode !== 'repin';
+  const older = mode === 'older';
+  // A patch release (`26.3.1`) is on its line's target and re-pins it (ADR 0136 F16). An older
+  // target is named by its whole version (`mc-1.21.11`): its line is final (ADR 0158 A1).
   const lineTarget = mode === 'repin' && onLine(version, base.slice(3)) ? base : undefined;
-  const id = lineTarget ?? targetIdOf(version);
-  if (mode === 'new' && (await exists(join(targets, id)))) {
+  const id = lineTarget ?? (older ? `mc-${releaseLine(version)}` : targetIdOf(version));
+  if (making && (await exists(join(targets, id)))) {
     throw new Error(`packages/targets/${id} exists: re-pin it with --repin ${id}`);
+  }
+  if (older) {
+    const oldest = await oldestCurrentTarget(targets);
+    if (oldest !== base) {
+      throw new Error(
+        `--older starts from the oldest current target (${oldest ?? 'none found'}), not ${base}`,
+      );
+    }
   }
   if (mode === 'repin' && id !== base) {
     throw new Error(`${version} is not on ${base}'s line: make ${id} with --from ${base}`);
@@ -451,10 +580,16 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
     const oldData = mode === 'repin' ? await readTarget(baseFolder) : undefined;
 
     log(`copying ${base} to ${work}`);
-    await copyTargetFolder(baseFolder, work, mode);
+    await copyTargetFolder(baseFolder, work, making ? 'new' : 'repin');
+    const reachedBefore = older
+      ? await reachable(join(work, 'src', 'index.ts'), join(work, 'src'))
+      : new Set<string>();
 
     const mcdocRef = options.mcdocRef ?? (await options.syncers.latestMcdocRef(log));
     await options.syncers.mcmeta(version, join(work, 'vendor', 'mcmeta'), log);
+    // An older target's pack history is its own, cut at its version (OQ2): the full run keeps
+    // the copied record otherwise.
+    if (older) await options.syncers.packHistory(version, join(work, 'vendor', 'mcmeta'), log);
     await options.syncers.mcdoc(mcdocRef, join(work, 'vendor', 'vanilla-mcdoc'), log);
     await options.syncers.featureOrder(
       version,
@@ -469,12 +604,104 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
         : f,
     );
     for (const line of factDiffLines(facts)) log(`fact ${line}`);
+    if (older) {
+      const own = await dataVersionOf(work);
+      const theirs = await dataVersionOf(baseFolder);
+      if (own === undefined || theirs === undefined || own >= theirs) {
+        throw new Error(
+          `${version} (data version ${own ?? '?'}) is not older than ${base} (${theirs ?? '?'}): make a newer target with --from`,
+        );
+      }
+    }
+
+    let manifest: Manifest | undefined;
+    try {
+      manifest = await readManifest(options.fetcher);
+    } catch (error) {
+      log(`Mojang's version manifest could not be read: ${(error as Error).message}`);
+    }
+    let java: number | undefined;
+    if (older && manifest !== undefined) {
+      try {
+        java = await javaVersionOf(manifest, version, options.fetcher);
+      } catch (error) {
+        log(`${version}'s version JSON could not be read: ${(error as Error).message}`);
+      }
+    }
 
     const written: string[] = ['vendor/mcmeta', 'vendor/vanilla-mcdoc', 'vendor/worldgen'];
     let applied: string[] = [];
     let notApplied: string[] = [];
     let overlay: OverlayState | undefined;
-    if (mode === 'new') {
+    let leftOut: LeftOut[] = [];
+    let deleted: string[] = [];
+    if (making) {
+      const targetPath = join(work, 'src', 'target.ts');
+      const rewritten = rewriteTargetSource(await readFile(targetPath, 'utf8'), facts, {
+        previous: older ? undefined : base,
+        version,
+        base,
+        date,
+        ...(java === undefined ? {} : { java }),
+      });
+      applied = rewritten.applied;
+      notApplied = rewritten.notApplied;
+      if (older && java === undefined) notApplied.push('java');
+      let targetText = rewritten.text;
+      if (older) {
+        const apiSource = await readFile(join(root, PLUGIN_API_TARGET), 'utf8');
+        const indexPath = join(work, 'src', 'index.ts');
+        let indexText = await readFile(indexPath, 'utf8');
+        const hooks = sourceHooks(indexText, targetText);
+        leftOut = [
+          ...leftOutFacts(before, apiSource),
+          ...(await leftOutHooks(work, hooks, hookSummaries(apiSource))),
+        ];
+        for (const item of leftOut) {
+          const hook = hooks.find((h) => h.name === item.path);
+          if (hook?.file === 'src/index.ts') {
+            indexText = removeHookBlocks(indexText, [item.path]);
+            continue;
+          }
+          const next = removeMember(targetText, item.path);
+          if (next === undefined) notApplied.push(`left out: ${item.path}`);
+          else targetText = next;
+        }
+        targetText = removeUnused(targetText);
+        await write(work, 'src/index.ts', removeUnused(indexText), written);
+        const split = splitIdentity(
+          targetText,
+          {
+            id,
+            mcVersion: version,
+            ...Object.fromEntries(
+              facts
+                .filter((f) => ['channel', 'dataVersion'].includes(f.fact) && f.after != null)
+                .map((f) => [f.fact, f.after as Json]),
+            ),
+            ...(java === undefined ? {} : { java }),
+          },
+          [
+            '/**',
+            ` * The identity of Minecraft Java ${version}, an older target (ADR 0158 A2): plain data, the`,
+            " * part of the facts the app's first paint holds; `./target.ts` spreads it, so the two never",
+            ` * disagree. Drafted by \`tools/new-target --older\` on ${date} from ${base}: \`folders\` is still`,
+            ` * ${base}'s until \`VERIFY.md\` has been worked through.`,
+            ' */',
+          ].join('\n'),
+        );
+        targetText = split.target;
+        await write(work, 'src/identity.ts', split.identity, written);
+      }
+      await write(work, 'src/target.ts', targetText, written);
+      if (older) {
+        deleted = await pruneLeftOut(
+          work,
+          reachedBefore,
+          leftOut.map((l) => l.path),
+        );
+        for (const path of deleted) log(`left out with them: ${path}`);
+      }
       overlay = await retargetOverlay(root, work, id, written);
       if (overlay !== undefined) {
         log(
@@ -483,24 +710,21 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
             : `java project: client seams still ${base}'s (${overlay.overlay}); no ${ownOverlay(id)} with every seam yet`,
         );
       }
-      const targetPath = join(work, 'src', 'target.ts');
-      const rewritten = rewriteTargetSource(await readFile(targetPath, 'utf8'), facts, {
-        previous: base,
-        version,
-        base,
-        date,
-      });
-      applied = rewritten.applied;
-      notApplied = rewritten.notApplied;
-      await write(work, 'src/target.ts', rewritten.text, written);
       const pkgPath = join(work, 'package.json');
-      const pkg = await readFile(pkgPath, 'utf8');
-      await write(
-        work,
-        'package.json',
-        pkg.replace(`"name": "@msm/target-${base}"`, `"name": "@msm/target-${id}"`),
-        written,
+      let pkg = (await readFile(pkgPath, 'utf8')).replace(
+        `"name": "@msm/target-${base}"`,
+        `"name": "@msm/target-${id}"`,
       );
+      if (older) {
+        // The identity on its own (ADR 0158 A2): what the renderer's build imports statically.
+        const json = JSON.parse(pkg) as { exports?: Record<string, unknown> };
+        json.exports = {
+          ...json.exports,
+          './identity': { types: './src/identity.ts', default: './src/identity.ts' },
+        };
+        pkg = `${JSON.stringify(json, null, 2)}\n`;
+      }
+      await write(work, 'package.json', pkg, written);
       const indexPath = join(work, 'src', 'index.ts');
       const index = (await readFile(indexPath, 'utf8'))
         .split('\n')
@@ -513,8 +737,18 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
             : l,
         )
         .join('\n');
-      await write(work, 'src/index.ts', index, written);
-      await write(work, 'CHANGES.md', changesStub(id, version, base, date), written);
+      await write(
+        work,
+        'src/index.ts',
+        older && !index.includes("from './identity'")
+          ? index.replace(
+              "export { target } from './target';",
+              "export { identity } from './identity';\nexport { target } from './target';",
+            )
+          : index,
+        written,
+      );
+      await write(work, 'CHANGES.md', changesStub(id, version, base, date, older), written);
       log(`set in target.ts: ${applied.join(', ') || 'nothing'}`);
       if (notApplied.length > 0) log(`not set (do it by hand): ${notApplied.join(', ')}`);
     }
@@ -522,12 +756,55 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
     const previous =
       mode === 'new'
         ? base
-        : /^ {2}previous: '([^']*)',/m.exec(
-            await readFile(join(work, 'src', 'target.ts'), 'utf8'),
-          )?.[1];
+        : older
+          ? undefined
+          : /^ {2}previous: '([^']*)',/m.exec(
+              await readFile(join(work, 'src', 'target.ts'), 'utf8'),
+            )?.[1];
     let changeSet: ChangeSetSummary | undefined;
     const newData = await readTarget(work);
-    if (previous !== undefined && (await exists(join(targets, previous, 'vendor')))) {
+    const changeSetFiles: string[] = [];
+    const oldestOut = join(scratch, base);
+    if (older) {
+      // From the older target to the oldest current one (OQ4 found the other way wrong), written
+      // as that target's vendored data (A6).
+      const baseData = await readTarget(baseFolder);
+      const diff = diffTargets(newData, baseData);
+      const files: [string, string][] = [
+        [OLDER_CHANGE_SET.changes, changeSetText(diff)],
+        [OLDER_CHANGE_SET.additions, additionsText(diff)],
+        [OLDER_CHANGE_SET.draft, draftText(diff)],
+      ];
+      const set = diff.changeSet;
+      const fromIndex = await readFileIndex(work, newData.version);
+      const toIndex = await readFileIndex(baseFolder, baseData.version);
+      let vanillaFiles: Record<string, number> | undefined;
+      let vanillaPaths: string[] = [];
+      if (fromIndex !== undefined && toIndex !== undefined) {
+        const list = diffVanillaFiles(set.from, set.to, fromIndex, toIndex);
+        vanillaPaths = changedPaths(list);
+        files.push([OLDER_CHANGE_SET.vanillaFiles, vanillaFilesText(list)]);
+        vanillaFiles = vanillaFilesCounts(list);
+      } else
+        log('no file index for both targets (vendor/mcmeta/files.json): no vanilla files list');
+      const sink: string[] = [];
+      for (const [rel, text] of files) {
+        await write(oldestOut, rel, text, sink);
+        changeSetFiles.push(`packages/targets/${base}/${rel}`);
+      }
+      changeSet = {
+        from: set.from,
+        to: set.to,
+        changes: set.changes.length,
+        manual: set.changes.filter((c) => c.handling === 'manual').length,
+        subjects: [...new Set(set.changes.flatMap(subjectWords))].sort(),
+        ...(vanillaFiles === undefined ? {} : { vanillaFiles }),
+        touches: touchesOf(set.changes, vanillaPaths),
+      };
+      log(
+        `change set ${set.from} to ${set.to}: ${set.changes.length} changes (${changeSet.manual} manual), into ${base}'s vendored data`,
+      );
+    } else if (previous !== undefined && (await exists(join(targets, previous, 'vendor')))) {
       const previousData = await readTarget(join(targets, previous));
       const diff = diffTargets(previousData, newData);
       await write(work, 'src/changes/generated.json', changeSetText(diff), written);
@@ -589,19 +866,23 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
       }
     }
 
-    let manifest: Manifest | undefined;
-    try {
-      manifest = await readManifest(options.fetcher);
-    } catch (error) {
-      log(`Mojang's version manifest could not be read: ${(error as Error).message}`);
-    }
-    const upstream = await draftUpstream(version, options.fetcher, manifest);
+    const loom = older ? ({ loom: 'remap' } as const) : {};
+    const upstream = await draftUpstream(version, options.fetcher, manifest, loom);
     await write(
       work,
       'drafts/engine-mod.properties',
-      propertiesDraft(upstream, date, id.slice(3)),
+      propertiesDraft(upstream, date, id.slice(3), loom),
       written,
     );
+    let adr = '';
+    if (older) {
+      try {
+        adr = await readFile(join(root, OLDER_ADR), 'utf8');
+      } catch {
+        log(`${OLDER_ADR} could not be read: the left-out facts carry the plugin API's words only`);
+      }
+    }
+    const rows = d9Rows(adr);
 
     const tests = await listNames(join(work, 'test'), (n) => n.endsWith('.test.ts'));
     const fixtures = await listNames(
@@ -626,6 +907,21 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
         notApplied,
         ...(changeSet === undefined ? {} : { changeSet }),
         ...(overlay === undefined ? {} : { overlay }),
+        ...(older
+          ? {
+              older: {
+                oldest: base,
+                leftOut: leftOut.map((l) => ({
+                  path: l.path,
+                  kind: l.kind,
+                  reason: l.reason,
+                  line: featureLine(l, rows),
+                })),
+                deleted,
+                changeSetFiles,
+              },
+            }
+          : {}),
         tests,
         fixtures,
       }),
@@ -635,7 +931,8 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
     let folder = work;
     if (options.dryRunOut === undefined) {
       folder = join(targets, id);
-      if (mode === 'new') await cp(work, folder, { recursive: true, verbatimSymlinks: true });
+      if (making) await cp(work, folder, { recursive: true, verbatimSymlinks: true });
+      if (older) await cp(oldestOut, baseFolder, { recursive: true });
       else {
         for (const rel of REPIN_OUTPUTS) {
           const source = join(work, rel);
@@ -645,8 +942,16 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
         }
       }
     }
-    log(`${mode === 'new' ? 'made' : 're-pinned'} ${posix(folder)}; read VERIFY.md next`);
-    return { folder, id, facts, applied, notApplied, written: [...new Set(written)].sort() };
+    log(`${making ? 'made' : 're-pinned'} ${posix(folder)}; read VERIFY.md next`);
+    return {
+      folder,
+      id,
+      facts,
+      applied,
+      notApplied,
+      written: [...new Set(written)].sort(),
+      ...(older ? { older: { leftOut, deleted, changeSetFiles } } : {}),
+    };
   } finally {
     if (options.dryRunOut === undefined) await rm(scratch, { recursive: true, force: true });
   }

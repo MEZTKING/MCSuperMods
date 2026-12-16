@@ -14,7 +14,12 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { syncFeatureOrder } from '../sync-feature-order/index.ts';
 import { syncMcdoc } from '../sync-mcdoc/index.ts';
-import { type FetchFile, type ReadTree, syncMcmeta } from '../sync-mcmeta/index.ts';
+import {
+  type FetchFile,
+  type ReadTree,
+  syncMcmeta,
+  syncPackHistory,
+} from '../sync-mcmeta/index.ts';
 import { onLine, releaseLine, VERSION_PATTERN } from './derive.ts';
 
 const run = promisify(execFile);
@@ -93,6 +98,20 @@ export async function javaVersionOf(
 export interface PinnedTarget {
   id: string;
   version: string;
+  /** An older target (`support: 'older'`, ADR 0158 D3): its line is final. */
+  older?: boolean;
+}
+
+/** Whether a target folder's identity or facts say `support: 'older'`. */
+async function isOlderFolder(folder: string): Promise<boolean> {
+  for (const rel of ['src/identity.ts', 'src/target.ts']) {
+    try {
+      if (/^\s*support: 'older',/m.test(await readFile(join(folder, rel), 'utf8'))) return true;
+    } catch {
+      // Not there: the next one.
+    }
+  }
+  return false;
 }
 
 /** Every `packages/targets/mc-*` folder with its pinned version, newest id last. */
@@ -104,7 +123,10 @@ export async function pinnedTargets(root: string): Promise<PinnedTarget[]> {
     try {
       const text = await readFile(join(folder, name, 'vendor', 'mcmeta', 'version.json'), 'utf8');
       const id = (JSON.parse(text) as { id?: unknown }).id;
-      if (typeof id === 'string') out.push({ id: name, version: id });
+      if (typeof id === 'string') {
+        const older = await isOlderFolder(join(folder, name));
+        out.push({ id: name, version: id, ...(older ? { older } : {}) });
+      }
     } catch {
       // A folder without vendored data is not a target yet.
     }
@@ -114,8 +136,11 @@ export async function pinnedTargets(root: string): Promise<PinnedTarget[]> {
 
 /** What `--check` found for one target or one release line. */
 export interface CheckFinding {
-  /** `repin`: a newer version on a target's own line; `new`: a line no target covers. */
-  kind: 'repin' | 'new';
+  /**
+   * `repin`: a newer version on a target's own line; `new`: a line no target covers; `older`: a
+   * newer patch release of an older target's line (listed only: an older line is final, ADR 0158).
+   */
+  kind: 'repin' | 'new' | 'older';
   target: string;
   /** The version the target is pinned to (repin), or the newest target's (new). */
   current: string;
@@ -124,6 +149,11 @@ export interface CheckFinding {
   release: boolean;
   /** The command that would act on it. */
   command: string;
+}
+
+/** An older target's release line: its first two numbers (`1.21.11` is on `1.21`). */
+export function olderLineOf(version: string): string {
+  return releaseLine(version).split('.').slice(0, 2).join('.');
 }
 
 /** A target's line: its id without `mc-` (`mc-26.4` is the line `26.4`). */
@@ -146,7 +176,29 @@ export function checkTargets(manifest: Manifest, targets: readonly PinnedTarget[
       (best, v) => (best === undefined || v.releaseTime > best.releaseTime ? v : best),
       undefined,
     );
-  for (const t of targets) {
+  const current = targets.filter((t) => t.older !== true);
+  for (const t of targets.filter((x) => x.older === true)) {
+    const pinned = time(t.version);
+    if (pinned === undefined) continue;
+    const line = olderLineOf(t.version);
+    const oldest = current[0];
+    for (const v of manifest.versions) {
+      if (v.type !== 'release' || !onLine(v.id, line) || v.releaseTime <= pinned) continue;
+      if (!VERSION_PATTERN.test(v.id)) continue;
+      findings.push({
+        kind: 'older',
+        target: t.id,
+        current: t.version,
+        newer: v,
+        release: true,
+        command:
+          oldest === undefined
+            ? ''
+            : `node tools/new-target/index.ts --older --from ${oldest.id} --version ${v.id}`,
+      });
+    }
+  }
+  for (const t of current) {
     const pinned = time(t.version);
     if (pinned === undefined) continue;
     const newer = newest(
@@ -166,7 +218,7 @@ export function checkTargets(manifest: Manifest, targets: readonly PinnedTarget[
       });
     }
   }
-  const latest = [...targets]
+  const latest = [...current]
     .filter((t) => time(t.version) !== undefined)
     .sort((a, b) => ((time(a.version) as string) < (time(b.version) as string) ? -1 : 1))
     .at(-1);
@@ -199,6 +251,15 @@ export function checkTargets(manifest: Manifest, targets: readonly PinnedTarget[
 export function checkLines(targets: readonly PinnedTarget[], findings: CheckFinding[]): string[] {
   const out: string[] = [];
   for (const t of targets) {
+    if (t.older === true) {
+      const patches = findings.filter((x) => x.kind === 'older' && x.target === t.id);
+      out.push(
+        patches.length === 0
+          ? `${t.id} (${t.version}, older version): no newer patch release of ${olderLineOf(t.version)}.`
+          : `${t.id} (${t.version}, older version): newer patch releases of ${olderLineOf(t.version)}: ${patches.map((p) => `${p.newer.id} (${p.newer.releaseTime.slice(0, 10)})`).join(', ')}. An older line is final (ADR 0158); a new older target only on the user's word: ${patches.at(-1)?.command}`,
+      );
+      continue;
+    }
     const f = findings.find((x) => x.kind === 'repin' && x.target === t.id);
     out.push(
       f === undefined
@@ -220,6 +281,11 @@ export interface Syncers {
   mcmeta(version: string, out: string, log: (line: string) => void): Promise<void>;
   /** `tools/sync-mcdoc` (build mode) into `<target>/vendor/vanilla-mcdoc`. */
   mcdoc(ref: string, out: string, log: (line: string) => void): Promise<void>;
+  /**
+   * `tools/sync-mcmeta --only versions` into `<target>/vendor/mcmeta`: the pack history cut at
+   * the version (an older target's own, never the source's copy; ADR 0158 A1, OQ2).
+   */
+  packHistory(version: string, out: string, log: (line: string) => void): Promise<void>;
   /** `tools/sync-feature-order` into `<target>/vendor/worldgen/feature-order.json`. */
   featureOrder(version: string, outFile: string, log: (line: string) => void): Promise<void>;
   /** The newest commit of vanilla-mcdoc's default branch, when no `--mcdoc-ref` is given. */
@@ -239,6 +305,9 @@ export function defaultSyncers(
   return {
     async mcmeta(version, out, log) {
       await syncMcmeta({ version, out, log, ...fetchFile, ...readTree });
+    },
+    async packHistory(version, out, log) {
+      await syncPackHistory({ version, out, log, ...fetchFile });
     },
     async mcdoc(ref, out, log) {
       await syncMcdoc({ ref, out, fromGenerated: false, log });

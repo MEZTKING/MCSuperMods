@@ -40,6 +40,15 @@ import {
   touchesOf,
 } from '../make.ts';
 import {
+  d9Rows,
+  featureLine,
+  leftOutFacts,
+  OLDER_ADR,
+  PLUGIN_API_TARGET,
+  readsOnlyVendored,
+  removeMember,
+} from '../older.ts';
+import {
   checkLines,
   checkTargets,
   type Manifest,
@@ -333,7 +342,68 @@ describe('--check', () => {
   });
 });
 
+describe('--check on an older line (ADR 0158 D13)', () => {
+  const at = (id: string, type: string, day: string) => ({
+    id,
+    type,
+    url: `https://piston-meta.mojang.com/v1/packages/fixture/${id}.json`,
+    releaseTime: `2099-${day}T10:00:00+00:00`,
+  });
+  const targets = [
+    { id: 'mc-1.90.1', version: '1.90.1', older: true },
+    { id: 'mc-98.0', version: '98.0' },
+  ];
+
+  it("lists a newer patch release of the older target's line, never as a re-pin or a new line", () => {
+    const manifest: Manifest = {
+      latest: { release: '98.0', snapshot: '98.0' },
+      versions: [
+        at('98.0', 'release', '03-01'),
+        at('1.90.2', 'release', '02-01'),
+        at('1.90.2-rc-1', 'snapshot', '01-20'),
+        at('1.90.1', 'release', '01-01'),
+      ],
+    };
+    const findings = checkTargets(manifest, targets);
+    expect(findings.map((f) => [f.kind, f.target, f.newer.id])).toEqual([
+      ['older', 'mc-1.90.1', '1.90.2'],
+    ]);
+    expect(findings[0]?.command).toBe(
+      'node tools/new-target/index.ts --older --from mc-98.0 --version 1.90.2',
+    );
+    const lines = checkLines(targets, findings);
+    expect(lines[0]).toContain(
+      'mc-1.90.1 (1.90.1, older version): newer patch releases of 1.90: 1.90.2',
+    );
+    expect(lines[0]).toContain('An older line is final');
+  });
+
+  it('says so when the older line has nothing newer (none expected for 1.21)', () => {
+    const manifest: Manifest = {
+      latest: { release: '98.0', snapshot: '98.0' },
+      versions: [at('98.0', 'release', '03-01'), at('1.90.1', 'release', '01-01')],
+    };
+    expect(checkTargets(manifest, targets)).toEqual([]);
+    expect(checkLines(targets, [])[0]).toBe(
+      'mc-1.90.1 (1.90.1, older version): no newer patch release of 1.90.',
+    );
+  });
+});
+
 describe('arguments', () => {
+  it('takes --older with --from only', () => {
+    expect(parseArgs(['--older', '--from', 'mc-26.3', '--version', '1.90.1'])).toEqual({
+      kind: 'older',
+      base: 'mc-26.3',
+      version: '1.90.1',
+      dryRun: false,
+    });
+    expect(() => parseArgs(['--older', '--repin', 'mc-26.3', '--version', '1.90.1'])).toThrow(
+      /--older goes with --from/,
+    );
+    expect(() => parseArgs(['--check', '--older'])).toThrow();
+  });
+
   it('parses the three forms', () => {
     expect(parseArgs(['--check'])).toEqual({ kind: 'check' });
     expect(parseArgs(['--from', 'mc-9.1', '--version', '9.2'])).toEqual({
@@ -592,5 +662,72 @@ describe("a new target's record for sync-runtime-sources (ADR 0157 F3)", () => {
     } finally {
       await rm(scratch, { recursive: true, force: true });
     }
+  });
+});
+
+describe('--older: what the source measured (ADR 0158 A1, A11)', () => {
+  it('finds the measured facts of mc-26.3 from the plugin API, not from a list', async () => {
+    const api = await readFile(join(REPO, PLUGIN_API_TARGET), 'utf8');
+    const paths = leftOutFacts(plainFacts(target263), api).map((l) => l.path);
+    expect(paths).toEqual(
+      expect.arrayContaining(['redstone', 'worldgen.designer', 'paper', 'geckolib', 'fabric']),
+    );
+    // Facts the API does not tag as measured come along, to be read again.
+    for (const kept of ['controls', 'dyes', 'commands', 'worldgen', 'items']) {
+      expect(paths).not.toContain(kept);
+    }
+  });
+
+  it('keeps a hook that reads only vendored data and leaves out one that reads more', () => {
+    expect(
+      readsOnlyVendored(
+        "import type { PackHistory } from '@msm/plugin-api';\nimport versions from '../vendor/mcmeta/versions.json' with { type: 'json' };\n",
+      ),
+    ).toBe(true);
+    expect(readsOnlyVendored("import { MEASURED } from './measured.generated';\n")).toBe(false);
+    expect(readsOnlyVendored("export const x = () => import('./tables');\n")).toBe(false);
+  });
+
+  it('reads the words and reserve of each thing from ADR 0158 D9', async () => {
+    const rows = d9Rows(await readFile(join(REPO, OLDER_ADR), 'utf8'));
+    expect(rows.find((r) => r.facts.includes('paper'))?.onOlder).toContain('B1387');
+    const line = featureLine(
+      { path: 'loadJavaProject', kind: 'hook', reason: '', summary: '' },
+      rows,
+    );
+    expect(line).toBe('Export as a Java project; on this older version: left out (reserve B1388)');
+    expect(
+      featureLine({ path: 'nope', kind: 'fact', reason: '', summary: 'Words' }, rows),
+    ).toContain('no reserve named');
+  });
+
+  it('removes a nested member with the comments above it, and nothing else', () => {
+    const text = [
+      'export const target: Target = {',
+      '  worldgen: {',
+      '    steps: 1,',
+      '    // designer: the World designer',
+      '    designer,',
+      '  },',
+      '  // redstone (measured)',
+      '  redstone: {',
+      "    a: { b: '}' },",
+      '  },',
+      '  dyes: {},',
+      '};',
+    ].join('\n');
+    const once = removeMember(text, 'worldgen.designer') as string;
+    const twice = removeMember(once, 'redstone') as string;
+    expect(twice).toBe(
+      [
+        'export const target: Target = {',
+        '  worldgen: {',
+        '    steps: 1,',
+        '  },',
+        '  dyes: {},',
+        '};',
+      ].join('\n'),
+    );
+    expect(removeMember(text, 'nothing')).toBeUndefined();
   });
 });

@@ -211,6 +211,66 @@ describe('findVersionFacts', () => {
   });
 });
 
+describe('findVersionFacts: the older line (ADR 0158 D13)', () => {
+  // Built at runtime so this file never holds the literals themselves.
+  const older = ['1', '21', '11'].join('.');
+  const at = (content: string, path = 'packages/core/src/a.ts') =>
+    findVersionFacts([{ path, content }]);
+
+  it("flags '1.21.11' in single quotes", () => {
+    expect(at(`const v = '${older}';`)).toHaveLength(1);
+  });
+
+  it('flags "1.21.11" in double quotes and in a template literal', () => {
+    expect(at(`const v = "${older}";`)).toHaveLength(1);
+    expect(at(`const v = \`${older}\`;`)).toHaveLength(1);
+  });
+
+  it('flags mc-1.21.11 as a target id, in a string or not', () => {
+    expect(at(`const id = 'mc-${older}';`)).toHaveLength(1);
+    expect(at(`// the target mc-${older} loads on first use`)).toHaveLength(1);
+    expect(at(`const id = 'mc-${['1', '21'].join('.')}';`)).toHaveLength(1);
+  });
+
+  it('flags it in a test file and in the app too', () => {
+    expect(at(`const v = '${older}';`, 'packages/core/test/a.test.ts')).toHaveLength(1);
+    expect(at(`const v = '${older}';`, 'app/src/renderer/src/a.tsx')).toHaveLength(1);
+  });
+
+  it("does not flag the plugin API's x.y.0 versions", () => {
+    expect(at(`const v = '${['1', '21', '0'].join('.')}'; const w = '1.54.0';`)).toEqual([]);
+  });
+
+  it("does not flag Bedrock's three-digit patches", () => {
+    expect(at(`const v = '${['1', '21', '130'].join('.')}';`)).toEqual([]);
+    expect(at(`const v = "${['1', '26', '100'].join('.')}";`)).toEqual([]);
+  });
+
+  it("does not flag Blockbench's format numbers", () => {
+    expect(
+      at(`const a = { format_version: '${['1', '21', '20'].join('.')}' }; const b = '1.12.0';`),
+    ).toEqual([]);
+    expect(at("const c = '4.10'; const d = '1.8.0';")).toEqual([]);
+  });
+
+  it("does not flag the schemas' one-digit patches or the tests' made-up ids", () => {
+    expect(
+      at("const a = '1.21.9'; const b = '1.20.1'; const c = 'mc-1.0'; const d = 'mc-1.2';"),
+    ).toEqual([]);
+  });
+
+  it('leaves 1.90.1, the invented older test version, free', () => {
+    expect(at("const v = '1.90.1'; const id = 'mc-1.90.1';")).toEqual([]);
+  });
+
+  it('honours msm-allow-version and leaves the target packages free', () => {
+    expect(at(`const v = '${older}'; // msm-allow-version: the older target's own words`)).toEqual(
+      [],
+    );
+    expect(at(`const v = '${older}';`, `packages/targets/mc-${older}/src/target.ts`)).toEqual([]);
+  });
+});
+
 describe('findConversionFacts (ADR 0146 A9)', () => {
   // Built at runtime so this file never holds the literals themselves.
   const bedrock = ['1', '26', '60'].join('.');

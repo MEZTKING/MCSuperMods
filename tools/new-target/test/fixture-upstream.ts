@@ -14,7 +14,9 @@ import {
   FABRIC_META,
   fabricApiModrinthUrl,
   LOOM_METADATA,
+  LOOM_REMAP_METADATA,
 } from '../fabric-meta.ts';
+import { OLDER_ADR } from '../older.ts';
 import { defaultSyncers, type FetchText, MANIFEST_URL, type Syncers } from '../upstream.ts';
 
 export const REPO = fileURLToPath(new URL('../../../', import.meta.url));
@@ -30,6 +32,9 @@ const ANSWERS: Record<string, string> = {
   [`${FABRIC_META}/versions/loader/99.0`]: 'fabric-loader.json',
   [FABRIC_API_METADATA]: 'fabric-api-maven-metadata.xml',
   [LOOM_METADATA]: 'loom-maven-metadata.xml',
+  // The remapping Loom's plugin marker, read for an older target (ADR 0158 A7).
+  [LOOM_REMAP_METADATA]: 'loom-remap-maven-metadata.xml',
+  'https://piston-meta.mojang.com/v1/packages/fixture/1.90.1.json': 'version-1.90.1.json',
   // Modrinth's answer is filtered by game version on the server; the fixture also lists a newer
   // build for another version, which the draft must leave out (ADR 0136 F7).
   [fabricApiModrinthUrl('99.0')]: 'modrinth-fabric-api-99.0.json',
@@ -48,7 +53,7 @@ export const fixtureFetcher: FetchText = async (url) => {
  * real target's installs and the packages the targets' tsconfig references linked to the real
  * ones, so a made folder resolves its workspace imports.
  */
-export async function fixtureRepo(): Promise<string> {
+export async function fixtureRepo(options: { older?: boolean } = {}): Promise<string> {
   const root = join(await mkdtemp(join(tmpdir(), 'msm-new-target-test-')), 'repo');
   const targets = join(root, 'packages', 'targets');
   await mkdir(targets, { recursive: true });
@@ -57,9 +62,19 @@ export async function fixtureRepo(): Promise<string> {
     recursive: true,
     filter: (source) => !source.includes(`${join('mc-26.4', 'node_modules')}`),
   });
-  await cp(join(REPO, 'packages/targets/mc-26.3/vendor'), join(targets, 'mc-26.3', 'vendor'), {
-    recursive: true,
-  });
+  if (options.older === true) {
+    // `--older` starts from the oldest current target, copied whole, and reads ADR 0158's D9.
+    await cp(join(REPO, 'packages/targets/mc-26.3'), join(targets, 'mc-26.3'), {
+      recursive: true,
+      filter: (source) => !source.includes(`${join('mc-26.3', 'node_modules')}`),
+    });
+    await mkdir(join(root, 'docs', 'adr'), { recursive: true });
+    await cp(join(REPO, OLDER_ADR), join(root, OLDER_ADR));
+  } else {
+    await cp(join(REPO, 'packages/targets/mc-26.3/vendor'), join(targets, 'mc-26.3', 'vendor'), {
+      recursive: true,
+    });
+  }
   for (const name of ['sample-mod', 'sample-plugin', 'worldgen-parity']) {
     await mkdir(join(root, 'fixtures', name), { recursive: true });
   }
@@ -81,6 +96,35 @@ export interface Plant {
   /** The version it claims to be. */
   version: string;
   type: 'release' | 'snapshot';
+  /** An older version than the source (lower data version and pack formats; ADR 0158). */
+  older?: boolean;
+}
+
+/**
+ * mcmeta's `versions/data.json` for an older plant: `source`'s own pack history as mcmeta's
+ * rows, with the plant inserted with at least 21 releases older than it.
+ */
+async function fixtureVersionList(source: string, plant: Plant): Promise<unknown[]> {
+  const history = JSON.parse(
+    await readFile(join(source, 'vendor', 'mcmeta', 'versions.json'), 'utf8'),
+  ) as { releases: [string, number, number, number, number, string][] };
+  const rows = history.releases.map(([id, dm, dn, rm, rn, day]) => ({
+    id,
+    type: 'release',
+    data_pack_version: dm,
+    data_pack_version_minor: dn,
+    resource_pack_version: rm,
+    resource_pack_version_minor: rn,
+    release_time: `${day}T10:00:00+00:00`,
+  }));
+  const at = rows.length - 21;
+  const anchor = rows[at] as (typeof rows)[number];
+  const plantRow = {
+    ...anchor,
+    id: plant.version,
+    release_time: `${anchor.release_time.slice(0, 10)}T22:00:00+00:00`,
+  };
+  return [...rows.slice(0, at), plantRow, ...rows.slice(at)];
 }
 
 /** The vanilla files the fixture upstream adds, removes and changes, against `source`'s index. */
@@ -128,6 +172,7 @@ export function fixtureSyncers(
   const mcmeta = join(source, 'vendor', 'mcmeta');
   const read = async (name: string) =>
     JSON.parse(await readFile(join(mcmeta, name), 'utf8')) as Record<string, unknown>;
+  const step = plant.older === true ? -1 : 1;
   const fetchFile: FetchFile = async (_repository, ref, path) => {
     if (ref !== `${plant.version}-summary`) throw new Error(`no tag ${ref}`);
     let value: unknown;
@@ -139,10 +184,12 @@ export function fixtureSyncers(
         name: plant.version,
         type: plant.type,
         stable: plant.type === 'release',
-        data_version: (v.data_version as number) + 10,
-        data_pack_version: (v.data_pack_version as number) + 1,
-        resource_pack_version: (v.resource_pack_version as number) + 1,
+        data_version: (v.data_version as number) + 10 * step,
+        data_pack_version: (v.data_pack_version as number) + step,
+        resource_pack_version: (v.resource_pack_version as number) + step,
       };
+    } else if (path === 'versions/data.json') {
+      value = await fixtureVersionList(source, plant);
     } else if (path === 'registries/data.min.json') {
       const r = (await read('registries.json')) as Record<string, string[]>;
       value = {
