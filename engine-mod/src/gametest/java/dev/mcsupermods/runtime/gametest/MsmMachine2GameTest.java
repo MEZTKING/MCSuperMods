@@ -4,7 +4,6 @@ import dev.mcsupermods.runtime.registry.machine.MachineLayout;
 import dev.mcsupermods.runtime.registry.machine.MsmFurnaceMenu;
 import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
 import java.util.Arrays;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;

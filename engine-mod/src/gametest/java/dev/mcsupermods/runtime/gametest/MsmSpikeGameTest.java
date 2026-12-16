@@ -3,7 +3,6 @@ package dev.mcsupermods.runtime.gametest;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.registry.MsmBlock;
 import dev.mcsupermods.runtime.registry.MsmItem;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;

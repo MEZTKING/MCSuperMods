@@ -31,4 +31,4 @@ Check 8 fails, in the shared Java:
 
 A loader's own folder may name that loader and make these calls, but names no other loader (`net.neoforged` in `src/loader/fabric/` fails, and the other way round).
 
-Until their own seam move (B1405), the GameTest folders `engine-mod/src/gametest/` and `engine-mod/src/mc/<mc>/gametest/` are allowed (`LOADER_ALLOWED_DIRS`). The list may only shrink: the test pins the folders it held at B1404, and B1405 empties it. The parity build `engine-mod/parity/` is not checked yet (B1413).
+The GameTest folders `engine-mod/src/gametest/` and `engine-mod/src/mc/<mc>/gametest/` were allowed until their own seam move (B1405), which emptied `LOADER_ALLOWED_DIRS`: they carry MSM's own `@GameTest`, and the Fabric registrar, the test seams and the client GameTests are in `engine-mod/src/loader/fabric/gametest/` (and `src/loader/fabric/mc/<mc>/gametest/`). The list may only shrink, so the test holds it empty. The parity build `engine-mod/parity/` is not checked yet (B1413).

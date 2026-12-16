@@ -2,7 +2,6 @@ package dev.mcsupermods.runtime.gametest;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;

@@ -4,7 +4,6 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.registry.boat.MsmBoatItem;
 import dev.mcsupermods.runtime.registry.boat.MsmBoats;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;

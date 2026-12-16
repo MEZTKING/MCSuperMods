@@ -237,6 +237,17 @@ sourceSets.named("main") {
 // The gametest mod's data that differs by version (B1395): src/mc/<mc>/gametest-resources (the test environments,
 // whose types differ: 26.x's `clock_time` and `difficulty`, 1.21.11's `time_of_day` and a function).
 sourceSets.named("gametest") { resources.srcDir(layout.projectDirectory.dir("src/mc/$mc/gametest-resources")) }
+// The GameTests' loader seams (ADR 0159 D4; B1405): src/gametest and src/mc/<mc>/gametest name no loader; their tests
+// carry MSM's own `@GameTest` (dev.mcsupermods.runtime.gametest.GameTest), which src/loader/fabric/gametest's
+// GameTestRegistrar (the GameTest mod's `main` entrypoint) registers through Fabric API, beside the test seams that fire
+// or read Fabric's events and the client GameTests on Fabric's own route; src/loader/fabric/mc/<mc>/gametest holds the
+// ones that differ by version too, and src/loader/fabric/gametest-resources the GameTest mod's fabric.mod.json (the test
+// classes under its `msm-gametest` entrypoint).
+sourceSets.named("gametest") {
+    java.srcDir(layout.projectDirectory.dir("src/loader/fabric/gametest"))
+    layout.projectDirectory.dir("src/loader/fabric/mc/$mc/gametest").let { dir -> if (dir.asFile.isDirectory) java.srcDir(dir) }
+    resources.srcDir(layout.projectDirectory.dir("src/loader/fabric/gametest-resources"))
+}
 // The runtime's own data that only one version needs (B1395b), when that version has the folder: src/mc/<mc>/resources
 // (1.21.11: the 26.x `#minecraft:supports_*` block tags the runtime's soil defaults name, filled with what 1.21.11's
 // own blocks stand on). 26.x has none, so its jar is unchanged.

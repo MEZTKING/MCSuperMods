@@ -8,10 +8,9 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "dev.mcsupermods.runtime.gametest.ScriptLogs",
-      "dev.mcsupermods.runtime.gametest.CommandTrees"
+      "dev.mcsupermods.runtime.gametest.GameTestRegistrar"
     ],
-    "fabric-gametest": [
+    "msm-gametest": [
       "dev.mcsupermods.runtime.gametest.MsmSpikeGameTest",
       "dev.mcsupermods.runtime.gametest.MsmRuntimeGameTest",
       "dev.mcsupermods.runtime.gametest.MsmEntityGameTest",

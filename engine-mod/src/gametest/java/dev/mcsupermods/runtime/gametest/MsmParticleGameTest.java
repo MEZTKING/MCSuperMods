@@ -15,9 +15,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
-import net.fabricmc.fabric.api.event.registry.RegistryAttributeHolder;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -151,7 +148,7 @@ public class MsmParticleGameTest {
     /** Fact F18 (both versions): Fabric syncs the particle type registry, so a client must have the same types. */
     @GameTest
     public void particleTypeRegistryIsSynced(GameTestHelper helper) {
-        helper.assertTrue(RegistryAttributeHolder.get(BuiltInRegistries.PARTICLE_TYPE).hasAttribute(RegistryAttribute.SYNCED),
+        helper.assertTrue(TestRegistries.isSynced(BuiltInRegistries.PARTICLE_TYPE),
                 "the particle type registry is not synced");
         helper.succeed();
     }

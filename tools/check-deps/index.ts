@@ -38,7 +38,7 @@
  *    loader (ADR 0159 D2): no `net.fabricmc` or `net.neoforged` token, and none of the calls that
  *    compile only because Fabric API adds methods to Minecraft's types or opens their access
  *    ({@link LOADER_ONLY_CALLS}, the B1400 spike's list). A loader's folder names no other loader.
- *    The GameTest folders are allowed until their seam move ({@link LOADER_ALLOWED_DIRS}).
+ *    No shared folder is allowed ({@link LOADER_ALLOWED_DIRS}, emptied by the GameTests' seam move).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, relative, resolve, sep } from 'node:path';
@@ -342,13 +342,11 @@ export const LOADER_ONLY_CALLS: readonly { readonly pattern: RegExp; readonly na
 ];
 
 /**
- * Shared folders still allowed to name a loader (`*` is one path segment): the GameTests, until
- * their seam move (B1405) empties this list. It may only shrink.
+ * Shared folders still allowed to name a loader (`*` is one path segment). The GameTests' were
+ * allowed until their seam move (B1405), which emptied this list; it may only shrink, so it stays
+ * empty.
  */
-export const LOADER_ALLOWED_DIRS: readonly string[] = [
-  'engine-mod/src/gametest/',
-  'engine-mod/src/mc/*/gametest/',
-];
+export const LOADER_ALLOWED_DIRS: readonly string[] = [];
 
 /** Whether `path` is in an allowed folder of {@link LOADER_ALLOWED_DIRS}. */
 export function isLoaderAllowedPath(path: string): boolean {

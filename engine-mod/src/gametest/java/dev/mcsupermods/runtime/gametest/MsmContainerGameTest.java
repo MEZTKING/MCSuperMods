@@ -12,11 +12,6 @@ import dev.mcsupermods.runtime.registry.types.MsmSlabBlock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -347,19 +342,13 @@ public class MsmContainerGameTest {
         MsmStorageBlockEntity open = place(helper, AT, "container_barrel");
         BlockPos sealedAt = AT.east(2);
         place(helper, sealedAt, "container_sealed");
-        Storage<ItemVariant> storage = ItemStorage.SIDED.find(level, helper.absolutePos(AT), Direction.UP);
-        helper.assertTrue(storage != null, "no Fabric item storage for an MSM container");
-        try (Transaction tx = Transaction.openOuter()) {
-            long inserted = storage.insert(ItemVariant.of(Items.EMERALD), 5, tx);
-            helper.assertValueEqual(inserted, 5L, "emeralds inserted through Fabric transfer");
-            tx.commit();
-        }
+        Long inserted = TestTransfer.insert(level, helper.absolutePos(AT), Direction.UP, Items.EMERALD, 5, true);
+        helper.assertTrue(inserted != null, "no Fabric item storage for an MSM container");
+        helper.assertValueEqual(inserted, 5L, "emeralds inserted through Fabric transfer");
         helper.assertValueEqual(open.countItem(Items.EMERALD), 5, "emeralds in the container");
-        Storage<ItemVariant> sealed = ItemStorage.SIDED.find(level, helper.absolutePos(sealedAt), Direction.UP);
+        Long sealed = TestTransfer.insert(level, helper.absolutePos(sealedAt), Direction.UP, Items.EMERALD, 5, false);
         if (sealed != null) {
-            try (Transaction tx = Transaction.openOuter()) {
-                helper.assertValueEqual(sealed.insert(ItemVariant.of(Items.EMERALD), 5, tx), 0L, "emeralds inserted into a sealed container");
-            }
+            helper.assertValueEqual(sealed, 0L, "emeralds inserted into a sealed container");
         }
         helper.succeed();
     }

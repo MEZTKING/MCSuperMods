@@ -5,7 +5,6 @@ import dev.mcsupermods.runtime.registry.MsmEntity;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import java.util.List;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;

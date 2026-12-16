@@ -3,7 +3,6 @@ package dev.mcsupermods.runtime.gametest;
 import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.scripting.ScriptHost;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;

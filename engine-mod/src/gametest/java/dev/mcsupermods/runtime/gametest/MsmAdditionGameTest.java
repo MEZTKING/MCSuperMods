@@ -7,9 +7,7 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.registry.ComponentPassthrough;
 import dev.mcsupermods.runtime.registry.MsmAdditions;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableSource;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -211,7 +209,7 @@ public class MsmAdditionGameTest {
     public void eachLoadAddsThePoolOnce(GameTestHelper helper) {
         for (int load = 1; load <= 2; load++) {
             LootTable.Builder builder = LootTable.lootTable();
-            LootTableEvents.MODIFY.invoker().modifyLootTable(ZOMBIE, builder, LootTableSource.VANILLA, registries(helper));
+            TestLoot.modifyBuiltIn(ZOMBIE, builder, registries(helper));
             helper.assertValueEqual(pools(helper, builder.build()), 1, "added pools in load " + load);
         }
         helper.assertValueEqual(pools(helper, live(helper, ZOMBIE)), VANILLA_ZOMBIE_POOLS + 1, "live zombie pools");
@@ -220,10 +218,10 @@ public class MsmAdditionGameTest {
 
     @GameTest
     public void dataPackTablesAreLeftAlone(GameTestHelper helper) {
-        for (LootTableSource source : LootTableSource.values()) {
+        for (Map.Entry<String, Boolean> source : TestLoot.sources().entrySet()) {
             LootTable.Builder builder = LootTable.lootTable();
-            MsmAdditions.modifyLootTable(ZOMBIE, builder, source.isBuiltin(), registries(helper));
-            helper.assertValueEqual(pools(helper, builder.build()), source.isBuiltin() ? 1 : 0, "pools added for source " + source);
+            MsmAdditions.modifyLootTable(ZOMBIE, builder, source.getValue(), registries(helper));
+            helper.assertValueEqual(pools(helper, builder.build()), source.getValue() ? 1 : 0, "pools added for source " + source.getKey());
         }
         helper.succeed();
     }

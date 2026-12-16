@@ -7,7 +7,6 @@ import dev.mcsupermods.runtime.registry.MsmItem;
 import dev.mcsupermods.runtime.registry.MsmMaceItem;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;

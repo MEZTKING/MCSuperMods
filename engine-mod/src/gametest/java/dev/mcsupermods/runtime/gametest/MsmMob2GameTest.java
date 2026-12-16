@@ -13,7 +13,6 @@ import dev.mcsupermods.runtime.registry.mob.MobRiding;
 import dev.mcsupermods.runtime.registry.mob.MobShoulder;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;

@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.gametest;
 
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.components.EntityComponents;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import dev.mcsupermods.runtime.registry.MsmAnimal;
 import dev.mcsupermods.runtime.registry.MsmEntity;
 import dev.mcsupermods.runtime.registry.MsmEntityRegistrar;
@@ -9,8 +10,6 @@ import dev.mcsupermods.runtime.registry.MsmMob;
 import dev.mcsupermods.runtime.registry.MsmMonster;
 import java.util.List;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -52,7 +51,7 @@ public class MsmMobBaseGameTest {
     }
 
     private static boolean geckolib() {
-        return FabricLoader.getInstance().isModLoaded("geckolib");
+        return ModFiles.isLoaded("geckolib");
     }
 
     @SuppressWarnings("unchecked")

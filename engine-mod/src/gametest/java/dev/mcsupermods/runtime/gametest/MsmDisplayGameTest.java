@@ -1,14 +1,13 @@
 package dev.mcsupermods.runtime.gametest;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.platform.Networking;
 import dev.mcsupermods.runtime.registry.display.BlockAnimPayload;
 import dev.mcsupermods.runtime.registry.display.BlockDisplays;
 import dev.mcsupermods.runtime.registry.display.MsmDisplayBlockEntity;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -236,7 +235,7 @@ public class MsmDisplayGameTest {
             helper.assertTrue(BlockDisplays.playAnimation(level, abs, "wave"), "playAnimation refused the fan");
             helper.assertTrue(addressed.contains(near.player()), "the near player was not addressed");
             helper.assertFalse(addressed.contains(far.player()), "the untracking player was addressed");
-            eq(helper, addressed.size(), PlayerLookup.tracking(level, abs).size(), "players addressed");
+            eq(helper, addressed.size(), Networking.tracking(level, abs).size(), "players addressed");
             eq(helper, payloads.getFirst().animation(), "wave", "the animation sent");
             helper.assertFalse(BlockDisplays.playAnimation(level, helper.absolutePos(BESIDE), "wave"), "a display without a model played");
             helper.assertFalse(BlockDisplays.playAnimation(level, abs, ""), "an empty name played");

@@ -2,7 +2,6 @@ package dev.mcsupermods.runtime.gametest;
 
 import dev.mcsupermods.runtime.registry.MsmMob;
 import dev.mcsupermods.runtime.registry.mob.MobVariants;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;

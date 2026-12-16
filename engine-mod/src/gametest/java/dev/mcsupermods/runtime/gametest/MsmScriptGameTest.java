@@ -17,9 +17,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -93,7 +90,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>Interactions go through {@code ServerPlayerGameMode.useItemOn}, {@code useItem} and {@code destroyBlock}, so the
  * Fabric API events fire ({@code GameTestHelper.useBlock} calls the block directly and bypasses
  * {@code UseBlockCallback}). {@code UseEntityCallback} fires from the network handler, which a mock player cannot
- * drive, so the entity tests invoke the Fabric event's invoker; {@code ServerPlayConnectionEvents.JOIN} fires when
+ * drive, so the entity tests fire the loader's event through {@link TestEvents}; {@code ServerPlayConnectionEvents.JOIN} fires when
  * {@code makeMockServerPlayerInLevel} places a mock player. The
  * {@code END_DATA_PACK_RELOAD} test reloads a detached host, since a {@code /reload} would reset the scripts other
  * tests of the batch are using.
@@ -134,7 +131,7 @@ public class MsmScriptGameTest {
     }
 
     private static InteractionResult interactEntity(GameTestHelper helper, ServerPlayer player, Entity entity) {
-        return UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, entity,
+        return TestEvents.useEntity(player, helper.getLevel(), InteractionHand.MAIN_HAND, entity,
                 new EntityHitResult(entity));
     }
 
@@ -415,9 +412,9 @@ public class MsmScriptGameTest {
         // What a hit records (a mock player is invulnerable just after it joins, and the test world may be peaceful).
         player.setLastHurtByMob(zombie);
         helper.assertTrue(player.getKillCredit() == zombie, "kill credit after the hit: " + player.getKillCredit());
-        ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath(player, helper.getLevel().damageSources().fellOutOfWorld());
+        TestEvents.died(player, helper.getLevel().damageSources().fellOutOfWorld());
         assertLogged(helper, host, EVENTS + "entity.death player test-mock-player attacker none killer msm-kill-credit");
-        ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath(player, helper.getLevel().damageSources().mobAttack(zombie));
+        TestEvents.died(player, helper.getLevel().damageSources().mobAttack(zombie));
         assertLogged(helper, host, EVENTS + "entity.death player test-mock-player attacker msm-kill-credit killer msm-kill-credit");
         helper.succeed();
     }

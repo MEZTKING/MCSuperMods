@@ -9,6 +9,7 @@ import dev.mcsupermods.runtime.events.EventContext;
 import dev.mcsupermods.runtime.events.EventListener;
 import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.loader.EntityDefinition;
+import dev.mcsupermods.runtime.platform.ModFiles;
 import dev.mcsupermods.runtime.registry.MsmEntity;
 import dev.mcsupermods.runtime.registry.GeoControllers;
 import dev.mcsupermods.runtime.registry.MsmEntityRegistrar;
@@ -18,8 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -77,7 +76,7 @@ public class MsmEntityGameTest {
     }
 
     private static boolean geckolib() {
-        return FabricLoader.getInstance().isModLoaded("geckolib");
+        return ModFiles.isLoaded("geckolib");
     }
 
     @SuppressWarnings("unchecked")

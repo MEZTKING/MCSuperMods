@@ -10,7 +10,6 @@ import dev.mcsupermods.runtime.registry.screen.MsmScreenMenu;
 import dev.mcsupermods.runtime.registry.screen.MsmScreens;
 import dev.mcsupermods.runtime.registry.screen.ScreenResultSlot;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;

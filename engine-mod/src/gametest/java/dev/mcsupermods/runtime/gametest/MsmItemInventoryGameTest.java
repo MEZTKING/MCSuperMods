@@ -16,8 +16,6 @@ import dev.mcsupermods.runtime.registry.inventory.MsmItemShulkerMenu;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -466,11 +464,11 @@ public class MsmItemInventoryGameTest {
         AbstractContainerMenu menu = openFromHotbar(helper, player, bag);
         TestCalls.click(menu, 0, 0, Click.QUICK_MOVE, player);
         // The mock player does not die from damage (as in MsmKeyBindGameTest): the death is made by hand in vanilla's order,
-        // no health, the inventory dropped, then Fabric's death event.
+        // no health, the inventory dropped, then the loader's death event.
         try (Recorder recorder = new Recorder(player)) {
             player.setHealth(0);
             player.getInventory().dropAll();
-            ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath(player, helper.getLevel().damageSources().genericKill());
+            TestEvents.died(player, helper.getLevel().damageSources().genericKill());
             helper.assertFalse(player.containerMenu == menu, "the menu stayed open after death");
             helper.assertValueEqual(recorder.all(), List.of("bag_closed"), "events at death");
         }

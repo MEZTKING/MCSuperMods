@@ -3,7 +3,6 @@ package dev.mcsupermods.runtime.gametest;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.registry.MsmCreativeTabs;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;

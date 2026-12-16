@@ -14,8 +14,6 @@ import dev.mcsupermods.runtime.registry.vehicle.MsmVehicle;
 import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -313,10 +311,10 @@ public class MsmKeyBindGameTest {
         Recorder recorder = new Recorder(player);
         press(player, "kb_basic");
         helper.assertTrue(HeldKeys.isHeld(player, id("kb_basic")), "not held");
-        // The mock player does not die from damage; the death is made by hand: no health, then Fabric's death event, as
+        // The mock player does not die from damage; the death is made by hand: no health, then the loader's death event, as
         // vanilla's death does.
         player.setHealth(0);
-        ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath(player, helper.getLevel().damageSources().genericKill());
+        TestEvents.died(player, helper.getLevel().damageSources().genericKill());
         helper.assertTrue(player.isDeadOrDying(), "the player is not dying");
         helper.assertFalse(HeldKeys.isHeld(player, id("kb_basic")), "held after death");
         helper.assertValueEqual(recorder.count("kb_basic released"), 0, "a release event on death");

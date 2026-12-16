@@ -732,20 +732,27 @@ describe("the runtime's loader seams (ADR 0159 D2, B1404)", () => {
     ).toHaveLength(1);
   });
 
-  it('allows only the GameTest folders until their seam move, a list that may only shrink', () => {
-    expect(isLoaderAllowedPath('engine-mod/src/gametest/java/dev/X.java')).toBe(true);
-    expect(isLoaderAllowedPath('engine-mod/src/mc/99.0/gametest/dev/X.java')).toBe(true);
+  it('allows no shared folder since the seam move of the GameTests, a list that may only shrink', () => {
+    // B1405 emptied the list (B1404 held the two GameTest folders); no folder is ever added to it.
+    expect(LOADER_ALLOWED_DIRS).toEqual([]);
+    expect(isLoaderAllowedPath('engine-mod/src/gametest/java/dev/X.java')).toBe(false);
+    expect(isLoaderAllowedPath('engine-mod/src/mc/99.0/gametest/dev/X.java')).toBe(false);
     expect(isLoaderAllowedPath('engine-mod/src/main/java/dev/X.java')).toBe(false);
-    expect(isLoaderAllowedPath('engine-mod/src/mc/99.0/java/dev/X.java')).toBe(false);
     expect(
       at(
         'engine-mod/src/gametest/java/dev/X.java',
         'import net.fabricmc.fabric.api.gametest.v1.GameTest;',
       ),
+    ).toHaveLength(1);
+    expect(
+      at('engine-mod/src/mc/99.0/gametest/dev/X.java', 'import net.fabricmc.api.ModInitializer;'),
+    ).toHaveLength(1);
+    expect(
+      at(
+        'engine-mod/src/loader/fabric/gametest/dev/X.java',
+        'import net.fabricmc.fabric.api.gametest.v1.GameTest;',
+      ),
     ).toEqual([]);
-    // B1405 empties the list; no folder is ever added to it.
-    const allowedAtB1404 = ['engine-mod/src/gametest/', 'engine-mod/src/mc/*/gametest/'];
-    for (const dir of LOADER_ALLOWED_DIRS) expect(allowedAtB1404).toContain(dir);
   });
 
   it('ignores files that are not Java under engine-mod/src', () => {

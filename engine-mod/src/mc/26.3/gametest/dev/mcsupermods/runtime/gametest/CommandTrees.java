@@ -4,7 +4,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -14,19 +13,21 @@ import net.minecraft.server.MinecraftServer;
 /**
  * Version seam for the runtime GameTests (ADR 0038 D2; B1211): the server's command tree, a fresh one, running a line
  * and whether an argument type reaches a client's tree. 26.3: the server's {@code Commands} keeps its dispatcher
- * ({@code getDispatcher}), and {@code ArgumentTypeInfos} knows the types sent to clients. Also the GameTest mod's
- * entrypoint, which does nothing here (26.4 keeps the tree it is handed).
+ * ({@code getDispatcher}), and {@code ArgumentTypeInfos} knows the types sent to clients. Also installed at the GameTest
+ * mod's initialisation ({@link GameTestMod#initialise}), which does nothing here (26.4 keeps the tree it is handed).
  */
-public final class CommandTrees implements ModInitializer {
-    @Override
-    public void onInitialize() {}
+public final class CommandTrees {
+    private CommandTrees() {}
+
+    /** Nothing to keep on this version; at mod initialisation. */
+    static void install() {}
 
     /** The root of the server's command tree. */
     static CommandNode<CommandSourceStack> root(MinecraftServer server) {
         return server.getCommands().getDispatcher().getRoot();
     }
 
-    /** The root of a new dedicated server's command tree, built now (Fabric's registration callback runs again). */
+    /** The root of a new dedicated server's command tree, built now (the loader's command registration runs again). */
     static CommandNode<CommandSourceStack> freshRoot(MinecraftServer server) {
         return new Commands(Commands.CommandSelection.DEDICATED, Commands.createValidationContext(server.registryAccess())).getDispatcher()
                 .getRoot();

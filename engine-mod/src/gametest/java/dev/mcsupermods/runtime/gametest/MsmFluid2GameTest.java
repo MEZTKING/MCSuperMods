@@ -13,7 +13,6 @@ import dev.mcsupermods.runtime.registry.fluid.MsmFluid;
 import dev.mcsupermods.runtime.registry.fluid.MsmFluids;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
