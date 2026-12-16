@@ -130,7 +130,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('engine-mod/*.gradle.kts', 'engine-mod/gradle.properties', 'engine-mod/versions/*.properties', 'engine-mod/gradle/wrapper/gradle-wrapper.properties', 'engine-paper/*.gradle.kts', 'engine-paper/versions/*.properties') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('engine-mod/*.gradle.kts', 'engine-mod/gradle.properties', 'engine-mod/versions/*.properties', 'engine-mod/gradle/wrapper/gradle-wrapper.properties', 'engine-mod/neoforge/*.gradle.kts', 'engine-mod/neoforge/gradle.properties', 'engine-paper/*.gradle.kts', 'engine-paper/versions/*.properties') }}
           restore-keys: gradle-${{ runner.os }}-
       # One build per version, sequentially in one checkout (each writes its own +mc<mc> jar).
       - name: Build msm_runtime for every version
@@ -154,6 +154,26 @@ jobs:
             ./gradlew build -Pmc="${mc}" --no-daemon "${toolchain[@]}"
             echo "::endgroup::"
           done
+      # The NeoForge runtime (ADR 0159 D4, D6; B1411), one per Minecraft version whose
+      # engine-mod/versions/<mc>.properties names a neoforge_version (blank where NeoForge has no
+      # build), staged as app/build/runtime/msm_runtime-neoforge-mc-<mc>.jar; `--require` below
+      # fails without it. ModDevGradle sets up NeoForge's game in Gradle's cache, kept above.
+      - name: Build the NeoForge msm_runtime for every version with NeoForge
+        working-directory: engine-mod
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for file in versions/*.properties; do
+            mc=$(basename "$file" .properties)
+            neoforge=$(sed -n 's/^neoforge_version=//p' "$file" | tr -d '[:space:]')
+            if [ -z "$neoforge" ]; then
+              echo "No NeoForge build for Minecraft ${mc}."
+              continue
+            fi
+            echo "::group::NeoForge msm_runtime for Minecraft ${mc} (NeoForge ${neoforge})"
+            ./gradlew -p neoforge build -Pmc="${mc}" --no-daemon
+            echo "::endgroup::"
+          done
       # The Paper runtime, one per Minecraft version in engine-paper/versions/ (ADR 0134, B781),
       # staged as app/build/runtime/msm_paper-mc-<mc>.jar; `--require` below fails without it.
       - name: Build msm_paper for every version
@@ -168,8 +188,9 @@ jobs:
             echo "::endgroup::"
           done
       - run: pnpm install --frozen-lockfile
-      # `--require` fails when any version in engine-mod/versions/ has no jar (or the Gradle
-      # wrapper is missing). electron-builder ships build/runtime/ as resources/runtime/.
+      # `--require` fails when any version in engine-mod/versions/ has no jar, a version with a
+      # neoforge_version has no NeoForge jar (or the Gradle wrapper is missing). electron-builder
+      # ships build/runtime/ as resources/runtime/.
       - name: Stage the runtime jars for the app
         run: node app/scripts/stage-runtime.mjs --require
       # Only the app and what it depends on: the docs site and the sample plugin are not in the

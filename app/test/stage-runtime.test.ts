@@ -6,6 +6,8 @@ import { builtInTargets } from '@msm/targets';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   listedVersions,
+  neoforgeVersions,
+  stageNeoForgeRuntimeJars,
   stagePaperJars,
   stageRhinoJar,
   stageRuntimeJars,
@@ -133,6 +135,146 @@ describe('stage-runtime: the repository', () => {
       ),
     ).toBe(true);
     for (const key of withFabric) expect(listed, key).toContain(key);
+  });
+});
+
+// The NeoForge runtime (ADR 0159 D4, D6; B1411): engine-mod/neoforge/build/libs/
+// msm_runtime-<version>+mc<mc>-neoforge.jar is staged as msm_runtime-neoforge-mc-<mc>.jar beside
+// the Fabric runtime, for every version of engine-mod/versions with a neoforge_version.
+describe('stage-runtime: the NeoForge runtime', () => {
+  let neoforgeLibs: string;
+
+  beforeEach(async () => {
+    neoforgeLibs = join(temp, 'engine-mod', 'neoforge', 'build', 'libs');
+    await mkdir(neoforgeLibs, { recursive: true });
+    await writeFile(
+      join(versions, '26.3.properties'),
+      'minecraft_version=26.3\nneoforge_version=99.0.1-beta\n',
+    );
+    // A version without a NeoForge build: its neoforge_version is blank.
+    await writeFile(
+      join(versions, '1.90.1.properties'),
+      'minecraft_version=1.90.1\nneoforge_version=\n',
+    );
+  });
+
+  async function neoforgeJar(name: string, seconds: number, contents = name): Promise<void> {
+    const path = join(neoforgeLibs, name);
+    await writeFile(path, contents);
+    await utimes(path, seconds, seconds);
+  }
+
+  it('lists only the versions with a neoforge_version', () => {
+    expect(listedVersions(versions)).toEqual(['1.90.1', '26.3', '26.4']);
+    expect(neoforgeVersions(versions)).toEqual(['26.3']);
+    expect(neoforgeVersions(join(temp, 'missing'))).toEqual([]);
+  });
+
+  it('stages the newest NeoForge jar of each version and never a Fabric jar', async () => {
+    await neoforgeJar('msm_runtime-0.6.0+mc26.3-neoforge.jar', 1000, 'old nf');
+    await neoforgeJar('msm_runtime-0.6.1+mc26.3-neoforge.jar', 2000, 'new nf');
+    await neoforgeJar('msm_runtime-0.6.1+mc26.3-neoforge-sources.jar', 3000);
+    await neoforgeJar('msm_runtime-0.6.1+mc26.3.jar', 4000, 'a Fabric jar in the wrong folder');
+    await mkdir(out, { recursive: true });
+    await writeFile(join(out, 'msm_runtime-neoforge-mc-26.2.jar'), 'stale nf');
+    await writeFile(join(out, 'msm_runtime-mc-26.3.jar'), 'fabric runtime');
+    const result = await stageNeoForgeRuntimeJars({
+      libsDir: neoforgeLibs,
+      versionsDir: versions,
+      outDir: out,
+    });
+    expect(result.missing).toEqual([]);
+    expect(result.staged.map((entry: { version: string }) => entry.version)).toEqual(['26.3']);
+    expect((await readdir(out)).sort()).toEqual([
+      'msm_runtime-mc-26.3.jar',
+      'msm_runtime-neoforge-mc-26.3.jar',
+    ]);
+    expect(await readFile(join(out, 'msm_runtime-neoforge-mc-26.3.jar'), 'utf8')).toBe('new nf');
+    expect(await readFile(join(out, 'msm_runtime-mc-26.3.jar'), 'utf8')).toBe('fabric runtime');
+  });
+
+  it('is not removed by the Fabric runtime staging, nor the Fabric jars by it', async () => {
+    await neoforgeJar('msm_runtime-0.6.1+mc26.3-neoforge.jar', 1000, 'nf');
+    await jar('msm_runtime-0.6.1+mc26.3.jar', 1000, 'fabric');
+    await stageNeoForgeRuntimeJars({ libsDir: neoforgeLibs, versionsDir: versions, outDir: out });
+    await stageRuntimeJars({ libsDir: libs, versionsDir: versions, outDir: out });
+    await stageNeoForgeRuntimeJars({ libsDir: neoforgeLibs, versionsDir: versions, outDir: out });
+    expect((await readdir(out)).sort()).toEqual([
+      'msm_runtime-mc-26.3.jar',
+      'msm_runtime-neoforge-mc-26.3.jar',
+    ]);
+  });
+
+  it('reports the NeoForge versions without a jar', async () => {
+    const result = await stageNeoForgeRuntimeJars({
+      libsDir: neoforgeLibs,
+      versionsDir: versions,
+      outDir: out,
+    });
+    expect(result).toEqual({ staged: [], missing: ['26.3'] });
+  });
+
+  it('fails with --require only when a version with a neoforge_version has no NeoForge jar', async () => {
+    const appDir = join(temp, 'app');
+    const here = resolve(__dirname, '..');
+    await mkdir(join(appDir, 'scripts'), { recursive: true });
+    await mkdir(join(appDir, 'src', 'main', 'platform'), { recursive: true });
+    await writeFile(
+      join(appDir, 'scripts', 'stage-runtime.mjs'),
+      await readFile(join(here, 'scripts', 'stage-runtime.mjs')),
+    );
+    await writeFile(
+      join(appDir, 'src', 'main', 'platform', 'runtime-jar.ts'),
+      await readFile(join(here, 'src', 'main', 'platform', 'runtime-jar.ts')),
+    );
+    await writeFile(join(appDir, 'package.json'), JSON.stringify({ version: '0.6.1' }));
+    const engineMod = join(temp, 'engine-mod');
+    await mkdir(join(engineMod, 'gradle', 'wrapper'), { recursive: true });
+    await writeFile(join(engineMod, 'gradle', 'wrapper', 'gradle-wrapper.jar'), 'jar');
+    await writeFile(join(engineMod, 'gradlew'), '#!/bin/sh');
+    await writeFile(join(engineMod, 'gradlew.bat'), '@rem');
+    // Every Fabric runtime jar is there, so only the NeoForge runtime decides.
+    await jar('msm_runtime-0.6.1+mc1.90.1.jar', 1000);
+    await jar('msm_runtime-0.6.1+mc26.3.jar', 1000);
+    await jar('msm_runtime-0.6.1+mc26.4.jar', 1000);
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, [join(appDir, 'scripts', 'stage-runtime.mjs'), ...args], {
+        encoding: 'utf8',
+      });
+    const required = run('--require');
+    expect(required.status).toBe(1);
+    expect(required.stderr).toContain('no NeoForge msm_runtime jar for Minecraft 26.3');
+    const lenient = run();
+    expect(lenient.status).toBe(0);
+    expect(lenient.stderr).toContain('no NeoForge msm_runtime jar for Minecraft 26.3');
+    // A jar of another version than the app's is staged with a warning, as the Fabric runtime's.
+    await neoforgeJar('msm_runtime-0.6.0+mc26.3-neoforge.jar', 1000);
+    const staged = run('--require');
+    expect(staged.status).toBe(0);
+    expect(staged.stderr).toContain(
+      'does not match the app version (msm_runtime-0.6.1+mc26.3-neoforge.jar)',
+    );
+    expect((await readdir(out)).sort()).toEqual([
+      'gradle-wrapper',
+      'msm_runtime-mc-1.90.1.jar',
+      'msm_runtime-mc-26.3.jar',
+      'msm_runtime-mc-26.4.jar',
+      'msm_runtime-neoforge-mc-26.3.jar',
+    ]);
+  });
+});
+
+describe('stage-runtime: the repository with NeoForge', () => {
+  // `--require` stages one NeoForge runtime jar for each version with a neoforge_version, so every
+  // built-in target with NeoForge facts ships its NeoForge runtime and no other does.
+  it('lists a NeoForge runtime version for exactly the built-in targets with NeoForge facts', () => {
+    const versionsDir = resolve(import.meta.dirname, '..', '..', 'engine-mod', 'versions');
+    const withNeoForge = builtInTargets
+      .filter((bundle) => bundle.target.neoforge !== undefined)
+      .map((bundle) => bundle.target.id.replace(/^mc-/, ''))
+      .sort();
+    expect(withNeoForge.length).toBeGreaterThan(0);
+    expect(neoforgeVersions(versionsDir)).toEqual(withNeoForge);
   });
 });
 

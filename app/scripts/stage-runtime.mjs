@@ -24,8 +24,15 @@
 // neither runtime's staging removes or takes for its own. Without it the packaged app reports
 // `export.paper.rhino-missing` for a mod whose rules need a script on the server.
 //
+// And the NeoForge runtime (ADR 0159 D4, D6; B1411): the newest
+// `engine-mod/neoforge/build/libs/msm_runtime-<version>+mc<mc>-neoforge.jar` of every Minecraft
+// version to `app/build/runtime/msm_runtime-neoforge-mc-<mc>.jar`, a name the Fabric runtime's
+// staging leaves alone and its lookup never takes. Build it first with
+// `./gradlew -p neoforge build -Pmc=<mc>` in `engine-mod/`. Without a jar it only warns.
+//
 // `--require` (for release builds) fails instead of warning when any version listed in
-// `engine-mod/versions/<mc>.properties` has no msm_runtime jar, any version listed in
+// `engine-mod/versions/<mc>.properties` has no msm_runtime jar, any version there with a
+// `neoforge_version` has no NeoForge msm_runtime jar, any version listed in
 // `engine-paper/versions/<mc>.properties` has no msm_paper jar (PaperMC builds released versions
 // only, so that folder may list fewer), `engine-paper/versions/` lists a version and there is no
 // Rhino jar, or a wrapper file is missing.
@@ -56,8 +63,29 @@ export function listedVersions(versionsDir) {
 }
 
 /**
+ * The Minecraft versions `engine-mod/versions/` lists with a NeoForge build: a non-blank
+ * `neoforge_version` in `<mc>.properties` (B1408), sorted.
+ */
+export function neoforgeVersions(versionsDir) {
+  return listedVersions(versionsDir).filter((version) => {
+    let text;
+    try {
+      text = readFileSync(join(versionsDir, `${version}.properties`), 'utf8');
+    } catch {
+      return false;
+    }
+    const line = text.split(/\r?\n/).find((entry) => /^\s*neoforge_version\s*=/.test(entry));
+    return line !== undefined && line.slice(line.indexOf('=') + 1).trim() !== '';
+  });
+}
+
+/** A jar this staging wrote for the NeoForge runtime: `msm_runtime-neoforge-mc-<mc>.jar`. */
+const STAGED_NEOFORGE = /^msm_runtime-neoforge-.*\.jar$/;
+
+/**
  * Stages every runtime jar of `libsDir` into `outDir` as `msm_runtime-mc-<mc>.jar`, after
- * removing any runtime jar an earlier run staged there (it may be another version).
+ * removing any runtime jar an earlier run staged there (it may be another version). The NeoForge
+ * runtime's staged jars are left alone.
  *
  * @returns `{ staged: { version, from, to }[], missing: string[] }`: `missing` lists the
  *   versions of `versionsDir` without a jar.
@@ -65,7 +93,9 @@ export function listedVersions(versionsDir) {
 export async function stageRuntimeJars({ libsDir, versionsDir, outDir }) {
   mkdirSync(outDir, { recursive: true });
   for (const name of readdirSync(outDir)) {
-    if (/^msm_runtime.*\.jar$/.test(name)) rmSync(join(outDir, name), { force: true });
+    if (/^msm_runtime.*\.jar$/.test(name) && !STAGED_NEOFORGE.test(name)) {
+      rmSync(join(outDir, name), { force: true });
+    }
   }
   const jars = await newestRuntimeJars(libsDir);
   const staged = [];
@@ -75,6 +105,31 @@ export async function stageRuntimeJars({ libsDir, versionsDir, outDir }) {
     staged.push({ version, from, to });
   }
   const missing = listedVersions(versionsDir).filter((version) => !jars.has(version));
+  return { staged, missing };
+}
+
+/**
+ * Stages every NeoForge runtime jar of `libsDir` (`engine-mod/neoforge/build/libs/`) into
+ * `outDir` as `msm_runtime-neoforge-mc-<mc>.jar`, after removing any NeoForge runtime jar an
+ * earlier run staged there. The Fabric and Paper runtimes' jars are left alone; a Fabric jar in
+ * `libsDir` is never taken.
+ *
+ * @returns `{ staged: { version, from, to }[], missing: string[] }`: `missing` lists the
+ *   versions of `versionsDir` (`engine-mod/versions/`) with a `neoforge_version` and no jar.
+ */
+export async function stageNeoForgeRuntimeJars({ libsDir, versionsDir, outDir }) {
+  mkdirSync(outDir, { recursive: true });
+  for (const name of readdirSync(outDir)) {
+    if (STAGED_NEOFORGE.test(name)) rmSync(join(outDir, name), { force: true });
+  }
+  const jars = await newestRuntimeJars(libsDir, 'neoforge');
+  const staged = [];
+  for (const [version, from] of [...jars].sort(([a], [b]) => a.localeCompare(b))) {
+    const to = join(outDir, stagedRuntimeJarName(version, 'neoforge'));
+    copyFileSync(from, to);
+    staged.push({ version, from, to });
+  }
+  const missing = neoforgeVersions(versionsDir).filter((version) => !jars.has(version));
   return { staged, missing };
 }
 
@@ -180,6 +235,29 @@ async function main() {
   if (missing.length > 0) {
     fail(
       `MSM stage-runtime: no msm_runtime jar for Minecraft ${missing.join(', ')} in ${libsDir}; the app is packaged without it. Build it with ./gradlew build -Pmc=<version> in engine-mod/.`,
+    );
+  }
+
+  // The NeoForge runtime (ADR 0159 D4, D6): staged beside the Fabric runtime, checked the same
+  // way, for every version with a NeoForge build.
+  const neoforgeLibsDir = join(engineModDir, 'neoforge', 'build', 'libs');
+  const neoforge = await stageNeoForgeRuntimeJars({
+    libsDir: neoforgeLibsDir,
+    versionsDir: join(engineModDir, 'versions'),
+    outDir,
+  });
+  for (const entry of neoforge.staged) {
+    const expected = `msm_runtime-${version}+mc${entry.version}-neoforge.jar`;
+    if (basename(entry.from) !== expected) {
+      console.warn(
+        `MSM stage-runtime: ${basename(entry.from)} does not match the app version (${expected}).`,
+      );
+    }
+    console.log(`MSM stage-runtime: staged ${entry.from} as ${entry.to}.`);
+  }
+  if (neoforge.missing.length > 0) {
+    fail(
+      `MSM stage-runtime: no NeoForge msm_runtime jar for Minecraft ${neoforge.missing.join(', ')} in ${neoforgeLibsDir}; the app is packaged without it. Build it with ./gradlew -p neoforge build -Pmc=<version> in engine-mod/.`,
     );
   }
 

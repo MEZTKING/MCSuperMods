@@ -141,6 +141,107 @@ describe('packaged runtime jar', () => {
   });
 });
 
+// The NeoForge runtime (ADR 0159 D4, D6; B1411): the same lookup with the loader as a parameter;
+// `engine-mod/neoforge/build/libs/msm_runtime-<version>+mc<mc>-neoforge.jar` in development and
+// `resources/runtime/msm_runtime-neoforge-mc-<mc>.jar` packaged. Neither loader's pattern takes
+// the other's jar.
+describe('the NeoForge runtime jar (B1411)', () => {
+  let neoforgeLibs: string;
+
+  beforeEach(async () => {
+    neoforgeLibs = join(temp, 'engine-mod', 'neoforge', 'build', 'libs');
+    await mkdir(neoforgeLibs, { recursive: true });
+  });
+
+  /** Writes `name` into the NeoForge libs folder with a modification time in seconds. */
+  async function neoforgeJar(name: string, seconds: number, contents = name): Promise<string> {
+    const path = join(neoforgeLibs, name);
+    await writeFile(path, contents);
+    await utimes(path, seconds, seconds);
+    return path;
+  }
+
+  const decode = (bytes: Uint8Array | null) =>
+    bytes === null ? null : new TextDecoder().decode(bytes);
+
+  it('names the staged jar msm_runtime-neoforge-mc-<mc>.jar, the Fabric one unchanged', () => {
+    expect(stagedRuntimeJarName('26.4', 'neoforge')).toBe('msm_runtime-neoforge-mc-26.4.jar');
+    expect(stagedRuntimeJarName('26.4', 'fabric')).toBe('msm_runtime-mc-26.4.jar');
+    expect(stagedRuntimeJarName('26.4')).toBe('msm_runtime-mc-26.4.jar');
+  });
+
+  it('reads the version key of a NeoForge Gradle jar and skips sources and dev jars', () => {
+    expect(runtimeJarVersionKey('msm_runtime-1.5.40+mc26.4-neoforge.jar', 'neoforge')).toBe('26.4');
+    expect(runtimeJarVersionKey('msm_runtime-1.0.0-rc.1+mc26.3-neoforge.jar', 'neoforge')).toBe(
+      '26.3',
+    );
+    expect(isRuntimeJarName('msm_runtime-1.5.40+mc26.4-neoforge-sources.jar', 'neoforge')).toBe(
+      false,
+    );
+    expect(isRuntimeJarName('msm_runtime-1.5.40+mc26.4-neoforge-dev.jar', 'neoforge')).toBe(false);
+    expect(isRuntimeJarName('msm_runtime-neoforge-mc-26.4.jar', 'neoforge')).toBe(false);
+  });
+
+  it('never takes a NeoForge jar for Fabric, nor a Fabric jar for NeoForge', () => {
+    expect(runtimeJarVersionKey('msm_runtime-1.5.40+mc26.4-neoforge.jar')).toBeNull();
+    expect(runtimeJarVersionKey('msm_runtime-1.5.40+mc26.4-neoforge.jar', 'fabric')).toBeNull();
+    expect(isRuntimeJarName('msm_runtime-1.5.40+mc26.4.jar', 'neoforge')).toBe(false);
+    expect(isRuntimeJarName('msm_runtime-1.5.40+mc1.21.11.jar', 'neoforge')).toBe(false);
+    expect(isRuntimeJarName('msm_paper-1.5.40+mc26.3.jar', 'neoforge')).toBe(false);
+    expect(isRuntimeJarName('msm_runtime-mc-26.4.jar', 'neoforge')).toBe(false);
+  });
+
+  it('finds the newest NeoForge jar in development, by loader, in one shared folder too', async () => {
+    await jar('msm_runtime-1.5.40+mc26.4.jar', 5000, 'fabric 26.4');
+    await jar('msm_runtime-1.5.39+mc26.4-neoforge.jar', 1000, 'old neoforge 26.4');
+    const newest = await jar('msm_runtime-1.5.40+mc26.4-neoforge.jar', 2000, 'neoforge 26.4');
+    await jar('msm_runtime-1.5.40+mc26.4-neoforge-sources.jar', 3000);
+    expect(await newestRuntimeJars(libs, 'neoforge')).toEqual(new Map([['26.4', newest]]));
+    expect(await newestRuntimeJar(libs, '26.4', 'neoforge')).toBe(newest);
+    // The Fabric lookup of the same folder is unchanged.
+    expect(await newestRuntimeJar(libs, '26.4')).toBe(join(libs, 'msm_runtime-1.5.40+mc26.4.jar'));
+    // Without devNeoForgeLibsDir (an e2e run's one folder) the NeoForge jar is looked for there.
+    const shared = { isPackaged: false, resourcesPath: resources, devLibsDir: libs };
+    expect(decode(await readRuntimeJar(shared, '26.4', 'neoforge'))).toBe('neoforge 26.4');
+    expect(decode(await readRuntimeJar(shared, '26.4'))).toBe('fabric 26.4');
+  });
+
+  it('reads engine-mod/neoforge/build/libs in development through devNeoForgeLibsDir', async () => {
+    await jar('msm_runtime-1.5.40+mc26.3.jar', 1000, 'fabric 26.3');
+    const neoforge = await neoforgeJar('msm_runtime-1.5.40+mc26.3-neoforge.jar', 1000, 'nf 26.3');
+    const location = {
+      isPackaged: false,
+      resourcesPath: resources,
+      devLibsDir: libs,
+      devNeoForgeLibsDir: neoforgeLibs,
+    };
+    expect(await resolveRuntimeJarPath(location, '26.3', 'neoforge')).toBe(neoforge);
+    expect(decode(await readRuntimeJar(location, '26.3', 'neoforge'))).toBe('nf 26.3');
+    expect(decode(await readRuntimeJar(location, '26.3', 'fabric'))).toBe('fabric 26.3');
+    // A version the NeoForge build has no jar for, and a key that is not a version.
+    expect(await readRuntimeJar(location, '1.21.11', 'neoforge')).toBeNull();
+    expect(await readRuntimeJar(location, '../26.3', 'neoforge')).toBeNull();
+  });
+
+  it('reads resources/runtime/msm_runtime-neoforge-mc-<mc>.jar packaged, never the Fabric one', async () => {
+    await neoforgeJar('msm_runtime-1.5.40+mc26.4-neoforge.jar', 1000, 'dev');
+    const location = {
+      isPackaged: true,
+      resourcesPath: resources,
+      devLibsDir: libs,
+      devNeoForgeLibsDir: neoforgeLibs,
+    };
+    await writeFile(join(resources, 'runtime', 'msm_runtime-mc-26.4.jar'), 'fabric packaged');
+    expect(await readRuntimeJar(location, '26.4', 'neoforge')).toBeNull();
+    await writeFile(join(resources, 'runtime', 'msm_runtime-neoforge-mc-26.4.jar'), 'nf packaged');
+    expect(await resolveRuntimeJarPath(location, '26.4', 'neoforge')).toBe(
+      join(resources, 'runtime', 'msm_runtime-neoforge-mc-26.4.jar'),
+    );
+    expect(decode(await readRuntimeJar(location, '26.4', 'neoforge'))).toBe('nf packaged');
+    expect(decode(await readRuntimeJar(location, '26.4'))).toBe('fabric packaged');
+  });
+});
+
 describe('platform exports.runtimeJar', () => {
   const platform = (runtimeJar?: Parameters<typeof createNodePlatform>[0]['runtimeJar']) =>
     createNodePlatform({
