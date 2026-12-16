@@ -5,12 +5,20 @@
  * elements.
  */
 import type { BedrockAddonFacts, BedrockLowerContext, Element, JsonObject } from '@msm/plugin-api';
-import { builtInTargets, targetById } from '@msm/targets';
+import { targetById } from '@msm/targets';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { lower } from '../src/bedrock/index';
 import { bedrockKey } from '../src/bedrock/words';
+import { targetsWith, targetsWithout } from './targets-with';
 
-const TARGETS = builtInTargets.map((bundle) => bundle.target.id);
+/** Every built-in target with Bedrock add-on facts: the same answers on each. */
+const TARGETS = targetsWith((target) => target.loadBedrockAddonFacts).map(
+  (bundle) => bundle.target.id,
+);
+/** The built-in targets without them (an older target, ADR 0158 D9). */
+const WITHOUT = targetsWithout((target) => target.loadBedrockAddonFacts).map(
+  (bundle) => bundle.target.id,
+);
 const facts: Record<string, BedrockAddonFacts> = {};
 
 beforeAll(async () => {
@@ -211,4 +219,16 @@ describe.each(TARGETS)('sounds on %s', (target) => {
       [undefined, 'minecraft-content'],
     ]);
   });
+});
+
+describe('a target without Bedrock add-on facts', () => {
+  it.runIf(WITHOUT.length > 0).each(WITHOUT)(
+    'has neither add-on nor conversion facts on %s, so no words or sounds are lowered for Bedrock there',
+    (id) => {
+      const target = targetById(id)?.target;
+      expect(target).toBeDefined();
+      expect(target?.loadBedrockAddonFacts).toBeUndefined();
+      expect(target?.loadConversionFacts).toBeUndefined();
+    },
+  );
 });

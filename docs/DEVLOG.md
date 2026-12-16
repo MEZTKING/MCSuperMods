@@ -23534,3 +23534,25 @@ Next
   - the sample mod's leaves sheared: the 1.21.11 lowering refers to `minecraft:tool/can_shear` and `can_silk_touch`, which 1.21.11 lacks (`packages/plugins/blocks-items/src/lowering/types/loot-presets.ts`, `growing-plant.ts`, `multiface.ts`, `dripleaf.ts`);
   - worldgen parity: the fixture needs a 1.21.11 set of dimensions;
   - structures parity: the lowering's block states as bare ids or `id`/`properties`, and the fixture's `all_of`, `any_of` and `height_match` rule tests.
+
+## 2026-12-16 — executor — B1384: the guide, search words and the AI helper for older versions
+
+**What**
+- New guide page `docs/guide/older-versions.md` (Older versions of Minecraft): what an older version is (listed last, never chosen for you, loaded on choice with its loading and failed-load lines), starting on 1.21.11 with the picker's seven "<thing>: not on this older version" lines, what 1.21.11 has (packs at 94.1 and 75.0, Fabric mods, Play, Test in Minecraft and Play without mods, the games, Try it's line), what it has not got (a table from `CHANGES.md` "Left out" and `NOT_YET_THINGS`, with the Paper and Java project sentences, the trades, brewing and "has no …: they are new in a later version" sentences and the converters' left-out and cannot-come sentences), moving down and back up ("What cannot come to Minecraft {v} ({n})", its sentence and summary, the change-set read failure), and Java 21 with the launcher's sentence. Linked from `targets.md` (the versions table, the support line, Moving back), `paper.md` (Versions), the guide's `README.md` and the docs site's sidebar.
+- FX7's sentences ("Your add-on changes <mod> as it is on Modrinth…", **List <mod>'s files from Modrinth**, the downloading line and both refusals) in `bring-in-a-pack-or-mod.md`, "Change a mod without changing its file".
+- Search: six golden queries ("older version", "1.21", "1.21.11", "not on this older version", "what cannot come", "java 21"), each first on every target and setting; "older minecraft version" (B1379) and "move back to an older minecraft" (B825) count the guide's sections as the same answer, with reasons. **New project…** loses B1379's word "older minecraft version": it opens the name-only New mod dialog on the newest release, and the picker is in New project from starter…. Golden first rates before and after (`GOLDEN_REPORT`): 26.4 and 26.3 99.1 % and 98.8 % both times (640 of 646 to 646 of 652; 661 of 669 to 667 of 675), 1.21.11 97.8 % to 97.9 % and 97.6 % to 97.6 % (632 of 646 to 638 of 652; 653 of 669 to 659 of 675); top three 100 % on 26.x as before, 1.21.11 99.5 % and 99.6 % as before. "older version of my mod" (a miss since B1379) has History second instead of third.
+- `docs/reference/older-versions-open-tests.md`: B1384's ten rows gone; nine passed at the base, and `vanilla.test.ts` now counts the vanilla layer against the target's own registries (one entry a sort and path, a floor of 3,900) instead of more than 4,000 (1.21.11 has 3,962).
+- `resourcepack/test/bedrock-words-sounds.test.ts` runs on the targets with Bedrock add-on facts (`test/targets-with.ts`, as the entities plugin's) with a case for a target without them; `entities/test/bedrock-mobs.test.ts` already passed (B1396).
+- `exporters/test/library.test.ts`: the dead "has no data form" reason taken out, with its entry in `library-older-target.test.ts`'s reasons.
+- `CHANGELOG.md` `[Unreleased]`: Minecraft 1.21.11, the move down, the words, FX7, the guide page; New project…'s words under Fixed.
+- Checks: `pnpm lint` and `pnpm typecheck` green; `@msm/app` 9,578 passed, 25 skipped; the resourcepack Bedrock words test 15 of 15; `library-older-target.test.ts` 4 of 4. No e2e spec touched.
+- Sizes, each from an empty `app/out` against a build of the base: first paint 5,704,292 to 5,704,266 (−26), renderer 23,636,531 to 23,636,505 (−26); `dist:dir` and check-size: `app.asar` 36,624,764 (stop line 36,700,160), no violation.
+
+**Decisions**
+- No sentence added to the AI prompt: its truth tests pass and no tool's words changed since the plan (prompt 108,495 characters).
+- The guide is one page of its own rather than a section of `targets.md`, so search finds it by its headings; the moving section is headed "Down to 1.21.11 and back up" so that **Move to another Minecraft version…** stays first for "move my mod to an older minecraft".
+
+**Next**
+- `packages/plugins/entities` fails three 1.21.11 goldens at the base (`mobs-2.test.ts` habits, `villagers.test.ts` trader and trader_own_sound), in no list.
+- "older version of my mod" still finds New project from starter… first (B1379's word); History's many words weigh it down.
+- `library.test.ts` still maps "needs Fabric (B1382)", which no built-in target gives since B1382.

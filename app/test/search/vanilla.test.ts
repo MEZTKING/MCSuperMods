@@ -6,7 +6,7 @@
  */
 
 import { beforeEach, describe, expect, it } from 'vitest';
-import { vanillaLayer } from '../../src/renderer/src/search/sources/vanilla';
+import { VANILLA_REGISTRIES, vanillaLayer } from '../../src/renderer/src/search/sources/vanilla';
 import {
   clearVanillaNames,
   thingNameOf,
@@ -68,7 +68,16 @@ describe.each(TARGET_IDS)('the vanilla layer on %s', (targetId) => {
     );
     expect(new Set(named.entries.map((entry) => entry.id)).size).toBe(named.entries.length);
     const blocks = registries.block?.length ?? 0;
-    expect(named.entries.length).toBeGreaterThan(4000);
+    // One entry per sort and path of the registries read (a block and its item as one), counted
+    // from the target’s own registries: an older version has fewer ids (B1384).
+    const keys = new Set<string>();
+    for (const { registry, sort } of VANILLA_REGISTRIES) {
+      for (const raw of registries[registry] ?? []) {
+        keys.add(`${sort}:${raw.includes(':') ? raw.slice(raw.indexOf(':') + 1) : raw}`);
+      }
+    }
+    expect(keys.size).toBeGreaterThan(3900);
+    expect(named.entries.length).toBe(keys.size);
     expect(named.things.length).toBeGreaterThan(blocks);
     expect(named.things.find((thing) => thing.id === 'minecraft:pig')).toEqual({
       id: 'minecraft:pig',

@@ -10,10 +10,11 @@ This page also says which Minecraft versions MCSuperMods knows and what differs 
 |---|---|---|
 | 26.4 | Release. New mods use it unless you choose otherwise. | `mc-26.4` |
 | 26.3 | Release, the one before. Paper server plugins need it until 26.4 has them. | `mc-26.3` |
+| 1.21.11 | Older version, the last of the 1.21 line. Listed last as "(older version)" and never chosen for you; it has fewer features ([Older versions of Minecraft](older-versions.md)). | `mc-1.21.11` |
 
 A **test version** (a snapshot or pre-release) is a Minecraft version Mojang has not released yet. When MCSuperMods knows one, it follows one particular build of it, and a later MCSuperMods release can move to a newer build or to the release. A test version of Minecraft can change every week, so a mod moved to one may need moving again when MCSuperMods follows the next one. Use a test version to try your content on the coming Minecraft; use a release for mods and packs you share. MCSuperMods knows no test version of the next Minecraft yet.
 
-MCSuperMods supports the newest Minecraft release, the release before it and the next version's test builds. An older release stays supported by the MCSuperMods release that was current with it.
+MCSuperMods supports the newest Minecraft release, the release before it and the next version's test builds, and one older version, 1.21.11, with fewer features ([Older versions of Minecraft](older-versions.md)). Another older release stays supported by the MCSuperMods release that was current with it.
 
 ### Choose the version of a new mod
 
@@ -82,6 +83,8 @@ Moving back to an older version puts back what the move up took away, from the r
 A move made before MCSuperMods kept records cannot be undone in full: the report lists what that move changed by itself, so you can check those things.
 
 A world you opened in a newer Minecraft cannot go back to the older one; your mod can.
+
+Moving a mod down to the older version 1.21.11 lists first **What cannot come to Minecraft 1.21.11**: see [Older versions of Minecraft](older-versions.md#down-to-1-21-11-and-back-up).
 
 ## Mods in a modpack
 

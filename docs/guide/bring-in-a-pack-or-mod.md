@@ -150,6 +150,8 @@ The add-on opens on its page with **Your add-on**:
 - **Changes to <mod>**, each with **Compare with <mod>'s** and **Put <mod>'s back** (one undo step).
 - "A change to how land is made reaches only a world made with your add-on, or the next start of a world already made."
 
+An add-on whose mod is pinned to a file on Modrinth, with no copy of its own, lists the mod's files only when you ask: "Your add-on changes <mod> as it is on Modrinth. MCSuperMods downloads that file to list <mod>'s files here." Press **List <mod>'s files from Modrinth**; nothing is downloaded before. While it downloads, the page says "Downloading <mod> from Modrinth…". The file goes into MCSuperMods' download folder (or is taken from it when it is already there) and is checked against the fingerprint the pin names before it is listed. When it cannot be downloaded: "<mod> could not be downloaded from Modrinth, so its files are not listed.", with Modrinth's own reason after it. When the file is not the pinned one: "The file downloaded from Modrinth is not the one your add-on changes, so its files are not listed."
+
 **Play** puts the mod in MCSuperMods' own game with your add-on's changes above it. **Export** writes the add-on as a data pack and a resource pack for that mod and version; the mod itself is never part of anything you export.
 
 ## A changed copy for my game

@@ -103,6 +103,7 @@ export default defineConfig({
           { text: 'AI pictures', link: '/ai-pictures' },
           { text: 'Drawing pictures', link: '/pictures' },
           { text: 'Moving to a newer Minecraft', link: '/targets' },
+          { text: 'Older versions of Minecraft', link: '/older-versions' },
           { text: 'Plugins', link: '/plugins' },
           { text: 'Looks', link: '/looks' },
           { text: 'Modpacks', link: '/modpacks' },

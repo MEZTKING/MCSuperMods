@@ -6,7 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.38.
+Minecraft 1.21.11, an older version: make a mod for it, move a mod down to it and back up, and play it.
+
+### Added
+
+- **Minecraft 1.21.11 (older version)**: the last release of the 1.21 line, listed last in the version pickers and never chosen for you. New project from starter… makes a mod for it, and each thing it has not got is said under the picker as "<thing>: not on this older version" (Paper server plugins, Export as a Java project, GeckoLib models, Export for Bedrock, Try it's measured blocks and redstone, Put a building in my world, the World designer). It loads only when you choose it, with "Loading Minecraft 1.21.11 (older version)…" meanwhile and a failure said in words. The status bar says "For Minecraft 1.21.11 (older version)".
+- **Data packs, resource packs and Fabric mods on 1.21.11**: pack formats 94.1 and 75.0, the folders and file formats 1.21.11 reads written for you, Fabric Loader 0.20.1 and Fabric API 0.141.7+1.21.11 with MCSuperMods' runtime built for it, and **Play**, **Test in Minecraft** and **Play without mods** on Java 21. Every game type plays there with the advancements and conditions 1.21.11 reads.
+- **Moving a mod down to 1.21.11 and back up** through **Move to another Minecraft version…**: before the report, **What cannot come to Minecraft 1.21.11 (n)** lists each part the older version has not got, with **Show me**. Such a part stays in your mod and is left out only of what you export and play; moving back up puts it back. A setting 1.21.11 does not know is left out with a warning ("… is not on this older version of Minecraft (1.21.11), so it is left out."), a part it cannot take at all with an error ("… so this part cannot come and is left out of the mod.").
+- **What 1.21.11 has not got, in words**: the newer kinds of files (dispense behaviours, trade sets, villager trades made as data, the mobs' sound sets, world clocks and the rest) say "Minecraft 1.21.11 has no …: they are new in a later version, so this one is left out of the mod."; traders and village jobs say their trades are left out; a potion says no brewing stand makes it there; Paper plugins and the Java project name the version that has them.
+- **Change this mod** on a mod pinned to Modrinth lists the mod's files on a press of **List <mod>'s files from Modrinth**, checked against the pin's fingerprint.
+- **The guide** has a page, Older versions of Minecraft, and search finds it by "older version", "1.21", "what cannot come" and "java 21".
+
+### Fixed
+
+- **New project…** is no longer found by "older Minecraft version": it makes a mod on the newest release, and the version picker is in New project from starter….
 
 ## [1.5.38] - 2026-12-15
 

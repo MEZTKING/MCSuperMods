@@ -8,8 +8,7 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 
 | Brief | Open tests | By package |
 |---|---:|---|
-| B1384 | 10 | `@msm/app` 10 |
-| All | 10 | |
+| All | 0 | |
 
 The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 39 more rows (a suite row counts once): B1390 39.
 
@@ -33,45 +32,7 @@ None left (B1377b, 2026-12-16): the app and `tools/check-project` read an older 
 
 ## B1384, search words and the AI helper
 
-### `@msm/app`, `app/test/search/answer-regressions.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| answers from the words reads no taming food from a fox | the search on 1.21.11 finds fewer flows and things (Fabric flows not offered, fewer vanilla names): its golden rates and thresholds on an older version |
-
-### `@msm/app`, `app/test/search/golden.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the fixed query set names only results the search has, on every target | the search on 1.21.11 finds fewer flows and things (Fabric flows not offered, fewer vanilla names): its golden rates and thresholds on an older version |
-| the fixed query set reads the expected answers and behaviours for most queries that have them | the search on 1.21.11 finds fewer flows and things (Fabric flows not offered, fewer vanilla names): its golden rates and thresholds on an older version |
-| the fixed query set meets the bars: mc-1.21.11, names file, sample mod | found by B1394: the library offers the Gear set and Throwable flows only with Fabric and the Make a world flows only with the World designer on 1.21.11 (ADR 0158 D9), so the search there finds fewer flows (`armour` no longer finds Gear set): its golden rates and thresholds on an older version |
-| the fixed query set meets the bars: mc-1.21.11, no names, empty mod | found by B1394: the library offers the Gear set and Throwable flows only with Fabric and the Make a world flows only with the World designer on 1.21.11 (ADR 0158 D9), so the search there finds fewer flows (`armour` no longer finds Gear set): its golden rates and thresholds on an older version |
-
-### `@msm/app`, `app/test/search/misspellings.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| flow titles with one wrong letter finds every flow in the top three in easy, on every target | the search on 1.21.11 finds fewer flows and things (Fabric flows not offered, fewer vanilla names): its golden rates and thresholds on an older version |
-| flow titles with one wrong letter finds every flow in the top three in very-easy, on every target | the search on 1.21.11 finds fewer flows and things (Fabric flows not offered, fewer vanilla names): its golden rates and thresholds on an older version |
-
-### `@msm/app`, `app/test/search/sources.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the static layer on mc-1.21.11 folds one-flow tiles and cards into their flows and keeps choosers apart | the search on 1.21.11 finds fewer flows and things (Fabric flows not offered, fewer vanilla names): its golden rates and thresholds on an older version |
-
-### `@msm/app`, `app/test/search/vanilla.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the vanilla layer on mc-1.21.11 names things from the jar, else from the ids, a block and its item as one | the search on 1.21.11 finds fewer flows and things (Fabric flows not offered, fewer vanilla names): its golden rates and thresholds on an older version |
-
-### `@msm/app`, `app/test/search/host.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the search host finds a flow through the plugins’ words in either spelling | found by B1394: the library offers the Gear set and Throwable flows only with Fabric and the Make a world flows only with the World designer on 1.21.11 (ADR 0158 D9), so the search there finds fewer flows (`armour` no longer finds Gear set): its golden rates and thresholds on an older version |
+None left (B1384, 2026-12-16): the vanilla layer's count is the target's own registries' (an older version has fewer ids); the other nine already passed at B1384's base.
 
 ## B1381, the change set (moved by B1394)
 

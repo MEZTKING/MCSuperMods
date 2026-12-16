@@ -31,7 +31,6 @@ const REASONS: readonly string[] = [
   'a part left out in words',
   // Waiting on a brief, named.
   'needs Fabric (B1382)',
-  "waits for the games' data forms measured on this version",
 ];
 
 const older = builtInTargets.filter((bundle) => bundle.target.support === 'older');

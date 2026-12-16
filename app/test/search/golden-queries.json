@@ -1830,15 +1830,19 @@
       "mode": "very-easy",
       "expect": "command:newProjectFromStarter",
       "top3": ["command:upgradeTarget"],
-      "reason": "B1379 (ADR 0158 D3, D9): an older Minecraft version is chosen where a mod starts from a starter, in New project from starter…'s version picker, which lists it as \"(older version)\" with what it leaves out; moving a mod there is B1396's query."
+      "same": [
+        "guide:older-versions#older-versions-of-minecraft",
+        "guide:older-versions#what-an-older-version-is"
+      ],
+      "reason": "B1379 (ADR 0158 D3, D9): an older Minecraft version is chosen where a mod starts from a starter, in New project from starter…'s version picker, which lists it as \"(older version)\" with what it leaves out; moving a mod there is B1396's query. B1384 (ADR 0158): the guide page Older versions of Minecraft answers this as well as the command: its section on moving down to 1.21.11 and back up (or its opening, for the version picker) counts as found."
     },
     {
       "q": "move back to an older minecraft",
       "class": "plain",
       "mode": "easy",
       "expect": "command:upgradeTarget",
-      "same": ["guide:targets#moving-back"],
-      "reason": "B825 (ADR 0136 D15): the move to a newer Minecraft is found by the words people use for it (update, upgrade, new version, port, move back); a version number is checked apart, from the targets, in move-words.test.ts."
+      "same": ["guide:targets#moving-back", "guide:older-versions#down-to-1-21-11-and-back-up"],
+      "reason": "B825 (ADR 0136 D15): the move to a newer Minecraft is found by the words people use for it (update, upgrade, new version, port, move back); a version number is checked apart, from the targets, in move-words.test.ts. B1384 (ADR 0158): the guide page Older versions of Minecraft answers this as well as the command: its section on moving down to 1.21.11 and back up (or its opening, for the version picker) counts as found."
     },
     {
       "q": "move my mod to an older minecraft",
@@ -1846,6 +1850,50 @@
       "mode": "easy",
       "expect": "command:upgradeTarget",
       "reason": "B1396 (ADR 0158 D7, A6): a mod moves down to an older Minecraft version through Move to another Minecraft version…, which lists the older version as \"(older version)\" and shows what cannot come."
+    },
+    {
+      "q": "older version",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:older-versions#what-an-older-version-is",
+      "same": ["guide:older-versions#older-versions-of-minecraft"],
+      "reason": "B1384 (ADR 0158): the older version, Minecraft 1.21.11, is found by the words people use for it and by the sentences the app says about it; the guide page Older versions of Minecraft answers them."
+    },
+    {
+      "q": "1.21",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:older-versions#older-versions-of-minecraft",
+      "reason": "B1384 (ADR 0158): the older version, Minecraft 1.21.11, is found by the words people use for it and by the sentences the app says about it; the guide page Older versions of Minecraft answers them."
+    },
+    {
+      "q": "1.21.11",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:upgradeTarget",
+      "top3": ["guide:older-versions#down-to-1-21-11-and-back-up"],
+      "reason": "B1384 (ADR 0158): the older version, Minecraft 1.21.11, is found by the words people use for it and by the sentences the app says about it; the guide page Older versions of Minecraft answers them."
+    },
+    {
+      "q": "not on this older version",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:older-versions#what-minecraft-1-21-11-has-not-got",
+      "reason": "B1384 (ADR 0158): the older version, Minecraft 1.21.11, is found by the words people use for it and by the sentences the app says about it; the guide page Older versions of Minecraft answers them."
+    },
+    {
+      "q": "what cannot come",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "guide:older-versions#what-cannot-come",
+      "reason": "B1384 (ADR 0158): the older version, Minecraft 1.21.11, is found by the words people use for it and by the sentences the app says about it; the guide page Older versions of Minecraft answers them."
+    },
+    {
+      "q": "java 21",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:older-versions#play-on-minecraft-1-21-11-with-java-21",
+      "reason": "B1384 (ADR 0158): the older version, Minecraft 1.21.11, is found by the words people use for it and by the sentences the app says about it; the guide page Older versions of Minecraft answers them."
     },
     {
       "q": "make an instance",

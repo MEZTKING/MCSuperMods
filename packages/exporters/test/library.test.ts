@@ -1997,9 +1997,6 @@ function reasonOf(problem: { code: string; message: string }): string {
   if (code === 'older-target.dropped' || code === 'blocks-items.potion-brewing-older') {
     return 'a part left out in words';
   }
-  if (code === 'lowering.failed' && message.includes('has no data form')) {
-    return "waits for the games' data forms measured on this version";
-  }
   return code;
 }
 
