@@ -306,8 +306,10 @@ describe('every example, from 26.4 down to 1.21.11 and back up', () => {
     }
     console.log(`B1381 examples round trip: ${JSON.stringify(counts)}`);
     expect(counts.projects).toBe(folders.length);
-    // Pinned on 2026-12-16 (B1381): every example comes back equal. Down, 52 things cannot come
-    // (folders 1.21.11 lacks and files it cannot hold) and 15 parts are left out; up, nothing is
+    // Pinned on 2026-12-16 (B1381, B1377d): every example comes back equal. Down, 51 things cannot
+    // come (folders 1.21.11 lacks and files it cannot hold; the crop's wild patch comes as
+    // 1.21.11's `random_patch` since B1377d) and 16 parts are left out (B1377c's
+    // `visual/has_sky_occluder` the sixteenth); up, nothing is
     // reported (B1396: a removed loot context set is matched only as a loot table's `type`, so
     // a game round's `"start": "command"` is no longer taken for `minecraft:command`).
     expect(counts).toEqual({
@@ -315,7 +317,7 @@ describe('every example, from 26.4 down to 1.21.11 and back up', () => {
       elements: 1978,
       equal: 193,
       downChanges: 0,
-      cannotCome: { 'older-target.dropped': 15, 'older-target.refused': 52 },
+      cannotCome: { 'older-target.dropped': 16, 'older-target.refused': 51 },
       upProblems: {},
       differences: {},
     });

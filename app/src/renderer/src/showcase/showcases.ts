@@ -44,9 +44,6 @@ export const SHOWCASES: ShowcaseList = Object.freeze([
     sentence: 'A crop you plant, grow and eat.',
     exampleId: 'example_msm_crop',
     make: { type: 'flows', flowIds: ['crop'] },
-    // Its wild patch spreads with the int provider `trapezoid`, which an older version has not
-    // got and refuses in words (B1377), so the example does not lower whole there.
-    wholeOn: (target) => target.support !== 'older',
   },
   {
     id: 'machine',

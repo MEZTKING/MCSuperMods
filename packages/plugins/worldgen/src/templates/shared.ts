@@ -37,8 +37,9 @@ export function ownId(
 /**
  * Whether `target` reads the current formats as they are: false on an older version
  * (`support: 'older'`, ADR 0158 A5), whose converter refuses a template written in a form only
- * the current versions have (a 26.x cave carver, a patch spread with `trapezoid`), so such a
- * template is offered on the current versions only.
+ * the current versions have (a 26.x cave carver), so such a template is offered on the current
+ * versions only. A patch spread with `trapezoid` comes as an older version's `random_patch`
+ * (B1377d).
  */
 export const readsCurrentFormats = (target: TargetFacts): boolean => target.support !== 'older';
 

@@ -200,8 +200,7 @@
   ],
   "library content (mc-1.21.11) > example example_msm_creative_tab loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_msm_crop loads, validates and exports with zero problems": [
-    "a part left out in words",
-    "refused in words: cannot come"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > example example_msm_dune_reed loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_msm_effect loads, validates and exports with zero problems": [],
@@ -690,12 +689,10 @@
   "library content (mc-1.21.11) > wizard creative-tab alternative 4 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard creative-tab minimums loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard crop alternative 1 loads, validates and exports with zero problems": [
-    "a part left out in words",
-    "refused in words: cannot come"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > wizard crop alternative 2 loads, validates and exports with zero problems": [
-    "a part left out in words",
-    "refused in words: cannot come"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > wizard crop alternative 3 loads, validates and exports with zero problems": [
     "a part left out in words"
@@ -704,15 +701,11 @@
     "a part left out in words"
   ],
   "library content (mc-1.21.11) > wizard crop alternative 5 loads, validates and exports with zero problems": [
-    "a part left out in words",
-    "refused in words: cannot come"
+    "a part left out in words"
   ],
-  "library content (mc-1.21.11) > wizard crop alternative 6 loads, validates and exports with zero problems": [
-    "refused in words: cannot come"
-  ],
+  "library content (mc-1.21.11) > wizard crop alternative 6 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard crop minimums loads, validates and exports with zero problems": [
-    "a part left out in words",
-    "refused in words: cannot come"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > wizard custom-command alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard custom-command alternative 2 loads, validates and exports with zero problems": [],

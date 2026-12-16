@@ -251,6 +251,175 @@ const CASES: readonly Case[] = [
     roundTrip: false,
   },
   {
+    name: 'a patch spread with triangles',
+    path: 'data/demo/worldgen/placed_feature/wild_ruby_patch.json',
+    layer: 'datapack',
+    current: {
+      feature: 'demo:wild_ruby',
+      placement: [
+        { type: 'minecraft:rarity_filter', chance: 16 },
+        { type: 'minecraft:in_square' },
+        { type: 'minecraft:heightmap', heightmap: 'WORLD_SURFACE_WG' },
+        { type: 'minecraft:biome' },
+        { type: 'minecraft:count', count: 24 },
+        {
+          type: 'minecraft:offset',
+          x: { type: 'minecraft:trapezoid', min: -5, max: 5, plateau: 0 },
+          y: { type: 'minecraft:trapezoid', min: -2, max: 2, plateau: 0 },
+          z: { type: 'minecraft:trapezoid', min: -5, max: 5, plateau: 0 },
+        },
+        {
+          type: 'minecraft:block_predicate_filter',
+          predicate: { type: 'minecraft:matching_blocks', blocks: 'minecraft:air' },
+        },
+      ],
+    },
+    older: {
+      feature: {
+        type: 'minecraft:random_patch',
+        config: {
+          tries: 24,
+          xz_spread: 5,
+          y_spread: 2,
+          feature: {
+            feature: 'demo:wild_ruby',
+            placement: [
+              {
+                type: 'minecraft:block_predicate_filter',
+                predicate: { type: 'minecraft:matching_blocks', blocks: 'minecraft:air' },
+              },
+            ],
+          },
+        },
+      },
+      placement: [
+        { type: 'minecraft:rarity_filter', chance: 16 },
+        { type: 'minecraft:in_square' },
+        { type: 'minecraft:heightmap', heightmap: 'WORLD_SURFACE_WG' },
+        { type: 'minecraft:biome' },
+      ],
+    },
+    kind: 'converted',
+    sentences: [],
+    roundTrip: true,
+  },
+  {
+    name: 'a patch spread with triangles and an inline feature',
+    path: 'data/demo/worldgen/placed_feature/wild_flower_patch.json',
+    layer: 'datapack',
+    current: {
+      feature: {
+        type: 'minecraft:simple_block',
+        to_place: { type: 'minecraft:simple_state_provider', state: { Name: 'demo:flower' } },
+      },
+      placement: [
+        { type: 'minecraft:count', count: { type: 'minecraft:constant', value: 8 } },
+        {
+          type: 'minecraft:offset',
+          x: { type: 'minecraft:trapezoid', min: -3, max: 3, plateau: 0 },
+          y: { type: 'minecraft:trapezoid', min: 0, max: 0, plateau: 0 },
+          z: { type: 'minecraft:trapezoid', min: -3, max: 3, plateau: 0 },
+        },
+      ],
+    },
+    older: {
+      feature: {
+        type: 'minecraft:random_patch',
+        config: {
+          tries: 8,
+          xz_spread: 3,
+          y_spread: 0,
+          feature: {
+            feature: {
+              type: 'minecraft:simple_block',
+              config: {
+                to_place: {
+                  type: 'minecraft:simple_state_provider',
+                  state: { Name: 'demo:flower' },
+                },
+              },
+            },
+            placement: [],
+          },
+        },
+      },
+      placement: [],
+    },
+    kind: 'converted',
+    sentences: [],
+    roundTrip: false,
+  },
+  {
+    name: 'a spread with triangles checking the biome after the spread',
+    path: 'data/demo/worldgen/placed_feature/biome_after.json',
+    layer: 'datapack',
+    current: {
+      feature: 'demo:wild_ruby',
+      placement: [
+        { type: 'minecraft:count', count: 24 },
+        {
+          type: 'minecraft:offset',
+          x: { type: 'minecraft:trapezoid', min: -5, max: 5, plateau: 0 },
+          y: { type: 'minecraft:trapezoid', min: -2, max: 2, plateau: 0 },
+          z: { type: 'minecraft:trapezoid', min: -5, max: 5, plateau: 0 },
+        },
+        { type: 'minecraft:biome' },
+      ],
+    },
+    older: null,
+    kind: 'refused',
+    sentences: [
+      'A spread of the newer kind "trapezoid" is not on this older version of Minecraft (1.21.11), so this part cannot come and is left out of the mod.',
+    ],
+    roundTrip: false,
+  },
+  {
+    name: 'a spread with a trapezoid that has a plateau',
+    path: 'data/demo/worldgen/placed_feature/plateau.json',
+    layer: 'datapack',
+    current: {
+      feature: 'demo:wild_ruby',
+      placement: [
+        { type: 'minecraft:count', count: 24 },
+        {
+          type: 'minecraft:offset',
+          x: { type: 'minecraft:trapezoid', min: -5, max: 5, plateau: 2 },
+          y: { type: 'minecraft:trapezoid', min: -2, max: 2, plateau: 0 },
+          z: { type: 'minecraft:trapezoid', min: -5, max: 5, plateau: 2 },
+        },
+      ],
+    },
+    older: null,
+    kind: 'refused',
+    sentences: [
+      'A spread of the newer kind "trapezoid" is not on this older version of Minecraft (1.21.11), so this part cannot come and is left out of the mod.',
+    ],
+    roundTrip: false,
+  },
+  {
+    name: 'a spread with triangles of a random count',
+    path: 'data/demo/worldgen/placed_feature/random_count.json',
+    layer: 'datapack',
+    current: {
+      feature: 'demo:wild_ruby',
+      placement: [
+        { type: 'minecraft:count', count: { type: 'minecraft:uniform', min: 4, max: 8 } },
+        {
+          type: 'minecraft:offset',
+          x: { type: 'minecraft:trapezoid', min: -5, max: 5, plateau: 0 },
+          y: { type: 'minecraft:trapezoid', min: -2, max: 2, plateau: 0 },
+          z: { type: 'minecraft:trapezoid', min: -5, max: 5, plateau: 0 },
+        },
+      ],
+    },
+    older: null,
+    kind: 'refused',
+    sentences: [
+      'A spread of the newer kind "trapezoid" is not on this older version of Minecraft (1.21.11), so this part cannot come and is left out of the mod.',
+    ],
+    roundTrip: false,
+  },
+  {
     name: 'a noise',
     path: 'data/demo/worldgen/noise/hills.json',
     layer: 'datapack',

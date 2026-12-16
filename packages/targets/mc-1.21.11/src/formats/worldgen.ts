@@ -561,10 +561,83 @@ function placementDown(value: Json, notes: Notes): Json {
   return settingsDown(value, notes);
 }
 
+/**
+ * The placements that may follow a patch's spread: filters on each try's spot, none of them the
+ * biome check (1.21.11 places a patch's inner placed feature without the top feature that
+ * `biome` needs, README "Patches").
+ */
+const PATCH_FILTERS = new Set([
+  'block_predicate_filter',
+  'surface_relative_threshold_filter',
+  'surface_water_depth_filter',
+]);
+
+/**
+ * How far a 26.x patch spreads along one axis: `n` for a `trapezoid` from -n to n with no
+ * plateau, which draws `nextInt(n + 1) - nextInt(n + 1)` as 1.21.11's `random_patch` does
+ * (both read from the game's own classes, README "Patches", B1377d); otherwise nothing.
+ */
+function triangleSpread(value: Json | undefined): number | undefined {
+  if (!isObject(value) || bare(value.type) !== 'trapezoid') return undefined;
+  const { min, max, plateau } = value;
+  if (typeof max !== 'number' || !Number.isInteger(max) || max < 0) return undefined;
+  return min === -max && plateau === 0 ? max : undefined;
+}
+
+/** A count of whole tries, at least one, written as a number or a constant int provider. */
+function constantCount(value: Json | undefined): number | undefined {
+  const count = isObject(value) && bare(value.type) === 'constant' ? value.value : value;
+  return typeof count === 'number' && Number.isInteger(count) && count >= 1 ? count : undefined;
+}
+
+/**
+ * A 26.x patch as 1.21.11 writes it (B1377d): a constant `count`, then an `offset` whose x, y
+ * and z are triangles (x and z the same), then only {@link PATCH_FILTERS}. 26.x moved 1.21.11's
+ * `random_patch` feature into those placements; both try the count's times, each try drawing x,
+ * y and z in that order and then placing the feature through the filters, so the placements
+ * before the count stay outside and the filters go inside the patch's own placed feature. Any
+ * other shape is not a patch (its `trapezoid` is refused in words by {@link intProviderDown}).
+ */
+function patchDown(value: JsonObject, notes: Notes): Json | undefined {
+  const placement = Array.isArray(value.placement) ? value.placement : [];
+  let end = placement.length;
+  for (; end > 0; end--) {
+    const item = placement[end - 1];
+    if (!isObject(item) || !PATCH_FILTERS.has(bare(item.type))) break;
+  }
+  const offset = placement[end - 1];
+  const count = placement[end - 2];
+  if (!isObject(offset) || bare(offset.type) !== 'offset') return undefined;
+  if (!isObject(count) || bare(count.type) !== 'count') return undefined;
+  const tries = constantCount(count.count);
+  const xz = triangleSpread(offset.x);
+  const y = triangleSpread(offset.y);
+  if (tries === undefined || xz === undefined || y === undefined) return undefined;
+  if (triangleSpread(offset.z) !== xz) return undefined;
+  return {
+    ...value,
+    feature: {
+      type: 'minecraft:random_patch',
+      config: {
+        tries,
+        xz_spread: xz,
+        y_spread: y,
+        feature: {
+          feature: featureRefDown(value.feature ?? '', notes),
+          placement: placement.slice(end).map((item) => placementDown(item, notes)),
+        },
+      },
+    },
+    placement: placement.slice(0, end - 2).map((item) => placementDown(item, notes)),
+  };
+}
+
 /** A placed feature in 1.21.11's form. */
 export function placedFeatureDown(value: Json, notes: Notes): Json {
   if (!isObject(value)) return value;
   noSeaLevel(value, notes);
+  const patch = patchDown(value, notes);
+  if (patch !== undefined) return patch;
   return {
     ...value,
     feature: featureRefDown(value.feature ?? '', notes),
@@ -590,23 +663,62 @@ export function featureUp(value: Json): Json {
   return { type: value.type ?? '', ...config };
 }
 
+/** A 1.21.11 placement modifier in the current form. */
+function placementUp(item: Json): Json {
+  if (!isObject(item)) return item;
+  if (bare(item.type) === 'random_offset')
+    return {
+      type: 'minecraft:offset',
+      x: item.xz_spread ?? 0,
+      y: item.y_spread ?? 0,
+      z: item.xz_spread ?? 0,
+    };
+  return settingsUp(item);
+}
+
+/** A spread of `n` either way as 26.x's triangle (`trapezoid` with no plateau). */
+const triangle = (spread: number): JsonObject => ({
+  type: 'minecraft:trapezoid',
+  min: -spread,
+  max: spread,
+  plateau: 0,
+});
+
+/**
+ * A 1.21.11 patch (an inline `random_patch` whose placed feature is inline too) in 26.x's
+ * placements: the inverse of {@link patchDown}, the game's defaults for a missing number.
+ */
+function patchUp(value: JsonObject): Json | undefined {
+  const patch = value.feature;
+  if (!isObject(patch) || bare(patch.type) !== 'random_patch') return undefined;
+  const config = patch.config;
+  if (!isObject(config) || !isObject(config.feature)) return undefined;
+  const inner = config.feature;
+  if (!Array.isArray(inner.placement)) return undefined;
+  const tries = config.tries ?? 128;
+  const xz = config.xz_spread ?? 7;
+  const y = config.y_spread ?? 3;
+  if (typeof tries !== 'number' || typeof xz !== 'number' || typeof y !== 'number')
+    return undefined;
+  const outer = Array.isArray(value.placement) ? value.placement : [];
+  return {
+    ...value,
+    feature: featureRefUp(inner.feature ?? ''),
+    placement: [
+      ...outer.map(placementUp),
+      { type: 'minecraft:count', count: tries },
+      { type: 'minecraft:offset', x: triangle(xz), y: triangle(y), z: triangle(xz) },
+      ...inner.placement.map(placementUp),
+    ],
+  };
+}
+
 /** A 1.21.11 placed feature in the current form. */
 export function placedFeatureUp(value: Json): Json {
   if (!isObject(value)) return value;
-  const placement = Array.isArray(value.placement)
-    ? value.placement.map((item) => {
-        if (!isObject(item)) return item;
-        const type = bare(item.type);
-        if (type === 'random_offset')
-          return {
-            type: 'minecraft:offset',
-            x: item.xz_spread ?? 0,
-            y: item.y_spread ?? 0,
-            z: item.xz_spread ?? 0,
-          };
-        return settingsUp(item);
-      })
-    : [];
+  const patch = patchUp(value);
+  if (patch !== undefined) return patch;
+  const placement = Array.isArray(value.placement) ? value.placement.map(placementUp) : [];
   return { ...value, feature: featureRefUp(value.feature ?? ''), placement };
 }
 

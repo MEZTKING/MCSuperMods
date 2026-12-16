@@ -29,6 +29,7 @@ Every part left out is one of two problems, worded in `index.ts`:
 | Advancement triggers | `advancement` | `blocks`, `recipes`, `loot_tables` to the singular fields; entity fields as predicates; a damage test's kind test and its `source_entity` and `direct_entity` in 1.21.11's fields (B1398's spike, B1377c); `rewards.loot` as a list | yes | converted |
 | Configured features | `worldgen/configured_feature` | settings flattened beside `type` into `config`; block states as `Name` and `Properties`; block choosers' kinds by their older names; a tree's `below_trunk_provider` to `dirt_provider` (vanilla's soil chooser by id to dirt with `force_dirt` off) | yes | converted |
 | Placed features | `worldgen/placed_feature` | `offset` to `random_offset`; `random_chance` to `rarity_filter` | yes | converted |
+| Patches | `worldgen/placed_feature` | a constant `count`, then an `offset` whose x, y and z are `trapezoid`s from -n to n with no plateau (x and z the same), then only block predicate, surface threshold and water depth filters: as an inline `random_patch` with `tries`, `xz_spread`, `y_spread` and an inline placed feature holding the feature and those filters; the placements before the count stay outside ("Patches" below, B1377d) | yes | converted |
 | Noises | `worldgen/noise` | `base_octave`, `octave_count` and `amplitude_modifiers` to `firstOctave` and `amplitudes` | yes | converted (a newer scaling dropped) |
 | Density functions | `worldgen/density_function`, inline | `input`, `left`, `right` to `argument`, `argument1`, `argument2`; `cache` to `cache_once`; `reciprocal` to `invert`; `gradient` to `y_clamped_gradient`; noise with shifts to `shifted_noise` | yes | converted |
 | Noise settings | `worldgen/noise_settings`, inline in dimensions | `aquifers` to `aquifers_enabled`; no ore veins; `material_rule` to `surface_rule`; `chunk_surface_level` to `preliminary_surface_level`; the noise size from the cell sizes; no `default_block` (26.4) as stone (B1377c) | no | converted |
@@ -51,7 +52,7 @@ Every part left out is one of two problems, worded in `index.ts`:
 | Loot details | `loot_table`, `item_modifier` | an enchanted book's extra trade cost; a score or storage number's fallback | no | dropped |
 | Brewing recipes | `recipe` | brewing as data | | refused |
 | Recipes 1.21.11 cannot hold | `recipe` | a cooking recipe giving more than one item; a transmute recipe with more than one material or keeping the input | | refused |
-| Placements | `worldgen/placed_feature` | `cuboid`, `randomly_selected`; a chance that is not one in a whole number; different east and south offsets; the int provider `trapezoid` | | refused |
+| Placements | `worldgen/placed_feature` | `cuboid`, `randomly_selected`; a chance that is not one in a whole number; different east and south offsets; the int provider `trapezoid` anywhere but a patch's spread (a plateau, unequal ends, a random count, a biome check or other placement after the spread) | | refused |
 | Item components in commands | `function` | a component list the reader cannot read (a macro's `$(name)`) that names a component 1.21.11 lacks or reads differently | | refused |
 | Features | `worldgen/configured_feature` | the feature kinds 26.x added; a sculk patch in the newer settings; a block chooser given by its id or of a kind 1.21.11 lacks; heights from the sea level | | refused |
 | Carvers | `worldgen/configured_carver` | a 26.x cave or canyon carver (count, thickness and room size; 1.21.11 needs `yScale` and `lava_level`) | | refused |
@@ -62,3 +63,34 @@ Every part left out is one of two problems, worded in `index.ts`:
 | Loot | `loot_table`, `item_modifier` | entries of lists of items or several tables; random dyes or potions; a container's loot table by an item change; explorer maps to one structure; a horn from a list; slot sources by id | | refused |
 | Trim materials | `trim_material` | a palette of the mod's own | | refused |
 | Test environments | `test_environment` | `difficulty` and the other kinds 26.x added | | refused |
+
+## Patches
+
+Read on 2026-12-16 (B1377d) with `javap -c` from the Loom-cached merged jars of 1.21.11, 26.3
+and 26.4 (the facts only; no Mojang code copied):
+
+- 26.3 and 26.4 `net.minecraft.util.valueproviders.TrapezoidInt.sample`: when `plateau` is 0 and
+  `max == -min`, it returns `nextInt(max + 1) - nextInt(max + 1)` (the first draw minus the
+  second); otherwise a different sum of draws. Its codec's `min`, `max` and `plateau` are all
+  required. `OffsetPlacement.ofTriangle(xz, y)` (`TrapezoidInt.triangle`) is how 26.x writes a
+  patch's spread.
+- 26.3 and 26.4 `OffsetPlacement.modify`: samples `x`, then `y`, then `z`, and passes on the
+  position moved by them. `RepeatingPlacement` (`count`) passes the same position on its
+  count's times; `FeaturePlacer` runs the placements depth first from a stack, so each try is
+  moved, filtered and placed before the next. There is no `random_patch` feature and no
+  `RandomPatchFeature` class.
+- 1.21.11 `RandomPatchFeature.place`: for each of `tries`, the try's position is the origin
+  moved by `nextInt(xz_spread + 1) - nextInt(xz_spread + 1)`, `nextInt(y_spread + 1) -
+  nextInt(y_spread + 1)` and `nextInt(xz_spread + 1) - nextInt(xz_spread + 1)` (x, y, z in that
+  order), and then its placed feature `feature` is placed there with `PlacedFeature.place`.
+  `RandomPatchConfiguration`: `tries` a positive int (default 128), `xz_spread` and `y_spread`
+  non-negative ints (defaults 7 and 3), `feature` a placed feature (inline or by id).
+- 1.21.11 `PlacedFeature.place` gives its placements no top feature, and `BiomeFilter` throws
+  without one ("Tried to biome check an unregistered feature..."), so a `biome` placement cannot
+  go inside a patch; one after the spread keeps the `trapezoid` refusal.
+
+So a constant count of `tries` followed by a triangle spread of `xz` and `y` draws the same
+numbers in the same order as `random_patch` with those settings, try by try, and the filters
+after the spread act on each try in both. The up converter (B1381's move up) writes the same
+patch back as 26.x's `count` and `offset` with the filters after them.
+

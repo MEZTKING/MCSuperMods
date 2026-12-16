@@ -23457,3 +23457,19 @@ Next
 **Next**
 - Surprise me's one seed with the crop flow still meets the `trapezoid` refusal on 1.21.11 (its row stays under "Moved by B1382"): leave the crop flow out on an older target, or convert `trapezoid` once measured.
 - `resourcepack` `bedrock-words-sounds.test.ts` and `entities` `bedrock-mobs.test.ts` failed on 1.21.11 for missing Bedrock facts at this brief's start and are in no list.
+
+## 2026-12-16 — executor — B1377d: a patch's trapezoid spread on 1.21.11
+
+**What**
+- Read with `javap -c` on the Loom-cached merged jars (facts only, recorded in `packages/targets/mc-1.21.11/src/formats/README.md` "Patches"): 26.3 and 26.4 `TrapezoidInt.sample` returns `nextInt(max + 1) - nextInt(max + 1)` when `plateau` is 0 and `max == -min`; `OffsetPlacement.modify` samples x, y, z in that order; `count` passes the spot on its count's times and `FeaturePlacer` runs each try through to the feature before the next; 26.x has no `random_patch`. 1.21.11 `RandomPatchFeature.place` draws `nextInt(xz + 1) - nextInt(xz + 1)`, then y, then z for each of `tries` and places its placed feature there; `PlacedFeature.place` gives no top feature, so `biome` cannot go inside a patch. The two draw the same numbers in the same order, try by try.
+- `mc-1.21.11/src/formats/worldgen.ts`: a placed feature of a constant `count`, then an `offset` of triangles (x and z the same), then only block predicate, surface threshold and water depth filters becomes an inline `random_patch` (`tries`, `xz_spread`, `y_spread`, an inline placed feature with the feature and the filters); the placements before the count stay outside. `placedFeatureUp` writes it back (B1381's move up). Any other shape keeps the `trapezoid` refusal and its sentence.
+- The crop's Showcase card is shown on 1.21.11 again (`wholeOn` removed for it); the template `placed_feature_patch` is offered there. `app/test/surprise.test.ts` green (13 of 13).
+- Library outcomes and counts re-pinned on 1.21.11: passing 683 to 684, "cannot come" 56 to 50 (the crop example and five crop wizard cases); no 26.x golden moved. `tools/check-project/move-chain.test.ts` re-pinned: refused 52 to 51 (the crop's wild patch), dropped 15 to 16 (already 16 at the base, B1377c's `visual/has_sky_occluder`).
+- Sizes from an empty `app/out` against a build of the base: first paint 5,704,334 to 5,704,292 (−42), renderer 23,632,353 to 23,633,889 (+1,536, the lazy 1.21.11 chunk).
+
+**Decisions**
+- Only filters may follow the spread, so a patch's tail is exact inside 1.21.11's inner placed feature; a `biome` after the spread would throw there and stays refused.
+- The Showcase's `wholeOn` stays as a mechanism with no card using it.
+
+**Next**
+- `tools/check-project/check-project.test.ts` "checks a mirror example with no error but the Fabric mod jar its version has not got" fails at the base too: since B1382 1.21.11 has a Fabric mod jar, so the expected `['Fabric mod jar']` is stale.

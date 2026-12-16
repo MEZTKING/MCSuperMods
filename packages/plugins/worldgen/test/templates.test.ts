@@ -384,15 +384,15 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         .filter((template) => !(template.supports?.(bundle.target) ?? true))
         .map((template) => template.id);
       // The folders the target's game does not read, then the 26.x-only forms an older target
-      // refuses (a cave carver in the newer settings, a patch spread with `trapezoid`).
+      // refuses (a cave carver in the newer settings; a patch spread with `trapezoid` comes as
+      // 1.21.11's `random_patch`, B1377d).
       const missing = ['block_state_provider', 'material_condition', 'material_rule'].filter(
         (registry) =>
           bundle.target.folders.dataSince?.[
             `worldgen/${registry}` as 'worldgen/block_state_provider'
           ] === undefined,
       );
-      const currentOnly =
-        bundle.target.support === 'older' ? ['carver', 'placed_feature_patch'] : [];
+      const currentOnly = bundle.target.support === 'older' ? ['carver'] : [];
       expect(notOffered.sort()).toEqual([...missing, ...currentOnly].sort());
     });
 
