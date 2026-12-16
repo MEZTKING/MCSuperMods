@@ -7,7 +7,8 @@
  * menu has "Play my game", "Play without mods" (ADR 0133 D6, B766: `PlainPlay.tsx`), "Play with
  * friends" (D7, B769: `server-words.ts`, the panel a lazy chunk) and "Start
  * over" (ADR 0116 D1), "New test world", "Restart", "Open the test instance's folder" and
- * "Convert a world…" (ADR 0146 D1, `convertworld/open.ts`). It takes no props: it reads the session and the bridge through
+ * "Convert a world…" (ADR 0146 D1, `convertworld/open.ts`), and for a mod made for both loaders
+ * "Play on NeoForge" or "Play on Fabric", the one Play is not on now (ADR 0159 D6, B1414). It takes no props: it reads the session and the bridge through
  * the Play store ({@link connectPlay}) and renders nothing until the store is connected and a
  * mod is open. The Restart needed dialog and the Prism setup panel open from here. The
  * container carries the state as `data-state` (`checking` before the first status).
@@ -22,6 +23,7 @@ import { openConvertWorld } from '../../convertworld/open';
 import type { SessionSnapshot } from '../../session/project-session';
 import {
   gameRunning,
+  otherPlayLoader,
   PLAY_CONTROL_LABELS,
   type PlayChipState,
   type PlaySession,
@@ -126,6 +128,7 @@ export function PlayControls() {
   const prismPanel = usePlayStore((state) => state.prismPanel);
   const prismMessage = usePlayStore((state) => state.prismMessage);
   const otherLaunchers = usePlayStore((state) => state.otherLaunchers);
+  const chosen = usePlayStore((state) => state.loader);
   const plainProgress = usePlainPlayStore((state) => state.progress);
   const snapshot = useSessionSnapshot(host?.session ?? null);
   const menu = useMenuOpen();
@@ -143,6 +146,9 @@ export function PlayControls() {
   const canReload = status?.canReload === true;
   const hasGame = playGameSettings(snapshot.project) !== null;
   const seed = status?.state === 'game-world' ? (status.seed ?? null) : null;
+  // ADR 0159 D6: a mod made for both loaders plays on the other one from the menu.
+  const other = otherPlayLoader(host.session, chosen);
+  const target = host.session.target;
 
   const words = status?.label ?? PLAY_CONTROL_LABELS.checking;
   const showChip = chipInRow(chip, running_);
@@ -209,6 +215,20 @@ export function PlayControls() {
             )}
             {(!showChip || seed !== null) && (
               <DropdownMenu.Separator className="my-0.5 h-px bg-border" />
+            )}
+            {other !== null && (
+              <MenuItem
+                label={PLAY_CONTROL_LABELS.playOn(other)}
+                testId={`play-menu-play-${other}`}
+                reason={
+                  other === 'neoforge' && target.neoforge === undefined
+                    ? PLAY_CONTROL_LABELS.noNeoForge(target.mcVersion)
+                    : busy
+                      ? PLAIN_PLAY_WORDS.busy
+                      : null
+                }
+                onSelect={() => void store.playOn(other)}
+              />
             )}
             <MenuItem
               label={PLAY_CONTROL_LABELS.playGame}

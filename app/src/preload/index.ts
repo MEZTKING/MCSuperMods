@@ -120,6 +120,7 @@ function playRequest(input: PlayInputOf): PlayInputOf {
                 }),
           },
         }),
+    ...(input.loader === undefined ? {} : { loader: input.loader }),
   };
 }
 
@@ -127,7 +128,17 @@ function playRequest(input: PlayInputOf): PlayInputOf {
 function instanceAction(action: InstanceAction): InstanceAction {
   switch (action.kind) {
     case 'test':
-    case 'game':
+    case 'game': {
+      // ADR 0159 D6 (B1414): the test instance on NeoForge.
+      const loader = action.loader === undefined ? {} : { loader: action.loader };
+      return action.join === undefined
+        ? { kind: action.kind, ...loader }
+        : {
+            kind: action.kind,
+            join: { host: action.join.host, port: action.join.port },
+            ...loader,
+          };
+    }
     case 'plain':
       return action.join === undefined
         ? { kind: action.kind }
@@ -410,23 +421,32 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
       }),
   },
   testInMinecraft: {
-    runModpack: (targetId, jars, mods, name, kept) =>
+    runModpack: (targetId, jars, mods, name, kept, loader) =>
       ipcRenderer.invoke(InvokeChannels.testInMinecraftRunModpack, {
         targetId,
         jars,
         mods,
         ...(name === undefined ? {} : { name }),
         ...(kept === undefined || kept.length === 0 ? {} : { kept }),
+        ...(loader === undefined ? {} : loader),
       }),
-    status: (targetId) => ipcRenderer.invoke(InvokeChannels.testInMinecraftStatus, { targetId }),
-    createInstance: (targetId) =>
-      ipcRenderer.invoke(InvokeChannels.testInMinecraftCreateInstance, { targetId }),
-    run: (targetId, modId, data, changed) =>
+    status: (targetId, loader) =>
+      ipcRenderer.invoke(InvokeChannels.testInMinecraftStatus, {
+        targetId,
+        ...(loader === undefined ? {} : { loader }),
+      }),
+    createInstance: (targetId, loader) =>
+      ipcRenderer.invoke(InvokeChannels.testInMinecraftCreateInstance, {
+        targetId,
+        ...(loader === undefined ? {} : { loader }),
+      }),
+    run: (targetId, modId, data, changed, loader) =>
       ipcRenderer.invoke(InvokeChannels.testInMinecraftRun, {
         targetId,
         modId,
         data,
         ...(changed === undefined ? {} : { changed }),
+        ...(loader === undefined ? {} : { loader }),
       }),
     pickLauncherProgram: (launcher) =>
       ipcRenderer.invoke(InvokeChannels.testInMinecraftPickLauncherProgram, { launcher }),
@@ -435,7 +455,11 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
     get: (assetPath, size) => ipcRenderer.invoke(InvokeChannels.thumbnailsGet, { assetPath, size }),
   },
   play: {
-    status: (targetId) => ipcRenderer.invoke(InvokeChannels.playStatus, { targetId }),
+    status: (targetId, loader) =>
+      ipcRenderer.invoke(InvokeChannels.playStatus, {
+        targetId,
+        ...(loader === undefined ? {} : { loader }),
+      }),
     play: (input) => ipcRenderer.invoke(InvokeChannels.playPlay, playRequest(input)),
     reload: (input) =>
       ipcRenderer.invoke(InvokeChannels.playReload, {
@@ -444,6 +468,7 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
         outputs: input.outputs.map(outputFile),
         ...(input.jar === undefined ? {} : { jar: input.jar }),
         ...(input.names === undefined ? {} : { names: { ...input.names } }),
+        ...(input.loader === undefined ? {} : { loader: input.loader }),
       }),
     restart: (input) => ipcRenderer.invoke(InvokeChannels.playRestart, playRequest(input)),
     runFunction: (input) =>
@@ -452,6 +477,7 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
         function: input.function,
         dimension: input.dimension,
         position: [input.position[0], input.position[1], input.position[2]],
+        ...(input.loader === undefined ? {} : { loader: input.loader }),
       }),
     measure: (input) =>
       ipcRenderer.invoke(InvokeChannels.playMeasure, {
@@ -459,14 +485,20 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
         seconds: input.seconds,
         compareWithout: input.compareWithout,
         trace: input.trace,
+        ...(input.loader === undefined ? {} : { loader: input.loader }),
       }),
-    measureResult: (targetId, seq) =>
-      ipcRenderer.invoke(InvokeChannels.playMeasureResult, { targetId, seq }),
-    newWorld: (targetId, namespace, kind) =>
+    measureResult: (targetId, seq, loader) =>
+      ipcRenderer.invoke(InvokeChannels.playMeasureResult, {
+        targetId,
+        seq,
+        ...(loader === undefined ? {} : { loader }),
+      }),
+    newWorld: (targetId, namespace, kind, loader) =>
       ipcRenderer.invoke(InvokeChannels.playNewWorld, {
         targetId,
         namespace,
         ...(kind === undefined ? {} : { kind }),
+        ...(loader === undefined ? {} : { loader }),
       }),
     onStatus(listener) {
       const handler = (_event: IpcRendererEvent, status: unknown): void => {

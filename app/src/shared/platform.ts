@@ -952,10 +952,15 @@ export type LaunchableLauncher = 'prism' | 'multimc';
 
 /** What Test in Minecraft would do for a target, read before running it. */
 export interface TestInMinecraftStatus {
-  /** The target's Minecraft version and Fabric versions. */
+  /**
+   * The target's Minecraft version and Fabric versions; on NeoForge (`modLoader`) `loader` is the
+   * pinned NeoForge build and `api` is empty.
+   */
   mcVersion: string;
   loader: string;
   api: string;
+  /** The mod loader the status was read for (ADR 0159 D6); absent: Fabric. */
+  modLoader?: PlayLoader;
   /** The selected game location, or `null` when there is none. */
   location: GameLocationView | null;
   /** `launch`: install and start the launcher; `install-only`; `blocked`. */
@@ -1060,6 +1065,11 @@ export type PlayWorldKind = 'test' | 'game';
 /** What Play (and Restart) needs from the renderer. */
 export interface PlayInput {
   targetId: string;
+  /**
+   * The mod loader to play on (ADR 0159 D6, B1414): `neoforge` uses the NeoForge test instance
+   * `MCSuperMods Test NeoForge (<mc>)` and `jar` is the NeoForge mod jar. Absent: Fabric.
+   */
+  loader?: PlayLoader;
   modId: string;
   /** The content jar, built as the export dialog's defaults. */
   jar: Uint8Array;
@@ -1110,9 +1120,17 @@ export interface TestInMinecraftChangedCopy {
   replaces: string;
 }
 
+/**
+ * A mod loader Play, Reload and Measure in Minecraft run on (ADR 0159 D6). Each has its own test
+ * instance; the dev mode's files are the same on both.
+ */
+export type PlayLoader = 'fabric' | 'neoforge';
+
 /** What Reload needs from the renderer. */
 export interface ReloadInput {
   targetId: string;
+  /** The loader the game was played on; absent: the one Play last used for the target. */
+  loader?: PlayLoader;
   modId: string;
   /** The lowered project's files, the same set and lowering as at Play. */
   outputs: PlayOutputFile[];
@@ -1251,6 +1269,8 @@ export type PlayGameState =
 /** The Play status, read by main from the managed instance's `status.json`. */
 export interface PlayStatus {
   targetId: string;
+  /** `neoforge` for the NeoForge test instance's status (ADR 0159 D6); absent: Fabric. */
+  loader?: PlayLoader;
   mcVersion: string;
   /** `MCSuperMods Test (<mc>)`. */
   instanceName: string;
@@ -1302,6 +1322,8 @@ export interface PlayPlayer {
 /** A building's function and where Play's game runs it (ADR 0145 D11). */
 export interface PlayRunFunctionInput {
   targetId: string;
+  /** The loader whose test instance runs it; absent: the one Play last used for the target. */
+  loader?: PlayLoader;
   /** `<namespace>:build/...` of the project's namespaces (a turned building is its own function). */
   function: string;
   /** The dimension's id, for example `minecraft:overworld`. */
@@ -1316,6 +1338,8 @@ export interface PlayRunFunctionInput {
  */
 export interface PlayMeasureInput {
   targetId: string;
+  /** The loader whose test instance measures; absent: the one Play last used for the target. */
+  loader?: PlayLoader;
   /** How long each reading lasts: a whole number of 5 to 30 seconds. */
   seconds: number;
   /** Read the ticks a second time with the project's tick functions paused. */
@@ -1380,8 +1404,12 @@ export interface PlayMeasureReport {
 
 /** One-click Play and Reload (ADR 0084), served by main. */
 export interface PlayPlatform {
-  /** The managed instance and the game for `targetId`; also makes it the polled target. */
-  status(targetId: string): Promise<PlayStatus>;
+  /**
+   * The managed instance and the game for `targetId`; also makes it the polled target. `loader`
+   * names the test instance (Fabric's or NeoForge's, ADR 0159 D6) and is remembered for the
+   * calls that name none; absent: the one Play last used for the target, else Fabric.
+   */
+  status(targetId: string, loader?: PlayLoader): Promise<PlayStatus>;
   /**
    * Saves nothing (the renderer saves first): creates the managed instance when missing,
    * installs the jar and Fabric API, writes the dev files and starts Prism Launcher. When the
@@ -1396,7 +1424,12 @@ export interface PlayPlatform {
    * Renames `saves/msm-test-<namespace>` (or, with `kind` `game`, Play my game's
    * `msm-game-<namespace>`: "Start over") to `...-old-<n>`; the next Play creates a fresh world.
    */
-  newWorld(targetId: string, namespace: string, kind?: PlayWorldKind): Promise<TestWorldResult>;
+  newWorld(
+    targetId: string,
+    namespace: string,
+    kind?: PlayWorldKind,
+    loader?: PlayLoader,
+  ): Promise<TestWorldResult>;
   /**
    * Asks the running game to run a building's function at a spot (ADR 0145 D11): writes a
    * `run_function` request and answers its `seq`; the game's answer comes in
@@ -1417,7 +1450,11 @@ export interface PlayPlatform {
    * The measure answered with `seq`, read from the test instance's `msm-dev/measure.json` and
    * checked; `null` when there is none, it is another measure's, another version's or malformed.
    */
-  measureResult?(targetId: string, seq: number): Promise<PlayMeasureReport | null>;
+  measureResult?(
+    targetId: string,
+    seq: number,
+    loader?: PlayLoader,
+  ): Promise<PlayMeasureReport | null>;
   /** Subscribes to status changes (every second while a window is focused, and after each operation). */
   onStatus(listener: (status: PlayStatus) => void): () => void;
 }
@@ -1436,10 +1473,13 @@ export interface InstanceServerAddress {
  * own requests, never by a path from the renderer.
  */
 export type InstanceAction =
-  /** Play and Test in Minecraft: the test world in the test instance. */
-  | { kind: 'test'; join?: InstanceServerAddress }
+  /**
+   * Play and Test in Minecraft: the test world in the test instance (NeoForge's with `loader`,
+   * ADR 0159 D6).
+   */
+  | { kind: 'test'; join?: InstanceServerAddress; loader?: PlayLoader }
   /** Play my game: the game world in the test instance. */
-  | { kind: 'game'; join?: InstanceServerAddress }
+  | { kind: 'game'; join?: InstanceServerAddress; loader?: PlayLoader }
   /**
    * A game that plays without mods, in the Plain instance (its world:
    * {@link InstancePlainRequest}), or joining a server without mods (a local Paper server, B789).
@@ -1723,7 +1763,7 @@ export type LocalServerState =
   | 'crashed';
 
 /** The server software of a local server: Fabric's, or Paper (ADR 0134 D7, B789). */
-export type LocalServerSoftware = 'fabric' | 'paper';
+export type LocalServerSoftware = 'fabric' | 'paper' | 'neoforge';
 
 /** The game's Paper plugin the renderer built (the `paper-plugin` exporter's jar). */
 export interface LocalServerPlugin {
@@ -1740,7 +1780,9 @@ export interface LocalServerRequest {
   jars: InstanceJar[];
   /**
    * The server software (default `fabric`). A Paper server runs the target's pinned Paper build
-   * with {@link plugin} and no mods; players join it without mods (B789).
+   * with {@link plugin} and no mods; players join it without mods (B789). A NeoForge server
+   * (ADR 0159 D6, B1414) runs the target's pinned NeoForge build, installed by its installer,
+   * with the NeoForge mod jar in {@link jars}.
    */
   software?: LocalServerSoftware;
   /** The game's Paper plugin; needed when `software` is `paper`. */
@@ -1820,6 +1862,13 @@ export interface LocalServerPlatform {
   log(since: number): Promise<LocalServerLog>;
   /** Subscribes to status changes; returns an unsubscribe function. */
   onStatus(listener: (status: LocalServerStatus) => void): () => void;
+}
+
+/** A NeoForge modpack's loader for its test (ADR 0159 D6, B1414). */
+export interface ModpackTestLoader {
+  loader: 'neoforge';
+  /** The modpack's own NeoForge build, when it came with one. */
+  neoforge?: string;
 }
 
 /** One remembered modpack (ADR 0046 D2). */
@@ -2666,12 +2715,13 @@ export interface PlatformAdapter {
   } & Partial<ModpackBringInPlatform>;
   testInMinecraft: {
     /** What a run would do with the selected location. */
-    status(targetId: string): Promise<TestInMinecraftStatus>;
+    status(targetId: string, loader?: PlayLoader): Promise<TestInMinecraftStatus>;
     /**
-     * Creates (or updates) the managed Prism instance `MCSuperMods Test (<mc version>)`, makes
-     * it the install target and returns the new status.
+     * Creates (or updates) the managed Prism instance `MCSuperMods Test (<mc version>)` (with
+     * `loader` `neoforge`, `MCSuperMods Test NeoForge (<mc version>)`), makes it the install
+     * target and returns the new status.
      */
-    createInstance(targetId: string): Promise<TestInMinecraftStatus>;
+    createInstance(targetId: string, loader?: PlayLoader): Promise<TestInMinecraftStatus>;
     /**
      * Installs `data` as `mods/<modId>.jar` (replacing only a copy MSM installed), makes sure
      * Fabric API is present (downloaded and checked when missing) and starts the launcher
@@ -2686,6 +2736,11 @@ export interface PlatformAdapter {
        * content jar in place of the mod, never with the mod's own file `replaces` beside it.
        */
       changed?: TestInMinecraftChangedCopy,
+      /**
+       * `neoforge`: `data` is the NeoForge mod jar, no Fabric API goes in, and the official
+       * launcher gets NeoForge through its pinned installer first (ADR 0159 D6, B1414).
+       */
+      loader?: PlayLoader,
     ): Promise<TestInMinecraftResult>;
     /**
      * Installs every member jar as `mods/<modId>.jar` and every extra mod (downloaded once,
@@ -2705,6 +2760,11 @@ export interface PlatformAdapter {
        * into the modpack's own instance at their paths; never into another game folder.
        */
       kept?: ModpackKeptBytes[],
+      /**
+       * A NeoForge modpack (ADR 0159 D6, B1414): its own instance runs NeoForge (the modpack's
+       * own build when it came with one) with no Fabric API; it needs Prism Launcher.
+       */
+      loader?: ModpackTestLoader,
     ): Promise<ModpackTestResult>;
     /** Asks for a launcher program and stores it; returns its path, or `null` when cancelled. */
     pickLauncherProgram(launcher: LaunchableLauncher): Promise<string | null>;

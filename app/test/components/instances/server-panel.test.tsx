@@ -7,6 +7,7 @@ import ServerPanel, {
   isOwnServer,
   type PlayWithFriendsHost,
 } from '../../../src/renderer/src/components/instances/ServerPanel';
+import { NEOFORGE_SERVER_WORDS } from '../../../src/renderer/src/components/instances/server-neoforge-words';
 import {
   closePlayWithFriends,
   MINECRAFT_EULA_URL,
@@ -29,8 +30,10 @@ import type {
   LocalServerPlatform,
   LocalServerRequest,
   LocalServerResult,
+  LocalServerSoftware,
   LocalServerState,
   LocalServerStatus,
+  PlayLoader,
 } from '../../../src/shared/platform';
 import { expectPlain } from '../plain-sweep';
 import { fakeBridge, fakeSession, JAR } from '../play-fixtures';
@@ -81,14 +84,16 @@ function stubServer(targetId: string, options: StubOptions = {}) {
   const serverOf = (
     owner: string,
     eula: boolean,
-    software: 'fabric' | 'paper' = 'fabric',
+    software: LocalServerSoftware = 'fabric',
   ): LocalServerStatus['server'] => ({
-    folder: software === 'paper' ? `${owner}-26.3-paper` : `${owner}-26.3`,
+    folder: software === 'fabric' ? `${owner}-26.3` : `${owner}-26.3-${software}`,
     name:
       software === 'paper'
         ? `MCSuperMods Paper Server ${owner} (26.3)`
-        : `MCSuperMods Server ${owner} (26.3)`,
-    ...(software === 'paper' ? { software } : {}),
+        : software === 'neoforge'
+          ? `MCSuperMods NeoForge Server ${owner} (26.3)`
+          : `MCSuperMods Server ${owner} (26.3)`,
+    ...(software === 'fabric' ? {} : { software }),
     targetId,
     mcVersion: '26.3',
     owner,
@@ -835,6 +840,160 @@ describe('a Paper server (B789)', () => {
     } as LocalServerStatus;
     expect(isOwnServer(status, 'demo', 'mc-26.3')).toBe(true);
     expect(isOwnServer(status, 'demo', 'mc-26.3', 'paper')).toBe(true);
+    expect(isOwnServer(status, 'demo', 'mc-26.3', 'fabric')).toBe(false);
+  });
+});
+
+describe('a NeoForge server (ADR 0159 D6, B1414)', () => {
+  const NEOFORGE_JAR = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 9, 9]);
+
+  /** The fake session of a mod made for `loaders`, on a target with (or without) NeoForge. */
+  function neoforgeHost(
+    stub: Stub,
+    options: { loaders?: string[]; build?: boolean; ask?: boolean } = {},
+  ) {
+    const f = hostFor(stub, { ...(options.ask === undefined ? {} : { ask: options.ask }) });
+    const base = f.session;
+    const buildModJar = vi.fn(async (loader: 'fabric' | 'neoforge') =>
+      loader === 'neoforge'
+        ? { report: { problems: [] }, modId: 'demo', data: NEOFORGE_JAR }
+        : base.buildContentJar(),
+    );
+    const session = Object.create(base) as typeof base & {
+      buildModJar: typeof buildModJar;
+      playLoaders: () => PlayLoader[];
+    };
+    // As the session reads the mod's `msm.loaders`.
+    session.playLoaders = () => (options.loaders ?? ['fabric', 'neoforge']) as PlayLoader[];
+    const project = base.snapshot.project;
+    Object.defineProperty(session, 'snapshot', {
+      get: () => ({
+        ...base.snapshot,
+        project:
+          project === null
+            ? null
+            : {
+                ...project,
+                settings: { 'msm.loaders': options.loaders ?? ['fabric', 'neoforge'] },
+              },
+      }),
+    });
+    Object.defineProperty(session, 'target', {
+      get: () => ({
+        id: base.target.id,
+        mcVersion: '26.3',
+        ...(options.build === false ? {} : { neoforge: 'beta' }),
+      }),
+    });
+    session.buildModJar = buildModJar as never;
+    const host: PlayWithFriendsHost = { ...f.host, session: session as never };
+    return { ...f, host, buildModJar };
+  }
+
+  it('offers NeoForge beside Fabric, says where NeoForge comes from and runs the NeoForge jar', async () => {
+    const stub = stubServer('mc-26.3');
+    const f = neoforgeHost(stub);
+    const { body } = renderPanel(f.host);
+    const user = userEvent.setup();
+    await waitFor(() => expect(view()).toBe('offer'));
+    expect(f.buildModJar).toHaveBeenCalledWith('neoforge');
+    expect(screen.getByTestId('server-software').getAttribute('data-software')).toBe('fabric');
+
+    await user.click(screen.getByTestId('server-software-neoforge'));
+    await waitFor(() =>
+      expect(screen.getByTestId('server-software').getAttribute('data-software')).toBe('neoforge'),
+    );
+    await waitFor(() => expect(view()).toBe('offer'));
+    expect(screen.getByTestId('server-offer').textContent).toContain(
+      NEOFORGE_SERVER_WORDS.made('MCSuperMods NeoForge Server demo (26.3)'),
+    );
+    expect(screen.getByTestId('server-neoforge-downloads').textContent).toBe(
+      NEOFORGE_SERVER_WORDS.downloads,
+    );
+    expect(screen.getByTestId('server-make').textContent).toBe(NEOFORGE_SERVER_WORDS.make);
+    expectPlain(body);
+
+    await user.click(screen.getByTestId('server-make'));
+    await waitFor(() => expect(view()).toBe('eula'));
+    expect(stub.prepare.mock.calls[0]?.[0]).toEqual({
+      targetId: 'mc-26.3',
+      project: { namespace: 'demo', modId: 'demo', playsWithoutMods: false },
+      jars: [{ modId: 'demo', data: NEOFORGE_JAR }],
+      software: 'neoforge',
+    });
+    expect(screen.getByTestId('server-neoforge-downloads')).toBeTruthy();
+
+    await user.click(screen.getByTestId('server-eula-tick'));
+    await user.click(screen.getByTestId('server-start'));
+    await waitFor(() => expect(screen.getByTestId('server-state').textContent).toBe('Running'));
+    expect(stub.start.mock.calls[0]?.[0].software).toBe('neoforge');
+    expect(screen.getByTestId('server-same-mods').textContent).toBe(NEOFORGE_SERVER_WORDS.sameMods);
+    expectPlain(body);
+
+    // Join opens the NeoForge test instance.
+    await user.click(screen.getByTestId('server-join'));
+    await waitFor(() => expect(f.launch).toHaveBeenCalledTimes(1));
+    expect(f.launch.mock.calls[0]?.[0]).toEqual({
+      targetId: 'mc-26.3',
+      action: { kind: 'test', join: { host: '127.0.0.1', port: 25565 }, loader: 'neoforge' },
+      project: { namespace: 'demo', modId: 'demo', playsWithoutMods: false },
+    });
+  });
+
+  it('starts on NeoForge alone for a mod made only for NeoForge, without a Fabric jar', async () => {
+    const stub = stubServer('mc-26.3');
+    const f = neoforgeHost(stub, { loaders: ['neoforge'] });
+    renderPanel(f.host);
+    await waitFor(() => expect(view()).toBe('offer'));
+    expect(f.session.buildContentJar).not.toHaveBeenCalled();
+    // One software only: no choice to make.
+    expect(screen.queryByTestId('server-software')).toBeNull();
+    expect(screen.getByTestId('server-make').textContent).toBe(NEOFORGE_SERVER_WORDS.make);
+  });
+
+  it('greys NeoForge with the reason on a target without a NeoForge build', async () => {
+    const stub = stubServer('mc-26.3');
+    const f = neoforgeHost(stub, { build: false });
+    renderPanel(f.host);
+    await waitFor(() => expect(view()).toBe('offer'));
+    expect(f.buildModJar).not.toHaveBeenCalled();
+    const choice = screen.getByTestId('server-software-neoforge') as HTMLInputElement;
+    expect(choice.disabled).toBe(true);
+    expect(screen.getByTestId('server-software').textContent).toContain(
+      'NeoForge has no build for Minecraft 26.3 yet.',
+    );
+
+    cleanup();
+    const only = neoforgeHost(stubServer('mc-26.3'), { loaders: ['neoforge'], build: false });
+    renderPanel(only.host);
+    await waitFor(() => expect(view()).toBe('failed'));
+    expect(screen.getByTestId('server-failed').textContent).toBe(
+      'NeoForge has no build for Minecraft 26.3 yet.',
+    );
+  });
+
+  it('tells a NeoForge server apart from the Fabric one of the same mod', () => {
+    const status = {
+      state: 'stopped',
+      label: 'Stopped',
+      server: {
+        folder: 'demo-26.3-neoforge',
+        name: 'MCSuperMods NeoForge Server demo (26.3)',
+        software: 'neoforge',
+        targetId: 'mc-26.3',
+        mcVersion: '26.3',
+        owner: 'demo',
+        port: 25565,
+        eulaAccepted: true,
+        path: '/s',
+      },
+      java: null,
+      progress: null,
+      message: null,
+      addresses: [],
+      logSeq: 0,
+    } as LocalServerStatus;
+    expect(isOwnServer(status, 'demo', 'mc-26.3', 'neoforge')).toBe(true);
     expect(isOwnServer(status, 'demo', 'mc-26.3', 'fabric')).toBe(false);
   });
 });

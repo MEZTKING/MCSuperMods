@@ -354,6 +354,54 @@ describe('the round trip: reader, review, the modpack folder, the writer', () =>
   });
 });
 
+describe('a brought-in NeoForge modpack, end to end (ADR 0159 D7, B1414)', () => {
+  it("crosses the channel to main, which keeps its loader and its own build in the modpack's view and file", async () => {
+    const neo = targets.find((entry) => entry.neoforge !== undefined);
+    if (neo === undefined) throw new Error('No version with NeoForge');
+    const build = '99.0.1-beta';
+    const bytes = packOf({ minecraft: neo.mcVersion, neoforge: build }, [STONE]);
+    const path = join(temp, 'neo.mrpack');
+    await writeFile(path, bytes);
+    const jobs = createBringInJobs();
+    try {
+      const opened = await jobs.run({ type: 'open', path, name: 'neo.mrpack', modpack: true });
+      if (!opened.ok || opened.opened.modpack === undefined) throw new Error('not opened');
+      const index = opened.opened.modpack;
+      const review = reviewModpack(index, ready(index), found);
+      const folder = join(temp, 'Neo brought in');
+      await mkdir(folder);
+      const service = createModpackService({
+        settings: {
+          modpackRoots: async () => [folder],
+          addModpackRoot: async () => [folder],
+          removeModpackRoot: async () => [folder],
+        },
+        pickDirectory: async () => folder,
+        writeFileAtomic,
+        caseInsensitive: false,
+        cacheDir: join(temp, 'downloads'),
+        copyKept: (request) => jobs.run({ type: 'modpackKept', ...request }),
+      });
+      const request = modpackBringInRequest(review, opened.opened.handle, new Set());
+      const channel = ipcContract[InvokeChannels.modpacksBringIn];
+      expect(channel.request.parse(request)).toEqual(request);
+      const answer = await service.bringIn(request);
+      if (!answer.ok) throw new Error(answer.reason);
+      expect(channel.response.parse(answer)).toEqual(answer);
+      expect(answer.view.modpack).toMatchObject({
+        loader: 'neoforge',
+        neoforge: build,
+        targetId: neo.id,
+      });
+      const file = JSON.parse(await readFile(join(folder, 'msm.modpack.json'), 'utf8'));
+      expect(file).toMatchObject({ loader: 'neoforge', neoforge: build });
+      expect(file).not.toHaveProperty('fabricLoader');
+    } finally {
+      await jobs.closeAll();
+    }
+  });
+});
+
 describe("the modpack's own Fabric Loader (ADR 0151 F19, B1351)", () => {
   /** Brings a made-up pack naming `loader` in through main's service, then exports it. */
   const bringInAndExport = async (loader: string) => {

@@ -182,8 +182,11 @@ export type RunAction =
       resourcePacks?: RecipePack[];
       loader?: RecipeModLoader;
     }
-  /** A local server for the project. */
-  | { kind: 'server'; world?: RecipeWorldSource };
+  /**
+   * A local server for the project; `loader: 'neoforge'` makes a NeoForge server with the content
+   * jar alone (ADR 0159 D6, B1414).
+   */
+  | { kind: 'server'; world?: RecipeWorldSource; loader?: RecipeModLoader };
 
 /** The project's facts a recipe needs. */
 export interface RecipeProjectFacts {
@@ -519,16 +522,17 @@ export function recipeFor(
       };
     }
     case 'server': {
-      const fabric = fabricOf(target);
+      // The Fabric server launcher runs every local server (ADR 0133 D7), NeoForge's server one
+      // asked for with `loader` (ADR 0159 D6). A game that plays without mods gets none, so
+      // friends without mods can join it.
+      const { loader, api } = modLoaderOf(action.loader, target);
       return {
         ...base,
         purpose: 'server',
         owner: ns,
-        // The Fabric server launcher runs every local server (ADR 0133 D7). A game that plays
-        // without mods gets none, so friends without mods can join it.
-        loader: { kind: 'fabric', version: fabric.loader },
+        loader,
         place: { kind: 'server', owner: ns, name: serverBaseName(ns, target.mcVersion) },
-        mods: project.playsWithoutMods ? [] : [contentMod(project.modId), fabricApiMod(fabric.api)],
+        mods: project.playsWithoutMods ? [] : [contentMod(project.modId), ...api],
         resourcePacks: [],
         world: action.world === undefined ? null : world(action.world),
         join: null,

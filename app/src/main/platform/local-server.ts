@@ -26,6 +26,14 @@
  * request without the plugin (`server.no-plugin`, the game does not export for Paper) are said
  * in words before anything is written.
  *
+ * A NeoForge server (`software: 'neoforge'`, ADR 0159 D6, B1414) holds the NeoForge mod jar in
+ * `mods/` and NeoForge's own files from the target's pinned installer: `start` downloads the
+ * installer once (checked by SHA-256) and runs its server install in the folder after the EULA
+ * tick (`neoforge-installer.ts`), then starts the server from the installer's arguments file. A
+ * NeoForge server whose mods fail to load logs "Failed to start FML" and never exits (B1400 S6):
+ * the line ends it, and so does a start that has not reached `Done (` within
+ * {@link NEOFORGE_START_TIMEOUT_MS}, each with its words.
+ *
  * The log is kept in memory, capped at `LOCAL_SERVER_LOG_MAX` lines. Every answer is
  * `{ ok: false, code, message }` on failure, never a throw, as Play's.
  *
@@ -89,6 +97,7 @@ import type {
   LocalServerStatus,
 } from '../../shared/platform';
 import { builtInRecipeFacts, failure, failureOf } from './instances';
+import type { RunJava } from './neoforge-installer';
 import type { SettingsStore } from './settings';
 import { messageOf } from './test-in-minecraft';
 
@@ -100,6 +109,18 @@ export const SERVER_QUIT_TIMEOUT_MS = 10_000;
 export const SERVER_PORT_TRIES = 20;
 /** The fewest milliseconds between two status pushes for new log lines alone. */
 export const LOG_PUSH_INTERVAL_MS = 250;
+/**
+ * How long a NeoForge server may take from its start to `Done (` before it is ended (the spike
+ * B1400 measured 11 to 14 s; a first start fetches more).
+ */
+export const NEOFORGE_START_TIMEOUT_MS = 300_000;
+
+/** The words when NeoForge's mods failed to load (its "Failed to start FML"). */
+export const NEOFORGE_FAILED_MESSAGE =
+  'NeoForge could not load the mods, so MCSuperMods stopped the server. Its log says why.';
+/** The words when a NeoForge server did not finish starting in time. */
+export const NEOFORGE_SLOW_MESSAGE =
+  'The NeoForge server did not finish starting in time, so MCSuperMods stopped it. Its log says why.';
 
 /** The state's words for the server panel. */
 export const LOCAL_SERVER_LABELS: Readonly<Record<LocalServerState, string>> = {
@@ -171,6 +192,12 @@ export interface LocalServerDeps {
   lanAddresses?(): string[];
   stopTimeoutMs?: number;
   quitTimeoutMs?: number;
+  /** Runs NeoForge's installer (tests); defaults to Node's child process. */
+  runJava?: RunJava;
+  /** The start limit of a NeoForge server ({@link NEOFORGE_START_TIMEOUT_MS}). */
+  neoforgeStartTimeoutMs?: number;
+  /** Whether the host is Windows (NeoForge's arguments file is `win_args.txt` there). */
+  windows?: boolean;
 }
 
 /** Splits a stream's text into lines, keeping a partial last line until more comes. */
@@ -426,7 +453,15 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
   const softwareOf = (request: LocalServerRequest): LocalServerSoftware =>
     request.software ?? 'fabric';
 
-  const recipeOf = (request: LocalServerRequest): RunRecipe => {
+  const recipeOf = async (request: LocalServerRequest): Promise<RunRecipe> => {
+    if (softwareOf(request) === 'neoforge') {
+      // ADR 0159 D6: the NeoForge mod jar alone, on the target's pinned NeoForge build.
+      return (await import('./neoforge-host')).neoforgeServerRecipe(
+        request.targetId,
+        request.project,
+        facts(request.targetId),
+      );
+    }
     if (softwareOf(request) === 'paper') {
       // A Paper server runs no mod: the game is its plugin, and players join without mods.
       return recipeFor(
@@ -477,6 +512,7 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
     const loader = recipe.loader.version;
     if (loader === null) throw new Error('unreachable: a server recipe has Fabric.');
     const paper = paperOf(request, recipe.mcVersion);
+    const neoforge = recipe.loader.kind === 'neoforge' ? await neoforgeOf(request) : null;
     const settings = await deps.settings.localServerSettings();
     const ensured = await ensureServer(
       {
@@ -509,6 +545,7 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
         onlineMode: settings.onlineMode,
         ...(port === null ? {} : { port: port.port, force: port.force }),
         ...(paper === null ? {} : { paper }),
+        ...(neoforge === null ? {} : { neoforge: { sha256: neoforge.sha256 } }),
       },
     );
     current = {
@@ -524,6 +561,13 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
     };
     return ensured;
   };
+
+  /** The target's pinned NeoForge installer (ADR 0159 D6), checked. */
+  const neoforgeOf = async (request: LocalServerRequest) =>
+    (await import('./neoforge-host')).neoforgeServerInstaller(
+      request.targetId,
+      facts(request.targetId),
+    );
 
   const lookForJava = async (wanted: number): Promise<FindJavaResult> => {
     progress = 'Looking for Java…';
@@ -576,7 +620,7 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
   };
 
   const prepareStep = async (request: LocalServerRequest): Promise<LocalServerResult> => {
-    const recipe = recipeOf(request);
+    const recipe = await recipeOf(request);
     message = null;
     setState('preparing', 'Making the server folder…');
     await ensure(request, recipe, null);
@@ -612,7 +656,7 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
   };
 
   const startStep = async (request: LocalServerRequest): Promise<LocalServerResult> => {
-    const recipe = recipeOf(request);
+    const recipe = await recipeOf(request);
     message = null;
     setState('preparing', 'Making the server folder…');
     let ensured = await ensure(request, recipe, null);
@@ -653,12 +697,45 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
         { mcVersion: recipe.mcVersion, build: paper.build, sha256: paper.sha256 },
       );
     }
+    const windows = deps.windows ?? process.platform === 'win32';
+    // NeoForge's half (its installer, its log's failure line) is a lazy chunk (`neoforge-host.ts`).
+    const host = recipe.loader.kind === 'neoforge' ? await import('./neoforge-host') : null;
+    if (host !== null) {
+      // As Paper: NeoForge's installer (and the game files it fetches) only after the EULA tick.
+      if (ensured.eula !== 'accepted') {
+        state = 'stopped';
+        message = 'The server does not start until you accept the Minecraft EULA.';
+        return failure('eula-needed', message);
+      }
+      setProgress('Installing NeoForge in the server…');
+      try {
+        await host.installNeoForgeServerFiles(
+          {
+            fs,
+            cacheDir: deps.cacheDir,
+            download,
+            sha256,
+            ...(deps.runJava === undefined ? {} : { runJava: deps.runJava }),
+          },
+          await neoforgeOf(request),
+          recipe.loader.version ?? '',
+          ensured.serverDir,
+          found.java.program,
+          windows,
+        );
+      } catch (error) {
+        if (error instanceof ServerError) throw error;
+        state = 'stopped';
+        message = messageOf(error);
+        return failure('failed', message);
+      }
+    }
     const plan = await planServerStart(
       { fs, sha256 },
       serversDir,
       ensured.serverDir,
       found.java.program,
-      { cacheDir: deps.cacheDir },
+      { cacheDir: deps.cacheDir, windows },
     );
     if (!plan.ok) {
       state = 'stopped';
@@ -685,27 +762,47 @@ export function createLocalServerService(deps: LocalServerDeps): LocalServerServ
     exited = new Promise<void>((resolve) => {
       resolveExit = resolve;
     });
+    // NeoForge never exits after a failed load (B1400 S6): its line, or a start past the limit,
+    // ends it, with words of its own.
+    let ended: string | null = null;
+    const end = (why: string): void => {
+      if (child !== proc || ended !== null) return;
+      ended = why;
+      proc.kill();
+    };
+    const slow =
+      recipe.loader.kind === 'neoforge'
+        ? setTimeout(() => {
+            if (logState === null || logState === 'downloading') end(NEOFORGE_SLOW_MESSAGE);
+          }, deps.neoforgeStartTimeoutMs ?? NEOFORGE_START_TIMEOUT_MS)
+        : null;
+    slow?.unref?.();
     proc.onLine((line) => {
       appendLine(line);
       if (child !== proc) return;
       const before = state;
       logState = serverStateAfter(logState, line);
       state = liveState();
+      if (host?.isNeoForgeStartFailure(line)) {
+        end(NEOFORGE_FAILED_MESSAGE);
+      }
       // A failure the log names (a taken port, the EULA) is said at once: the real server
       // takes a while to exit after it, and a status naming the failure without its words
       // (the state from the log, the words only from the exit) was seen in between (B714).
       const said = MESSAGES[state];
-      if (said !== undefined) message = said(current?.port ?? DEFAULT_SERVER_PORT);
+      if (ended !== null) message = ended;
+      else if (said !== undefined) message = said(current?.port ?? DEFAULT_SERVER_PORT);
       if (state !== before) push();
       else pushSoon();
     });
     proc.onExit(() => {
+      if (slow !== null) clearTimeout(slow);
       if (child === proc) {
         child = null;
         runningDir = null;
-        state = finalState();
+        state = ended === null ? finalState() : 'crashed';
         const port = current?.port ?? DEFAULT_SERVER_PORT;
-        message = MESSAGES[state]?.(port) ?? 'The server stopped.';
+        message = ended ?? MESSAGES[state]?.(port) ?? 'The server stopped.';
         progress = null;
         push();
       }

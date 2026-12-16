@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tooltip } from 'radix-ui';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   chipInRow,
   PlayControls,
@@ -18,6 +18,8 @@ import {
   fakeBridge,
   fakeSession,
   gameProject,
+  JAR,
+  playProject,
   RESTART_NEEDED,
   RESTART_REASONS,
   reloadOk,
@@ -333,5 +335,78 @@ describe('PrismSetupPanel', () => {
       />,
     );
     expect(screen.getByRole('alert').textContent).toBe('Close Minecraft, then press Play again.');
+  });
+});
+
+describe('Play on NeoForge (ADR 0159 D6, B1414)', () => {
+  const NEOFORGE_JAR = new Uint8Array([80, 75, 3, 4, 9]);
+
+  /** A session of a mod made for both loaders, on a target with (or without) NeoForge. */
+  function bothLoaders(neoforge = true): FakeSession {
+    const base = fakeSession({
+      project: { ...playProject(), settings: { 'msm.loaders': ['fabric', 'neoforge'] } },
+    });
+    const session = Object.create(base) as FakeSession & {
+      buildModJar: unknown;
+      playLoaders: unknown;
+    };
+    // As the session reads the mod's `msm.loaders`.
+    session.playLoaders = () => ['fabric', 'neoforge'];
+    Object.defineProperty(session, 'target', {
+      get: () => ({
+        id: base.target.id,
+        mcVersion: '26.3',
+        ...(neoforge ? { neoforge: 'beta' } : {}),
+      }),
+    });
+    session.buildModJar = vi.fn(async (loader: string) =>
+      loader === 'neoforge'
+        ? { report: { ok: true, problems: [], files: [] }, modId: 'demo', data: NEOFORGE_JAR }
+        : base.buildContentJar(),
+    );
+    return session;
+  }
+
+  it('offers the other loader in the menu and plays on NeoForge with its jar', async () => {
+    const session = bothLoaders();
+    const { bridge } = await mount(fakeBridge(), session);
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('play-menu'));
+    const item = screen.getByTestId('play-menu-play-neoforge');
+    expect(item.textContent).toContain('Play on NeoForge');
+    expect(screen.queryByTestId('play-menu-play-neoforge-reason')).toBeNull();
+    await user.click(item);
+    await waitFor(() => expect(bridge.play.play).toHaveBeenCalledTimes(1));
+    expect(bridge.play.play.mock.calls[0]?.[0]).toMatchObject({
+      loader: 'neoforge',
+      jar: NEOFORGE_JAR,
+      modId: 'demo',
+    });
+    // Now the menu offers Fabric back.
+    await user.click(screen.getByTestId('play-menu'));
+    expect(screen.getByTestId('play-menu-play-fabric').textContent).toContain('Play on Fabric');
+  });
+
+  it('greys Play on NeoForge with the reason on a target without a NeoForge build', async () => {
+    const { bridge } = await mount(fakeBridge(), bothLoaders(false));
+    await userEvent.setup().click(screen.getByTestId('play-menu'));
+    expect(screen.getByTestId('play-menu-play-neoforge-reason').textContent).toBe(
+      'NeoForge has no build for Minecraft 26.3 yet.',
+    );
+    expect(bridge.play.play).not.toHaveBeenCalled();
+  });
+
+  it('offers no loader item for a mod made for Fabric alone, and plays it as before', async () => {
+    const { bridge } = await mount();
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('play-menu'));
+    expect(screen.queryByTestId('play-menu-play-neoforge')).toBeNull();
+    expect(screen.queryByTestId('play-menu-play-fabric')).toBeNull();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByTestId('play-button'));
+    await waitFor(() => expect(bridge.play.play).toHaveBeenCalledTimes(1));
+    // Fabric: no loader named, or Fabric once NeoForge was named in this window.
+    expect(bridge.play.play.mock.calls[0]?.[0].loader ?? 'fabric').toBe('fabric');
+    expect(bridge.play.play.mock.calls[0]?.[0].jar).toEqual(JAR);
   });
 });

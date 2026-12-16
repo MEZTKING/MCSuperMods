@@ -28,6 +28,13 @@
  * itself waits for the start after the tick, in main), and **Join** opens the Plain instance,
  * with no mods at all.
  *
+ * **A NeoForge server** (ADR 0159 D6, B1414): for a mod made for NeoForge, **NeoForge server** is
+ * a choice beside the others (the only one for a mod made for NeoForge alone). It runs the
+ * NeoForge mod jar (the session's `buildModJar('neoforge')`) on the target's pinned NeoForge
+ * build, which main installs with NeoForge's installer after the EULA tick; its card says the
+ * installer comes from maven.neoforged.net. **Join** opens the NeoForge test instance. On a target
+ * without a NeoForge build the choice is there but greyed, with the reason.
+ *
  * @packageDocumentation
  */
 
@@ -59,6 +66,7 @@ import { userFacingExportProblems } from '../../studios/export-state';
 import { Button } from '../ui/Button';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
 import { MoreOptions } from '../ui/MoreOptions';
+import { NEOFORGE_SERVER_WORDS, neoforgeServerName } from './server-neoforge-words';
 import {
   MINECRAFT_EULA_URL,
   PAPER_SERVER_WORDS,
@@ -83,12 +91,16 @@ export interface PaperPluginBuild {
 /**
  * The session calls Play with friends uses; a {@link ProjectSession} has them all, and
  * `buildPaperPlugin` once Export as a Paper plugin is there (without it, no Paper server is
- * offered).
+ * offered), and `buildModJar` for a mod made for NeoForge (without it, no NeoForge server).
  */
 export type ServerPanelSession = Pick<
   ProjectSession,
   'snapshot' | 'target' | 'save' | 'buildContentJar'
-> & { buildPaperPlugin?(): Promise<PaperPluginBuild> };
+> & {
+  buildPaperPlugin?(): Promise<PaperPluginBuild>;
+  buildModJar?: ProjectSession['buildModJar'];
+  playLoaders?: ProjectSession['playLoaders'];
+};
 
 /** What the panel needs from the app. */
 export interface PlayWithFriendsHost {
@@ -128,7 +140,10 @@ export function playWithFriendsHostOf(): PlayWithFriendsHost | null {
 interface Built {
   namespace: string;
   modId: string;
-  jar: Uint8Array;
+  /** The Fabric content jar; `null` for a mod made for NeoForge alone. */
+  jar: Uint8Array | null;
+  /** The NeoForge mod jar, for a mod made for NeoForge on a target with a NeoForge build. */
+  neoforge: { modId: string; data: Uint8Array } | null;
   /** The game's Paper plugin, when it exports for Paper and the target has a Paper build. */
   plugin: { fileName: string; data: Uint8Array } | null;
 }
@@ -187,13 +202,19 @@ function ServerDetails(props: {
   plan: InstancePlan | null;
   status: LocalServerStatus | null;
   paper: { name: string; mcVersion: string; build: number | null; fileName: string } | null;
+  neoforge?: { name: string; mcVersion: string } | null;
 }) {
   const { status, paper } = props;
+  const neoforge = props.neoforge ?? null;
   const plan = paper === null ? props.plan : null;
   const rows: [string, string][] = [];
   const recipe = plan?.recipe ?? null;
-  const name = status?.server?.name ?? recipe?.place.name ?? paper?.name ?? null;
+  const name = status?.server?.name ?? recipe?.place.name ?? paper?.name ?? neoforge?.name ?? null;
   if (name !== null) rows.push([SERVER_WORDS.detailsName, name]);
+  if (neoforge !== null) {
+    rows.push([SERVER_WORDS.detailsMinecraft, neoforge.mcVersion]);
+    rows.push([SERVER_WORDS.detailsSoftware, NEOFORGE_SERVER_WORDS.software]);
+  }
   if (paper !== null) {
     rows.push([SERVER_WORDS.detailsMinecraft, paper.mcVersion]);
     rows.push([SERVER_WORDS.detailsSoftware, PAPER_SERVER_WORDS.software(paper.build)]);
@@ -277,6 +298,8 @@ export default function ServerPanel(props: ServerPanelProps) {
   const [software, setSoftware] = useState<LocalServerSoftware>('fabric');
   const softwareRef = useRef<LocalServerSoftware>('fabric');
   const [paperOffered, setPaperOffered] = useState(false);
+  /** Whether the mod is made for NeoForge (the choice is shown, greyed without a build). */
+  const [neoforgeMade, setNeoforgeMade] = useState(false);
   const built = useRef<Built | null>(null);
   const mounted = useRef(true);
   const logNext = useRef(0);
@@ -312,9 +335,8 @@ export default function ServerPanel(props: ServerPanelProps) {
     const namespace = project === null ? undefined : playNamespaces(project)[0];
     if (namespace === undefined) return null;
     setBusy(SERVER_WORDS.building);
-    const result = await session.buildContentJar();
-    if (result.data === undefined) {
-      const shown = userFacingExportProblems(result.report.problems);
+    const blocked = (problems: Parameters<typeof userFacingExportProblems>[0]): null => {
+      const shown = userFacingExportProblems(problems);
       if (host.showProblems !== undefined) host.showProblems(shown);
       else {
         const ui = useUiStore.getState();
@@ -322,6 +344,30 @@ export default function ServerPanel(props: ServerPanelProps) {
         ui.setRightDock('problems');
       }
       return null;
+    };
+    // ADR 0159 D6: the jar of each loader the mod is made for (NeoForge's only with a build).
+    const loaders = session.playLoaders?.() ?? ['fabric'];
+    const forNeoForge = loaders.includes('neoforge') && session.buildModJar !== undefined;
+    const forFabric = loaders.includes('fabric') || !forNeoForge;
+    let jar: Built['jar'] = null;
+    let modId: string | null = null;
+    if (forFabric) {
+      const result = await session.buildContentJar();
+      if (result.data === undefined) return blocked(result.report.problems);
+      jar = result.data;
+      modId = result.modId;
+    }
+    let neoforge: Built['neoforge'] = null;
+    if (forNeoForge && session.target.neoforge !== undefined && session.buildModJar !== undefined) {
+      const result = await session.buildModJar('neoforge');
+      if (result.data !== undefined) neoforge = { modId: result.modId, data: result.data };
+      else if (!forFabric) return blocked(result.report.problems);
+    }
+    if (mounted.current) setNeoforgeMade(forNeoForge);
+    const ownModId = modId ?? neoforge?.modId;
+    if (ownModId === undefined) {
+      // Made for NeoForge alone on a target without a NeoForge build.
+      throw new Error(NEOFORGE_SERVER_WORDS.noBuild(session.target.mcVersion));
     }
     // B789: the game's Paper plugin, when the target has a Paper build and the game exports for
     // Paper (a refusal only means no Paper server is offered).
@@ -334,7 +380,7 @@ export default function ServerPanel(props: ServerPanelProps) {
         // Not offered.
       }
     }
-    const next = { namespace, modId: result.modId, jar: result.data, plugin };
+    const next = { namespace, modId: ownModId, jar, neoforge, plugin };
     built.current = next;
     if (mounted.current) setPaperOffered(plugin !== null);
     return next;
@@ -352,7 +398,19 @@ export default function ServerPanel(props: ServerPanelProps) {
           plugin: { fileName: mod.plugin.fileName, data: mod.plugin.data },
         };
       }
-      return { targetId, project: factsOf(mod), jars: [{ modId: mod.modId, data: mod.jar }] };
+      if (softwareRef.current === 'neoforge' && mod.neoforge !== null) {
+        return {
+          targetId,
+          project: { ...factsOf(mod), modId: mod.neoforge.modId },
+          jars: [{ modId: mod.neoforge.modId, data: mod.neoforge.data }],
+          software: 'neoforge',
+        };
+      }
+      return {
+        targetId,
+        project: factsOf(mod),
+        jars: mod.jar === null ? [] : [{ modId: mod.modId, data: mod.jar }],
+      };
     },
     [host],
   );
@@ -397,9 +455,13 @@ export default function ServerPanel(props: ServerPanelProps) {
       ]);
       if (!mounted.current) return;
       setStatus(now);
-      let next: LocalServerSoftware = chosen ?? 'fabric';
+      let next: LocalServerSoftware = chosen ?? (mod.jar === null ? 'neoforge' : 'fabric');
       if (chosen === null && isOwnServer(now, mod.namespace, targetId, 'paper')) next = 'paper';
-      if (mod.plugin === null) next = 'fabric';
+      if (chosen === null && isOwnServer(now, mod.namespace, targetId, 'neoforge')) {
+        next = 'neoforge';
+      }
+      if (next === 'paper' && mod.plugin === null) next = 'fabric';
+      if (next === 'neoforge' && mod.neoforge === null) next = 'fabric';
       softwareRef.current = next;
       setSoftware(next);
       if (!planned.ok) {
@@ -415,7 +477,8 @@ export default function ServerPanel(props: ServerPanelProps) {
         setView({ kind: 'panel' });
         return;
       }
-      // A Paper server main has not made yet is offered on its own card when the plan asks.
+      // A Paper or NeoForge server main has not made yet is offered on its own card when the
+      // plan asks.
       const existing = next === 'fabric' ? planned.existing !== null : false;
       if (!existing && planned.ask) {
         setView({ kind: 'offer' });
@@ -509,7 +572,9 @@ export default function ServerPanel(props: ServerPanelProps) {
   const targetId = host?.session.target.id ?? '';
   const own = namespace !== null && isOwnServer(status, namespace, targetId, software);
   const paper = software === 'paper';
+  const neoforge = software === 'neoforge';
   const paperFacts = host?.session.target.paper;
+  const neoforgeFacts = host?.session.target.neoforge;
   const mcVersion = host?.session.target.mcVersion ?? '';
 
   // A server that stops for the EULA goes back to the tick.
@@ -633,7 +698,8 @@ export default function ServerPanel(props: ServerPanelProps) {
     if (host === null || mod === null || port === undefined) return;
     void step(SERVER_WORDS.joining, async () => {
       const join = { host: THIS_COMPUTER, port };
-      // A Paper server is joined from the Plain instance: no mods at all (B789).
+      // A Paper server is joined from the Plain instance: no mods at all (B789). A NeoForge
+      // server from the NeoForge test instance (ADR 0159 D6).
       const launched = await host.instances.launch(
         paper
           ? {
@@ -641,7 +707,13 @@ export default function ServerPanel(props: ServerPanelProps) {
               action: { kind: 'plain', join },
               project: { ...factsOf(mod), playsWithoutMods: true },
             }
-          : { targetId, action: { kind: 'test', join }, project: factsOf(mod) },
+          : neoforge && mod.neoforge !== null
+            ? {
+                targetId,
+                action: { kind: 'test', join, loader: 'neoforge' },
+                project: { ...factsOf(mod), modId: mod.neoforge.modId },
+              }
+            : { targetId, action: { kind: 'test', join }, project: factsOf(mod) },
       );
       if (!mounted.current) return;
       if (!launched.ok) {
@@ -703,11 +775,18 @@ export default function ServerPanel(props: ServerPanelProps) {
     status.server?.eulaAccepted === true &&
     status.state !== 'eula-needed';
   const paperName = paperServerName(namespace ?? '', mcVersion);
-  // The choice is offered only for a game that exports for Paper, while this mod's server is not
-  // running (B789).
+  const neoforgeName = neoforgeServerName(namespace ?? '', mcVersion);
+  // The choices: Fabric for a mod made for it, Paper for a game that exports for Paper (B789),
+  // NeoForge for a mod made for NeoForge (greyed without a build, ADR 0159 D6).
+  const choices: LocalServerSoftware[] = [
+    ...(built.current?.jar != null ? (['fabric'] as const) : []),
+    ...(paperOffered && paperFacts !== undefined ? (['paper'] as const) : []),
+    ...(neoforgeMade ? (['neoforge'] as const) : []),
+  ];
+  const neoforgeGreyed = neoforgeFacts === undefined || built.current?.neoforge == null;
+  // Offered only while this mod's server is not running.
   const showChoice =
-    paperOffered &&
-    paperFacts !== undefined &&
+    choices.length > 1 &&
     (view.kind === 'offer' || view.kind === 'eula' || view.kind === 'panel') &&
     !(own && live) &&
     otherName === null;
@@ -736,7 +815,7 @@ export default function ServerPanel(props: ServerPanelProps) {
           data-software={software}
         >
           <legend className="mb-1 p-0 font-medium">{PAPER_SERVER_WORDS.choiceLabel}</legend>
-          {(['fabric', 'paper'] as const).map((value) => (
+          {choices.map((value) => (
             <div key={value} className="flex items-start gap-1.5">
               <input
                 id={`${choiceId}-${value}`}
@@ -745,14 +824,24 @@ export default function ServerPanel(props: ServerPanelProps) {
                 className="mt-1"
                 data-testid={`server-software-${value}`}
                 checked={software === value}
-                disabled={busy !== null}
+                disabled={busy !== null || (value === 'neoforge' && neoforgeGreyed)}
                 aria-describedby={`${choiceId}-${value}-hint`}
                 onChange={() => onChoose(value)}
               />
               <span className="flex flex-col">
-                <label htmlFor={`${choiceId}-${value}`}>{PAPER_SERVER_WORDS[value]}</label>
+                <label htmlFor={`${choiceId}-${value}`}>
+                  {value === 'neoforge'
+                    ? NEOFORGE_SERVER_WORDS.neoforge
+                    : PAPER_SERVER_WORDS[value]}
+                </label>
                 <span id={`${choiceId}-${value}-hint`} className="text-muted text-sm">
-                  {value === 'paper' ? PAPER_SERVER_WORDS.paperHint : PAPER_SERVER_WORDS.fabricHint}
+                  {value === 'neoforge'
+                    ? neoforgeGreyed
+                      ? NEOFORGE_SERVER_WORDS.noBuild(mcVersion)
+                      : NEOFORGE_SERVER_WORDS.neoforgeHint
+                    : value === 'paper'
+                      ? PAPER_SERVER_WORDS.paperHint
+                      : PAPER_SERVER_WORDS.fabricHint}
                 </span>
               </span>
             </div>
@@ -771,7 +860,18 @@ export default function ServerPanel(props: ServerPanelProps) {
           <p className="m-0">{PAPER_SERVER_WORDS.untouched}</p>
         </section>
       )}
-      {view.kind === 'offer' && !paper && plan !== null && (
+      {view.kind === 'offer' && neoforge && (
+        <section className="flex flex-col gap-1 text-sm" data-testid="server-offer">
+          <h3 className="m-0 text-sm font-semibold">{NEOFORGE_SERVER_WORDS.title}</h3>
+          <p className="m-0">{NEOFORGE_SERVER_WORDS.made(neoforgeName)}</p>
+          <p className="m-0">{PAPER_SERVER_WORDS.appOpen}</p>
+          <p className="m-0" data-testid="server-neoforge-downloads">
+            {NEOFORGE_SERVER_WORDS.downloads}
+          </p>
+          <p className="m-0">{PAPER_SERVER_WORDS.untouched}</p>
+        </section>
+      )}
+      {view.kind === 'offer' && !paper && !neoforge && plan !== null && (
         <section className="flex flex-col gap-1 text-sm" data-testid="server-offer">
           <h3 className="m-0 text-sm font-semibold">{plan.title}</h3>
           {plan.sentences.map((sentence) => (
@@ -788,6 +888,11 @@ export default function ServerPanel(props: ServerPanelProps) {
           {paper && (
             <p className="m-0" data-testid="server-paper-downloads">
               {PAPER_SERVER_WORDS.downloads}
+            </p>
+          )}
+          {neoforge && (
+            <p className="m-0" data-testid="server-neoforge-downloads">
+              {NEOFORGE_SERVER_WORDS.downloads}
             </p>
           )}
           <p className="m-0">{SERVER_WORDS.eulaIntro}</p>
@@ -859,7 +964,11 @@ export default function ServerPanel(props: ServerPanelProps) {
                 </div>
               )}
               <p className="m-0" data-testid="server-same-mods">
-                {paper ? PAPER_SERVER_WORDS.noMods(mcVersion) : SERVER_WORDS.sameMods}
+                {paper
+                  ? PAPER_SERVER_WORDS.noMods(mcVersion)
+                  : neoforge
+                    ? NEOFORGE_SERVER_WORDS.sameMods
+                    : SERVER_WORDS.sameMods}
               </p>
               <p className="m-0" data-testid="server-outside">
                 {SERVER_WORDS.outside}
@@ -900,7 +1009,8 @@ export default function ServerPanel(props: ServerPanelProps) {
       {view.kind !== 'loading' && view.kind !== 'failed' && (
         <MoreOptions storageKey="server-panel">
           <ServerDetails
-            plan={plan}
+            plan={neoforge ? null : plan}
+            neoforge={neoforge ? { name: neoforgeName, mcVersion } : null}
             status={status}
             paper={
               paper && built.current?.plugin != null
@@ -941,7 +1051,9 @@ export default function ServerPanel(props: ServerPanelProps) {
               ? SERVER_WORDS.tryAgain
               : paper
                 ? PAPER_SERVER_WORDS.make
-                : makeLabel(plan)}
+                : neoforge
+                  ? NEOFORGE_SERVER_WORDS.make
+                  : makeLabel(plan)}
           </Button>
         )}
         {view.kind === 'eula' && (

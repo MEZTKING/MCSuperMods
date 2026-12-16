@@ -70,6 +70,7 @@ import {
   type ServerStartCommand,
   serverStartCommand,
 } from './fabric-launcher';
+import { neoforgeServerInstalled, neoforgeStartCommand } from './neoforge';
 import { paperBuildDir, paperJarPath, paperStartCommand } from './paper';
 import {
   applyServerProperties,
@@ -91,8 +92,11 @@ export const SERVER_MARKER = '.msm-server.json';
 /** The marker version this code writes. */
 export const SERVER_MARKER_FORMAT = 1;
 
-/** The server software: Fabric's server launcher, or Paper (ADR 0134 D7, B789). */
-export type ServerKind = 'fabric' | 'paper';
+/**
+ * The server software: Fabric's server launcher, Paper (ADR 0134 D7, B789), or NeoForge from its
+ * pinned installer (ADR 0159 D6, B1414).
+ */
+export type ServerKind = 'fabric' | 'paper' | 'neoforge';
 
 /** A Paper server's plugin folder. */
 export const PAPER_PLUGINS_FOLDER = 'plugins';
@@ -107,9 +111,12 @@ export interface ServerMarker {
   /** The project's namespace. */
   owner: string;
   minecraft: string;
-  /** Fabric Loader's version (`null` for Paper). */
+  /** Fabric Loader's version, NeoForge's build (`null` for Paper). */
   loader: string | null;
-  /** The launcher jar MSM put there: its installer version and SHA-256 (`null` for Paper). */
+  /**
+   * The launcher jar MSM put there: its installer version and SHA-256 (`null` for Paper). For
+   * NeoForge: `neoforge-<build>` and the installer's SHA-256 (the installer stays in the cache).
+   */
   launcher: { installer: string; sha256: string } | null;
   /** Paper's pinned build and its jar's SHA-256 (only for `paper`; the jar is in the cache). */
   paper?: { build: number; sha256: string } | null;
@@ -137,7 +144,7 @@ export function serversFolder(msmHome: string): string {
  */
 export function serverFolderBase(recipe: RunRecipe, kind: ServerKind = 'fabric'): string {
   const label = ownerLabel(recipe.owner);
-  const name = `${label}-${recipe.mcVersion}${kind === 'paper' ? '-paper' : ''}`;
+  const name = `${label}-${recipe.mcVersion}${kind === 'fabric' ? '' : `-${kind}`}`;
   if (label === '' || !isMadeName(name)) {
     throw new ServerError(
       'server.bad-recipe',
@@ -147,10 +154,10 @@ export function serverFolderBase(recipe: RunRecipe, kind: ServerKind = 'fabric')
   return name;
 }
 
-/** The name shown for a server of `recipe`: the recipe's, or the Paper server's. */
+/** The name shown for a server of `recipe`: the recipe's, or the Paper or NeoForge server's. */
 export function serverDisplayName(recipe: RunRecipe, kind: ServerKind = 'fabric'): string {
   if (kind === 'fabric') return recipe.place.name;
-  return `MCSuperMods Paper Server ${ownerLabel(recipe.owner)} (${recipe.mcVersion})`;
+  return `MCSuperMods ${kind === 'paper' ? 'Paper' : 'NeoForge'} Server ${ownerLabel(recipe.owner)} (${recipe.mcVersion})`;
 }
 
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -169,7 +176,7 @@ export function parseServerMarker(text: string): ServerMarker | null {
   const raw = parsed as Record<string, unknown>;
   if (raw.generator !== 'MCSuperMods' || raw.formatVersion !== SERVER_MARKER_FORMAT) return null;
   if (
-    (raw.kind !== 'fabric' && raw.kind !== 'paper') ||
+    (raw.kind !== 'fabric' && raw.kind !== 'paper' && raw.kind !== 'neoforge') ||
     typeof raw.owner !== 'string' ||
     typeof raw.minecraft !== 'string'
   ) {
@@ -370,7 +377,11 @@ function checkRecipe(recipe: RunRecipe, kind: ServerKind): void {
         'A Paper server takes the game as a plugin, not as mods.',
       );
     }
-  } else if (recipe.loader.kind !== 'fabric' || recipe.loader.version === null) {
+  } else if (
+    recipe.loader.kind !== kind ||
+    recipe.loader.version === null ||
+    (kind === 'neoforge' && recipe.mods.some((mod) => mod.role === 'fabric-api'))
+  ) {
     throw new ServerError(
       'server.loader-not-supported',
       'MCSuperMods can make a Fabric server only. Other servers come later.',
@@ -482,6 +493,11 @@ export interface EnsureServerOptions extends Omit<ServerSettings, 'levelName'> {
   force?: readonly MsmServerKey[];
   /** Make a Paper server (B789) instead of a Fabric one; the recipe must name no mods. */
   paper?: PaperServerSetup;
+  /**
+   * Make a NeoForge server (B1414): the pinned installer's SHA-256, recorded in the marker; the
+   * recipe's loader must be NeoForge. The app runs the installer in the folder before a start.
+   */
+  neoforge?: { sha256: string };
 }
 
 /** What {@link ensureServer} found or did. */
@@ -538,9 +554,14 @@ export async function ensureServer(
   const { fs } = deps;
   const stagingId = deps.stagingId ?? newStagingId;
   const paper = options.paper;
-  const kind: ServerKind = paper === undefined ? 'fabric' : 'paper';
+  const neoforge = options.neoforge;
+  const kind: ServerKind =
+    paper !== undefined ? 'paper' : neoforge !== undefined ? 'neoforge' : 'fabric';
   checkRecipe(recipe, kind);
   if (paper !== undefined) checkPaperSetup(paper);
+  if (neoforge !== undefined && !SHA256.test(neoforge.sha256)) {
+    throw new ServerError('server.bad-recipe', 'The NeoForge installer has no usable SHA-256.');
+  }
   if (recipe.place.kind !== 'server') throw new Error('unreachable');
   if (!isAbsoluteInstallPath(serversDir)) {
     throw new ServerError('server.no-folder', "MCSuperMods' servers folder was not found.");
@@ -617,7 +638,19 @@ export async function ensureServer(
   const modFiles: string[] = [];
   const removed: string[] = [];
   let plugins: EnsuredServer['plugins'] = { files: [], removed: [] };
-  if (paper === undefined) {
+  if (neoforge !== undefined) {
+    // NeoForge's own files come from its installer, which the app runs in the folder.
+    const installer = `neoforge-${recipe.loader.version}`;
+    if (marker.launcher?.installer !== installer || marker.launcher.sha256 !== neoforge.sha256) {
+      marker.launcher = { installer, sha256: neoforge.sha256 };
+      marker.loader = recipe.loader.version;
+      await saveMarker();
+    }
+    launcher = { ...marker.launcher, written: false };
+    const installed = await ensureMods(deps, serverDir, recipe);
+    modFiles.push(...installed.files);
+    removed.push(...installed.removed);
+  } else if (paper === undefined) {
     launcher = await ensureLauncher(deps, serverDir, recipe, marker, saveMarker);
     const installed = await ensureMods(deps, serverDir, recipe);
     modFiles.push(...installed.files);
@@ -1022,7 +1055,7 @@ export async function planServerStart(
   serversDir: string,
   serverDir: string,
   java: string,
-  options: { memoryMb?: number; cacheDir?: string } = {},
+  options: { memoryMb?: number; cacheDir?: string; windows?: boolean } = {},
 ): Promise<ServerStartPlan> {
   const { fs } = deps;
   const sha256 = deps.sha256 ?? webCryptoSha256;
@@ -1056,6 +1089,18 @@ export async function planServerStart(
         };
       }
       command = () => paperStartCommand({ java, serverDir, jarPath, repoDir, ...memory });
+    } else if (marker.kind === 'neoforge') {
+      const version = marker.loader;
+      const windows = options.windows === true;
+      if (version === null || !(await neoforgeServerInstalled(fs, serverDir, version, windows))) {
+        return {
+          ok: false,
+          code: 'server.download-failed',
+          message:
+            'NeoForge is not installed in the server yet. Start the server again to install it.',
+        };
+      }
+      command = () => neoforgeStartCommand({ java, serverDir, version, windows, ...memory });
     } else {
       const jarPath = joinInstallPath(serverDir, SERVER_LAUNCHER_FILE);
       if (marker.launcher === null || !(await fs.exists(jarPath))) {

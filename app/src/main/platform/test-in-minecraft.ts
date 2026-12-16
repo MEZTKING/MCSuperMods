@@ -5,6 +5,12 @@
  * record and launcher facts live in `@msm/interop` `fabric/`; this module adds settings, path
  * containment, the download cache folder and the process spawn.
  *
+ * NeoForge (ADR 0159 D6, B1414): with `loader` `neoforge` the location must run NeoForge on the
+ * target's version (the test instance `MCSuperMods Test NeoForge (<mc>)`, made from its recipe),
+ * the NeoForge mod jar goes in alone (no Fabric API), and the official launcher first gets NeoForge
+ * from the target's pinned installer, whose profile the user then starts. That half lives in the
+ * lazy `neoforge-host.ts`.
+ *
  * Writes stay inside the location's game folder (the real game folder inside the real
  * instance folder inside the real instances folder, as for pack installs) and the download
  * cache; files in `mods/` that MSM did not install are never touched.
@@ -26,6 +32,7 @@ import {
   ensureFabricApi,
   ensureInstance,
   type FabricTestFacts,
+  type FindJavaResult,
   fabricReadiness,
   fetchDownloader,
   findLauncherProgram,
@@ -56,12 +63,17 @@ import type { ModpackKeptBytes } from '../../shared/modpack-bring-in';
 import type {
   FileFilter,
   LaunchableLauncher,
+  ModpackTestLoader,
   ModpackTestResult,
+  PlayLoader,
   TestInMinecraftChangedCopy,
   TestInMinecraftResult,
   TestInMinecraftStatus,
 } from '../../shared/platform';
 import { type LocationResolver, toLocationView } from './locations';
+import { modpackRecipeTargetFacts, modpackRunAction } from './modpacks';
+import type { NeoForgeTest } from './neoforge-host';
+import type { RunJava } from './neoforge-installer';
 import type { SettingsStore } from './settings';
 
 /**
@@ -190,13 +202,14 @@ export function changedCopyBesideOriginalMessage(fileName: string): string {
 
 /** The main-process Test in Minecraft service; mirrors `PlatformAdapter['testInMinecraft']`. */
 export interface TestInMinecraftService {
-  status(targetId: string): Promise<TestInMinecraftStatus>;
-  createInstance(targetId: string): Promise<TestInMinecraftStatus>;
+  status(targetId: string, loader?: PlayLoader): Promise<TestInMinecraftStatus>;
+  createInstance(targetId: string, loader?: PlayLoader): Promise<TestInMinecraftStatus>;
   run(
     targetId: string,
     modId: string,
     data: Uint8Array,
     changed?: TestInMinecraftChangedCopy,
+    loader?: PlayLoader,
   ): Promise<TestInMinecraftResult>;
   runModpack(
     targetId: string,
@@ -204,6 +217,8 @@ export interface TestInMinecraftService {
     mods: readonly ModpackMod[],
     name?: string,
     kept?: readonly ModpackKeptBytes[],
+    /** A NeoForge modpack's loader (ADR 0159 D6); absent: Fabric. */
+    loader?: ModpackTestLoader,
   ): Promise<ModpackTestResult>;
   pickLauncherProgram(launcher: LaunchableLauncher): Promise<string | null>;
 }
@@ -232,6 +247,15 @@ export interface TestInMinecraftDeps {
   queue?: FolderQueue;
   /** Waits (Prism is given a moment to list a new instance before `--launch`, B767). */
   sleep?(ms: number): Promise<void>;
+  /**
+   * A target's recipe facts with its NeoForge facts (ADR 0159 D6). Defaults to the built-in
+   * targets' (`Target.loadNeoForgeFacts`, through `neoforge-host.ts`).
+   */
+  neoforgeFacts?(targetId: string): Promise<RecipeTargetFacts>;
+  /** Finds Java for NeoForge's installer (the official launcher's route). */
+  findJava?(wanted: number): Promise<FindJavaResult>;
+  /** Runs NeoForge's installer (tests). */
+  runJava?: RunJava;
 }
 
 /**
@@ -254,6 +278,13 @@ export const MODPACK_LAUNCH_WAIT_MS = 1_000;
  */
 export const MODPACK_NOT_IN_TEST_INSTANCE =
   "A modpack is tested in its own instance, never in MCSuperMods Test, so Play's mods stay as they are. Install Prism Launcher and start it once, or choose one of your own Fabric instances in Settings.";
+
+/**
+ * Why a NeoForge modpack cannot be tested without Prism Launcher (ADR 0159 D6, B1414): it runs
+ * only in its own instance, which MCSuperMods makes in Prism.
+ */
+export const MODPACK_NEOFORGE_NEEDS_PRISM =
+  'A NeoForge modpack is tested in its own instance in Prism Launcher. Install Prism Launcher and start it once, then try again.';
 
 /** The recipe facts of a target from its Fabric facts (the channel and Java from the built-in target when known). */
 export function modpackRecipeFacts(targetId: string, facts: FabricTestFacts): RecipeTargetFacts {
@@ -398,6 +429,12 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
   /** The first existing Prism data folder: detected ones, then those added in Settings. */
   const prismRoot = (): Promise<string | null> => findPrismRoot(fs, deps.env, deps.settings);
 
+  /** The target's recipe facts with its NeoForge facts (ADR 0159 D6). */
+  const neoforgeFactsFor =
+    deps.neoforgeFacts ??
+    (async (targetId: string) =>
+      (await import('./neoforge-host')).builtInNeoForgeRecipeFacts(targetId));
+
   const launcherProgram = async (location: GameLocation): Promise<string | null> => {
     const launcher = location.ref.launcher;
     if (launcher !== 'prism' && launcher !== 'multimc') return null;
@@ -473,7 +510,8 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
    * A modpack's own instance (ADR 0133 D2, B767): `MCSuperMods Pack <name> (<mc>)` in the Prism
    * folder `root`, made or brought up to date by `ensureInstance` (inside MSM's marked folder
    * only, D5) with the modpack's jars, its Modrinth mods (cached, checked) and Fabric API, then
-   * started. The shared test instance is not touched.
+   * started. The shared test instance is not touched. A NeoForge modpack's instance runs NeoForge
+   * (its own build when it came with one) and gets no Fabric API (ADR 0159 D6, B1414).
    */
   const runModpackInstance = async (
     root: string,
@@ -483,17 +521,25 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
     jars: readonly { modId: string; data: Uint8Array }[],
     mods: readonly ModpackMod[],
     kept: readonly ModpackKeptBytes[],
+    loader?: ModpackTestLoader,
   ): Promise<ModpackTestResult> => {
+    // A NeoForge modpack runs NeoForge, its own build when it came with one (B1415's helpers).
+    const modpack = {
+      name,
+      mods: [...mods],
+      ...(loader === undefined ? {} : { loader: loader.loader }),
+      ...(loader?.neoforge === undefined ? {} : { neoforge: loader.neoforge }),
+    };
     const recipe = recipeFor(
-      {
-        kind: 'modpack',
-        name,
-        modIds: jars.map((jar) => jar.modId),
-        extraMods: mods.map((mod) => ({ fileName: mod.fileName, projectId: mod.projectId })),
-      },
+      modpackRunAction(
+        modpack,
+        jars.map((jar) => jar.modId),
+      ),
       // A modpack is no project: its first mod stands in for the namespace the recipe checks.
       { namespace: jars[0]?.modId ?? 'modpack', modId: null, playsWithoutMods: false },
-      modpackRecipeFacts(targetId, facts),
+      loader === undefined
+        ? modpackRecipeFacts(targetId, facts)
+        : modpackRecipeTargetFacts(await neoforgeFactsFor(targetId), modpack),
     );
     // Every extra mod is fetched (or read from the cache) before anything is written.
     const extras = new Map<string, Uint8Array>();
@@ -532,7 +578,7 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
       modsDir: normalize(modsDir),
       installed: ensured.mods.files.filter((file) => file !== apiFile),
       removed: ensured.mods.removed,
-      fabricApi: ensured.apiWasThere ? 'present' : 'installed',
+      fabricApi: apiFile === '' || ensured.apiWasThere ? 'present' : 'installed',
       fabricApiFile: apiFile,
       launched: false,
       note: null,
@@ -584,12 +630,40 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
     return { ...ensured, apiWasThere };
   };
 
+  /**
+   * Test in Minecraft on NeoForge (ADR 0159 D6), from NeoForge's lazy chunk
+   * (`neoforge-host.ts`), loaded on first use.
+   */
+  let neoforgeTest: Promise<NeoForgeTest> | null = null;
+  const neoforge = (): Promise<NeoForgeTest> => {
+    neoforgeTest ??= import('./neoforge-host').then((host) =>
+      host.neoforgeTestInMinecraft({
+        deps,
+        fs,
+        download,
+        sha512,
+        queue,
+        facts: neoforgeFactsFor,
+        prismRoot,
+        launcherProgram,
+        checkedModsDir,
+        launch,
+        toLocationView,
+        changedCopyBesideOriginal: changedCopyBesideOriginalMessage,
+        addOnChangedId: ADD_ON_CHANGED_ID,
+      }),
+    );
+    return neoforgeTest;
+  };
+
   return {
-    async status(targetId) {
+    async status(targetId, loader) {
+      if (loader === 'neoforge') return (await neoforge()).status(targetId);
       return (await computeStatus(targetId)).status;
     },
 
-    async createInstance(targetId) {
+    async createInstance(targetId, loader) {
+      if (loader === 'neoforge') return (await neoforge()).createInstance(targetId);
       const facts = factsFor(targetId);
       const root = await prismRoot();
       if (root === null) {
@@ -610,7 +684,8 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
       return (await computeStatus(targetId)).status;
     },
 
-    async run(targetId, modId, data, changed) {
+    async run(targetId, modId, data, changed, loader) {
+      if (loader === 'neoforge') return (await neoforge()).run(targetId, modId, data, changed);
       const facts = factsFor(targetId);
       const { status, selected } = await computeStatus(targetId);
       const readiness = fabricReadiness(selected, facts);
@@ -658,13 +733,17 @@ export function createTestInMinecraftService(deps: TestInMinecraftDeps): TestInM
       return { ...result, ...(await launch(readiness, status, selected)) };
     },
 
-    async runModpack(targetId, jars, mods, name, kept = []) {
+    async runModpack(targetId, jars, mods, name, kept = [], loader) {
       const facts = factsFor(targetId);
       // B767: a named modpack gets its own Prism instance, `MCSuperMods Pack <name> (<mc>)`.
       if (name !== undefined) {
         const root = await prismRoot();
-        if (root !== null) return runModpackInstance(root, targetId, facts, name, jars, mods, kept);
+        if (root !== null) {
+          return runModpackInstance(root, targetId, facts, name, jars, mods, kept, loader);
+        }
       }
+      // A NeoForge modpack runs only in its own instance (ADR 0159 D6).
+      if (loader !== undefined) throw new Error(MODPACK_NEOFORGE_NEEDS_PRISM);
       const { status, selected } = await computeStatus(targetId);
       const readiness = fabricReadiness(selected, facts);
       if (readiness.mode === 'blocked' || selected === null) {

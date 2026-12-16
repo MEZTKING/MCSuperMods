@@ -263,13 +263,26 @@ export function createIpcHandlers(
       platform.scripting.transpile(req.source, req.name),
     [InvokeChannels.scriptingCheck]: (req) =>
       platform.scripting.check(req.source, req.name, req.typings),
-    [InvokeChannels.testInMinecraftStatus]: (req) => platform.testInMinecraft.status(req.targetId),
+    [InvokeChannels.testInMinecraftStatus]: (req) =>
+      platform.testInMinecraft.status(req.targetId, req.loader),
     [InvokeChannels.testInMinecraftCreateInstance]: (req) =>
-      platform.testInMinecraft.createInstance(req.targetId),
+      platform.testInMinecraft.createInstance(req.targetId, req.loader),
     [InvokeChannels.testInMinecraftRun]: (req) =>
-      platform.testInMinecraft.run(req.targetId, req.modId, req.data, req.changed),
+      platform.testInMinecraft.run(req.targetId, req.modId, req.data, req.changed, req.loader),
     [InvokeChannels.testInMinecraftRunModpack]: (req) =>
-      platform.testInMinecraft.runModpack(req.targetId, req.jars, req.mods, req.name, req.kept),
+      platform.testInMinecraft.runModpack(
+        req.targetId,
+        req.jars,
+        req.mods,
+        req.name,
+        req.kept,
+        req.loader === undefined
+          ? undefined
+          : {
+              loader: req.loader,
+              ...(req.neoforge === undefined ? {} : { neoforge: req.neoforge }),
+            },
+      ),
     [InvokeChannels.modpacksList]: () => platform.modpacks.list(),
     [InvokeChannels.modpacksCreate]: (req) => platform.modpacks.create(req.name, req.targetId),
     [InvokeChannels.modpacksAddExisting]: () => platform.modpacks.addExisting(),
@@ -496,7 +509,7 @@ export function createIpcHandlers(
       platform.maps.readStructureSave(req.targetId, req.world, req.id),
     [InvokeChannels.guideIndex]: () => guide.index(),
     [InvokeChannels.guidePage]: (req) => guide.page(req.page),
-    [InvokeChannels.playStatus]: (req) => platform.play.status(req.targetId),
+    [InvokeChannels.playStatus]: (req) => platform.play.status(req.targetId, req.loader),
     [InvokeChannels.playPlay]: (req) => platform.play.play(playInput(req)),
     [InvokeChannels.playReload]: (req) =>
       platform.play.reload({
@@ -505,13 +518,17 @@ export function createIpcHandlers(
         outputs: req.outputs.map(playOutput),
         ...(req.jar === undefined ? {} : { jar: req.jar }),
         ...(req.names === undefined ? {} : { names: req.names }),
+        ...(req.loader === undefined ? {} : { loader: req.loader }),
       }),
     [InvokeChannels.playRestart]: (req) => platform.play.restart(playInput(req)),
-    [InvokeChannels.playRunFunction]: (req) => platform.play.runFunction(req),
-    [InvokeChannels.playMeasure]: (req) => platform.play.measure(req),
-    [InvokeChannels.playMeasureResult]: (req) => platform.play.measureResult(req.targetId, req.seq),
+    [InvokeChannels.playRunFunction]: ({ loader, ...req }) =>
+      platform.play.runFunction({ ...req, ...(loader === undefined ? {} : { loader }) }),
+    [InvokeChannels.playMeasure]: ({ loader, ...req }) =>
+      platform.play.measure({ ...req, ...(loader === undefined ? {} : { loader }) }),
+    [InvokeChannels.playMeasureResult]: (req) =>
+      platform.play.measureResult(req.targetId, req.seq, req.loader),
     [InvokeChannels.playNewWorld]: (req) =>
-      platform.play.newTestWorld(req.targetId, req.namespace, req.kind ?? 'test'),
+      platform.play.newTestWorld(req.targetId, req.namespace, req.kind ?? 'test', req.loader),
     [InvokeChannels.instancesPlan]: (req) => platform.instances.plan(planRequest(req)),
     [InvokeChannels.instancesEnsure]: (req) =>
       platform.instances.ensure({
@@ -567,17 +584,25 @@ type LocalServerIpc = z.output<IpcContract[typeof InvokeChannels.localServerStar
 /** A validated instance request as the instances service takes it. */
 function planRequest(req: InstancePlanIpc): InstancePlanRequest {
   const action = req.action;
+  // ADR 0159 D6 (B1414): the test instance on NeoForge.
+  const loader =
+    (action.kind === 'test' || action.kind === 'game') && action.loader !== undefined
+      ? { loader: action.loader }
+      : {};
   return {
     targetId: req.targetId,
     action:
-      (action.kind === 'test' || action.kind === 'game' || action.kind === 'plain') &&
-      action.join !== undefined
-        ? { kind: action.kind, join: { host: action.join.host, port: action.join.port } }
-        : action.kind === 'modpack'
-          ? { kind: 'modpack', name: action.name, modIds: [...action.modIds] }
-          : action.kind === 'map'
-            ? { kind: 'map', name: action.name }
-            : { kind: action.kind },
+      (action.kind === 'test' || action.kind === 'game') && action.join !== undefined
+        ? { kind: action.kind, join: { host: action.join.host, port: action.join.port }, ...loader }
+        : action.kind === 'test' || action.kind === 'game'
+          ? { kind: action.kind, ...loader }
+          : action.kind === 'plain' && action.join !== undefined
+            ? { kind: 'plain', join: { host: action.join.host, port: action.join.port } }
+            : action.kind === 'modpack'
+              ? { kind: 'modpack', name: action.name, modIds: [...action.modIds] }
+              : action.kind === 'map'
+                ? { kind: 'map', name: action.name }
+                : { kind: action.kind },
     project: { ...req.project },
   };
 }
@@ -637,6 +662,7 @@ function playInput(req: PlayRequest): PlayInput {
     })),
     ...(req.game === undefined ? {} : { game: { ...req.game } }),
     ...(req.addOn === undefined ? {} : { addOn: playAddOnOf(req.addOn) }),
+    ...(req.loader === undefined ? {} : { loader: req.loader }),
   };
 }
 

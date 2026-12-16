@@ -19,6 +19,12 @@
  * Prism Launcher is missing, the setup panel first names the other launchers already added in
  * Settings.
  *
+ * NeoForge (ADR 0159 D6, B1414): Play runs on the mod's first loader; a mod made for both has
+ * **Play on NeoForge** (or **Play on Fabric**) in the Play menu, which plays on the other one and
+ * keeps it for Reload and Restart until the window is reloaded. On NeoForge the NeoForge mod jar
+ * is built (`buildModJar`) and every call names the loader, so main uses the NeoForge test
+ * instance; a version without NeoForge says so before anything is built.
+ *
  * @packageDocumentation
  */
 
@@ -33,6 +39,7 @@ import type {
   PlatformAdapter,
   PlayGameSettings,
   PlayInput,
+  PlayLoader,
   PlayOutputFile,
   PlayPlatform,
   PlayRestartReason,
@@ -92,6 +99,9 @@ export const PLAY_CONTROL_LABELS = {
   otherLaunchersPlay:
     'Play and its test world need Prism Launcher for now. To use one of these, choose one of its Fabric instances in Settings, Game locations, then use Test in Minecraft.',
   prismSteps: 'To use Play, get Prism Launcher:',
+  playOn: (loader: PlayLoader): string =>
+    `Play on ${loader === 'neoforge' ? 'NeoForge' : 'Fabric'}`,
+  noNeoForge: (mc: string): string => `NeoForge has no build for Minecraft ${mc} yet.`,
 } as const;
 
 /** A launcher the user already added in Settings, for the Prism setup panel (B765). */
@@ -149,7 +159,7 @@ export type PlaySession = Pick<
   | 'recordPlayed'
 > &
   /** B855: the plugins' `beforePlay` hooks (absent from older test doubles). */
-  Partial<Pick<ProjectSession, 'pluginBeforePlay'>>;
+  Partial<Pick<ProjectSession, 'pluginBeforePlay' | 'buildModJar' | 'playLoaders'>>;
 
 /** What Play needs from the host. */
 export interface PlayHost {
@@ -190,11 +200,15 @@ export interface PlayState {
   prismMessage: string | null;
   /** The launchers other than Prism added in Settings, shown first in the Prism panel. */
   otherLaunchers: OtherLauncher[];
+  /** **Play on …**'s loader for a mod made for both (ADR 0159 D6), or `null`: the mod's first. */
+  loader: PlayLoader | null;
 
   setStatus(status: PlayStatus | null): void;
   /** Reads the status for the open project's target again. */
   refresh(): Promise<void>;
   play(): Promise<void>;
+  /** **Play on NeoForge** or **Play on Fabric**: Play on `loader`, kept for Reload and Restart. */
+  playOn(loader: PlayLoader): Promise<void>;
   /** Play my game: the project's world setup in `msm-game-<ns>` (ADR 0116 D1). */
   playMyGame(): Promise<void>;
   reload(): Promise<void>;
@@ -453,13 +467,14 @@ async function readyTestInstance(
   built: Extract<BuiltInput, { ok: true }>,
   setProgress: (line: string | null) => void,
   onNoLauncher: () => void,
+  loader: PlayLoader = 'fabric',
 ): Promise<{ go: true; made: boolean } | { go: false }> {
   const instances = host.instances;
   const namespace = playNamespaces(built.project)[0];
   if (instances === undefined || namespace === undefined) return { go: true, made: false };
   const request: InstancePlanRequest = {
     targetId: host.session.target.id,
-    action: { kind },
+    action: loader === 'neoforge' ? { kind, loader } : { kind },
     project: { namespace, modId: built.modId, playsWithoutMods: false },
   };
   let plan: Awaited<ReturnType<typeof instances.plan>>;
@@ -497,6 +512,35 @@ async function readyTestInstance(
   }
 }
 
+/** Whether a call named NeoForge in this window: from then on every call names its loader. */
+let named = false;
+
+/** The loader Play runs on now: **Play on …**'s for a mod made for both, else the mod's first. */
+export function playLoaderOf(session: PlaySession, chosen: PlayLoader | null): PlayLoader {
+  const loaders = loadersOf(session);
+  return chosen !== null && loaders.includes(chosen) ? chosen : (loaders[0] ?? 'fabric');
+}
+
+/** The mod's loaders in its order (Fabric alone from a session that cannot say). */
+function loadersOf(session: PlaySession): PlayLoader[] {
+  return session.playLoaders?.() ?? ['fabric'];
+}
+
+/** The loader **Play on …** offers for a mod made for both loaders (the one not played now), else `null`. */
+export function otherPlayLoader(
+  session: PlaySession,
+  chosen: PlayLoader | null,
+): PlayLoader | null {
+  if (loadersOf(session).length < 2) return null;
+  return playLoaderOf(session, chosen) === 'neoforge' ? 'fabric' : 'neoforge';
+}
+
+/** `{ loader }` for a call on `loader`, or nothing for Fabric before NeoForge was ever named. */
+function loaderField(loader: PlayLoader): { loader?: PlayLoader } {
+  if (loader === 'neoforge') named = true;
+  return named ? { loader } : {};
+}
+
 /** Built input, or the problems that blocked the content jar. */
 type BuiltInput =
   | {
@@ -512,6 +556,7 @@ type BuiltInput =
 async function saveAndBuild(
   host: PlayHost,
   setProgress: (line: string) => void,
+  loader: PlayLoader = 'fabric',
 ): Promise<BuiltInput | null> {
   const { session } = host;
   setProgress(PLAY_CONTROL_LABELS.saving);
@@ -524,7 +569,10 @@ async function saveAndBuild(
   if (before.some((problem) => problem.severity === 'error'))
     return { ok: false, problems: before };
   setProgress(PLAY_CONTROL_LABELS.building);
-  const built = await session.buildContentJar();
+  const built =
+    loader === 'fabric' || session.buildModJar === undefined
+      ? await session.buildContentJar()
+      : await session.buildModJar(loader);
   if (built.data === undefined) return { ok: false, problems: built.report.problems };
   const lowered = await session.lowerExpandedProject();
   return {
@@ -587,6 +635,14 @@ export const usePlayStore = create<PlayState>()((set, get) => {
   const runPlay = async (op: 'play' | 'restart', kind: PlayWorldKind): Promise<void> => {
     const { host, running, status } = get();
     if (host === null || running !== null || host.session.snapshot.project === null) return;
+    const loader = playLoaderOf(host.session, get().loader);
+    if (loader === 'neoforge' && host.session.target.neoforge === undefined) {
+      notifyOf(host)({
+        kind: 'error',
+        text: PLAY_CONTROL_LABELS.noNeoForge(host.session.target.mcVersion),
+      });
+      return;
+    }
     if (status?.instance === 'no-prism') {
       openPanel(host);
       return;
@@ -598,7 +654,7 @@ export const usePlayStore = create<PlayState>()((set, get) => {
     }
     set({ running: op === 'play' && kind === 'game' ? 'play-game' : op, restartDialog: null });
     try {
-      const built = await saveAndBuild(host, (progress) => set({ progress }));
+      const built = await saveAndBuild(host, (progress) => set({ progress }), loader);
       if (built === null) return;
       if (!built.ok) {
         showBlocked(host, op === 'play' ? 'Play' : 'Restart', built.problems);
@@ -616,6 +672,7 @@ export const usePlayStore = create<PlayState>()((set, get) => {
         built,
         (progress) => set({ progress }),
         () => openPanel(host),
+        loader,
       );
       if (!ready.go) return;
       // An add-on puts the mod it changes in too (ADR 0151 D11; a chunk read only for one).
@@ -633,6 +690,7 @@ export const usePlayStore = create<PlayState>()((set, get) => {
         items: game === null ? playItems(built.project) : [],
         ...(game === null ? {} : { game }),
         ...addOn,
+        ...loaderField(loader),
       };
       const result = op === 'play' ? await host.play.play(input) : await host.play.restart(input);
       if (!result.ok) {
@@ -666,10 +724,13 @@ export const usePlayStore = create<PlayState>()((set, get) => {
     const notify = notifyOf(host);
     set({ running: kind === 'game' ? 'start-over' : 'new-world' });
     try {
+      const asked = loaderField(playLoaderOf(host.session, get().loader)).loader;
       const result =
-        kind === 'game'
-          ? await host.play.newWorld(host.session.target.id, namespace, 'game')
-          : await host.play.newWorld(host.session.target.id, namespace);
+        asked !== undefined
+          ? await host.play.newWorld(host.session.target.id, namespace, kind, asked)
+          : kind === 'game'
+            ? await host.play.newWorld(host.session.target.id, namespace, 'game')
+            : await host.play.newWorld(host.session.target.id, namespace);
       notify(
         result.ok
           ? { kind: 'info', text: newWorldMessage(result, kind) }
@@ -693,6 +754,7 @@ export const usePlayStore = create<PlayState>()((set, get) => {
     prismPanel: false,
     prismMessage: null,
     otherLaunchers: [],
+    loader: null,
 
     setStatus: (status) => set({ status }),
 
@@ -705,7 +767,8 @@ export const usePlayStore = create<PlayState>()((set, get) => {
         return;
       }
       try {
-        const status = await host.play.status(targetId);
+        const asked = loaderField(playLoaderOf(host.session, get().loader)).loader;
+        const status = await host.play.status(targetId, ...(asked === undefined ? [] : [asked]));
         // The project may have changed target while main answered.
         if (targetOf(host) === status.targetId) set({ status });
       } catch {
@@ -714,6 +777,10 @@ export const usePlayStore = create<PlayState>()((set, get) => {
     },
 
     play: () => runPlay('play', 'test'),
+    playOn(loader) {
+      set({ loader, status: null });
+      return runPlay('play', 'test');
+    },
     playMyGame: () => runPlay('play', 'game'),
     restart: () => runPlay('restart', lastPlayKind(get().status)),
 
@@ -721,9 +788,10 @@ export const usePlayStore = create<PlayState>()((set, get) => {
       const { host, running, status } = get();
       if (host === null || running !== null || status?.canReload !== true) return;
       const notify = notifyOf(host);
+      const loader = playLoaderOf(host.session, get().loader);
       set({ running: 'reload' });
       try {
-        const built = await saveAndBuild(host, (progress) => set({ progress }));
+        const built = await saveAndBuild(host, (progress) => set({ progress }), loader);
         if (built === null) return;
         if (!built.ok) {
           showBlocked(host, 'Reload', built.problems);
@@ -736,6 +804,7 @@ export const usePlayStore = create<PlayState>()((set, get) => {
           outputs: built.outputs,
           jar: built.jar,
           names: playNames(built.project),
+          ...loaderField(loader),
         };
         const result: ReloadResult = await host.play.reload(input);
         if (!result.ok) {
@@ -866,6 +935,7 @@ export function connectPlay(
     prismPanel: false,
     prismMessage: null,
     otherLaunchers: [],
+    loader: null,
   });
   const targetOf = (): string | null =>
     session.snapshot.project === null ? null : session.target.id;
@@ -879,7 +949,12 @@ export function connectPlay(
     void usePlayStore.getState().refresh();
   });
   const offStatus = play.onStatus((status) => {
-    if (usePlayStore.getState().host === host && status.targetId === watched) {
+    const state = usePlayStore.getState();
+    if (
+      state.host === host &&
+      status.targetId === watched &&
+      (status.loader ?? 'fabric') === playLoaderOf(session, state.loader)
+    ) {
       usePlayStore.setState({ status });
     }
   });

@@ -2,7 +2,9 @@
 // server's start lines, as Minecraft's dedicated server logs them, and stops on `stop` read
 // from standard input. `STUB_SERVER_MODE`: `normal` (default), `deaf` (ignores `stop`, so it
 // must be killed), `port-taken` (the bind failure, which still exits 0) or `port-taken-slow`
-// (the bind failure, then still running until `stop`, as a real server is for a while after it).
+// (the bind failure, then still running until `stop`, as a real server is for a while after it),
+// `fml-failed` (NeoForge's mods failed to load: "Failed to start FML", then running on, as
+// NeoForge does, B1400 S6) or `slow` (never reaches `Done (`).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
@@ -39,6 +41,10 @@ if (mode === 'port-taken' || mode === 'port-taken-slow') {
     say('Server thread', 'Stopping server');
     process.exit(0);
   }
+} else if (mode === 'fml-failed') {
+  console.log(`[${time()}] [main/ERROR]: Failed to start FML`);
+} else if (mode === 'slow') {
+  say('main', 'Loading mods');
 } else {
   say('Server thread', 'Done (0.123s)! For help, type "help"');
   console.error(`[${time()}] [Server thread/WARN]: A line on standard error`);
@@ -46,7 +52,7 @@ if (mode === 'port-taken' || mode === 'port-taken-slow') {
 
 const input = createInterface({ input: process.stdin });
 input.on('line', (line) => {
-  if (line.trim() === 'stop' && mode !== 'deaf') {
+  if (line.trim() === 'stop' && mode !== 'deaf' && mode !== 'fml-failed') {
     say('Server thread', 'Stopping server');
     process.exit(0);
   }
@@ -54,6 +60,6 @@ input.on('line', (line) => {
 });
 // A deaf server keeps running until it is killed; the others end with their input.
 input.on('close', () => {
-  if (mode !== 'deaf') process.exit(0);
+  if (mode !== 'deaf' && mode !== 'fml-failed' && mode !== 'slow') process.exit(0);
 });
 setInterval(() => {}, 60_000);

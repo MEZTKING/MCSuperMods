@@ -379,6 +379,8 @@ const LOG_STATES: readonly (readonly [RegExp, ServerLogState])[] = [
   [/^(?:Downloading Minecraft server|Installing Fabric Loader)\b/, 'downloading'],
   // Paper's launcher (paperclip) on its first start: Mojang's server jar, then the patches.
   [/^(?:Downloading mojang_\S+\.jar|Applying patches)\s*$/, 'downloading'],
+  // NeoForge's mods failed to load; it never exits by itself after this (ADR 0159, B1400 S6).
+  [/(?:^|\]: |Exception: )Failed to start FML\b/, 'crashed'],
 ];
 
 /**

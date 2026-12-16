@@ -93,6 +93,13 @@ export function curseForgeProfileFileName(recipe: RunRecipe): string {
 
 /** The manifest's loader id: `fabric-<loader version>` (B760 N6, the reader's prefixes). */
 export function curseForgeLoaderId(recipe: RunRecipe): string {
+  if (recipe.loader.kind === 'neoforge') {
+    // ADR 0159 D6 (B1414): no NeoForge profile is made; Prism runs NeoForge's test instance.
+    throw new InstanceError(
+      'instance.loader-not-supported',
+      'A CurseForge profile from MCSuperMods carries your mod with Fabric Loader, not NeoForge. For a NeoForge mod, use Prism Launcher.',
+    );
+  }
   if (recipe.loader.kind !== 'fabric' || recipe.loader.version === null) {
     throw new InstanceError(
       'instance.loader-not-supported',

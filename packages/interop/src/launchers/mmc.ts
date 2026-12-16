@@ -19,6 +19,8 @@ export const MMC_LOADER_UIDS: Readonly<Record<string, LoaderKind>> = {
   'org.quiltmc.quilt-loader': 'quilt',
   'net.minecraftforge': 'forge',
   'net.neoforged': 'neoforge',
+  // PolyMC names NeoForge's component apart (B1400 NQ10).
+  'net.neoforged.neoforge': 'neoforge',
   'com.mumfrey.liteloader': 'liteloader',
 };
 

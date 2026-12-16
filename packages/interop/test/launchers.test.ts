@@ -183,6 +183,28 @@ describe('listMmcInstances', () => {
     expect(plain.problems).toEqual([]);
   });
 
+  it("reads NeoForge by Prism's and MultiMC's uid and by PolyMC's own (B1414)", async () => {
+    const fs = new MemoryInstallFileSystem().seed('/p/polymc.cfg', '[General]\n');
+    seedMmcInstance(fs, '/p/instances', 'prism-neo', {
+      cfg: 'name=Prism NeoForge\n',
+      pack: mmcPack([
+        { uid: 'net.minecraft', version: '9.1' },
+        { uid: 'net.neoforged', version: '9.1.0.1-beta' },
+      ]),
+    });
+    seedMmcInstance(fs, '/p/instances', 'polymc-neo', {
+      cfg: 'name=PolyMC NeoForge\n',
+      pack: mmcPack([
+        { uid: 'net.minecraft', version: '9.1' },
+        { uid: 'net.neoforged.neoforge', version: '9.1.0.1-beta' },
+      ]),
+    });
+    const locations = await listMmcInstances(fs, '/p', 'multimc');
+    for (const name of ['prism-neo', 'polymc-neo']) {
+      expect(byName(locations, name).loader).toEqual({ kind: 'neoforge', version: '9.1.0.1-beta' });
+    }
+  });
+
   it('prefers minecraft/ when both game folders exist', async () => {
     const fs = new MemoryInstallFileSystem();
     seedMmcInstance(fs, '/p/instances', 'both');

@@ -60,6 +60,7 @@ import {
   locationPathKey,
   MMC_FLAVOURS,
   mmcFlavourOf,
+  neoforgeLauncherRefusal,
   placeInstance,
   placeServer,
   type RecipeLauncher,
@@ -178,9 +179,10 @@ const INSTANCE_CODES: Readonly<Record<InstanceError['code'], InstanceFailureCode
   'recipe.bad-input': 'bad-input',
   'recipe.needs-mod': 'needs-mod',
   'recipe.no-fabric': 'no-fabric',
-  // NeoForge in Play is B1414's (ADR 0159 D6); its refusals carry their own words.
+  // NeoForge (ADR 0159 D6): no build for the version yet, or a launcher whose metadata lacks
+  // the pinned build (its words name Prism Launcher).
   'recipe.no-neoforge': 'not-yet',
-  'instance.launcher-lacks-loader': 'not-yet',
+  'instance.launcher-lacks-loader': 'no-launcher',
   'instance.server-recipe': 'bad-input',
   'instance.loader-not-supported': 'not-yet',
   'instance.no-launcher': 'no-launcher',
@@ -238,10 +240,17 @@ function runActionOf(request: InstancePlanRequest): RunAction | InstanceFailure 
   const action = request.action;
   switch (action.kind) {
     case 'test':
-    case 'game':
+    case 'game': {
+      // ADR 0159 D6 (B1414): the test instance on NeoForge.
+      const loader = action.loader === undefined ? {} : { loader: action.loader };
       return action.join === undefined
-        ? { kind: action.kind }
-        : { kind: action.kind, join: { host: action.join.host, port: action.join.port } };
+        ? { kind: action.kind, ...loader }
+        : {
+            kind: action.kind,
+            join: { host: action.join.host, port: action.join.port },
+            ...loader,
+          };
+    }
     case 'plain':
       // B789: the Plain instance joins a local Paper server.
       return action.join === undefined
@@ -427,11 +436,19 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
     return false;
   };
 
-  const recipeOf = (request: InstancePlanRequest): RunRecipe | InstanceFailure => {
+  const recipeOf = async (request: InstancePlanRequest): Promise<RunRecipe | InstanceFailure> => {
     const action = runActionOf(request);
     if ('ok' in action) return action;
     try {
-      return recipeFor(action, request.project, facts(request.targetId));
+      const own = facts(request.targetId);
+      const asked = 'loader' in action ? action.loader : undefined;
+      return recipeFor(
+        action,
+        request.project,
+        asked === 'neoforge'
+          ? await (await import('./neoforge-host')).withNeoForgeFacts(request.targetId, own)
+          : own,
+      );
     } catch (error) {
       return failureOf(error);
     }
@@ -736,10 +753,17 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
   return {
     async plan(request): Promise<InstancePlanResult> {
       try {
-        const recipe = recipeOf(request);
+        const recipe = await recipeOf(request);
         if ('ok' in recipe) return recipe;
         const kind = kindOf(recipe);
         const found = recipe.place.kind === 'server' ? null : await launcherRoot();
+        // A launcher whose metadata lacks the pinned NeoForge build is refused before the card
+        // (B1400 NQ10: MultiMC lags behind, PolyMC may have none).
+        const refusal =
+          found === null
+            ? null
+            : neoforgeLauncherRefusal(recipe.mcVersion, recipe.loader, found.launcher);
+        if (refusal !== null) return failure('no-launcher', refusal);
         const description = describeRecipe(recipe, { launcher: found?.launcher ?? 'prism' });
         const sentences =
           found === null
@@ -776,7 +800,7 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
 
     async ensure(request: InstanceEnsureRequest): Promise<InstanceEnsureResult> {
       try {
-        const recipe = recipeOf(request);
+        const recipe = await recipeOf(request);
         if ('ok' in recipe) return recipe;
         if (recipe.place.kind === 'server') {
           return failure('bad-input', 'A server is not a launcher instance: make it as a server.');
@@ -863,7 +887,7 @@ export function createInstancesService(deps: InstancesDeps): InstancesService {
 
     async launch(request): Promise<InstanceLaunchResult> {
       try {
-        const recipe = recipeOf(request);
+        const recipe = await recipeOf(request);
         if ('ok' in recipe) return recipe;
         if (recipe.place.kind === 'server') {
           return failure('bad-input', 'A server is not started from a launcher.');

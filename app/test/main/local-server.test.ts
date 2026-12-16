@@ -12,9 +12,12 @@ import {
   createLocalServerService,
   isPortFreeNode,
   type LocalServerService,
+  NEOFORGE_FAILED_MESSAGE,
+  NEOFORGE_SLOW_MESSAGE,
   nodeSpawnServer,
   processJavaEnv,
 } from '../../src/main/platform/local-server';
+import type { RunJava } from '../../src/main/platform/neoforge-installer';
 import { createSettingsStore, type SettingsStore } from '../../src/main/platform/settings';
 import { isLocalServerStatusPayload } from '../../src/shared/ipc-channels';
 import {
@@ -54,8 +57,14 @@ let spawned: { program: string; args: string[]; cwd: string }[];
 let takenPorts: Set<number>;
 let services: LocalServerService[];
 
+/** NeoForge's made-up build and installer (B1414). */
+const NEOFORGE_BUILD = '9.9.0.1-beta';
+const NEOFORGE_INSTALLER = new TextEncoder().encode('made-up neoforge installer');
+const NEOFORGE_INSTALLER_URL = `https://msm-made-up.invalid/neoforge-${NEOFORGE_BUILD}-installer.jar`;
+
 const download: Downloader = async (url) => {
   downloads.push(url);
+  if (url === NEOFORGE_INSTALLER_URL) return NEOFORGE_INSTALLER;
   if (url.endsWith('/versions/installer')) {
     return strToU8(JSON.stringify([{ version: '1.1.0', stable: true }]));
   }
@@ -79,12 +88,17 @@ function recordingFs(): InstallFileSystem {
 
 function makeService(
   options: {
-    mode?: 'normal' | 'deaf' | 'port-taken' | 'port-taken-slow';
+    mode?: 'normal' | 'deaf' | 'port-taken' | 'port-taken-slow' | 'fml-failed' | 'slow';
     java?: boolean;
     stopMs?: number;
     /** The target's Paper facts (none when left out). */
     paper?: PaperFacts;
     paperDownload?: Downloader;
+    /** The target's facts (the default {@link FACTS}). */
+    facts?: RecipeTargetFacts;
+    /** NeoForge's installer run (B1414). */
+    runJava?: RunJava;
+    neoforgeStartTimeoutMs?: number;
   } = {},
 ): LocalServerService {
   const created = createLocalServerService({
@@ -99,7 +113,12 @@ function makeService(
     msmHome,
     cacheDir,
     download,
-    targetFacts: () => FACTS,
+    targetFacts: () => options.facts ?? FACTS,
+    ...(options.runJava === undefined ? {} : { runJava: options.runJava }),
+    ...(options.neoforgeStartTimeoutMs === undefined
+      ? {}
+      : { neoforgeStartTimeoutMs: options.neoforgeStartTimeoutMs }),
+    windows: false,
     paperFacts: () => options.paper,
     ...(options.paperDownload === undefined ? {} : { paperDownload: options.paperDownload }),
     probe: async () => null,
@@ -719,5 +738,131 @@ describe('local server: Paper (B789)', () => {
       schema.safeParse(paperRequest({ plugin: { fileName: '../x.jar', data: PLUGIN } })).success,
     ).toBe(false);
     expect(schema.safeParse({ ...paperRequest(), software: 'spigot' }).success).toBe(false);
+  });
+});
+
+describe('local server: NeoForge (ADR 0159 D6, B1414)', () => {
+  const BUILD = NEOFORGE_BUILD;
+  const INSTALLER = NEOFORGE_INSTALLER;
+  const INSTALLER_URL = NEOFORGE_INSTALLER_URL;
+  const NEOFORGE_MOD = zipSync({ 'META-INF/neoforge.mods.toml': strToU8('modId = "ruby"\n') });
+  const NEO_FACTS = {
+    ...FACTS,
+    neoforge: {
+      version: BUILD,
+      channel: 'beta',
+      installer: {
+        url: INSTALLER_URL,
+        sha256: createHash('sha256').update(INSTALLER).digest('hex'),
+        bytes: INSTALLER.length,
+      },
+      launchers: {
+        checked: '2026-12-16',
+        prism: { uid: 'msm.made-up.neoforge', offersPinned: true },
+        multimc: { uid: 'msm.made-up.neoforge', offersPinned: true },
+        polymc: { uid: 'msm.made-up.neoforge.polymc', offersPinned: true },
+        official: {
+          installClientArgument: '--install-client',
+          profileFile: 'launcher_profiles.json',
+        },
+      },
+    },
+  } as unknown as RecipeTargetFacts;
+  let installs: { args: readonly string[]; cwd: string }[];
+  /** The installer's run: writes the arguments file the real one writes. */
+  const runJava: RunJava = async (_java, args, cwd) => {
+    installs.push({ args, cwd });
+    const dir = join(cwd, 'libraries', 'net', 'neoforged', 'neoforge', BUILD);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, 'unix_args.txt'), '-made-up\n');
+    return { code: 0, timedOut: false, tail: [] };
+  };
+  const neoRequest = (): LocalServerRequest =>
+    request({ jars: [{ modId: 'ruby', data: NEOFORGE_MOD }], software: 'neoforge' });
+  const FOLDER = `ruby-${VERSION}-neoforge`;
+
+  beforeEach(() => {
+    installs = [];
+  });
+
+  /** The stub's process id, once it has written it. */
+  async function startedPid(): Promise<number> {
+    const until = Date.now() + 10_000;
+    for (;;) {
+      try {
+        return await stubPid();
+      } catch (error) {
+        if (Date.now() > until) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+    }
+  }
+
+  async function started(options: Parameters<typeof makeService>[0]) {
+    service = makeService({ facts: NEO_FACTS, runJava, ...options });
+    const prepared = await service.prepare(neoRequest());
+    expect(prepared.ok ? 'ok' : prepared.message).toBe('ok');
+    // Nothing of NeoForge is downloaded or run before the tick.
+    expect(await service.start(neoRequest())).toMatchObject({ ok: false, code: 'eula-needed' });
+    expect(installs).toEqual([]);
+    expect(downloads).not.toContain(INSTALLER_URL);
+    await service.acceptEula(FOLDER, accept);
+    return service.start(neoRequest());
+  }
+
+  it('installs NeoForge after the tick and starts it from its arguments file, with the NeoForge jar', async () => {
+    const result = await started({});
+    expect(result.ok ? 'ok' : result.message).toBe('ok');
+    const dir = join(msmHome, 'servers', FOLDER);
+    expect(installs).toHaveLength(1);
+    expect(installs[0]?.args).toContain('--install-server');
+    expect(installs[0]?.cwd).toBe(dir);
+    expect(spawned.at(-1)?.args).toEqual([
+      '-Xmx2048M',
+      `@libraries/net/neoforged/neoforge/${BUILD}/unix_args.txt`,
+      'nogui',
+    ]);
+    const running = await waitFor((status) => status.state === 'running');
+    expect(running.server).toMatchObject({
+      software: 'neoforge',
+      name: `MCSuperMods NeoForge Server ruby (${VERSION})`,
+    });
+    expect(await readFile(join(dir, 'mods', 'ruby.jar'))).toEqual(Buffer.from(NEOFORGE_MOD));
+    expect((await readdir(join(dir, 'mods'))).some((name) => name.includes('fabric'))).toBe(false);
+    await service.stop();
+    // The second start installs nothing again.
+    expect((await service.start(neoRequest())).ok).toBe(true);
+    expect(installs).toHaveLength(1);
+  });
+
+  it('ends a server whose mods failed to load ("Failed to start FML") and says so', async () => {
+    const result = await started({ mode: 'fml-failed' });
+    expect(result.ok ? 'ok' : result.message).toBe('ok');
+    const pid = await startedPid();
+    const ended = await waitFor((status) => status.state === 'crashed' && status.message !== null);
+    expect(ended.message).toBe(NEOFORGE_FAILED_MESSAGE);
+    // NeoForge would run on: MCSuperMods ends it.
+    await waitGone(pid);
+    const after = await waitFor((status) => status.state === 'crashed' && !service.isRunning());
+    expect(after.message).toBe(NEOFORGE_FAILED_MESSAGE);
+  });
+
+  it('ends a NeoForge server that does not finish starting in time', async () => {
+    const result = await started({ mode: 'slow', neoforgeStartTimeoutMs: 300 });
+    expect(result.ok ? 'ok' : result.message).toBe('ok');
+    const pid = await startedPid();
+    const ended = await waitFor((status) => status.state === 'crashed' && status.message !== null);
+    expect(ended.message).toBe(NEOFORGE_SLOW_MESSAGE);
+    await waitGone(pid);
+  });
+
+  it('says plainly that a target without a NeoForge build has no NeoForge server', async () => {
+    service = makeService({ runJava });
+    const result = await service.prepare(neoRequest());
+    expect(result).toMatchObject({
+      ok: false,
+      message: `NeoForge has no build for Minecraft ${VERSION} yet.`,
+    });
+    expect(installs).toEqual([]);
   });
 });

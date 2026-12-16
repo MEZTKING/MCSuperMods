@@ -37,8 +37,6 @@ export const MODPACK_LOADER_WORDS = {
   label: 'Mod loader',
   testBuild: "Made with NeoForge's test build.",
   /** A NeoForge modpack's own instance waits for Play on NeoForge in main (B1414). */
-  testNeoForge:
-    'A NeoForge modpack cannot be tested in its own instance from here yet. Export it as a modpack file and open that in Prism Launcher.',
 } as const;
 
 /** One loader as the Studio offers it. */

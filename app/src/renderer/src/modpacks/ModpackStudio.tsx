@@ -444,25 +444,25 @@ export function ModpackStudio(props: ModpackStudioProps) {
   const testModpack = (): Promise<void> =>
     run('Building…', async () => {
       if (view === null) return;
-      if (modpackLoader(view.modpack) === 'neoforge') {
-        setMessage({ kind: 'error', text: MODPACK_LOADER_WORDS.testNeoForge });
-        return;
-      }
+      const neoforge = modpackLoader(view.modpack) === 'neoforge';
       const built = await build(view);
       if (!built.ok) {
         setMessage({ kind: 'error', text: 'Nothing was installed: fix the problems below first.' });
         return;
       }
       const jars = built.jars.map((jar) => ({ modId: jar.modId, data: jar.data }));
-      // B767: the modpack gets its own instance; the card says so the first time.
+      // B767: the modpack gets its own instance; the card says so the first time. A NeoForge
+      // modpack's instance is made by main with its own build, without the card (B1414).
       try {
-        const go = await offerModpackInstance(
-          instances,
-          props.offer ?? ((input) => useInstancesStore.getState().offer(input)),
-          view.modpack.targetId,
-          view.modpack.name,
-          jars,
-        );
+        const go =
+          neoforge ||
+          (await offerModpackInstance(
+            instances,
+            props.offer ?? ((input) => useInstancesStore.getState().offer(input)),
+            view.modpack.targetId,
+            view.modpack.name,
+            jars,
+          ));
         if (!go) return;
         setBusy(MODPACK_TEST_WORDS.installing);
         const kept = await readKept(view);
@@ -471,7 +471,17 @@ export function ModpackStudio(props: ModpackStudioProps) {
           jars,
           view.modpack.mods,
           view.modpack.name,
-          ...(kept.length === 0 ? [] : [kept]),
+          ...(kept.length === 0 && !neoforge ? [] : [kept]),
+          ...(neoforge
+            ? [
+                {
+                  loader: 'neoforge' as const,
+                  ...(view.modpack.neoforge === undefined
+                    ? {}
+                    : { neoforge: view.modpack.neoforge }),
+                },
+              ]
+            : []),
         );
         setMessage({ kind: 'info', text: modpackTestMessage(result) });
       } finally {

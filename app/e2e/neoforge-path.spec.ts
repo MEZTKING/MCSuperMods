@@ -13,26 +13,65 @@
  *
  * Both runtimes come from `MSM_E2E_RUNTIME_DIR` as stand-ins named as Gradle names them (CI's e2e
  * job builds no Java, as for the Fabric runtime's stand-in in `one-mode-path.spec.ts`).
- * Play on NeoForge joins this spec with B1414.
+ *
+ * **Play on NeoForge** (ADR 0159 D6, B1414), against `play-path.spec.ts`' stub launcher in a fake
+ * Prism data folder (`PRISMLAUNCHER_DATA_DIR`): the same mod for Both, then Play's menu offers
+ * **Play on NeoForge**; the card makes `MCSuperMods Test NeoForge (<mc>)`, whose `mmc-pack.json`
+ * holds the target's NeoForge component at its pinned build and no Fabric Loader, its `mods/`
+ * the NeoForge jar alone (no Fabric API is downloaded or put in), its dev files as Fabric's, and
+ * the stub opens the test world.
  */
 
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defaultTargetId, targetById } from '@msm/targets';
 import { strToU8, unzipSync, zipSync } from 'fflate';
-import { expect, test } from 'playwright/test';
-import { type LaunchedApp, launchApp, openExport, outputDir, toast } from './fixtures';
+import { expect, type Page, test } from 'playwright/test';
+import { appDir, type LaunchedApp, launchApp, openExport, outputDir, toast } from './fixtures';
 
 const MOD_NAME = 'Neo Bricks';
 
 let base: string | undefined;
 let launched: LaunchedApp | undefined;
+let prismRoot: string | undefined;
 const savedEnv: Record<string, string | undefined> = {};
+
+/** What the stub launcher logged, one object per line. */
+function stubLog(root: string): { event: string; pid: number; world?: string }[] {
+  const path = join(root, 'stub-log.jsonl');
+  if (!existsSync(path)) return [];
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line) as { event: string; pid: number; world?: string });
+}
 
 test.afterEach(async () => {
   await launched?.close();
   launched = undefined;
+  if (prismRoot !== undefined) {
+    // Stop every stub still running (it also stops by itself after five minutes).
+    writeFileSync(join(prismRoot, 'stop'), '');
+    for (const pid of new Set(stubLog(prismRoot).map((entry) => entry.pid))) {
+      try {
+        process.kill(pid);
+      } catch {
+        // Already gone.
+      }
+    }
+  }
+  prismRoot = undefined;
   for (const [key, value] of Object.entries(savedEnv)) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
@@ -59,6 +98,50 @@ function makeRuntimeDir(into: string): string {
   });
   writeFileSync(join(dir, `msm_runtime-0.0.0-e2e+mc${key}-neoforge.jar`), neoforge);
   return dir;
+}
+
+/** A fake Prism data folder whose program is the stub launcher (as `play-path.spec.ts`). */
+function makePrismRoot(into: string): string {
+  const root = join(into, 'prism');
+  mkdirSync(join(root, 'instances'), { recursive: true });
+  copyFileSync(join(appDir, 'e2e', 'assets', 'stub-launcher.mjs'), join(root, 'stub-launcher.mjs'));
+  const program = join(root, 'prismlauncher');
+  writeFileSync(
+    program,
+    `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} ${JSON.stringify(join(root, 'stub-launcher.mjs'))} "$@"\n`,
+  );
+  chmodSync(program, 0o755);
+  return root;
+}
+
+/** Home's New makes a mod for Both, and the Creator's Simple block puts a block in it. */
+async function newModForBoth(window: Page): Promise<void> {
+  const welcome = window.getByTestId('welcome-dialog');
+  await expect(welcome).toBeVisible();
+  await welcome.getByRole('button', { name: 'Got it' }).click();
+  await expect(welcome).toBeHidden();
+  const home = window.getByTestId('home');
+  await expect(home).toBeVisible();
+
+  await home.getByTestId('home-new').click();
+  const newMod = window.getByTestId('new-mod-dialog');
+  await newMod.getByTestId('new-mod-name').fill(MOD_NAME);
+  const both = newMod.getByTestId('loader-choice-both');
+  if (!(await both.isVisible())) await newMod.getByTestId('more-options-new-mod').click();
+  await both.check();
+  await newMod.getByTestId('new-mod-dialog-submit').click();
+  await expect(newMod).toBeHidden();
+
+  await window.getByTestId('toolbar-home').click();
+  await home.getByTestId('home-tile-block').click();
+  const creator = window.getByTestId('creator-dialog');
+  await expect(creator).toBeVisible();
+  await creator.getByTestId('creator-flow-simple-block').first().click();
+  await creator.getByTestId('param-block_name').fill('Neo Brick');
+  const create = creator.getByTestId('creator-create');
+  await expect(create).toBeEnabled({ timeout: 30_000 });
+  await create.click();
+  await expect(creator).toBeHidden({ timeout: 30_000 });
 }
 
 /** Sets an environment variable for this test only. */
@@ -89,33 +172,9 @@ test('neoforge: a mod made for both loaders exports one jar a loader with the sa
   launched = await launchApp({ reuse: folders });
   const { window } = launched;
   await window.waitForLoadState('domcontentloaded');
-  const welcome = window.getByTestId('welcome-dialog');
-  await expect(welcome).toBeVisible();
-  await welcome.getByRole('button', { name: 'Got it' }).click();
-  await expect(welcome).toBeHidden();
-  const home = window.getByTestId('home');
-  await expect(home).toBeVisible();
 
   // 1. A new mod for Both, then a block. ------------------------------------------------------
-  await home.getByTestId('home-new').click();
-  const newMod = window.getByTestId('new-mod-dialog');
-  await newMod.getByTestId('new-mod-name').fill(MOD_NAME);
-  const both = newMod.getByTestId('loader-choice-both');
-  if (!(await both.isVisible())) await newMod.getByTestId('more-options-new-mod').click();
-  await both.check();
-  await newMod.getByTestId('new-mod-dialog-submit').click();
-  await expect(newMod).toBeHidden();
-
-  await window.getByTestId('toolbar-home').click();
-  await home.getByTestId('home-tile-block').click();
-  const creator = window.getByTestId('creator-dialog');
-  await expect(creator).toBeVisible();
-  await creator.getByTestId('creator-flow-simple-block').first().click();
-  await creator.getByTestId('param-block_name').fill('Neo Brick');
-  const create = creator.getByTestId('creator-create');
-  await expect(create).toBeEnabled({ timeout: 30_000 });
-  await create.click();
-  await expect(creator).toBeHidden({ timeout: 30_000 });
+  await newModForBoth(window);
 
   // 2. Export as a mod…: a row a loader, both ticked. ----------------------------------------
   await openExport(window, 'export-fabric-jar');
@@ -151,4 +210,68 @@ test('neoforge: a mod made for both loaders exports one jar a loader with the sa
     true,
   );
   expect(contentOf(neoforge)).toEqual(content);
+});
+
+test('neoforge: Play on NeoForge makes the NeoForge test instance with the NeoForge jar alone', async () => {
+  test.setTimeout(180_000);
+  base = mkdtempSync(join(tmpdir(), 'msm-e2e-neoforge-play-'));
+  const folders = {
+    projectDir: join(base, 'picked'),
+    outDir: join(base, 'out'),
+    msmHome: join(base, 'msm-home'),
+  };
+  mkdirSync(outputDir, { recursive: true });
+  const root = makePrismRoot(base);
+  prismRoot = root;
+  setEnv('MSM_E2E_NEW_INSTALL', '1');
+  setEnv('MSM_E2E_RUNTIME_DIR', makeRuntimeDir(base));
+  setEnv('PRISMLAUNCHER_DATA_DIR', root);
+  const target = targetById(defaultTargetId)?.target;
+  const facts = await target?.loadNeoForgeFacts?.();
+  expect(facts).toBeDefined();
+  const mcVersion = target?.mcVersion ?? '';
+
+  launched = await launchApp({ reuse: folders });
+  const { window } = launched;
+  await window.waitForLoadState('domcontentloaded');
+  await newModForBoth(window);
+
+  // Play's menu: the mod is made for both, so the other loader is offered. -------------------
+  await window.getByTestId('play-menu').click();
+  const playOn = window.getByTestId('play-menu-play-neoforge');
+  await expect(playOn).toContainText('Play on NeoForge');
+  await playOn.click();
+  await window.getByTestId('instance-offer-make').click();
+  await expect(toast(window)).toContainText('Made the test instance', { timeout: 30_000 });
+  const chip = window.getByTestId('play-chip');
+  await expect(chip).toHaveAttribute('data-state', 'test-world', { timeout: 30_000 });
+
+  // The NeoForge test instance by its recipe. ------------------------------------------------
+  const instanceDir = join(root, 'instances', `MCSuperMods Test NeoForge (${mcVersion})`);
+  const pack = JSON.parse(readFileSync(join(instanceDir, 'mmc-pack.json'), 'utf8')) as {
+    components: { uid: string; version?: string }[];
+  };
+  expect(pack.components).toContainEqual(
+    expect.objectContaining({ uid: facts?.launchers.prism.uid, version: facts?.version }),
+  );
+  expect(pack.components.some((component) => component.uid.includes('fabric'))).toBe(false);
+  // The Fabric test instance was not made.
+  expect(existsSync(join(root, 'instances', `MCSuperMods Test (${mcVersion})`))).toBe(false);
+
+  const gameDir = join(instanceDir, 'minecraft');
+  const mods = readdirSync(join(gameDir, 'mods')).filter((name) => name.endsWith('.jar'));
+  expect(mods).toHaveLength(1);
+  const jar = unzipSync(readFileSync(join(gameDir, 'mods', mods[0] ?? '')));
+  expect(jar['META-INF/neoforge.mods.toml']).toBeDefined();
+  expect(jar['fabric.mod.json']).toBeUndefined();
+  expect(Object.keys(jar).some((path) => /^assets\/.+\/neo_brick\.json$/.test(path))).toBe(true);
+
+  // The dev files as Fabric's, and the stub opened the test world.
+  const dev = JSON.parse(readFileSync(join(gameDir, 'msm-dev', 'dev.json'), 'utf8')) as {
+    world: string;
+  };
+  expect(dev.world).toMatch(/^msm-test-/);
+  expect(readFileSync(join(gameDir, 'options.txt'), 'utf8')).toContain('file/msm-dev');
+  await expect.poll(() => stubLog(root).filter((entry) => entry.event === 'play').length).toBe(1);
+  expect(stubLog(root).find((entry) => entry.event === 'play')?.world).toBe(dev.world);
 });

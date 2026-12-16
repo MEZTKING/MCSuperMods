@@ -217,6 +217,71 @@ describe('Test modpack: the card before its own instance (B767)', () => {
   });
 });
 
+describe('Test modpack on NeoForge (ADR 0159 D6, B1414)', () => {
+  it('runs a NeoForge modpack in its own instance with its own build, without the card', async () => {
+    const modpack: Modpack = {
+      formatVersion: 1,
+      name: 'Neo Pack',
+      version: '1.0.0',
+      targetId: 'mc-26.4',
+      projects: [{ path: '../ruby' }],
+      mods: [],
+      loader: 'neoforge',
+      neoforge: '26.4.0.40-beta',
+    };
+    const view: ModpackView = {
+      root: '/packs/neo',
+      modpack,
+      members: [
+        { path: '../ruby', root: '/projects/ruby', found: true, name: 'Ruby', targetId: 'mc-26.4' },
+      ],
+    };
+    const modpacks = {
+      list: async () => [{ root: '/packs/neo', name: 'Neo Pack', found: true }],
+      read: async () => view,
+    } as unknown as NonNullable<PlatformAdapter['modpacks']>;
+    const runModpack = vi.fn(
+      async (): Promise<ModpackTestResult> => ({
+        modsDir: '/x/mods',
+        installed: ['golem.jar', 'ruby_mod.jar'],
+        removed: [],
+        fabricApi: 'present',
+        fabricApiFile: '',
+        launched: true,
+        note: null,
+        instanceName: 'MCSuperMods Pack Neo Pack (26.4)',
+      }),
+    );
+    const offer = vi.fn();
+    const plan = vi.fn();
+    render(
+      <ModpackStudio
+        session={{} as ProjectSession}
+        modpacks={modpacks}
+        testInMinecraft={{ runModpack } as unknown as PlatformAdapter['testInMinecraft']}
+        saveFile={async () => null}
+        targets={builtInTargets.map((entry) => entry.target)}
+        currentProjectRoot={null}
+        defaultTargetId="mc-26.4"
+        onOpenProject={vi.fn()}
+        onClose={vi.fn()}
+        instances={{ plan }}
+        offer={offer}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId('modpack-entry'));
+    await user.click(await screen.findByTestId('modpack-test'));
+    await waitFor(() => expect(runModpack).toHaveBeenCalledTimes(1));
+    expect(runModpack).toHaveBeenCalledWith('mc-26.4', JARS, [], 'Neo Pack', [], {
+      loader: 'neoforge',
+      neoforge: '26.4.0.40-beta',
+    });
+    expect(offer).not.toHaveBeenCalled();
+    expect(plan).not.toHaveBeenCalled();
+  });
+});
+
 describe('Open in my launcher after Export as a map (B767)', () => {
   const report = { ok: true, problems: [], files: [] };
   const plainContent: MapContent = {

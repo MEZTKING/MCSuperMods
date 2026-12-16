@@ -116,6 +116,11 @@ function dropVendoredDataFromRenderer(): Plugin {
  *   527,399 to 243,360 (-284,039).
  * - `plan-*.js`, Copy a building's plan (`@msm/buildings`), shared by its worker and main:
  *   75,311 to 34,291 (-41,020).
+ * B1414 (ADR 0159 D6): `neoforge-host-*.js`, main's NeoForge half (`platform/neoforge-host.ts`:
+ * the targets' NeoForge facts, Test in Minecraft on NeoForge, a local NeoForge server's recipe,
+ * the pinned installer's runs with the launchers' Java finder, and `@msm/interop`'s installer
+ * cache and official launcher install), loaded on first use: its sources would add about 25 KB
+ * to the unminified start path; the chunk is under 9 KB (the DEVLOG's B1414 entry).
  * The targets' other lazy fact chunks (`preview-facts`, `tables`, `building-facts`,
  * `bedrock-addon-facts`, `conversion-facts`, `pack-history`, `load`, `names`) save 1.6 to
  * 16.3 KB each, under the 20 KB line, and stay as written. The rest of main (the entries and the
@@ -137,6 +142,7 @@ const MINIFIED_CHUNK_PREFIXES = [
   'java-project',
   'auto-updater',
   'plan',
+  'neoforge-host',
 ] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
@@ -319,6 +325,12 @@ const MAIN_LIBRARY_SIDE_EFFECTS = [
   // B1276: the same for the Git reader and core's history; only the lazy history chunk runs them.
   { test: /[\\/]packages[\\/]interop[\\/]src[\\/]git[\\/]/, sideEffects: false },
   { test: /[\\/]packages[\\/]core[\\/]src[\\/]history[\\/]/, sideEffects: false },
+  // B1414: NeoForge's installer cache and the official launcher's install; only the lazy
+  // `neoforge-host` chunk runs them.
+  {
+    test: /[\\/]packages[\\/]interop[\\/]src[\\/](?:server[\\/]neoforge-installer|instances[\\/]neoforge-official)\.ts$/,
+    sideEffects: false,
+  },
 ];
 
 /**

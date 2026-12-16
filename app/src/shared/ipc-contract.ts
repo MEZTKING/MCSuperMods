@@ -533,6 +533,8 @@ const exportFileName = z.string().max(255).refine(isExportFileName, {
 });
 
 const targetId = z.string().min(1).max(128);
+/** A mod loader Play and Test in Minecraft run on (ADR 0159 D6, B1414). */
+const playLoader = z.enum(['fabric', 'neoforge']);
 const mcfunctionSource = z.string().max(MCFUNCTION_MAX_SOURCE_LENGTH);
 const mcfunctionUri = z.string().min(1).max(4096);
 const projectIds = z
@@ -864,7 +866,9 @@ const testInMinecraftStatus = z
   .object({
     mcVersion: shortVersion,
     loader: shortVersion,
-    api: shortVersion,
+    // Empty on NeoForge, which needs no Fabric API.
+    api: shortVersion.or(z.literal('')),
+    modLoader: playLoader.optional(),
     location: gameLocationView.nullable(),
     mode: z.enum(['launch', 'install-only', 'blocked']),
     reason: z.string().max(1024).nullable(),
@@ -1602,11 +1606,13 @@ const playInput = z
       .max(PLAY_ITEMS_MAX),
     game: playGame.optional(),
     addOn: playAddOn.optional(),
+    loader: playLoader.optional(),
   })
   .strict();
 const reloadInput = z
   .object({
     targetId,
+    loader: playLoader.optional(),
     modId: fabricModId,
     outputs: z.array(playOutputFile).max(PLAY_OUTPUTS_MAX),
     jar: bytes.optional(),
@@ -1700,6 +1706,7 @@ const playPlayer = z
 const playRunFunctionInput = z
   .object({
     targetId,
+    loader: playLoader.optional(),
     function: playResourceId,
     dimension: playResourceId,
     position: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]),
@@ -1710,6 +1717,7 @@ const playRunFunctionInput = z
 const playMeasureInput = z
   .object({
     targetId,
+    loader: playLoader.optional(),
     seconds: z.number().int().min(5).max(30),
     compareWithout: z.boolean(),
     trace: playResourceId.nullable(),
@@ -1776,6 +1784,7 @@ const playMeasureReportSchema = z
 export const playStatusSchema = z
   .object({
     targetId,
+    loader: playLoader.optional(),
     mcVersion: shortVersion,
     instanceName: z.string().min(1).max(255),
     instance: z.enum(['ready', 'missing', 'no-prism']),
@@ -1934,8 +1943,20 @@ const serverAddress = z
   })
   .strict();
 const instanceAction = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('test'), join: serverAddress.optional() }).strict(),
-  z.object({ kind: z.literal('game'), join: serverAddress.optional() }).strict(),
+  z
+    .object({
+      kind: z.literal('test'),
+      join: serverAddress.optional(),
+      loader: playLoader.optional(),
+    })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('game'),
+      join: serverAddress.optional(),
+      loader: playLoader.optional(),
+    })
+    .strict(),
   z.object({ kind: z.literal('plain'), join: serverAddress.optional() }).strict(),
   z
     .object({
@@ -2039,7 +2060,7 @@ const instanceLaunchResult = z.union([
     .strict(),
   instanceFailure,
 ]);
-const localServerSoftware = z.enum(['fabric', 'paper']);
+const localServerSoftware = z.enum(['fabric', 'paper', 'neoforge']);
 /** A Paper plugin's file name in `plugins/` (main checks it again). */
 const paperPluginFile = z
   .string()
@@ -2588,11 +2609,11 @@ export const ipcContract = {
     response: z.array(scriptDiagnostic),
   },
   [InvokeChannels.testInMinecraftStatus]: {
-    request: z.object({ targetId }).strict(),
+    request: z.object({ targetId, loader: playLoader.optional() }).strict(),
     response: testInMinecraftStatus,
   },
   [InvokeChannels.testInMinecraftCreateInstance]: {
-    request: z.object({ targetId }).strict(),
+    request: z.object({ targetId, loader: playLoader.optional() }).strict(),
     response: testInMinecraftStatus,
   },
   [InvokeChannels.testInMinecraftRun]: {
@@ -2610,6 +2631,7 @@ export const ipcContract = {
           })
           .strict()
           .optional(),
+        loader: playLoader.optional(),
       })
       .strict(),
     response: z
@@ -2632,6 +2654,8 @@ export const ipcContract = {
         mods: z.array(modpackMod).max(MODPACK_IPC_MAX),
         name: ownerName.optional(),
         kept: z.array(keptBytes).max(MODPACK_KEPT_MAX).optional(),
+        loader: z.literal('neoforge').optional(),
+        neoforge: z.string().min(1).max(256).optional(),
       })
       .strict(),
     response: z
@@ -3087,7 +3111,7 @@ export const ipcContract = {
     response: aiPictureCost,
   },
   [InvokeChannels.playStatus]: {
-    request: z.object({ targetId }).strict(),
+    request: z.object({ targetId, loader: playLoader.optional() }).strict(),
     response: playStatusSchema,
   },
   [InvokeChannels.playPlay]: { request: playInput, response: playResult },
@@ -3102,12 +3126,19 @@ export const ipcContract = {
     response: z.object({ seq: z.number().int().positive() }).strict(),
   },
   [InvokeChannels.playMeasureResult]: {
-    request: z.object({ targetId, seq: z.number().int().positive() }).strict(),
+    request: z
+      .object({ targetId, seq: z.number().int().positive(), loader: playLoader.optional() })
+      .strict(),
     response: playMeasureReportSchema.nullable(),
   },
   [InvokeChannels.playNewWorld]: {
     request: z
-      .object({ targetId, namespace: playNamespace, kind: z.enum(['test', 'game']).optional() })
+      .object({
+        targetId,
+        namespace: playNamespace,
+        kind: z.enum(['test', 'game']).optional(),
+        loader: playLoader.optional(),
+      })
       .strict(),
     response: z.union([
       z.object({ ok: z.literal(true), renamedTo: worldDir.nullable() }).strict(),

@@ -279,6 +279,34 @@ describe('the worker runs without Electron', () => {
     }
     expect(config).toContain("return 'java-project-generator-[hash].js';");
     expect(config).toContain("return 'auto-updater-[hash].js';");
+    // B1414 (ADR 0159 D6): main's NeoForge half, loaded on first use, minified too; its module
+    // is reached only by `import()`, so the chunk keeps the module's name.
+    expect(config).toMatch(/MINIFIED_CHUNK_PREFIXES = \[[^\]]*'neoforge-host'/);
+    const platform = join(app, 'src', 'main', 'platform');
+    for (const file of readdirSync(platform)) {
+      if (!file.endsWith('.ts') || file.startsWith('neoforge-')) continue;
+      const source = readFileSync(join(platform, file), 'utf8');
+      // Types only: a value import would pull NeoForge's half onto main's start path.
+      expect(source, file).not.toMatch(
+        /^import \{[^}]*\} from '\.\/neoforge-(?:host|installer)';/m,
+      );
+    }
+    for (const file of [
+      'local-server.ts',
+      'test-in-minecraft.ts',
+      'node-platform.ts',
+      'play.ts',
+      'instances.ts',
+    ]) {
+      const source = readFileSync(join(platform, file), 'utf8');
+      expect(source, file).toContain("import('./neoforge-host')");
+    }
+    // The lazy half value-imports no module of main's start path (only the installer beside it):
+    // one that did would split the start path into shared chunks (measured: a 742 KB one).
+    const host = readFileSync(join(platform, 'neoforge-host.ts'), 'utf8');
+    for (const [, from] of host.matchAll(/^import \{[^}]*\} from '(\.[^']*)';/gm)) {
+      expect(from).toBe('./neoforge-installer');
+    }
   });
 });
 

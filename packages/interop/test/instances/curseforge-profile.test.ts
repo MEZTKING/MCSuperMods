@@ -13,11 +13,36 @@ import {
   InstanceError,
   parseCurseForgeLoaderName,
   type RecipeProjectFacts,
+  type RecipeTargetFacts,
   recipeFor,
 } from '../../src/index';
 import { bytesOf, RELEASE, SNAPSHOT } from './helpers';
 
 const modded: RecipeProjectFacts = { namespace: 'gems', modId: 'gems', playsWithoutMods: false };
+
+/** The release target with made-up NeoForge facts. */
+const NEO_TARGET: RecipeTargetFacts = {
+  ...RELEASE,
+  neoforge: {
+    version: '9.1.0.1-beta',
+    channel: 'beta',
+    installer: {
+      url: 'https://msm-made-up.invalid/neoforge-9.1.0.1-beta-installer.jar',
+      sha256: 'ab'.repeat(32),
+      bytes: 10,
+    },
+    launchers: {
+      checked: '2026-12-16',
+      prism: { uid: 'msm.made-up.neoforge', offersPinned: true },
+      multimc: { uid: 'msm.made-up.neoforge', offersPinned: true },
+      polymc: { uid: 'msm.made-up.neoforge.polymc', offersPinned: true },
+      official: {
+        installClientArgument: '--install-client',
+        profileFile: 'launcher_profiles.json',
+      },
+    },
+  },
+};
 
 describe('the CurseForge profile file (B760 N6)', () => {
   it('holds manifest.json and the two jars in overrides/mods/, with N6 fields', async () => {
@@ -82,6 +107,16 @@ describe('the CurseForge profile file (B760 N6)', () => {
         { bytesOf },
       ),
     ).rejects.toMatchObject({ code: 'recipe.bad-input' });
+  });
+
+  it('names NeoForge when it refuses a NeoForge recipe (B1414)', async () => {
+    const neoforge = recipeFor({ kind: 'test', loader: 'neoforge' }, modded, NEO_TARGET);
+    await expect(buildCurseForgeProfile(neoforge, { bytesOf })).rejects.toMatchObject({
+      code: 'instance.loader-not-supported',
+      message:
+        'A CurseForge profile from MCSuperMods carries your mod with Fabric Loader, not NeoForge. For a NeoForge mod, use Prism Launcher.',
+    });
+    expect(() => describeCurseForgeProfile(neoforge)).toThrow(/not NeoForge/);
   });
 
   it('says on the card what the file holds and the import steps, with All Files and its tick', () => {

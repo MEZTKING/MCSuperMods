@@ -39,6 +39,7 @@
     "src/renderer/src/session/plain-problems-bedrock.ts",
     "src/renderer/src/session/plain-problems-neoforge.ts",
     "src/renderer/src/session/export-mod.ts",
+    "src/renderer/src/session/test-neoforge.ts",
     "src/renderer/src/components/bedrock-export/export-bedrock-model.ts",
     "src/renderer/src/components/bedrock-export/gather.ts",
     "src/renderer/src/components/bedrock-export/on-bedrock-model.ts",

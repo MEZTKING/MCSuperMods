@@ -129,6 +129,7 @@ import type {
   GameLocationRef,
   MinecraftStatus,
   PlatformAdapter,
+  PlayLoader,
   RecentProjectView,
   TestInMinecraftResult,
   TestInMinecraftStatus,
@@ -395,6 +396,29 @@ const MAP_NEEDS_JAR_CODES: ReadonlySet<string> = new Set([
 ]);
 
 /** The result of {@link ProjectSession.testInMinecraft}: the export report plus the run. */
+/**
+ * The mod loaders Play and Test in Minecraft can run a mod on, in the mod's order (ADR 0159 D6,
+ * B1414): the known names of its `msm.loaders`, each once, else Fabric alone. A few lines of
+ * their own here rather than `@msm/core/loaders`' reader, so the window's first paint does not
+ * carry that reader.
+ */
+export function playLoaders(project: Project | null): PlayLoader[] {
+  const value = project?.settings[LOADERS_SETTING];
+  const known = Array.isArray(value)
+    ? [
+        ...new Set(
+          value.filter((name): name is PlayLoader => name === 'fabric' || name === 'neoforge'),
+        ),
+      ]
+    : [];
+  return known.length === 0 ? ['fabric'] : known;
+}
+
+/** The loader a mod plays on first. */
+export function firstPlayLoader(project: Project | null): PlayLoader {
+  return playLoaders(project)[0] ?? 'fabric';
+}
+
 export type TestInMinecraftOutcome = ExportReport & {
   /** What the install and launch did; absent when the export was blocked. */
   test?: TestInMinecraftResult;
@@ -4277,7 +4301,35 @@ export class ProjectSession {
    */
   async testInMinecraftStatus(): Promise<TestInMinecraftStatus> {
     this.#requireStack();
-    return this.#platform.testInMinecraft.status(this.target.id);
+    return this.#platform.testInMinecraft.status(this.target.id, ...this.#testLoader());
+  }
+
+  /** Test in Minecraft's loader as a call's last argument: NeoForge's, or none for Fabric. */
+  #testLoader(): [] | ['neoforge'] {
+    return firstPlayLoader(this.snapshot.project) === 'neoforge' ? ['neoforge'] : [];
+  }
+
+  /** The open mod's loaders Play can run it on, in its order ({@link playLoaders}). */
+  playLoaders(): PlayLoader[] {
+    return playLoaders(this.snapshot.project);
+  }
+
+  /**
+   * The mod jar for `loader` in memory, as Play and Test in Minecraft install it (ADR 0159 D6,
+   * B1414): {@link buildContentJar} for Fabric, the NeoForge mod jar (`export-mod.ts`, loaded on
+   * first use) for NeoForge.
+   *
+   * @throws Error If no project is open.
+   */
+  async buildModJar(
+    loader: PlayLoader,
+  ): Promise<{ report: ExportResult; modId: string; data?: Uint8Array }> {
+    if (loader === 'fabric') return this.buildContentJar();
+    const { report, modId, data } = await (await import('./export-mod')).buildNeoForgeJar(
+      this.#modJarHost(),
+      {},
+    );
+    return data === undefined ? { report, modId } : { report, modId, data };
   }
 
   /**
@@ -4288,7 +4340,7 @@ export class ProjectSession {
    */
   async createTestInstance(): Promise<TestInMinecraftStatus> {
     this.#requireStack();
-    return this.#platform.testInMinecraft.createInstance(this.target.id);
+    return this.#platform.testInMinecraft.createInstance(this.target.id, ...this.#testLoader());
   }
 
   /**
@@ -4307,6 +4359,13 @@ export class ProjectSession {
     const beforePlay = await this.pluginBeforePlay();
     if (beforePlay.some((problem) => problem.severity === 'error')) {
       return { ok: false, problems: beforePlay, files: [] };
+    }
+    if (this.#testLoader().length > 0) {
+      return (await import('./test-neoforge')).testOnNeoForge(this.#modJarHost(), {
+        started: () => this.#notifyHooks({ hook: 'playStarted' }),
+        record: (project, target) =>
+          this.#recordExport(project, target, 'jar', 'test-in-minecraft'),
+      });
     }
     const sink = createMemorySink();
     const { report, project, target } = await this.#runPipeline(this.#contentJarExporter, sink, {});

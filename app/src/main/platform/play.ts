@@ -31,6 +31,14 @@
  * `@msm/interop`'s parser does not know the request, so its `seq` is read here and every later
  * request continues after it.
  *
+ * NeoForge (ADR 0159 D6, B1414): with `loader: 'neoforge'` Play uses the test instance
+ * `MCSuperMods Test NeoForge (<mc>)` (made or brought up to date by `ensureInstance` from the
+ * NeoForge recipe, so no Fabric API), installs the NeoForge mod jar and writes the same dev files;
+ * the runtime reads them alike on both loaders. Each loader keeps its own status, restart reasons
+ * and launch time; the service remembers the loader each target was last played or asked about
+ * on, which Reload, Measure in Minecraft, Put it in my world and New test world use when they
+ * name none.
+ *
  * File formats, change sorting and the setup function live in `@msm/interop` `fabric/`; this
  * module adds the managed instance, path containment, scripts, the clock and the spawn.
  *
@@ -60,6 +68,7 @@ import {
   devInfo,
   devPaths,
   ensureFabricApi,
+  ensureInstance,
   type FabricApiInstall,
   type FabricTestFacts,
   fetchDownloader,
@@ -73,6 +82,7 @@ import {
   installExtraMod,
   installedDevRecord,
   installedFiles,
+  instanceBaseName,
   isGameRunning,
   isGameWorldFolder,
   isHandled,
@@ -96,7 +106,9 @@ import {
   parsePlayRequest,
   playWorldFolder,
   QUIT_WAIT_MS,
+  type RecipeTargetFacts,
   type RestartReason,
+  type RunRecipe,
   readMmcConfig,
   removeUnlistedInstalls,
   type Sha256,
@@ -118,6 +130,7 @@ import type {
   PlayFailure as PlayFailureResult,
   PlayGameState,
   PlayInput,
+  PlayLoader,
   PlayMeasureInput,
   PlayMeasureReport,
   PlayOutputFile,
@@ -283,8 +296,11 @@ export const RESTART_NEEDED_LABEL = 'Restart needed';
 
 /** The main-process Play service; mirrors `PlatformAdapter['play']` plus main-only parts. */
 export interface PlayService {
-  /** The managed instance and the game, for `targetId`. Never writes. */
-  status(targetId: string): Promise<PlayStatus>;
+  /**
+   * The managed instance and the game, for `targetId` on `loader` (remembered for the calls that
+   * name none; absent: the one last used, else Fabric). Never writes.
+   */
+  status(targetId: string, loader?: PlayLoader): Promise<PlayStatus>;
   /** Installs, writes the dev files and starts the game (restarting it when it runs). */
   play(input: PlayInput): Promise<PlayResult>;
   /** Writes what reloads in place and a reload or reopen request; lists restart reasons. */
@@ -295,7 +311,12 @@ export interface PlayService {
    * Renames the test world (or, with `kind` `game`, Play my game's world: Start over) to
    * `<world>-old-<n>`; the next Play creates a fresh one.
    */
-  newTestWorld(targetId: string, namespace: string, kind?: PlayWorldKind): Promise<TestWorldResult>;
+  newTestWorld(
+    targetId: string,
+    namespace: string,
+    kind?: PlayWorldKind,
+    loader?: PlayLoader,
+  ): Promise<TestWorldResult>;
   /**
    * Writes a `run_function` request for the game's open world and answers its `seq` (ADR 0145
    * D11). Throws a plain sentence when the game is not in a world, Play or Reload runs, another
@@ -309,7 +330,11 @@ export interface PlayService {
    */
   measure(input: PlayMeasureInput): Promise<{ seq: number }>;
   /** The checked `measure.json` of the measure `seq`, or `null`. Never writes. */
-  measureResult(targetId: string, seq: number): Promise<PlayMeasureReport | null>;
+  measureResult(
+    targetId: string,
+    seq: number,
+    loader?: PlayLoader,
+  ): Promise<PlayMeasureReport | null>;
   /** Subscribes to status changes (polls and operations); returns an unsubscribe function. */
   onStatus(listener: (status: PlayStatus) => void): () => void;
   /**
@@ -337,6 +362,11 @@ export interface PlayDeps {
   facts?(targetId: string): FabricTestFacts;
   /** The dev facts and pack formats of a target. Defaults to the built-in targets'. */
   devFacts?(targetId: string): TargetDevFacts;
+  /**
+   * A target's recipe facts with its NeoForge facts, for Play on NeoForge (ADR 0159 D6).
+   * Defaults to the built-in targets' (`Target.loadNeoForgeFacts`).
+   */
+  recipeFacts?(targetId: string): Promise<RecipeTargetFacts>;
   spawnLauncher?(program: string, args: readonly string[]): Promise<void>;
   realpath?(absPath: string): Promise<string>;
   /** Renames a folder (New test world). Defaults to `fs.rename`. */
@@ -429,11 +459,43 @@ function plainName(reason: RestartReason, names: Readonly<Record<string, string>
 }
 
 /** The jar-level facts of a content jar: its `fabric.mod.json` hash and nested runtime. */
-export async function jarFacts(
+export function jarFacts(
   jar: Uint8Array,
   modId: string,
   fabricApi: string,
   sha256: Sha256,
+): Promise<DevJarFacts> {
+  return modJarFacts(jar, modId, fabricApi, sha256, 'fabric.mod.json', 'jars');
+}
+
+/**
+ * {@link jarFacts} of a NeoForge mod jar (ADR 0159 D6): its `META-INF/neoforge.mods.toml` hash
+ * and the runtime nested under `META-INF/jarjar/`; `fabricApi` holds `neoforge-<build>`, so a new
+ * NeoForge build asks for a restart as a new Fabric API does.
+ */
+export function neoforgeJarFacts(
+  jar: Uint8Array,
+  modId: string,
+  build: string,
+  sha256: Sha256,
+): Promise<DevJarFacts> {
+  return modJarFacts(
+    jar,
+    modId,
+    `neoforge-${build}`,
+    sha256,
+    'META-INF/neoforge.mods.toml',
+    'jarjar',
+  );
+}
+
+async function modJarFacts(
+  jar: Uint8Array,
+  modId: string,
+  fabricApi: string,
+  sha256: Sha256,
+  details: string,
+  nested: string,
 ): Promise<DevJarFacts> {
   const names: string[] = [];
   let files: Record<string, Uint8Array>;
@@ -441,19 +503,23 @@ export async function jarFacts(
     files = unzipSync(jar, {
       filter(file) {
         names.push(file.name);
-        return file.name === 'fabric.mod.json';
+        return file.name === details;
       },
     });
   } catch (error) {
     throw new Error(`The mod jar could not be read (${messageOf(error)}).`);
   }
-  const modJson = files['fabric.mod.json'];
-  if (modJson === undefined) throw new Error('The mod jar has no fabric.mod.json.');
+  const modJson = files[details];
+  if (modJson === undefined) throw new Error(`The mod jar has no ${details}.`);
   const runtime = names
-    .map((name) => /^META-INF\/jars\/msm_runtime-(.+)\.jar$/.exec(name)?.[1])
+    .map((name) => new RegExp(`^META-INF/${nested}/msm_runtime-(.+)\\.jar$`).exec(name)?.[1])
     .find((version) => version !== undefined);
   return { modId, runtime: runtime ?? 'separate', fabricApi, modJson: await sha256(modJson) };
 }
+
+/** The restart reason's words when the NeoForge build changed (the reason Fabric API's is). */
+export const NEOFORGE_VERSION_CHANGED =
+  'The NeoForge version changed. It is only loaded when Minecraft starts.';
 
 function packMcmeta(format: PackFormat, description: string): Uint8Array {
   return new TextEncoder().encode(
@@ -506,6 +572,11 @@ export function createPlayService(deps: PlayDeps): PlayService {
   const { fs } = deps;
   const factsFor = deps.facts ?? builtInFabricFacts;
   const devFactsFor = deps.devFacts ?? builtInDevFacts;
+  // The built-in targets' through NeoForge's lazy chunk (`neoforge-host.ts`).
+  const recipeFactsFor =
+    deps.recipeFacts ??
+    (async (targetId: string) =>
+      (await import('./neoforge-host')).builtInNeoForgeRecipeFacts(targetId));
   const sha512 = deps.sha512 ?? webCryptoSha512;
   const sha256 = deps.sha256 ?? webCryptoSha256;
   const download = deps.download ?? fetchDownloader;
@@ -519,9 +590,36 @@ export function createPlayService(deps: PlayDeps): PlayService {
   const stopInterval =
     deps.clearInterval ?? ((handle: unknown) => clearInterval(handle as NodeJS.Timeout));
 
-  /** Per target: when Prism was last started, and the last Reload's restart reasons. */
+  /** Per test instance ({@link slot}): when Prism was last started, and the last Reload's restart reasons. */
   const launchedAt = new Map<string, number>();
   const restartNeeded = new Map<string, PlayRestartReason[]>();
+  /** Per target: the loader Play last used or a status asked for (ADR 0159 D6). */
+  const loaders = new Map<string, PlayLoader>();
+  /** The loader for a call on `targetId`: the one asked for (then remembered), else the last. */
+  const loaderOf = (targetId: string, asked?: PlayLoader): PlayLoader => {
+    if (asked !== undefined) loaders.set(targetId, asked);
+    return asked ?? loaders.get(targetId) ?? 'fabric';
+  };
+  /** A test instance's key: the target id for Fabric's (as before), with the loader for NeoForge's. */
+  const slot = (targetId: string, loader: PlayLoader): string =>
+    loader === 'neoforge' ? `${targetId}\u0000neoforge` : targetId;
+  /**
+   * The NeoForge test instance's recipe (ADR 0159 D6): `MCSuperMods Test NeoForge (<mc>)` with the
+   * content jar alone. Without a mod at hand (a status), `msm` stands in: the place is the same.
+   */
+  const neoforgeRecipe = async (
+    targetId: string,
+    kind: PlayWorldKind = 'test',
+    namespace = 'msm',
+    modId = 'msm',
+  ): Promise<RunRecipe> => {
+    try {
+      const facts = await recipeFactsFor(targetId);
+      return (await import('./neoforge-host')).neoforgePlayRecipe(facts, kind, namespace, modId);
+    } catch (error) {
+      throw new PlayFailure('bad-input', messageOf(error));
+    }
+  };
   let busy: { targetId: string; op: 'play' | 'reload' | 'restart'; progress: string } | null = null;
   let watchedTarget: string | null = null;
   const listeners = new Set<(status: PlayStatus) => void>();
@@ -544,6 +642,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
   /** The managed instance's location, when it exists with its marker. Never writes. */
   const findManaged = async (
     targetId: string,
+    loader: PlayLoader,
   ): Promise<
     | { kind: 'no-prism' }
     | { kind: 'missing'; root: string }
@@ -552,6 +651,18 @@ export function createPlayService(deps: PlayDeps): PlayService {
     const root = await findPrismRoot(fs, deps.env, deps.settings);
     if (root === null) return { kind: 'no-prism' };
     const facts = factsFor(targetId);
+    if (loader === 'neoforge') {
+      const found = await (await import('./neoforge-host')).findNeoForgePlayInstance(fs, root, () =>
+        recipeFactsFor(targetId),
+      );
+      if (found === null) return { kind: 'missing', root };
+      const location = managedLocation(root, found.instanceDir, found.folder, facts, {
+        kind: 'neoforge',
+        version: found.version,
+        gameDir: found.gameDir,
+      });
+      return { kind: 'ready', root, location };
+    }
     const folder = managedInstanceName(facts.mcVersion);
     const { instanceDirs } = await readMmcConfig(fs, root);
     for (const instancesDir of instanceDirs) {
@@ -567,15 +678,19 @@ export function createPlayService(deps: PlayDeps): PlayService {
     instanceDir: string,
     folder: string,
     facts: FabricTestFacts,
+    neoforge?: { kind: 'neoforge'; version: string | null; gameDir: string },
   ): GameLocation => {
     // Prism's game root is `minecraft/`; `createManagedInstance` always creates it.
-    const gameDir = join(instanceDir, 'minecraft');
+    const gameDir = neoforge?.gameDir ?? join(instanceDir, 'minecraft');
     return {
       ref: { launcher: 'prism', root: normalize(root), instance: folder },
       id: `prism:${folder}`,
       displayName: folder,
       mcVersion: facts.mcVersion,
-      loader: { kind: 'fabric', version: facts.loader },
+      loader:
+        neoforge === undefined
+          ? { kind: 'fabric', version: facts.loader }
+          : { kind: 'neoforge', version: neoforge.version },
       gameDir,
       modsDir: join(gameDir, 'mods'),
       instanceDir,
@@ -610,13 +725,18 @@ export function createPlayService(deps: PlayDeps): PlayService {
     return !isHandled(session.status, last.seq) && now() - last.at < measureWaitMs(last.seconds);
   };
 
-  const computeStatus = async (targetId: string): Promise<PlayStatus> => {
+  const computeStatus = async (targetId: string, loader: PlayLoader): Promise<PlayStatus> => {
     const facts = factsFor(targetId);
-    const instanceName = managedInstanceName(facts.mcVersion);
-    const managed = await findManaged(targetId);
-    const reasons = restartNeeded.get(targetId) ?? [];
+    const instanceName =
+      loader === 'neoforge'
+        ? instanceBaseName('test', facts.mcVersion, null, 'neoforge')
+        : managedInstanceName(facts.mcVersion);
+    const managed = await findManaged(targetId, loader);
+    const key = slot(targetId, loader);
+    const reasons = restartNeeded.get(key) ?? [];
     const base = {
       targetId,
+      ...(loader === 'neoforge' ? { loader } : {}),
       mcVersion: facts.mcVersion,
       instanceName,
       restartNeeded: reasons,
@@ -653,7 +773,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
             : 'other-world'
           : 'starting';
     } else {
-      const started = launchedAt.get(targetId);
+      const started = launchedAt.get(key);
       // The starting window only applies before the first sign of life: a game that wrote any
       // status after the launch and then stopped is simply not running.
       const sawGame = status !== null && started !== undefined && status.time >= started;
@@ -688,7 +808,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
     const order = ++pushesStarted;
     let status: PlayStatus;
     try {
-      status = await computeStatus(targetId);
+      status = await computeStatus(targetId, loaderOf(targetId));
     } catch {
       return;
     }
@@ -765,6 +885,9 @@ export function createPlayService(deps: PlayDeps): PlayService {
 
   const runPlay = async (input: PlayInput, op: 'play' | 'restart'): Promise<PlayResult> => {
     const { targetId } = input;
+    // A Play names its loader; none is Fabric's (every Play before ADR 0159).
+    const loader = loaderOf(targetId, input.loader ?? 'fabric');
+    const neoforge = loader === 'neoforge';
     const facts = factsFor(targetId);
     const target = devFactsFor(targetId);
     const namespace = input.namespaces[0];
@@ -790,19 +913,50 @@ export function createPlayService(deps: PlayDeps): PlayService {
     if (instancesDir === undefined) {
       throw new PlayFailure('no-prism', 'Prism Launcher has no instances folder.');
     }
-    let created: Awaited<ReturnType<typeof createManagedInstance>>;
-    try {
-      // The renderer makes a missing test instance through `instances.ensure` first (the offer
-      // card, ADR 0133 D3); here it is only checked and brought up to date, in the launcher
-      // folder's queue so the two never overlap (B765).
-      created = await queue(locationPathKey(root), async () => {
-        await fs.mkdirp(instancesDir);
-        return createManagedInstance(fs, instancesDir, facts);
-      });
-    } catch (error) {
-      throw new PlayFailure('instance-not-managed', messageOf(error));
+    let created: { folder: string; instanceDir: string; created: boolean };
+    let location: GameLocation;
+    let neoforgeBuild = '';
+    if (neoforge) {
+      // NeoForge's test instance by its recipe (ADR 0159 D6): NeoForge's component for Prism from
+      // the target's facts, the content jar alone.
+      const recipe = await neoforgeRecipe(
+        targetId,
+        game === undefined ? 'test' : 'game',
+        namespace,
+        input.modId,
+      );
+      neoforgeBuild = recipe.loader.version ?? '';
+      try {
+        const made = await queue(locationPathKey(root), () =>
+          ensureInstance(
+            { fs, sha512, bytesOf: async () => input.jar, launcher: 'prism' },
+            root,
+            recipe,
+          ),
+        );
+        created = made;
+        location = managedLocation(root, made.instanceDir, made.folder, facts, {
+          kind: 'neoforge',
+          version: neoforgeBuild,
+          gameDir: made.gameDir,
+        });
+      } catch (error) {
+        throw new PlayFailure('instance-not-managed', messageOf(error));
+      }
+    } else {
+      try {
+        // The renderer makes a missing test instance through `instances.ensure` first (the offer
+        // card, ADR 0133 D3); here it is only checked and brought up to date, in the launcher
+        // folder's queue so the two never overlap (B765).
+        created = await queue(locationPathKey(root), async () => {
+          await fs.mkdirp(instancesDir);
+          return createManagedInstance(fs, instancesDir, facts);
+        });
+      } catch (error) {
+        throw new PlayFailure('instance-not-managed', messageOf(error));
+      }
+      location = managedLocation(root, created.instanceDir, created.folder, facts);
     }
-    const location = managedLocation(root, created.instanceDir, created.folder, facts);
     const checked = new Set<string>();
     const modsDir = await checkedFolderInGame(
       { fs, realpath: resolveReal },
@@ -813,7 +967,9 @@ export function createPlayService(deps: PlayDeps): PlayService {
     checked.add(modsDir);
 
     // Everything that may download or fail is done before the game is asked to quit.
-    const jar = await jarFacts(input.jar, input.modId, facts.api, sha256);
+    const jar = neoforge
+      ? await neoforgeJarFacts(input.jar, input.modId, neoforgeBuild, sha256)
+      : await jarFacts(input.jar, input.modId, facts.api, sha256);
     const outputs = await hashOutputs(devSources(input.outputs), sha256);
     const split = splitAddOnOutputs(outputs, input.addOn?.namespaces ?? []);
     // **Play with it** (ADR 0151 R2, B1258): the changed copy goes in place of the mod, and the
@@ -841,15 +997,21 @@ export function createPlayService(deps: PlayDeps): PlayService {
     } catch (error) {
       throw new PlayFailure('bad-input', messageOf(error));
     }
-    setProgress(targetId, op, 'Getting Fabric API…');
-    const api = await cachedFabricApi({ fs, cacheDir: deps.cacheDir, download, sha512 }, facts.api);
+    // NeoForge needs no Fabric API (its component conflicts with Fabric Loader).
+    if (!neoforge) setProgress(targetId, op, 'Getting Fabric API…');
+    const api = neoforge
+      ? null
+      : await cachedFabricApi({ fs, cacheDir: deps.cacheDir, download, sha512 }, facts.api);
     const appVersion = await deps.appVersion();
 
     const installDeps = { fs, sha512 };
     let apiState: FabricApiInstall['state'] = 'present';
     const install = async (): Promise<boolean> => {
       try {
-        apiState = (await ensureFabricApi(installDeps, modsDir, facts.api, async () => api)).state;
+        if (api !== null) {
+          apiState = (await ensureFabricApi(installDeps, modsDir, facts.api, async () => api))
+            .state;
+        }
         await installContentJar(installDeps, modsDir, input.modId, input.jar);
         // An add-on's mod is installed as a modpack's extra mod (ADR 0151 D11, ADR 0046 D5).
         if (base !== undefined) {
@@ -950,7 +1112,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
     await writeInGame(location, checked, paths.play, text(playRequest));
 
     setProgress(targetId, op, 'Starting Prism Launcher…');
-    restartNeeded.delete(targetId);
+    restartNeeded.delete(slot(targetId, loader));
     const programs = await deps.settings.launcherPrograms();
     const program = await findLauncherProgram(fs, 'prism', root, deps.env, programs.prism);
     let launched = false;
@@ -961,7 +1123,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
       try {
         await spawnLauncher(program, launchArguments(location.ref, deps.env));
         launched = true;
-        launchedAt.set(targetId, now());
+        launchedAt.set(slot(targetId, loader), now());
       } catch (error) {
         note = `Prism Launcher could not be started (${messageOf(error)}). Start "${location.displayName}" from it.`;
       }
@@ -983,9 +1145,10 @@ export function createPlayService(deps: PlayDeps): PlayService {
 
   const runReload = async (input: ReloadInput): Promise<ReloadResult> => {
     const { targetId } = input;
+    const loader = loaderOf(targetId, input.loader);
     const facts = factsFor(targetId);
     const target = devFactsFor(targetId);
-    const managed = await findManaged(targetId);
+    const managed = await findManaged(targetId, loader);
     if (managed.kind !== 'ready') {
       throw new PlayFailure('not-played', 'Press Play first: the test instance is not set up yet.');
     }
@@ -1024,7 +1187,14 @@ export function createPlayService(deps: PlayDeps): PlayService {
     const nextJar =
       input.jar === undefined
         ? { ...installed.jar, modId: input.modId }
-        : await jarFacts(input.jar, input.modId, facts.api, sha256);
+        : loader === 'neoforge'
+          ? await neoforgeJarFacts(
+              input.jar,
+              input.modId,
+              (await neoforgeRecipe(targetId)).loader.version ?? '',
+              sha256,
+            )
+          : await jarFacts(input.jar, input.modId, facts.api, sha256);
     const next = { jar: nextJar, files };
     const changes = guardEventOverlays(
       classifyChanges(installed, next, { worldDataFolders: target.dev.worldDataFolders }),
@@ -1043,11 +1213,15 @@ export function createPlayService(deps: PlayDeps): PlayService {
       ...(reason.from === undefined ? {} : { from: reason.from }),
       ...(reason.kind === undefined ? {} : { kind: reason.kind }),
       ...(reason.elementId === undefined ? {} : { elementId: reason.elementId }),
-      text: restartReasonText(reason, plainName(reason, names)),
+      text:
+        loader === 'neoforge' && reason.reason === 'fabric-api-version'
+          ? NEOFORGE_VERSION_CHANGED
+          : restartReasonText(reason, plainName(reason, names)),
     }));
     if (copyRestart !== null) restart.push(copyRestart);
-    if (restart.length > 0) restartNeeded.set(targetId, restart);
-    else restartNeeded.delete(targetId);
+    const key = slot(targetId, loader);
+    if (restart.length > 0) restartNeeded.set(key, restart);
+    else restartNeeded.delete(key);
 
     const counts = {
       data: fresh(changes.reload.data).length,
@@ -1218,7 +1392,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
     watchedTarget = targetId;
     if (busy !== null)
       throw new Error('Play or Reload is running: try again when it has finished.');
-    const managed = await findManaged(targetId);
+    const managed = await findManaged(targetId, loaderOf(targetId, input.loader));
     if (managed.kind !== 'ready') throw new Error(NO_PLAY_WORLD);
     const { location } = managed;
     const gameDir = normalize(location.gameDir);
@@ -1253,7 +1427,7 @@ export function createPlayService(deps: PlayDeps): PlayService {
     if (busy !== null)
       throw new Error('Play or Reload is running: try again when it has finished.');
     if (!isMeasureSeconds(input.seconds)) throw new Error('A measure lasts 5 to 30 seconds.');
-    const managed = await findManaged(targetId);
+    const managed = await findManaged(targetId, loaderOf(targetId, input.loader));
     if (managed.kind !== 'ready') throw new Error(NO_PLAY_WORLD);
     const { location } = managed;
     const gameDir = normalize(location.gameDir);
@@ -1287,8 +1461,9 @@ export function createPlayService(deps: PlayDeps): PlayService {
   const measureResult = async (
     targetId: string,
     seq: number,
+    loader?: PlayLoader,
   ): Promise<PlayMeasureReport | null> => {
-    const managed = await findManaged(targetId);
+    const managed = await findManaged(targetId, loaderOf(targetId, loader));
     if (managed.kind !== 'ready') return null;
     return readMeasureResults({
       mcVersion: factsFor(targetId).mcVersion,
@@ -1302,9 +1477,9 @@ export function createPlayService(deps: PlayDeps): PlayService {
   };
 
   return {
-    async status(targetId) {
+    async status(targetId, loader) {
       watchedTarget = targetId;
-      return computeStatus(targetId);
+      return computeStatus(targetId, loaderOf(targetId, loader));
     },
     play: (input) => guarded(input.targetId, () => runPlay(input, 'play')),
     restart: (input) => guarded(input.targetId, () => runPlay(input, 'restart')),
@@ -1312,10 +1487,10 @@ export function createPlayService(deps: PlayDeps): PlayService {
     runFunction,
     measure,
     measureResult,
-    async newTestWorld(targetId, namespace, kind = 'test') {
+    async newTestWorld(targetId, namespace, kind = 'test', loader) {
       watchedTarget = targetId;
       try {
-        const managed = await findManaged(targetId);
+        const managed = await findManaged(targetId, loaderOf(targetId, loader));
         if (managed.kind !== 'ready') return { ok: true, renamedTo: null };
         const { location } = managed;
         const gameDir = normalize(location.gameDir);

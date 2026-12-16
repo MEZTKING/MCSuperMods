@@ -2,7 +2,9 @@
  * The "Test in Minecraft" dialog (ADR 0026 D5): shows what a run would do with the selected
  * game location (launch, install only, or blocked and why), offers to create the managed
  * Prism instance and to choose the launcher program, and hands the run to the host. All file
- * and process work happens in main; this component only calls the functions it is given.
+ * and process work happens in main; this component only calls the functions it is given. A mod
+ * whose first loader is NeoForge (ADR 0159 D6, B1414) is tested on NeoForge: the status carries
+ * `modLoader`, and the words leave Fabric's mods out.
  *
  * @packageDocumentation
  */
@@ -16,6 +18,7 @@ import type {
   TestInMinecraftResult,
   TestInMinecraftStatus,
 } from '../../../shared/platform';
+import { firstPlayLoader } from '../session/project-session';
 import type { InstanceOfferInput, InstanceOfferOutcome } from '../store/instances-store';
 import type { InstallTargetOption } from './install-target';
 import { Modal } from './NewElementDialog';
@@ -53,13 +56,16 @@ export function testPlanText(status: TestInMinecraftStatus): string | null {
   const location = status.location;
   if (status.mode === 'blocked' || location === null) return null;
   const launcher = location.ref.launcher === 'multimc' ? 'multimc' : 'prism';
-  if (status.mode === 'install-only') {
-    return `MCSuperMods will put your mod and the Fabric mods it needs into "${location.displayName}". ${status.reason ?? ''}`.trim();
-  }
+  // NeoForge needs no other mod; the official launcher gets NeoForge from its installer first.
+  const put =
+    status.modLoader === 'neoforge'
+      ? `MCSuperMods will put your mod${location.ref.launcher === 'official' ? ' and NeoForge' : ''} into "${location.displayName}"`
+      : `MCSuperMods will put your mod and the Fabric mods it needs into "${location.displayName}"`;
+  if (status.mode === 'install-only') return `${put}. ${status.reason ?? ''}`.trim();
   if (status.launcherProgram === null) {
-    return `MCSuperMods will put your mod and the Fabric mods it needs into "${location.displayName}". ${LAUNCHER_NAMES[launcher]} was not found, so start it yourself, or choose the launcher program under More options.`;
+    return `${put}. ${LAUNCHER_NAMES[launcher]} was not found, so start it yourself, or choose the launcher program under More options.`;
   }
-  return `MCSuperMods will put your mod and the Fabric mods it needs into "${location.displayName}" and start it in ${LAUNCHER_NAMES[launcher]}.`;
+  return `${put} and start it in ${LAUNCHER_NAMES[launcher]}.`;
 }
 
 const LOADER_NAMES: Record<string, string> = {
@@ -133,6 +139,8 @@ export async function offerTestInstance(host: TestInstanceOfferHost): Promise<Te
   const { instances, project } = host;
   const namespace = project === null ? undefined : ownNamespace(project);
   if (instances === undefined || namespace === undefined) return { kind: 'create' };
+  // A NeoForge test instance is made by main's `createInstance` without the card (B1414).
+  if (firstPlayLoader(project) !== 'fabric') return { kind: 'create' };
   const built = await host.build();
   const request: InstancePlanRequest = {
     targetId: host.targetId,
@@ -234,6 +242,7 @@ export function TestInMinecraftDialog(props: TestInMinecraftDialogProps) {
       : null;
   const blocked = status === null || status.mode === 'blocked';
   const plan = status === null ? null : testPlanText(status);
+  const neoforge = status?.modLoader === 'neoforge';
 
   return (
     <Modal
@@ -271,8 +280,7 @@ export function TestInMinecraftDialog(props: TestInMinecraftDialogProps) {
             </p>
           )}
           <p className="text-muted text-xs">
-            Only this mod and the Fabric mods it needs stay in the game: mods MCSuperMods added for
-            your other mods are taken out, and mods you added yourself are never touched.
+            {`Only this mod${neoforge ? '' : ' and the Fabric mods it needs'} stay${neoforge ? 's' : ''} in the game: mods MCSuperMods added for your other mods are taken out, and mods you added yourself are never touched.`}
           </p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {!status.managedInstanceSelected && status.canCreateInstance && (
@@ -304,7 +312,9 @@ export function TestInMinecraftDialog(props: TestInMinecraftDialogProps) {
               {locationText(status)}
             </p>
             <p className="text-muted text-sm" data-testid="test-in-minecraft-needs">
-              {`The mod needs Minecraft ${status.mcVersion}, Fabric Loader ${status.loader} or newer and Fabric API ${status.api} (downloaded from the Fabric Maven when missing).`}
+              {neoforge
+                ? `The mod needs Minecraft ${status.mcVersion} and NeoForge ${status.loader} or newer.`
+                : `The mod needs Minecraft ${status.mcVersion}, Fabric Loader ${status.loader} or newer and Fabric API ${status.api} (downloaded from the Fabric Maven when missing).`}
             </p>
             {status.mode === 'launch' && launcher !== null && (
               <Button

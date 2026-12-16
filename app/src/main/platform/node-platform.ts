@@ -55,6 +55,7 @@ import {
   createLocalServerService,
   type LocalServerDeps,
   type LocalServerService,
+  nodeJavaProbe,
 } from './local-server';
 import { createLocationResolver } from './locations';
 import { createMapExportService } from './map-export';
@@ -452,7 +453,18 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
   });
   // B765: one queue per launcher folder for every step that makes or changes an instance.
   const launcherFolders = createFolderQueue();
+  const serverOptions = deps.localServer ?? {};
+  const javaEnv = { ...deps.installEnv, ...serverOptions.javaEnv };
   const testInMinecraft = createTestInMinecraftService({
+    // ADR 0159 D6 (B1414): Java for NeoForge's installer, the official launcher's route.
+    // The finder lives in NeoForge's lazy chunk (`neoforge-host.ts`), loaded on first use.
+    findJava: async (wanted) =>
+      (await import('./neoforge-host')).launcherJavaFinder({
+        fs: installFs,
+        javaEnv,
+        settings,
+        probe: serverOptions.probe ?? nodeJavaProbe,
+      })(wanted),
     queue: launcherFolders,
     fs: installFs,
     env: { ...deps.installEnv, ...testOptions.env },
@@ -536,10 +548,10 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
   });
   const now = deps.now ?? (() => new Date().toISOString());
   // ADR 0133 D7: one local server at a time, in `<msmHome>/servers/`.
-  const serverOptions = deps.localServer ?? {};
   const localServer = createLocalServerService({
     fs: installFs,
-    javaEnv: { ...deps.installEnv, ...serverOptions.javaEnv },
+    javaEnv,
+    windows: deps.installEnv.platform === 'win32',
     settings,
     msmHome: deps.msmHome,
     cacheDir: downloadsDir,

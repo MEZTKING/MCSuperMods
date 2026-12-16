@@ -81,6 +81,21 @@ export {
   serversFolder,
 } from './layout';
 export {
+  isNeoForgeStartFailure,
+  neoforgeArgsFile,
+  neoforgeInstalledMarker,
+  neoforgeServerInstalled,
+  neoforgeStartCommand,
+} from './neoforge';
+export {
+  cachedNeoForgeInstaller,
+  NEOFORGE_INSTALLER_CACHE,
+  NEOFORGE_INSTALLER_MAX_BYTES,
+  type NeoForgeInstallerCacheDeps,
+  neoforgeInstallerPath,
+  neoforgeInstallServerArgs,
+} from './neoforge-installer';
+export {
   cachedPaperServer,
   isPaperUrl,
   MSM_REPOSITORY,
