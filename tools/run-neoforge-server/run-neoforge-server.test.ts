@@ -1,7 +1,7 @@
 import type { ChildProcess } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { PassThrough } from 'node:stream';
@@ -19,6 +19,7 @@ import {
   installerCachePath,
   installMarkerName,
   loadTargetFacts,
+  loadTargetJava,
   logTail,
   type NeoForgeServerFacts,
   parseArgs,
@@ -178,6 +179,42 @@ describe('the facts', () => {
       expect(facts.installer.url).toContain(`/neoforge-${facts.version}-installer.jar`);
     }
     await expect(loadTargetFacts(REPO, 'mc-1.90.1')).rejects.toThrow(/NeoForge has no build/);
+  });
+
+  it("runs --target's game on its own Java release, the facts file's winning", () => {
+    const env = { JAVA_HOME: '/jdk25', JAVA_HOME_21_X64: '/jdk21' };
+    const target = parseArgs(['--jar', 'mod.jar', '--target', 'mc-1.90.1'], {}, env, FACTS, 21);
+    expect(target.java).toBe(join('/jdk21', 'bin', 'java'));
+    const file = parseArgs(
+      ['--jar', 'mod.jar', '--target', 'mc-1.90.1'],
+      { java: 25 },
+      env,
+      FACTS,
+      21,
+    );
+    expect(file.java).toBe(join('/jdk25', 'bin', 'java'));
+  });
+
+  it("reads a target's Java from its identity, else its target file, without importing either", async () => {
+    const source = (id: string) => join(temp, 'packages', 'targets', id, 'src');
+    await mkdir(source('mc-1.90.1'), { recursive: true });
+    await writeFile(
+      join(source('mc-1.90.1'), 'identity.ts'),
+      'export const identity = {\n  java: 21,\n};\n',
+    );
+    await writeFile(
+      join(source('mc-1.90.1'), 'target.ts'),
+      'export const target = {\n  java: 25,\n};\n',
+    );
+    await mkdir(source('mc-99.0'), { recursive: true });
+    await writeFile(
+      join(source('mc-99.0'), 'target.ts'),
+      'export const target = {\n  java: 25,\n};\n',
+    );
+    expect(await loadTargetJava(temp, 'mc-1.90.1')).toBe(21);
+    expect(await loadTargetJava(temp, 'mc-99.0')).toBe(25);
+    expect(await loadTargetJava(temp, 'mc-98.0')).toBeUndefined();
+    expect(await loadTargetJava(temp, '../x')).toBeUndefined();
   });
 });
 

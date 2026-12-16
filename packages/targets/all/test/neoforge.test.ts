@@ -76,8 +76,14 @@ describe('Target.neoforge', () => {
 
   it.each(cases)('%s: names its build for its own game version', (_id, target) => {
     const neoforge = factsOfTarget(target);
-    // NeoForge numbers a 26.x build `<mc major>.<mc minor>.<mc patch>.<build>`.
     const [major, minor, patch = '0'] = engineVersion(target.mcVersion).split('.');
+    if (major === '1') {
+      // NeoForge numbers a 1.x build `<mc minor>.<mc patch>.<build>` (1.21.11's `21.11.<build>`).
+      expect(neoforge.version).toMatch(/^\d+\.\d+\.\d+(-beta)?$/);
+      expect(neoforge.version.startsWith(`${minor}.${patch}.`)).toBe(true);
+      return;
+    }
+    // NeoForge numbers a 26.x build `<mc major>.<mc minor>.<mc patch>.<build>`.
     expect(neoforge.version).toMatch(/^\d+\.\d+\.\d+\.\d+(-beta)?$/);
     expect(neoforge.version.startsWith(`${major}.${minor}.${patch}.`)).toBe(true);
   });

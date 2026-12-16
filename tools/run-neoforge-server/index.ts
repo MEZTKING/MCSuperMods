@@ -154,7 +154,7 @@ export const USAGE = `Usage: node tools/run-neoforge-server/index.ts --jar <cont
   --work <dir>          run folder (default: <tmp>/msm-neoforge-server); NeoForge is installed
                         into it once a version
   --cache <dir>         installer cache (default: ~/.cache/msm-neoforge-server)
-  --java <path>         java executable (default: the facts file's java release from
+  --java <path>         java executable (default: the facts file's or --target's java release from
                         $JAVA_HOME_<release>_X64 or $JAVA_HOME_<release> when set; else
                         $JAVA_HOME/bin/java, else java)
   --timeout <seconds>   whole-run limit (default: 900)
@@ -201,12 +201,14 @@ export function checkNeoForgeFacts(facts: unknown, source: string): NeoForgeServ
  * @param facts - The parsed facts file, when `--facts` was given.
  * @param env - The environment (`JAVA_HOME`, and `JAVA_HOME_<release>_X64` or `JAVA_HOME_<release>`).
  * @param targetFacts - The NeoForge facts of `--target`, when given.
+ * @param targetJava - The Java release of `--target` (its `java`), when given; the facts file's wins.
  */
 export function parseArgs(
   argv: readonly string[],
   facts: FactsFile = {},
   env: Record<string, string | undefined> = {},
   targetFacts?: unknown,
+  targetJava?: number,
 ): Options {
   const flags = new Map<string, string>();
   const lists = {
@@ -296,8 +298,9 @@ export function parseArgs(
   const entities = flags.get('expect-entities');
   const scripts = flags.get('expect-scripts');
   // The game's own Java when the facts name one and it is installed beside the default, as
-  // run-fabric-server picks it (an older version's server runs on Java 21).
-  const release = facts.java;
+  // run-fabric-server picks it (an older version's server runs on Java 21, B1417): the facts
+  // file's, else `--target`'s.
+  const release = facts.java ?? targetJava;
   const releaseHome =
     release === undefined
       ? undefined
@@ -362,6 +365,26 @@ export async function loadTargetFacts(repoRoot: string, targetId: string): Promi
   }
   const module = (await import(pathToFileURL(path).href)) as { neoforgeFacts?: unknown };
   return module.neoforgeFacts;
+}
+
+/**
+ * The Java release a built-in target's game runs on (its `java`), read from the target's
+ * `src/identity.ts` (an older target, ADR 0158 A2) or else `src/target.ts`, without importing
+ * either (they import the workspace's packages); `undefined` when neither names one.
+ */
+export async function loadTargetJava(
+  repoRoot: string,
+  targetId: string,
+): Promise<number | undefined> {
+  if (!/^mc-[0-9A-Za-z.-]+$/.test(targetId)) return undefined;
+  const source = join(repoRoot, 'packages', 'targets', targetId, 'src');
+  for (const file of ['identity.ts', 'target.ts']) {
+    const path = join(source, file);
+    if (!existsSync(path)) continue;
+    const found = /^ {2}java: (\d+),$/m.exec(await readFile(path, 'utf8'));
+    if (found?.[1] !== undefined) return Number(found[1]);
+  }
+  return undefined;
 }
 
 // The installer --------------------------------------------------------------------------------
@@ -936,7 +959,11 @@ async function main(): Promise<number> {
     target === undefined || facts.neoforge !== undefined
       ? undefined
       : await loadTargetFacts(REPO_ROOT, target);
-  const options = parseArgs(argv, facts, process.env, targetFacts);
+  const targetJava =
+    target === undefined || facts.java !== undefined
+      ? undefined
+      : await loadTargetJava(REPO_ROOT, target);
+  const options = parseArgs(argv, facts, process.env, targetFacts, targetJava);
   log(`NeoForge ${options.neoforge.version} for Minecraft ${options.minecraft}`);
   const analysis = await runCheck(options);
   log('key lines:');

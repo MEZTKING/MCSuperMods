@@ -7,11 +7,12 @@
  */
 import { createMemoryFileSystem, type ProjectLoader, utf8 } from '@msm/core';
 import { createZipBytes } from '@msm/exporters';
-import type { ResourceLocation } from '@msm/plugin-api';
+import type { ResourceLocation, Target } from '@msm/plugin-api';
+import { builtInTargets, type TargetBundle } from '@msm/targets';
 import { unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { modExportedLine, modJarFileName } from '../src/renderer/src/session/export-mod';
-import { targetWith, targetWithout } from './helpers/target-with';
+import { targetWith } from './helpers/target-with';
 import { newSession } from './session-fixture';
 
 const fabricRuntime = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 1, 2, 3]);
@@ -27,12 +28,14 @@ async function openSession(
     targetId?: string;
     neoforgeRuntime?: Uint8Array | null;
     savePath?: string | null;
+    targets?: readonly TargetBundle[];
   } = {},
 ) {
   const fs = createMemoryFileSystem();
   const { session, platform, calls } = newSession(
     fs,
     options.savePath === undefined ? {} : { savePath: options.savePath },
+    options.targets === undefined ? {} : { targets: options.targets },
   );
   let neoforgeReads = 0;
   platform.exports = {
@@ -49,6 +52,20 @@ async function openSession(
   });
   if (!opened.ok) throw new Error('no project');
   return { session, calls, neoforgeReads: () => neoforgeReads };
+}
+
+/**
+ * The built-in targets with the newest one standing in for a version without NeoForge (B1417:
+ * every built-in target has a NeoForge build since 1.21.11 joined), its facts otherwise its own.
+ */
+function targetsWithOneWithoutNeoForge(): { targets: TargetBundle[]; targetId: string } {
+  const [first, ...rest] = builtInTargets;
+  if (first === undefined) throw new Error('No built-in target.');
+  const target: Target = Object.create(first.target, {
+    neoforge: { value: undefined },
+    loadNeoForgeFacts: { value: undefined },
+  });
+  return { targets: [{ ...first, target }, ...rest], targetId: target.id };
 }
 
 /** The entries under `msm/`, `data/` and `assets/` of a jar, by path. */
@@ -146,7 +163,7 @@ describe('ProjectSession.exportMod (B1412)', () => {
   });
 
   it('refuses a NeoForge jar on a version without NeoForge in words', async () => {
-    const { session, calls } = await openSession({ targetId: targetWithout('neoforge') });
+    const { session, calls } = await openSession(targetsWithOneWithoutNeoForge());
     const result = await session.exportMod({}, ['neoforge']);
     expect(result.ok).toBe(false);
     const refused = result.problems.find((problem) => problem.code === 'export.neoforge.no-target');

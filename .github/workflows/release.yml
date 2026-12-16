@@ -170,8 +170,14 @@ jobs:
               echo "No NeoForge build for Minecraft ${mc}."
               continue
             fi
-            echo "::group::NeoForge msm_runtime for Minecraft ${mc} (NeoForge ${neoforge})"
-            ./gradlew -p neoforge build -Pmc="${mc}" --no-daemon
+            # An older version's game runs on its own Java (1.21.11 on 21, B1417), as the Fabric step above.
+            game_java=$(sed -n 's/^java_release=//p' "$file" | tr -d '[:space:]')
+            toolchain=()
+            if [ -n "$game_java" ] && [ "$game_java" != "25" ]; then
+              toolchain=("-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${game_java}_X64")
+            fi
+            echo "::group::NeoForge msm_runtime for Minecraft ${mc} (NeoForge ${neoforge}, the game on Java ${game_java:-25})"
+            ./gradlew -p neoforge build -Pmc="${mc}" --no-daemon "${toolchain[@]}"
             echo "::endgroup::"
           done
       # The Paper runtime, one per Minecraft version in engine-paper/versions/ (ADR 0134, B781),

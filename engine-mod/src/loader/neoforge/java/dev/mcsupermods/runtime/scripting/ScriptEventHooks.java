@@ -1,11 +1,11 @@
 package dev.mcsupermods.runtime.scripting;
 
+import dev.mcsupermods.runtime.platform.NeoForgeVersion;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -19,7 +19,6 @@ import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -53,11 +52,7 @@ final class ScriptEventHooks {
             InteractionResult result = ScriptBridges.useBlock(event.getEntity(), event.getLevel(), event.getHand(), event.getHitVec());
             cancel(event, result);
         });
-        NeoForge.EVENT_BUS.addListener(BreakBlockEvent.class, event -> {
-            if (event.getLevel() instanceof Level level && !ScriptBridges.breakBlock(level, event.getPlayer(), event.getPos(), event.getState())) {
-                event.setCanceled(true);
-            }
-        });
+        NeoForgeVersion.beforeBreak(ScriptBridges::breakBlock);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, event -> {
             InteractionResult result = ScriptBridges.useItem(event.getEntity(), event.getLevel(), event.getHand());
             if (result != InteractionResult.PASS) {
@@ -81,12 +76,16 @@ final class ScriptEventHooks {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDamageEvent.Post.class, event -> {
             LivingEntity entity = event.getEntity();
             if (entity.level() instanceof ServerLevel && entity.isDeadOrDying()) {
-                ScriptBridges.allowDeath(entity, event.getSource(), event.getInflictedDamage());
+                ScriptBridges.allowDeath(entity, event.getSource(), NeoForgeVersion.inflictedDamage(event));
             }
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingUseTotemEvent.class, event -> {
             if (event.getEntity().level() instanceof ServerLevel) {
                 ScriptBridges.allowDeath(event.getEntity(), event.getSource(), 0f);
+                if (NeoForgeVersion.DAMAGE_EVENT_BEFORE_TOTEM) {
+                    // The damage event came while the entity was dying (1.21.11): the hit the totem saves is reported now.
+                    ScriptBridges.afterDamage(event.getEntity(), event.getSource(), 0f, 0f, false);
+                }
             }
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, event -> {
@@ -116,7 +115,7 @@ final class ScriptEventHooks {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDamageEvent.Post.class, event -> {
             LivingEntity entity = event.getEntity();
             if (entity.level() instanceof ServerLevel && !entity.isDeadOrDying()) {
-                ScriptBridges.afterDamage(entity, event.getSource(), event.getOriginalDamage(), event.getInflictedDamage(),
+                ScriptBridges.afterDamage(entity, event.getSource(), event.getOriginalDamage(), NeoForgeVersion.inflictedDamage(event),
                         event.getBlockedDamage() > 0);
             }
         });

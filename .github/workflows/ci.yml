@@ -1864,9 +1864,10 @@ jobs:
 
   # The runtime on NeoForge (ADR 0159 D4, D-i, D-j; B1410): CI's matrix by version and loader. The
   # engine-mod job above is the Fabric loader on 26.3, 26.4 and 1.21.11 (and runs the JUnit tests,
-  # once per version, there only); this job is the NeoForge loader on 26.3 and 26.4. Its build runs
-  # the required GameTests through NeoForge's GameTest server (974 less the NeoForge left-out list,
-  # engine-mod/src/loader/neoforge/gametest-left-out.properties, each with its reason), and a
+  # once per version, there only); this job is the NeoForge loader on 26.3, 26.4 and 1.21.11 (B1417).
+  # Its build runs the required GameTests through NeoForge's GameTest server (the version's count less
+  # the NeoForge left-out lists, engine-mod/src/loader/neoforge/gametest-left-out.properties and
+  # src/loader/neoforge/mc/<mc>/gametest-left-out.properties, each with its reason), and a
   # headless client start to the title screen stands in for the client GameTests (NeoForge has
   # none). Each step that starts the game has a timeout, and its Gradle task watches for "Failed
   # to start FML" (a NeoForge that fails to start never exits, S6). Then the parity GameTests of
@@ -1878,11 +1879,13 @@ jobs:
       fail-fast: false
       matrix:
         # One entry per engine-mod/versions/<mc>.properties that names neoforge_version (the
-        # NeoForge facts, B1408); 1.21.11 joins with B1417.
+        # NeoForge facts, B1408); 1.21.11 joined with B1417.
         include:
           - mc: "26.3"
             loader: neoforge
           - mc: "26.4"
+            loader: neoforge
+          - mc: "1.21.11"
             loader: neoforge
     env:
       CI: true
@@ -1903,6 +1906,7 @@ jobs:
           geckolib_id=$(sed -n 's/^neoforge_geckolib_modrinth_version_id=//p' "$file" | tr -d '[:space:]')
           echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
           echo "geckolib_id=$geckolib_id" >> "$GITHUB_OUTPUT"
+          echo "game_java=$game_java" >> "$GITHUB_OUTPUT"
           # The NeoForge legs' steps run only where the version's facts name a NeoForge build.
           if [ -n "$neoforge_version" ] && [ -n "$moddev_version" ]; then
             echo "neoforge=true" >> "$GITHUB_OUTPUT"
@@ -1910,11 +1914,19 @@ jobs:
             echo "neoforge=false" >> "$GITHUB_OUTPUT"
             echo "::warning::$file names no neoforge_version or moddev_version: the NeoForge steps are skipped"
           fi
-          if [ "$game_java" != "25" ]; then
-            echo "::error::NeoForge on Minecraft $minecraft runs on Java 25 here, the facts say $game_java"
+          if [ -z "$game_java" ]; then
+            echo "::error::$file names no java_release"
             exit 1
           fi
-          echo "Minecraft $minecraft on NeoForge $neoforge_version (ModDevGradle $moddev_version)"
+          echo "Minecraft $minecraft on NeoForge $neoforge_version (ModDevGradle $moddev_version), Java $game_java"
+      # The game's own Java when it is not the build's (Java 21 for 1.21.11, B1417): installed first,
+      # so JDK 25 stays the default and compiles; ModDevGradle runs the game on it through
+      # JAVA_HOME_<n>_X64, as the Fabric job does.
+      - if: steps.facts.outputs.neoforge == 'true' && steps.facts.outputs.game_java != '25'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ steps.facts.outputs.game_java }}
       - uses: actions/setup-java@v6
         if: steps.facts.outputs.neoforge == 'true'
         with:
@@ -1935,7 +1947,7 @@ jobs:
         if: steps.facts.outputs.neoforge == 'true'
         working-directory: engine-mod
         timeout-minutes: 35
-        run: ./gradlew -p neoforge build -Pmc=${{ matrix.mc }} --no-daemon
+        run: ./gradlew -p neoforge build -Pmc=${{ matrix.mc }} --no-daemon ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
       # NeoForge has no client GameTests (ADR 0159 D-i): a real client starts under Xvfb with Mesa's
       # EGL (as the Fabric client GameTests do) and quits at the title screen; the task fails without
       # the runtime's line for it, on "Failed to start FML", or after its own ten minutes.
@@ -1947,7 +1959,7 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends xvfb libegl1 libegl-mesa0 libgl1-mesa-dri
           SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
-            ./gradlew -p neoforge runClientStart -Pmc=${{ matrix.mc }} --no-daemon
+                        ./gradlew -p neoforge runClientStart -Pmc=${{ matrix.mc }} --no-daemon ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
       # Parity on NeoForge (ADR 0159 D4, D-j; B1413): the parity GameTests of every sample fixture on its NeoForge
       # content jar, made by @msm/exporters/neoforge-content-jar with this leg's runtime nested (and GeckoLib's NeoForge
       # build where a mob needs it), on every run. The tests are engine-mod/parity's own, built by engine-mod/parity/neoforge
@@ -1992,13 +2004,13 @@ jobs:
         if: steps.facts.outputs.neoforge == 'true'
         working-directory: engine-mod
         timeout-minutes: 15
-        run: ./gradlew -p parity/neoforge build -Pmc=${{ matrix.mc }}
+        run: ./gradlew -p parity/neoforge build -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
       - name: NeoForge parity GameTests (sample mod, content jar)
         if: steps.facts.outputs.neoforge == 'true'
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_mod.jar"
           -PparityTests='msm_parity_tests:sample_mod_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-mod.xml"
@@ -2007,7 +2019,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_mob.jar"
           -PparityTests='msm_parity_tests:sample_mob_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-mob.xml"
@@ -2016,7 +2028,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_creatures.jar"
           -PparityTests='msm_parity_tests:sample_creatures_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-creatures.xml"
@@ -2025,7 +2037,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_machines.jar"
           -PparityTests='msm_parity_tests:sample_machines_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-machines.xml"
@@ -2034,7 +2046,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_portals.jar"
           -PparityTests='msm_parity_tests:sample_portals_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-portals.xml"
@@ -2043,7 +2055,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_particles.jar"
           -PparityTests='msm_parity_tests:sample_particles_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-particles.xml"
@@ -2052,7 +2064,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_rules.jar"
           -PparityTests='msm_parity_tests:sample_rules_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-rules.xml"
@@ -2061,7 +2073,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_vehicles.jar"
           -PparityTests='msm_parity_tests:sample_vehicles_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-vehicles.xml"
@@ -2070,7 +2082,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_vanilla_blocks.jar"
           -PparityTests='msm_parity_tests:sample_vanilla_blocks_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-vanilla-blocks.xml"
@@ -2080,7 +2092,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_villagers.jar"
           -PparityTests='msm_parity_tests:sample_villagers_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-villagers.xml"
@@ -2090,7 +2102,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_plants.jar"
           -PparityTests='msm_parity_tests:sample_plants_and_storage_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-plants.xml"
@@ -2100,7 +2112,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_mobs.jar"
           -PparityTests='msm_parity_tests:sample_mobs_and_commands_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-mobs-commands.xml"
@@ -2110,7 +2122,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_game_modes.jar"
           -PparityTests='msm_parity_tests:sample_game_modes_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-game-modes.xml"
@@ -2119,7 +2131,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_script.jar"
           -PparityTests='msm_parity_tests:sample_script_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-script.xml"
@@ -2128,7 +2140,7 @@ jobs:
         working-directory: engine-mod
         timeout-minutes: 10
         run: >-
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }}
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }}
           -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_client.jar"
           -PparityTests='msm_parity_tests:sample_client_*'
           -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-client.xml"
@@ -2141,7 +2153,7 @@ jobs:
         timeout-minutes: 10
         shell: bash
         run: |
-          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} \
+          ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }} \
             -PparityMods="$MSM_NEOFORGE_PARITY_OUT/msm_sample_rules_paper.jar" \
             -PparityTests='msm_parity_tests:sample_rules_paper_parity_test_*' \
             -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-rules-paper.xml" 2>&1 | tee "$RUNNER_TEMP/neoforge-rules-paper.log"
@@ -2158,7 +2170,7 @@ jobs:
         run: |
           failed=0
           while read -r jar tests; do
-            ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} \
+            ./gradlew -p parity/neoforge runParity -Pmc=${{ matrix.mc }} ${{ steps.facts.outputs.game_java != '25' && format('-Porg.gradle.java.installations.fromEnv=JAVA_HOME_{0}_X64', steps.facts.outputs.game_java) || '' }} \
               -PparityMods="$MSM_NEOFORGE_PARITY_OUT/$jar.jar" \
               -PparityTests="msm_parity_tests:sample_community_games_parity_test_${tests}_*" \
               -PparityReport="$RUNNER_TEMP/neoforge-parity-reports/sample-community-games-$tests.xml" < /dev/null || failed=1

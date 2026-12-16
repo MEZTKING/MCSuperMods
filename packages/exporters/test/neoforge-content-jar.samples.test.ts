@@ -204,13 +204,22 @@ describe.each(NEOFORGE_TARGETS.map((bundle) => [bundle.target.id, bundle] as con
           },
         };
         const report = await exportSample(sample, bundle, both);
-        expect(report.problems.filter((problem) => problem.severity === 'error')).toEqual([]);
+        // An older target refuses some samples' parts before either jar is built (the lowering's
+        // `older-target.refused` and `lowering.failed`, the same for both loaders; ADR 0158 D9):
+        // only the jars' own errors count here (B1417).
+        const errors = report.problems.filter((problem) => problem.severity === 'error');
+        if (bundle.target.support === 'older') {
+          expect(errors.filter((problem) => problem.code.startsWith('export.'))).toEqual([]);
+        } else {
+          expect(errors).toEqual([]);
+        }
         const fabricJar = unzipSync(fabricSink.finish());
         const neoforgeJar = unzipSync(neoforgeSink.finish());
         const shared = (jar: Record<string, Uint8Array>) =>
           Object.fromEntries(Object.entries(jar).filter(([path]) => SHARED.test(path)));
         const fabricShared = shared(fabricJar);
-        expect(Object.keys(fabricShared).length).toBeGreaterThan(0);
+        // A sample the older target refused builds neither jar; the two stay alike (both empty).
+        if (errors.length === 0) expect(Object.keys(fabricShared).length).toBeGreaterThan(0);
         expect(Object.keys(shared(neoforgeJar))).toEqual(Object.keys(fabricShared));
         for (const [path, bytes] of Object.entries(fabricShared)) {
           expect(sha256(neoforgeJar[path] as Uint8Array), path).toBe(sha256(bytes));

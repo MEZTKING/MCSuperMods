@@ -60,7 +60,8 @@ public final class EntityEvents {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDamageEvent.Post.class, event -> {
             LivingEntity entity = event.getEntity();
             if (entity.level() instanceof ServerLevel && !entity.isDeadOrDying()) {
-                listener.damaged(entity, event.getSource(), event.getOriginalDamage(), event.getInflictedDamage(), event.getBlockedDamage() > 0);
+                listener.damaged(entity, event.getSource(), event.getOriginalDamage(), NeoForgeVersion.inflictedDamage(event),
+                        event.getBlockedDamage() > 0);
             }
         });
     }

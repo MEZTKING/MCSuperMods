@@ -89,6 +89,22 @@ Each is absent from `src/target.ts`, so the feature says it is not on this older
 | `blocks.stemTags`, `blocks.plantSoils` | Stem and plant soils as block tags | 1.21.11 has none of those tags (a soil is the block's code) | B1394 |
 | `entities.vanillaTradeSets` | Trade sets | 1.21.11 has no `trade_set` registry (trades are code; traders left out, A7) | |
 
+## NeoForge (B1417, 2026-12-16)
+
+`neoforge` (the channel, in `src/target.ts`) and the facts `loadNeoForgeFacts` loads from `src/neoforge-facts.ts` (ADR 0159 D1, D5; plugin API 1.55.0). Every value read 2026-12-16 by B1417, after the spike B1400 (NQ1 and NQ13, `docs/reference/spikes/b1400/README.md`) read the same build. NeoForge numbers its 1.21.11 builds `21.11.<build>`; its first stable 1.21.11 build (`21.11.42`) came on 2026-03-28. Mirrored by `engine-mod/versions/1.21.11.properties` (`neoforge_version`, `moddev_version`, `neoforge_minecraft_dependency`; `tools/check-deps` check 6).
+
+| Fact | Value | Source |
+|---|---|---|
+| `neoforge.version`, `neoforge.channel` | `21.11.48`, `stable` (no `-beta`) | `maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml` (lastUpdated 2026-12-15; the newest `21.11.*`), the build's POM `Last-Modified` 2026-10-15; read 2026-12-16 (B1417) |
+| `neoforge.maven` | `https://maven.neoforged.net/releases`, `net.neoforged:neoforge` | the same metadata; read 2026-12-16 (B1417) |
+| `neoforge.buildTool` | `net.neoforged.moddev` `2.0.150` (published 2026-12-08); it set up and built this version on engine-mod's Gradle 9.8.2 wrapper with a Java 21 toolchain | `net.neoforged.moddev.gradle.plugin/maven-metadata.xml` on maven.neoforged.net (latest and release `2.0.150`); `./gradlew -p neoforge build -Pmc=1.21.11`; 2026-12-16 (B1417) |
+| `neoforge.modsToml` | `minecraft` `[1.21.11,1.22)`, `neoforge` `[21.11.48,)`, `loaderVersion` `[1,)` | the sample mod's NeoForge content jar on a 1.21.11 NeoForge server through `tools/run-neoforge-server`; 2026-12-16 (B1417) |
+| `neoforge.installer` | `…/neoforge/21.11.48/neoforge-21.11.48-installer.jar`, SHA-256 `1f14a4bac4aa885a497550fa5a8374451b7014cec27e1bb69ab16742fb689db0`, 4,236,966 bytes | the `.sha256` published beside it and the file's `Content-Length`, equal to the spike's download; 2026-12-16 (B1417) |
+| `neoforge.launchers` (checked 2026-12-16) | Prism `net.neoforged` offers `21.11.48`; MultiMC `net.neoforged` offers it; PolyMC `net.neoforged.neoforge` offers it (its newest `21.11.*`) | `meta.prismlauncher.org/v1/net.neoforged/21.11.48.json`, `meta.multimc.org/v1/net.neoforged/21.11.48.json`, `meta.polymc.org/v1/net.neoforged.neoforge/index.json`; 2026-12-16 (B1417) |
+| `neoforge.launchers.official` | the installer's `--install-client <folder>`, which needs `launcher_profiles.json` there | the installer form the spike ran on 26.4 (B1400 NQ10); not run for this version (verify at implementation) |
+| `neoforge.fml` | FancyModLoader `10.0.36` | the build's POM (`net.neoforged.fancymodloader:loader`); 2026-12-16 (B1417) |
+| no `neoforge.geckolib` | GeckoLib is left out on 1.21.11 on both loaders | ADR 0158 A7 (reserve B1397); GeckoLib's NeoForge 1.21.11 builds exist on Modrinth (newest `5.4.6`, 2026-11-23, read 2026-12-16) for that reserve |
+
 ## Schema corrections at this target (ADR 0158 A3)
 
 In `@msm/schemas` `vanilla-corrections.ts`, each a test on this target and both 26.x targets (`packages/schemas/test/vanilla-corrections.test.ts`):

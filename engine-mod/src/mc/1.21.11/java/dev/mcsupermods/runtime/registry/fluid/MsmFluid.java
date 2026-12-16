@@ -70,8 +70,9 @@ public class MsmFluid extends FlowingFluid {
     public static MsmFluids.Fluids register(Identifier id, FluidDefinition definition, ResourceKey<Item> bucketKey, Supplier<Block> block,
             Supplier<Item> bucket) {
         Pair pair = new Pair();
-        pair.source = new MsmFluid(definition, pair, block, bucket);
-        pair.flowing = new MsmFlowingFluid(definition, pair, block, bucket);
+        // The loader seam makes the two fluids (on NeoForge, subclasses with the fluid type it needs; B1408, B1417).
+        pair.source = LoaderFluids.source(definition, pair, block, bucket);
+        pair.flowing = LoaderFluids.flowing(definition, pair, block, bucket);
         Registry.register(BuiltInRegistries.FLUID, id, pair.source);
         Registry.register(BuiltInRegistries.FLUID, MsmFluids.flowingId(id), pair.flowing);
         return new MsmFluids.Fluids(pair.source, pair.source, pair.flowing);

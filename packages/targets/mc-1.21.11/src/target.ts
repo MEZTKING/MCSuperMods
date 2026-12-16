@@ -1853,6 +1853,9 @@ export const target: Target = {
     gradle: '9.8.2',
   },
   // No geckolib (ADR 0158 A7): the runtime carries no GeckoLib bridge on 1.21.11 (reserve B1397).
+  // NeoForge (ADR 0159 D1; plugin API 1.55.0, B1417): the channel of the pinned stable build
+  // 21.11.48; the facts load with `loadNeoForgeFacts` (`./neoforge-facts.ts`, set in `./index.ts`).
+  neoforge: 'stable',
   // convertLowered (ADR 0158 A5, B1377): the 26.x formats this version reads differently,
   // converted, dropped or refused in `./formats/` (its README lists each).
   convertLowered,

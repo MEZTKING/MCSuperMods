@@ -13,7 +13,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.ChunkPos;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -72,7 +71,7 @@ public final class Networking {
 
     /** The players whose clients have the chunk of {@code pos} in {@code level} loaded. */
     public static Collection<ServerPlayer> tracking(ServerLevel level, BlockPos pos) {
-        return level.getChunkSource().chunkMap.getPlayers(ChunkPos.containing(pos), false);
+        return level.getChunkSource().chunkMap.getPlayers(NeoForgeVersion.chunkOf(pos), false);
     }
 
     /** The client's side. */

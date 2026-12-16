@@ -32,6 +32,14 @@ fun fact(name: String): String = versionFacts.getProperty(name)?.trim() ?: error
 
 val neoforgeVersion: String = fact("neoforge_version").ifBlank { error("NeoForge has no build for Minecraft $mc in versions/$mc.properties") }
 
+// GeckoLib's NeoForge build for this version, or none (blank: the bridge compiles against the fallback, GeckoLib never
+// runs and neoforge.mods.toml names no GeckoLib; B1417).
+val geckolibId: String = fact("neoforge_geckolib_modrinth_version_id")
+val geckolib: String = "maven.modrinth:geckolib:" + geckolibId.ifBlank {
+    providers.gradleProperty("neoforge_geckolib_compile_fallback_version_id").orNull
+        ?: error("versions/$mc.properties has no neoforge_geckolib_modrinth_version_id and gradle.properties no fallback")
+}
+
 // The Java level of the jar (`--release`), compiled by the JDK 25 toolchain, as the Fabric build: 25 on 26.x.
 val javaRelease: Int = fact("java_release").toInt()
 
@@ -99,11 +107,11 @@ dependencies {
     jarJar(rhino)
 
     // GeckoLib (ADR 0029 D6): compiled against its NeoForge build, never bundled, an optional dependency in
-    // neoforge.mods.toml (its range from geckolib_version, the same release as the Fabric build's). Every version with a
-    // NeoForge build names one; check-deps check 6 holds it equal to the target's NeoForge facts.
-    val geckolibId = fact("neoforge_geckolib_modrinth_version_id")
-    require(geckolibId.isNotBlank()) { "versions/$mc.properties has no neoforge_geckolib_modrinth_version_id" }
-    compileOnly("maven.modrinth:geckolib:$geckolibId")
+    // neoforge.mods.toml (its range from geckolib_version, the same release as the Fabric build's); check-deps check 6
+    // holds the id equal to the target's NeoForge facts. A version without GeckoLib (blank id: 1.21.11, ADR 0158 A7)
+    // compiles the bridge against neoforge_geckolib_compile_fallback_version_id (gradle.properties here) and never runs
+    // or names GeckoLib, as the Fabric build does with its fallback (B1417).
+    compileOnly(geckolib)
 }
 
 tasks.processResources {
@@ -129,11 +137,31 @@ tasks.processResources {
     filesMatching(listOf("msm_runtime.mixins.json", "msm_runtime.client.mixins.json")) {
         expand("java_release" to release)
     }
+    // A version without GeckoLib (1.21.11) names none: its optional dependency block is taken out after expansion, so
+    // the 26.x output is unchanged (B1417).
+    if (geckolibVersion.isBlank()) {
+        val modsToml = destinationDir.resolve("META-INF/neoforge.mods.toml")
+        doLast {
+            val text = modsToml.readText()
+            val block = Regex("""\n\[\[dependencies\.msm_runtime]]\nmodId = "geckolib"\n(?:[^\n\[][^\n]*\n)*""")
+            require(block.containsMatchIn(text)) { "neoforge.mods.toml has no GeckoLib dependency block to take out" }
+            modsToml.writeText(text.replace(block, ""))
+        }
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {
     options.release = javaRelease
     options.encoding = "UTF-8"
+}
+
+// ModDevGradle sets the Java toolchain to the game's Java (21 on 1.21.11), which then runs the game and NeoForm's
+// steps; the code is compiled by the JDK running Gradle (25) at `--release <java_release>`, as the Fabric build does
+// (ADR 0158 D8), so a Java 25 jar on the compile class path (GeckoLib's fallback) reads as it does there (B1417). On
+// 26.x both are Java 25 and nothing changes.
+if (javaRelease != JavaVersion.current().majorVersion.toInt()) {
+    val gradleJava = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(JavaVersion.current().majorVersion) }
+    tasks.withType<JavaCompile>().configureEach { javaCompiler = gradleJava }
 }
 
 java {
@@ -332,10 +360,10 @@ sourceSets.named("simParity") {
 
 dependencies {
     "gametestImplementation"(sourceSets.main.get().output)
-    // GeckoLib's NeoForge build on the GameTest runs, as Fabric's build puts its Fabric build on runGameTest.
-    val geckolib = "maven.modrinth:geckolib:${fact("neoforge_geckolib_modrinth_version_id")}"
+    // GeckoLib's NeoForge build on the GameTest runs, as Fabric's build puts its Fabric build on runGameTest; on a
+    // version without GeckoLib only compiled against (the fallback), never run.
     "gametestCompileOnly"(geckolib)
-    "gametestRuntimeOnly"(geckolib)
+    if (geckolibId.isNotBlank()) "gametestRuntimeOnly"(geckolib)
 }
 
 val gameTestReport = layout.buildDirectory.file("gametest/report.xml")

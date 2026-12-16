@@ -37,7 +37,7 @@ final class TestEvents {
      * listener ended the use with, or {@link InteractionResult#PASS}.
      */
     static InteractionResult useEntity(Player player, Level level, InteractionHand hand, Entity entity, EntityHitResult hit) {
-        PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, hand, entity, hit.getLocation()));
+        PlayerInteractEvent.EntityInteract event = NeoForge.EVENT_BUS.post(TestEventsVersion.entityInteract(player, hand, entity, hit));
         return event.isCanceled() ? event.getCancellationResult() : InteractionResult.PASS;
     }
 
@@ -52,8 +52,8 @@ final class TestEvents {
         }
     }
 
-    /** The block updates the loader sends after a cancelled break at {@code pos}: none on NeoForge. */
+    /** The block updates the loader sends after a cancelled break at {@code pos}: by NeoForge's version. */
     static List<String> cancelledBreakUpdates(BlockPos pos) {
-        return List.of();
+        return TestEventsVersion.cancelledBreakUpdates(pos);
     }
 }
