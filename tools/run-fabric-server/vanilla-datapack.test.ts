@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ANSWER,
   CHECKS,
   checkDatapackRun,
+  datapackChecks,
   INSTRUMENT,
   KILL,
+  NEW_TRADE_CHECK,
   parseDatapackArgs,
   READY,
   serverDownload,
@@ -33,7 +34,12 @@ describe('parseDatapackArgs', () => {
       '/out/server-facts.json',
       { JAVA_HOME: '/jdk' },
     );
-    expect(options).toMatchObject({ minecraft: '1.0', villagers: 40, timeoutSeconds: 600 });
+    expect(options).toMatchObject({
+      minecraft: '1.0',
+      villagerTrades: true,
+      villagers: 40,
+      timeoutSeconds: 600,
+    });
     expect(options.zip.replaceAll('\\', '/')).toBe(`/out/${ZIP}`);
     expect(options.java.replaceAll('\\', '/')).toBe('/jdk/bin/java');
     expect(
@@ -43,6 +49,17 @@ describe('parseDatapackArgs', () => {
         '/out/server-facts.json',
       ),
     ).toMatchObject({ zip: 'other.zip', minecraft: '2.0', villagers: 8, java: 'java' });
+  });
+
+  it('reads from the facts whether the zip holds the trade (absent: it does)', () => {
+    const facts = { minecraft: '1.0', zip: ZIP };
+    expect(parseDatapackArgs([], facts, '/f.json').villagerTrades).toBe(true);
+    expect(
+      parseDatapackArgs([], { ...facts, villagerTrades: true }, '/f.json').villagerTrades,
+    ).toBe(true);
+    expect(
+      parseDatapackArgs([], { ...facts, villagerTrades: false }, '/f.json').villagerTrades,
+    ).toBe(false);
   });
 
   it('rejects missing, unknown and bad options', () => {
@@ -114,18 +131,12 @@ describe('the console script', () => {
     expect(CHECKS[4]?.[1]).toContain(`"minecraft:instrument":"${INSTRUMENT}"`);
   });
 
-  it('takes only command feedback for an answer', () => {
-    expect(
-      ANSWER.test('[x] [Server thread/INFO]: System chat: Changed the block at 0, 200, 0'),
-    ).toBe(true);
-    expect(
-      ANSWER.test(
-        "[x] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2000ms or 40 ticks behind",
-      ),
-    ).toBe(false);
-    expect(
-      ANSWER.test("[x] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'"),
-    ).toBe(false);
+  it("leaves out only the new trade's check where the zip holds no trade", () => {
+    expect(datapackChecks(true)).toBe(CHECKS);
+    expect(NEW_TRADE_CHECK).toBe(CHECKS[1]?.[0]);
+    expect(datapackChecks(false).map(([name]) => name)).toEqual(
+      Object.keys(ALL).filter((name) => name !== NEW_TRADE_CHECK),
+    );
   });
 
   it('reads the counts of both message forms', () => {
@@ -137,6 +148,22 @@ describe('the console script', () => {
 });
 
 describe('checkDatapackRun', () => {
+  it('asks no new trade of a zip without one, but every other count', () => {
+    const { [NEW_TRADE_CHECK]: _, ...withoutTrade } = ALL;
+    expect(checkDatapackRun([ENABLED], ZIP, withoutTrade, datapackChecks(false)).ok).toBe(true);
+    expect(checkDatapackRun([ENABLED], ZIP, withoutTrade).failures).toEqual([
+      `no answer to the check of ${NEW_TRADE_CHECK}`,
+    ]);
+    expect(
+      checkDatapackRun(
+        [ENABLED],
+        ZIP,
+        { ...withoutTrade, 'zombie villagers with the vanilla arrow trade': 0 },
+        datapackChecks(false),
+      ).failures,
+    ).toEqual(['none found: zombie villagers with the vanilla arrow trade (count 0)']);
+  });
+
   it('passes with the pack enabled, every count above zero and a clean log', () => {
     expect(checkDatapackRun([ENABLED], ZIP, ALL)).toEqual({ ok: true, failures: [], counts: ALL });
   });

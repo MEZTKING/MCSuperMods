@@ -7,9 +7,10 @@
  * two time zones far apart (UTC+14 and UTC-8/-7) and must hash the same in both.
  *
  * With `MSM_SAMPLE_DATAPACK_OUT`, the data pack zip of the selected target is also written to
- * that folder as `<pack file name>`, next to `server-facts.json` (`minecraft`, `zip`) for a
- * headless dedicated server check of the villager trade, the wolf variant and the goat horn
- * instrument (see the fixture's README). Without it
+ * that folder as `<pack file name>`, next to `server-facts.json` (`minecraft`, `zip`,
+ * `villagerTrades`: whether the zip holds the trade, false on a version without trades as data)
+ * for a headless dedicated server check of the villager trade, the wolf variant and the goat
+ * horn instrument (see the fixture's README). Without it
  * that test is skipped.
  *
  * The expected hashes live in `test/fixtures/<target id>/sample-datapack-<pack>.sha256`
@@ -462,7 +463,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         await writeFile(join(outDir as string, name), zip);
         await writeFile(
           join(outDir as string, 'server-facts.json'),
-          `${JSON.stringify({ minecraft: target.mcVersion, zip: name }, null, 2)}\n`,
+          `${JSON.stringify({ minecraft: target.mcVersion, zip: name, villagerTrades: hasTrades }, null, 2)}\n`,
         );
       },
     );

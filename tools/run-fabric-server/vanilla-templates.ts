@@ -16,7 +16,8 @@
  * 1. Downloads the vanilla dedicated server as `vanilla-datapack.ts` does and prepares a run
  *    folder whose fresh `world/datapacks/` holds the zip (no Fabric: templates are plain data).
  * 2. Starts the server, waits for `Done (`, then runs on its console, each command waiting for its
- *    own answer: `datapack list enabled`, `forceload add` over the placing area, one
+ *    own answer: `datapack list enabled` (whose answer tells the form the server answers in,
+ *    `console-answers.ts`), `forceload add` over the placing area, one
  *    `place template <id> <x> <y> <z>` per template (side by side along x, high in the air, so
  *    nothing of the world is in the way), then one `execute if block <x> <y> <z> <state>` per
  *    block of every template, and `stop`.
@@ -33,6 +34,7 @@ import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { detectAnswers } from './console-answers.ts';
 import { describeError, freePort, serverProperties } from './index.ts';
 import {
   DONE,
@@ -212,8 +214,9 @@ export function templateCommands(templates: readonly TemplateFact[]): {
 
 /**
  * `place template`'s answer when it placed the template (`Loaded template "<id>" at x, y, z` on
- * the 26.3 and 26.4-snapshot-7 servers, 2026-11-22). It says the same when every block placed as
- * air, so only the block checks prove the template.
+ * the 26.3 and 26.4-snapshot-7 servers, 2026-11-22, and on 1.21.11, 2026-12-16). It says the same
+ * when every block placed as air, so only the block checks prove the template. Answers come in
+ * the `System chat:` form on every version (`console-answers.ts`).
  */
 export const PLACED = /System chat: Loaded template "[^"]+" at /;
 /** Any answer to a command: the feedback line, or an error line the console echoes. */
@@ -307,15 +310,17 @@ export async function runTemplatesCheck(options: TemplatesOptions): Promise<Temp
   const failures: string[] = [];
   const placeAnswers: { command: string; answer: string | undefined }[] = [];
   const checkAnswers: (BlockCheck & { answer: string | undefined })[] = [];
-  const run = async (command: string, pattern: RegExp, seconds = 30) => {
-    const from = server.lines.length;
-    server.send(command);
-    return server.waitFor(pattern, from, seconds);
-  };
-  if ((await server.waitFor(DONE, 0, options.timeoutSeconds)) === undefined) {
+  const started = await server.waitFor(DONE, 0, options.timeoutSeconds);
+  const detected = started === undefined ? undefined : await detectAnswers(server);
+  if (started === undefined) {
     failures.push('the server never logged "Done (" (it did not finish starting)');
+  } else if (detected === undefined) {
+    failures.push('no answer to datapack list enabled, so the form of the answers is unknown');
   } else {
-    log(`${(await run('datapack list enabled', /data pack/i)) ?? 'no answer to datapack list'}`);
+    const { enabled, answers } = detected;
+    const run = (command: string, pattern: RegExp) => answers.ask(command, pattern);
+    log(enabled);
+    log(`the server answers in the ${answers.form} form`);
     log(`${forceload}: ${(await run(forceload, ANY_ANSWER)) ?? 'no answer'}`);
     for (const command of place) {
       const answer = await run(command, ANY_ANSWER);

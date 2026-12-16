@@ -39,6 +39,7 @@ import {
   TAG,
 } from '../measure-building-facts/nbt.ts';
 import { chunkInRegion, RegionFolder } from '../measure-building-facts/region.ts';
+import { type AnswerForm, type Answers, consoleAnswers, detectAnswers } from './console-answers.ts';
 import { describeError, freePort, serverProperties } from './index.ts';
 import {
   type Console,
@@ -358,29 +359,40 @@ export interface BuildingsOutcome {
 
 interface Run {
   server: Console;
+  /** The form the server answers in (`console-answers.ts`). */
+  form: AnswerForm;
+  /** The answer to `datapack list enabled`, when this start read the form from it. */
+  enabled: string | undefined;
+  /** A command's answer, in the `System chat:` form on every version. */
   ask(command: string, pattern?: RegExp, seconds?: number): Promise<string | undefined>;
   stop(): Promise<number | null>;
 }
 
-/** Starts the server in `runDir` and waits until it is done starting. */
+/**
+ * Starts the server in `runDir` and waits until it is done starting. Without `form` it runs
+ * `datapack list enabled` and reads the form from its answer; a later start of the same server
+ * jar is given the form.
+ */
 async function start(
   options: BuildingsOptions,
   runDir: string,
   failures: string[],
   label: string,
+  form?: AnswerForm,
 ): Promise<Run | undefined> {
   const server = startServer(options, runDir, false);
   const timer = setTimeout(() => {
     log(`${label}: timed out after ${options.timeoutSeconds} s; stopping the server`);
     server.send('stop');
   }, options.timeoutSeconds * 1000);
+  let answers: Answers | undefined;
   const run: Run = {
     server,
+    form: form ?? 'system-chat',
+    enabled: undefined,
     async ask(command, pattern = ANY_ANSWER, seconds = 30) {
-      const from = server.lines.length;
-      server.send(command);
-      const answer = await server.waitFor(pattern, from, seconds);
-      return answer;
+      if (answers === undefined) throw new Error(`${label}: asked before the server started`);
+      return answers.ask(command, pattern, seconds);
     },
     async stop() {
       server.send('stop');
@@ -403,6 +415,21 @@ async function start(
     failures.push(`${label}: the server never logged "Done (" (it did not finish starting)`);
     await run.stop();
     return undefined;
+  }
+  if (form === undefined) {
+    const detected = await detectAnswers(server);
+    if (detected === undefined) {
+      failures.push(
+        `${label}: no answer to datapack list enabled, so the form of the answers is unknown`,
+      );
+      await run.stop();
+      return undefined;
+    }
+    run.enabled = detected.enabled;
+    run.form = detected.answers.form;
+    answers = detected.answers;
+  } else {
+    answers = consoleAnswers(server, form);
   }
   return run;
 }
@@ -469,7 +496,7 @@ export async function runBuildingsCheck(options: BuildingsOptions): Promise<Buil
   // Run 1: the game builds A; the lock while open and once closed.
   const first = await start(options, runDir, failures, 'run-1');
   if (first === undefined) return { ok: false, failures, notes };
-  const enabled = await first.ask('datapack list enabled', /data pack/i);
+  const enabled = first.enabled;
   if (!(enabled ?? '').includes('file/sample-buildings')) {
     failures.push(`run 1: the data pack is not enabled: ${enabled ?? 'no answer'}`);
   }
@@ -633,7 +660,7 @@ export async function runBuildingsCheck(options: BuildingsOptions): Promise<Buil
   }
 
   // Run 2: B against A, the villagers, then the light and the height maps.
-  const second = await start(options, runDir, failures, 'run-2');
+  const second = await start(options, runDir, failures, 'run-2', first.form);
   if (second === undefined) return { ok: false, failures, notes };
   // The function's last step let A's chunks go; the villagers need all three spots ticking.
   for (const min of [a, b, c]) await second.ask(forceloadCommand(min, COTTAGE.size, MARGIN));
@@ -723,7 +750,7 @@ export async function runBuildingsCheck(options: BuildingsOptions): Promise<Buil
   }
 
   // Run 3: B is the land again.
-  const third = await start(options, runDir, failures, 'run-3');
+  const third = await start(options, runDir, failures, 'run-3', first.form);
   if (third === undefined) return { ok: false, failures, notes };
   const again = await third.ask(compareCommand(c, COTTAGE.size, b), BLOCK_TEST);
   note(

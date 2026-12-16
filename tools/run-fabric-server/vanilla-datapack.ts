@@ -15,9 +15,10 @@
  * 2. Prepares a run folder: `eula.txt`, the offline `server.properties` of `index.ts`, the
  *    server jar and a fresh `world/` whose `datapacks/` holds the zip (no Fabric, no runtime: the
  *    trade is plain data).
- * 3. Starts the server, waits for `Done (`, then runs on its console, each command waiting for
- *    its own `System chat:` answer (so a `Can't keep up!` line is never taken for one):
- *    `datapack list enabled`, hard difficulty, `max_entity_cramming 0`, the clock stopped at
+ * 3. Starts the server, waits for `Done (`, then runs `datapack list enabled`, whose answer
+ *    tells the form the server answers in (`console-answers.ts`: `System chat:` on 26.x, plain on
+ *    1.21.11), and on its console, each command waiting for its own answer (so a `Can't keep
+ *    up!` line is never taken for one): hard difficulty, `max_entity_cramming 0`, the clock stopped at
  *    midnight (`advance_time false`, `time set midnight`: a zombie villager in daylight burns,
  *    which emptied the checks of a slow run), a force-loaded chunk with two barrier blocks, a
  *    `NoAI` zombie and `--villagers` (default 40) `NoAI` level 1 fletchers. A mob summoned into
@@ -31,9 +32,11 @@
  *    registry does not keep it, so finding them again by that id proves both are registered.
  *    Then five `execute if entity` checks count the zombie villagers, those offering the
  *    sample's new trade (4 spectral arrows for emeralds), those offering the vanilla arrow
- *    trade, the wolves of the variant and the horns of the call, and `stop`.
+ *    trade, the wolves of the variant and the horns of the call, and `stop`. The new trade's
+ *    check runs only where the facts say the export holds the trade (`villagerTrades`: a
+ *    version without trades as data, 1.21.11 (ADR 0158), exports none).
  * 4. Passes when the zip is listed as enabled, every fletcher, the zombie, the wolf and the
- *    horn were found before the kill, all five counts are above zero and the log has no `Failed to load`,
+ *    horn were found before the kill, every count is above zero and the log has no `Failed to load`,
  *    `Couldn't load tag`, `Couldn't parse`, registry loading error or ERROR line. With one in
  *    two villagers drawing each trade, a false failure needs every one of 40 to miss it.
  *
@@ -45,6 +48,7 @@ import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { detectAnswers } from './console-answers.ts';
 import { cached, describeError, fetchRetrying, freePort, serverProperties } from './index.ts';
 
 /** Mojang's version manifest: every game version with the URL and SHA-1 of its JSON. */
@@ -55,6 +59,8 @@ export const VERSION_MANIFEST_URL =
 export interface DatapackOptions {
   minecraft: string;
   zip: string;
+  /** Whether the zip holds the sample's villager trade (the facts' `villagerTrades`). */
+  villagerTrades: boolean;
   villagers: number;
   workDir: string;
   cacheDir: string;
@@ -67,11 +73,16 @@ export interface DatapackOptions {
 export interface ServerFacts {
   minecraft?: string;
   zip?: string;
+  /**
+   * Whether the export holds the sample's villager trade: false on a version without villager
+   * trades as data (1.21.11, ADR 0158). Absent means it does.
+   */
+  villagerTrades?: boolean;
 }
 
 export const DATAPACK_USAGE = `Usage: node tools/run-fabric-server/vanilla-datapack.ts --facts <server-facts.json> [options]
 
-  --facts <file>        server-facts.json (minecraft, zip) next to the data pack zip
+  --facts <file>        server-facts.json (minecraft, zip, villagerTrades) next to the data pack zip
   --zip <file>          the data pack zip (default: the facts' zip, beside the facts file)
   --minecraft <ver>     game version (overrides the facts file)
   --villagers <n>       fletchers to convert (default: 40)
@@ -141,6 +152,7 @@ export function parseDatapackArgs(
   return {
     minecraft,
     zip,
+    villagerTrades: facts.villagerTrades !== false,
     villagers: flags.has('villagers') ? whole('--villagers', flags.get('villagers')) : 40,
     workDir: flags.get('work') ?? join(tmpdir(), 'msm-vanilla-datapack'),
     cacheDir: flags.get('cache') ?? join(homedir(), '.cache', 'msm-fabric-server'),
@@ -253,6 +265,18 @@ export const CHECKS: readonly (readonly [string, string])[] = [
   ],
 ];
 
+/** The check that needs the sample's trade in the zip. */
+export const NEW_TRADE_CHECK = 'zombie villagers with the new trade';
+
+/**
+ * The checks a run makes: all five, but the new trade's where the export holds no trade (a
+ * version without villager trades as data). The vanilla arrow trade is the game's own, so it
+ * is checked everywhere.
+ */
+export function datapackChecks(villagerTrades: boolean): readonly (readonly [string, string])[] {
+  return villagerTrades ? CHECKS : CHECKS.filter(([name]) => name !== NEW_TRADE_CHECK);
+}
+
 /**
  * `Test passed. Count: N` (or the older `Test passed, count: N`) gives N; `Test failed` gives 0;
  * any other line `undefined`.
@@ -291,11 +315,13 @@ export const KNOWN_VANILLA_ERRORS: readonly RegExp[] = [
  * @param lines - The server's output, one entry per line.
  * @param zipName - The data pack's file name (`file/<zipName>` in the enabled list).
  * @param counts - The checks' counts by name (`undefined` when a check gave no answer).
+ * @param checks - The checks the run made (all five by default).
  */
 export function checkDatapackRun(
   lines: readonly string[],
   zipName: string,
   counts: Record<string, number | undefined>,
+  checks: readonly (readonly [string, string])[] = CHECKS,
 ): DatapackOutcome {
   const failures: string[] = [];
   if (!lines.some((line) => /data pack/i.test(line) && line.includes(`file/${zipName}`))) {
@@ -306,7 +332,7 @@ export function checkDatapackRun(
     if (KNOWN_VANILLA_ERRORS.some((known) => known.test(line.trim()))) continue;
     failures.push(`log: ${line.trim()}`);
   }
-  for (const [name] of CHECKS) {
+  for (const [name] of checks) {
     const count = counts[name];
     if (count === undefined) failures.push(`no answer to the check of ${name}`);
     else if (count <= 0) failures.push(`none found: ${name} (count ${count})`);
@@ -409,11 +435,6 @@ export function startServer(
 }
 
 export const DONE = /\bDone \(\d/;
-/**
- * A command's own answer: the dedicated server echoes command feedback as `System chat:`, so an
- * unrelated line (`Can't keep up!`, a save) is never taken for one.
- */
-export const ANSWER = /System chat: /;
 const TEST = /Test (passed|failed)/;
 /** How long a poll may keep asking, and how long it waits between questions. */
 export const POLL_SECONDS = 60;
@@ -441,16 +462,20 @@ export async function runDatapackCheck(options: DatapackOptions): Promise<Datapa
     server.send('stop');
   }, options.timeoutSeconds * 1000);
   const failures: string[] = [];
-  if ((await server.waitFor(DONE, 0, options.timeoutSeconds)) === undefined) {
+  const checks = datapackChecks(options.villagerTrades);
+  if (!options.villagerTrades)
+    log(`the zip holds no villager trade: no check of ${NEW_TRADE_CHECK}`);
+  const started = await server.waitFor(DONE, 0, options.timeoutSeconds);
+  const detected = started === undefined ? undefined : await detectAnswers(server);
+  if (started === undefined) {
     failures.push('the server never logged "Done (" (it did not finish starting)');
+  } else if (detected === undefined) {
+    failures.push('no answer to datapack list enabled, so the form of the answers is unknown');
   } else {
-    const run = async (command: string, pattern: RegExp, seconds = 30) => {
-      const from = server.lines.length;
-      server.send(command);
-      return server.waitFor(pattern, from, seconds);
-    };
+    const { answers } = detected;
+    log(`the server answers in the ${answers.form} form`);
     const count = async (command: string) => {
-      const line = await run(command, TEST);
+      const line = await answers.ask(command, TEST);
       return line === undefined ? undefined : testCount(line);
     };
     /** Asks `command` until it counts `want`, for at most `POLL_SECONDS`; the last count. */
@@ -462,9 +487,8 @@ export async function runDatapackCheck(options: DatapackOptions): Promise<Datapa
         await new Promise((wake) => setTimeout(wake, POLL_INTERVAL_MS));
       }
     };
-    await run('datapack list enabled', /data pack/i);
     for (const command of setupCommands(options.villagers)) {
-      if ((await run(command, ANSWER)) === undefined) log(`no answer to ${command}`);
+      if ((await answers.ask(command)) === undefined) log(`no answer to ${command}`);
     }
     const wanted: Record<string, number> = { villagers: options.villagers };
     for (const [name, command] of READY) {
@@ -475,10 +499,10 @@ export async function runDatapackCheck(options: DatapackOptions): Promise<Datapa
         failures.push(`only ${String(found ?? 0)} of ${want} ${name} in the world before the kill`);
       }
     }
-    await run(KILL, ANSWER);
+    await answers.ask(KILL);
     const converted = await poll(CONVERTED, options.villagers);
     log(`zombie villagers after the kill: ${String(converted)} of ${options.villagers}`);
-    for (const [name, command] of CHECKS) {
+    for (const [name, command] of checks) {
       counts[name] = await count(command);
       log(`${name}: ${String(counts[name])}`);
     }
@@ -487,7 +511,7 @@ export async function runDatapackCheck(options: DatapackOptions): Promise<Datapa
   const code = await server.exited;
   clearTimeout(timer);
   await writeFile(join(runDir, 'vanilla-datapack.log'), `${server.lines.join('\n')}\n`);
-  const outcome = checkDatapackRun(server.lines, basename(zip), counts);
+  const outcome = checkDatapackRun(server.lines, basename(zip), counts, checks);
   outcome.failures.unshift(...failures);
   if (code !== 0) outcome.failures.push(`the server exited with status ${String(code)}`);
   outcome.ok = outcome.failures.length === 0;
@@ -507,7 +531,9 @@ async function main(): Promise<number> {
   const options = parseDatapackArgs(argv, facts, factsPath, process.env);
   const outcome = await runDatapackCheck(options);
   if (outcome.ok) {
-    const counts = CHECKS.map(([name]) => `${String(outcome.counts[name])} ${name}`).join(', ');
+    const counts = datapackChecks(options.villagerTrades)
+      .map(([name]) => `${String(outcome.counts[name])} ${name}`)
+      .join(', ');
     log(`PASS: ${counts}`);
     return 0;
   }

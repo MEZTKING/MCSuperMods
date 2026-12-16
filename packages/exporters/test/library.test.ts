@@ -3761,22 +3761,38 @@ describe('vanilla server data packs', () => {
         leftOut: number;
         skippedFunctions: string[];
       }[] = [];
+      // On an older target (ADR 0158) an entry is moved down before it opens, as New project
+      // does and as checkProject checks it; what the version lacks is said in words. A part left
+      // out with a sentence still exports, and the rest of the pack must load; a part refused
+      // with one stops the export, so the app makes no pack to load (listed in `refused`). Any
+      // other problem fails as on the current targets.
+      const older = bundle.target.support === 'older';
+      const refused: string[] = [];
       for (const entry of cases) {
         const built = await entry.build();
+        const reasons: string[] = [];
         // A mirror project is written for the default target; on another target it is exported
         // as the app exports it after Upgrade project target (ADR 0037 D4), e.g. its noise
-        // settings without `default_block` where the target's have none (ADR 0036 D8).
+        // settings without `default_block` where the target's have none (ADR 0036 D8); on an
+        // older target it is moved down from the default target as any entry is.
         const loaded = await reload(built.fs);
-        const project = entry.mirror === true ? upgraded(loaded, bundle.target) : loaded;
+        // The mirror projects are written for the default target; on another target only
+        // the vanilla-only ones are exported (a mod one, such as all-kinds, has noise settings
+        // fields of the default target).
+        if (entry.mirror === true && hasMsmElements(loaded) && bundle.target.id !== DEFAULT_TARGET)
+          continue;
+        const project = older
+          ? movedDown(loaded, bundle, (problems) => {
+              reasons.push(...problems.map(reasonOf));
+            })
+          : entry.mirror === true
+            ? upgraded(loaded, bundle.target)
+            : loaded;
         const ids = projectRegistryIds(project, bundle.target);
         const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
         // As the app's session: a project with mod content exports without its potions and
         // through the vanilla pack safety rule (ADR 0063 D6, ADR 0066).
         const mod = hasMsmElements(project);
-        // The mirror projects are written for the default target; on another target only
-        // the vanilla-only ones are exported (a mod one, such as all-kinds, has noise settings
-        // fields of the default target).
-        if (entry.mirror === true && mod && bundle.target.id !== DEFAULT_TARGET) continue;
         const modOnly = mod ? modOnlyIdsFor(project, bundle.target) : new Map();
         // The app exports the expanded project (ADR 0082 D9); rule books add only `msm` files.
         const lowered = await expanded(project, bundle.target);
@@ -3789,12 +3805,28 @@ describe('vanilla server data packs', () => {
           ids,
           vanillaSafeExporter(dataPackExporter, modOnly),
         );
-        expect(
-          report.problems.filter(
-            (problem) => problem.severity !== 'info' && !SAFETY_CODES.has(problem.code),
-          ),
-          entry.source,
-        ).toEqual([]);
+        const problems = report.problems.filter(
+          (problem) => problem.severity !== 'info' && !SAFETY_CODES.has(problem.code),
+        );
+        if (older) {
+          reasons.push(...problems.map(reasonOf));
+          const inWords = (reason: string) =>
+            reason === 'a part left out in words' || reason.startsWith('refused in words');
+          expect(
+            [...new Set(reasons)].filter((reason) => !inWords(reason)),
+            entry.source,
+          ).toEqual([]);
+          if (!report.ok) {
+            expect(
+              reasons.some((reason) => reason.startsWith('refused in words')),
+              entry.source,
+            ).toBe(true);
+            refused.push(entry.source);
+            continue;
+          }
+        } else {
+          expect(problems, entry.source).toEqual([]);
+        }
         expect(report.ok, entry.source).toBe(true);
         if (!report.files.some((path) => path.startsWith('data/'))) continue;
         const sink = createZipSink();
@@ -3819,7 +3851,7 @@ describe('vanilla server data packs', () => {
       expect(packs.length).toBeGreaterThan(0);
       await writeFile(
         join(outDir, 'packs.json'),
-        `${JSON.stringify({ minecraft: bundle.target.mcVersion, packs }, null, 2)}\n`,
+        `${JSON.stringify({ minecraft: bundle.target.mcVersion, packs, ...(older ? { refused } : {}) }, null, 2)}\n`,
       );
     },
     600_000,
