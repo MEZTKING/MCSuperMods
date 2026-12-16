@@ -6,7 +6,6 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.IntPredicate;
@@ -69,20 +68,29 @@ final class ClientBatchPixels {
 
     /** The names of the Mixin configs the running game applies (both the applied and the pending lists). */
     static List<String> mixinConfigs() {
+        return List.copyOf(mixinConfigTargets().keySet());
+    }
+
+    /**
+     * The Mixin configs the running game applies (both lists), each with the classes its Mixins target on this side: a
+     * config whose Mixins are all client ones targets nothing on a server.
+     */
+    static java.util.Map<String, java.util.Set<String>> mixinConfigTargets() {
         try {
             Object transformer = org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().getActiveTransformer();
             java.lang.reflect.Field processorField = transformer.getClass().getDeclaredField("processor");
             processorField.setAccessible(true);
             Object processor = processorField.get(transformer);
-            List<String> names = new ArrayList<>();
+            java.util.Map<String, java.util.Set<String>> configs = new java.util.LinkedHashMap<>();
             for (String field : new String[] {"configs", "pendingConfigs"}) {
                 java.lang.reflect.Field f = processor.getClass().getDeclaredField(field);
                 f.setAccessible(true);
                 for (Object config : (Collection<?>) f.get(processor)) {
-                    names.add(((org.spongepowered.asm.mixin.extensibility.IMixinConfig) config).getName());
+                    org.spongepowered.asm.mixin.extensibility.IMixinConfig mixinConfig = (org.spongepowered.asm.mixin.extensibility.IMixinConfig) config;
+                    configs.put(mixinConfig.getName(), java.util.Set.copyOf(mixinConfig.getTargets()));
                 }
             }
-            return names;
+            return configs;
         } catch (ReflectiveOperationException | RuntimeException e) {
             throw new AssertionError("the Mixin configs cannot be read: " + e, e);
         }

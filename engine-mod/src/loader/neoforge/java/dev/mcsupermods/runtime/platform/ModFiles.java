@@ -15,6 +15,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.server.loading.ServerModLoader;
 import net.neoforged.neoforgespi.language.IModInfo;
 import net.neoforged.neoforgespi.locating.IModFile;
 
@@ -109,6 +110,11 @@ public final class ModFiles {
     /** The game folder (the instance's {@code .minecraft}, or the server's folder). */
     public static Path gameDir() {
         return FMLPaths.GAMEDIR.get();
+    }
+
+    /** Whether the game is the loader's GameTest server: NeoForge's, which ModDevGradle's {@code gameTestServer} run starts. */
+    public static boolean isGameTestServer() {
+        return ServerModLoader.isGameTestServer();
     }
 
     /** Whether the game is the client (with or without its integrated server), not a dedicated server. */

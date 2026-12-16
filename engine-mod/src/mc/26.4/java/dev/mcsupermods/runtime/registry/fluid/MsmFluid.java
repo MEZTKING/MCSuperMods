@@ -28,7 +28,8 @@ import net.minecraft.world.level.material.Fluids;
  * {@code FlowingFluid} over {@code Fluid.Properties}, its source and flowing states together. It reads the
  * {@link FluidDefinition}: flow numbers, infinite sources and the entity effects by {@code behaves_like}; the properties
  * carry the bucket, the explosion resistance, the pickup sound and, copied from vanilla water or lava by
- * {@code behaves_like}, drag, the fall distance multiplier and the fog ({@code none} keeps the properties' defaults).
+ * {@code behaves_like}, drag, the fall distance multiplier and the fog ({@code none} keeps the properties' defaults, made
+ * inert by the loader seam {@code LoaderFluidProperties}).
  * Swimming needs {@code #minecraft:water} and {@code #minecraft:swimmable} (data) and {@code EntityFluidMixin}. 26.3's
  * {@code MsmFluid} has the same static API over two classes.
  */
@@ -67,6 +68,8 @@ public final class MsmFluid extends FlowingFluid {
         };
         if (vanilla != null) {
             properties.drag(vanilla.getDrag()).fallDistanceMultiplier(vanilla.getFallDistanceMultiplier()).fogType(vanilla.getFogType());
+        } else {
+            LoaderFluidProperties.inert(properties);
         }
         MsmFluid fluid = new MsmFluid(properties, definition, block);
         Registry.register(BuiltInRegistries.FLUID, id, fluid);

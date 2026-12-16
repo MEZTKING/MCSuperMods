@@ -1,0 +1,19 @@
+# The GameTest mod on NeoForge (ADR 0159 D4; B1410), the counterpart of src/loader/fabric/gametest-resources/fabric.mod.json:
+# the same mod id, and the runtime as a required dependency loaded first, so its registration pass has run when this
+# mod's registrar makes the test classes. Never shipped: only engine-mod/neoforge's GameTest runs and client start load it.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "msm_runtime_gametest"
+version = "0.0.0"
+displayName = "MSM Runtime GameTests"
+description = "GameTests for msm_runtime; ships msm/msm_spike/ (blocks, items) and msm/msm_test/ (blocks, items, entities with GeckoLib assets, scripts) definitions like a content jar would."
+
+[[dependencies.msm_runtime_gametest]]
+modId = "msm_runtime"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

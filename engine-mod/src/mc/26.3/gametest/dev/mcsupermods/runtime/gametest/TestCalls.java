@@ -332,11 +332,6 @@ final class TestCalls {
         return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
     }
 
-    /** The route by which {@code PoiTypes} (the runtime's seam) registers a profession's point of interest here. */
-    static String poiRoute() {
-        return "Fabric PoiHelper";
-    }
-
     /** The world's generation options. */
     static WorldOptions worldOptions(MinecraftServer server) {
         return server.getWorldGenSettings().options();

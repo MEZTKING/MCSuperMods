@@ -251,7 +251,7 @@ public final class DevMeasure {
      *
      * @param devMode    dev mode is on for this server
      * @param dedicated  the server is a dedicated server
-     * @param gameTest   the server is a GameTest run (Fabric's GameTest server reports itself as dedicated)
+     * @param gameTest   the server is a GameTest run (a GameTest server reports itself as dedicated)
      * @param running    a measure is already under way
      * @param frozen     the game's ticks are frozen ({@code /tick freeze})
      * @param namespaces the project's namespaces
@@ -297,7 +297,7 @@ public final class DevMeasure {
      */
     public static CompletableFuture<Result> start(MinecraftServer server, DevMode.State state, Request request) {
         List<String> namespaces = state == null ? List.of() : state.info().namespaces();
-        String refused = refusal(state != null, server.isDedicatedServer(), System.getProperty(DevMode.GAMETEST_PROPERTY) != null,
+        String refused = refusal(state != null, server.isDedicatedServer(), DevMode.gameTestRun(),
                 current != null, server.tickRateManager().isFrozen(), request.seconds(), namespaces, request.trace());
         if (refused == null && request.trace() != null && server.getFunctions().get(Identifier.parse(request.trace())).isEmpty()) {
             refused = "This world does not have the function " + request.trace() + " yet. Press Reload, then try again.";

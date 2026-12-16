@@ -223,6 +223,10 @@ public class MsmFlowerPotGameTest {
                     new Case("potted + another plant it takes", true, new ItemStack(Items.DANDELION), new ItemStack(sapling)),
                     new Case("potted + stone", true, new ItemStack(Items.STONE), new ItemStack(Items.STONE)));
             for (Case c : cases) {
+                if (c.full() && !c.project().isEmpty() && c.project().is(sapling) && TestVanillaPatches.flowerPotSwapsPlants()) {
+                    // The loader's vanilla pot is not Mojang's here (TestVanillaPatches); the project's pot keeps Mojang's.
+                    continue;
+                }
                 helper.setBlock(at, c.full() ? Blocks.POTTED_POPPY : Blocks.FLOWER_POT);
                 String vanilla = outcome(helper, player, at, Blocks.FLOWER_POT, Blocks.POTTED_POPPY, c.vanilla().copy());
                 helper.setBlock(at, c.full() ? clayPoppy : clay);

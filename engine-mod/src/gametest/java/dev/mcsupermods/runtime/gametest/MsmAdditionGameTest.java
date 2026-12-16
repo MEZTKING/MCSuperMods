@@ -208,9 +208,7 @@ public class MsmAdditionGameTest {
     @GameTest
     public void eachLoadAddsThePoolOnce(GameTestHelper helper) {
         for (int load = 1; load <= 2; load++) {
-            LootTable.Builder builder = LootTable.lootTable();
-            TestLoot.modifyBuiltIn(ZOMBIE, builder, registries(helper));
-            helper.assertValueEqual(pools(helper, builder.build()), 1, "added pools in load " + load);
+            helper.assertValueEqual(pools(helper, TestLoot.modifyBuiltIn(ZOMBIE, registries(helper))), 1, "added pools in load " + load);
         }
         helper.assertValueEqual(pools(helper, live(helper, ZOMBIE)), VANILLA_ZOMBIE_POOLS + 1, "live zombie pools");
         helper.succeed();

@@ -1,7 +1,7 @@
 package dev.mcsupermods.runtime.platform;
 
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -17,7 +17,7 @@ public final class Loot {
     /** Changes a freshly loaded table: {@code builtin} when the table is the game's or a mod's, not a data pack's. */
     @FunctionalInterface
     public interface Modifier {
-        void modify(ResourceKey<LootTable> key, LootTable.Builder builder, boolean builtin, HolderLookup.Provider registries);
+        void modify(ResourceKey<LootTable> key, LootTable.Builder builder, boolean builtin, HolderGetter.Provider registries);
     }
 
     /** Calls {@code modifier} for every loot table of each load (start-up and every {@code /reload}). */

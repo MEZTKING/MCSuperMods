@@ -74,7 +74,7 @@ public class MsmDevMeasureGameTest {
         List<String> ns = List.of(NS);
         helper.assertValueEqual(DevMeasure.refusal(true, true, false, false, false, 10, ns, null), DevMeasure.REFUSED_SERVER,
                 "a dedicated server");
-        String route = DevMeasure.refusal(true, server.isDedicatedServer(), System.getProperty(DevMode.GAMETEST_PROPERTY) != null, false,
+        String route = DevMeasure.refusal(true, server.isDedicatedServer(), DevMode.gameTestRun(), false,
                 server.tickRateManager().isFrozen(), 10, ns, NS + ":tick");
         helper.assertTrue(route == null, "the GameTest route refused: " + route);
         helper.assertFalse(Files.exists(root.resolve(DevMeasure.FILE)), "file written when refused");

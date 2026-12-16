@@ -71,7 +71,7 @@ public class MsmProfessionGameTest {
         helper.assertValueEqual(MsmRuntime.report().professions(), List.of(id("pf_potter")),
                 "registered professions (logged as 'registered 1 villager profession(s)')");
         helper.assertTrue(MsmProfessions.registered().containsKey(id("pf_potter")), "pf_potter not kept");
-        helper.assertValueEqual(PoiTypes.route(), TestCalls.poiRoute(),
+        helper.assertValueEqual(PoiTypes.route(), TestPoiRoute.route(),
                 "the seam's route on " + SharedConstants.getCurrentVersion().name());
         for (BlockState state : wheel().getStateDefinition().getPossibleStates()) {
             Optional<Holder<PoiType>> poi = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(state);

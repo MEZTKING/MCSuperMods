@@ -319,11 +319,6 @@ final class TestCalls {
         return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()).getCompoundOrEmpty("Data").getCompoundOrEmpty("game_rules");
     }
 
-    /** The route by which {@code PoiTypes} (the runtime's seam) registers a profession's point of interest here. */
-    static String poiRoute() {
-        return "Fabric PointOfInterestHelper";
-    }
-
     /** The world's generation options. */
     static WorldOptions worldOptions(MinecraftServer server) {
         return server.getWorldData().worldGenOptions();

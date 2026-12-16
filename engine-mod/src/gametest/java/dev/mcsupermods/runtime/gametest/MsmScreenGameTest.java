@@ -102,7 +102,7 @@ public class MsmScreenGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.NEOFORGE_MOCK_NETWORK)
     public void aContainerOpensItsOwnScreen(GameTestHelper helper) {
         BlockEntity be = place(helper, "screen_crate");
         helper.assertTrue(be instanceof MsmStorageBlockEntity, "no storage block entity: " + be);
@@ -128,7 +128,7 @@ public class MsmScreenGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.NEOFORGE_MOCK_NETWORK)
     public void aMachineOpensItsOwnScreen(GameTestHelper helper) {
         BlockEntity be = place(helper, "machine_sorter");
         helper.assertTrue(be instanceof MsmMachineBlockEntity, "no machine block entity: " + be);
@@ -166,7 +166,7 @@ public class MsmScreenGameTest {
     }
 
     /** Every row of B1000's CS5 table on a machine of our own (the sorter's numbering, the furnace's places). */
-    @GameTest
+    @GameTest(manualOnly = LeftOut.NEOFORGE_MOCK_NETWORK)
     public void shiftClickFollowsTheFurnaceOrder(GameTestHelper helper) {
         MsmMachineBlockEntity machine = (MsmMachineBlockEntity) place(helper, "machine_sorter");
         ServerPlayer player = player(helper);
@@ -229,7 +229,7 @@ public class MsmScreenGameTest {
      * at 8, 85 and 8, 143 in its 168 high screen (83 above the bottom); and a chest's shift-click from its slot to the
      * player lands in the last hotbar slot, as ours does from a storage slot.
      */
-    @GameTest
+    @GameTest(manualOnly = LeftOut.NEOFORGE_MOCK_NETWORK)
     public void vanillaPlacesAndTheChestOrderMatchOurs(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         helper.setBlock(AT, Blocks.FURNACE);
@@ -267,7 +267,7 @@ public class MsmScreenGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.NEOFORGE_MOCK_NETWORK)
     public void aHiddenInventoryGivesNoPlayerSlots(GameTestHelper helper) {
         MsmStorageBlockEntity bare = (MsmStorageBlockEntity) place(helper, "screen_bare");
         bare.setItem(0, new ItemStack(Items.DIRT));
@@ -280,7 +280,7 @@ public class MsmScreenGameTest {
         helper.succeed();
     }
 
-    @GameTest
+    @GameTest(manualOnly = LeftOut.NEOFORGE_MOCK_NETWORK)
     public void aPlayersOwnStoreOpensTheScreen(GameTestHelper helper) {
         MsmStorageBlockEntity mine = (MsmStorageBlockEntity) place(helper, "screen_mine");
         ServerPlayer player = player(helper);

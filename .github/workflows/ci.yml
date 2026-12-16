@@ -1861,3 +1861,103 @@ jobs:
             ${{ runner.temp }}/fabric-server-parity/run-fabric-server.log
             ${{ runner.temp }}/fabric-server-parity/crash-reports
           if-no-files-found: ignore
+
+  # The runtime on NeoForge (ADR 0159 D4, D-i, D-j; B1410): CI's matrix by version and loader. The
+  # engine-mod job above is the Fabric loader on 26.3, 26.4 and 1.21.11 (and runs the JUnit tests,
+  # once per version, there only); this job is the NeoForge loader on 26.3 and 26.4. Its build runs
+  # the required GameTests through NeoForge's GameTest server (974 less the NeoForge left-out list,
+  # engine-mod/src/loader/neoforge/gametest-left-out.properties, each with its reason), and a
+  # headless client start to the title screen stands in for the client GameTests (NeoForge has
+  # none). Each step that starts the game has a timeout, and its Gradle task watches for "Failed
+  # to start FML" (a NeoForge that fails to start never exits, S6). A leg should end within 40
+  # minutes (D-j); the local run of B1410 took about 3 minutes a version for the build.
+  engine-mod-neoforge:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # One entry per engine-mod/versions/<mc>.properties that names neoforge_version (the
+        # NeoForge facts, B1408); 1.21.11 joins with B1417.
+        include:
+          - mc: "26.3"
+            loader: neoforge
+          - mc: "26.4"
+            loader: neoforge
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the version facts
+        id: facts
+        run: |
+          file="engine-mod/versions/${{ matrix.mc }}.properties"
+          if [ ! -f "$file" ]; then
+            echo "::error::No $file for matrix entry ${{ matrix.mc }}"
+            exit 1
+          fi
+          minecraft=$(sed -n 's/^minecraft_version=//p' "$file" | tr -d '[:space:]')
+          neoforge_version=$(sed -n 's/^neoforge_version=//p' "$file" | tr -d '[:space:]')
+          moddev_version=$(sed -n 's/^moddev_version=//p' "$file" | tr -d '[:space:]')
+          game_java=$(sed -n 's/^java_release=//p' "$file" | tr -d '[:space:]')
+          echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
+          # The NeoForge legs' steps run only where the version's facts name a NeoForge build.
+          if [ -n "$neoforge_version" ] && [ -n "$moddev_version" ]; then
+            echo "neoforge=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "neoforge=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::$file names no neoforge_version or moddev_version: the NeoForge steps are skipped"
+          fi
+          if [ "$game_java" != "25" ]; then
+            echo "::error::NeoForge on Minecraft $minecraft runs on Java 25 here, the facts say $game_java"
+            exit 1
+          fi
+          echo "Minecraft $minecraft on NeoForge $neoforge_version (ModDevGradle $moddev_version)"
+      - uses: actions/setup-java@v6
+        if: steps.facts.outputs.neoforge == 'true'
+        with:
+          distribution: temurin
+          java-version: "25"
+      # Gradle's caches hold NeoForge's decompiled and patched game (ModDevGradle's NeoForm
+      # runtime, ~/.gradle/caches/neoformruntime, about 0.5 GB a version): kept between runs.
+      - name: Cache Gradle and the NeoForm runtime
+        if: steps.facts.outputs.neoforge == 'true'
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-neoforge-${{ runner.os }}-mc${{ matrix.mc }}-${{ hashFiles('engine-mod/neoforge/*.gradle.kts', 'engine-mod/*.gradle.kts', 'engine-mod/gradle.properties', format('engine-mod/versions/{0}.properties', matrix.mc), 'engine-mod/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-neoforge-${{ runner.os }}-mc${{ matrix.mc }}-
+      - name: Build msm_runtime on NeoForge (GameTests)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 35
+        run: ./gradlew -p neoforge build -Pmc=${{ matrix.mc }} --no-daemon
+      # NeoForge has no client GameTests (ADR 0159 D-i): a real client starts under Xvfb with Mesa's
+      # EGL (as the Fabric client GameTests do) and quits at the title screen; the task fails without
+      # the runtime's line for it, on "Failed to start FML", or after its own ten minutes.
+      - name: NeoForge client start (no client GameTests)
+        if: steps.facts.outputs.neoforge == 'true'
+        working-directory: engine-mod
+        timeout-minutes: 15
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends xvfb libegl1 libegl-mesa0 libgl1-mesa-dri
+          SDL_VIDEO_FORCE_EGL=1 LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./gradlew -p neoforge runClientStart -Pmc=${{ matrix.mc }} --no-daemon
+      - if: always() && steps.facts.outputs.neoforge == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: neoforge-gametest-report-mc${{ matrix.mc }}
+          path: engine-mod/neoforge/build/gametest/report.xml
+          if-no-files-found: ignore
+      - if: failure() && steps.facts.outputs.neoforge == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: engine-mod-neoforge-logs-mc${{ matrix.mc }}
+          path: |
+            engine-mod/neoforge/build/run/gametest/logs
+            engine-mod/neoforge/build/run/gametest/crash-reports
+            engine-mod/neoforge/build/run/clientStart/logs
+            engine-mod/neoforge/build/run/clientStart/crash-reports
+          if-no-files-found: ignore

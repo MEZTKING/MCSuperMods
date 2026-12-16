@@ -262,10 +262,16 @@ layout.projectDirectory.dir("src/mc/$mc/resources").let { dir ->
 // LeftOut with every key any version names, true where this version's list has it, so a version without a list (26.x)
 // runs every test as before, and refuses lists that do not match the tests' annotations: the lists stay the one place
 // that says what is left out and why.
+// NeoForge's lists (src/loader/neoforge/gametest-left-out.properties and src/loader/neoforge/mc/<mc>/, ADR 0159 D4; B1410)
+// are read as another version's: their keys are constants here, false on Fabric, and their entries must match the tests'
+// annotations too.
 fun loadLeftOut(file: File): Properties = Properties().also { it.load(StringReader(file.readText())) }
-val leftOutLists: List<File> = layout.projectDirectory.dir("src/mc").asFile.listFiles().orEmpty()
-    .map { it.resolve("gametest-left-out.properties") }.filter { it.isFile }.sortedBy { it.parentFile.name }
-val leftOutClasses: Set<String> = leftOutLists.filter { it.parentFile.name == mc }.flatMap { file ->
+val versionLeftOutLists: List<File> = layout.projectDirectory.dir("src/mc").asFile.listFiles().orEmpty()
+    .map { it.resolve("gametest-left-out.properties") }.filter { it.isFile }
+val leftOutLists: List<File> = (versionLeftOutLists + layout.projectDirectory.file("src/loader/neoforge/gametest-left-out.properties").asFile +
+    layout.projectDirectory.dir("src/loader/neoforge/mc").asFile.listFiles().orEmpty().map { it.resolve("gametest-left-out.properties") })
+    .filter { it.isFile }.sortedBy { it.path }
+val leftOutClasses: Set<String> = versionLeftOutLists.filter { it.parentFile.name == mc }.flatMap { file ->
     loadLeftOut(file).stringPropertyNames().filter { it.startsWith("class.") }.map { it.removePrefix("class.") }
 }.toSortedSet()
 val leftOutDir = layout.buildDirectory.dir("generated/sources/leftOut/java")
@@ -288,7 +294,7 @@ val generateLeftOut = tasks.register("generateLeftOut") {
         var thisVersion = Properties()
         for (file in lists) {
             val list = load(file)
-            if (file.parentFile.name == selected) thisVersion = list
+            if (file.parentFile.name == selected && file.parentFile.parentFile.name == "mc" && file.parentFile.parentFile.parentFile.name == "src") thisVersion = list
             for (name in list.stringPropertyNames()) {
                 val value = list.getProperty(name).trim()
                 if (name.startsWith("reason.")) {

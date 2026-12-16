@@ -321,7 +321,10 @@ public class MsmTriggerGameTest {
         helper.setBlock(AT.below(), Blocks.STONE);
         try (Recorder r = new Recorder(ctx -> ctx.player() == player
                 || (ctx.player() == null && ctx.entity() == null && helper.absolutePos(AT.east(2)).equals(ctx.base())))) {
-            helper.placeAt(player, new ItemStack(item("trigger_block")), AT.below(), Direction.UP);
+            // The stack in the hand, as a player places it: NeoForge places from the player's hand (B1410).
+            ItemStack stack = new ItemStack(item("trigger_block"));
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            helper.placeAt(player, stack, AT.below(), Direction.UP);
             helper.assertBlockPresent(block("trigger_block"), AT);
             List<Firing> byPlayer = r.of("placed", ctx -> ctx.player() == player);
             helper.assertValueEqual(byPlayer.size(), 1, "on_place firings by the player");

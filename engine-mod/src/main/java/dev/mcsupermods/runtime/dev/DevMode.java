@@ -19,9 +19,9 @@ import net.minecraft.server.MinecraftServer;
  * <ul>
  *   <li>On for the integrated server of a client (Fabric environment {@code CLIENT}) when
  *       {@code <gameDir>/msm-dev/dev.json} is a valid dev file.</li>
- *   <li>On for a GameTest run (Fabric API's {@value #GAMETEST_PROPERTY} system property is set) when the system property
- *       {@value #TEST_ROOT_PROPERTY} names a folder holding a valid {@code dev.json}. Fabric's GameTest server reports
- *       itself as dedicated, so this route does not ask.</li>
+ *   <li>On for a GameTest run ({@link #gameTestRun()}: the loader's GameTest server, or MSM's own system property
+ *       {@value #GAMETEST_PROPERTY}) when the system property {@value #TEST_ROOT_PROPERTY} names a folder holding a valid
+ *       {@code dev.json}. A GameTest server reports itself as dedicated, so this route does not ask.</li>
  *   <li>Off otherwise: a dedicated server ({@link MinecraftServer#isDedicatedServer()}, or the {@code SERVER}
  *       environment) that is not a GameTest run never reads {@code msm-dev/} or the test root, whatever is in its
  *       folder and whatever properties it was given.</li>
@@ -37,8 +37,12 @@ import net.minecraft.server.MinecraftServer;
 public final class DevMode {
     /** The GameTest system property naming a folder that plays the part of {@code msm-dev/}. */
     public static final String TEST_ROOT_PROPERTY = "msm.dev.testRoot";
-    /** Set by Fabric API (and Loom's {@code runGameTest}) on a GameTest server. */
-    public static final String GAMETEST_PROPERTY = "fabric-api.gametest";
+    /**
+     * MSM's own system property for a GameTest run, on any loader (ADR 0159 D4; B1410): a server started with it counts as
+     * a GameTest run beside the loader's own GameTest server ({@link ModFiles#isGameTestServer()}: Fabric API's
+     * {@code fabric-api.gametest}, NeoForge's GameTest server).
+     */
+    public static final String GAMETEST_PROPERTY = "msm.dev.gameTest";
 
     /**
      * Dev mode of the running server.
@@ -100,11 +104,16 @@ public final class DevMode {
         return current != null;
     }
 
+    /** Whether this game is a GameTest run: the loader's GameTest server, or {@value #GAMETEST_PROPERTY} set. */
+    public static boolean gameTestRun() {
+        return ModFiles.isGameTestServer() || System.getProperty(GAMETEST_PROPERTY) != null;
+    }
+
     /**
      * Whether dev mode is on, from the facts alone. Pure apart from {@code readText}, which returns a file's text or null
      * when it cannot be read; outside a GameTest run it is never called for a dedicated server or a server environment.
      *
-     * @param gameTest         a GameTest run ({@value #GAMETEST_PROPERTY} set); only then is {@code testRootProperty} read
+     * @param gameTest         a GameTest run ({@link #gameTestRun()}); only then is {@code testRootProperty} read
      * @param testRootProperty the value of {@value #TEST_ROOT_PROPERTY}, or null
      */
     public static Decision decide(boolean client, boolean dedicatedServer, boolean gameTest, Path gameDir, String testRootProperty,
@@ -145,7 +154,7 @@ public final class DevMode {
      */
     public static void decideFor(MinecraftServer server) {
         Decision decision = decide(ModFiles.isClient(), server.isDedicatedServer(),
-                System.getProperty(GAMETEST_PROPERTY) != null, ModFiles.gameDir(), System.getProperty(TEST_ROOT_PROPERTY), DevMode::readOrNull);
+                gameTestRun(), ModFiles.gameDir(), System.getProperty(TEST_ROOT_PROPERTY), DevMode::readOrNull);
         if (decision.problem() != null) {
             MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, decision.problem());
         }

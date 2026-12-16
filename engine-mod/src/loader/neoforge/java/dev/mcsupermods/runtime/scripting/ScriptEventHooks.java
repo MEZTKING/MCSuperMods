@@ -14,6 +14,7 @@ import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -29,9 +30,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * {@link ScriptBridges} and {@link MoreEvents}, through NeoForge's events on its game bus. It lives in {@code scripting/},
  * which names nothing of the runtime outside itself ({@code ScriptingClosureTest}). Fabric's hooks map one to one but for
  * three: a hit is reported after it (NeoForge's damage event) only while the entity lives, and a killing blow records its
- * damage for the death (Fabric's {@code ALLOW_DEATH} comes before a totem of undying, NeoForge's death event after it, so a
- * hit a totem saved reports no damage here); a player starts sleeping when NeoForge finds no problem with the bed; a chat
- * message is the raw text NeoForge gives.
+ * damage for the death where Fabric's {@code ALLOW_DEATH} would come: at NeoForge's death event, which comes before the
+ * damage event's {@code Post} (B1410), and at its totem event, so a hit a totem saved reports the damage that would have
+ * killed, as on Fabric; a player starts sleeping when NeoForge finds no problem with the bed; a chat message is the raw text
+ * NeoForge gives.
  */
 final class ScriptEventHooks {
     private ScriptEventHooks() {}
@@ -82,8 +84,14 @@ final class ScriptEventHooks {
                 ScriptBridges.allowDeath(entity, event.getSource(), event.getInflictedDamage());
             }
         });
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingUseTotemEvent.class, event -> {
+            if (event.getEntity().level() instanceof ServerLevel) {
+                ScriptBridges.allowDeath(event.getEntity(), event.getSource(), 0f);
+            }
+        });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, event -> {
             if (event.getEntity().level() instanceof ServerLevel) {
+                ScriptBridges.allowDeath(event.getEntity(), event.getSource(), 0f);
                 ScriptBridges.afterDeath(event.getEntity(), event.getSource());
             }
         });

@@ -22,8 +22,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
 import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
@@ -736,10 +734,11 @@ public class MsmScriptGameTest {
     }
 
     /**
-     * The block itself is resent by vanilla's {@code destroyAndAck} and, with its 3 by 3 by 3 neighbourhood, by Fabric
-     * API's own {@code PlayerBlockBreakEvents.CANCELED} listener ({@code InteractionEventsRouter}); the bridge adds the
-     * inventory, and for a block with a block entity the block and its block entity data, in that order (neither vanilla
-     * nor Fabric sends the data, so the client would keep the empty block entity it creates for the restored block).
+     * The block itself is resent by vanilla's {@code destroyAndAck} and, on Fabric, with its 3 by 3 by 3 neighbourhood by
+     * Fabric API's own {@code PlayerBlockBreakEvents.CANCELED} listener ({@code InteractionEventsRouter}; NeoForge sends no
+     * such updates, {@link TestEvents#cancelledBreakUpdates}); the bridge adds the inventory, and for a block with a block
+     * entity the block and its block entity data, in that order (neither vanilla nor the loader sends the data, so the
+     * client would keep the empty block entity it creates for the restored block).
      */
     @GameTest
     public void cancelledBlockBreakResyncsInventoryAndBlockEntity(GameTestHelper helper) {
@@ -749,33 +748,19 @@ public class MsmScriptGameTest {
         Recorded r = recordingPlayer(helper);
         helper.assertFalse(r.player().gameMode.destroyBlock(helper.absolutePos(AT)), "glowstone was broken");
         List<String> expected = new ArrayList<>(List.of("inventory 0"));
-        expected.addAll(cube(helper, AT));
+        expected.addAll(TestEvents.cancelledBreakUpdates(helper.absolutePos(AT)));
         helper.assertValueEqual(r.connection().resync(), expected, "resync after a cancelled block.break");
         r.connection().sent.clear();
         helper.assertFalse(r.player().gameMode.destroyBlock(helper.absolutePos(AT.south(2))), "the sign was broken");
         helper.assertBlockPresent(Blocks.OAK_SIGN, AT.south(2));
         String sign = helper.absolutePos(AT.south(2)).toShortString();
         expected = new ArrayList<>(List.of("inventory 0", "block " + sign, "block entity " + sign));
-        expected.addAll(cube(helper, AT.south(2)));
+        expected.addAll(TestEvents.cancelledBreakUpdates(helper.absolutePos(AT.south(2))));
         helper.assertValueEqual(r.connection().resync(), expected, "resync after a cancelled block.break of a sign");
         r.connection().sent.clear();
         helper.assertTrue(r.player().gameMode.destroyBlock(helper.absolutePos(AT.east(2))), "control: stone was not broken");
         helper.assertValueEqual(r.connection().resync(), List.of(), "resync after an uncancelled block.break");
         helper.succeed();
-    }
-
-    /** Fabric API's block updates after a cancelled break: the 3 by 3 by 3 cube around the block, x then y then z. */
-    private static List<String> cube(GameTestHelper helper, BlockPos rel) {
-        List<String> out = new ArrayList<>();
-        BlockPos corner = helper.absolutePos(rel).offset(-1, -1, -1);
-        for (int x = 0; x < 3; x++) {
-            for (int y = 0; y < 3; y++) {
-                for (int z = 0; z < 3; z++) {
-                    out.add("block " + corner.offset(x, y, z).toShortString());
-                }
-            }
-        }
-        return out;
     }
 
     /**
@@ -1323,12 +1308,12 @@ public class MsmScriptGameTest {
         ServerPlayer sender = recordingPlayer(helper, "msm-ev-chat").player();
         Recorded listener = recordingPlayer(helper, "msm-chat-listener");
         listener.connection().sent.clear();
-        players.broadcastChatMessage(PlayerChatMessage.system("hello there"), sender, ChatType.bind(ChatType.CHAT, sender));
+        TestEvents.chat(players, sender, "hello there");
         List<String> shown = apiPackets(listener.connection());
         helper.assertTrue(shown.stream().anyMatch(p -> p.startsWith("chat")), "the message reached the listener: " + shown);
         assertLogged(helper, host, PLAYER_EVENTS + "player.chat msm-ev-chat: hello there");
         listener.connection().sent.clear();
-        players.broadcastChatMessage(PlayerChatMessage.system("a secret"), sender, ChatType.bind(ChatType.CHAT, sender));
+        TestEvents.chat(players, sender, "a secret");
         List<String> hidden = apiPackets(listener.connection());
         helper.assertTrue(hidden.stream().noneMatch(p -> p.startsWith("chat")), "a cancelled message reached the listener: " + hidden);
         assertLogged(helper, host, PLAYER_EVENTS + "player.chat msm-ev-chat: a secret");

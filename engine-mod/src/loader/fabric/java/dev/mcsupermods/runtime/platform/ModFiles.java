@@ -75,6 +75,11 @@ public final class ModFiles {
         return FabricLoader.getInstance().getGameDir();
     }
 
+    /** Whether the game is the loader's GameTest server: Fabric API's, which Loom's {@code runGameTest} starts. */
+    public static boolean isGameTestServer() {
+        return System.getProperty("fabric-api.gametest") != null;
+    }
+
     /** Whether the game is the client (with or without its integrated server), not a dedicated server. */
     public static boolean isClient() {
         return FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT;

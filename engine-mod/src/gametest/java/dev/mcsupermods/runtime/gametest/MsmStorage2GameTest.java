@@ -483,7 +483,8 @@ public class MsmStorage2GameTest {
             TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
             back.saveWithoutId(out);
             CompoundTag saved = out.buildResult();
-            helper.assertTrue(saved.contains("fabric:attachments") && saved.get("fabric:attachments").toString().contains(PlayerStores.ID.toString()),
+            String attachments = TestAttachments.savedField();
+            helper.assertTrue(saved.contains(attachments) && saved.get(attachments).toString().contains(PlayerStores.ID.toString()),
                     "the store is not saved with the player: " + saved.keySet());
         }
         helper.succeed();

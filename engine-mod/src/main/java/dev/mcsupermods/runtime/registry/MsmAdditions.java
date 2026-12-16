@@ -2,7 +2,6 @@ package dev.mcsupermods.runtime.registry;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.BiomeAdditionDefinition;
 import dev.mcsupermods.runtime.loader.DefinitionParser;
@@ -17,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -156,7 +156,7 @@ public final class MsmAdditions {
      * check the source rule.
      */
     public static void modifyLootTable(ResourceKey<LootTable> key, LootTable.Builder builder, boolean builtin,
-            HolderLookup.Provider registries) {
+            HolderGetter.Provider registries) {
         if (!builtin) {
             return; // a data pack replaced the table: it wins (ADR 0060 D3)
         }
@@ -164,7 +164,7 @@ public final class MsmAdditions {
         if (pools == null) {
             return;
         }
-        RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, registries);
+        RegistryOps<JsonElement> ops = JsonRegistryOps.of(registries);
         for (Pool pool : pools) {
             DataResult<LootPool> result = LootPool.CODEC.parse(ops, pool.json());
             if (result.result().isPresent()) {

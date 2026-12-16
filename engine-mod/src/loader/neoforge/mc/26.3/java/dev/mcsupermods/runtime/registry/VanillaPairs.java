@@ -30,7 +30,7 @@ public final class VanillaPairs {
 
     private static Optional<String> age(Block block, Block next, String source) {
         return Optional.of(source + ": age: " + BuiltInRegistries.BLOCK.getKey(block) + " -> " + BuiltInRegistries.BLOCK.getKey(next)
-                + ": ageing vanilla blocks is not on NeoForge 26.3 yet (its route is NeoForge's oxidizables data map); "
-                + "the rule is skipped");
+                + ": ageing vanilla blocks is not on this Minecraft version with NeoForge (26.3) yet (its route is NeoForge's "
+                + "oxidizables data map); the rule is skipped");
     }
 }
