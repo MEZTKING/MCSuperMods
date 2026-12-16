@@ -5821,7 +5821,7 @@ export function App({
                               seeShowcaseExample,
                             ),
                         })}
-                    onCreate={({ starterId, targetId, values }) => {
+                    onCreate={({ starterId, targetId, values, loaders }) => {
                       // The dialog closes first; `newProject` then asks for the folder.
                       setDialog(null);
                       const starter =
@@ -5837,6 +5837,7 @@ export function App({
                             starterId,
                             values,
                             ...(targetId === '' ? {} : { targetId }),
+                            ...(loaders === undefined ? {} : { loaders }),
                           }),
                       );
                     }}
@@ -6361,11 +6362,15 @@ export function App({
                     setDialog(null);
                     dialog.search?.resolve(false);
                   }}
-                  onCreate={async (folder) => {
+                  loaderFacts={session.availableTargets.find(
+                    (target) => target.id === session.defaultTargetId,
+                  )}
+                  onCreate={async (folder, _name, loaders) => {
                     const search = dialog.search;
-                    const outcome = await session.newProject(
-                      search === undefined ? { folder } : search.options(folder),
-                    );
+                    const outcome = await session.newProject({
+                      ...(search === undefined ? { folder } : search.options(folder)),
+                      ...(loaders === undefined ? {} : { loaders }),
+                    });
                     if (outcome.ok) {
                       const afterwards = dialog.afterwards;
                       const surpriseIdea = dialog.surpriseIdea;

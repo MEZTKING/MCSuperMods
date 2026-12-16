@@ -8,6 +8,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./loaders": {
+      "types": "./src/project/loaders.ts",
+      "default": "./src/project/loaders.ts"
     }
   },
   "scripts": {

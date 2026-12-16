@@ -23772,3 +23772,20 @@ Next
 
 **Next**
 - B1414: Play on NeoForge with these recipes and the official route; B1415: the dialog's route and `Update mods`' loader; `launchers/mmc.ts`' `MMC_LOADER_UIDS` lacks PolyMC's `net.neoforged.neoforge`, and `curseforge-profile.ts` says "no mod loader" for a NeoForge recipe.
+
+## 2026-12-16 — executor — B1407: the loader choice
+
+**What**
+- `@msm/core` `project/loaders.ts` (the subpath `@msm/core/loaders`): `projectLoaders(settings)` (`["fabric"]` when `msm.loaders` is absent, the order kept, each name once), `readProjectLoaders` (an unknown name or a value that is not a list dropped with the warning `project.unknown-loader`, Fabric when nothing is left) and `loadersSetting` (nothing to write for Fabric on a mod without the setting; a mod's order kept when the same loaders are chosen). The index exports only `LOADERS_SETTING` (`project/loaders-setting.ts`) and the type, so the window's first paint does not carry the reader.
+- **Which mod loader is it for?** with **Fabric** ("Fabric: lighter, most mods for new versions"), **NeoForge** ("NeoForge: the big modpacks") and **Both** ("Both: one jar for Fabric and one for NeoForge"), Fabric chosen: on New project's last step (`StarterWizard`, and beside the version on a starter without questions), in New's More options (loaded lazily) and in Pack settings' Made for (one undo step, "Choose the mod loader", through the registered session). A version without NeoForge greys NeoForge and Both with "NeoForge has no build for Minecraft <version> yet" (1.21.11 until B1417); a `beta` pin says "NeoForge mods: made with NeoForge's test build". The version picker gains `new-project-target-neoforge` with the same lines, beside the unchanged not-yet list. Words and rules in `components/wizard/loader-choice.ts`, the radios in `LoaderChoice.tsx`.
+- A new mod left on Fabric and every mod made before writes no setting (`ProjectSession.newProject`'s `loaders`, set only for NeoForge or Both); Pack settings writes Fabric only once the mod has the setting.
+- One golden query, "make it work on neoforge", first on Pack settings (`kind:minecraft:pack_mcmeta`) through the words "mod loader", "neoforge" and "work on neoforge" in the resource pack plugin's search words.
+
+**Decisions**
+- The loader words live in a new `components/wizard/loader-choice.ts`, not `wizard-model.ts`, because `wizard-model.ts` is in the first paint; `version-words.ts` is unchanged (its words are export problems; B1412 can say the sentence from `noNeoForgeLine`).
+- `@msm/core/loaders` is a subpath: every module the core index re-exports lands in the first-paint core chunk, and the reader cost about 950 bytes there.
+- Outside the owner row, each to carry the choice or keep a test true: `App.tsx` and `session/project-session.ts` (the dialogs' `loaders` to `newProject`, a few lines), `packages/core/package.json` (the subpath), `src/index.ts` and `problems/codes.ts` (the setting's name, the problem code), `packages/plugins/resourcepack/src/search.ts` (three search words for the golden query), `plain-split-built-in.test.tsx` (Pack settings' new fields named in `ADDED`).
+
+**Next**
+- Sizes from an empty `app/out` on `d1d6d0b2`: first paint 5,704,606 to 5,705,601 (+995, share 1,200); renderer 23,642,027 to 23,648,813 (+6,786, share 10 KB). `app.asar` not measured (no main code changed). Tests: `@msm/core` 395, the app 852 files (9,597 passed, 25 skipped; New project's group test kept by hiding the question when a dialog has no version), the resource pack plugin 164, the search suite 150; typecheck and lint clean.
+- B1412 reads `projectLoaders` from `@msm/core/loaders` for Export as a mod; B1414 for Play. Notes for the plan: `packages/core/CLAUDE.md` could name `project/loaders.ts` and its subpath (orchestrator file); B1418's search words may move "neoforge" from the pack settings' words to the guide page.

@@ -13,6 +13,7 @@
  * @packageDocumentation
  */
 
+import type { ProjectLoader } from '@msm/core';
 import type { Json, OutputLayer, ProjectStarter, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
 import {
@@ -36,7 +37,9 @@ import { CardGrid } from './ui/CardGrid';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
 import { cardsWidth } from './ui/layout';
 import { choiceClass, coverInputClass, dialogCards, useWindowWidth } from './wizard/choice';
+import { LoaderChoiceField } from './wizard/LoaderChoice';
 import LookPicture from './wizard/LookPicture';
+import { type LoaderChoice, newModLoaders } from './wizard/loader-choice';
 import { StarterWizard, TargetSelect } from './wizard/StarterWizard';
 import {
   CHOOSE_STARTER_TITLE,
@@ -65,6 +68,11 @@ export interface NewProjectRequest {
   targetId: string;
   /** `BundleContext.values`: every declared parameter, defaults filled in; `{}` without parameters. */
   values: Record<string, Json>;
+  /**
+   * The loaders chosen under **Which mod loader is it for?** (ADR 0159 D6), for the project's
+   * `msm.loaders` setting; absent for Fabric, the default, which writes no setting.
+   */
+  loaders?: ProjectLoader[];
 }
 
 /** Props of {@link NewProjectDialog}. */
@@ -190,6 +198,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
   const [loaded, setLoaded] = useState<readonly TargetFacts[]>([]);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [targetNote, setTargetNote] = useState<string | null>(null);
+  const [loader, setLoader] = useState<LoaderChoice>('fabric');
   const known = [...targets, ...loaded.filter((one) => !targets.some((t) => t.id === one.id))];
   const offered = targetsFor(starter, known);
   const pending = (props.choices ?? []).filter((choice) => !known.some((t) => t.id === choice.id));
@@ -247,11 +256,17 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
 
   const create = (): void => {
     if (loadingId !== null) return;
+    const chosenId = pickTargetId([...offered, ...pending], targetId);
+    const loaders = newModLoaders(
+      loader,
+      offered.find((target) => target.id === chosenId),
+    );
     const request: NewProjectRequest = {
       starterId: starter?.id ?? null,
       folder: null,
-      targetId: pickTargetId([...offered, ...pending], targetId),
+      targetId: chosenId,
       values: toValues(starter?.parameters, values),
+      ...(loaders === undefined ? {} : { loaders }),
     };
     if (props.onCreate !== undefined) props.onCreate(request);
     else props.onSubmit?.(starter);
@@ -319,6 +334,8 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
               onCancel={props.onCancel}
               onCreate={create}
               createTestId="new-project-dialog-submit"
+              loader={loader}
+              onLoaderChange={setLoader}
             />
           ) : (
             <form onSubmit={submitList} className="flex min-h-0 flex-col gap-3">
@@ -401,6 +418,15 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                     targetId={pickTargetId([...offered, ...pending], targetId)}
                     onChange={chooseTarget}
                     note={targetNote}
+                  />
+                )}
+                {!wizard && (
+                  <LoaderChoiceField
+                    facts={offered.find(
+                      (target) => target.id === pickTargetId([...offered, ...pending], targetId),
+                    )}
+                    value={loader}
+                    onChange={setLoader}
                   />
                 )}
                 {props.onOpenCreator !== undefined && (

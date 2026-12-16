@@ -114,6 +114,10 @@ export const SEARCH: PluginSearchData = {
       'pack description',
       'pack metadata',
       'version',
+      // Pack settings ask Which mod loader is it for? (ADR 0159 D6, B1407).
+      'mod loader',
+      'neoforge',
+      'work on neoforge',
     ],
     'minecraft:equipment': [
       'armour look',

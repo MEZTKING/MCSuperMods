@@ -8,6 +8,11 @@
 export const ProblemCodes = {
   /** `msm.project.json` has a field of the wrong type; a default was used. */
   projectInvalidShape: 'project.invalid-shape',
+  /**
+   * `msm.project.json`'s `msm.loaders` setting names a mod loader MCSuperMods does not know, or
+   * is not a list (ADR 0159 D6). The name is left out; with none left, the mod is Fabric's.
+   */
+  projectUnknownLoader: 'project.unknown-loader',
   /** A namespace directory exists on disk but is not listed in `msm.project.json`. */
   projectUnlistedNamespace: 'project.unlisted-namespace',
   /** An element's kind is not registered. The element is still loaded and saved unchanged. */

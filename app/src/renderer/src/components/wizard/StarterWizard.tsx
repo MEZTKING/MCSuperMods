@@ -16,6 +16,8 @@ import { targetById } from '@msm/targets';
 import { type FormEvent, useId, useState } from 'react';
 import { fieldClass } from '../NewElementDialog';
 import { Button } from '../ui/Button';
+import { LoaderChoiceField } from './LoaderChoice';
+import { type LoaderChoice, neoforgeLine } from './loader-choice';
 import { ParameterField } from './ParameterField';
 import {
   audioSummary,
@@ -51,8 +53,9 @@ export interface TargetSelectProps {
 /**
  * The target select of the last step (`data-testid="new-project-target"`), with a "snapshot"
  * badge when the chosen target is a snapshot, and under it one line for each thing the chosen
- * version does not have yet (`new-project-target-not-yet`, ADR 0149 D5). Renders nothing without
- * targets.
+ * version does not have yet (`new-project-target-not-yet`, ADR 0149 D5) and its NeoForge line
+ * (`new-project-target-neoforge`, ADR 0159 D6: no build yet, or NeoForge's test build). Renders
+ * nothing without targets.
  */
 export function TargetSelect({ targets, choices, targetId, onChange, note }: TargetSelectProps) {
   const id = useId();
@@ -61,6 +64,7 @@ export function TargetSelect({ targets, choices, targetId, onChange, note }: Tar
   if (targets.length + pending.length === 0) return null;
   const chosen = targets.find((target) => target.id === targetId);
   const notYet = chosen === undefined ? [] : notYetLines(chosen, (id) => targetById(id)?.target);
+  const neoforge = chosen === undefined ? null : neoforgeLine(chosen);
   return (
     <div className="flex flex-col gap-0.5">
       <label htmlFor={id}>Minecraft version</label>
@@ -105,6 +109,11 @@ export function TargetSelect({ targets, choices, targetId, onChange, note }: Tar
           ))}
         </ul>
       )}
+      {neoforge !== null && (
+        <p className="text-xs text-muted" data-testid="new-project-target-neoforge">
+          {neoforge}
+        </p>
+      )}
     </div>
   );
 }
@@ -143,6 +152,9 @@ export interface StarterWizardProps {
   onCreate(): void;
   /** The create button's test id; default `wizard-create`. */
   createTestId?: string;
+  /** **Which mod loader is it for?** on the last step (ADR 0159 D6); hidden without {@link onLoaderChange}. */
+  loader?: LoaderChoice;
+  onLoaderChange?(choice: LoaderChoice): void;
 }
 
 /** The parameter steps and the create step of one starter. */
@@ -270,6 +282,17 @@ export function StarterWizard(props: StarterWizardProps) {
               onChange={props.onTargetChange}
               note={props.targetNote ?? null}
             />
+            {props.onLoaderChange !== undefined && (
+              <LoaderChoiceField
+                facts={offered.find(
+                  (target) =>
+                    target.id ===
+                    pickTargetId([...offered, ...(props.choices ?? [])], props.targetId),
+                )}
+                value={props.loader ?? 'fabric'}
+                onChange={props.onLoaderChange}
+              />
+            )}
             <p className="text-xs text-muted">
               Next you choose an empty folder; its name becomes the project's namespace.
             </p>

@@ -404,6 +404,17 @@ const ADDED: Readonly<Record<string, readonly string[]>> = {
     'id:pack-settings',
     'id:pack-version',
     'label:Description',
+    // B1407 (ADR 0159 D6): Which mod loader is it for? in Made for.
+    'id:loader-choice',
+    'id:loader-choice-both',
+    'id:loader-choice-fabric',
+    'id:loader-choice-neoforge',
+    // A version on NeoForge's test build says so (ADR 0159 D-f).
+    ...(builtInTargets[0]?.target.neoforge === 'beta' ? ['id:loader-choice-test-build'] : []),
+    'id:pack-loaders',
+    'label:Both: one jar for Fabric and one for NeoForge',
+    'label:Fabric: lighter, most mods for new versions',
+    'label:NeoForge: the big modpacks',
   ],
 };
 

@@ -6,12 +6,15 @@
  * (its pack formats hidden, since export writes them) with the filters and overlays. A problem
  * to show opens the form's More options and focuses the field there. A mod brought in from a pack
  * or mod shows **Credit** (ADR 0151 D13, B1253): each source record with its licence in words,
- * **Read the licence**, where it came from and **Remove this credit** behind a confirm.
+ * **Read the licence**, where it came from and **Remove this credit** behind a confirm. Made for
+ * also asks **Which mod loader is it for?** (ADR 0159 D6, B1407), written to `msm.loaders` as one
+ * undo step through the registered session.
  *
  * @packageDocumentation
  */
 
 import type { Element, Json, Project } from '@msm/core';
+import { LOADERS_SETTING, loadersSetting, projectLoaders } from '@msm/core/loaders';
 import type { PackFormat, Target } from '@msm/plugin-api';
 import { type ReactNode, type RefObject, useEffect, useId, useState } from 'react';
 import { creditSession, removeCredit } from '../bring-in/credit';
@@ -21,6 +24,12 @@ import { pngDataUrl } from '../components/AssetList';
 import { LicenceLine } from '../components/bring-in/LicenceLine';
 import { Button } from '../components/ui/Button';
 import { MoreOptions } from '../components/ui/MoreOptions';
+import { LoaderChoiceField } from '../components/wizard/LoaderChoice';
+import {
+  choiceOfLoaders,
+  type LoaderChoice,
+  loadersOfChoice,
+} from '../components/wizard/loader-choice';
 import {
   type ChangeOptions,
   type FormProblem,
@@ -240,6 +249,60 @@ export function PackCredit({ project }: { project: Project | undefined }) {
   );
 }
 
+/** The undo label of choosing the mod loader. */
+export const CHOOSE_LOADER_LABEL = 'Choose the mod loader';
+
+/**
+ * Writes the loaders of `choice` into the mod's settings as one undo step (ADR 0159 D6), or
+ * nothing when they are what the mod has (a mod without the setting left on Fabric stays as it is
+ * on disk). Resolves once applied.
+ *
+ * @throws Error When no session is registered.
+ */
+export async function chooseLoader(
+  settings: Readonly<Record<string, Json>>,
+  choice: LoaderChoice,
+  to = creditSession(),
+): Promise<void> {
+  const value = loadersSetting(loadersOfChoice(choice), settings);
+  if (value === undefined) return;
+  const now = settings[LOADERS_SETTING];
+  if (
+    Array.isArray(now) &&
+    now.length === value.length &&
+    now.every((name, index) => name === value[index])
+  ) {
+    return;
+  }
+  if (to === null) throw new Error('No mod is open.');
+  await to.applyChangeset([], CHOOSE_LOADER_LABEL, { settings: { [LOADERS_SETTING]: value } });
+}
+
+/** **Which mod loader is it for?** in Made for, read from and written to the mod's settings. */
+function PackLoaders({ project, target }: { project: Project; target: Target }) {
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="flex flex-col gap-1" data-testid="pack-loaders">
+      <LoaderChoiceField
+        facts={target}
+        value={choiceOfLoaders(projectLoaders(project.settings))}
+        disabled={creditSession() === null}
+        onChange={(choice) => {
+          setError(null);
+          chooseLoader(project.settings, choice).catch((cause: unknown) =>
+            setError(cause instanceof Error ? cause.message : String(cause)),
+          );
+        }}
+      />
+      {error !== null && (
+        <p className="text-error text-sm" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** The pack settings view around the generated `pack.mcmeta` form. */
 export function PackSettings({
   target,
@@ -317,7 +380,7 @@ export function PackSettings({
       <Section
         title="Made for"
         testId="pack-version"
-        why="The version of Minecraft this mod is made for."
+        why="The version of Minecraft this mod is made for, and the mod loader it runs on."
         more={
           <p className="text-sm" data-testid="pack-target">
             Target: Minecraft {target.mcVersion} (<code className="font-mono">{target.id}</code>),
@@ -329,6 +392,7 @@ export function PackSettings({
         <p className="text-sm" data-testid="pack-made-for">
           Made for Minecraft {target.mcVersion}.
         </p>
+        {project !== undefined && <PackLoaders project={project} target={target} />}
       </Section>
       <PackCredit project={project} />
       <MoreOptions storageKey="pack-filters" {...(focusing ? { open: true } : {})}>

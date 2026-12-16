@@ -6,11 +6,16 @@
  * @packageDocumentation
  */
 
+import type { ProjectLoader } from '@msm/core';
 import { Dialog } from 'radix-ui';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, lazy, Suspense, useId, useState } from 'react';
 import { Button } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
 import { MoreOptions } from './ui/MoreOptions';
+import type { LoaderFacts } from './wizard/loader-choice';
+
+/** **Which mod loader is it for?**, loaded when More options opens (ADR 0159 D6). */
+const NewModLoaders = lazy(() => import('./wizard/LoaderChoice'));
 
 // Very easy: a name only (ADR 0083 D6) -----------------------------------------------------
 
@@ -51,8 +56,16 @@ export interface NewModDialogProps {
    */
   onChooseFolder?(): void;
   onCancel(): void;
-  /** Creates the mod in `folder`; rejects or resolves with an error message to show. */
-  onCreate(folder: string, name: string): Promise<string | null>;
+  /**
+   * The version a new mod is made for, for More options' **Which mod loader is it for?** (ADR
+   * 0159 D6); the question is hidden when absent.
+   */
+  loaderFacts?: LoaderFacts | undefined;
+  /**
+   * Creates the mod in `folder`, with `loaders` when the user chose NeoForge or Both (absent for
+   * Fabric); rejects or resolves with an error message to show.
+   */
+  onCreate(folder: string, name: string, loaders?: ProjectLoader[]): Promise<string | null>;
 }
 
 /**
@@ -65,7 +78,10 @@ export function NewModDialog(props: NewModDialogProps) {
   const [parent, setParent] = useState(props.parent);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The loaders chosen in More options; `undefined` is Fabric, which writes no setting.
+  const [loaders, setLoaders] = useState<ProjectLoader[]>();
   const nameId = useId();
+  const facts = props.loaderFacts;
 
   const submit = (event: FormEvent): void => {
     event.preventDefault();
@@ -75,7 +91,10 @@ export function NewModDialog(props: NewModDialogProps) {
       return;
     }
     setBusy(true);
-    props.onCreate(modFolder(parent, name), name.trim()).then(
+    (loaders === undefined
+      ? props.onCreate(modFolder(parent, name), name.trim())
+      : props.onCreate(modFolder(parent, name), name.trim(), loaders)
+    ).then(
       (message) => {
         setBusy(false);
         setError(message);
@@ -139,20 +158,29 @@ export function NewModDialog(props: NewModDialogProps) {
                 Change folder
               </button>
             )}
-            {props.onChooseFolder !== undefined && (
+            {(props.onChooseFolder !== undefined || facts !== undefined) && (
               <MoreOptions storageKey="new-mod">
-                <button
-                  type="button"
-                  data-testid="new-mod-choose-folder"
-                  className="self-start cursor-pointer text-accent text-xs underline-offset-2 hover:underline"
-                  onClick={props.onChooseFolder}
-                >
-                  Use a folder of my own…
-                </button>
-                <p className="text-muted text-xs">
-                  Pick an empty folder; the mod is named after it, and so are the names Minecraft
-                  uses inside.
-                </p>
+                {facts !== undefined && (
+                  <Suspense fallback={null}>
+                    <NewModLoaders facts={facts} loaders={loaders} onChange={setLoaders} />
+                  </Suspense>
+                )}
+                {props.onChooseFolder !== undefined && (
+                  <button
+                    type="button"
+                    data-testid="new-mod-choose-folder"
+                    className="self-start cursor-pointer text-accent text-xs underline-offset-2 hover:underline"
+                    onClick={props.onChooseFolder}
+                  >
+                    Use a folder of my own…
+                  </button>
+                )}
+                {props.onChooseFolder !== undefined && (
+                  <p className="text-muted text-xs">
+                    Pick an empty folder; the mod is named after it, and so are the names Minecraft
+                    uses inside.
+                  </p>
+                )}
               </MoreOptions>
             )}
             {error !== null && (

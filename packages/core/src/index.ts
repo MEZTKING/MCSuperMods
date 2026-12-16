@@ -86,6 +86,10 @@ export {
 } from './modpack/modpack';
 export type { ProblemCode } from './problems/codes';
 export { ProblemCodes } from './problems/codes';
+// The loaders' reader is the subpath `@msm/core/loaders` (ADR 0159 D6), so the window's first
+// paint, which holds this index, carries only the setting's name and the type.
+export type { ProjectLoader } from './project/loaders';
+export { LOADERS_SETTING } from './project/loaders-setting';
 export type { Reference, ReferenceIndex } from './refs/reference-index';
 export {
   buildReferenceIndex,

@@ -38,6 +38,7 @@ import {
   inTargetFormats,
   isValidNamespace,
   type Json,
+  LOADERS_SETTING,
   loadProject,
   lowerProjectAsync,
   mapProblemsToOrigins,
@@ -47,6 +48,7 @@ import {
   type Project,
   type ProjectCommand,
   type ProjectFileSystem,
+  type ProjectLoader,
   type Reference,
   type ReferenceIndex,
   type ResourceLocation,
@@ -549,6 +551,11 @@ export interface NewProjectOptions {
    * shown: Very easy's name-only New (ADR 0083 D6). Its base name is the project name.
    */
   folder?: string;
+  /**
+   * The loaders chosen under **Which mod loader is it for?** (ADR 0159 D6), written as the
+   * project's `msm.loaders` setting; absent or Fabric alone writes no setting.
+   */
+  loaders?: readonly ProjectLoader[];
 }
 
 /** Options of {@link ProjectSession.addBundle}. */
@@ -2343,6 +2350,10 @@ export class ProjectSession {
         .filter((plugin) => (plugin.contributes.elementKinds ?? []).length > 0)
         .map((plugin) => plugin.id),
     });
+    // Fabric alone writes no setting (ADR 0159 D12); the dialogs pass the offered order.
+    if (options.loaders?.some((loader) => loader !== 'fabric') === true) {
+      project.settings[LOADERS_SETTING] = [...options.loaders];
+    }
     project.namespaces.push({ name: namespace, elements: [], assets: [] });
     const source = starter ?? options.bundle;
     let prepared: PreparedBundle;

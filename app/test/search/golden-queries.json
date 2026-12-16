@@ -1896,6 +1896,13 @@
       "reason": "B1384 (ADR 0158): the older version, Minecraft 1.21.11, is found by the words people use for it and by the sentences the app says about it; the guide page Older versions of Minecraft answers them."
     },
     {
+      "q": "make it work on neoforge",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "kind:minecraft:pack_mcmeta",
+      "reason": "B1407 (ADR 0159 D6): a mod is made for NeoForge, Fabric or both in Pack settings' Which mod loader is it for? (and in New project's), so the words for making a mod work on NeoForge find Pack settings."
+    },
+    {
       "q": "make an instance",
       "class": "plain",
       "mode": "very-easy",
