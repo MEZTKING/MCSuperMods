@@ -20,6 +20,8 @@ export interface RecentCardSummary {
   readonly things: number;
   readonly picture: string | null;
   readonly target: string | null;
+  /** Which Minecraft it is made for (ADR 0160 D1); Java when the file says nothing else. */
+  readonly edition: 'java' | 'bedrock' | 'both';
 }
 
 const cache = new Map<string, Promise<RecentCardSummary>>();
@@ -41,11 +43,14 @@ export function recentSummary(
   const key = `${root}\u0000${openedAt}`;
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
-  const made = read(root).then((summary) => ({
-    things: summary.things,
-    picture: summary.picture === null ? null : imageDataUrl(summary.picture),
-    target: summary.target ?? null,
-  }));
+  const made = read(root).then(
+    (summary): RecentCardSummary => ({
+      things: summary.things,
+      picture: summary.picture === null ? null : imageDataUrl(summary.picture),
+      target: summary.target ?? null,
+      edition: summary.edition ?? 'java',
+    }),
+  );
   cache.set(key, made);
   made.catch(() => {
     if (cache.get(key) === made) cache.delete(key);
@@ -55,21 +60,26 @@ export function recentSummary(
 
 /**
  * A card's Minecraft line (ADR 0136 D5), from the mod's file alone (no dry run for a closed
- * mod): "Made for Minecraft X", with ", can move to Y" where a newer version is announced. `null`
- * when the mod names no target this app knows. Versions come from the targets' facts.
+ * mod): "Made for Minecraft X", with ", can move to Y" where a newer version is announced; a mod
+ * made for Bedrock (ADR 0160 D1) says "Made for Bedrock, with Minecraft Java X", one for both
+ * "Made for Java and Bedrock, with Minecraft X". `null` when the mod names no target this app
+ * knows. Versions come from the targets' facts.
  */
 export function madeForWords(
   targetId: string | null,
   targets: readonly TargetFacts[],
   testVersions: boolean,
+  edition: 'java' | 'bedrock' | 'both' = 'java',
 ): string | null {
   if (targetId === null) return null;
   const made = targets.find((entry) => entry.id === targetId);
   if (made === undefined) return null;
   const newer = newerTargetFor(made.id, targets, testVersions);
-  return newer === null
-    ? `Made for Minecraft ${made.mcVersion}`
-    : `Made for Minecraft ${made.mcVersion}, can move to ${newer.mcVersion}`;
+  const first =
+    edition === 'java'
+      ? `Made for Minecraft ${made.mcVersion}`
+      : `Made for ${edition === 'both' ? 'Java and Bedrock' : 'Bedrock'}, with Minecraft ${edition === 'both' ? '' : 'Java '}${made.mcVersion}`;
+  return newer === null ? first : `${first}, can move to ${newer.mcVersion}`;
 }
 
 /** "1 thing", "4 things", "No things yet". */

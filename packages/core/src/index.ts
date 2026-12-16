@@ -90,6 +90,9 @@ export {
 } from './modpack/modpack';
 export type { ProblemCode } from './problems/codes';
 export { ProblemCodes } from './problems/codes';
+export type { ProjectEdition } from './project/edition';
+// The edition's reader is the subpath `@msm/core/edition` (ADR 0160 D1), like the loaders'.
+export { EDITION_SETTING } from './project/edition-setting';
 // The loaders' reader is the subpath `@msm/core/loaders` (ADR 0159 D6), so the window's first
 // paint, which holds this index, carries only the setting's name and the type.
 export type { ProjectLoader } from './project/loaders';

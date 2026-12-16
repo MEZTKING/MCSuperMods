@@ -412,6 +412,15 @@ const ADDED: Readonly<Record<string, readonly string[]>> = {
     // A version on NeoForge's test build says so (ADR 0159 D-f).
     ...(builtInTargets[0]?.target.neoforge === 'beta' ? ['id:loader-choice-test-build'] : []),
     'id:pack-loaders',
+    // B1427 (ADR 0160 D2): Which Minecraft is it for? in Made for.
+    'id:edition-choice',
+    'id:edition-choice-bedrock',
+    'id:edition-choice-both',
+    'id:edition-choice-java',
+    'id:pack-edition',
+    'label:Bedrock: phones, tablets, consoles and Windows',
+    'label:Both: a mod for Java and an add-on for Bedrock',
+    'label:Java: Windows, Mac and Linux computers, with mods',
     'label:Both: one jar for Fabric and one for NeoForge',
     'label:Fabric: lighter, most mods for new versions',
     'label:NeoForge: the big modpacks',

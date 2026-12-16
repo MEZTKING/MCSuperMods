@@ -26,6 +26,7 @@ import {
   createElement,
   createEmptyProject,
   DuplicateElementError,
+  EDITION_SETTING,
   type Element,
   ElementKindRegistry,
   type ElementRef,
@@ -47,6 +48,7 @@ import {
   ProblemCodes,
   type Project,
   type ProjectCommand,
+  type ProjectEdition,
   type ProjectFileSystem,
   type ProjectLoader,
   type Reference,
@@ -581,6 +583,11 @@ export interface NewProjectOptions {
    * project's `msm.loaders` setting; absent or Fabric alone writes no setting.
    */
   loaders?: readonly ProjectLoader[];
+  /**
+   * The edition chosen under **Which Minecraft is it for?** (ADR 0160 D2), written as the
+   * project's `msm.edition` setting; absent or Java writes no setting.
+   */
+  edition?: ProjectEdition | undefined;
 }
 
 /** Options of {@link ProjectSession.addBundle}. */
@@ -2378,6 +2385,10 @@ export class ProjectSession {
     // Fabric alone writes no setting (ADR 0159 D12); the dialogs pass the offered order.
     if (options.loaders?.some((loader) => loader !== 'fabric') === true) {
       project.settings[LOADERS_SETTING] = [...options.loaders];
+    }
+    // Java writes no setting (ADR 0160 D11): a mod made as before stays as it was on disk.
+    if (options.edition !== undefined && options.edition !== 'java') {
+      project.settings[EDITION_SETTING] = options.edition;
     }
     project.namespaces.push({ name: namespace, elements: [], assets: [] });
     const source = starter ?? options.bundle;

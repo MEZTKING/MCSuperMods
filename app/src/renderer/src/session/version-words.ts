@@ -4,7 +4,8 @@
  * mod back; a test version keeps the test version's sentence; an older version (ADR 0158 D9) says
  * that MCSuperMods makes it only for newer versions and names the one to move to. The session loads this module when
  * an export runs, so it stays out of the first paint; the table's entries for the two codes show
- * the problem's own message (`plain-problems.ts`).
+ * the problem's own message (`plain-problems.ts`). It also says a Bedrock mod's versions, Bedrock's
+ * first (ADR 0160 D1, B1427).
  *
  * @packageDocumentation
  */
@@ -79,4 +80,25 @@ export function withVersionWords<P extends Problem>(
       ? problem
       : { ...problem, message: notYetWords(part, open, backTo[part]) };
   });
+}
+
+/**
+ * The paired Bedrock version as the export says it (the exporter's `bedrockVersionName`): the
+ * second and third of the facts' five numbers.
+ */
+export function bedrockVersionName(version: readonly number[]): string {
+  const [, minor = 0, patch = 0] = version;
+  return `${minor}.${patch}`;
+}
+
+/**
+ * What the version picker says first in a Bedrock or Both mod (ADR 0160 D1 as planned): the
+ * paired Bedrock version, then the Java version the mod is made with; only the Java version
+ * while the Bedrock one is not known yet.
+ */
+export function madeForBedrockWords(bedrockVersion: string | null, mcVersion: string): string {
+  const java = `made with Minecraft Java ${mcVersion}`;
+  return bedrockVersion === null
+    ? `${java.charAt(0).toUpperCase()}${java.slice(1)}`
+    : `For Bedrock ${bedrockVersion}, ${java}`;
 }

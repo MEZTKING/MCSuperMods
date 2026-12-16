@@ -21,6 +21,8 @@ import { WHATS_IN_MOD } from '../whats-in-mod/open';
 export const BUILT_IN_COMMAND_IDS = [
   'newProject',
   'newProjectFromStarter',
+  // A mod for Bedrock (ADR 0160 D2; B1427): New project with Bedrock chosen.
+  'newBedrockProject',
   'openProject',
   'openRecent',
   'upgradeTarget',
@@ -162,6 +164,12 @@ export const BUILT_IN_COMMANDS: Readonly<
       'new mod',
       'older minecraft version',
     ],
+  },
+  newBedrockProject: {
+    title: 'New project for Bedrock…',
+    sentence: 'Start a new mod made for Bedrock.',
+    // "Bedrock add-on" stays Export for Bedrock's (its golden queries); starting one is here.
+    words: ['bedrock project', 'new bedrock mod'],
   },
   openProject: {
     title: 'Open project…',

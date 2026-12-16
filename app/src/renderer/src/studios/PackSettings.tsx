@@ -8,12 +8,15 @@
  * or mod shows **Credit** (ADR 0151 D13, B1253): each source record with its licence in words,
  * **Read the licence**, where it came from and **Remove this credit** behind a confirm. Made for
  * also asks **Which mod loader is it for?** (ADR 0159 D6, B1407), written to `msm.loaders` as one
- * undo step through the registered session.
+ * undo step through the registered session, and **Which Minecraft is it for?** (ADR 0160 D2, B1427):
+ * a change from Java to Bedrock or Both lists what Bedrock will leave out before it applies; a
+ * Bedrock or Both mod names its Bedrock version first and a Bedrock mod has no loader question.
  *
  * @packageDocumentation
  */
 
 import type { Element, Json, Project } from '@msm/core';
+import { projectEdition } from '@msm/core/edition';
 import { LOADERS_SETTING, loadersSetting, projectLoaders } from '@msm/core/loaders';
 import type { PackFormat, Target } from '@msm/plugin-api';
 import { type ReactNode, type RefObject, useEffect, useId, useState } from 'react';
@@ -24,6 +27,12 @@ import { pngDataUrl } from '../components/AssetList';
 import { LicenceLine } from '../components/bring-in/LicenceLine';
 import { Button } from '../components/ui/Button';
 import { MoreOptions } from '../components/ui/MoreOptions';
+import { BedrockVersionLine, PackEdition } from '../components/wizard/EditionChoice';
+import {
+  editionHasLoaders,
+  makesBedrock,
+  noBedrockOnVersionLine,
+} from '../components/wizard/edition-choice';
 import { LoaderChoiceField } from '../components/wizard/LoaderChoice';
 import {
   choiceOfLoaders,
@@ -328,6 +337,7 @@ export function PackSettings({
     void form.focusPointer(focusPointer).finally(() => onFocused?.());
   }, [focusPointer, formRef, onFocused]);
   const description = asObject(element?.data).pack;
+  const edition = project === undefined ? 'java' : projectEdition(project.settings);
   const text = asObject(description).description;
   const own = (problems ?? []).filter((problem) => isWithin(problem.path, '/pack/description'));
   return (
@@ -389,10 +399,25 @@ export function PackSettings({
           </p>
         }
       >
-        <p className="text-sm" data-testid="pack-made-for">
-          Made for Minecraft {target.mcVersion}.
-        </p>
-        {project !== undefined && <PackLoaders project={project} target={target} />}
+        {edition === 'java' ? (
+          <p className="text-sm" data-testid="pack-made-for">
+            Made for Minecraft {target.mcVersion}.
+          </p>
+        ) : (
+          <BedrockVersionLine target={target} />
+        )}
+        {project !== undefined && (
+          <PackEdition
+            project={project}
+            target={target}
+            bedrockOffered={makesBedrock(target)}
+            reason={noBedrockOnVersionLine(target.mcVersion)}
+            canChoose={creditSession() !== null}
+          />
+        )}
+        {project !== undefined && editionHasLoaders(edition) && (
+          <PackLoaders project={project} target={target} />
+        )}
       </Section>
       <PackCredit project={project} />
       <MoreOptions storageKey="pack-filters" {...(focusing ? { open: true } : {})}>

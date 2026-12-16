@@ -16,6 +16,7 @@
 
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { EDITION_SETTING } from '@msm/core';
 import type { RecentProjectSummary } from '../../shared/platform';
 
 /** The element folders whose files are things (the kinds of `THING_KINDS`). */
@@ -132,6 +133,14 @@ function targetOf(manifest: Record<string, unknown>): string | undefined {
   return typeof first === 'string' && /^[a-z0-9_.-]+$/.test(first) ? first : undefined;
 }
 
+/** Which Minecraft the mod is made for when not Java alone (ADR 0160 D1); absent for Java. */
+function editionOf(manifest: Record<string, unknown>): 'bedrock' | 'both' | undefined {
+  const settings = manifest.settings;
+  if (typeof settings !== 'object' || settings === null) return undefined;
+  const edition = (settings as Record<string, unknown>)[EDITION_SETTING];
+  return edition === 'bedrock' || edition === 'both' ? edition : undefined;
+}
+
 /** The set id of an element file's Creator set, or `null` for a loose element. */
 function setIdOf(text: string): string | null {
   try {
@@ -148,7 +157,11 @@ export async function readRecentSummary(root: string): Promise<RecentProjectSumm
   const manifest = await manifestOf(root);
   const namespaces = namespacesOf(manifest);
   const target = targetOf(manifest);
-  const made = target === undefined ? {} : { target };
+  const edition = editionOf(manifest);
+  const made = {
+    ...(target === undefined ? {} : { target }),
+    ...(edition === undefined ? {} : { edition }),
+  };
   const left = { count: MAX_FILES };
   const files: string[] = [];
   for (const namespace of namespaces) {

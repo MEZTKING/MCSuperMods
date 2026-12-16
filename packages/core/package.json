@@ -9,6 +9,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./edition": {
+      "types": "./src/project/edition.ts",
+      "default": "./src/project/edition.ts"
+    },
     "./loaders": {
       "types": "./src/project/loaders.ts",
       "default": "./src/project/loaders.ts"

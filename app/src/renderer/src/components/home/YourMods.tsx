@@ -136,7 +136,7 @@ function ModCard(props: CardProps) {
   const madeFor =
     read === null || props.targets === undefined
       ? null
-      : madeForWords(read.target, props.targets, props.testVersions === true);
+      : madeForWords(read.target, props.targets, props.testVersions === true, read.edition);
   return (
     <li
       className="flex w-72 flex-col gap-2 rounded-md border border-border bg-panel p-2"

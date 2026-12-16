@@ -3,6 +3,7 @@ import {
   type Json,
   type Problem,
   type Project,
+  type ProjectEdition,
   type Element as ProjectElement,
   type ProjectLoader,
   type Reference,
@@ -650,6 +651,8 @@ type DialogState =
       type: 'new-project';
       /** Flow starters to choose at once (a showcase card's **Make this**, ADR 0118 D10). */
       startWith?: readonly string[];
+      /** The edition chosen at first (**New project for Bedrock…**, ADR 0160 D2). */
+      edition?: ProjectEdition;
     }
   | { type: 'examples' }
   | {
@@ -3712,6 +3715,7 @@ export function App({
   const commandHandlers: CommandHandlers = {
     newProject: handlers.new,
     newProjectFromStarter: handlers.newProjectFromStarter,
+    newBedrockProject: () => setDialog({ type: 'new-project', edition: 'bedrock' }),
     examples: handlers.examples,
     openProject: handlers.open,
     openRecent: () => {
@@ -5820,6 +5824,7 @@ export function App({
                       ? {}
                       : { onOpenCreator: () => setDialog({ type: 'creator' }) })}
                     {...(dialog.startWith === undefined ? {} : { startWith: dialog.startWith })}
+                    edition={dialog.edition}
                     {...(showcaseList.length === 0
                       ? {}
                       : {
@@ -5834,7 +5839,7 @@ export function App({
                               seeShowcaseExample,
                             ),
                         })}
-                    onCreate={({ starterId, targetId, values, loaders }) => {
+                    onCreate={({ starterId, targetId, values, loaders, edition }) => {
                       // The dialog closes first; `newProject` then asks for the folder.
                       setDialog(null);
                       const starter =
@@ -5851,6 +5856,7 @@ export function App({
                             values,
                             ...(targetId === '' ? {} : { targetId }),
                             ...(loaders === undefined ? {} : { loaders }),
+                            edition,
                           }),
                       );
                     }}

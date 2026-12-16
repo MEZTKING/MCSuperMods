@@ -13,8 +13,9 @@
  * @packageDocumentation
  */
 
-import type { ProjectLoader } from '@msm/core';
+import type { ProjectEdition, ProjectLoader } from '@msm/core';
 import type { Json, OutputLayer, ProjectStarter, TargetFacts } from '@msm/plugin-api';
+import { targetById } from '@msm/targets';
 import { Dialog } from 'radix-ui';
 import {
   type FormEvent,
@@ -36,7 +37,19 @@ import { Button } from './ui/Button';
 import { CardGrid } from './ui/CardGrid';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
 import { cardsWidth } from './ui/layout';
+import { MoreOptions } from './ui/MoreOptions';
 import { choiceClass, coverInputClass, dialogCards, useWindowWidth } from './wizard/choice';
+import {
+  BedrockVersionLine,
+  type BedrockVersionOf,
+  EditionChoiceField,
+} from './wizard/EditionChoice';
+import {
+  editionHasLoaders,
+  editionOffered,
+  editionTargets,
+  offeredEdition,
+} from './wizard/edition-choice';
 import { LoaderChoiceField } from './wizard/LoaderChoice';
 import LookPicture from './wizard/LookPicture';
 import { type LoaderChoice, newModLoaders } from './wizard/loader-choice';
@@ -73,6 +86,11 @@ export interface NewProjectRequest {
    * `msm.loaders` setting; absent for Fabric, the default, which writes no setting.
    */
   loaders?: ProjectLoader[];
+  /**
+   * The edition chosen under **Which Minecraft is it for?** (ADR 0160 D2), for the project's
+   * `msm.edition` setting; absent for Java, the default, which writes no setting.
+   */
+  edition?: ProjectEdition;
 }
 
 /** Props of {@link NewProjectDialog}. */
@@ -115,7 +133,14 @@ export interface NewProjectDialogProps {
   renderShowcase?(choose: (flowIds: readonly string[]) => void): ReactNode;
   /** Flow starters to choose at once when the dialog opens (as `choose`), e.g. from a card. */
   startWith?: readonly string[];
+  /** The edition chosen when the dialog opens (Home's "a Bedrock add-on"); Java by default. */
+  edition?: ProjectEdition | undefined;
+  /** Test hook: the paired Bedrock version of a version, in words; asked of main by default. */
+  bedrockVersionOf?: BedrockVersionOf;
 }
+
+/** A version's hooks, for the lines its facts leave out (the built-in targets). */
+const fullTarget = (id: string) => targetById(id)?.target;
 
 /** The id of the host's own blank entry, offered when no plugin contributes a blank starter. */
 export const HOST_BLANK_ID = 'blank';
@@ -199,9 +224,18 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [targetNote, setTargetNote] = useState<string | null>(null);
   const [loader, setLoader] = useState<LoaderChoice>('fabric');
+  const [editionChoice, setEdition] = useState<ProjectEdition>(props.edition ?? 'java');
   const known = [...targets, ...loaded.filter((one) => !targets.some((t) => t.id === one.id))];
-  const offered = targetsFor(starter, known);
-  const pending = (props.choices ?? []).filter((choice) => !known.some((t) => t.id === choice.id));
+  const forStarter = targetsFor(starter, known);
+  // A Bedrock or Both mod is made with a version that can make Bedrock add-ons (ADR 0160 D1):
+  // the picker offers only those, found by their facts, and no version not loaded yet.
+  const edition = offeredEdition(editionChoice, forStarter, fullTarget);
+  const offered = editionTargets(edition, forStarter, fullTarget);
+  const pending =
+    edition === 'java'
+      ? (props.choices ?? []).filter((choice) => !known.some((t) => t.id === choice.id))
+      : [];
+  const hasLoaders = editionHasLoaders(edition);
   const chooseTarget = (id: string): void => {
     const choice = pending.find((entry) => entry.id === id);
     const load = props.loadTarget;
@@ -257,16 +291,19 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
   const create = (): void => {
     if (loadingId !== null) return;
     const chosenId = pickTargetId([...offered, ...pending], targetId);
-    const loaders = newModLoaders(
-      loader,
-      offered.find((target) => target.id === chosenId),
-    );
+    const loaders = hasLoaders
+      ? newModLoaders(
+          loader,
+          offered.find((target) => target.id === chosenId),
+        )
+      : undefined;
     const request: NewProjectRequest = {
       starterId: starter?.id ?? null,
       folder: null,
       targetId: chosenId,
       values: toValues(starter?.parameters, values),
       ...(loaders === undefined ? {} : { loaders }),
+      ...(edition === 'java' ? {} : { edition }),
     };
     if (props.onCreate !== undefined) props.onCreate(request);
     else props.onSubmit?.(starter);
@@ -277,6 +314,24 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
     if (wizard) setStage('wizard');
     else create();
   };
+
+  const chosenTarget = offered.find(
+    (target) => target.id === pickTargetId([...offered, ...pending], targetId),
+  );
+  // The version and the mod loader: in a Bedrock or Both mod, the Java version is under More
+  // options and the Bedrock version is said first (ADR 0160 D1 as planned).
+  const versionFields = (
+    <>
+      <TargetSelect
+        targets={offered}
+        choices={pending}
+        targetId={pickTargetId([...offered, ...pending], targetId)}
+        onChange={chooseTarget}
+        note={targetNote}
+      />
+      {hasLoaders && <LoaderChoiceField facts={chosenTarget} value={loader} onChange={setLoader} />}
+    </>
+  );
 
   // The showcase shows one row of whole cards until "Show all" (ADR 0143 D2, D17).
   const showcase = useRef<HTMLDivElement | null>(null);
@@ -319,7 +374,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
           {stage === 'wizard' && starter !== null && wizard ? (
             <StarterWizard
               starter={starter}
-              targets={known}
+              targets={edition === 'java' ? known : offered}
               choices={pending}
               targetId={targetId}
               onTargetChange={chooseTarget}
@@ -335,7 +390,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
               onCreate={create}
               createTestId="new-project-dialog-submit"
               loader={loader}
-              onLoaderChange={setLoader}
+              {...(hasLoaders ? { onLoaderChange: setLoader } : {})}
             />
           ) : (
             <form onSubmit={submitList} className="flex min-h-0 flex-col gap-3">
@@ -411,23 +466,25 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                 </div>
               </div>
               <div className="flex flex-wrap items-end gap-3 border-border border-t bg-panel pt-3">
-                {!wizard && (
-                  <TargetSelect
-                    targets={offered}
-                    choices={pending}
-                    targetId={pickTargetId([...offered, ...pending], targetId)}
-                    onChange={chooseTarget}
-                    note={targetNote}
+                {/* Without a version (a dialog given no targets) there is nothing to choose. */}
+                {forStarter.length > 0 && (
+                  <EditionChoiceField
+                    value={edition}
+                    onChange={setEdition}
+                    bedrockOffered={editionOffered('bedrock', forStarter, fullTarget)}
                   />
                 )}
-                {!wizard && (
-                  <LoaderChoiceField
-                    facts={offered.find(
-                      (target) => target.id === pickTargetId([...offered, ...pending], targetId),
-                    )}
-                    value={loader}
-                    onChange={setLoader}
+                {edition !== 'java' && chosenTarget !== undefined && (
+                  <BedrockVersionLine
+                    target={chosenTarget}
+                    {...(props.bedrockVersionOf === undefined
+                      ? {}
+                      : { versionOf: props.bedrockVersionOf })}
                   />
+                )}
+                {!wizard && edition === 'java' && versionFields}
+                {!wizard && edition !== 'java' && (
+                  <MoreOptions storageKey="new-project-java-version">{versionFields}</MoreOptions>
                 )}
                 {props.onOpenCreator !== undefined && (
                   <button

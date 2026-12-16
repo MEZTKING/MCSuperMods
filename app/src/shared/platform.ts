@@ -444,6 +444,11 @@ export interface RecentProjectSummary {
    * when the file names none (ADR 0136 D5: Home's "Made for Minecraft X").
    */
   target?: string;
+  /**
+   * Which Minecraft the mod is made for when not Java alone (`msm.edition`, ADR 0160 D1): absent
+   * for Java, so Home's card says "Made for Minecraft X" as before.
+   */
+  edition?: 'bedrock' | 'both';
 }
 
 /** A partial settings update: fields left out keep their stored value. */

@@ -6,12 +6,14 @@
  * then See all my mods; the arrow keys; the order on Home without a mod.
  */
 
+import type { TargetFacts } from '@msm/plugin-api';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Home } from '../../../src/renderer/src/components/home/Home';
 import {
   clearRecentSummaries,
+  madeForWords,
   monogram,
   openedAgo,
   thingsInWords,
@@ -223,5 +225,53 @@ describe('the words of a card', () => {
     expect(monogram('Ruby Mod')).toBe('RM');
     expect(monogram('elm')).toBe('E');
     expect(monogram('---')).toBe('?');
+  });
+});
+
+describe("Your mods' made-for words by the edition (ADR 0160 D1, B1427)", () => {
+  /** Made-up versions, the older announcing the newer. */
+  const older = { id: 'mc-98.0', mcVersion: '98.0', channel: 'release' } as TargetFacts;
+  const targets = [older];
+
+  it('says Java as before, Bedrock and both plainly', () => {
+    expect(madeForWords(older.id, targets, false)).toBe('Made for Minecraft 98.0');
+    expect(madeForWords(older.id, targets, false, 'java')).toBe('Made for Minecraft 98.0');
+    expect(madeForWords(older.id, targets, false, 'bedrock')).toBe(
+      'Made for Bedrock, with Minecraft Java 98.0',
+    );
+    expect(madeForWords(older.id, targets, false, 'both')).toBe(
+      'Made for Java and Bedrock, with Minecraft 98.0',
+    );
+    expect(madeForWords(null, targets, false, 'bedrock')).toBeNull();
+  });
+
+  it('shows the words on a mod made for Bedrock, and Java’s on a mod without the setting', async () => {
+    const summaries: Record<string, RecentProjectSummary> = {
+      '/mods/ruby_mod': {
+        things: 1,
+        picture: null,
+        pictureFrom: null,
+        target: older.id,
+        edition: 'bedrock',
+      },
+      '/mods/elm_mod': { things: 1, picture: null, pictureFrom: null, target: older.id },
+    };
+    render(
+      <YourMods
+        recent={[mod('Ruby Mod', 2), mod('Elm Mod', 30)]}
+        onOpen={() => {}}
+        summary={async (root) => summaries[root] as RecentProjectSummary}
+        targets={targets}
+        now={() => NOW}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('home-recent-made-for-0').textContent).toBe(
+        'Made for Bedrock, with Minecraft Java 98.0',
+      ),
+    );
+    expect(screen.getByTestId('home-recent-made-for-1').textContent).toBe(
+      'Made for Minecraft 98.0',
+    );
   });
 });

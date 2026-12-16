@@ -333,6 +333,20 @@ describe('main platform recent projects', () => {
       json({ name: 'Ruby', namespaces: ['minecraft', 'ruby'], targets: ['mc-1.0'] }),
     );
     expect((await p.project.recentSummary(root)).target).toBe('mc-1.0');
+    expect((await p.project.recentSummary(root)).edition).toBeUndefined();
+    // Which Minecraft it is made for (ADR 0160 D1): Bedrock or both; Java and unknown say nothing.
+    for (const [value, edition] of [
+      ['bedrock', 'bedrock'],
+      ['both', 'both'],
+      ['java', undefined],
+      ['pocket', undefined],
+    ] as const) {
+      await p.fs.writeFile(
+        'msm.project.json',
+        json({ name: 'Ruby', targets: ['mc-1.0'], settings: { 'msm.edition': value } }),
+      );
+      expect((await p.project.recentSummary(root)).edition, value).toBe(edition);
+    }
     // A folder not in the list is never read.
     await expect(p.project.recentSummary(join(temp, 'elsewhere'))).rejects.toThrow(
       /not in the recent projects list/,

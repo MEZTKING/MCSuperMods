@@ -13,6 +13,11 @@ export const ProblemCodes = {
    * is not a list (ADR 0159 D6). The name is left out; with none left, the mod is Fabric's.
    */
   projectUnknownLoader: 'project.unknown-loader',
+  /**
+   * `msm.project.json`'s `msm.edition` setting is not `"java"`, `"bedrock"` or `"both"` (ADR 0160
+   * D1). The mod is read as made for Java.
+   */
+  projectEditionUnknown: 'project.edition-unknown',
   /** A namespace directory exists on disk but is not listed in `msm.project.json`. */
   projectUnlistedNamespace: 'project.unlisted-namespace',
   /** An element's kind is not registered. The element is still loaded and saved unchanged. */
