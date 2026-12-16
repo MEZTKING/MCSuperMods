@@ -22,6 +22,7 @@ Every mod made before, and every mod left on Fabric, stays a Fabric mod exactly 
 |---|---|
 | 26.4 | NeoForge's test build (26.4.0.34-beta). The version picker says "NeoForge mods: made with NeoForge's test build". NeoForge has not released a finished build for 26.4 yet, so a later MCSuperMods may move to a newer build. |
 | 26.3 | NeoForge 26.3.0.119. |
+| 1.21.11 (older version) | NeoForge 21.11.48. GeckoLib models are not on 1.21.11 on either loader ([Older Minecraft versions](older-versions.md)). |
 
 On a version without a NeoForge build, **NeoForge** and **Both** are greyed with "NeoForge has no build for Minecraft <version> yet". Every place below that offers NeoForge says the same there.
 
@@ -53,7 +54,7 @@ For a mod made for Both, the Play menu has **Play on NeoForge** (or **Play on Fa
 - **Prism Launcher**: a NeoForge instance of yours, or the test instance MCSuperMods makes.
 - **A Fabric instance** is refused: "“<name>” does not run NeoForge. Choose a NeoForge instance for Minecraft <version> in Settings, or create the test instance."
 - **The official launcher**: MCSuperMods downloads NeoForge's own installer once, checks it, and runs it to add the profile **NeoForge** to the launcher; then it installs your mod. Start the official launcher once first, or it says "The game folder has no launcher profiles yet, which the NeoForge installer needs. Start the official launcher once, then try again."
-- **MultiMC and PolyMC** are slower to list new NeoForge builds. When their list does not have MCSuperMods' build yet, they are refused: "<launcher> has no NeoForge build for Minecraft <version> yet: use Prism Launcher." Today MultiMC has the 26.3 build but not the 26.4 one, and PolyMC has neither.
+- **MultiMC and PolyMC** are slower to list new NeoForge builds. When their list does not have MCSuperMods' build yet, they are refused: "<launcher> has no NeoForge build for Minecraft <version> yet: use Prism Launcher." Today MultiMC has the 26.3 and 1.21.11 builds but not the 26.4 one, and PolyMC has only the 1.21.11 one.
 - **CurseForge** is refused for a NeoForge mod: "A CurseForge profile from MCSuperMods carries your mod with Fabric Loader, not NeoForge. For a NeoForge mod, use Prism Launcher."
 
 ## A NeoForge server
@@ -96,7 +97,7 @@ On a version without NeoForge, a NeoForge mod comes in as a Fabric one, and its 
 
 ## How NeoForge is checked
 
-MCSuperMods' runtime runs every one of its checks in the game on NeoForge servers on 26.3 and 26.4, as on Fabric, apart from a short named list, and the sample mods play the same on both loaders. NeoForge has no way to drive its client in a check, so the client side (your screens, keys, HUD and mob models) is checked only by starting NeoForge's client to the title screen: try those in the game with **Play on NeoForge** before you share.
+MCSuperMods' runtime runs every one of its checks in the game on NeoForge servers on 26.3, 26.4 and 1.21.11, as on Fabric, apart from a short named list, and the sample mods play the same on both loaders. NeoForge has no way to drive its client in a check, so the client side (your screens, keys, HUD and mob models) is checked only by starting NeoForge's client to the title screen: try those in the game with **Play on NeoForge** before you share.
 
 Known differences on NeoForge today:
 

@@ -24075,3 +24075,22 @@ Next
 
 **Next**
 - Any new annotation member stays a primitive, `String`, `Class` of MSM's own or an MSM enum: a Minecraft type in an annotation breaks only the remapped 1.21.11 jar, which only CI's production server starts.
+
+## 2026-12-16 — orchestrator — B1419: close of the NeoForge plan
+
+**What**
+- [ADR 0159](adr/0159-neoforge.md) accepted with findings: "Close (B1419)" with what shipped by brief and commit (B1399 to B1418 and the four fixes `aa63fc5a`, `ce726309`, `6d9aa73d`, `284ea729`; the three 1.5.39 fixes on the way named), each decision and amendment as built, the spike's answers as they held, counts (NeoForge GameTests 972, 972 and 781 with the two villager type tests left out by name; Fabric unchanged at 974, 974 and 783, client 17 each, JUnit 1586; parity a fixture on NeoForge against Fabric; server checks; jar sizes; times), budgets as measured, findings F1 to F22, the vetoable defaults and the reserves; "From the plan" with the goal, what was checked, the exit criteria as they ended, D-a to D-k, the rules and notes. `docs/PLAN-neoforge.md` deleted; its links fixed (HANDOFF, ROADMAP, the spikes' README, B1400's README, the plugin API changelog).
+- Amended: [ADR 0151](adr/0151-bring-in-a-pack-or-mod.md) D10, R2's scope and R-d; [ADR 0133](adr/0133-instances-for-anything.md) (the `neoforge` recipe kind and the NeoForge server kind); [ADR 0152](adr/0152-publish-to-modrinth.md) (the **NeoForge mod** route); [ADR 0158](adr/0158-older-minecraft-versions.md) (NeoForge on 1.21.11, F15's count, F3's room).
+- DESIGN sections 1 (the NeoForge row), 9 (NeoForge facts, the loaders setting, the `neoforge-content-jar` exporter, modpacks by loader), 10 (a "Loaders" subsection), 13 (NeoForge instances), 18 (question 6 answered), 26 ("NeoForge mods", NeoForge `.mrpack` files) and 27 (the NeoForge route); still 30 H2 headings. `COVERAGE-AUDIT.md` section 1.6 (the NeoForge column and NQ9's eight extras).
+- ROADMAP's NeoForge section ticked with commits, "Other loaders and servers" and the post-1.0 idea marked done, a Milestone Log row. HANDOFF: the state line, item 0 and "Waiting on the user" item 66 (the plan's eight questions; the checks in Prism on Windows on 26.3, 26.4 and 1.21.11, Play on NeoForge, a NeoForge server, a NeoForge modpack, Share my mod for Both, a brought-in NeoForge mod). Root `CLAUDE.md` (plugin API 1.55.0, NeoForge in the status paragraph and the directory map; 70 lines), `engine-mod/CLAUDE.md` (the loader folders with their `mc/<mc>/` overlays and `gametest/`, `parity/src/loader` and `parity/neoforge`, the NeoForge left-out list, MSM's `@GameTest` with an `int` rotation; 55 lines), `packages/targets/CLAUDE.md`, `packages/exporters/CLAUDE.md`, `packages/plugin-api/CLAUDE.md`, `docs/CLAUDE.md` (status line, guide list).
+- The guide's 1.21.11 NeoForge lines that B1418 left for the close: `neoforge.md` (the versions table, the launchers, the checks), `targets.md`, `older-versions.md`, and the changelog's versions line. The search golden suite and the guide test green after them.
+- Checks: `node tools/check-deps/index.ts` green; every `DESIGN.md#anchor` resolves; root `CLAUDE.md` 70 lines, `engine-mod/CLAUDE.md` 55.
+
+**Decisions**
+- D5's "GeckoLib as optional" amended as built: nested, it is a `required` dependency, as on Fabric.
+- 26.4 on NeoForge's test build, GameTests and parity on ModDevGradle's dev GameTest server (the production mode never finishes, F4), the lazy `loadNeoForgeFacts`, registration at the first `RegisterEvent` and every Mixin shared stand as built, each vetoable through item 66 where it is a default.
+- The shares' overruns (F1 to F3) are recorded, not raised: every stop line holds, and ADRs 0160 to 0162 start from 58,108 bytes of first paint and about 1 MB of `app.asar`.
+
+**Next**
+- Release **1.5.40** when CI is green on every leg of `engine-mod` and `engine-mod-neoforge` (F20), measuring the installer against 150 MiB at the cut; ask the user HANDOFF item 66.
+- Then ADR 0160's plan (Bedrock projects). F4 to F22 to a polish batch or the reserves on the user's or the main session's word; reserves B1420 to B1424 on the user's word.

@@ -119,6 +119,20 @@ The Paper column of [ADR 0134](adr/0134-paper-server-plugins.md), given as a not
 | 1.3 Runtime content (blocks, items, mobs, the rest) | Yes, with Fabric | The runtime's 1.21.11 build; left out in words: the data-driven traders, brewing recipes as data, compost chances and a fuel's burn time as components, the block transformer, GeckoLib models |
 | Anything only 1.21.11 has | None found | OQ5 and B1378: no older-only content, so no "waits" line |
 
+### 1.6 On NeoForge (added at B1419, 2026-12-16)
+
+The NeoForge column of [ADR 0159](adr/0159-neoforge.md) D8 (accepted with findings at B1419), as a note per row group like 1.4 and 1.5: the NeoForge jar carries the Fabric jar's files byte for byte and the same runtime source, so what MSM can make is the same on both loaders, with the differences below. On every target with NeoForge facts (26.3, 26.4 on NeoForge's test build, 1.21.11).
+
+| Row group | On NeoForge | How |
+|---|---|---|
+| 1.1 Data pack registries, 1.2 resource pack assets | Yes, whole | The same lowered files in the NeoForge content jar (`@msm/exporters/neoforge-content-jar`), tested byte for byte over every sample fixture |
+| 1.3 Runtime content (blocks, items, mobs, scripts, the client side, the rest) | Yes | The runtime's NeoForge build (`engine-mod/neoforge/`): 972 of 974 required GameTests on 26.x, 781 of 783 on 1.21.11; no kind sets `neoforgeLeftOut` |
+| Ageing vanilla blocks (`msm:vanilla_block_rules` age pairs) on 26.3 | No, said | NeoForge 26.3 ages copper through its `oxidizables` data map, which the runtime does not write; "not on this Minecraft version", as on 26.4 on both loaders (ADR 0159 F6) |
+| A project villager type in a biome NeoForge's `neoforge:villager_types` data map names | Vanilla's type there | Two GameTests left out by name (`NEOFORGE_VILLAGER_TYPE_MAP`; F7): a data map entry in the content jar would fix it |
+| A water- or lava-like project fluid on 1.21.11 | Drawn with vanilla's pictures | NeoForge's water or lava fluid type there, with a warning (F13) |
+
+What NeoForge can do that Fabric cannot (the spike B1400's NQ9; none needed for vanilla parity, each a later lowering under reserve B1421 at most): (1) biome changes as data (`neoforge:biome_modifier`; the runtime already registers its own modifier type); (2) loot changes as data (global loot modifiers); (3) data maps (compostables, furnace fuels, oxidizables and waxables, parrot imitations, vibration frequencies, villager types and more), where MSM's pairs, flammability and fuels are runtime code on Fabric; (4) structure modifiers (a structure's spawns as data); (5) conditions on data files; (6) capabilities (item, fluid and energy handlers on blocks and entities; the runtime's containers and machines carry NeoForge's item capability); (7) fluid types on 26.3 and 1.21.11 (swimming, drowning, buoyancy and sounds without an `Entity` Mixin), not on NeoForge 26.4; (8) events where MSM has Mixins, and a game rule screen entry. MSM keeps its Mixins on both loaders (ADR 0159 D3 as built).
+
 ## 2. Behavioural limits
 
 ### 2.1 Known limits (documented)

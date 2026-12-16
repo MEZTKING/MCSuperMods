@@ -124,6 +124,8 @@ Its code is listed, not read: the entry points by kind (main, client, server and
 
 **Quilt, Forge and NeoForge mods:** their data and assets are read and shown the same way; the card says "This is a NeoForge mod: MSM shows and changes its files; Play runs Fabric mods only, so test your changes in a NeoForge game." Their code is listed by name only.
 
+**Amended by [ADR 0159](0159-neoforge.md) D7 (accepted with findings at B1419, 2026-12-16):** on a Minecraft version with NeoForge facts a NeoForge mod is played like a Fabric one: brought in, it makes a mod made for NeoForge (`msm.loaders: ["neoforge"]`), so **Play**, **Play with it**, **Change this mod** and the changed copy run in `MCSuperMods Test NeoForge (<version>)`, the NeoForge runtime writes the same `registered.json`, and the card has no Play line; on a version without NeoForge it says "This is a NeoForge mod: MSM shows and changes its files; NeoForge has no build for Minecraft <version> yet, so test your changes in a NeoForge game." Quilt and Forge mods say "Play runs Fabric and NeoForge mods only". **Add to my open mod** offers **Add NeoForge to <mod> first** for a Fabric-only mod, in the same undo step.
+
 ### D11. Tweak a mod, or a pack, without copying it
 
 **Change this mod** makes an add-on: a mod of the user's own whose base is the original jar (or a pack kept whole), read in place as ADR 0150 reads Minecraft's jar. ADR 0150's picker, copy model, banner, Compare and Put back are generalised from Minecraft to a base (Minecraft, a mod, a pack): **Change this in <mod>** writes a change at the mod's own path in its namespace, the banner says **This changes <mod> itself**, and **Put <mod>'s back** removes it. The mod's jar is never changed (reserve B1258: a changed copy of a jar for the user's own game).
@@ -345,6 +347,7 @@ Bringing a pack or mod in keeps what is downloaded (the project's files and the 
 - a language file is the mod's with the changed lines laid over;
 - something taken out (ADR 0150's take-out) is removed from the jar with what the spike says must go with it (a recipe with its recipe advancement, G5);
 - `fabric.mod.json`, the Mixin configurations, the access widener, nested jars under `META-INF/jars/` and every class are byte for byte (vetoable default R-c); the jar's file name says it is changed (`<original name>-changed.jar`).
+- **Scope widened by [ADR 0159](0159-neoforge.md) D7 (B1419):** NeoForge jars too, with `META-INF/neoforge.mods.toml`, the access transformer and the nested jars under `META-INF/jarjar/` (with `metadata.json`) byte for byte; the writer was unchanged (`META-INF/` is never changeable), only its comment, and the sample mod's NeoForge jar's changed copy started on a NeoForge 26.4 server.
 
 The job runs in the bring-in `utilityProcess` with D2's limits. A **signed jar** (`META-INF/*.SF`) is not changed if the spike finds Java refuses a changed signed entry; the page says so and the add-on stays the way to change it. (Settled by the spike: a signed jar's copy is made without its signature, "R2 as measured (B1341)" below.)
 
@@ -407,7 +410,7 @@ A Bedrock resource pack (`.mcpack`, a folder with `manifest.json`, or a `.mcaddo
 - **R-a** No CurseForge API in MSM, with any key; CurseForge opens in the browser and the downloaded file comes in From a file.
 - **R-b** A changed copy of a mod's jar goes into the user's own game (MSM's instance, or a game folder with the original moved aside); saving or sharing it as a file needs a licence that allows it.
 - **R-c** The changed copy keeps the mod's id, version, metadata and classes byte for byte; only its file name says it is changed.
-- **R-d** A `.mrpack` for 26.3 or 26.4 with Fabric comes in; another Minecraft version or loader is refused by name.
+- **R-d** A `.mrpack` for 26.3 or 26.4 with Fabric comes in; another Minecraft version or loader is refused by name. **Narrowed by [ADR 0159](0159-neoforge.md) D7 (B1419):** a `.mrpack` with NeoForge comes in on a target with NeoForge facts, keeping the pack's own NeoForge build (`msm.modpack.json`'s `loader` and `neoforge`); Quilt and Forge, and a pack naming two loaders, are still refused by name.
 - **R-e** Mods on Modrinth become pinned extra mods; files from the other hosts the format allows are downloaded on the user's press, checked and kept; other hosts are refused.
 - **R-f** A modpack's overrides are kept as they are; a resource or data pack inside is brought in only on **Bring this in**.
 - **R-g** Bedrock pictures go to Java's picture of the same name where the user's Minecraft has one, else into the mod; Ogg sounds come in, WAV and FSB are left out by name.
@@ -626,5 +629,7 @@ Section 2's three questions: (3) was answered on 2026-12-15 ("now": GeckoLib's 2
 **Follow-ups 2 (findings F16 to F24, F28 and F29): closed at B1361 (2026-12-15)**: briefs B1349 to B1357, B1360, FX1 to FX4 and B1219, B1358 read from CI; F16 to F19, F21 to F25, F28 and F29 fixed, F20 still "(verify at implementation)", F26 and F27 out of scope; each decision as built, budgets and findings F30 to F36 in "Close of the follow-ups (B1361)" above. DESIGN section 26. The plan `PLAN-follow-ups-2.md` is deleted. In **1.5.37** (cut from `f1b10949`) but for B1219, which ships in 1.5.38. Awaiting the user's checks and answers (`docs/HANDOFF.md` "Waiting on the user" item 64).
 
 **Findings F20, F31 (first half), F34 and F35: closed at B1385 (2026-12-16)** by FX8 `0eedaa4d`, FX7 `fa9d606c`, FX9 `e33b92f0` and FX10 `f745897c`, wave 0 of [ADR 0158](0158-older-minecraft-versions.md)'s plan ("Close of the follow-ups (B1361)", "Named follow-ups" above). F31's second half (**Change this mod** writing a pinned base), F30 and F32 stay on the user's or the main session's word.
+
+**Amended by [ADR 0159](0159-neoforge.md) (accepted with findings at B1419, 2026-12-16):** D10's NeoForge mods, R2's scope and R-d, each marked where it stands above; DESIGN section 26.
 
 Earlier: **Proposed (2026-12-10).** The waves I0 to I6 went ahead on the user's request of 2026-12-10 and the standing words; the vetoable defaults were asked at the close with the checks.

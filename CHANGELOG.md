@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-NeoForge mods: make a mod for Fabric, NeoForge or both, export it, play it, test it, serve it, put it in a modpack and on Modrinth, and bring NeoForge mods and modpacks in.
+NeoForge mods: make a mod for Fabric, NeoForge or both, export it, play it, test it, serve it, put it in a modpack and on Modrinth, and bring NeoForge mods and modpacks in. On Minecraft 26.3 (NeoForge 26.3.0.119), 26.4 (NeoForge's test build 26.4.0.34-beta) and 1.21.11 (NeoForge 21.11.48).
 
 ### Added
 

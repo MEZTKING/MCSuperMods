@@ -30,6 +30,7 @@ A starter that 1.21.11 cannot make says "“<starter>” cannot be made for Mine
 
 - **Data packs and resource packs**, with the data pack format 94.1 and the resource pack format 75.0 written for you. MCSuperMods writes the folder names and file formats 1.21.11 reads (its loot tables, recipes, item components, world generation and the rest), and a data pack exported for it loads on a 1.21.11 server with no error.
 - **Fabric mods**: blocks, items, mobs drawn by MCSuperMods' own renderer, potions, scripts and Rules, on Fabric Loader 0.20.1 and Fabric API 0.141.7+1.21.11. **Export as a mod…**, **Play** and **Test in Minecraft** work as on 26.x.
+- **NeoForge mods** on NeoForge 21.11.48: **Which mod loader is it for?** offers **NeoForge** and **Both** on 1.21.11 as on 26.x ([NeoForge mods](neoforge.md)). A water- or lava-like fluid of yours is drawn with Minecraft's water or lava pictures there on NeoForge; a fluid that is neither keeps its own.
 - **Play without mods**, for a mod made of packs only.
 - **Games and maps**: every game type, with the advancements and conditions 1.21.11 reads.
 - **Try it** shows the mod's blocks, items and mobs, with one line: "Minecraft 1.21.11 is an older version: Try it shows its blocks, items and mobs, but not the block shapes, light and redstone it measures on the newer versions."
