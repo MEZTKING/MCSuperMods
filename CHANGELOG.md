@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.39.
+
+## [1.5.39] - 2026-12-16
+
 Minecraft 1.21.11, an older version: make a mod for it, move a mod down to it and back up, and play it.
 
 ### Added
