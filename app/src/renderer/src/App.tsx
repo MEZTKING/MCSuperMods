@@ -263,6 +263,7 @@ import {
 } from './session/project-session';
 import { createRenderLowering } from './session/render-lowering';
 import { kindRegistry, loadSchemaContext } from './session/schema-context';
+import type { SharedBar, ShareWords } from './session/share-mod';
 import {
   type CommandSource,
   createCommandDeduper,
@@ -1010,7 +1011,7 @@ export function App({
   const settingsReturn = useRef<HTMLElement | null>(null);
   const [exporting, setExporting] = useState(false);
   /** Where "Share my mod" last saved the jar, for "Where is it?" (ADR 0083 D4). */
-  const [sharedJar, setSharedJar] = useState<string | null>(null);
+  const [sharedJar, setSharedJar] = useState<SharedBar | null>(null);
   const [assetRevision, setAssetRevision] = useState(0);
   const [recentProjects, setRecentProjects] = useState<readonly RecentProjectView[]>([]);
   // Home's Your modpacks (B750): the remembered list, read again when the Studio changed it.
@@ -1605,7 +1606,7 @@ export function App({
    */
   const runFabricJarExport = async (
     values: Record<string, Json>,
-    share = false,
+    share?: ShareWords | false,
     loaders?: readonly ProjectLoader[],
   ): Promise<void> => {
     setExporting(true);
@@ -1623,7 +1624,7 @@ export function App({
           text: hasGeckolibMissing(result.problems)
             ? GECKOLIB_DOWNLOAD_MESSAGE
             : share
-              ? `Your mod could not be made: ${errors} thing(s) to fix first. See Things to fix.`
+              ? share.blocked(errors)
               : `Export blocked by ${errors} error(s); nothing was written. See Problems.`,
         });
         return;
@@ -1631,11 +1632,8 @@ export function App({
       if (result.cancelled === true) return;
       if (share && result.location !== undefined) {
         // "Share my mod" (ADR 0083 D4): say where the file is, with "Where is it?".
-        setSharedJar(result.location);
-        setMessage({
-          kind: 'info',
-          text: 'Your mod is saved as one file. Friends put it in their mods folder, next to Fabric’s mod library.',
-        });
+        setSharedJar(share.bar(result, bridge.shell));
+        setMessage({ kind: 'info', text: share.saved(result) });
         return;
       }
       const warnings = result.problems.filter((problem) => problem.severity === 'warning').length;
@@ -1825,9 +1823,15 @@ export function App({
   );
   const exportFabricJar = guarded(fabricJarReason, () => setDialog({ type: 'fabric-jar' }));
   // Very easy's "Share my mod": the jar export with the dialog's defaults (ADR 0083 D4).
+  // It follows the mod's loaders as Export as a mod… opens (`share-mod.ts`, loaded on first use).
   const shareMyMod = guarded(
     fabricJarReason,
-    () => void runFabricJarExport(defaultOptionValues(session.fabricJarOptions), true),
+    () =>
+      void import('./session/share-mod').then((m) =>
+        m.shareMod(session.playLoaders(), target, setMessage, (words, loaders) =>
+          runFabricJarExport(defaultOptionValues(session.fabricJarOptions), words, loaders),
+        ),
+      ),
   );
   // The eject generates code from every layer, so every error blocks it, as for the jar.
   const exportJavaProject = guarded(fabricJarReason, () => setDialog({ type: 'java-project' }));
@@ -5585,16 +5589,13 @@ export function App({
                       data-testid="share-done"
                       className="flex flex-wrap items-center gap-2 border-b border-border bg-panel px-3 py-1.5 text-sm"
                     >
-                      <span>
-                        Your mod is saved. Give the file to friends: they put it in their mods
-                        folder.
-                      </span>
+                      <span>{sharedJar.line}</span>
                       <button
                         type="button"
                         data-testid="share-where"
                         className="cursor-pointer text-accent underline-offset-2 hover:underline"
                         onClick={() => {
-                          bridge.shell.showItemInFolder(sharedJar).catch((error: unknown) => {
+                          sharedJar.show().catch((error: unknown) => {
                             setMessage({ kind: 'error', text: `Where is it? ${messageOf(error)}` });
                           });
                         }}

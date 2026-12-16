@@ -72,7 +72,7 @@ export interface ToolbarProps {
   onNewWithAi?(): void;
   /** Shows Home (ADR 0083 D2). */
   onHome?(): void;
-  /** "Share my mod": the Fabric mod jar with its defaults (ADR 0083 D4). */
+  /** "Share my mod": the mod jar or jars of its loaders with the defaults (ADR 0083 D4, ADR 0159 D6). */
   onShare?(): void;
   /** Why "Share my mod" is disabled, or `null`. */
   shareDisabledReason?: string | null;

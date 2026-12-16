@@ -40,7 +40,7 @@ File names: a mod made for one loader keeps today's name, the mod id (`ruby_ore.
 
 **A NeoForge file leaves nothing out.** Everything a Fabric file carries, a NeoForge file carries too. If a later kind of thing could not go into a NeoForge file, its row would say "Left out:" with the reason.
 
-**Share my mod** on the toolbar saves the Fabric file with the usual settings, whatever the mod is made for; for the NeoForge file, use **Export as a mod…**.
+**Share my mod** on the toolbar saves what **Export as a mod…** would with its usual settings, without the dialog: the NeoForge file for a mod made for NeoForge, and both files, with the names above, for a mod made for Both (it asks where to save each). It then says "Your mod is saved as two files, one for Fabric and one for NeoForge. Friends put the one for their mod loader in their mods folder." On a version without NeoForge, a mod made for NeoForge alone is not saved ("Your mod could not be made: NeoForge has no build for Minecraft <version> yet."), and a mod made for Both saves only the Fabric file and says why.
 
 ## Play and Test in Minecraft on NeoForge
 

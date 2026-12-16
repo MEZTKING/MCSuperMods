@@ -24045,3 +24045,20 @@ Next
 - Share my mod still saves the Fabric jar for a mod made for NeoForge alone (`App.tsx` `shareMyMod`); the guide says so. A finding for the close.
 - `docs/CLAUDE.md`'s guide page list lacks `neoforge.md` (and `older-versions.md`): orchestrator file.
 - The 1.21.11 NeoForge lines (targets, older-versions, neoforge.md's versions table) wait for B1417 and the close.
+
+## 2026-12-16 — executor — Share my mod follows the mod loader
+
+**What**
+- **Share my mod** saved only the Fabric jar, whatever the mod was made for. It now follows the mod's loader choice through Export as a mod…'s own path with its defaults: the Fabric jar alone as before (`exportFabricJar`, `<mod id>.jar`), the NeoForge jar for a mod made for NeoForge, and both jars for a mod made for Both (`exportMod`, `<mod id>-<version>+fabric.jar` and `+neoforge.jar`).
+- `app/src/renderer/src/session/share-mod.ts` (new, lazy): `sharePlan` takes the rows the dialog ticks as it opens (NeoForge dropped on a version without a build, with `noNeoForgeLine`'s words), `shareMod` runs it, and the words: "Your mod could not be made: NeoForge has no build for Minecraft <version> yet." for NeoForge alone there; "Only the Fabric file: …" added for Both there; "Your mod is saved as one file. Friends put it in their mods folder, in a Minecraft with NeoForge."; "Your mod is saved as two files, one for Fabric and one for NeoForge. Friends put the one for their mod loader in their mods folder."; "<n> thing(s) are left out of the NeoForge file; Problems says which." The Fabric words and the blocked line are unchanged, now kept in the lazy module.
+- `App.tsx`: `shareMyMod` imports the module on the press and passes `session.playLoaders()`; `runFabricJarExport` takes the module's words.
+- Guide: `neoforge.md` (Export as a mod…), `more-options.md` (Share my mod) and `blocks-and-items.md` say what Share my mod saves for each choice.
+- Tests: `app/test/components/share-mod.test.ts` (14: the plan for each choice and version, held equal to `loaderRows`, the words, and the session saving the NeoForge jar alone and both jars by name, the bar and Where is it?). e2e `one-mode-path` green (2 of 2). Lint and typecheck green.
+
+**Decisions**
+- The plan reads the loaders through `session.playLoaders()` rather than `@msm/core/loaders` or `loaderRows`: importing either from the lazy chunk split a shared chunk into the first paint. First paint 5,709,146 bytes by index.html's named files, the same as before the change on the same machine.
+
+- For Both, the bar says "Your mod is saved as two files. Give the files to friends: one for Fabric, one for NeoForge. They put the one for their mod loader in their mods folder." **Where is it?** (`sharedBar`) reveals the first file, and the second too when it is in another folder: the platform's `showItemInFolder` selects one file, and there is no call to open a folder from the window. The bar's words moved into the lazy module; first paint 5,709,060 bytes (86 fewer).
+
+**Next**
+- Nothing left from this brief.
