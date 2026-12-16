@@ -1446,7 +1446,12 @@ function upgraded(project: Project, target: Target): Project {
   if (current === undefined || current === target.id) return project;
   const previous = targetById(current)?.target;
   if (previous === undefined) throw new Error(`No built-in target ${current}`);
-  const report = target.migrateFrom?.(previous, project) ?? { changes: [], problems: [] };
+  // A target's `migrateFrom` reads only a move up from its own `previous` (ADR 0136 D2); since
+  // 26.3's previous is an older target (ADR 0158, B1381), a move down between two current
+  // targets changes nothing here, as before.
+  const report = (target.previous === previous.id
+    ? target.migrateFrom?.(previous, project)
+    : undefined) ?? { changes: [], problems: [] };
   expect(report.problems, `${project.name}: ${current} to ${target.id}`).toEqual([]);
   const next = structuredClone(project);
   next.targets = [target.id];
