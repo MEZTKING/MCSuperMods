@@ -332,9 +332,9 @@ describe('worldgen validators', () => {
       await walk(new URL('fixtures/', root));
       await walk(new URL('packages/plugins/worldgen/test/fixtures/', root));
       // Five project biomes (starters, examples, the sample) and two goldens per target (three
-      // targets with the older one, B1377), plus the worldgen parity fixture's 24 (six biomes, content
-      // and lowered, per current target; B579).
-      expect(files.length).toBe(35);
+      // targets with the older one, B1377), plus the worldgen parity fixture's 36 (six biomes, content
+      // and lowered, per target; B579, and 1.21.11's set of B1383b).
+      expect(files.length).toBe(47);
       const elements: Element[] = [];
       for (const [index, file] of files.entries()) {
         const raw = JSON.parse(await readFile(file, 'utf8')) as { data?: Json } & Json;

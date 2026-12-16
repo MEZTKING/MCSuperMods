@@ -11,7 +11,7 @@ import { zipSync } from 'fflate';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { type Addon, addonFromFiles } from './addon.ts';
 import type { CheckName } from './checks.ts';
-import { parseArgs } from './cli.ts';
+import { ALL_TARGETS, parseArgs } from './cli.ts';
 import { targetAddon } from './gather.ts';
 import { checkAddon } from './run.ts';
 import { checkSample, type SampleCheck } from './sample.ts';
@@ -21,7 +21,9 @@ import { loadSchemas, MSM_SCHEMA_FILES, msmSchemaFolder, PACKAGE_CORRECTIONS } f
 // on a loaded machine too (it timed out at the default 10 s beside other suites).
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
-const TARGETS = builtInTargets.map((bundle) => bundle.target.id);
+// The targets that export for Bedrock, by their facts' presence (an older target leaves Export
+// for Bedrock out, ADR 0158 D9; B1383c).
+const TARGETS = ALL_TARGETS;
 const NS = 'msm_sample_bedrock';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -304,6 +306,19 @@ describe("MSM's own schemas and the package's", () => {
       }
     }
     expect(found).toEqual([]);
+  });
+});
+
+describe('a target without Bedrock facts (B1383c)', () => {
+  it('is neither checked nor named, and its add-on facts are refused in words', async () => {
+    const without = builtInTargets
+      .filter((bundle) => bundle.target.loadBedrockAddonFacts === undefined)
+      .map((bundle) => bundle.target.id);
+    for (const id of without) {
+      expect(TARGETS).not.toContain(id);
+      expect(() => parseArgs(['--sample', '--target', id])).toThrow(/Unknown target/);
+      await expect(targetAddon(id)).rejects.toThrow(/has no Bedrock facts/);
+    }
   });
 });
 

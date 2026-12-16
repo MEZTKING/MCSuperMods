@@ -266,42 +266,50 @@ describe("a command's item stacks with components (B1377c)", () => {
   });
 });
 
-describe("a trader's vanilla trade sets (B1377c)", () => {
+describe("a trader's and a village job's trade sets (B1377c, B1383c)", () => {
   const trader = (sets: readonly string[]): OutputFile => ({
     path: 'msm/demo/entities/merchant.json',
     layer: 'msm',
     contents: {
       components: {
+        'minecraft:max_stack_size': 1,
         'msm:trader': {
           trade_sets: sets.map((set, index) => ({ level: index + 1, trade_set: set })),
         },
       },
     },
   });
-  const setsOf = (file: OutputFile | undefined): unknown =>
-    (
-      ((file?.contents ?? {}) as { components: Record<string, { trade_sets: unknown }> })
-        .components['msm:trader'] ?? { trade_sets: undefined }
-    ).trade_sets;
 
-  it("drops Minecraft's sets, which 1.21.11 does not have, and keeps the mod's own", () => {
-    const { files, problems } = convertLowered([
-      trader(['minecraft:wandering_trader/buying', 'demo:fish', 'farmer']),
-    ]);
-    expect(problems).toEqual([]);
-    expect(setsOf(files[0])).toEqual([{ level: 2, trade_set: 'demo:fish' }]);
+  it("takes the trader away, the mod's own sets with Minecraft's: 1.21.11 has no trade sets", () => {
+    for (const sets of [
+      ['minecraft:wandering_trader/buying', 'demo:fish', 'farmer'],
+      ['minecraft:wandering_trader/common'],
+      ['demo:fish'],
+    ]) {
+      const { files, problems } = convertLowered([trader(sets)]);
+      // The data pack plugin's validator says it once for the mob (`datapack.not-in-this-version`).
+      expect(problems).toEqual([]);
+      expect(files[0]?.contents).toEqual({ components: { 'minecraft:max_stack_size': 1 } });
+    }
   });
 
-  it("takes the trader away when only Minecraft's sets were there", () => {
-    const { files, problems } = convertLowered([trader(['minecraft:wandering_trader/common'])]);
+  it("takes a job's trade sets off its definition, and keeps the job", () => {
+    const job = (data: Json): OutputFile => ({
+      path: 'msm/demo/villager_profession/potter.json',
+      layer: 'msm',
+      contents: data,
+    });
+    const named = {
+      format: 1,
+      job_site: 'demo:wheel',
+      trade_sets: [1, 2, 3, 4, 5].map((level) => `demo:potter/level_${level}`),
+    };
+    const { files, problems } = convertLowered([job(named)]);
     expect(problems).toEqual([]);
-    expect(files[0]?.contents).toEqual({ components: {} });
-  });
-
-  it('leaves a trader with only its own sets as it is', () => {
-    const file = trader(['demo:fish']);
-    const { files } = convertLowered([file]);
-    expect(files[0]?.contents).toEqual(file.contents);
+    expect(files[0]?.contents).toEqual({ format: 1, job_site: 'demo:wheel' });
+    // A job with the runtime's default sets has none written, and comes as it is.
+    const plain = job({ format: 1, job_site: 'demo:wheel' });
+    expect(convertLowered([plain]).files[0]).toBe(plain);
   });
 });
 

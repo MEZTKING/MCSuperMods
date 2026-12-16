@@ -15,13 +15,15 @@
  * the library's package may depend only on the plugin API, the schemas and the targets
  * (`tools/check-deps/layers.json`), and the floor needs the exporter and every plugin's kinds.
  */
-import { builtInTargets } from '@msm/targets';
 import { describe, expect, it, vi } from 'vitest';
+import { ALL_TARGETS } from './cli.ts';
 import { checkLibrary, readFloor } from './run.ts';
 
 vi.setConfig({ testTimeout: 300_000 });
 
-describe.each(builtInTargets.map((bundle) => bundle.target.id))('the library on %s', (id) => {
+// The targets that export for Bedrock, by their facts' presence: an older target leaves Export
+// for Bedrock out (ADR 0158 D9; the sample's test checks that it has no facts, B1383c).
+describe.each(ALL_TARGETS)('the library on %s', (id) => {
   it('exports every entry with no finding, at or above its floor', async () => {
     const floor = (await readFloor())[id];
     expect(floor).toBeDefined();

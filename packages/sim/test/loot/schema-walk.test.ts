@@ -4,9 +4,15 @@
  * target's vendored registries list has a fidelity in the loot code, and running each one either
  * works or names it in `unsupported`. A new type in a target fails this test until it is one or
  * the other. The registries are read by file path, as `@msm/sim` may not depend on the targets.
+ *
+ * An older target (B1383c, ADR 0158 A5): element data and what the sim reads are in the current
+ * formats (only the lowered files an export writes are converted), so the walk of an older target
+ * reads the registries of the target its elements are written for (`elementFormatsTarget`), not
+ * its own lists.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { elementFormatsTarget } from '@msm/core';
 import type { Target } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import {
@@ -24,10 +30,10 @@ import {
 import { builtInTargets, REPO_ROOT } from '../lower-fixture.js';
 import { fakeContext } from './helpers.js';
 
-const targetFolders = readdirSync(join(REPO_ROOT, 'packages/targets')).filter((name) =>
-  name.startsWith('mc-'),
-);
-const TARGET = (await builtInTargets())[0] as Target;
+const TARGETS = await builtInTargets();
+const TARGET = TARGETS[0] as Target;
+/** Each built-in target with the folder of the target its elements are written for (B1383c). */
+const walked = TARGETS.map((target) => [target.id, elementFormatsTarget(target, TARGETS).id]);
 const CHEST = { context: 'minecraft:chest' };
 
 const registries = (folder: string): Record<string, string[]> =>
@@ -40,7 +46,7 @@ const registries = (folder: string): Record<string, string[]> =>
 
 const sorted = (list: readonly string[] | undefined): string[] => [...(list ?? [])].sort();
 
-describe.each(targetFolders)('the loot type lists of %s', (folder) => {
+describe.each(walked)('the loot type lists of %s', (_id, folder) => {
   const lists = registries(folder);
 
   it('has a fidelity for every pool entry type, and no other', () => {
@@ -144,6 +150,16 @@ describe.each(targetFolders)('the loot type lists of %s', (folder) => {
           result.unsupported.map((u) => u.type),
           type,
         ).toContain(type);
+    }
+  });
+});
+
+describe('an older target', () => {
+  it('is walked with the lists of a current target, the one its elements are written for', () => {
+    for (const target of TARGETS) {
+      const folder = elementFormatsTarget(target, TARGETS).id;
+      if (target.support !== 'older') expect(folder, target.id).toBe(target.id);
+      else expect(TARGETS.find((one) => one.id === folder)?.support, target.id).not.toBe('older');
     }
   });
 });

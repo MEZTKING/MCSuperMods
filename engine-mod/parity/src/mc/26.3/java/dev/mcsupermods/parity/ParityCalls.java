@@ -71,6 +71,9 @@ import net.minecraft.world.scores.PlayerTeam;
 final class ParityCalls {
     private ParityCalls() {}
 
+    /** Whether a project fluid registers a {@code flowing_} fluid beside its source: a source and a flowing_ fluid per liquid. */
+    static final boolean FLOWING_FLUIDS = true;
+
     /** The chunk status after the noise, surface and carvers steps. */
     static final ChunkStatus TERRAIN = ChunkStatus.TERRAIN;
 

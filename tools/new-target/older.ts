@@ -354,11 +354,32 @@ export function removeMember(text: string, path: string): string | undefined {
   return lines.join('\n');
 }
 
-/** Removes relative imports and single-line `const`s none of whose names the rest of the text uses. */
+/**
+ * Removes relative imports none of whose names the rest of the text uses, and the unused names of
+ * a package's type import (`import type { Target, TargetChangeSetFile } from '@msm/plugin-api'`
+ * once the change set hook that used the second is gone, B1383c), the statement with its last.
+ */
 export function removeUnused(text: string): string {
   let out = text;
   for (let pass = 0; pass < 3; pass++) {
     const before = out;
+    out = out.replace(
+      /^import\s+type\s+\{([^}]*)\}\s+from\s+'([^'.][^']*)';\r?\n/gm,
+      (statement, clause: string, from: string) => {
+        const rest = out.replace(statement, '');
+        const parts = clause
+          .split(',')
+          .map((part) => part.trim())
+          .filter((part) => part !== '');
+        const kept = parts.filter((part) => {
+          const name = /([A-Za-z_$][\w$]*)$/.exec(part)?.[1] ?? part;
+          return new RegExp(`(?<![\\w$.])${name}(?![\\w$])`).test(rest);
+        });
+        if (kept.length === parts.length) return statement;
+        if (kept.length === 0) return '';
+        return `import type { ${kept.join(', ')} } from '${from}';\n`;
+      },
+    );
     out = out.replace(
       /^import\s+(?:type\s+)?([^;]*?)\s+from\s+'(\.[^']*)'(?:\s+with\s+\{[^}]*\})?;\r?\n/gm,
       (statement, clause: string) => {

@@ -130,7 +130,10 @@ public final class MsmProfessions {
         ResourceKey<VillagerProfession> key = ResourceKey.create(Registries.VILLAGER_PROFESSION, id);
         VillagerProfession profession = TradeSets.profession(Component.translatable(ProfessionParser.nameKey(id)),
                 holder -> holder.is(poiKey), holder -> holder.is(poiKey), ImmutableSet.copyOf(requested),
-                ImmutableSet.copyOf(secondary), workSound, tradeSets, problem -> warnings.add(file + ": " + problem));
+                ImmutableSet.copyOf(secondary), workSound, tradeSets,
+                // ADR 0158 A7 (B1383c): a version without trade sets warns of the sets the file names, never of the
+                // defaults it leaves to the runtime (an older version's export takes a job's trade sets out).
+                def.tradeSets().isPresent() ? problem -> warnings.add(file + ": " + problem) : problem -> {});
         Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, key, profession);
         REGISTERED.put(id, new Registered(key, poi, jobSite));
         return null;

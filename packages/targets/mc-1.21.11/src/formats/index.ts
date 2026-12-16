@@ -110,30 +110,27 @@ const DATA: Readonly<Record<string, readonly [Down, Up?]>> = {
 };
 
 /**
- * A trader's levels (`msm:trader`'s `trade_sets`) without Minecraft's own trade sets, which
- * 1.21.11 has not got (its trades are code, ADR 0158 A7; B1377c). Left out with no sentence of
- * its own: the data pack plugin's `datapack.not-in-this-version` already says, once for the mob,
- * that its trades are left out of the mod on this version.
+ * A mob's trades and a village job's trade levels left out, as 1.21.11 has no trade sets at all
+ * (its trades are code, ADR 0158 A7): `msm:trader` comes off the mob, its own sets with
+ * Minecraft's (B1377c took only Minecraft's; the mod's own `trade_set` files are left out by
+ * folder too, and the runtime, which never trades there, warned at load for the component, B1383c),
+ * and a job's `trade_sets` comes off its definition. Left out with no sentence of their own: the
+ * data pack plugin's `datapack.not-in-this-version` already says, once for the mob or the job, that
+ * its trades are left out of the mod on this version.
  */
 function traderDown(value: Json): Json {
   if (!isObject(value) || !isObject(value.components)) return value;
-  const trader = value.components['msm:trader'];
-  if (!isObject(trader) || !Array.isArray(trader.trade_sets)) return value;
-  const kept = trader.trade_sets.filter((level) => {
-    const set = isObject(level) ? level.trade_set : undefined;
-    const vanilla = typeof set === 'string' && (set.startsWith('minecraft:') || !set.includes(':'));
-    return !vanilla;
-  });
-  if (kept.length === trader.trade_sets.length) return value;
-  if (kept.length === 0) {
-    // A trader with no wares left trades nothing: the mob comes without `msm:trader`.
-    const { 'msm:trader': _gone, ...rest } = value.components;
-    return { ...value, components: rest };
-  }
-  return {
-    ...value,
-    components: { ...value.components, 'msm:trader': { ...trader, trade_sets: kept } },
-  };
+  if (value.components['msm:trader'] === undefined) return value;
+  // A trader with no wares trades nothing: the mob comes without `msm:trader`.
+  const { 'msm:trader': _gone, ...rest } = value.components;
+  return { ...value, components: rest };
+}
+
+/** A village job's definition without its `trade_sets` (see {@link traderDown}). */
+function professionDown(value: Json): Json {
+  if (!isObject(value) || value.trade_sets === undefined) return value;
+  const { trade_sets: _gone, ...rest } = value;
+  return rest;
 }
 
 /** An `msm` layer loot addition's pools in 1.21.11's form, and every file's item components. */
@@ -147,9 +144,15 @@ function msmDown(value: Json, notes: Notes): Json {
 
 const DATA_PATH = /^data\/[^/]+\/(.+)\/[^/]+\.json$/;
 
+/** A village job's definition in the `msm` layer. */
+const PROFESSION_PATH = /^msm\/[^/]+\/villager_profession\//;
+
 /** The converters of `file`, if any. */
 function convertersOf(file: OutputFile): readonly [Down, Up?] | undefined {
-  if (file.layer === 'msm') return file.path.endsWith('.json') ? [msmDown] : undefined;
+  if (file.layer === 'msm') {
+    if (!file.path.endsWith('.json')) return undefined;
+    return PROFESSION_PATH.test(file.path) ? [professionDown] : [msmDown];
+  }
   if (file.layer === 'resourcepack') {
     if (file.path.endsWith('.png.mcmeta')) return [textureMetaDown];
     if (/^assets\/[^/]+\/items\/.+\.json$/.test(file.path)) return [itemDefinitionDown];

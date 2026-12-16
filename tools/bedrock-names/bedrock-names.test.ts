@@ -26,6 +26,15 @@ function withFacts(change: (facts: TargetNames['facts']) => TargetNames['facts']
 }
 
 describe('the names check of the add-on facts (ADR 0155 A3)', () => {
+  it('reads every target with Bedrock facts and leaves out one without them (B1383c)', async () => {
+    const { builtInTargets } = await import('@msm/targets');
+    const withFacts = builtInTargets
+      .filter(({ target }) => target.loadBedrockAddonFacts !== undefined)
+      .map(({ target }) => target.id);
+    expect(targets.map((one) => one.id)).toEqual(withFacts);
+    expect(builtInTargets.length).toBeGreaterThan(withFacts.length);
+  });
+
   it('reads the installed packages at the paired version', () => {
     expect(targets.map((one) => one.id).sort()).toEqual(['mc-26.3', 'mc-26.4']);
     for (const one of targets) expect(packageVersionOf(one.pairedVersion)).toBe(vanilla.version);

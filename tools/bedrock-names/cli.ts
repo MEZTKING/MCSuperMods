@@ -105,10 +105,17 @@ export async function readSchemaNames(): Promise<SchemaNames> {
   };
 }
 
-/** Every built-in target's paired version and add-on facts. */
+/**
+ * The paired version and add-on facts of every built-in target that has them: an older target
+ * leaves Export to Bedrock out by design (ADR 0158 D9), so it gives neither and is not checked
+ * (B1383c). A target with one and not the other is an error.
+ */
 export async function readTargetNames(): Promise<TargetNames[]> {
   const out: TargetNames[] = [];
   for (const { target } of builtInTargets) {
+    if (target.loadConversionFacts === undefined && target.loadBedrockAddonFacts === undefined) {
+      continue;
+    }
     const conversion = await target.loadConversionFacts?.();
     const facts = await target.loadBedrockAddonFacts?.();
     if (conversion === undefined || facts === undefined) {

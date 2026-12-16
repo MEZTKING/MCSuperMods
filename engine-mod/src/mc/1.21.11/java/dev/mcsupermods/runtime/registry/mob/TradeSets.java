@@ -39,7 +39,10 @@ public final class TradeSets {
         return false;
     }
 
-    /** A villager profession with no trades; {@code leftOut} hears that its trade sets are not kept. */
+    /**
+     * A villager profession with no trades; {@code leftOut} hears that its trade sets are not kept ({@code MsmProfessions}
+     * passes one that records only the sets the definition names, not the defaults).
+     */
     public static VillagerProfession profession(Component name, Predicate<Holder<PoiType>> heldJobSite,
             Predicate<Holder<PoiType>> acquirableJobSite, ImmutableSet<Item> requestedItems, ImmutableSet<Block> secondaryPoi,
             SoundEvent workSound, List<Identifier> tradeSets, Consumer<String> leftOut) {

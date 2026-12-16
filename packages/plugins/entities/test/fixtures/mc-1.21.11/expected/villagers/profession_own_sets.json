@@ -2,14 +2,7 @@
   {
     "contents": {
       "format": 1,
-      "job_site": "example:smithing_anvil",
-      "trade_sets": [
-        "minecraft:armorer/level_1",
-        "minecraft:armorer/level_2",
-        "minecraft:toolsmith/level_3",
-        "minecraft:toolsmith/level_4",
-        "minecraft:weaponsmith/level_5"
-      ]
+      "job_site": "example:smithing_anvil"
     },
     "layer": "msm",
     "path": "msm/example/villager_profession/smith.json",

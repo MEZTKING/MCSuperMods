@@ -4,9 +4,15 @@
  * or named as only in the game with plain words. A new type in a target fails this test until it
  * is one or the other. The registries are read by file path, as `@msm/sim` may not depend on the
  * targets.
+ *
+ * An older target (B1383c, ADR 0158 A5): element data and what the sim reads are in the current
+ * formats (only the lowered files an export writes are converted), so the walk of an older target
+ * reads the registries of the target its elements are written for (`elementFormatsTarget`), not
+ * its own lists.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { elementFormatsTarget } from '@msm/core';
 import { describe, expect, it } from 'vitest';
 import {
   CONDITIONS,
@@ -16,11 +22,11 @@ import {
   LEVEL_VALUE_TYPES,
   NUMBERS_ONLY_IN_THE_GAME,
 } from '../../src/index.js';
-import { REPO_ROOT } from '../lower-fixture.js';
+import { builtInTargets, REPO_ROOT } from '../lower-fixture.js';
 
-const targetFolders = readdirSync(join(REPO_ROOT, 'packages/targets')).filter((name) =>
-  name.startsWith('mc-'),
-);
+const TARGETS = await builtInTargets();
+/** Each built-in target with the folder of the target its elements are written for (B1383c). */
+const walked = TARGETS.map((target) => [target.id, elementFormatsTarget(target, TARGETS).id]);
 
 const registries = (folder: string): Record<string, string[]> =>
   JSON.parse(
@@ -30,7 +36,7 @@ const registries = (folder: string): Record<string, string[]> =>
     ),
   ) as Record<string, string[]>;
 
-describe.each(targetFolders)('the type lists of %s', (folder) => {
+describe.each(walked)('the type lists of %s', (_id, folder) => {
   const lists = registries(folder);
   const neither = (
     types: readonly string[] | undefined,
@@ -62,6 +68,16 @@ describe.each(targetFolders)('the type lists of %s', (folder) => {
   it('handles no condition type the target does not list', () => {
     const types = new Set(lists.loot_condition_type);
     expect(Object.keys(CONDITIONS).filter((type) => !types.has(type))).toEqual([]);
+  });
+});
+
+describe('an older target', () => {
+  it('is walked with the lists of a current target, the one its elements are written for', () => {
+    for (const target of TARGETS) {
+      const folder = elementFormatsTarget(target, TARGETS).id;
+      if (target.support !== 'older') expect(folder, target.id).toBe(target.id);
+      else expect(TARGETS.find((one) => one.id === folder)?.support, target.id).not.toBe('older');
+    }
   });
 });
 

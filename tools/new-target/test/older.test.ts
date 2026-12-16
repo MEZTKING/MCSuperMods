@@ -324,8 +324,20 @@ describe('--older: the change set', () => {
     ]) {
       expect(verify, step).toContain(step);
     }
-    expect(await oldest('src/target.ts')).not.toMatch(/^\s*previous:/m);
-    await gone(join(root, 'packages/targets/mc-26.3/src/changes'));
+    // mc-26.3's own code is as the repository has it (its `previous` names mc-1.21.11 since
+    // B1381); setting it to the new target is the hand step above (B1383c).
+    expect(await oldest('src/target.ts')).toBe(
+      await readFile(join(REPO, 'packages/targets/mc-26.3/src/target.ts'), 'utf8'),
+    );
+    // Its own change set code (B1381's step from mc-1.21.11) is left as it is too.
+    const changes = 'packages/targets/mc-26.3/src/changes';
+    const names = (await readdir(join(REPO, changes))).sort();
+    expect((await readdir(join(root, changes))).sort()).toEqual(names);
+    for (const name of names) {
+      expect(await readFile(join(root, changes, name), 'utf8'), name).toBe(
+        await readFile(join(REPO, changes, name), 'utf8'),
+      );
+    }
   });
 });
 

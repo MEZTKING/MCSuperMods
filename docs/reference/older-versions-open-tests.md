@@ -10,7 +10,7 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 |---|---:|---|
 | All | 0 | |
 
-The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 39 more rows (a suite row counts once): B1390 39.
+The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold no more rows (B1383c, 2026-12-16).
 
 ## B1377, the 1.21.11 formats and the lowered files
 
@@ -56,76 +56,16 @@ B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B13
 
 | Brief | Open | By package |
 |---|---:|---|
-| B1377b | 2 | `@msm/sim` 2 |
-| B1382 | 8 | `@msm/sim` 3 tests and 4 suites, `@msm/interop` 1 |
-| B1383 | 1 | `@msm/sim` 1 |
-| reserve B1390 | 6 | `@msm/sim` 6 |
-| All | 17 | |
+| All | 0 | |
 
-
-### Reserve B1390, Try it on 1.21.11
-
-#### `@msm/sim`, `packages/sim/test/loot/schema-walk.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the loot type lists of mc-1.21.11 has a fidelity for every loot function type, and no other | the loot engine knows 26.x's function types; 1.21.11 lists `reference` and lacks `set_random_dyes` and `set_random_potion` |
-| the loot type lists of mc-1.21.11 has a fidelity for every enchantment provider and number type | 1.21.11 has `loot_number_provider_type`, not 26.x's `context_int_provider_type` and `context_float_provider_type` |
-| the loot type lists of mc-1.21.11 runs every function type, or names it | the 1.21 function `reference` is neither run nor named |
-
-#### `@msm/sim`, `packages/sim/test/predicates/schema-walk.test.ts` (3)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the type lists of mc-1.21.11 has every condition type handled or said | the test asks for at least 20 condition types, 26.x's count; 1.21.11 lists 19, with `block_state_property`, `reference` and `value_check` where 26.x has others |
-| the type lists of mc-1.21.11 has every whole and decimal number type handled or said | 1.21.11 has no `context_int_provider_type` or `context_float_provider_type` list |
-| the type lists of mc-1.21.11 handles no condition type the target does not list | the engine handles `match_block`, `int_value_check` and `float_value_check`, which 1.21.11 lacks |
+None left (B1383c, 2026-12-16): the loot and predicate schema walks of an older target read the registries of the target its elements are written for (`elementFormatsTarget`, the orchestrator's decision of B1377b: element data and what Try it reads are in the current formats), not 1.21.11's own lists, with a test that an older target is walked with a current target's lists.
 
 ## Moved by B1382
 
 B1382, 2026-12-16: the cases of B1382's lists (and of its rows in "Added by B1375c") that still fail once 1.21.11 has its `fabric` facts, each for a fact or format another brief or a reserve owns. Their briefs' totals above are the orchestrator's to update.
 
-| Brief | Moved | By package |
+| Brief | Open | By package |
 |---|---:|---|
-| B1377b | 8 | `@msm/app` 1, `@msm/exporters` 2, `@msm/plugin-rules` 5 |
-| Reserve B1390 | 32 | `@msm/sim` 32 |
-| All | 40 | |
+| All | 0 | |
 
-### Reserve B1390, Try it on 1.21.11
-
-#### `@msm/sim`, `packages/sim/test/sim-parity.test.ts` (32)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sim parity on mc-1.21.11 furnace_smelts_raw_iron_with_coal | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_flows_out_of_a_broken_wall | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_from_the_light_block | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_goes_when_the_torch_is_broken | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_lamp_switched_on_and_off | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_sky_through_a_glass_roof | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_sky_through_thin_blocks | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_sky_under_leaves | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_through_a_bottom_slab_in_a_wall | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_through_stairs_in_a_tunnel | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_torch_in_a_closed_room | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_torch_in_the_open | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 light_two_sources_meet | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 machine_grinds_cobblestone_with_coal | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 mob_dies_and_is_removed_twenty_ticks_later | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 mob_hand_hits_inside_and_after_the_hurt_window | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 mob_project_blade_and_the_attack_cooldown | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 mob_stronger_hit_while_hurt_deals_the_difference | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_comparator_reads_a_container | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_comparator_subtracts_its_side | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_dropper_fires_into_a_chest | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_dust_loses_one_a_block | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_hopper_locked_while_powered | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_lamp_goes_out_after_its_off_delay | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_observer_gives_a_short_pulse | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_piston_powered_from_above_moves_on_a_neighbour_change | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_piston_pushes_and_pulls_back | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_plate_lets_go_after_its_time | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_repeater_locked_from_the_side | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_repeater_waits_its_delay | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_sticky_piston_moves_a_slime_structure | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
-| sim parity on mc-1.21.11 redstone_torch_turns_off_two_ticks_after_its_block_is_powered | Try it on 1.21.11 runs without the facts 1.21.11 leaves out (ADR 0158 D9): `redstone` and `loadPreviewFacts`, which its signals, light, block states, working screens and mobs with health read, so the 26.3 expectations are not met (moved from B1382: the fixture lowers there now) |
+None left (B1383c, 2026-12-16). The 32 sim parity scenarios stand on facts 1.21.11 leaves out by design (ADR 0158 D9): played on mc-1.21.11 with 26.3's facts lent to it, all 163 scenarios match; with the preview facts alone 15 differ (`redstone`), with the redstone facts alone 18 (`previewFacts`; `light_lamp_switched_on_and_off` stands on both). `sim-parity.test.ts` names them in `STANDS_ON` and compares them with the game only on the targets that have the fact (`packages/sim/test/targets-with.ts`); on a target without it the scenario still plays and must differ, so one that stops needing the fact fails until it leaves the table. Every other scenario matches on 1.21.11. Reserve B1390 (Try it on 1.21.11) measures `redstone` and the preview facts on 1.21.11; the scenarios are then compared there with no change to the test.

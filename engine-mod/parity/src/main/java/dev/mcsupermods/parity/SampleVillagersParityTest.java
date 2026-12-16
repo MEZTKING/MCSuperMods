@@ -94,7 +94,7 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
     }
 
     private static boolean twoFluids() {
-        return SharedConstants.getCurrentVersion().name().startsWith("26.3");
+        return ParityCalls.FLOWING_FLUIDS; // 26.3 and 1.21.11, not 26.4 (B1383c)
     }
 
     @SuppressWarnings("unchecked")
@@ -282,7 +282,7 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
      * ({@code xp_to_next} 10), which adds {@code pedlar/level_2}'s name tag; two name tags reach level 3 (30), which
      * draws vanilla's {@code minecraft:wandering_trader/common}. XP and level are saved.
      */
-    @GameTest(structure = ARENA, maxTicks = 20)
+    @GameTest(structure = ARENA, maxTicks = 20, manualOnly = LeftOut.TRADERS)
     public void thePedlarTradesPaysXpAndLevelsUp(GameTestHelper helper) {
         Mob pedlar = helper.spawnWithNoFreeWill(type(helper, "pedlar"), MID);
         try (ParityEars ears = player(helper, MID.east(2), "msm-vl-trader")) {
@@ -324,7 +324,7 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
      * Used-up offers stay used up in the same half day and refill in the next one (restock twice a day, read from the
      * saved {@code RestockHalfDay}); offers and their uses are saved with the mob; a baby pedlar does not trade.
      */
-    @GameTest(structure = ARENA, maxTicks = 20)
+    @GameTest(structure = ARENA, maxTicks = 20, manualOnly = LeftOut.TRADERS)
     public void offersRestockInTheNextHalfDayAndAreSaved(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Mob pedlar = helper.spawnWithNoFreeWill(type(helper, "pedlar"), MID);
@@ -370,10 +370,24 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
         helper.succeed();
     }
 
+    /**
+     * Where trades as data are left out (1.21.11, LeftOut.TRADERS; ADR 0158 A7): the pedlar comes as a mob that does not
+     * trade, and opens no merchant screen (B1383c).
+     */
+    @GameTest(structure = ARENA, maxTicks = 20, manualOnly = !LeftOut.TRADERS)
+    public void thePedlarDoesNotTradeWhereTradesAreLeftOut(GameTestHelper helper) {
+        Mob pedlar = helper.spawnWithNoFreeWill(type(helper, "pedlar"), MID);
+        try (ParityEars ears = player(helper, MID.east(2), "msm-vl-no-trade")) {
+            use(ears.player, pedlar, ItemStack.EMPTY, false);
+            helper.assertFalse(ears.player.containerMenu instanceof MerchantMenu, "the pedlar traded");
+        }
+        helper.succeed();
+    }
+
     // The glassblower (msm:villager_profession)
 
     /** A villager given the job trades from {@code glassblower/level_1}: both of the job's own trades, and they pay. */
-    @GameTest(structure = ARENA, maxTicks = 20)
+    @GameTest(structure = ARENA, maxTicks = 20, manualOnly = LeftOut.TRADERS)
     public void aGlassblowerTradesFromItsOwnSet(GameTestHelper helper) {
         Villager villager = helper.spawnWithNoFreeWill(ParityEntityTypes.VILLAGER, MID);
         villager.setVillagerData(villager.getVillagerData().withProfession(glassblower()));
@@ -404,8 +418,9 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
         helper.onEachTick(() -> {
             Holder<VillagerProfession> now = villager.getVillagerData().profession();
             if (stage[0] == 0 && now.is(id("glassblower"))) {
-                helper.assertValueEqual(describe(villager.getOffers()),
-                        List.of("1 emerald -> 4 glass uses 0/12", "12 sand -> 1 emerald uses 0/16"), "the new glassblower's offers");
+                // Where trades as data are left out (1.21.11, LeftOut.TRADERS) the job comes without trades (B1383c).
+                helper.assertValueEqual(describe(villager.getOffers()), LeftOut.TRADERS ? List.<String>of()
+                        : List.of("1 emerald -> 4 glass uses 0/12", "12 sand -> 1 emerald uses 0/16"), "the new glassblower's offers");
                 helper.destroyBlock(bench);
                 stage[0] = 1;
             } else if (stage[0] == 0 && !now.is(VillagerProfession.NONE)) {

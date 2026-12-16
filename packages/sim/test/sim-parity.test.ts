@@ -42,6 +42,12 @@
  * B882 (batch 3's lines): a `command` step with `"as": "player"` runs as the player (Try it's own,
  * at the GameTest's parked place; the GameTest's mock player there) at the same position, so
  * `@s` is that player: `clear`'s stored count and the head slot.
+ *
+ * Older targets (B1383c, ADR 0158 D9): a scenario that stands on a fact a target leaves out by
+ * design (the redstone facts, the preview facts) is compared with the game only on the targets
+ * that have the fact, chosen by its presence ({@link STANDS_ON}). On a target without it the
+ * scenario still plays and must differ from the game, so a scenario that stops needing the fact
+ * fails until it leaves the table; every other scenario must match on every target.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -91,6 +97,7 @@ import {
   type SourceSetup,
   type SourceStep,
 } from './sim-parity-source.js';
+import { previewFactsOf, redstoneOf } from './targets-with.js';
 
 type Triple = readonly [number, number, number];
 
@@ -179,6 +186,62 @@ const FILE = JSON.parse(
 ) as ScenarioFile;
 
 const TARGETS = await builtInTargets();
+
+/** The facts an older target may leave out by design (ADR 0158 D9) that scenarios stand on. */
+const LEFT_OUT_FACTS = {
+  redstone: redstoneOf,
+  previewFacts: previewFactsOf,
+} as const satisfies Record<string, (target: Target) => unknown>;
+
+type LeftOutFact = keyof typeof LEFT_OUT_FACTS;
+
+/**
+ * The scenarios that stand on a fact an older target leaves out (B1383c): the redstone engine
+ * runs only with `Target.redstone`, and measured light, mob life and fuel only with
+ * `Target.loadPreviewFacts`. Found by playing every scenario on the older target, which has
+ * neither, with the oldest current target's facts lent to it: with both all 163 match; with the
+ * preview facts alone the fifteen marked `redstone` differ, with the redstone facts alone the
+ * eighteen marked `previewFacts` (B1383c).
+ */
+const STANDS_ON: Readonly<Record<string, readonly LeftOutFact[]>> = {
+  furnace_smelts_raw_iron_with_coal: ['previewFacts'],
+  light_flows_out_of_a_broken_wall: ['previewFacts'],
+  light_from_the_light_block: ['previewFacts'],
+  light_goes_when_the_torch_is_broken: ['previewFacts'],
+  light_lamp_switched_on_and_off: ['previewFacts', 'redstone'],
+  light_sky_through_a_glass_roof: ['previewFacts'],
+  light_sky_through_thin_blocks: ['previewFacts'],
+  light_sky_under_leaves: ['previewFacts'],
+  light_through_a_bottom_slab_in_a_wall: ['previewFacts'],
+  light_through_stairs_in_a_tunnel: ['previewFacts'],
+  light_torch_in_a_closed_room: ['previewFacts'],
+  light_torch_in_the_open: ['previewFacts'],
+  light_two_sources_meet: ['previewFacts'],
+  machine_grinds_cobblestone_with_coal: ['previewFacts'],
+  mob_dies_and_is_removed_twenty_ticks_later: ['previewFacts'],
+  mob_hand_hits_inside_and_after_the_hurt_window: ['previewFacts'],
+  mob_project_blade_and_the_attack_cooldown: ['previewFacts'],
+  mob_stronger_hit_while_hurt_deals_the_difference: ['previewFacts'],
+  redstone_comparator_reads_a_container: ['redstone'],
+  redstone_comparator_subtracts_its_side: ['redstone'],
+  redstone_dropper_fires_into_a_chest: ['redstone'],
+  redstone_dust_loses_one_a_block: ['redstone'],
+  redstone_hopper_locked_while_powered: ['redstone'],
+  redstone_lamp_goes_out_after_its_off_delay: ['redstone'],
+  redstone_observer_gives_a_short_pulse: ['redstone'],
+  redstone_piston_powered_from_above_moves_on_a_neighbour_change: ['redstone'],
+  redstone_piston_pushes_and_pulls_back: ['redstone'],
+  redstone_plate_lets_go_after_its_time: ['redstone'],
+  redstone_repeater_locked_from_the_side: ['redstone'],
+  redstone_repeater_waits_its_delay: ['redstone'],
+  redstone_sticky_piston_moves_a_slime_structure: ['redstone'],
+  redstone_torch_turns_off_two_ticks_after_its_block_is_powered: ['redstone'],
+};
+
+/** The facts of {@link STANDS_ON} a scenario stands on that `target` leaves out. */
+function factsLeftOut(scenario: string, target: Target): LeftOutFact[] {
+  return (STANDS_ON[scenario] ?? []).filter((fact) => LEFT_OUT_FACTS[fact](target) === undefined);
+}
 
 /** The item the `use` step treats as the Grow tool (B519). */
 const BONE_MEAL = 'minecraft:bone_meal';
@@ -599,6 +662,17 @@ it('reads format 1 of the sim_parity scenarios', () => {
     expect(names.has(known.scenario), known.scenario).toBe(true);
     expect(known.reason.length).toBeGreaterThan(10);
   }
+  // Every scenario said to stand on a left-out fact is a scenario of the file (B1383c).
+  for (const name of Object.keys(STANDS_ON)) expect(names.has(name), name).toBe(true);
+});
+
+it('compares the scenarios of a left-out fact on some built-in target that has it', () => {
+  for (const fact of Object.keys(LEFT_OUT_FACTS) as LeftOutFact[]) {
+    expect(
+      TARGETS.some((target) => LEFT_OUT_FACTS[fact](target) !== undefined),
+      fact,
+    ).toBe(true);
+  }
 });
 
 describe.each(TARGETS.map((target) => [target.id, target] as const))(
@@ -627,6 +701,16 @@ describe.each(TARGETS.map((target) => [target.id, target] as const))(
         // Without the Loom cache's jar a scenario of vanilla's recipes cannot be played here.
         if (scenario.vanilla_data === true && setup.vanilla === undefined) return;
         const problems = playScenario(scenario, files, target, catalogue, setup);
+        const leftOut = factsLeftOut(scenario.name, target);
+        if (leftOut.length > 0) {
+          // Without the fact Try it plays the scenario its own way (B1383c); one that matches
+          // the game anyway does not stand on the fact and leaves STANDS_ON.
+          expect(
+            problems,
+            `${scenario.name} matches on ${target.id} without ${leftOut.join(' and ')}: take it off STANDS_ON`,
+          ).not.toEqual([]);
+          return;
+        }
         const known = (FILE.known ?? []).find(
           (one) =>
             one.scenario === scenario.name &&
