@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { compareBox, expectedOf, SPOTS, TARGET, WELL } from './sample-buildings.ts';
+import { compareBox, expectedOf, SHELL, SPOTS, shellOf, TARGET, WELL } from './sample-buildings.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -84,5 +84,10 @@ describe('the suite', () => {
       'minecraft:the_end',
     ]);
     expect(TARGET).toBe('mc-26.3');
+  });
+
+  it('walls each box in with a block no lava flows through, one block on every side', () => {
+    expect(SHELL).toBe('minecraft:stone');
+    expect(shellOf([38, 64, 38], [42, 68, 42])).toEqual([37, 63, 37, 43, 69, 43]);
   });
 });

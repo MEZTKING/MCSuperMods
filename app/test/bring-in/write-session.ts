@@ -206,7 +206,17 @@ export async function bringInRig(): Promise<BringInRig> {
       return out.sort();
     },
     async dispose() {
-      for (const session of sessions) session.dispose();
+      // An undo puts a removed asset back by moving its bytes out of the trash after the step
+      // (the session queues the move, it does not block the command). Wait for those moves, or
+      // a restore still writing makes removing the folder fail with ENOTEMPTY under load.
+      for (const session of sessions) {
+        let pending: Promise<void>;
+        do {
+          pending = session.flushAssetFiles();
+          await pending;
+        } while (pending !== session.flushAssetFiles());
+        session.dispose();
+      }
       service.dispose();
       for (const jobs of made.splice(0)) await jobs.closeAll();
       await rm(temp, { recursive: true, force: true });

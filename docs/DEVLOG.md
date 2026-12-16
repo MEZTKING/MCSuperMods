@@ -23647,3 +23647,16 @@ Next
 
 **Next**
 - CI's next run of the `engine-mod (1.21.11)` leg; ADR 0158 F15 can name 40 of 40 on both community games steps once CI shows it.
+
+## 2026-12-16 — executor — two load-sensitive checks fixed
+
+**What**
+- CI job `ci`, `@msm/app` tests: `write-add.test.ts`, "reads a structure template brought in as bytes into an element, as one step", failed with `ENOTEMPTY` removing `kept/datapack/data/msm_test/structure` of its temporary mod. The test's last step is an undo that brings the structure asset back; the session puts its bytes back from the asset trash in its queued asset moves (`#syncAssetFiles`), after the command and not awaited by it. The rig's `dispose` disposed the sessions and removed the temporary folder at once, so under load the restore wrote `hut.nbt` while `rm` was emptying that folder. Reproduced by holding that one write back by 10 ms in the rig's file system (fails as on CI); a CPU hog alone did not reproduce it in 8 runs. Fixed in the test rig (`app/test/bring-in/write-session.ts`): `dispose` waits for each session's `flushAssetFiles()` until no move is pending, then disposes it, then removes the folder. The product does not race this way: it never removes an open mod's folder while it closes it, and a restore that finishes after a close writes what the user's undo asked for. With the fix: the held-back write at 5, 10, 15, 20 and 50 ms green; `test/bring-in/` (19 files, 176 tests) five times under six CPU hogs, green each time.
+- Workflow `engine-paper`, "Paper server checks (sample-buildings)": the Nether's box read back held lava where the well has air (3 cells). The suite's world has no fixed seed, and the Nether at (40, 64, 40) sometimes has lava beside the box; the check cleared only the box, so lava next to it flowed into the well's open sides and middle before the save. The Fabric buildings check builds only in a flat Overworld, and the parity GameTest in its own structure, so neither meets the world's own fluids. `tools/run-paper-server/checks/sample-buildings.ts` now walls each box in with one block of stone on every side (`SHELL`, `shellOf`) before clearing it, in all three dimensions; the test file checks the shell's corners. Reproduced by placing lava on netherrack beside the Nether box, one and two blocks out: the old check failed (2 cells of lava for air), the new one passed. The real step, as CI runs it (Paper 26.3 build 273, a fresh world each run, JDK 25): 6 runs, 7 of 7 checks each time.
+- `pnpm lint`, `pnpm typecheck` green.
+
+**Decisions**
+- No fixed seed for the Paper buildings world: the shell makes the check independent of what the world generates there, so it keeps running on fresh land.
+
+**Next**
+- CI's next runs of `ci` and `engine-paper`.

@@ -7,7 +7,8 @@
  * `world/dimensions/minecraft/`.
  *
  * Run on the plain data pack of `fixtures/sample-buildings` (`--datapack`, its `lowered/<target>`
- * folder zipped): the well's function builds it in a cleared box in the Overworld, the Nether and the End, the
+ * folder zipped): the well's function builds it in a cleared box walled in with stone (so no lava of
+ * the world's own flows in) in the Overworld, the Nether and the End, the
  * game saves, and the app's own copy-building job (`readWorldBox` in
  * `app/src/main/copy-building/jobs.ts`) reads each box back, given the world folder and the two
  * folders beside it as main hands them over. Each must hold every block of the well's
@@ -40,6 +41,14 @@ export const SPOTS: readonly { dimension: string; spot: Vec3 }[] = [
   { dimension: 'minecraft:the_nether', spot: [40, 64, 40] },
   { dimension: 'minecraft:the_end', spot: [40, 80, 40] },
 ];
+
+/** What the box is walled in with before it is cleared: a block no fluid flows through. */
+export const SHELL = 'minecraft:stone';
+
+/** The corners of the box grown by one block on every side (the shell, the box inside it). */
+export function shellOf(min: Vec3, max: Vec3): [number, number, number, number, number, number] {
+  return [min[0] - 1, min[1] - 1, min[2] - 1, max[0] + 1, max[1] + 1, max[2] + 1];
+}
 
 /** The target whose Paper server this suite runs on: the only one with Paper (`Target.paper`). */
 export const TARGET = 'mc-26.3';
@@ -161,7 +170,14 @@ export async function sampleBuildings(ctx: CheckContext): Promise<Row[]> {
       `execute in ${dimension} run forceload add ${min[0]} ${min[2]} ${max[0]} ${max[2]}`,
       /chunk/i,
     );
-    // The box is cleared first: where the well has no block, the land (netherrack, end stone) would stay.
+    // A shell of stone one block thick around the box first, then the box cleared: where the well
+    // has no block, the land (netherrack, end stone) would stay, and the world's own lava beside
+    // the box (the Nether's, on a seed that has some there) would flow into the well's air before
+    // the save is read (CI, 2026-12-16). The shell keeps the check on MSM's placing.
+    await c.ask(
+      `execute in ${dimension} run fill ${shellOf(min, max).join(' ')} ${SHELL}`,
+      /fill|No blocks|Successfully/i,
+    );
     await c.ask(
       `execute in ${dimension} run fill ${min.join(' ')} ${max.join(' ')} minecraft:air`,
       /fill|No blocks|Successfully/i,
