@@ -24126,3 +24126,16 @@ Next
 **Next**
 - Ask the user whether they agree to Bedrock Dedicated Server's terms for a local check in the scratchpad (BPQ11); run wave P0 (B1426, B1427), then fold the spike (B1428) before wave P1.
 - ADR 0161's plan should start by measuring the renderer's room (101,226 bytes left after this plan) and trim or ask for an ADR 0126 amendment with numbers.
+
+## 2026-12-16 — executor — B1426: the Bedrock projects spike
+
+**What**
+- `docs/reference/spikes/b1426/` (README, `measured.json`, `library-fit.json`, `left-out-parts.json`, `spike-src/`) and a line in the spikes' README: BPQ1 to BPQ13 of ADR 0160 answered offline from MSM's own code and exports, the targets' Bedrock facts, `@minecraft/bedrock-schemas` 1.26.60 (MIT) and Microsoft's and Mojang's public pages read on the day.
+- Measured: of 2,004 left-out parts of lowering kinds in the library, 1,180 can name their place by a literal or a loop index, 176 through the reference that caused them, 548 are the element's name, 60 sit inside a structure template and 40 name several fields at once; a whole project's plan takes 2 to 6 ms for 300 elements (the ground 300 ms cold); the library's fit is 73 with nothing left out on both targets (5 whole, 68 with changes, 28 of those only names); the sample's 39 text files all come back byte for byte as text; Bedrock's component shapes in a compact form are 23 KB a target.
+- No Bedrock software was downloaded or run: Bedrock Dedicated Server (Linux 1.26.71.1 listed today) needs the user's agreement to the EULA and privacy policy, and so does Creator Tools' `mct validate` (`mct eula`).
+
+**Decisions**
+- Recommended for the fold: D-b confirmed with a Bedrock namespace rule; no per-element re-plan (a throttle, the ground loaded at open, asset reads cached); MSM's own add-on comes back as Bedrock files of your own, not as its elements; B1433 needs about 1,500 bytes of first paint and owns the kinds' schema files; B1429's `app.asar` share 50 KB; the marks lazy; five new Bedrock starters; B1441 to reserve B1445 until the user agrees.
+
+**Next**
+- The fold B1428 reads the README's "What it changes"; the user's agreement to Bedrock Dedicated Server's terms, if given, goes in `docs/HANDOFF.md` before B1441 or B1445 runs.

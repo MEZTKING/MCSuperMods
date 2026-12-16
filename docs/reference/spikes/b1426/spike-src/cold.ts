@@ -1,0 +1,17 @@
+const t0 = performance.now();
+const { plan } = await import('@msm/exporters/bedrock-addon');
+const { gather, targetAddon } = await import('../check-bedrock-addon/gather.ts');
+const { readProject, SAMPLE_FOLDER } = await import('../check-bedrock-addon/sample.ts');
+const t1 = performance.now();
+const project = await readProject(SAMPLE_FOLDER);
+const t2 = performance.now();
+const addon = await targetAddon(process.argv[2] ?? 'mc-26.4');
+const t3 = performance.now();
+const g = await gather(project, addon);
+const t4 = performance.now();
+plan(g.input);
+const t5 = performance.now();
+const g2 = await gather(project, addon); plan(g2.input);
+const t6 = performance.now();
+const r = (a: number, b: number) => Math.round(b - a);
+console.log(JSON.stringify({ importModulesMs: r(t0, t1), readProjectMs: r(t1, t2), loadGroundMs: r(t2, t3), firstGatherMs: r(t3, t4), firstPlanMs: r(t4, t5), secondGatherAndPlanMs: r(t5, t6) }));

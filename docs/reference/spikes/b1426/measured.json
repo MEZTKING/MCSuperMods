@@ -1,0 +1,403 @@
+{
+ "note": "B1426 measurements on 2026-12-16 at 2ca2e91f, Node 22 on the cloud machine (not Electron); see README.md for the method.",
+ "planning": {
+  "mc-26.3": {
+   "loadGroundColdMs": 272.5,
+   "sample": {
+    "elements": 33,
+    "gatherMs": 2.5,
+    "firstPlanMs": 6.1,
+    "warmPlanMedianMs": 2
+   },
+   "big": {
+    "elements": 300,
+    "kinds": 18,
+    "namespaces": 17,
+    "planned": {
+     "goes": 54,
+     "changes": 52,
+     "leftOut": 112
+    },
+    "firstGatherMs": 8.7,
+    "warmGatherMedianMs": 8.5,
+    "firstPlanMs": 4.8,
+    "warmPlanMedianMs": 3.9,
+    "warmPlanMaxMs": 5.8,
+    "structuredCloneBytes": 176275,
+    "serialiseMs": 0.8,
+    "jsonBytes": 182726,
+    "assetBytes": 23735
+   },
+   "libraryFits": {
+    "empty": 7,
+    "none": 190,
+    "partly": 147,
+    "whole": 5,
+    "changes": 68
+   },
+   "leftOutPartsNamed": 2156
+  },
+  "mc-26.4": {
+   "loadGroundColdMs": 318.6,
+   "sample": {
+    "elements": 33,
+    "gatherMs": 1.5,
+    "firstPlanMs": 1.4,
+    "warmPlanMedianMs": 1.1
+   },
+   "big": {
+    "elements": 300,
+    "kinds": 18,
+    "namespaces": 17,
+    "planned": {
+     "goes": 54,
+     "changes": 52,
+     "leftOut": 112
+    },
+    "firstGatherMs": 5.7,
+    "warmGatherMedianMs": 5.1,
+    "firstPlanMs": 3.3,
+    "warmPlanMedianMs": 2.4,
+    "warmPlanMaxMs": 3.9,
+    "structuredCloneBytes": 176275,
+    "serialiseMs": 0.5,
+    "jsonBytes": 182726,
+    "assetBytes": 23735
+   },
+   "libraryFits": {
+    "empty": 7,
+    "none": 191,
+    "partly": 147,
+    "whole": 5,
+    "changes": 68
+   },
+   "leftOutPartsNamed": 2157
+  }
+ },
+ "roundTrip": {
+  "mc-26.3": {
+   "files": 59,
+   "origins": 58,
+   "leftOutParts": 16,
+   "elements": 33,
+   "planned": {
+    "goes": 17,
+    "changes": 8
+   },
+   "summary": {
+    "behaviour blocks <- element:msm:block text": 7,
+    "behaviour entities <- element:msm:entity text": 1,
+    "behaviour functions <- element:minecraft:function text": 2,
+    "behaviour functions <- element:minecraft:tag/function text": 1,
+    "behaviour items <- element:msm:item text": 3,
+    "behaviour loot_tables <- element:minecraft:loot_table text": 2,
+    "behaviour manifest.json <- {\"msm\":\"manifest\"} text": 1,
+    "behaviour pack_icon.png <- {\"msm\":\"icon\"} binary": 1,
+    "behaviour recipes <- element:minecraft:recipe text": 3,
+    "behaviour spawn_rules <- element:msm:entity text": 1,
+    "behaviour structures <- element:minecraft:structure_template binary": 1,
+    "behaviour texts <- {\"msm\":\"texts\"} text": 3,
+    "resources animation_controllers <- element:msm:entity text": 1,
+    "resources animations <- element:msm:animation text": 1,
+    "resources entity <- element:msm:entity text": 1,
+    "resources manifest.json <- {\"msm\":\"manifest\"} text": 1,
+    "resources models <- element:msm:block text": 2,
+    "resources models <- element:msm:geo_model text": 1,
+    "resources pack_icon.png <- {\"msm\":\"icon\"} binary": 1,
+    "resources sounds.json <- {\"msm\":\"list\"} text": 1,
+    "resources sounds <- asset binary": 1,
+    "resources sounds <- {\"msm\":\"list\"} text": 1,
+    "resources texts <- {\"msm\":\"texts\"} text": 3,
+    "resources textures <- asset binary": 15,
+    "resources textures <- {\"msm\":\"list\"} text": 3
+   },
+   "originKeys": [
+    "element",
+    "msm",
+    "asset"
+   ]
+  },
+  "mc-26.4": {
+   "files": 59,
+   "origins": 58,
+   "leftOutParts": 16,
+   "elements": 33,
+   "planned": {
+    "goes": 17,
+    "changes": 8
+   },
+   "summary": {
+    "behaviour blocks <- element:msm:block text": 7,
+    "behaviour entities <- element:msm:entity text": 1,
+    "behaviour functions <- element:minecraft:function text": 2,
+    "behaviour functions <- element:minecraft:tag/function text": 1,
+    "behaviour items <- element:msm:item text": 3,
+    "behaviour loot_tables <- element:minecraft:loot_table text": 2,
+    "behaviour manifest.json <- {\"msm\":\"manifest\"} text": 1,
+    "behaviour pack_icon.png <- {\"msm\":\"icon\"} binary": 1,
+    "behaviour recipes <- element:minecraft:recipe text": 3,
+    "behaviour spawn_rules <- element:msm:entity text": 1,
+    "behaviour structures <- element:minecraft:structure_template binary": 1,
+    "behaviour texts <- {\"msm\":\"texts\"} text": 3,
+    "resources animation_controllers <- element:msm:entity text": 1,
+    "resources animations <- element:msm:animation text": 1,
+    "resources entity <- element:msm:entity text": 1,
+    "resources manifest.json <- {\"msm\":\"manifest\"} text": 1,
+    "resources models <- element:msm:block text": 2,
+    "resources models <- element:msm:geo_model text": 1,
+    "resources pack_icon.png <- {\"msm\":\"icon\"} binary": 1,
+    "resources sounds.json <- {\"msm\":\"list\"} text": 1,
+    "resources sounds <- asset binary": 1,
+    "resources sounds <- {\"msm\":\"list\"} text": 1,
+    "resources texts <- {\"msm\":\"texts\"} text": 3,
+    "resources textures <- asset binary": 15,
+    "resources textures <- {\"msm\":\"list\"} text": 3
+   },
+   "originKeys": [
+    "element",
+    "msm",
+    "asset"
+   ]
+  }
+ },
+ "libraryFilesMc264": {
+  "behaviour (root) .json": {
+   "files": 418,
+   "bytes": 299706,
+   "max": 717,
+   "entries": 418
+  },
+  "behaviour (root) .png": {
+   "files": 418,
+   "bytes": 156332,
+   "max": 374,
+   "entries": 418
+  },
+  "behaviour blocks .json": {
+   "files": 105,
+   "bytes": 139755,
+   "max": 3535,
+   "entries": 39
+  },
+  "behaviour entities .json": {
+   "files": 39,
+   "bytes": 53048,
+   "max": 1901,
+   "entries": 39
+  },
+  "behaviour functions .json": {
+   "files": 2,
+   "bytes": 90,
+   "max": 45,
+   "entries": 2
+  },
+  "behaviour functions .mcfunction": {
+   "files": 40,
+   "bytes": 16706,
+   "max": 5906,
+   "entries": 25
+  },
+  "behaviour items .json": {
+   "files": 64,
+   "bytes": 34932,
+   "max": 775,
+   "entries": 40
+  },
+  "behaviour loot_tables .json": {
+   "files": 40,
+   "bytes": 53922,
+   "max": 4621,
+   "entries": 30
+  },
+  "behaviour recipes .json": {
+   "files": 144,
+   "bytes": 68393,
+   "max": 612,
+   "entries": 45
+  },
+  "behaviour spawn_rules .json": {
+   "files": 6,
+   "bytes": 5210,
+   "max": 943,
+   "entries": 6
+  },
+  "behaviour structures .mcstructure": {
+   "files": 90,
+   "bytes": 2195186,
+   "max": 119182,
+   "entries": 78
+  },
+  "behaviour texts .json": {
+   "files": 418,
+   "bytes": 5852,
+   "max": 14,
+   "entries": 418
+  },
+  "behaviour texts .lang": {
+   "files": 418,
+   "bytes": 81216,
+   "max": 484,
+   "entries": 418
+  },
+  "resources (root) .json": {
+   "files": 418,
+   "bytes": 239096,
+   "max": 572,
+   "entries": 418
+  },
+  "resources (root) .png": {
+   "files": 418,
+   "bytes": 156332,
+   "max": 374,
+   "entries": 418
+  },
+  "resources animation_controllers .animation_controllers.json": {
+   "files": 39,
+   "bytes": 24328,
+   "max": 632,
+   "entries": 39
+  },
+  "resources animations .animation.json": {
+   "files": 39,
+   "bytes": 232165,
+   "max": 9537,
+   "entries": 39
+  },
+  "resources entity .entity.json": {
+   "files": 39,
+   "bytes": 34617,
+   "max": 948,
+   "entries": 39
+  },
+  "resources models .geo.json": {
+   "files": 76,
+   "bytes": 288871,
+   "max": 10164,
+   "entries": 57
+  },
+  "resources texts .json": {
+   "files": 418,
+   "bytes": 5852,
+   "max": 14,
+   "entries": 418
+  },
+  "resources texts .lang": {
+   "files": 418,
+   "bytes": 95358,
+   "max": 1952,
+   "entries": 418
+  },
+  "resources textures .json": {
+   "files": 112,
+   "bytes": 35682,
+   "max": 1420,
+   "entries": 100
+  },
+  "resources textures .png": {
+   "files": 227,
+   "bytes": 119218,
+   "max": 1703,
+   "entries": 102
+  }
+ },
+ "coldProcess": {
+  "note": "A fresh Node process each run, the sample only; importModules is TypeScript loaded through the workspace hooks, not a bundle, so it is not the app\u2019s figure",
+  "runs": [
+   {
+    "target": "mc-26.4",
+    "importModulesMs": 1378,
+    "readProjectMs": 39,
+    "loadGroundMs": 311,
+    "firstGatherMs": 30,
+    "firstPlanMs": 17,
+    "secondGatherAndPlanMs": 10
+   },
+   {
+    "target": "mc-26.4",
+    "importModulesMs": 1424,
+    "readProjectMs": 35,
+    "loadGroundMs": 318,
+    "firstGatherMs": 35,
+    "firstPlanMs": 18,
+    "secondGatherAndPlanMs": 10
+   },
+   {
+    "target": "mc-26.4",
+    "importModulesMs": 1309,
+    "readProjectMs": 38,
+    "loadGroundMs": 300,
+    "firstGatherMs": 36,
+    "firstPlanMs": 18,
+    "secondGatherAndPlanMs": 13
+   },
+   {
+    "target": "mc-26.3",
+    "importModulesMs": 1435,
+    "readProjectMs": 41,
+    "loadGroundMs": 302,
+    "firstGatherMs": 36,
+    "firstPlanMs": 23,
+    "secondGatherAndPlanMs": 11
+   }
+  ]
+ },
+ "componentShapes": {
+  "source": "@minecraft/bedrock-schemas 1.26.60 (MIT), forms/block/components (dataVersion 1.26.60), forms/item/item_components (1.26.50), forms/entity/entity_component_definitions (1.26.60)",
+  "blocks": {
+   "components": 53,
+   "withFields": 30,
+   "fields": 69
+  },
+  "items": {
+   "components": 44,
+   "withFields": 43,
+   "fields": 91
+  },
+  "entities": {
+   "components": 411,
+   "goals": 181,
+   "withFields": 384,
+   "fields": 2051
+  },
+  "bytesPerTarget": {
+   "everythingOneLevelDeep": 294261,
+   "everythingGzip": 24832,
+   "namesOnly": 15275,
+   "blocksAndItemsWithFields": 21946,
+   "blocksAndItemsFieldsEnumsUpTo12": 11286,
+   "entityNamesOnly": 12736,
+   "recommended": 23064,
+   "recommendedGzip": 5125
+  }
+ },
+ "sizes": {
+  "esbuildMinifiedNoMsmImports": {
+   "pluginIndex": {
+    "blocks-items": 322063,
+    "datapack": 67737,
+    "entities": 113516,
+    "models-anim": 13255,
+    "resourcepack": 23301,
+    "structures": 181013,
+    "controls": 17647
+   },
+   "pluginBedrockChunk": {
+    "blocks-items": 70299,
+    "datapack": 11819,
+    "entities": 12876,
+    "models-anim": 2210,
+    "resourcepack": 4917,
+    "structures": 3215
+   },
+   "scratchBedrockPluginIndex": 1392,
+   "scratchBedrockPluginIndexGzip": 668,
+   "scratchBedrockLowering": 610,
+   "scratchFieldNotes": 1303
+  },
+  "marksJson": {
+   "bothTargetsCompact": 4647,
+   "bothTargetsPretty": 5729,
+   "gzip": 710
+  }
+ }
+}

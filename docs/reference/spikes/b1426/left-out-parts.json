@@ -1,0 +1,782 @@
+{
+ "note": "Every left-out part the library names on mc-26.3 and mc-26.4 together (counts are occurrences over both targets), grouped by kind and part with ids and numbers folded, and the place in the element data it could point at (B1426, BPQ1).",
+ "classes": {
+  "whole": 934,
+  "no-lowering": 1375,
+  "name": 548,
+  "loop": 90,
+  "literal": 1090,
+  "ref": 176,
+  "binary": 60,
+  "split": 40
+ },
+ "rows": [
+  {
+   "kind": "minecraft:lang",
+   "part": "(whole)",
+   "reasons": [
+    "minecraft-content"
+   ],
+   "count": 8,
+   "class": "whole",
+   "at": ""
+  },
+  {
+   "kind": "minecraft:tag/function",
+   "part": "(whole)",
+   "reasons": [
+    "no-twin"
+   ],
+   "count": 78,
+   "class": "whole",
+   "at": ""
+  },
+  {
+   "kind": "minecraft:loot_table",
+   "part": "its name on Bedrock",
+   "reasons": [
+    "identifier-changed"
+   ],
+   "count": 70,
+   "class": "name",
+   "at": "(the id; section \"name\")"
+  },
+  {
+   "kind": "minecraft:loot_table",
+   "part": "pool N",
+   "reasons": [
+    "no-twin"
+   ],
+   "count": 18,
+   "class": "loop",
+   "at": "/pools/0"
+  },
+  {
+   "kind": "minecraft:recipe",
+   "part": "its cooking time and experience",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 24,
+   "class": "literal",
+   "at": "/cookingtime"
+  },
+  {
+   "kind": "msm:block",
+   "part": "its sounds",
+   "reasons": [
+    "not-checked"
+   ],
+   "count": 210,
+   "class": "literal",
+   "at": "/sound_type"
+  },
+  {
+   "kind": "msm:block",
+   "part": "its tool",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 194,
+   "class": "literal",
+   "at": "/components/msm:breakable/tool"
+  },
+  {
+   "kind": "msm:item",
+   "part": "its mining speed",
+   "reasons": [
+    "not-checked"
+   ],
+   "count": 16,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "msm:item",
+   "part": "its look when worn",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 18,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "msm:item",
+   "part": "its toughness",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 16,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "minecraft:recipe",
+   "part": "(whole)",
+   "reasons": [
+    "missing-name",
+    "no-component",
+    "no-twin"
+   ],
+   "count": 314,
+   "class": "whole",
+   "at": ""
+  },
+  {
+   "kind": "minecraft:recipe",
+   "part": "its choices of item",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/ingredient"
+  },
+  {
+   "kind": "msm:block",
+   "part": "(whole)",
+   "reasons": [
+    "needs-code",
+    "not-checked"
+   ],
+   "count": 388,
+   "class": "whole",
+   "at": ""
+  },
+  {
+   "kind": "msm:block",
+   "part": "stripping it with an axe",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/components/msm:strippable"
+  },
+  {
+   "kind": "msm:block",
+   "part": "its double slab",
+   "reasons": [
+    "block-state"
+   ],
+   "count": 44,
+   "class": "literal",
+   "at": "/type"
+  },
+  {
+   "kind": "msm:item",
+   "part": "composting it",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 2,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "msm:block",
+   "part": "its ageing",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 40,
+   "class": "literal",
+   "at": "/components/msm:weathering"
+  },
+  {
+   "kind": "msm:block",
+   "part": "scraping it back a stage with an axe",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 40,
+   "class": "literal",
+   "at": "/components/msm:weathering"
+  },
+  {
+   "kind": "msm:block",
+   "part": "waxing it with honeycomb",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 40,
+   "class": "literal",
+   "at": "/components/msm:waxable"
+  },
+  {
+   "kind": "msm:item",
+   "part": "its special attack",
+   "reasons": [
+    "needs-code"
+   ],
+   "count": 4,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "msm:item",
+   "part": "its effects",
+   "reasons": [
+    "needs-code"
+   ],
+   "count": 10,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "msm:item",
+   "part": "saving its holder from death",
+   "reasons": [
+    "needs-code"
+   ],
+   "count": 4,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "msm:item",
+   "part": "(whole)",
+   "reasons": [
+    "needs-code",
+    "no-runtime",
+    "not-checked"
+   ],
+   "count": 34,
+   "class": "whole",
+   "at": ""
+  },
+  {
+   "kind": "msm:block",
+   "part": "its particles",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 4,
+   "class": "literal",
+   "at": "/components/msm:ambient_particles"
+  },
+  {
+   "kind": "minecraft:function",
+   "part": "(whole)",
+   "reasons": [
+    "macro",
+    "no-command",
+    "not-checked"
+   ],
+   "count": 102,
+   "class": "whole",
+   "at": ""
+  },
+  {
+   "kind": "minecraft:function",
+   "part": "line N",
+   "reasons": [
+    "macro",
+    "missing-name",
+    "no-command",
+    "not-checked"
+   ],
+   "count": 176,
+   "class": "ref",
+   "at": "/lines/1"
+  },
+  {
+   "kind": "minecraft:sounds",
+   "part": "(whole)",
+   "reasons": [
+    "not-checked"
+   ],
+   "count": 10,
+   "class": "whole",
+   "at": ""
+  },
+  {
+   "kind": "msm:item",
+   "part": "its vanilla components",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "minecraft:function",
+   "part": "its name on Bedrock",
+   "reasons": [
+    "identifier-changed"
+   ],
+   "count": 120,
+   "class": "name",
+   "at": "(the id; section \"name\")"
+  },
+  {
+   "kind": "msm:item",
+   "part": "what it does when used",
+   "reasons": [
+    "no-runtime"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  },
+  {
+   "kind": "minecraft:structure_template",
+   "part": "its name on Bedrock",
+   "reasons": [
+    "identifier-changed"
+   ],
+   "count": 170,
+   "class": "name",
+   "at": "(the id; section \"name\")"
+  },
+  {
+   "kind": "minecraft:structure_template",
+   "part": "what its blocks hold",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 50,
+   "class": "binary",
+   "at": "(inside the template; the field naming its file)"
+  },
+  {
+   "kind": "msm:animation",
+   "part": "its name on Bedrock",
+   "reasons": [
+    "identifier-changed"
+   ],
+   "count": 78,
+   "class": "name",
+   "at": "(the id; section \"name\")"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its attack animation",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 60,
+   "class": "literal",
+   "at": "/components/msm:animated_model/<role>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its events",
+   "reasons": [
+    "no-runtime"
+   ],
+   "count": 12,
+   "class": "literal",
+   "at": "/events"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its spawn rule",
+   "reasons": [
+    "java-only",
+    "no-component",
+    "not-checked",
+    "not-yet"
+   ],
+   "count": 36,
+   "class": "literal",
+   "at": "/spawn"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "spawning in <id>",
+   "reasons": [
+    "java-only",
+    "not-checked"
+   ],
+   "count": 28,
+   "class": "loop",
+   "at": "/spawn/biomes/<index>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "the goal \"…\"'s fighting back",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 20,
+   "class": "loop",
+   "at": "/components/msm:ai_goals/goals/<index>"
+  },
+  {
+   "kind": "msm:geo_model",
+   "part": "its name on Bedrock",
+   "reasons": [
+    "identifier-changed"
+   ],
+   "count": 102,
+   "class": "name",
+   "at": "(the id; section \"name\")"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its babies growing up",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 10,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its shoot animation",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 48,
+   "class": "literal",
+   "at": "/components/msm:animated_model/<role>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its sit animation",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 44,
+   "class": "literal",
+   "at": "/components/msm:animated_model/<role>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its swim animation",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 24,
+   "class": "literal",
+   "at": "/components/msm:animated_model/<role>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "sitting, following and defending once tamed",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 10,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "spawning only on grass",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 10,
+   "class": "literal",
+   "at": "/spawn"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its settings …",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 40,
+   "class": "split",
+   "at": "/components/msm:movement/<field> (one part names several fields)"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "steering it with a saddle",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 12,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its trader",
+   "reasons": [
+    "java-only"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its fly animation",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 12,
+   "class": "literal",
+   "at": "/components/msm:animated_model/<role>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "moving by \"…\" (it walks instead)",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 22,
+   "class": "literal",
+   "at": "/components/msm:movement/mode"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its boss bar",
+   "reasons": [
+    "no-runtime"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:block",
+   "part": "what it does when stepped on",
+   "reasons": [
+    "no-runtime"
+   ],
+   "count": 4,
+   "class": "literal",
+   "at": "/components/msm:on_step"
+  },
+  {
+   "kind": "msm:block",
+   "part": "its creative tab",
+   "reasons": [
+    "no-twin"
+   ],
+   "count": 6,
+   "class": "literal",
+   "at": "/item/creative_tab"
+  },
+  {
+   "kind": "minecraft:recipe",
+   "part": "its name on Bedrock",
+   "reasons": [
+    "identifier-changed"
+   ],
+   "count": 8,
+   "class": "name",
+   "at": "(the id; section \"name\")"
+  },
+  {
+   "kind": "minecraft:lang",
+   "part": "the line …",
+   "reasons": [
+    "minecraft-content"
+   ],
+   "count": 2,
+   "class": "literal",
+   "at": "/<key>"
+  },
+  {
+   "kind": "msm:block",
+   "part": "its redstone",
+   "reasons": [
+    "no-runtime"
+   ],
+   "count": 4,
+   "class": "literal",
+   "at": "/components/msm:redstone"
+  },
+  {
+   "kind": "msm:block",
+   "part": "what it does when used",
+   "reasons": [
+    "no-runtime"
+   ],
+   "count": 4,
+   "class": "literal",
+   "at": "/components/msm:on_interact"
+  },
+  {
+   "kind": "msm:block",
+   "part": "its item",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 2,
+   "class": "literal",
+   "at": "/item"
+  },
+  {
+   "kind": "minecraft:structure_template",
+   "part": "its blocks of <id>",
+   "reasons": [
+    "missing-name",
+    "not-yet"
+   ],
+   "count": 8,
+   "class": "binary",
+   "at": "(inside the template; the field naming its file)"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "the goal \"…\"",
+   "reasons": [
+    "missing-name",
+    "no-twin",
+    "not-yet"
+   ],
+   "count": 14,
+   "class": "loop",
+   "at": "/components/msm:ai_goals/goals/<index>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "the goal \"…\" on <id>",
+   "reasons": [
+    "not-checked"
+   ],
+   "count": 4,
+   "class": "loop",
+   "at": "/components/msm:ai_goals/goals/<index>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its variants",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 6,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its ranged attack",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its bucketable",
+   "reasons": [
+    "no-runtime"
+   ],
+   "count": 4,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "the goal \"…\"'s below health, ticks",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 2,
+   "class": "loop",
+   "at": "/components/msm:ai_goals/goals/<index>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its shoulder riding",
+   "reasons": [
+    "no-runtime"
+   ],
+   "count": 2,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "the goal \"…\"'s note blocks, range",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 2,
+   "class": "loop",
+   "at": "/components/msm:ai_goals/goals/<index>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "the goal \"…\"'s from ground, item, loot table, ticks",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 2,
+   "class": "loop",
+   "at": "/components/msm:ai_goals/goals/<index>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its held items",
+   "reasons": [
+    "not-yet"
+   ],
+   "count": 2,
+   "class": "literal",
+   "at": "/components/msm:<component>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its ambient sound <id>",
+   "reasons": [
+    "not-checked"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/sounds/<event>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its death sound <id>",
+   "reasons": [
+    "not-checked"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/sounds/<event>"
+  },
+  {
+   "kind": "msm:entity",
+   "part": "its hurt sound <id>",
+   "reasons": [
+    "not-checked"
+   ],
+   "count": 8,
+   "class": "literal",
+   "at": "/sounds/<event>"
+  },
+  {
+   "kind": "msm:block",
+   "part": "its outline",
+   "reasons": [
+    "no-component"
+   ],
+   "count": 6,
+   "class": "literal",
+   "at": "/shape"
+  },
+  {
+   "kind": "minecraft:structure_template",
+   "part": "its entities",
+   "reasons": [
+    "structure-entity"
+   ],
+   "count": 2,
+   "class": "binary",
+   "at": "(inside the template; the field naming its file)"
+  },
+  {
+   "kind": "msm:item",
+   "part": "its armour points",
+   "reasons": [
+    "not-checked"
+   ],
+   "count": 2,
+   "class": "literal",
+   "at": "/components/<the component the table names>"
+  }
+ ]
+}
