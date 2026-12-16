@@ -873,10 +873,7 @@ public final class ModColumnPlantBlock {
             return fields;
         }
 
-        /**
-         * Vanilla's cactus rule, always our own: vanilla's {@code canSurvive} lets a cactus stand on itself only as
-         * {@code Blocks.CACTUS} on 1.21.11 (as {@code this} on 26.x), so a project cactus could not grow there.
-         */
+        /** Vanilla's cactus rule, always our own, so a project cactus stands on itself as vanilla's does. */
         @Override
         protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
             for (Direction side : Direction.Plane.HORIZONTAL) {
