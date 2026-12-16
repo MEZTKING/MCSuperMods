@@ -61,8 +61,12 @@ export function fabricModJson(element: Element, target: Target): JsonObject {
 
 /**
  * Lowers an `msm:mod` element to `fabric.mod.json` in layer `msm`. The file has no schema; the
- * content-jar exporter adds `jars` when it nests the runtime.
+ * content-jar exporter adds `jars` when it nests the runtime. On a target without Fabric facts
+ * (an older version until B1382, ADR 0158 D2) there is no mod jar to describe, so it lowers to no
+ * file: the vanilla packs of the project still export, and the content jar exporter says in words
+ * that no mod jar can be built there (`export.no-fabric-target`).
  */
 export function lowerMod(element: Element, target: Target): OutputFile[] {
+  if (target.fabric === undefined) return [];
   return [{ path: FABRIC_MOD_JSON, contents: fabricModJson(element, target), layer: 'msm' }];
 }

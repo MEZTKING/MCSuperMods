@@ -304,12 +304,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 
     it('names only tags the target has, the soils as its plant facts', async () => {
       const { registries } = await indexesFor(bundle);
-      for (const tag of [CLIMBABLE_TAG, ...BERRIES_PLANT_TAGS, ...BAMBOO_BLOCK_TAGS]) {
+      for (const tag of [CLIMBABLE_TAG, ...BERRIES_PLANT_TAGS]) {
         expect(registries.has('tag/block', `minecraft:${tag}`), tag).toBe(true);
       }
+      // The soil tags are the plant facts' (ADR 0103 D5); a target without them (an older
+      // version, where a soil is the game's code, ADR 0158 D9) has no bamboo soil tag to join.
       const soils = bundle.target.blocks?.plantSoils;
-      expect(soils?.bamboo).toBe(`minecraft:${BAMBOO_BLOCK_TAGS[0]}`);
-      expect(soils?.caveVines).toBe(`minecraft:${BERRIES_PLANT_TAGS[1]}`);
+      if (soils !== undefined) {
+        expect(registries.has('tag/block', `minecraft:${BAMBOO_BLOCK_TAGS[0]}`)).toBe(true);
+        expect(soils.bamboo).toBe(`minecraft:${BAMBOO_BLOCK_TAGS[0]}`);
+        expect(soils.caveVines).toBe(`minecraft:${BERRIES_PLANT_TAGS[1]}`);
+      }
       for (const plant of SAMPLES) {
         for (const file of await lower(plant, bundle)) {
           const match = /^data\/minecraft\/tags\/(block|item)\/(.+)\.json$/.exec(file.path);

@@ -3,7 +3,6 @@
     "replace": false,
     "values": [
       "minecraft:flower_default",
-      "#minecraft:can_spawn_from_bone_meal",
       "#example:others",
       {
         "id": "minecraft:flower_default",

@@ -259,11 +259,27 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       context = await contextFor(bundle, project);
     });
 
-    async function exportZip(exporter: Exporter): Promise<Uint8Array> {
+    // An older version (ADR 0158, B1394): the brewing recipe made as data is refused in words,
+    // so its export is the sample without it, as the user makes it after reading the sentence;
+    // the trade and its tag lower to nothing there (the folder is 26.x's), and the wolf's baby
+    // look is left out with a warning.
+    const older = target.support === 'older';
+    const LEFT_OUT_ON_OLDER = [`${NAMESPACE}:brew_luck`];
+    const hasTrades =
+      data.villager_trade !== undefined && target.folders.dataSince?.villager_trade !== undefined;
+
+    async function runSample(exporter: Exporter, leaveOut: readonly string[] = []) {
       const { project, registry } = await loadSample();
+      const kept = {
+        ...project,
+        namespaces: project.namespaces.map((namespace) => ({
+          ...namespace,
+          elements: namespace.elements.filter((element) => !leaveOut.includes(element.id)),
+        })),
+      };
       const sink = createZipSink();
       const report = await runExport({
-        project,
+        project: kept,
         registry,
         target,
         schemaIndex: context.schemaIndex,
@@ -289,13 +305,48 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           );
         },
       });
+      return { report, sink };
+    }
+
+    async function exportZip(exporter: Exporter): Promise<Uint8Array> {
+      const { report, sink } = await runSample(exporter, older ? LEFT_OUT_ON_OLDER : []);
       // Zero errors and zero warnings: no unknown ids, no command problems. Only the info
-      // that the other pack's layer was left out remains.
-      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
-      expect(report.problems.map((problem) => problem.code)).toEqual(['export.layer-skipped']);
+      // that the other pack's layer was left out remains (and, on an older version, the
+      // warning that the wolf's baby look is left out).
+      expect(
+        report.problems
+          .filter((problem) => problem.severity !== 'info')
+          .map((problem) => [problem.code, problem.elementId]),
+      ).toEqual(older ? [['older-target.dropped', `${NAMESPACE}:frost`]] : []);
+      expect(
+        report.problems
+          .filter((problem) => problem.severity === 'info')
+          .map((problem) => problem.code),
+      ).toEqual(['export.layer-skipped']);
       expect(report.ok).toBe(true);
       return sink.finish();
     }
+
+    it.runIf(older)(
+      'refuses the brewing recipe made as data in words, and nothing else',
+      async () => {
+        for (const exporter of [dataPackExporter, resourcePackExporter]) {
+          const { report } = await runSample(exporter);
+          expect(
+            report.problems
+              .filter((problem) => problem.severity === 'error')
+              .map((problem) => [problem.code, problem.elementId, problem.message]),
+          ).toEqual([
+            [
+              'older-target.refused',
+              `${NAMESPACE}:brew_luck`,
+              `A brewing recipe made as data (${target.mcVersion} brews only what the game knows) is not on this older version of Minecraft (${target.mcVersion}), so this part cannot come and is left out of the mod.`,
+            ],
+          ]);
+          expect(report.ok).toBe(false);
+        }
+      },
+    );
 
     it('checks every function with zero problems', async () => {
       const { project } = await loadSample();
@@ -329,17 +380,21 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           `${ns}/${data.item_modifier}/bonus_count.json`,
           `${ns}/${data.loot_table}/chests/ruby_vault.json`,
           `${ns}/${data.predicate}/is_sneaking.json`,
-          `${ns}/${data.recipe}/brew_luck.json`,
+          ...(older ? [] : [`${ns}/${data.recipe}/brew_luck.json`]),
           `${ns}/${data.recipe}/frost_call_goat_horn.json`,
           `${ns}/${data.recipe}/glowstone_from_gems.json`,
           `${ns}/${data.recipe}/leather_from_rotten_flesh.json`,
           `${ns}/${data.recipe}/ruby_block.json`,
           `${ns}/${data.tags}/item/gems.json`,
-          `${ns}/${data.villager_trade}/fletcher/1/emerald_spectral_arrow.json`,
+          ...(hasTrades
+            ? [
+                `${ns}/${data.villager_trade}/fletcher/1/emerald_spectral_arrow.json`,
+                `data/minecraft/${data.tags}/${data.villager_trade}/fletcher/level_1.json`,
+              ]
+            : []),
           `${ns}/${data.wolf_variant}/frost.json`,
           `data/minecraft/${data.tags}/function/load.json`,
           `data/minecraft/${data.tags}/${data.instrument}/regular_goat_horns.json`,
-          `data/minecraft/${data.tags}/${data.villager_trade}/fletcher/level_1.json`,
           'msm.export.json',
           'pack.mcmeta',
         ].sort(),
@@ -352,11 +407,15 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       });
       // The trade joins vanilla's novice fletcher tag: no replace, so the vanilla trades stay
       // (ADR 0060 D5).
-      expect(
-        JSON.parse(
-          decode(files[`data/minecraft/${data.tags}/${data.villager_trade}/fletcher/level_1.json`]),
-        ),
-      ).toEqual({ values: [`${NAMESPACE}:fletcher/1/emerald_spectral_arrow`] });
+      if (hasTrades) {
+        expect(
+          JSON.parse(
+            decode(
+              files[`data/minecraft/${data.tags}/${data.villager_trade}/fletcher/level_1.json`],
+            ),
+          ),
+        ).toEqual({ values: [`${NAMESPACE}:fletcher/1/emerald_spectral_arrow`] });
+      }
       // The goat horn call joins vanilla's regular horns, so goats drop it too.
       expect(
         JSON.parse(
@@ -365,12 +424,20 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       ).toEqual({ values: [`${NAMESPACE}:frost_call`] });
       // The brewing recipe names vanilla potions only, so a vanilla pack loads it (a recipe
       // naming an unregistered potion would fail the whole data pack, ADR 0063 P8).
-      const brewing = decode(files[`${ns}/${data.recipe}/brew_luck.json`]);
-      expect(brewing).toContain('"minecraft:brewing"');
-      expect([...brewing.matchAll(/"(?:potion|potions)": "([^"]+)"/g)].map((m) => m[1])).toEqual([
-        'minecraft:awkward',
-        'minecraft:luck',
-      ]);
+      if (!older) {
+        const brewing = decode(files[`${ns}/${data.recipe}/brew_luck.json`]);
+        expect(brewing).toContain('"minecraft:brewing"');
+        expect([...brewing.matchAll(/"(?:potion|potions)": "([^"]+)"/g)].map((m) => m[1])).toEqual([
+          'minecraft:awkward',
+          'minecraft:luck',
+        ]);
+      }
+      const formats = JSON.parse(decode(files['pack.mcmeta'])) as { pack: Record<string, unknown> };
+      expect(formats.pack).toMatchObject({
+        max_format: [target.packFormats.data.major, target.packFormats.data.minor],
+        min_format: [target.packFormats.data.major, target.packFormats.data.minor],
+        pack_format: target.packFormats.data.major,
+      });
       const mcmeta = JSON.parse(decode(files['pack.mcmeta'])) as { pack: Record<string, unknown> };
       expect(mcmeta.pack.description).toBe('MCSuperMods sample: /function msm_sample_data:greet');
       expect(packFileName(PROJECT_NAME, target)).toBe(`msm-sample-data-pack-${target.id}.zip`);

@@ -1,0 +1,41 @@
+[
+  {
+    "contents": {
+      "format": 1,
+      "job_site": "example:cutting_table",
+      "requested_items": [
+        "minecraft:emerald"
+      ],
+      "secondary_job_blocks": [
+        "minecraft:stone"
+      ],
+      "work_sound": "minecraft:entity.villager.work_mason"
+    },
+    "layer": "msm",
+    "path": "msm/example/villager_profession/jobs/gem_cutter.json",
+    "schema": "msm:villager_profession_definition"
+  },
+  {
+    "contents": {
+      "values": [
+        {
+          "id": "example:jobs/gem_cutter",
+          "required": false
+        }
+      ]
+    },
+    "layer": "datapack",
+    "merge": "tag",
+    "path": "data/minecraft/tags/point_of_interest_type/acquirable_job_site.json",
+    "schema": "tag:point_of_interest_type"
+  },
+  {
+    "contents": {
+      "entity.example.villager.jobs.gem_cutter": "Gem Cutter"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/example/lang/en_us.json",
+    "schema": "::java::assets::lang::Lang"
+  }
+]

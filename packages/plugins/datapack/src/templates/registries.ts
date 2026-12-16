@@ -4,6 +4,7 @@
  * their own textures or sounds.
  */
 import type { ElementTemplate, Json } from '@msm/plugin-api';
+import { readsCurrentFormats } from './shared';
 
 function entry(
   id: string,
@@ -358,20 +359,24 @@ export const otherDataTemplates: readonly ElementTemplate[] = [
       },
     ],
   ),
-  entry(
-    'test_environment',
-    'test_environment',
-    OTHER,
-    'Test environment',
-    'Where map makers run game tests: clear weather and normal difficulty, for test instances that name it.',
-    {
-      type: 'minecraft:all_of',
-      definitions: [
-        { type: 'minecraft:weather', weather: 'clear' },
-        { type: 'minecraft:difficulty', difficulty: 'normal' },
-      ],
-    },
-  ),
+  {
+    ...entry(
+      'test_environment',
+      'test_environment',
+      OTHER,
+      'Test environment',
+      'Where map makers run game tests: clear weather and normal difficulty, for test instances that name it.',
+      {
+        type: 'minecraft:all_of',
+        definitions: [
+          { type: 'minecraft:weather', weather: 'clear' },
+          { type: 'minecraft:difficulty', difficulty: 'normal' },
+        ],
+      },
+    ),
+    // The `difficulty` test environment is new in 26.x (ADR 0158 A5).
+    supports: readsCurrentFormats,
+  },
   entry(
     'test_instance',
     'test_instance',

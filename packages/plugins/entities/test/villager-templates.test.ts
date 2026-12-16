@@ -137,82 +137,93 @@ describe('villager templates', () => {
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
   'villager templates for %s',
   (targetId, bundle) => {
-    it.each(IDS.map((id) => [id] as const))(
-      '%s validates, reports no problems and lowers to valid files',
-      async (id) => {
-        const template = villagerTemplates.find((entry) => entry.id === id) as ElementTemplate;
-        const context = contextFor(template, bundle.target);
-        const data = await template.data(context);
-        const kind = kindOf(template);
-        const indexes = await indexesFor(bundle);
-        const own = `${context.namespace}:entity/${context.path}`;
-        const registry = createRegistryIndex({
-          vanilla: indexes.vanilla,
-          project: {
-            ...PROJECT_IDS,
-            entity_type: [...(PROJECT_IDS.entity_type ?? []), context.id],
-            item: [...(PROJECT_IDS.item ?? []), `${context.id}_spawn_egg`],
-            block: [jobSiteId(context)],
-            villager_profession: [context.id],
-            // The runtime registers the job site's point of interest under the profession's id.
-            point_of_interest_type: [context.id],
-            texture: [
-              ...(PROJECT_IDS.texture ?? []),
-              own,
-              `${context.namespace}:item/${context.path}_spawn_egg`,
-              professionTextureId(context),
-            ],
-            model: [
-              ...(PROJECT_IDS.model ?? []),
-              `${context.namespace}:item/${context.path}_spawn_egg`,
-            ],
-            // The trade sets and trade tags a profession's lowering creates, as the host's
-            // registry index should count them (like spawn eggs).
-            trade_set: defaultTradeSets(context.id),
-            'tag/villager_trade': defaultTradeSets(context.id),
-          },
-        });
-        const withRegistry = { ...indexes, registries: registry };
-        expect(blockingProblems(withRegistry, kind.schema, data)).toEqual([]);
-        const created = element(kind.id, context.id, data);
-        const problems = (
-          await Promise.all(
-            (plugin.contributes.validators ?? []).map((validator) =>
-              validator.validate({
-                elements: [created, ...companions(context)],
-                target: bundle.target,
-                registry,
-              }),
-            ),
-          )
-        ).flat();
-        expect(problems).toEqual([]);
-        const files = await lowerOn(bundle.target, kind.lower(created, bundle.target));
-        for (const file of files) {
-          if (file.schema === undefined) continue;
-          expect(
-            blockingProblems(withRegistry, file.schema, file.contents as Json),
-            file.path,
-          ).toEqual([]);
-        }
-        const actual = sortedJson(
-          files.map((file) => ({
-            contents: file.contents,
-            layer: file.layer,
-            merge: file.merge,
-            path: file.path,
-          })),
-        );
-        const url = new URL(
-          `./fixtures/${targetId}/expected/templates/${id}.json`,
-          import.meta.url,
-        );
-        if (UPDATE) {
-          await mkdir(dirname(fileURLToPath(url)), { recursive: true });
-          await writeFile(url, actual);
-        }
-        expect(actual).toBe(await readFile(url, 'utf8'));
-      },
-    );
+    it('offers the trading templates only where the target reads trade sets (ADR 0158 A4, A7)', () => {
+      const offered = IDS.filter(
+        (id) =>
+          villagerTemplates.find((entry) => entry.id === id)?.supports?.(bundle.target) ?? true,
+      );
+      expect(offered).toEqual(
+        bundle.target.folders.dataSince?.trade_set === undefined
+          ? ['msm_entity_pack_mule', 'msm_entity_shoulder_pet']
+          : IDS,
+      );
+    });
+
+    it.each(
+      IDS.filter(
+        (id) =>
+          villagerTemplates.find((entry) => entry.id === id)?.supports?.(bundle.target) ?? true,
+      ).map((id) => [id] as const),
+    )('%s validates, reports no problems and lowers to valid files', async (id) => {
+      const template = villagerTemplates.find((entry) => entry.id === id) as ElementTemplate;
+      const context = contextFor(template, bundle.target);
+      const data = await template.data(context);
+      const kind = kindOf(template);
+      const indexes = await indexesFor(bundle);
+      const own = `${context.namespace}:entity/${context.path}`;
+      const registry = createRegistryIndex({
+        vanilla: indexes.vanilla,
+        project: {
+          ...PROJECT_IDS,
+          entity_type: [...(PROJECT_IDS.entity_type ?? []), context.id],
+          item: [...(PROJECT_IDS.item ?? []), `${context.id}_spawn_egg`],
+          block: [jobSiteId(context)],
+          villager_profession: [context.id],
+          // The runtime registers the job site's point of interest under the profession's id.
+          point_of_interest_type: [context.id],
+          texture: [
+            ...(PROJECT_IDS.texture ?? []),
+            own,
+            `${context.namespace}:item/${context.path}_spawn_egg`,
+            professionTextureId(context),
+          ],
+          model: [
+            ...(PROJECT_IDS.model ?? []),
+            `${context.namespace}:item/${context.path}_spawn_egg`,
+          ],
+          // The trade sets and trade tags a profession's lowering creates, as the host's
+          // registry index should count them (like spawn eggs).
+          trade_set: defaultTradeSets(context.id),
+          'tag/villager_trade': defaultTradeSets(context.id),
+        },
+      });
+      const withRegistry = { ...indexes, registries: registry };
+      expect(blockingProblems(withRegistry, kind.schema, data)).toEqual([]);
+      const created = element(kind.id, context.id, data);
+      const problems = (
+        await Promise.all(
+          (plugin.contributes.validators ?? []).map((validator) =>
+            validator.validate({
+              elements: [created, ...companions(context)],
+              target: bundle.target,
+              registry,
+            }),
+          ),
+        )
+      ).flat();
+      expect(problems).toEqual([]);
+      const files = await lowerOn(bundle.target, kind.lower(created, bundle.target));
+      for (const file of files) {
+        if (file.schema === undefined) continue;
+        expect(
+          blockingProblems(withRegistry, file.schema, file.contents as Json),
+          file.path,
+        ).toEqual([]);
+      }
+      const actual = sortedJson(
+        files.map((file) => ({
+          contents: file.contents,
+          layer: file.layer,
+          merge: file.merge,
+          path: file.path,
+        })),
+      );
+      const url = new URL(`./fixtures/${targetId}/expected/templates/${id}.json`, import.meta.url);
+      if (UPDATE) {
+        await mkdir(dirname(fileURLToPath(url)), { recursive: true });
+        await writeFile(url, actual);
+      }
+      expect(actual).toBe(await readFile(url, 'utf8'));
+    });
   },
 );

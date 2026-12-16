@@ -54,12 +54,34 @@ const SUBFOLDER_PATTERN = PATH_PATTERN;
 /** A data folder every target has, or one only some targets have (plugin API 1.49.0). */
 export type AnyDataFolderKey = DataFolderKey | VersionedDataFolderKey;
 
-/** The data folders only some targets have (`folders.dataSince`, ADR 0149 D4). */
-const VERSIONED_KEYS: readonly VersionedDataFolderKey[] = ['dispense_behavior'];
+/**
+ * The data folders only some targets have (`folders.dataSince`, ADR 0149 D4): dispense
+ * behaviours, and the fifteen folders an older version lacks (plugin API 1.54.0, ADR 0158 A4).
+ * The twelve of them that are also `DataFolderKey` members keep their `folders.data` name on
+ * every target; `folders.dataSince` says whether the game reads one.
+ */
+export const VERSIONED_DATA_FOLDERS: readonly VersionedDataFolderKey[] = [
+  'dispense_behavior',
+  'villager_trade',
+  'trade_set',
+  'cat_sound_variant',
+  'pig_sound_variant',
+  'cow_sound_variant',
+  'chicken_sound_variant',
+  'world_clock',
+  'decorated_pot_pattern',
+  'block_transformer',
+  'sulfur_cube_archetype',
+  'context_int_provider',
+  'context_float_provider',
+  'worldgen/block_state_provider',
+  'worldgen/material_condition',
+  'worldgen/material_rule',
+];
 
 /** Whether `key` names a folder only some targets have. */
 export function isVersionedDataFolder(key: AnyDataFolderKey): key is VersionedDataFolderKey {
-  return (VERSIONED_KEYS as readonly string[]).includes(key);
+  return (VERSIONED_DATA_FOLDERS as readonly string[]).includes(key);
 }
 
 /**

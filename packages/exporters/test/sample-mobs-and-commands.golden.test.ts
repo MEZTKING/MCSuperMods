@@ -113,6 +113,7 @@ import {
   type ScriptTranspileResult,
   vanillaSafeExporter,
 } from '../src/index';
+import { folderMissing, lessNotInThisVersion } from './not-in-this-version';
 import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
 
@@ -1369,6 +1370,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       for (const element of elementsOf(await loadSample())) {
         const kind = registry.get(element.kind);
         if (kind === undefined) throw new Error(`unknown kind ${element.kind}`);
+        // A folder the target's game has not got has no schema there; the validators say so
+        // in words (the next test, ADR 0158 A4).
+        if (folderMissing(element.kind, target)) continue;
         const hidden = kind.hiddenPaths ?? [];
         const node = context.schemaIndex.resolveSchemaRef(kind.schema);
         for (const problem of validateJson(element.data, node, {
@@ -1392,7 +1396,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           ),
         )
       ).flat();
-      expect(found).toEqual([]);
+      // An older version without trades as data says so once for each part (ADR 0158 A7).
+      expect(lessNotInThisVersion(found, elements, target)).toEqual([]);
     });
 
     it('holds the definitions (valid), the script and the companions of the fluids, mobs and boat', async () => {

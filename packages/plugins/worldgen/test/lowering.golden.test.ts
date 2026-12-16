@@ -12,7 +12,8 @@ import type {
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { kindFor, worldgenKinds } from '../src/index';
-import { lowerOn } from './on-target';
+import { folderMissing, refusedDefault } from './older-outcome';
+import { lowerOn, onTarget } from './on-target';
 import { blockingProblems, indexesFor, sortedJson } from './support';
 
 /** Set `UPDATE_GOLDENS=1` to rewrite the expected files instead of comparing. */
@@ -152,6 +153,24 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       '%s',
       async (_label, sample) => {
         const data = await dataFor(sample, bundle.target);
+        // What an older target does instead (ADR 0158 A4, A5): no file, or a refusal in words.
+        if (folderMissing(sample.kind, bundle.target)) {
+          expect(await sample.kind.lower(element(sample, data), bundle.target)).toEqual([]);
+          return;
+        }
+        const refused = sample.name === 'default' && refusedDefault(sample.kind, bundle.target);
+        if (refused) {
+          const { files, problems } = onTarget(
+            bundle.target,
+            await sample.kind.lower(element(sample, data), bundle.target),
+          );
+          expect(files).toEqual([]);
+          expect(problems.map((problem) => [problem.severity, problem.code])).toEqual([
+            ['error', 'older-target.refused'],
+          ]);
+          expect(problems[0]?.message).toContain(refused);
+          return;
+        }
         const files = await lowerOn(
           bundle.target,
           sample.kind.lower(element(sample, data), bundle.target),

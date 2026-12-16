@@ -342,9 +342,14 @@ export const vanillaParityBlockTemplates: readonly ElementTemplate[] = [
     'minecraft:natural_blocks',
     'wood',
     { 'msm:breakable': { hardness: 0.2, resistance: 3, tool: 'axe', requires_tool: false } },
-    () => ({
+    (context) => ({
       type: 'cocoa',
-      support: '#minecraft:supports_cocoa',
+      // Vanilla cocoa's support tag; a target whose plant soils are the game's code rather than
+      // tags (an older version, ADR 0158 D9) has none, and its cocoa grows on jungle logs.
+      support:
+        context.target.blocks?.plantSoils === undefined
+          ? '#minecraft:jungle_logs'
+          : '#minecraft:supports_cocoa',
       textures: {
         stages: [
           'minecraft:block/cocoa_stage0',

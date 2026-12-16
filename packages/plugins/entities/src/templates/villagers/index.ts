@@ -10,7 +10,7 @@
  * `<ns>:entity/villager/profession/<path>` (the place the game reads it from). None of those
  * exist until the user adds them, so the validators report them; each description says so.
  */
-import type { ElementTemplate, JsonObject, TemplateContext } from '@msm/plugin-api';
+import type { ElementTemplate, JsonObject, TargetFacts, TemplateContext } from '@msm/plugin-api';
 import { ENTITY_KIND, PROFESSION_KIND } from '../../kinds';
 import { displayName } from '../index';
 
@@ -47,8 +47,14 @@ export const professionTextureId = (context: Pick<TemplateContext, 'namespace' |
 
 const LOOKING_ABOUT = [{ type: 'wander' }, { type: 'look_at_player' }, { type: 'look_around' }];
 
+/** Whether the target's game reads trade sets (`folders.dataSince`, ADR 0158 A4). */
+const hasTradeSets = (target: TargetFacts): boolean =>
+  target.folders.dataSince?.trade_set !== undefined;
+
 export const villagerTemplates: readonly ElementTemplate[] = Object.freeze([
   {
+    // Trades made as data, on the targets whose game reads trade sets (ADR 0158 A4, A7).
+    supports: hasTradeSets,
     id: 'msm_entity_wandering_merchant',
     kind: ENTITY_KIND,
     category: VILLAGER_TEMPLATE_CATEGORY,
@@ -77,6 +83,8 @@ export const villagerTemplates: readonly ElementTemplate[] = Object.freeze([
     }),
   },
   {
+    // Trades made as data, on the targets whose game reads trade sets (ADR 0158 A4, A7).
+    supports: hasTradeSets,
     id: 'msm_entity_fair_trader',
     kind: ENTITY_KIND,
     category: VILLAGER_TEMPLATE_CATEGORY,
@@ -189,6 +197,8 @@ export const villagerTemplates: readonly ElementTemplate[] = Object.freeze([
     }),
   },
   {
+    // Trades made as data, on the targets whose game reads trade sets (ADR 0158 A4, A7).
+    supports: hasTradeSets,
     id: 'msm_villager_profession',
     kind: PROFESSION_KIND,
     category: VILLAGER_TEMPLATE_CATEGORY,

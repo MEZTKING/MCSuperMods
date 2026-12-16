@@ -1,7 +1,7 @@
 /** Shared set-up of the showcase tests: the built-in registry, the library's examples, targets. */
 
 import { ElementKindRegistry, registerPlugin } from '@msm/core';
-import type { ExampleProject, Target } from '@msm/plugin-api';
+import type { ExampleProject, Problem, Target } from '@msm/plugin-api';
 import { libraryExamples } from '@msm/plugin-library';
 import { builtInTargets } from '@msm/targets';
 import { builtInPlugins } from '../../../src/renderer/src/plugins/built-in';
@@ -34,4 +34,21 @@ export function filesOf(id: string, target: Target): Promise<ExampleFiles> {
     registry: theRegistry(),
     plugins: builtInPlugins,
   });
+}
+
+/**
+ * The problems less what an older version leaves out with a sentence of its own (ADR 0158 A5,
+ * `older-target.dropped` warnings, B1394): the clip still shows the rest. Any other problem, and
+ * every problem on a current version, stays.
+ */
+export function lessDroppedOnOlder(problems: readonly Problem[], target: Target): Problem[] {
+  if (target.support !== 'older') return [...problems];
+  return problems.filter(
+    (problem) => !(problem.code === 'older-target.dropped' && problem.severity === 'warning'),
+  );
+}
+
+/** Whether the library offers the example on `target` (its `supports`, ADR 0158 D9). */
+export function offeredOn(exampleId: string, target: Target): boolean {
+  return exampleById(exampleId).supports?.(target) ?? true;
 }

@@ -23332,3 +23332,23 @@ Next
 **Next**
 - 1.21.11's lowering writes no `entity/signs/` board picture, so a project sign's board shows the missing texture there. This belongs with the target facts (B1382).
 - The doc comment of `packages/targets/mc-26.3/test/java-project.test.ts` still names `src/gametest/resources` for `zombie_gem`, which now lives in each version's `gametest-resources`.
+## 2026-12-16 — executor — B1394: vanilla packs on 1.21.11 and the library's counts
+
+**What**
+- Every kind writing one of the fifteen folders 1.21.11 lacks lowers nothing there and is refused in words by `datapack.not-in-this-version` (`dataSince` for all sixteen versioned keys in `@msm/plugin-datapack` `lowering/paths.ts`, the worldgen kinds and the villager trade tags); traders and village jobs say once that their trades are left out (ADR 0158 A7). The words load by `import()` only on a target that lacks a folder (`validators-versions.ts`).
+- Templates are offered only where the target can take them: the versioned folders' templates, brewing recipes as data, the `difficulty` test environment, the 26.x carver and `placed_feature_patch` (`supports`), the trader and village job templates, and the library's Make a world flows and world examples (`hasWorldDesigner`), Gear set and Throwable (`hasFabric`, as their examples).
+- On 1.21.11: compost chances and `supports_bamboo` are left out in words, the cocoa template uses `#minecraft:jungle_logs`, and a project with `msm:mod` exports its vanilla packs (no `fabric.mod.json` without Fabric facts).
+- The no-mod rules overlay works on 1.21.11's data pack: the bridge's signals stand in the hook tags without the script, and `rules.no-scripts` is not said for a book whose every scripted rule plays from the pack.
+- Tests: `exporters/test/library-older-target.test.ts` with `fixtures/mc-1.21.11/library-outcomes.json` and `library-counts.json` (567 cases, 161 passing); `pack-mcmeta-formats.test.ts`; 1.21.11 goldens for the vanilla packs, the sample data pack and resource pack; the samples' trade parts in words (`not-in-this-version.ts`).
+- Vanilla 1.21.11 server (JDK 21, server jar SHA-1 checked, no Gradle): the sample data pack loads with no error, `/datapack list` lists it, its function runs.
+- `docs/reference/older-versions-open-tests.md`: B1394's 560 rows down to 5; the rest pass or moved with a reason (B1382, B1377b, B1381, B1384, B1396).
+
+**Decisions**
+- The sample data pack on 1.21.11 is exported without its brewing recipe, which is refused in words; a test pins that refusal.
+- The counts sit in a fixture beside the outcomes; target ids are never written in a test file.
+- First paint +1,479 bytes (5,696,429 to 5,697,908) and renderer +4,479 bytes (23,595,562 to 23,600,041), each measured against a build of the base. The first paint is the gating code in five plugins' eager lowering and templates; it is over the brief's share of 0.
+
+**Next**
+- The community games need `dataForms` measured on a 1.21.11 server (5 rows; no brief named).
+- Nine B1382 rows and two app rows pass since `msm:mod` lowers nothing without Fabric; B1382 can drop them.
+- `bedrock-addon/commands/classify.test.ts` and `entities/test/bedrock-mobs.test.ts` fail on 1.21.11 and are in no list.

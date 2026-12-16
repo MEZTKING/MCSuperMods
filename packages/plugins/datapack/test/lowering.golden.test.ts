@@ -5,12 +5,16 @@ import type { Element, ElementKind, Json, OutputFile, ResourceLocation } from '@
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
+  type AnyDataFolderKey,
   advancementKind,
+  dataFolder,
+  datapackValidators,
   functionKind,
   GENERIC_DATA_REGISTRIES,
   type GenericDataRegistry,
   genericKind,
   genericKinds,
+  isVersionedDataFolder,
   itemModifierKind,
   lootTableKind,
   predicateKind,
@@ -471,6 +475,35 @@ const fixturesRoot = new URL('./fixtures/', import.meta.url);
 const fixtureUrl = (targetId: string, sample: Sample): URL =>
   new URL(`${targetId}/expected/${sample.kind.folder}/${sample.name}.json`, fixturesRoot);
 
+/**
+ * The samples an older target refuses with a sentence (ADR 0158 A5), with words the sentence
+ * holds: the trim material's palette of its own (1.21.11 finds trim palettes by name in vanilla's
+ * armour trim pictures).
+ */
+const REFUSED_ON_OLDER: Readonly<Record<string, string>> = {
+  'minecraft:trim_material ruby': 'palette',
+};
+
+/**
+ * The sample's element on a target: a tag sample's vanilla tag the target has not got (a tag
+ * newer than an older target, such as `#minecraft:douses_fire`) is left out of its values.
+ */
+function elementOn(
+  sample: Sample,
+  indexes: { registries: { has(r: string, id: string): boolean } },
+): Element {
+  const registry = sample.kind.folder.startsWith('tags/') ? sample.kind.folder.slice(5) : undefined;
+  if (registry === undefined) return element(sample);
+  const data = sample.data as { values: (string | { id: string })[] };
+  const values = data.values.filter(
+    (value) =>
+      typeof value !== 'string' ||
+      !value.startsWith('#minecraft:') ||
+      indexes.registries.has(registry, value),
+  );
+  return element({ ...sample, data: { ...data, values } as Json });
+}
+
 const element = (sample: Sample): Element => ({
   formatVersion: 1,
   id: sample.id,
@@ -518,17 +551,49 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it.each(SAMPLES.map((sample) => [`${sample.kind.id} ${sample.name}`, sample] as const))(
       '%s',
       async (_label, sample) => {
+        const indexes = await indexesFor(bundle);
+        // A folder only some targets have (ADR 0149 D4, ADR 0158 A4): no file on a target without
+        // it, and the validator says so in words.
+        const folder = sample.kind.folder.replace(/^tags\//, '') as AnyDataFolderKey;
+        if (isVersionedDataFolder(folder) && dataFolder(bundle.target, folder) === undefined) {
+          expect(await sample.kind.lower(element(sample), bundle.target)).toEqual([]);
+          const said = (
+            await Promise.all(
+              datapackValidators.map((validator) =>
+                validator.validate({
+                  elements: [element(sample)],
+                  target: bundle.target,
+                  registry: indexes.registries,
+                }),
+              ),
+            )
+          ).flat();
+          expect(said.map((problem) => [problem.code, problem.elementId])).toEqual([
+            ['datapack.not-in-this-version', sample.id],
+          ]);
+          expect(said[0]?.message).toContain(`Minecraft ${bundle.target.mcVersion} has no `);
+          return;
+        }
         const { files, problems: converted } = onTarget(
           bundle.target,
-          await sample.kind.lower(element(sample), bundle.target),
+          await sample.kind.lower(elementOn(sample, indexes), bundle.target),
         );
+        // A part the older target cannot hold (ADR 0158 A5): the file does not come, said in words.
+        const refusal = REFUSED_ON_OLDER[`${sample.kind.id} ${sample.name}`];
+        if (refusal !== undefined && bundle.target.support === 'older') {
+          expect(files).toEqual([]);
+          expect(converted.map((problem) => [problem.severity, problem.code])).toEqual([
+            ['error', 'older-target.refused'],
+          ]);
+          expect(converted[0]?.message).toContain(refusal);
+          return;
+        }
         expect(converted.filter((problem) => problem.severity === 'error')).toEqual([]);
         expect(files).toHaveLength(1);
         const [file] = files;
         if (file === undefined) throw new Error('no output');
         expect(file.layer).toBe('datapack');
 
-        const indexes = await indexesFor(bundle);
         if (file.language === undefined) {
           expect(file.schema).toBe(sample.kind.schema);
           expect(blockingProblems(indexes, file.schema ?? '', file.contents as Json)).toEqual([]);

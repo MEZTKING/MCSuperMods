@@ -119,6 +119,7 @@ import {
   PAPER_INDEX_PATH,
   paperPluginFileName,
 } from '../src/paper-plugin/index';
+import { lessNotInThisVersion } from './not-in-this-version';
 import { defaultTarget, selectedTarget } from './selected-target';
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -427,7 +428,14 @@ async function loadSample(): Promise<Project> {
 /** The project as the app's session validates and exports it: expanded, with no problems. */
 async function expandSample(target: TargetFacts): Promise<Project> {
   const expansion = await expandProject(await loadSample(), PLUGINS, target);
-  expect(expansion.problems).toEqual([]);
+  // On a target without Fabric facts (an older version until B1382) a rule book whose rules need
+  // the mod's script says so once; the rules made of commands play from the data pack alone
+  // (ADR 0144, ADR 0158 D2).
+  expect(
+    expansion.problems.filter(
+      (problem) => target.fabric !== undefined || problem.code !== 'rules.no-scripts',
+    ),
+  ).toEqual([]);
   return expansion.project;
 }
 
@@ -800,8 +808,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           ),
         )
       ).flat();
+      // An older version without trades as data says so once for each part (ADR 0158 A7).
       expect(
-        withoutRuleHandlers(found, expanded).filter((problem) => problem.severity !== 'info'),
+        lessNotInThisVersion(withoutRuleHandlers(found, expanded), elements, target).filter(
+          (problem) => problem.severity !== 'info',
+        ),
       ).toEqual([]);
       // Both books become scripts; the arena book also lowers the bridge.
       expect([...ruleScripts(expanded).keys()].sort()).toEqual([

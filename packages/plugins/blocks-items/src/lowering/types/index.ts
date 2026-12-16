@@ -42,7 +42,13 @@
 import type { Json, JsonObject, OutputFile, Target } from '@msm/plugin-api';
 import { blockItemIdOf } from '../block-item';
 import { assetPath, BlocksItemsLoweringError, isRecord, splitResourceLocation } from '../paths';
-import { BLOCK_STATE_SCHEMA, itemDefinitionFile, nonEmptyString, vanillaTagFile } from '../shared';
+import {
+  BLOCK_STATE_SCHEMA,
+  itemDefinitionFile,
+  joinsVanillaTag,
+  nonEmptyString,
+  vanillaTagFile,
+} from '../shared';
 import { bedType } from './bed';
 import { berryBushType } from './berry-bush';
 import { blockType } from './block';
@@ -520,7 +526,9 @@ export function blockTypeTagFiles(
   if (tags === undefined) return companions;
   const { itemId } = context;
   return [
-    ...tags.block.map((tag) => vanillaTagFile(target, 'block', tag, context.blockId)),
+    ...tags.block
+      .filter((tag) => joinsVanillaTag(target, 'block', tag))
+      .map((tag) => vanillaTagFile(target, 'block', tag, context.blockId)),
     ...companions,
     ...(itemId === undefined
       ? []

@@ -44,7 +44,7 @@ import type {
   TryItScripts,
 } from '../../../src/renderer/src/tryit/session-source';
 import { type LocalWorker, localWorker } from '../terrain/fake-engine';
-import { filesOf, TARGETS } from './showcase-fixture';
+import { filesOf, lessDroppedOnOlder, offeredOn, TARGETS } from './showcase-fixture';
 
 /** The "Only in Minecraft" lines each clip may give (parts of the line), from B565's runs. */
 const ONLY_IN_MINECRAFT: Readonly<Record<string, readonly string[]>> = {
@@ -342,15 +342,22 @@ describe('the showcase list', () => {
 
   for (const target of TARGETS) {
     it(`finds every example and flow in the library on ${target.id}`, () => {
+      // Every card whose example the library offers there (ADR 0158 D9: on an older version
+      // the examples needing Fabric or the World designer are not offered); all of them on a
+      // version with both.
+      const offered = SHOWCASE_CLIPS.filter((clip) => offeredOn(clip.exampleId, target));
+      if (target.fabric !== undefined && target.worldgen.designer !== undefined) {
+        expect(offered).toEqual(SHOWCASE_CLIPS);
+      }
       expect(showcasesFor(target, libraryExamples).map((clip) => clip.id)).toEqual(
-        SHOWCASE_CLIPS.map((clip) => clip.id),
+        offered.map((clip) => clip.id),
       );
       const flows = new Set(
         creatorFlows(libraryStarters, target)
           .filter((flow) => flow.unavailable === null)
           .map((flow) => flow.starter.id),
       );
-      for (const clip of SHOWCASE_CLIPS) {
+      for (const clip of offered) {
         if (clip.make.type !== 'flows') continue;
         for (const id of clip.make.flowIds) expect(flows.has(id), `${clip.id}: ${id}`).toBe(true);
       }
@@ -362,10 +369,11 @@ describe('every clip', () => {
   /** The lines of each clip on the first target, to compare the second with. */
   const firstLines = new Map<string, readonly string[]>();
   for (const [index, target] of TARGETS.entries()) {
-    for (const clip of SHOWCASE_CLIPS) {
+    // A card shows only where its example is offered (`showcasesFor`).
+    for (const clip of SHOWCASE_CLIPS.filter((one) => offeredOn(one.exampleId, target))) {
       it(`${clip.id} plays to its end on ${target.id}`, async () => {
         const example = await filesOf(clip.exampleId, target);
-        expect(example.problems).toEqual([]);
+        expect(lessDroppedOnOlder(example.problems, target)).toEqual([]);
         expect(validateClip(clip, example.ids)).toEqual([]);
         const player = await readyPlayer(clip, example);
         const generated = clip.ground.kind === 'generated';

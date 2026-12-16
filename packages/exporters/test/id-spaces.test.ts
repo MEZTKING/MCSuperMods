@@ -40,7 +40,11 @@ import type {
 } from '@msm/plugin-api';
 import blocksItemsPlugin from '@msm/plugin-blocks-items';
 import controlsPlugin from '@msm/plugin-controls';
-import dataPackPlugin from '@msm/plugin-datapack';
+import dataPackPlugin, {
+  type AnyDataFolderKey,
+  dataFolder,
+  isVersionedDataFolder,
+} from '@msm/plugin-datapack';
 import entitiesPlugin from '@msm/plugin-entities';
 import gamesPlugin from '@msm/plugin-games';
 import libraryPlugin from '@msm/plugin-library';
@@ -301,7 +305,11 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
         }
         const { places, files } = await pathsOf(kind, target);
         paths.set(kind.id, places);
-        if (files === 0) silent.push(kind.id);
+        // A kind of a folder the target's game does not read writes nothing there by design
+        // (ADR 0158 A4; `datapack.not-in-this-version` says why): not counted as silent.
+        const folder = kind.id.replace(/^minecraft:(tag\/)?/, '') as AnyDataFolderKey;
+        const absent = isVersionedDataFolder(folder) && dataFolder(target, folder) === undefined;
+        if (files === 0 && !absent) silent.push(kind.id);
       }
       // Kinds holding `*` clash with every kind, so they never share an id: skipped and listed.
       expect(skipped.sort()).toEqual(

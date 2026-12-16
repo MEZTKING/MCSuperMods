@@ -19,7 +19,7 @@
  */
 import type { Json, JsonObject, OutputFile, Target } from '@msm/plugin-api';
 import { assetPath, dataPath, isRecord, splitResourceLocation } from '../paths';
-import { BLOCK_STATE_SCHEMA, LOOT_TABLE_SCHEMA, vanillaTagFile } from '../shared';
+import { BLOCK_STATE_SCHEMA, joinsVanillaTag, LOOT_TABLE_SCHEMA, vanillaTagFile } from '../shared';
 import { flowerPotType } from './flower-pot';
 import { BLOCK_TYPE_LOWERINGS, type BlockTypeName, blockTypeOf } from './index';
 import type { SlotModels, TypeContext } from './models';
@@ -128,9 +128,9 @@ export function companionTagFiles(
   context: TypeContext,
 ): OutputFile[] {
   return companionsOf(type, context.data).flatMap((companion) =>
-    companionBlockTags(companion, context.data).map((tag) =>
-      vanillaTagFile(target, 'block', tag, `${context.blockId}${companion.suffix}`),
-    ),
+    companionBlockTags(companion, context.data)
+      .filter((tag) => joinsVanillaTag(target, 'block', tag))
+      .map((tag) => vanillaTagFile(target, 'block', tag, `${context.blockId}${companion.suffix}`)),
   );
 }
 

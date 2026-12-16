@@ -414,10 +414,16 @@ describe('the function bridge (ADR 0115 D5)', () => {
     });
   });
 
-  it('makes nothing without a script runtime or a signal rule', () => {
+  it('makes no script without a script runtime, and nothing without a signal rule', () => {
     const plainOnly = [...PROJECT, book([areaRule('a')])];
     const noFabric = { ...target, fabric: undefined } as unknown as TargetFacts;
-    expect(compileRuleBooks([book([areaRule('a')])], plainOnly, noFabric).signals).toBeUndefined();
+    // Without the mod the book has no script, but its signals still stand in the games' hook
+    // tags, for the no-mod overlay to swap for its run functions (ADR 0144 A2, ADR 0158, B1394).
+    const compiled = compileRuleBooks([book([areaRule('a')])], plainOnly, noFabric);
+    expect(compiled.scripts.size).toBe(0);
+    expect(compiled.signals?.signals).toEqual([{ subject: 'demo:arena', on: 'enter' }]);
+    // Its one rule plays from the data pack alone, so nothing is refused (B1394).
+    expect(expandRules({ elements: plainOnly, target: noFabric }).problems).toEqual([]);
     const other = [
       ...PROJECT,
       book([

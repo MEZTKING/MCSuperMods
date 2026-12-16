@@ -70,9 +70,21 @@ describe('the lowered-file index (S13)', () => {
       const index = indexFor(each);
       const missed: string[] = [];
       let checked = 0;
+      // Kinds of a data folder the target's game has not got lower to nothing there by design
+      // (ADR 0158 A4, B1394: `datapack.not-in-this-version` says so); 0 on a current version.
+      let absent = 0;
       for (const entry of FROM_FILES_KINDS) {
         const kind = registry.get(entry.kind);
         if (kind === undefined) continue;
+        const folder = entry.kind.replace(/^minecraft:(tag\/)?/, '');
+        const since = each.folders.dataSince as Readonly<Record<string, string>> | undefined;
+        const versioned = builtInTargets.some(({ target: other }) =>
+          Object.hasOwn(other.folders.dataSince ?? {}, folder),
+        );
+        if (versioned && since?.[folder] === undefined) {
+          absent += 1;
+          continue;
+        }
         const data = await (kind.defaultDataFor ? kind.defaultDataFor(each) : kind.defaultData);
         const probe = element('spike:probe/thing', entry.kind, data);
         let files: readonly OutputFile[];
@@ -95,7 +107,7 @@ describe('the lowered-file index (S13)', () => {
       }
       expect(missed).toEqual([]);
       // Every kind but those whose default data does not lower as it is.
-      expect(checked).toBeGreaterThanOrEqual(64);
+      expect(checked).toBeGreaterThanOrEqual(64 - absent);
     });
   }
 

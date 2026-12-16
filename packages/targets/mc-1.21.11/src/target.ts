@@ -146,8 +146,9 @@ export const target: Target = {
     // live world generation preview caches, derived from the Loom-cached 1.21.11 client jar and
     // pinned by `all/test/terrain-preview.test.ts` (1,251 files, 204 of them block tags; no
     // `dimension` folder: vanilla's dimensions are inline in the world presets). Approximate
-    // here: the End, whose ground the preview does not draw on 1.21.11 (B1370 OQ9: 10 of the 11
-    // vanilla cases pass, density bit for bit, every preset's End without ground; B1378).
+    // here, as on 26.x: the End. Since B1378 the preview draws its ground on 1.21.11 too (with
+    // one seed, 1.21.11's files and 26.4's give the same density within 5.6e-7 and the same
+    // blocks in a chunk of each dimension; B1370 OQ9 had found it drawn without ground).
     terrainPreview: {
       dataFolders: TERRAIN_PREVIEW_DATA_FOLDERS,
       approximate: ['end'],

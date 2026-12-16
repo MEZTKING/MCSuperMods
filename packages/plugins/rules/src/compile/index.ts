@@ -433,6 +433,10 @@ export function compileRuleBooks(
   const listened = new Map<string, Signal>();
   const scripts = new Map<ResourceLocation, string[]>();
   const problems: Problem[] = [];
+  // Books with a script before a target without the mod refuses it: the bridge's signals still
+  // stand in the games' hook tags there, for the no-mod overlay to swap for its run functions
+  // (ADR 0158: the overlay on an older version's data pack as on 26.x's, B1394).
+  const scripted = new Set<ResourceLocation>();
   for (const pass of passes) {
     for (const group of pass.scriptGroups.values()) {
       const first = group.rules[0];
@@ -459,6 +463,7 @@ export function compileRuleBooks(
       );
     }
     const script = pass.builder.lines();
+    if (script !== null) scripted.add(pass.book.id);
     if (script !== null && target.fabric === undefined && keep === undefined) {
       pass.reporter.error(
         CODES.noScripts,
@@ -472,7 +477,7 @@ export function compileRuleBooks(
   }
 
   let signals: CompiledSignals | undefined;
-  if (host !== undefined && scripts.has(host.book.id)) {
+  if (host !== undefined && scripted.has(host.book.id)) {
     signals = {
       host: host.book.id,
       namespace: hostNamespace,

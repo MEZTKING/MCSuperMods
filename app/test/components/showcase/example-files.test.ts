@@ -8,7 +8,7 @@ import {
   exampleFiles,
   idsOf,
 } from '../../../src/renderer/src/showcase/example-files';
-import { exampleById, filesOf, TARGETS, theRegistry } from './showcase-fixture';
+import { exampleById, filesOf, lessDroppedOnOlder, TARGETS, theRegistry } from './showcase-fixture';
 
 const WOOD = 'example_msm_wood_set';
 
@@ -18,8 +18,9 @@ describe('exampleFiles', () => {
       const files = await filesOf(WOOD, target);
       expect(files.exampleId).toBe(WOOD);
       expect(files.target).toBe(target);
-      // Without withTypedBlockModels: no lowering conflicts (B565 Z1).
-      expect(files.problems).toEqual([]);
+      // Without withTypedBlockModels: no lowering conflicts (B565 Z1). An older version leaves
+      // the compost chances out with a sentence (ADR 0158 A5).
+      expect(lessDroppedOnOlder(files.problems, target)).toEqual([]);
       expect(files.files.has('assets/showcase/blockstates/elm_planks.json')).toBe(true);
       expect(files.ids.has('showcase:elm_door')).toBe(true);
       expect(files.ids.has('showcase:elm_log')).toBe(true);

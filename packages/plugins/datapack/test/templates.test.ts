@@ -437,11 +437,22 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 );
 
 describe('villager trade templates', () => {
-  it('lowers the fletcher tag template to a mergeable vanilla trade tag on every target', async () => {
+  it('lowers the fletcher tag template to a mergeable vanilla trade tag on every target with villager trades as data', async () => {
     const template = byId('tag_villager_trade_fletcher');
     const context = contextFor(template);
     expect(context.id).toBe('minecraft:fletcher/level_1');
     for (const bundle of builtInTargets) {
+      const hasTrades = bundle.target.folders.dataSince?.villager_trade !== undefined;
+      // Offered only where the target reads villager trades (ADR 0158 A4); no file elsewhere.
+      expect(template.supports?.(bundle.target), bundle.target.id).toBe(hasTrades);
+      if (!hasTrades) {
+        const lowered = await kindOf(template).lower(
+          { id: context.id, kind: template.kind, data: { replace: false, values: [] } } as never,
+          bundle.target as never,
+        );
+        expect(lowered, bundle.target.id).toEqual([]);
+        continue;
+      }
       const [file, ...rest] = (await kindOf(template).lower(
         {
           id: context.id,

@@ -248,28 +248,6 @@
   },
   {
     "contents": {
-      "values": [
-        "example:reed_bamboo"
-      ]
-    },
-    "layer": "datapack",
-    "merge": "tag",
-    "path": "data/minecraft/tags/block/supports_bamboo.json",
-    "schema": "tag:block"
-  },
-  {
-    "contents": {
-      "values": [
-        "example:reed_bamboo_shoot"
-      ]
-    },
-    "layer": "datapack",
-    "merge": "tag",
-    "path": "data/minecraft/tags/block/supports_bamboo.json",
-    "schema": "tag:block"
-  },
-  {
-    "contents": {
       "pools": [
         {
           "bonus_rolls": 0,

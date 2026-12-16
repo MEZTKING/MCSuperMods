@@ -2,13 +2,16 @@ import type { Element, ElementKind, Json, TargetFacts } from '@msm/plugin-api';
 import { builtInTargets, type TargetBundle } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import plugin, {
+  type AnyDataFolderKey,
   DataPackLoweringError,
+  dataFolder,
   dataPackKinds,
   dataPath,
   functionKind,
   GENERIC_DATA_REGISTRIES,
   genericKind,
   genericKinds,
+  isVersionedDataFolder,
   lowerJsonData,
   MCFUNCTION_LANGUAGE,
   recipeKind,
@@ -90,11 +93,28 @@ const LIVE_VIEW_KINDS: ReadonlySet<string> = new Set([
   ].map((registry) => `minecraft:${registry}`),
 ]);
 
-/** Whether the kind writes a folder the target has (all but the versioned ones on older targets). */
-const onTarget = (kind: ElementKind, target: TargetFacts): boolean =>
-  !(VERSIONED_DATA_REGISTRIES as readonly string[]).includes(kind.folder) ||
-  target.folders.dataSince?.[kind.folder as (typeof VERSIONED_DATA_REGISTRIES)[number]] !==
-    undefined;
+/**
+ * Whether the kind writes a folder the target has: all but the kinds of the folders only some
+ * targets have (ADR 0149 D4, ADR 0158 A4), and the tags of such a registry, on a target without
+ * the folder.
+ */
+const onTarget = (kind: ElementKind, target: TargetFacts): boolean => {
+  const folder = kind.folder.replace(/^tags\//, '') as AnyDataFolderKey;
+  return !isVersionedDataFolder(folder) || dataFolder(target, folder) !== undefined;
+};
+
+/**
+ * The kinds whose default loses parts on an older target, with how many (a baby's look, a puppy's
+ * sounds, a wolf's step sound; ADR 0158 A5).
+ */
+const DROPPED_ON_OLDER: Readonly<Record<string, number>> = {
+  'minecraft:wolf_variant': 1,
+  'minecraft:cat_variant': 1,
+  'minecraft:pig_variant': 1,
+  'minecraft:cow_variant': 1,
+  'minecraft:chicken_variant': 1,
+  'minecraft:wolf_sound_variant': 2,
+};
 
 describe('@msm/plugin-datapack', () => {
   it('declares its id and API range', () => {
@@ -284,7 +304,17 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             bundle.target,
           ),
         );
-        expect(problems, kind.id).toEqual([]);
+        // A default written in the current formats loses a part an older target has not got,
+        // said in words (ADR 0158 A5): pinned per kind, nothing else on any target.
+        expect(
+          problems.map((problem) => [problem.severity, problem.code]),
+          kind.id,
+        ).toEqual(
+          Array.from(
+            { length: bundle.target.support === 'older' ? (DROPPED_ON_OLDER[kind.id] ?? 0) : 0 },
+            () => ['warning', 'older-target.dropped'],
+          ),
+        );
         // A folder only newer targets have: no file on the others (a validator says why).
         expect(files, kind.id).toHaveLength(onTarget(kind, bundle.target) ? 1 : 0);
         const [file] = files;

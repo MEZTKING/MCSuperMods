@@ -29,8 +29,10 @@ import type { Element, ElementPatch, ExpansionInput, ExpansionResult, Json } fro
 import { asObject } from './book';
 import { compileRuleBooks } from './compile';
 import { compileOverlays } from './compile/overlay';
+import { RULES_COMPILE_CODES } from './compile/types';
 import { elementIndex } from './element-index';
 import { registerRulesCompiler } from './expander';
+import { ruleRoutes } from './hosts';
 import { RULES_KIND } from './kinds';
 import { RULES_OVERLAY_FIELD, RULES_SCRIPT_FIELD, RULES_SIGNAL_FIELD } from './lowering';
 
@@ -84,7 +86,41 @@ export function expandRules({ elements, target }: ExpansionInput): ExpansionResu
       });
     }
   }
-  return { patches, problems: compiled.problems };
+  return { patches, problems: playedWithoutTheMod(compiled.problems, books, elements, target) };
+}
+
+/**
+ * The compiler's problems less `rules.no-scripts` on a book whose every rule needing a script
+ * with the mod plays from the data pack's own functions (ADR 0144 A2): on a target without MSM's
+ * Fabric mod (ADR 0158, B1394) nothing of such a book is lost, so nothing is refused.
+ */
+function playedWithoutTheMod(
+  problems: ExpansionResult['problems'],
+  books: readonly Element[],
+  elements: readonly Element[],
+  target: ExpansionInput['target'],
+): ExpansionResult['problems'] {
+  if (target.fabric !== undefined) return problems;
+  if (!problems.some((problem) => problem.code === RULES_COMPILE_CODES.noScripts)) return problems;
+  const inPack = new Map(
+    ruleRoutes(books, elements, target, 'vanilla').rules.map((row) => [
+      `${row.book}|${row.index}`,
+      row.runs,
+    ]),
+  );
+  const lost = new Set(
+    ruleRoutes(books, elements, target, 'fabric')
+      .rules.filter(
+        (row) => row.route === 'script' && inPack.get(`${row.book}|${row.index}`) !== true,
+      )
+      .map((row) => row.book),
+  );
+  return problems.filter(
+    (problem) =>
+      problem.code !== RULES_COMPILE_CODES.noScripts ||
+      problem.elementId === undefined ||
+      lost.has(problem.elementId),
+  );
 }
 
 registerRulesCompiler(expandRules);

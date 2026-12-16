@@ -16,13 +16,13 @@
  *
  * And one for the kinds whose folder only some targets have (ADR 0149 D4):
  *
- * - `datapack.not-in-this-version`: an element of such a kind (a dispense behaviour) in a project
- *   whose target has no such folder. Lowering writes no file for it, so this error says why and
+ * - `datapack.not-in-this-version`: an element of such a kind (a dispense behaviour, a trade set,
+ *   a world clock and the other kinds of the folders an older version lacks, ADR 0158 A4) in a
+ *   project whose target has no such folder. Lowering writes no file for it, so this error says why and
  *   how to use it (move the mod to a version that has the folder).
  */
-import type { Element, Json, Problem, ProjectValidator, TargetFacts } from '@msm/plugin-api';
-import { VERSIONED_DATA_REGISTRIES } from './kinds/generic';
-import { dataFolder } from './lowering/paths';
+import type { Element, Json, Problem, ProjectValidator } from '@msm/plugin-api';
+import { dataFolder, VERSIONED_DATA_FOLDERS } from './lowering/paths';
 
 /** Every code these validators report. */
 export const DATAPACK_PROBLEM_CODES: readonly string[] = Object.freeze([
@@ -139,34 +139,22 @@ function walkStates(element: Element, value: Json, at: string, out: Problem[]): 
     walkStates(element, child, pointer(at, key), out);
 }
 
-/** The kind ids whose folder only some targets have, with what their elements are called. */
-const VERSIONED_KINDS: Readonly<
-  Record<string, { folder: (typeof VERSIONED_DATA_REGISTRIES)[number]; what: string }>
-> = Object.fromEntries(
-  VERSIONED_DATA_REGISTRIES.map((registry) => [
-    `minecraft:${registry}`,
-    { folder: registry, what: 'dispense behaviours' },
-  ]),
-);
+/** The other plugins' kinds whose trades are data (ADR 0098), read by kind string only. */
+const TRADER_ENTITY = 'msm:entity';
+const PROFESSION = 'msm:villager_profession';
 
-/** One error for each element of a kind the target has no folder for (ADR 0149 D4). */
-function notInThisVersion(elements: readonly Element[], target: TargetFacts): Problem[] {
-  const problems: Problem[] = [];
-  for (const element of elements) {
-    const versioned = VERSIONED_KINDS[element.kind];
-    if (versioned === undefined || dataFolder(target, versioned.folder) !== undefined) continue;
-    const what = versioned.what;
-    problems.push({
-      severity: 'error',
-      code: 'datapack.not-in-this-version',
-      elementId: element.id,
-      elementKind: element.kind,
-      path: '',
-      message: `Minecraft ${target.mcVersion} has no ${what}: they are new in a later version, so this one is left out of the mod. Move your mod to a newer Minecraft with File, Move to another Minecraft version… to use it.`,
-    });
-  }
-  return problems;
-}
+/**
+ * The kinds `datapack.not-in-this-version` reads: one per versioned folder, the villager trade
+ * tags, traders and village jobs. Its words load by `import()` only on a target that lacks one of
+ * the folders and for a project with such an element (`validators-versions.ts`, B1394), so no
+ * current version's first paint carries them.
+ */
+const VERSIONED_KIND_IDS: readonly string[] = [
+  ...VERSIONED_DATA_FOLDERS.map((folder) => `minecraft:${folder}`),
+  'minecraft:tag/villager_trade',
+  TRADER_ENTITY,
+  PROFESSION,
+];
 
 export const datapackValidators: readonly ProjectValidator[] = Object.freeze([
   {
@@ -192,7 +180,11 @@ export const datapackValidators: readonly ProjectValidator[] = Object.freeze([
   },
   {
     id: 'msm.datapack.not-in-this-version',
-    kinds: Object.keys(VERSIONED_KINDS),
-    validate: ({ elements, target }) => notInThisVersion(elements, target),
+    kinds: VERSIONED_KIND_IDS,
+    validate: ({ elements, target }) =>
+      VERSIONED_DATA_FOLDERS.every((folder) => dataFolder(target, folder) !== undefined) ||
+      !elements.some((element) => VERSIONED_KIND_IDS.includes(element.kind))
+        ? []
+        : import('./validators-versions').then((words) => words.versionProblems(elements, target)),
   },
 ]);

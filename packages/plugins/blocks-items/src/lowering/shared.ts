@@ -59,6 +59,29 @@ export function vanillaTagFile(
   };
 }
 
+/**
+ * The vanilla block tags a block type joins because the target's plant facts name them
+ * (`blocks.plantSoils`, ADR 0103 D5): bamboo's soil.
+ */
+const PLANT_FACT_TAGS: ReadonlySet<string> = new Set(['supports_bamboo']);
+
+/**
+ * Whether the target's game has the vanilla tag a block type joins: a soil tag of the plant
+ * facts only where the target has those facts. On an older version a plant's soil is the game's
+ * code, not a tag (ADR 0158 D9), so there is no such tag to join.
+ */
+export function joinsVanillaTag(
+  target: Pick<Target, 'blocks'>,
+  registry: 'block' | 'item',
+  tag: string,
+): boolean {
+  return !(
+    registry === 'block' &&
+    PLANT_FACT_TAGS.has(tag) &&
+    target.blocks?.plantSoils === undefined
+  );
+}
+
 /** The item model definition `assets/<namespace>/items/<path>.json` showing `model`. */
 export function itemDefinitionFile(
   target: Target,

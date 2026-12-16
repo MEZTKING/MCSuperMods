@@ -4,7 +4,7 @@
  */
 import type { ElementTemplate, Json } from '@msm/plugin-api';
 import { noiseSettingsFor } from '../kinds/per-target';
-import { ADVANCED, fixed } from './shared';
+import { ADVANCED, fixed, hasWorldgenFolder, readsCurrentFormats } from './shared';
 
 /** A surface rule: bedrock at the bottom, grass and dirt on top above sea level, else stone. */
 const SURFACE_RULE: Json = {
@@ -140,6 +140,8 @@ export const advancedTemplates: readonly ElementTemplate[] = [
       category: ADVANCED,
       title: 'Carver: caves',
       description: 'Cave tunnels between the bottom of the world and y 180; list it in a biome.',
+      // A 26.x cave carver (count, thickness, room size; ADR 0158 A5).
+      supports: readsCurrentFormats,
     },
     {
       type: 'minecraft:cave',
@@ -197,6 +199,7 @@ export const advancedTemplates: readonly ElementTemplate[] = [
       category: ADVANCED,
       title: 'Block state provider: stone mix',
       description: 'Picks stone, andesite or cobblestone by weight; reference it from features.',
+      supports: hasWorldgenFolder('block_state_provider'),
     },
     {
       type: 'minecraft:weighted',
@@ -214,6 +217,7 @@ export const advancedTemplates: readonly ElementTemplate[] = [
       category: ADVANCED,
       title: 'Material condition: above sea level',
       description: 'True at and above y 63; use it in surface rules.',
+      supports: hasWorldgenFolder('material_condition'),
     },
     {
       type: 'minecraft:y_above',
@@ -229,6 +233,7 @@ export const advancedTemplates: readonly ElementTemplate[] = [
       category: ADVANCED,
       title: 'Material rule: grass and dirt',
       description: 'A surface rule that places bedrock at the bottom and grass over dirt on top.',
+      supports: hasWorldgenFolder('material_rule'),
     },
     SURFACE_RULE,
   ),

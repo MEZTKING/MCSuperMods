@@ -1,0 +1,1488 @@
+{
+  "library content (mc-1.21.11) > dimension with {\"own_sky\":true,\"sky\":\"end\",\"time\":\"as_sky\",\"beds\":\"as_sky\"}: its own dimension type, no problems at all, kept in the vanilla data pack (ADR 0100 D2)": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > dimension with {\"own_sky\":true,\"sky\":\"nether\",\"time\":\"day\",\"beds\":\"work\",\"travel\":\"command\"}: its own dimension type, no problems at all, kept in the vanilla data pack (ADR 0100 D2)": [],
+  "library content (mc-1.21.11) > dimension with {\"own_sky\":true,\"travel\":\"command\"}: its own dimension type, no problems at all, kept in the vanilla data pack (ADR 0100 D2)": [],
+  "library content (mc-1.21.11) > dimension with {\"travel\":\"portal\"} creates with no problems at all, and its vanilla data pack keeps the dimension and travel function (ADR 0078 D2, D4)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example bed-wars loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example build-battle loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example capture-the-flag loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example duels loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > example example_advancement loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_atlas loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_banner_pattern loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_biome loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_block_definition loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_block_state_provider loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_block_transformer loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_carver loads, validates and exports with zero problems": [
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > example example_cat_sound_variant loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_cat_variant loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > example example_chat_type loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_chicken_sound_variant loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_chicken_variant loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > example example_context_float_provider loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_context_int_provider loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_cow_sound_variant loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_cow_variant loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > example example_custom_goat_horn loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_damage_type loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_decorated_pot_pattern loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_density_function loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_dialog loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_dimension loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_dimension_type loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_enchantment loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_enchantment_provider loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_equipment loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_feature loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_flat_level_generator_preset loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_flow_amethyst_lights loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_camp_sleeping_bag loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_chocolate_pie loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_ember_totem loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_explorer_pack loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_feather_fall loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > example example_flow_fish_tale loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "refused in words: not in this version",
+    "waits for a command naming a newer component converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_frost_blade loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_frost_realm loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_frost_skin loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_frost_studs loads, validates and exports with zero problems": [
+    "waits for an asset's metadata converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_golden_pear loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_leaf_glider loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_flow_moss_bricks loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_mountain_dawn loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_flow_mountain_echo loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_flow_night_drive loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_ocean_ring loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_flow_skeleton_bones loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_sky_tonic loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_snow_coat_cat loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > example example_flow_spyglass_trade loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_flow_storm_mace loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_storm_staff loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_flow_venom_edge loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_font loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_frog_variant loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_function loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_game_blossom_isles loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_game_canyon_dash loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_game_cloud_farm loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_game_crystal_road loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_game_deep_block loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_game_explorer loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_game_four_kingdoms loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_item_definition loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_item_modifier loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_jukebox_song loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_lang loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_loot_table loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_material_condition loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_material_rule loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_model loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_msm_area loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_biome_addition loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_block loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_boss_fight_bar loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_brewed_with_own_item loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > example example_msm_bronze_fittings loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_clay_planter loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_crop loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > example example_msm_dune_reed loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_effect loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_ember_vines loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_event_chain loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_frost_boots loads, validates and exports with zero problems": [
+    "waits for a block state provider inside an enchantment converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_fuel_log loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_full_set_bonus loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_glow_moss loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_iron_door loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_item loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_kill_counter loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_life_steal_sword loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_loot_addition loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_loot_crate loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_machine_block loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_main_lobby loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_mod loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_night_vision_helmet loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_objective loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_one_block loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_ore_crusher loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_potion loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > example example_msm_private_crate loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_reed_bamboo loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_script loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_script_action loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_script_schedule loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_scripted_effect loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_sea_ribbon loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_shulker_crate loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_spine_cactus loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_stone_set loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_story loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > example example_msm_team loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_teleport_staff loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_timer loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_tool loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_tree loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_twin_crate loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_vanilla_block_rules loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_wide_leaf loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_wood_set loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_msm_world_setup loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example example_multi_noise_biome_source_parameter_list loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_noise loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > example example_noise_settings loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_pack_mcmeta loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_painting_variant loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_particle loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_pig_sound_variant loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_pig_variant loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > example example_placed_feature loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_post_effect loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_predicate loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_processor_list loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_recipe loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_shader loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_snowy_wolf_skin loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > example example_sounds loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_structure loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_structure_set loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_structure_template loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_sulfur_cube_archetype loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_tag_banner_pattern loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_block loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_damage_type loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_dialog loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_enchantment loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_entity_type loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_fluid loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_function loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_game_event loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_instrument loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_item loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_painting_variant loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_point_of_interest_type loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_potion loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_timeline loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_villager_trade loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_tag_worldgen_biome loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_worldgen_feature loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_worldgen_flat_level_generator_preset loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_worldgen_structure loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_tag_worldgen_world_preset loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_template_pool loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_test_environment loads, validates and exports with zero problems": [
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > example example_test_instance loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_timeline loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_trade_set loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_trial_spawner loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_trim_material loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_trim_pattern loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_villager_trade loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_waypoint_style loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_wolf_sound_variant loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > example example_world_clock loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > example example_world_preset loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_zombie_nautilus_variant loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example hide-and-seek loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > example king-of-the-hill loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example lifesteal loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > example manhunt loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example murder-mystery loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > example parkour loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example prison loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example redstone_and_gate loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_button_iron_door loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_combination_lock loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_comparator_clock loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_daylight_lamp loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_doorbell loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_dropper_and_dispenser loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_flying_machine loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_hopper_meter loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_item_sorter loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_lever_and_lamp loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_memory_latch loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_observer_clock loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_or_gate loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_piston_door_2x2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_powered_from_above loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_pressure_plate_door loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_pulse_lengthener loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_repeater_delay_line loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_rising_edge loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_slime_door loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_start_button loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_sticky_piston loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_toggle loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_torch_inverter loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_tripwire_arrow_trap loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_twelve_and_no_more loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_wire_strength loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example redstone_xor_switch loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example sky-battles loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example spleef loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example starter_combined loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example starter_custom_biome loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example starter_custom_ore loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example starter_data_pack loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example starter_function_starter loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example starter_jigsaw_structure loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example starter_music_disc loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example starter_recipe_pack loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example starter_resource_pack loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example starter_scripted_ore loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example starter_worldgen_pack loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example survival-games loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example tnt-run loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example uhc loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example_msm_firefly_jar with {} creates with no problems at all; the particle only in the jar, its vanilla data pack leaves out only the block loot table (ADR 0081 D3, D5)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > example_msm_sky_portal with {} creates with no problems at all, and its vanilla data pack keeps the dimension and travel function (ADR 0078 D2, D4)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > particle with {\"show\":\"item\"} creates with no problems at all; the particle only in the jar, its vanilla data pack leaves out only the block loot table (ADR 0081 D3, D5)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > particle with {} creates with no problems at all; the particle only in the jar, its vanilla data pack leaves out only the block loot table (ADR 0081 D3, D5)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > portal with {} creates with no problems at all, and its vanilla data pack keeps the dimension and travel function (ADR 0078 D2, D4)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter adventure-map loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter arena-game loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter armour-trim loads, validates and exports with zero problems": [
+    "waits for an asset's metadata converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > starter backpack loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter banner-pattern loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter bed loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter bed-wars loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter blank loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter build-battle loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter cake loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter capture-the-flag loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter cave-plants loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter combined loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter consumable loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter copper-set loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter crop loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter custom-sword loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter custom_biome loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter custom_ore loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter data_pack loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter desert-plants loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter dimension loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter duels loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > starter enchantment loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter extra-drop loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter flower-pot loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter food loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter function_starter loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter glider loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter goals loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter goat-horn loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter hide-and-seek loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > starter jigsaw_structure loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter king-of-the-hill loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter lifesteal loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > starter lights loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter machine loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter manhunt loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter mob-skin loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > starter murder-mystery loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > starter music-disc-item loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter music_disc loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter one-block loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter painting loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter parkour loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter pot-pattern loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "refused in words: not in this version",
+    "waits for a command naming a newer component converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > starter potion loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > starter prison loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter race loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter recipe_pack loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter resource_pack loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter scripted-item loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter scripted_ore loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter simple-block loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter sky-battles loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter sky-islands loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter skyblock loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > starter spleef loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter status-effect loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter stone-set loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter storage-crate loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter survival-games loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter tnt-run loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter totem loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter tree loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter uhc loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter villager-trade loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > starter weapon loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter wood-set loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > starter worldgen_pack loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > template msm_command_help loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > template msm_command_hop loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > template msm_creative_tab loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > template msm_creative_tab_by_hand loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Custom ore starter adds a real ruby ore, ruby and block of ruby (ADR 0025)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Custom ore starter with generate off exports nothing of world generation (ADR 0060 D6)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Custom sword starter exports a sword in the Fabric mod jar (ADR 0040)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Extra drop flow names only loot tables the target has and exports to the jar only (ADR 0060 D6)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Gear set exports tools, armour and the equipment asset in the Fabric mod jar (ADR 0043 D2)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Mob skin and Goat horn flows are data only and export to vanilla packs (ADR 0064 D6)": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > the Music disc and Weapon flows export real items in the Fabric mod jar (ADR 0044 D6)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Painting flow writes the picked PNG unchanged and a placeholder otherwise (ADR 0044 D7)": [],
+  "library content (mc-1.21.11) > the Potion flow and the brewed potion of the Status effect flow export to the Fabric mod jar (ADR 0063)": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > the Scripted ore starter exports its scripts in the Fabric mod jar only (ADRs 0031, 0032)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Status effect flow exports the effect, its icon and its drink or flask in the Fabric mod jar (ADR 0055)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > the Throwable flow exports each style as an item with msm:throwable (ADR 0056)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow backpack {} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow bed {} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow cake {} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow copper-set {} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow crop {\"plant\":\"berry_bush\"} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow crop {\"soil\":\"dirt\"} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow lights {} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow stone-set {\"ages\":true} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > vanilla parity flow wood-set {} gives zero problems, warnings included, and every sign has its writing screen picture (ADR 0101 D2)": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard adventure-map alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard adventure-map alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard adventure-map alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard adventure-map minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard arena-game alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard arena-game alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard arena-game minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard armour-trim alternative 1 loads, validates and exports with zero problems": [
+    "waits for an asset's metadata converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > wizard armour-trim alternative 2 loads, validates and exports with zero problems": [
+    "waits for an asset's metadata converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > wizard armour-trim minimums loads, validates and exports with zero problems": [
+    "waits for an asset's metadata converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > wizard backpack alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard backpack alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard backpack minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard banner-pattern alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard banner-pattern alternative 2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard banner-pattern minimums loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard bed alternative 1 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard bed alternative 2 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard bed minimums loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard bed-wars alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard bed-wars alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard bed-wars minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard build-battle alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard build-battle minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cake alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cake alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cake minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard capture-the-flag alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard capture-the-flag alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard capture-the-flag minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cave-plants alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cave-plants alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cave-plants alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cave-plants alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cave-plants alternative 5 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard cave-plants minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard consumable alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard consumable alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard consumable alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard consumable minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard copper-set alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard copper-set alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard copper-set alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard copper-set alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard copper-set minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard crop alternative 1 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard crop alternative 2 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard crop alternative 3 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard crop alternative 4 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard crop alternative 5 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard crop alternative 6 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard crop minimums loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard custom-sword alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard custom-sword minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard custom_ore alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard custom_ore alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard custom_ore alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard custom_ore alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard custom_ore minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard desert-plants alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard desert-plants alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard desert-plants alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard desert-plants alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard desert-plants alternative 5 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard desert-plants minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard dimension alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard dimension alternative 2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard dimension alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard dimension alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard dimension alternative 5 loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > wizard dimension minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard duels alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > wizard duels minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > wizard enchantment alternative 1 loads, validates and exports with zero problems": [
+    "waits for a block state provider inside an enchantment converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > wizard enchantment alternative 2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard enchantment alternative 3 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard enchantment alternative 4 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard enchantment alternative 5 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard enchantment alternative 6 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard enchantment alternative 7 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard enchantment alternative 8 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard enchantment alternative 9 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard enchantment minimums loads, validates and exports with zero problems": [
+    "waits for a block state provider inside an enchantment converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > wizard extra-drop alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard extra-drop alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard extra-drop alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard extra-drop minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard flower-pot alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard flower-pot alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard flower-pot minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard food alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard food minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard glider alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard glider alternative 2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard glider minimums loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard goals alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard goals alternative 2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard goals minimums loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard goat-horn alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard goat-horn alternative 2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard goat-horn minimums loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard hide-and-seek alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > wizard hide-and-seek minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > wizard king-of-the-hill alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard king-of-the-hill minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard lifesteal alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > wizard lifesteal minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > wizard lights alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard lights alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard lights minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard machine alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard machine alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard machine alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard machine alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard machine alternative 5 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard machine minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard manhunt alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard manhunt minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard mob-skin alternative 1 loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > wizard mob-skin alternative 2 loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > wizard mob-skin alternative 3 loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > wizard mob-skin alternative 4 loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > wizard mob-skin alternative 5 loads, validates and exports with zero problems": [
+    "a part left out in words"
+  ],
+  "library content (mc-1.21.11) > wizard mob-skin alternative 6 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard mob-skin minimums loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard murder-mystery alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > wizard murder-mystery minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for the games' data forms measured on this version"
+  ],
+  "library content (mc-1.21.11) > wizard music-disc-item alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard music-disc-item alternative 2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard music-disc-item alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard music-disc-item minimums loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard one-block alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard one-block alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard one-block minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard painting alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard painting alternative 2 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard painting minimums loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard parkour alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard parkour minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard pot-pattern alternative 1 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "refused in words: not in this version",
+    "waits for a command naming a newer component converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > wizard pot-pattern alternative 2 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "refused in words: not in this version",
+    "waits for a command naming a newer component converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > wizard pot-pattern minimums loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "refused in words: not in this version",
+    "waits for a command naming a newer component converted (B1377b)"
+  ],
+  "library content (mc-1.21.11) > wizard potion alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard potion alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard potion alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard potion minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard prison alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard prison minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard race alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard race alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard race minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard scripted-item alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard scripted-item alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard scripted-item minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard simple-block alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard simple-block alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard simple-block alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard simple-block minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard sky-battles alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard sky-battles alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard sky-battles minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard sky-islands alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard sky-islands alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard sky-islands minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard skyblock alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > wizard skyblock alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > wizard skyblock alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard skyblock minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard spleef alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard spleef alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard spleef minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard status-effect alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard status-effect alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard status-effect alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard status-effect alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard status-effect alternative 5 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard status-effect alternative 6 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "refused in words: cannot come"
+  ],
+  "library content (mc-1.21.11) > wizard status-effect minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard stone-set alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard stone-set alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard stone-set alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard stone-set alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard stone-set minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate alternative 5 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate alternative 6 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate alternative 7 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate alternative 8 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard storage-crate minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard survival-games alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard survival-games alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard survival-games minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard tnt-run alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard tnt-run minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard totem alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard totem minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard tree alternative 1 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard tree alternative 2 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard tree alternative 3 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard tree alternative 4 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard tree minimums loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard uhc alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard uhc minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard villager-trade alternative 1 loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > wizard villager-trade alternative 2 loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > wizard villager-trade minimums loads, validates and exports with zero problems": [
+    "refused in words: not in this version"
+  ],
+  "library content (mc-1.21.11) > wizard weapon alternative 1 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard weapon alternative 2 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard weapon alternative 3 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard weapon alternative 4 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard weapon alternative 5 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard weapon minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 1 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 10 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 11 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 12 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 13 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 2 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 3 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 4 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 5 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 6 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 7 loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 8 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)",
+    "waits for signs and beds drawn there (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set alternative 9 loads, validates and exports with zero problems": [
+    "a part left out in words",
+    "needs Fabric (B1382)"
+  ],
+  "library content (mc-1.21.11) > wizard wood-set minimums loads, validates and exports with zero problems": [
+    "needs Fabric (B1382)"
+  ]
+}

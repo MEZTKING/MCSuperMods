@@ -1275,10 +1275,19 @@ async function loadSample(): Promise<Project> {
   return project;
 }
 
-/** The project as the app's session validates and exports it: expanded, with no problems. */
+/**
+ * The project as the app's session validates and exports it: expanded, with no problems. On a
+ * target without Fabric facts (an older version until B1382) a rule book whose rules need the
+ * mod's script says so once (`rules.no-scripts`); its rules made of commands still play from the
+ * data pack alone (ADR 0144, ADR 0158 D2).
+ */
 async function expandSample(target: TargetFacts): Promise<Project> {
   const expansion = await expandProject(await loadSample(), PLUGINS, target);
-  expect(expansion.problems).toEqual([]);
+  expect(
+    expansion.problems.filter(
+      (problem) => target.fabric !== undefined || problem.code !== 'rules.no-scripts',
+    ),
+  ).toEqual([]);
   return expansion.project;
 }
 
@@ -1871,18 +1880,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it('exports the vanilla data pack with the function-routed rules and one warning, for the porch', async () => {
       const { report, files } = await exportDataPack();
       // The porch's rule needs the script, so its signal function names the mod's command: the
-      // vanilla pack safety rule says so (ADR 0066), and a server without the mod skips it.
+      // vanilla pack safety rule says so (ADR 0066), and a server without the mod skips it. So
+      // on a target without Fabric facts (ADR 0158, B1394), where the rest plays all the same.
+      const porch = `data/${NAMESPACE}/${target.folders.data.function}/msm_rules/signal/area/pad/porch/entered.mcfunction`;
       expect(
         report.problems
           .filter((problem) => problem.severity !== 'info')
           .map((problem) => [problem.severity, problem.code, problem.file]),
-      ).toEqual([
-        [
-          'warning',
-          MOD_ONLY_FUNCTION,
-          `data/${NAMESPACE}/${target.folders.data.function}/msm_rules/signal/area/pad/porch/entered.mcfunction`,
-        ],
-      ]);
+      ).toEqual([['warning', MOD_ONLY_FUNCTION, porch]]);
       expect(report.ok).toBe(true);
       const paths = [...files.keys()];
       const fn = target.folders.data.function;
@@ -1890,9 +1895,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const rules = paths.filter((path) => path.includes('/msm_rules/'));
       // Only the porch still sends a signal (its rule needs the script); every other hook has
       // its run functions, and the four player triggers their tick function (B1110).
-      expect(rules.filter((path) => path.includes('/msm_rules/signal/'))).toEqual([
-        `data/${NAMESPACE}/${fn}/msm_rules/signal/area/pad/porch/entered.mcfunction`,
-      ]);
+      expect(rules.filter((path) => path.includes('/msm_rules/signal/'))).toEqual([porch]);
       expect(rules.filter((path) => path.includes('/msm_rules/tick/')).length).toBeGreaterThan(0);
       const runs = rules
         .filter((path) => path.includes('/msm_rules/run/'))

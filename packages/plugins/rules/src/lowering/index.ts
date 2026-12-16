@@ -113,7 +113,10 @@ export function lowerRuleBook(element: Element, target: TargetFacts): OutputFile
     const { namespace, path } = bookParts(element.id);
     overlay = lowerOverlay(element.data, namespace, path, target);
   }
-  if (lines === undefined) return overlay;
+  // On a target without MSM's Fabric mod the book has no script, but the bridge still stands in
+  // the games' hook tags for the no-mod overlay to swap (ADR 0158, B1394); on 26.x a bridge
+  // always comes with a script.
+  if (lines === undefined) return [...lowerSignals(element.data, target), ...overlay];
   return [
     {
       path: ruleScriptPath(element.id),

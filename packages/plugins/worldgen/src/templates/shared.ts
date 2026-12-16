@@ -1,7 +1,7 @@
 /**
  * Helpers shared by the worldgen templates.
  */
-import type { ElementTemplate, Json, TemplateContext } from '@msm/plugin-api';
+import type { ElementTemplate, Json, TargetFacts, TemplateContext } from '@msm/plugin-api';
 
 /** Picker categories (ADR 0022 D9). */
 export const BIOMES = 'Biomes';
@@ -33,3 +33,21 @@ export function ownId(
 ): ElementTemplate {
   return { ...fields, data: (context: TemplateContext) => build(context.id) };
 }
+
+/**
+ * Whether `target` reads the current formats as they are: false on an older version
+ * (`support: 'older'`, ADR 0158 A5), whose converter refuses a template written in a form only
+ * the current versions have (a 26.x cave carver, a patch spread with `trapezoid`), so such a
+ * template is offered on the current versions only.
+ */
+export const readsCurrentFormats = (target: TargetFacts): boolean => target.support !== 'older';
+
+/**
+ * Whether `target`'s game reads the world generation folder `registry` (`folders.dataSince`,
+ * ADR 0158 A4): block state providers, material conditions and material rules as files of their
+ * own are new in 26.x.
+ */
+export const hasWorldgenFolder =
+  (registry: 'block_state_provider' | 'material_condition' | 'material_rule') =>
+  (target: TargetFacts): boolean =>
+    target.folders.dataSince?.[`worldgen/${registry}`] !== undefined;

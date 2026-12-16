@@ -1,0 +1,32 @@
+[
+  {
+    "contents": {
+      "components": {
+        "msm:components": {}
+      },
+      "creative_tab": "minecraft:ingredients",
+      "format": 1,
+      "max_stack_size": 64
+    },
+    "layer": "msm",
+    "path": "msm/demo/item/sample.json"
+  },
+  {
+    "contents": {
+      "model": {
+        "model": "minecraft:item/charcoal",
+        "type": "minecraft:model"
+      }
+    },
+    "layer": "resourcepack",
+    "path": "assets/demo/items/sample.json"
+  },
+  {
+    "contents": {
+      "item.demo.sample": "Sample"
+    },
+    "layer": "resourcepack",
+    "merge": "object",
+    "path": "assets/demo/lang/en_us.json"
+  }
+]

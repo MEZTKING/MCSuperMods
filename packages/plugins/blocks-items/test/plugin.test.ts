@@ -17,6 +17,7 @@ import plugin, {
   effectKind,
   FLUID_KIND,
   FULL_CUBE,
+  fabricModJson,
   fluidBucketId,
   fluidRegistryIds,
   incorrectForTierTag,
@@ -186,12 +187,13 @@ describe('@msm/plugin-blocks-items', () => {
     );
   });
 
-  it('refuses fabric.mod.json for a target without Fabric facts', () => {
+  it('writes no fabric.mod.json for a target without Fabric facts, so its vanilla packs export (B1394)', () => {
     const { fabric: _fabric, ...rest } = firstTarget;
     const noFabric: Target = rest;
-    expect(() =>
-      lowerMod(element('msm:mod', 'demo:mod', { mod_id: 'demo', version: '1' }), noFabric),
-    ).toThrow(/no Fabric facts/);
+    const mod = element('msm:mod', 'demo:mod', { mod_id: 'demo', version: '1' });
+    expect(lowerMod(mod, noFabric)).toEqual([]);
+    // The metadata itself is still refused there; the content jar exporter says why in words.
+    expect(() => fabricModJson(mod, noFabric)).toThrow(/no Fabric facts/);
   });
 
   it('writes description ids with dots for path separators', () => {
@@ -512,6 +514,9 @@ describe('weapon item tags (ADR 0044 D3)', () => {
   });
 });
 
+/** The 26.x data components the conflict check names that an older version has not got. */
+const OLDER_MISSING: readonly string[] = ['compostable', 'cooking_fuel'];
+
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
   'vanilla facts for %s',
   (_targetId, bundle) => {
@@ -533,8 +538,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         ...Object.values(MSM_VANILLA_COMPONENTS).flat(),
         ...SPEAR_VANILLA_COMPONENTS,
       ]);
-      for (const id of ids)
-        expect(registries.has('data_component_type', `minecraft:${id}`), id).toBe(true);
+      const missing = [...ids].filter(
+        (id) => !registries.has('data_component_type', `minecraft:${id}`),
+      );
+      // An older version lacks the components 26.x added; its converter leaves them out with a
+      // sentence (ADR 0158 A5), so the check names them harmlessly there. Pinned.
+      expect(missing.sort()).toEqual(bundle.target.support === 'older' ? [...OLDER_MISSING] : []);
     });
 
     it('has the folders lowering uses', () => {

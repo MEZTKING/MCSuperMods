@@ -14,7 +14,7 @@ import type {
 import { whileProbing, withArt } from '../art/blockloom/core';
 import { kindsOf } from '../content/bundle';
 import { PROBE_CONTEXT } from '../content/probe';
-import { hasFabric } from '../content/supports';
+import { hasFabric, hasWorldDesigner } from '../content/supports';
 import { ADVENTURE_MAP_PARAMETERS, adventureMapBundle } from './adventure-map';
 import { ARENA_GAME_PARAMETERS, arenaGameBundle } from './arena-game';
 import { ARMOUR_TRIM_PARAMETERS, armourTrimBundle } from './armour-trim';
@@ -465,6 +465,8 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     gearSetBundle,
     {
       parameters: GEAR_SET_PARAMETERS,
+      // Its example is a Popular idea, offered where the target builds Fabric mods (B1394).
+      supports: hasFabric,
       creator: {
         group: 'gear',
         blurb: 'Tools and armour of one material, with recipes and the worn look.',
@@ -814,6 +816,8 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     throwableBundle,
     {
       parameters: THROWABLE_PARAMETERS,
+      // Its example is a Popular idea, offered where the target builds Fabric mods (B1394).
+      supports: hasFabric,
       creator: {
         group: 'gear',
         blurb: 'Something to throw: a ball, knife, boomerang or bomb.',
@@ -951,6 +955,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     worldIslandsBundle,
     {
       parameters: WORLD_ISLANDS_PARAMETERS,
+      supports: hasWorldDesigner,
       creator: {
         group: 'worlds',
         blurb: 'A world of islands in the sea, with the biomes you pick.',
@@ -966,6 +971,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     worldMountainsBundle,
     {
       parameters: WORLD_MOUNTAINS_PARAMETERS,
+      supports: hasWorldDesigner,
       creator: {
         group: 'worlds',
         blurb: 'A world of towering peaks, with a snow line you choose.',
@@ -981,6 +987,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     worldOneBiomeBundle,
     {
       parameters: WORLD_ONE_BIOME_PARAMETERS,
+      supports: hasWorldDesigner,
       creator: {
         group: 'worlds',
         blurb: 'A whole world of one biome, such as an endless cherry grove.',
@@ -997,6 +1004,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     worldCavesBundle,
     {
       parameters: WORLD_CAVES_PARAMETERS,
+      supports: hasWorldDesigner,
       creator: { group: 'worlds', blurb: 'A world of caverns and tunnels, lit by glowing rock.' },
     },
   ),
@@ -1009,6 +1017,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     worldEmptySkyBundle,
     {
       parameters: WORLD_EMPTY_SKY_PARAMETERS,
+      supports: hasWorldDesigner,
       creator: {
         group: 'worlds',
         blurb: 'An empty world of sky; the Skyblock flow adds the start island.',
@@ -1024,6 +1033,7 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
     worldDesignerBundle,
     {
       parameters: WORLD_DESIGNER_PARAMETERS,
+      supports: hasWorldDesigner,
       creator: {
         group: 'worlds',
         blurb: 'Design a world with sliders over a live map: land, biomes, caves.',

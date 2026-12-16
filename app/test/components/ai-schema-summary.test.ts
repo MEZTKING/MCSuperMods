@@ -237,30 +237,43 @@ describe('kind_schema for batch 2 (ADRs 0098 to 0100, B484)', () => {
       );
     });
 
-    it(`renders the trade data kinds within the defaults on ${targetId}`, async () => {
+    // Trades as data are 26.x's (ADR 0158 A7): an older version has no schema for them, and
+    // the data pack plugin refuses them there in words (B1394).
+    const hasTrades = bundle.target.folders.dataSince?.trade_set !== undefined;
+    it.runIf(!hasTrades)(`has no trade data kinds on ${targetId}`, async () => {
       const index = await schemaIndexFor(bundle);
-      const trade = kindSchemaSummary(index.resolveSchemaRef('resource:villager_trade'));
-      expect(trade).not.toContain('(truncated');
-      for (const word of [
-        'wants:',
-        'additional_wants?:',
-        'gives:',
-        'max_uses?:',
-        'xp?:',
-        'reputation_discount?:',
-        'merchant_predicate?:',
-      ]) {
-        expect(trade, word).toContain(word);
+      for (const ref of ['resource:trade_set']) {
+        expect(() => index.resolveSchemaRef(ref), ref).toThrow();
       }
-      const set = kindSchemaSummary(index.resolveSchemaRef('resource:trade_set'));
-      complete(set);
-      for (const word of ['trades: id(villager_trade) | list<id(villager_trade)>', 'amount:']) {
-        expect(set, word).toContain(word);
-      }
-      const tag = kindSchemaSummary(index.resolveSchemaRef('tag:villager_trade'));
-      complete(tag);
-      expect(tag).toContain('id(villager_trade)');
     });
+
+    it.runIf(hasTrades)(
+      `renders the trade data kinds within the defaults on ${targetId}`,
+      async () => {
+        const index = await schemaIndexFor(bundle);
+        const trade = kindSchemaSummary(index.resolveSchemaRef('resource:villager_trade'));
+        expect(trade).not.toContain('(truncated');
+        for (const word of [
+          'wants:',
+          'additional_wants?:',
+          'gives:',
+          'max_uses?:',
+          'xp?:',
+          'reputation_discount?:',
+          'merchant_predicate?:',
+        ]) {
+          expect(trade, word).toContain(word);
+        }
+        const set = kindSchemaSummary(index.resolveSchemaRef('resource:trade_set'));
+        complete(set);
+        for (const word of ['trades: id(villager_trade) | list<id(villager_trade)>', 'amount:']) {
+          expect(set, word).toContain(word);
+        }
+        const tag = kindSchemaSummary(index.resolveSchemaRef('tag:villager_trade'));
+        complete(tag);
+        expect(tag).toContain('id(villager_trade)');
+      },
+    );
   }
 });
 

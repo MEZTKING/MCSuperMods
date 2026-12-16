@@ -35,7 +35,7 @@ import type {
   TranspileOutcome,
   TryItScripts,
 } from '../../../src/renderer/src/tryit/session-source';
-import { filesOf, TARGETS } from './showcase-fixture';
+import { filesOf, lessDroppedOnOlder, TARGETS } from './showcase-fixture';
 
 const compile = (script: CompiledScript): ScriptModuleFn =>
   new Function('exports', 'require', 'module', 'msm', `${script.js}\n`) as ScriptModuleFn;
@@ -146,7 +146,7 @@ describe('every flow clip', () => {
     for (const clip of OWN_CLIPS) {
       it(`${clip.id} validates and plays to its end on ${target.id}`, async () => {
         const example = await filesOf(clip.exampleId, target);
-        expect(example.problems).toEqual([]);
+        expect(lessDroppedOnOlder(example.problems, target)).toEqual([]);
         expect(validateClip(clip, example.ids)).toEqual([]);
         const player = new ClipPlayer({ clip, example, scripts: SCRIPTS });
         players.push(player);

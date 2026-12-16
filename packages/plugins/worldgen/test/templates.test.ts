@@ -379,37 +379,55 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(kind.defaultData).toHaveProperty('default_block');
     });
 
-    it.each(worldgenTemplates.map((template) => [template.id, template] as const))(
-      '%s validates and lowers cleanly',
-      async (_id, template) => {
-        const indexes = await indexesFor(bundle);
-        const kind = kindOf(template);
-        const context = contextFor(template, bundle.target);
-        const data = await template.data(context);
-        // Template data is written in the current formats: on an older target (one that converts
-        // its lowered files, ADR 0158 A5) only the converted files are in the target's shape.
-        if (bundle.target.convertLowered === undefined) {
-          expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
-        }
-        const files = await lowerOn(
+    it('offers a template only where the target can take it (ADR 0158 A4, A5)', () => {
+      const notOffered = worldgenTemplates
+        .filter((template) => !(template.supports?.(bundle.target) ?? true))
+        .map((template) => template.id);
+      // The folders the target's game does not read, then the 26.x-only forms an older target
+      // refuses (a cave carver in the newer settings, a patch spread with `trapezoid`).
+      const missing = ['block_state_provider', 'material_condition', 'material_rule'].filter(
+        (registry) =>
+          bundle.target.folders.dataSince?.[
+            `worldgen/${registry}` as 'worldgen/block_state_provider'
+          ] === undefined,
+      );
+      const currentOnly =
+        bundle.target.support === 'older' ? ['carver', 'placed_feature_patch'] : [];
+      expect(notOffered.sort()).toEqual([...missing, ...currentOnly].sort());
+    });
+
+    it.each(
+      worldgenTemplates
+        .filter((template) => template.supports?.(bundle.target) ?? true)
+        .map((template) => [template.id, template] as const),
+    )('%s validates and lowers cleanly', async (_id, template) => {
+      const indexes = await indexesFor(bundle);
+      const kind = kindOf(template);
+      const context = contextFor(template, bundle.target);
+      const data = await template.data(context);
+      // Template data is written in the current formats: on an older target (one that converts
+      // its lowered files, ADR 0158 A5) only the converted files are in the target's shape.
+      if (bundle.target.convertLowered === undefined) {
+        expect(blockingProblems(indexes, kind.schema, data)).toEqual([]);
+      }
+      const files = await lowerOn(
+        bundle.target,
+        kind.lower(
+          {
+            formatVersion: 1,
+            id: context.id,
+            kind: kind.id,
+            data,
+            meta: { createdAt: '2026-01-01T00:00:00.000Z' },
+          },
           bundle.target,
-          kind.lower(
-            {
-              formatVersion: 1,
-              id: context.id,
-              kind: kind.id,
-              data,
-              meta: { createdAt: '2026-01-01T00:00:00.000Z' },
-            },
-            bundle.target,
-          ),
-        );
-        expect(files).toHaveLength(1);
-        const [file] = files;
-        if (file === undefined) throw new Error('no output');
-        expect(file.layer).toBe('datapack');
-        expect(blockingProblems(indexes, file.schema ?? '', file.contents as Json)).toEqual([]);
-      },
-    );
+        ),
+      );
+      expect(files).toHaveLength(1);
+      const [file] = files;
+      if (file === undefined) throw new Error('no output');
+      expect(file.layer).toBe('datapack');
+      expect(blockingProblems(indexes, file.schema ?? '', file.contents as Json)).toEqual([]);
+    });
   },
 );

@@ -102,6 +102,7 @@ import {
   runExport,
 } from '../src/index';
 import { createPaperPluginExporter, PAPER_INDEX_PATH } from '../src/paper-plugin/index';
+import { lessNotInThisVersion } from './not-in-this-version';
 import { registryIndexOn, renamedOf } from './on-target';
 import { defaultTarget, selectedTarget } from './selected-target';
 
@@ -1084,8 +1085,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
             ),
           )
         ).flat();
+        // An older version without trades as data says so once for each part (ADR 0158 A7).
         expect(
-          found.filter(
+          lessNotInThisVersion(found, elements, target).filter(
             (problem) =>
               problem.severity !== 'info' && !KNOWN_WARNINGS.has(`${game.folder} ${problem.code}`),
           ),

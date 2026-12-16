@@ -18,6 +18,7 @@ import type {
   JsonObject,
 } from '@msm/plugin-api';
 import { KINDS } from '../content/bundle';
+import { hasWorldDesigner } from '../content/supports';
 import {
   WORLD_DESIGN_KIND,
   worldCavesBundle,
@@ -96,113 +97,118 @@ const CRIMSON_ISLES_NETHER: JsonObject = {
   },
 };
 
-export const worldExamples: readonly ExampleProject[] = Object.freeze([
-  defineExample({
-    id: 'example_world_coral_isles',
-    title: 'Coral Isles',
-    description:
-      'Small islands far apart in a wide sea, with many trees: jungle and savanna, from the Islands flow.',
-    kind: WORLD_DESIGN_KIND,
-    category: WORLDS_CATEGORY,
-    tags: ['world', 'islands'],
-    build: fromFlow(worldIslandsBundle, {
-      world_name: 'Coral Isles',
-      island_size: 'small',
-      sea: 'lots',
-      biomes: ['jungle', 'dry'],
-      trees: 'many',
-    }),
-  }),
-  defineExample({
-    id: 'example_world_frost_peaks',
-    title: 'Frost Peaks',
-    description:
-      'Jagged mountains as tall as the world allows, snowy from low down, with snowy pine woods and bare stone, from the Tall mountains flow.',
-    kind: WORLD_DESIGN_KIND,
-    category: WORLDS_CATEGORY,
-    tags: ['world', 'mountains'],
-    build: fromFlow(worldMountainsBundle, {
-      world_name: 'Frost Peaks',
-      height: 'tallest',
-      jagged: 'jagged',
-      snow_line: 'low',
-      biomes: ['snowy_pine', 'stony'],
-    }),
-  }),
-  defineExample({
-    id: 'example_world_endless_blossom',
-    title: 'Endless Blossom',
-    description:
-      'A whole world of cherry grove over gentle hills and lakes, from the One biome everywhere flow.',
-    kind: WORLD_DESIGN_KIND,
-    category: WORLDS_CATEGORY,
-    tags: ['world', 'biome'],
-    build: fromFlow(worldOneBiomeBundle, {
-      world_name: 'Endless Blossom',
-      biome: 'minecraft:cherry_grove',
-      shape: 'hills',
-    }),
-  }),
-  defineExample({
-    id: 'example_world_ember_caverns',
-    title: 'Ember Caverns',
-    description:
-      'Deepslate caves under a roof of rock, with lava lakes at the bottom and shroomlight glowing on the cave roofs, from the Caves only flow.',
-    kind: WORLD_DESIGN_KIND,
-    category: WORLDS_CATEGORY,
-    tags: ['world', 'caves'],
-    build: fromFlow(worldCavesBundle, {
-      world_name: 'Ember Caverns',
-      top: 'roof',
-      rock: 'minecraft:deepslate',
-      lakes: 'lava',
-      glow: 'shroomlight',
-    }),
-  }),
-  defineExample({
-    id: 'example_world_cloud_realm',
-    title: 'Cloud Realm',
-    description:
-      'An empty sky that is all cherry grove, for a Skyblock, from the Empty sky with a start island flow; the start island comes with Skyblock.',
-    kind: WORLD_DESIGN_KIND,
-    category: WORLDS_CATEGORY,
-    tags: ['world', 'skyblock'],
-    build: fromFlow(worldEmptySkyBundle, {
-      world_name: 'Cloud Realm',
-      biome: 'minecraft:cherry_grove',
-    }),
-  }),
-  defineExample({
-    id: 'example_world_four_climes',
-    title: 'Four Climes',
-    description:
-      "Continents and seas with rivers, caves and ore veins, snowy plains, forest, plains and desert in equal shares: the Blank preset of the World designer flow, ready to change on the World designer's live map.",
-    kind: WORLD_DESIGN_KIND,
-    category: WORLDS_CATEGORY,
-    tags: ['world', 'designer'],
-    build: fromFlow(worldDesignerBundle, {
-      world_name: 'Four Climes',
-      preset: 'blank',
-    }),
-  }),
-  defineExample({
-    id: 'example_world_crimson_isles',
-    title: 'Crimson Isles',
-    description:
-      "Large islands of desert and plains in about half sea, from the Islands flow, with a Nether of its own from the World designer: wide open caverns over a low lava sea, and big biomes of crimson forest, soul sand valley and basalt deltas. The End is Minecraft's.",
-    kind: WORLD_DESIGN_KIND,
-    category: WORLDS_CATEGORY,
-    tags: ['world', 'islands', 'nether', 'designer'],
-    build: withNether(
-      fromFlow(worldIslandsBundle, {
-        world_name: 'Crimson Isles',
-        island_size: 'large',
-        sea: 'some',
-        biomes: ['dry', 'grass'],
-        trees: 'few',
+export const worldExamples: readonly ExampleProject[] = Object.freeze(
+  [
+    defineExample({
+      id: 'example_world_coral_isles',
+      title: 'Coral Isles',
+      description:
+        'Small islands far apart in a wide sea, with many trees: jungle and savanna, from the Islands flow.',
+      kind: WORLD_DESIGN_KIND,
+      category: WORLDS_CATEGORY,
+      tags: ['world', 'islands'],
+      build: fromFlow(worldIslandsBundle, {
+        world_name: 'Coral Isles',
+        island_size: 'small',
+        sea: 'lots',
+        biomes: ['jungle', 'dry'],
+        trees: 'many',
       }),
-      CRIMSON_ISLES_NETHER,
-      "Its Nether is an MCSuperMods Nether of its own: more open caverns than Minecraft's, a lava sea at 24, the roof at 128 and big biomes of crimson forest (40 %), soul sand valley and basalt deltas (30 % each), each with its floor as in Minecraft (crimson nylium in the forest, soul sand and soul soil in the valley, basalt and blackstone in the deltas, netherrack under them), with Minecraft's Nether rules, mobs and structures and portals that link as usual. Its End is the vanilla one.",
-    ),
-  }),
-]);
+    }),
+    defineExample({
+      id: 'example_world_frost_peaks',
+      title: 'Frost Peaks',
+      description:
+        'Jagged mountains as tall as the world allows, snowy from low down, with snowy pine woods and bare stone, from the Tall mountains flow.',
+      kind: WORLD_DESIGN_KIND,
+      category: WORLDS_CATEGORY,
+      tags: ['world', 'mountains'],
+      build: fromFlow(worldMountainsBundle, {
+        world_name: 'Frost Peaks',
+        height: 'tallest',
+        jagged: 'jagged',
+        snow_line: 'low',
+        biomes: ['snowy_pine', 'stony'],
+      }),
+    }),
+    defineExample({
+      id: 'example_world_endless_blossom',
+      title: 'Endless Blossom',
+      description:
+        'A whole world of cherry grove over gentle hills and lakes, from the One biome everywhere flow.',
+      kind: WORLD_DESIGN_KIND,
+      category: WORLDS_CATEGORY,
+      tags: ['world', 'biome'],
+      build: fromFlow(worldOneBiomeBundle, {
+        world_name: 'Endless Blossom',
+        biome: 'minecraft:cherry_grove',
+        shape: 'hills',
+      }),
+    }),
+    defineExample({
+      id: 'example_world_ember_caverns',
+      title: 'Ember Caverns',
+      description:
+        'Deepslate caves under a roof of rock, with lava lakes at the bottom and shroomlight glowing on the cave roofs, from the Caves only flow.',
+      kind: WORLD_DESIGN_KIND,
+      category: WORLDS_CATEGORY,
+      tags: ['world', 'caves'],
+      build: fromFlow(worldCavesBundle, {
+        world_name: 'Ember Caverns',
+        top: 'roof',
+        rock: 'minecraft:deepslate',
+        lakes: 'lava',
+        glow: 'shroomlight',
+      }),
+    }),
+    defineExample({
+      id: 'example_world_cloud_realm',
+      title: 'Cloud Realm',
+      description:
+        'An empty sky that is all cherry grove, for a Skyblock, from the Empty sky with a start island flow; the start island comes with Skyblock.',
+      kind: WORLD_DESIGN_KIND,
+      category: WORLDS_CATEGORY,
+      tags: ['world', 'skyblock'],
+      build: fromFlow(worldEmptySkyBundle, {
+        world_name: 'Cloud Realm',
+        biome: 'minecraft:cherry_grove',
+      }),
+    }),
+    defineExample({
+      id: 'example_world_four_climes',
+      title: 'Four Climes',
+      description:
+        "Continents and seas with rivers, caves and ore veins, snowy plains, forest, plains and desert in equal shares: the Blank preset of the World designer flow, ready to change on the World designer's live map.",
+      kind: WORLD_DESIGN_KIND,
+      category: WORLDS_CATEGORY,
+      tags: ['world', 'designer'],
+      build: fromFlow(worldDesignerBundle, {
+        world_name: 'Four Climes',
+        preset: 'blank',
+      }),
+    }),
+    defineExample({
+      id: 'example_world_crimson_isles',
+      title: 'Crimson Isles',
+      description:
+        "Large islands of desert and plains in about half sea, from the Islands flow, with a Nether of its own from the World designer: wide open caverns over a low lava sea, and big biomes of crimson forest, soul sand valley and basalt deltas. The End is Minecraft's.",
+      kind: WORLD_DESIGN_KIND,
+      category: WORLDS_CATEGORY,
+      tags: ['world', 'islands', 'nether', 'designer'],
+      build: withNether(
+        fromFlow(worldIslandsBundle, {
+          world_name: 'Crimson Isles',
+          island_size: 'large',
+          sea: 'some',
+          biomes: ['dry', 'grass'],
+          trees: 'few',
+        }),
+        CRIMSON_ISLES_NETHER,
+        "Its Nether is an MCSuperMods Nether of its own: more open caverns than Minecraft's, a lava sea at 24, the roof at 128 and big biomes of crimson forest (40 %), soul sand valley and basalt deltas (30 % each), each with its floor as in Minecraft (crimson nylium in the forest, soul sand and soul soil in the valley, basalt and blackstone in the deltas, netherrack under them), with Minecraft's Nether rules, mobs and structures and portals that link as usual. Its End is the vanilla one.",
+      ),
+    }),
+  ].map(
+    // Designs lower only where the target has the World designer (ADR 0139 D11, ADR 0158 D9).
+    (example): ExampleProject => Object.freeze({ ...example, supports: hasWorldDesigner }),
+  ),
+);

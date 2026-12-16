@@ -62,7 +62,7 @@ function deleteBothSpellings(passthrough: JsonObject, id: string): void {
  */
 export function lowerFuelAndCompostInPlace(
   owner: JsonObject,
-  target: Pick<TargetFacts, 'id' | 'items'> | undefined,
+  target: Pick<TargetFacts, 'id' | 'items' | 'support'> | undefined,
   elementId: string,
 ): void {
   const fuel = owner[FUEL_FIELD];
@@ -72,8 +72,19 @@ export function lowerFuelAndCompostInPlace(
   delete owner[COMPOST_FIELD];
   const seconds = isRecord(fuel) ? fuel.burn_seconds : undefined;
   const chance = typeof compost === 'string' ? compost : undefined;
-  const provider =
+  let provider =
     chance === undefined || target === undefined ? undefined : compostProvider(target, chance);
+  // An older version has no compost chances as context providers (composting is the game's code
+  // there, ADR 0158 A5): the chance is written by its name, and the older target's converter
+  // leaves the component out with its sentence.
+  if (
+    chance !== undefined &&
+    provider === undefined &&
+    target?.support === 'older' &&
+    target.items?.compostProviders === undefined
+  ) {
+    provider = chance;
+  }
   if (chance !== undefined && provider === undefined) {
     throw new BlocksItemsLoweringError(
       `Element ${elementId}: ${target === undefined ? 'no target' : target.id} has no compost provider for "${chance}".`,

@@ -127,8 +127,19 @@ describe.each(builtInTargets.map((_, i) => i))('datapack validators, target %i',
       ],
       index,
     );
+    // A target without block transformers (an older version, ADR 0158 A4) also says each is
+    // not in this version.
+    const missing =
+      builtInTargets[index]?.target.folders.dataSince?.block_transformer === undefined
+        ? ['demo:old', 'demo:new', 'demo:props'].map((id) => [
+            'datapack.not-in-this-version',
+            id,
+            '',
+          ])
+        : [];
     expect(problems.map((p) => [p.code, p.elementId, p.path])).toEqual([
       ['datapack.block-transformer-state', 'demo:old', '/0/block_state_provider/state'],
+      ...missing,
     ]);
   });
 });
@@ -159,6 +170,50 @@ describe('datapack.not-in-this-version (ADR 0149 D4)', () => {
         `Minecraft ${target?.mcVersion} has no dispense behaviours`,
       );
       expect(problems[0]?.message).toContain('Move your mod to a newer Minecraft');
+    },
+  );
+});
+
+describe('datapack.not-in-this-version for trades as data (ADR 0158 A7, B1394)', () => {
+  const trader = el('msm:entity', 'demo:pedlar', {
+    components: { 'msm:trader': { trade_sets: [{ trade_set: 'demo:goods' }] } },
+  });
+  const job = el('msm:villager_profession', 'demo:smith', { trade_sets: {} });
+  const mob = el('msm:entity', 'demo:cow', { components: {} });
+  const set = el('minecraft:trade_set', 'demo:goods', { trades: 'demo:one' });
+
+  it.each(builtInTargets.map((bundle, index) => [bundle.target.id, index] as const))(
+    'on %s: one error for each trader, village job and trade set exactly where trades are not data',
+    async (_id, index) => {
+      const target = builtInTargets[index]?.target;
+      const problems = (await run([trader, job, mob, set], index)).filter(
+        (problem) => problem.code === 'datapack.not-in-this-version',
+      );
+      if (target?.folders.dataSince?.trade_set !== undefined) {
+        expect(problems).toEqual([]);
+        return;
+      }
+      const version = target?.mcVersion;
+      expect(problems.map((p) => [p.severity, p.elementId, p.path, p.message])).toEqual([
+        [
+          'error',
+          'demo:goods',
+          '',
+          `Minecraft ${version} has no trade sets: they are new in a later version, so this one is left out of the mod. Move your mod to a newer Minecraft with File, Move to another Minecraft version… to use it.`,
+        ],
+        [
+          'error',
+          'demo:pedlar',
+          '/components/msm:trader',
+          `Minecraft ${version} has no trades made as data: they are new in a later version, so this mob's trades are left out of the mod. Move your mod to a newer Minecraft with File, Move to another Minecraft version… to use them.`,
+        ],
+        [
+          'error',
+          'demo:smith',
+          '',
+          `Minecraft ${version} has no trades made as data: they are new in a later version, so this job's trade levels are left out of the mod. Move your mod to a newer Minecraft with File, Move to another Minecraft version… to use them.`,
+        ],
+      ]);
     },
   );
 });

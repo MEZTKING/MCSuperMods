@@ -138,6 +138,9 @@ function tradeSetChecks(
   target: TargetFacts,
   inRegistry: (id: string) => boolean,
 ): Problem[] {
+  // A target whose game has no trade sets (an older version, ADR 0158 A4, A7): the data pack
+  // plugin's `datapack.not-in-this-version` says the trades are left out, once for each mob.
+  if (target.folders.dataSince?.trade_set === undefined) return [];
   const known = knownTradeSets(elements, target);
   const isKnown = (id: string): boolean => known.has(id) || inRegistry(id);
   const unknown = (elementId: Element['id'], path: string, id: string): Problem => ({

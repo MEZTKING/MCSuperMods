@@ -6,6 +6,7 @@
 import type { ElementKind } from '@msm/plugin-api';
 import { BEDROCK_DATA, lowerBedrock } from '../bedrock-hook';
 import { lowerJsonData } from '../lowering/json-data';
+import { type AnyDataFolderKey, dataFolder, isVersionedDataFolder } from '../lowering/paths';
 
 /** The registries that have a tag kind, in a stable order. */
 export const TAG_REGISTRIES = Object.freeze([
@@ -56,11 +57,16 @@ export function tagKind(registry: string): ElementKind {
     ...(registry === 'item' || registry === 'function'
       ? { lowerBedrock }
       : { bedrockLeftOut: BEDROCK_DATA }),
+    // A tag of a registry only some targets have (the villager trades) is written only where the
+    // target reads that folder; a validator says why elsewhere (ADR 0158 A4).
     lower: (element, target) =>
-      lowerJsonData(element, target, 'tags', schema, registry).map((file) => ({
-        ...file,
-        merge: 'tag',
-      })),
+      isVersionedDataFolder(registry as AnyDataFolderKey) &&
+      dataFolder(target, registry as AnyDataFolderKey) === undefined
+        ? []
+        : lowerJsonData(element, target, 'tags', schema, registry).map((file) => ({
+            ...file,
+            merge: 'tag',
+          })),
   };
 }
 

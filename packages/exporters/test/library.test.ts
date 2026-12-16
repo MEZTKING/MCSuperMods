@@ -96,7 +96,6 @@ import scriptingPlugin, {
 import structuresPlugin from '@msm/plugin-structures';
 import worldgenPlugin, { lowerWorldDesign } from '@msm/plugin-worldgen';
 import {
-  createRegistryIndex,
   createSchemaIndex,
   parseVanillaMcdocSymbols,
   type RegistryIndex,
@@ -116,7 +115,7 @@ import {
   targetById,
 } from '@msm/targets';
 import ts from 'typescript';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { nestedGeckolibPath } from '../src/fabric-content-jar/index';
 import {
   createFabricContentJarExporter,
@@ -133,6 +132,7 @@ import {
   runExport,
   vanillaSafeExporter,
 } from '../src/index';
+import { registryIndexOn, renamedOf } from './on-target';
 import { selectedTarget } from './selected-target';
 
 const update = process.env.UPDATE_GOLDENS === '1';
@@ -1788,6 +1788,7 @@ async function contextFor(bundle: TargetBundle): Promise<TargetContext> {
   return {
     schemaIndex: createSchemaIndex(parseVanillaMcdocSymbols(symbols), {
       mcVersion: bundle.target.mcVersion,
+      ...renamedOf(bundle.target),
     }),
     vanilla,
     mcfunction: await createMcfunctionService(
@@ -1973,44 +1974,160 @@ async function expanded(project: Project, target: TargetFacts): Promise<Project>
 }
 
 /**
- * Builds, reloads, validates and exports one project; expects zero problems throughout. The
- * plugin validators and the exports see the expanded project, as in the app. A project with
- * rule books also has no rules or scripting warnings (ADR 0082 D11). `jarFiles` is empty for a
- * project without `msm:` elements; `jarContents` holds the jar's files and `warnings` the
- * validator warnings.
+ * What a project made on an older target (ADR 0158 D2, D6, A5) gives there, as reasons: none when
+ * it lowers and validates with zero problems as on the current targets, else each reason once,
+ * sorted. Each problem's reason is the words' kind, not the words: a part the target refuses or
+ * drops with a sentence (`older-target.refused`, `older-target.dropped`), a kind whose folder the
+ * target's game does not read (`datapack.not-in-this-version`), a Fabric mod where the target has
+ * no Fabric facts yet (B1382), or any other problem by its code.
  */
-async function checkProject(
-  bundle: TargetBundle,
-  context: TargetContext,
-  built: BuiltProject,
-): Promise<{
+function reasonOf(problem: { code: string; message: string }): string {
+  const { code, message } = problem;
+  if (
+    code === 'export.no-fabric-target' ||
+    (code === 'lowering.failed' && message.includes('has no Fabric facts'))
+  ) {
+    return NEEDS_FABRIC;
+  }
+  if (code === 'datapack.not-in-this-version') return 'refused in words: not in this version';
+  if (code === 'older-target.refused') return 'refused in words: cannot come';
+  if (code === 'older-target.dropped') return 'a part left out in words';
+  if (code === 'lowering.failed' && message.includes('has no data form')) {
+    return "waits for the games' data forms measured on this version";
+  }
+  if (code === 'schema.unknown-id' && /template_(\w+_)?(sign|bed)/.test(message)) {
+    return 'waits for signs and beds drawn there (B1382)';
+  }
+  if (code === 'schema.unknown-field' && message.includes('"palette"')) {
+    return "waits for an asset's metadata converted (B1377b)";
+  }
+  if (message.includes('block_state_provider')) {
+    return 'waits for a block state provider inside an enchantment converted (B1377b)';
+  }
+  if (message.includes('provides_pottery_pattern')) {
+    return 'waits for a command naming a newer component converted (B1377b)';
+  }
+  return code;
+}
+
+/** The reason of a project with `msm:` elements on a target without Fabric facts yet. */
+const NEEDS_FABRIC = 'needs Fabric (B1382)';
+
+/**
+ * The pinned outcomes on the older targets, by test name (`fixtures/<target id>/library-outcomes.json`,
+ * rewritten with `UPDATE_GOLDENS=1`): what each starter, example, template and flow made there gives
+ * (B1394; the move down re-pins it, B1396). `[]` is a case that passes with zero problems.
+ */
+const outcomeFiles = new Map<string, Record<string, string[]>>();
+const outcomeUrl = (targetId: string): URL =>
+  new URL(`./fixtures/${targetId}/library-outcomes.json`, import.meta.url);
+
+function pinnedOutcomes(targetId: string): Record<string, string[]> {
+  let outcomes = outcomeFiles.get(targetId);
+  if (outcomes === undefined) {
+    try {
+      outcomes = JSON.parse(readFileSync(outcomeUrl(targetId), 'utf8')) as Record<string, string[]>;
+    } catch {
+      outcomes = {};
+    }
+    outcomeFiles.set(targetId, outcomes);
+  }
+  return outcomes;
+}
+
+/** Written once after the run when `UPDATE_GOLDENS=1` (every older target's file, sorted keys). */
+afterAll(async () => {
+  if (!update) return;
+  for (const [targetId, outcomes] of outcomeFiles) {
+    const sorted = Object.fromEntries(
+      Object.keys(outcomes)
+        .sort()
+        .map((key) => [key, outcomes[key]]),
+    );
+    await writeFile(outcomeUrl(targetId), `${JSON.stringify(sorted, null, 2)}\n`);
+  }
+});
+
+/**
+ * Checks the reasons a project gives on an older target against the pinned ones for this test.
+ * Returns whether it passed with zero problems; a case pinned with reasons stops there.
+ */
+const pinnedCalls = new Map<string, number>();
+
+function matchesPinned(targetId: string, reasons: readonly string[]): boolean {
+  const test = expect.getState().currentTestName ?? '';
+  // A test that makes two projects pins each: the second as "<test name> #2".
+  const call = (pinnedCalls.get(`${targetId} ${test}`) ?? 0) + 1;
+  pinnedCalls.set(`${targetId} ${test}`, call);
+  const name = call === 1 ? test : `${test} #${call}`;
+  const outcomes = pinnedOutcomes(targetId);
+  const found = [...new Set(reasons)].sort();
+  if (update) outcomes[name] = found;
+  expect(found, `the outcome pinned for "${name}" on ${targetId}`).toEqual(outcomes[name]);
+  return found.length === 0;
+}
+
+/** The result of {@link checkProject}. */
+interface CheckedProject {
   resourceFiles: string[];
   dataFiles: string[];
   jarFiles: string[];
   jarContents: Map<string, Uint8Array>;
   expandedProject: Project;
   warnings: Problem[];
-}> {
+  /**
+   * On an older target, a project that gives problems there: their reasons are the pinned
+   * outcome (B1394), checked; the rest of the test, which reads its files, does not apply.
+   */
+  pinned?: true;
+}
+
+/**
+ * Builds, reloads, validates and exports one project; expects zero problems throughout. The
+ * plugin validators and the exports see the expanded project, as in the app. A project with
+ * rule books also has no rules or scripting warnings (ADR 0082 D11). `jarFiles` is empty for a
+ * project without `msm:` elements; `jarContents` holds the jar's files and `warnings` the
+ * validator warnings. On an older target (`support: 'older'`, ADR 0158) the problems are
+ * gathered instead and checked against the outcome pinned for the test ({@link matchesPinned}).
+ */
+async function checkProject(
+  bundle: TargetBundle,
+  context: TargetContext,
+  built: BuiltProject,
+): Promise<CheckedProject> {
+  const older = bundle.target.support === 'older';
+  const reasons: string[] = [];
+  /** Expects no problems, or on an older target gathers their reasons. */
+  const none = (problems: readonly { code: string; message: string }[]): void => {
+    if (older) reasons.push(...problems.map(reasonOf));
+    else expect(problems).toEqual([]);
+  };
   const saved = await reload(built.fs);
   const ids = projectRegistryIds(saved, bundle.target);
-  const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
-  expect(elementProblems(saved, context.schemaIndex, registries)).toEqual([]);
-  const project = await expanded(saved, bundle.target);
+  const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
+  // Elements are written in the current formats; on an older target (one that converts its
+  // lowered files, ADR 0158 A5) only the converted files are in its shape, checked by the exports.
+  if (bundle.target.convertLowered === undefined) {
+    expect(elementProblems(saved, context.schemaIndex, registries)).toEqual([]);
+  }
+  const expansion = await expandProject(saved, PLUGINS, bundle.target);
+  none(expansion.problems);
+  const project = expansion.project;
   const validated = withoutRuleHandlers(
     await validatorProblems(project, bundle.target, registries),
     project,
   );
-  expect(validated.filter((problem) => problem.severity === 'error')).toEqual([]);
+  none(validated.filter((problem) => problem.severity === 'error'));
   if (hasRuleBooks(saved)) {
     // Rule books warn about nothing either: no undeclared counters, script path clashes or
     // handlers no script defines (ADR 0082 D11).
-    expect(
+    none(
       validated.filter(
         (problem) =>
           problem.severity !== 'info' &&
           (problem.code.startsWith('rules.') || problem.code.startsWith('scripting.')),
       ),
-    ).toEqual([]);
+    );
   }
   const results: string[][] = [];
   for (const exporter of [resourcePackExporter, dataPackExporter]) {
@@ -2023,13 +2140,15 @@ async function checkProject(
       ids,
       exporter,
     );
-    expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
-    expect(report.ok).toBe(true);
+    none(report.problems.filter((problem) => problem.severity !== 'info'));
+    if (!older) expect(report.ok).toBe(true);
     results.push(report.files);
   }
   let jarFiles: string[] = [];
   let jarContents = new Map<string, Uint8Array>();
-  if (hasMsmElements(project)) {
+  if (hasMsmElements(project) && older && bundle.target.fabric === undefined) {
+    reasons.push(NEEDS_FABRIC);
+  } else if (hasMsmElements(project)) {
     const report = await exportProblems(
       bundle,
       context,
@@ -2040,12 +2159,12 @@ async function checkProject(
       contentJarExporter,
       { separateRuntime: true },
     );
-    expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
-    expect(report.ok).toBe(true);
+    none(report.problems.filter((problem) => problem.severity !== 'info'));
+    if (!older) expect(report.ok).toBe(true);
     jarFiles = report.files;
     jarContents = report.contents;
   }
-  return {
+  const checked: CheckedProject = {
     resourceFiles: results[0] ?? [],
     dataFiles: results[1] ?? [],
     jarFiles,
@@ -2053,6 +2172,8 @@ async function checkProject(
     expandedProject: project,
     warnings: validated.filter((problem) => problem.severity === 'warning'),
   };
+  if (older && !matchesPinned(bundle.target.id, reasons)) checked.pinned = true;
+  return checked;
 }
 
 // Mirror -------------------------------------------------------------------------------------
@@ -2325,6 +2446,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           buildEntry(starter, 'demo', 'Library Test', bundle.target),
         ]);
         const files = await checkProject(bundle, context, built);
+        if (files.pinned) return;
         if (starter.layers.includes('resourcepack') && starter.category !== 'blank') {
           expect(files.resourceFiles.some((path) => path.startsWith('assets/'))).toBe(true);
         }
@@ -2388,8 +2510,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const built = await buildProject('Library Test', 'demo', [
           buildEntry(example, 'demo', 'Library Test', bundle.target),
         ]);
+        const checkedRules = await checkProject(bundle, context, built);
+        if (checkedRules.pinned) return;
         const { resourceFiles, dataFiles, jarFiles, jarContents, expandedProject, warnings } =
-          await checkProject(bundle, context, built);
+          checkedRules;
         // Zero problems: no validator warnings either (ADR 0082 D11).
         expect(warnings).toEqual([]);
         const scripts = ruleScripts(expandedProject);
@@ -2443,7 +2567,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const built = await buildProject('Vehicle Test', 'demo', [
           buildEntry(starter, 'demo', 'Vehicle Test', bundle.target),
         ]);
-        const { warnings, jarFiles } = await checkProject(bundle, context, built);
+        const checked1 = await checkProject(bundle, context, built);
+        if (checked1.pinned) return;
+        const { warnings, jarFiles } = checked1;
         expect(warnings).toEqual([]);
         const vehicle = built.project.namespaces
           .flatMap((namespace) => namespace.elements)
@@ -2492,7 +2618,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const built = await buildProject('Parity Test', 'demo', [
           buildEntry(starter, 'demo', 'Parity Test', bundle.target, values),
         ]);
-        const { warnings } = await checkProject(bundle, context, built);
+        const checked2 = await checkProject(bundle, context, built);
+        if (checked2.pinned) return;
+        const { warnings } = checked2;
         expect(warnings).toEqual([]);
         // The app's `blocks-items.sign-gui-picture-missing` check, on the same project.
         for (const namespace of built.project.namespaces) {
@@ -2551,7 +2679,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const built = await buildProject('Batch Two Test', 'demo', [
           buildEntry(starter, 'demo', 'Batch Two Test', bundle.target, values),
         ]);
-        const { warnings, jarFiles } = await checkProject(bundle, context, built);
+        const checked3 = await checkProject(bundle, context, built);
+        if (checked3.pinned) return;
+        const { warnings, jarFiles } = checked3;
         expect(warnings).toEqual([]);
         const main = built.project.namespaces
           .flatMap((namespace) => namespace.elements)
@@ -2588,6 +2718,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           buildEntry(starter, 'demo', 'Wizard Test', bundle.target, values),
         ]);
         const files = await checkProject(bundle, context, built);
+        if (files.pinned) return;
         const hasMod = built.project.namespaces.some((namespace) =>
           namespace.elements.some((element) => element.kind.startsWith('msm:')),
         );
@@ -2642,6 +2773,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     });
 
+    it('offers the Make a world flows and their examples exactly where the target has the World designer (ADR 0158 D9)', () => {
+      const designs = [...libraryStarters, ...libraryExamples].filter((entry) =>
+        entry.requiresKinds.includes('msm:world_design'),
+      );
+      expect(designs.length).toBeGreaterThan(6);
+      for (const entry of designs) {
+        expect(supported(entry, bundle.target), entry.id).toBe(
+          bundle.target.worldgen.designer !== undefined,
+        );
+      }
+    });
+
     it('the Make a world flows offer only biomes and blocks the target has (ADR 0119 D11)', () => {
       const vanilla = (registry: string) => new Set(context.vanilla[registry] ?? []);
       for (const id of [
@@ -2653,6 +2796,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         'world_designer',
       ]) {
         const flow = starterById(id);
+        // Offered where the target has the World designer (ADR 0139 D11); see the next test.
+        if (!supported(flow, bundle.target)) continue;
         const answers: Record<string, Json>[] = [
           {},
           ...(WIZARD_ALTERNATIVES[id] ?? []),
@@ -2753,7 +2898,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const built = await buildProject('Effect', 'demo', [
           buildEntry(starterById('status-effect'), 'demo', 'Effect', bundle.target, values),
         ]);
-        const { resourceFiles, jarFiles } = await checkProject(bundle, context, built);
+        const checked4 = await checkProject(bundle, context, built);
+        if (checked4.pinned) return;
+        const { resourceFiles, jarFiles } = checked4;
         expect(resourceFiles).toContain('assets/demo/textures/mob_effect/ruby_rush.png');
         expect(jarFiles).toContain('msm/demo/effect/ruby_rush.json');
         expect(jarFiles).toContain('assets/demo/textures/mob_effect/ruby_rush.png');
@@ -2820,6 +2967,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         buildEntry(starterById('potion'), 'demo', 'Potion', bundle.target),
       ]);
       const made = await checkProject(bundle, context, potion);
+      if (made.pinned) return;
       for (const id of ['moon_leap', 'long_moon_leap', 'strong_moon_leap']) {
         expect(made.jarFiles).toContain(`msm/demo/potion/${id}.json`);
       }
@@ -2834,6 +2982,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         }),
       ]);
       const effect = await checkProject(bundle, context, brewed);
+      if (effect.pinned) return;
       expect(effect.jarFiles).toContain('msm/demo/potion/ruby_rush_potion.json');
       expect(effect.jarFiles).toContain('data/demo/recipe/brewing/potion_ruby_rush_potion.json');
       expect(effect.jarFiles.some((path) => path.startsWith('msm/demo/item/'))).toBe(false);
@@ -2844,6 +2993,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         buildEntry(starterById('mob-skin'), 'demo', 'Skin', bundle.target),
       ]);
       const skinFiles = await checkProject(bundle, context, skin);
+      if (skinFiles.pinned) return;
       expect(skinFiles.jarFiles).toEqual([]);
       expect(skinFiles.dataFiles).toContain('data/demo/wolf_variant/ember_coat.json');
       expect(skinFiles.resourceFiles).toContain(
@@ -2853,6 +3003,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         buildEntry(starterById('goat-horn'), 'demo', 'Horn', bundle.target),
       ]);
       const hornFiles = await checkProject(bundle, context, horn);
+      if (hornFiles.pinned) return;
       expect(hornFiles.jarFiles).toEqual([]);
       expect(hornFiles.dataFiles).toEqual(
         expect.arrayContaining([
@@ -2868,7 +3019,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const built = await buildProject('Throw', 'demo', [
           buildEntry(starterById('throwable'), 'demo', 'Throw', bundle.target, { style }),
         ]);
-        const { jarFiles } = await checkProject(bundle, context, built);
+        const checked5 = await checkProject(bundle, context, built);
+        if (checked5.pinned) return;
+        const { jarFiles } = checked5;
         expect(jarFiles, style).toContain('msm/demo/item/ruby_knife.json');
         const knife = built.project.namespaces
           .flatMap((namespace) => namespace.elements)
@@ -2885,7 +3038,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           image,
         }),
       ]);
-      const { resourceFiles, dataFiles, jarFiles } = await checkProject(bundle, context, built);
+      const checked6 = await checkProject(bundle, context, built);
+      if (checked6.pinned) return;
+      const { resourceFiles, dataFiles, jarFiles } = checked6;
       const { resource, data } = bundle.target.folders;
       expect(resourceFiles).toContain(`assets/demo/${resource.textures}/painting/grey_square.png`);
       expect(dataFiles).toContain(`data/demo/${data.painting_variant}/grey_square.json`);
@@ -2907,7 +3062,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         disc,
         { elements: bow.elements.filter((entry) => !shared.has(entry.id)), assets: bow.assets },
       ]);
-      const { dataFiles, jarFiles } = await checkProject(bundle, context, built);
+      const checked7 = await checkProject(bundle, context, built);
+      if (checked7.pinned) return;
+      const { dataFiles, jarFiles } = checked7;
       const { data } = bundle.target.folders;
       expect(dataFiles).toContain(`data/demo/${data.jukebox_song}/ruby_waltz.json`);
       expect(jarFiles).toEqual(
@@ -2922,7 +3079,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const built = await buildProject('Sword', 'demo', [
         buildEntry(starterById('custom-sword'), 'demo', 'Sword', bundle.target),
       ]);
-      const { resourceFiles, dataFiles, jarFiles } = await checkProject(bundle, context, built);
+      const checked8 = await checkProject(bundle, context, built);
+      if (checked8.pinned) return;
+      const { resourceFiles, dataFiles, jarFiles } = checked8;
       const { resource, data } = bundle.target.folders;
       expect(resourceFiles).toContain(`assets/demo/${resource.model}/item/ruby_sword.json`);
       expect(resourceFiles).toContain('assets/demo/textures/item/ruby_sword.png');
@@ -2956,7 +3115,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const built = await buildProject('Gear', 'demo', [
         buildEntry(starterById('gear-set'), 'demo', 'Gear', bundle.target),
       ]);
-      const { resourceFiles, dataFiles, jarFiles } = await checkProject(bundle, context, built);
+      const checked9 = await checkProject(bundle, context, built);
+      if (checked9.pinned) return;
+      const { resourceFiles, dataFiles, jarFiles } = checked9;
       const { resource, data } = bundle.target.folders;
       expect(resourceFiles).toEqual(
         expect.arrayContaining([
@@ -2989,7 +3150,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const built = await buildProject('Ore', 'demo', [
         buildEntry(starterById('custom_ore'), 'demo', 'Ore', bundle.target),
       ]);
-      const { resourceFiles, dataFiles, jarFiles } = await checkProject(bundle, context, built);
+      const checked10 = await checkProject(bundle, context, built);
+      if (checked10.pinned) return;
+      const { resourceFiles, dataFiles, jarFiles } = checked10;
       const resource = bundle.target.folders.resource;
       const data = bundle.target.folders.data;
       const assets = [
@@ -3050,7 +3213,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const built = await buildProject('Ore', 'demo', [
         buildEntry(starterById('custom_ore'), 'demo', 'Ore', bundle.target, { generate: false }),
       ]);
-      const { dataFiles, jarFiles } = await checkProject(bundle, context, built);
+      const checked11 = await checkProject(bundle, context, built);
+      if (checked11.pinned) return;
+      const { dataFiles, jarFiles } = checked11;
       for (const files of [dataFiles, jarFiles]) {
         expect(files.filter((path) => /ore_ruby|biome_addition/.test(path))).toEqual([]);
       }
@@ -3072,10 +3237,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         ]);
         const project = await reload(built.fs);
         const ids = projectRegistryIds(project);
-        const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
+        const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
+        const checked12 = await checkProject(bundle, context, built);
+        if (checked12.pinned) return;
         // Warnings and infos too: untouched defaults give none (ADR 0078 D2).
         expect(await validatorProblems(project, bundle.target, registries)).toEqual([]);
-        const { jarFiles } = await checkProject(bundle, context, built);
+        const { jarFiles } = checked12;
         const portal = project.namespaces
           .flatMap((namespace) => namespace.elements)
           .find((element) => (element.data as { type?: unknown }).type === 'portal');
@@ -3133,10 +3300,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         ]);
         const project = await reload(built.fs);
         const ids = projectRegistryIds(project);
-        const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
+        const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
+        if ((await checkProject(bundle, context, built)).pinned) return;
         // Warnings and infos too.
         expect(await validatorProblems(project, bundle.target, registries)).toEqual([]);
-        await checkProject(bundle, context, built);
         const report = await exportProblems(
           bundle,
           context,
@@ -3177,10 +3344,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const project = await reload(built.fs);
         const ids = projectRegistryIds(project);
         expect(ids.particle_type).toEqual([`demo:${particle}`]);
-        const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
+        const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
+        const checked13 = await checkProject(bundle, context, built);
+        if (checked13.pinned) return;
         // Warnings and infos too: untouched defaults give none (ADR 0081 D3).
         expect(await validatorProblems(project, bundle.target, registries)).toEqual([]);
-        const { resourceFiles, jarFiles } = await checkProject(bundle, context, built);
+        const { resourceFiles, jarFiles } = checked13;
         expect(jarFiles).toEqual(
           expect.arrayContaining([
             `msm/demo/particle/${particle}.json`,
@@ -3217,7 +3386,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const built = await buildProject('Drop', 'demo', [
         buildEntry(starterById('extra-drop'), 'demo', 'Drop', bundle.target),
       ]);
-      const { resourceFiles, dataFiles, jarFiles } = await checkProject(bundle, context, built);
+      const checked14 = await checkProject(bundle, context, built);
+      if (checked14.pinned) return;
+      const { resourceFiles, dataFiles, jarFiles } = checked14;
       for (const files of [resourceFiles, dataFiles]) {
         expect(files.some((path) => path.startsWith('msm/'))).toBe(false);
       }
@@ -3233,7 +3404,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const built = await buildProject('Scripted', 'demo', [
         buildEntry(starterById('scripted_ore'), 'demo', 'Scripted', bundle.target),
       ]);
-      const { resourceFiles, dataFiles, jarFiles } = await checkProject(bundle, context, built);
+      const checked15 = await checkProject(bundle, context, built);
+      if (checked15.pinned) return;
+      const { resourceFiles, dataFiles, jarFiles } = checked15;
       for (const files of [resourceFiles, dataFiles]) {
         expect(files.some((path) => path.startsWith('msm/'))).toBe(false);
       }
@@ -3255,7 +3428,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 
       const project = await reload(built.fs);
       const ids = projectRegistryIds(project);
-      const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
+      const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
       const report = await exportProblems(
         bundle,
         context,
@@ -3286,7 +3459,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const built = await buildProject('Mob', 'demo', [
           buildEntry(starterById('custom_mob'), 'demo', 'Mob', bundle.target),
         ]);
-        const { resourceFiles, dataFiles, jarFiles } = await checkProject(bundle, context, built);
+        const checked16 = await checkProject(bundle, context, built);
+        if (checked16.pinned) return;
+        const { resourceFiles, dataFiles, jarFiles } = checked16;
         const resource = bundle.target.folders.resource;
         const data = bundle.target.folders.data;
         const assets = [
@@ -3319,7 +3494,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         if (geckolib === undefined) throw new Error(`${bundle.target.id} lacks GeckoLib facts`);
         const project = await reload(built.fs);
         const ids = projectRegistryIds(project);
-        const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
+        const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
         const nested = await exportProblems(
           bundle,
           context,
@@ -3564,7 +3739,7 @@ describe('vanilla server data packs', () => {
         const loaded = await reload(built.fs);
         const project = entry.mirror === true ? upgraded(loaded, bundle.target) : loaded;
         const ids = projectRegistryIds(project, bundle.target);
-        const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
+        const registries = registryIndexOn({ vanilla: context.vanilla, project: ids });
         // As the app's session: a project with mod content exports without its potions and
         // through the vanilla pack safety rule (ADR 0063 D6, ADR 0066).
         const mod = hasMsmElements(project);

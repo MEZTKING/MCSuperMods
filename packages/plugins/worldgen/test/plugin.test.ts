@@ -13,7 +13,8 @@ import plugin, {
   worldgenTemplates,
   worldgenValidators,
 } from '../src/index';
-import { lowerOn } from './on-target';
+import { folderMissing, refusedDefault } from './older-outcome';
+import { lowerOn, onTarget } from './on-target';
 import { blockingProblems, indexesFor } from './support';
 
 /** The fourteen kinds of ADR 0022 D4, in order: tier A, then tier B. */
@@ -169,6 +170,26 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         const startData = (
           kind.defaultDataFor ? await kind.defaultDataFor(bundle.target) : kind.defaultData
         ) as Json;
+        // What an older target does instead (ADR 0158 A4, A5): no file, or a refusal in words.
+        if (folderMissing(kind, bundle.target)) {
+          expect(
+            await kind.lower(element(kind.id, 'demo:nested/sample', startData), bundle.target),
+          ).toEqual([]);
+          return;
+        }
+        const refused = refusedDefault(kind, bundle.target);
+        if (refused !== undefined) {
+          const converted = onTarget(
+            bundle.target,
+            await kind.lower(element(kind.id, 'demo:nested/sample', startData), bundle.target),
+          );
+          expect(converted.files).toEqual([]);
+          expect(converted.problems.map((problem) => problem.code)).toEqual([
+            'older-target.refused',
+          ]);
+          expect(converted.problems[0]?.message).toContain(refused);
+          return;
+        }
         const files = await lowerOn(
           bundle.target,
           kind.lower(element(kind.id, 'demo:nested/sample', startData), bundle.target),

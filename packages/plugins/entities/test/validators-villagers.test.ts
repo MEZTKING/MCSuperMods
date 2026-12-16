@@ -179,15 +179,16 @@ describe('villager validators', () => {
       (bundle) => [bundle.target.id, bundle] as const,
     ),
   )('trade sets on %s, which has none (ADR 0158 D9)', (_id, bundle) => {
-    it('says a vanilla trade set is not in this version, and warns of no villager-only set', async () => {
+    it('leaves the trades to the one sentence that they are not in this version (B1394)', async () => {
+      // The game has no trade sets at all there (ADR 0158 A4, A7): the data pack plugin's
+      // `datapack.not-in-this-version` says once for each trader that its trades are left out, so
+      // no level is called unknown and none warned of here.
+      expect(bundle.target.folders.dataSince?.trade_set).toBeUndefined();
       const problems = await validate(
         [trader('demo:a', ['minecraft:wandering_trader/common', 'minecraft:cartographer/level_2'])],
         bundle,
       );
-      expect(only(problems, 'entities.trade-set-unknown')).toEqual([
-        ['demo:a', 'error', '/components/msm:trader/trade_sets/0/trade_set'],
-        ['demo:a', 'error', '/components/msm:trader/trade_sets/1/trade_set'],
-      ]);
+      expect(only(problems, 'entities.trade-set-unknown')).toEqual([]);
       expect(only(problems, 'entities.trade-set-villager-only')).toEqual([]);
     });
   });

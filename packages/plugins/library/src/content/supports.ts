@@ -20,3 +20,13 @@ export function hasGeckolib(target: TargetFacts): boolean {
 export function hasFabric(target: TargetFacts): boolean {
   return target.fabric !== undefined;
 }
+
+/**
+ * Whether `target` offers the World designer (it has `worldgen.designer` facts): the
+ * Make a world flows and their examples write a World Type as a design (`msm:world_design`), which
+ * lowers only where the designer's facts are measured (ADR 0139 D11). An older version leaves the
+ * designer out (ADR 0158 D9, reserve B1392), so they are hidden there.
+ */
+export function hasWorldDesigner(target: TargetFacts): boolean {
+  return target.worldgen.designer !== undefined;
+}

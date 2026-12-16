@@ -73,6 +73,16 @@ export const WORLDGEN_PREVIEW_REGISTRIES: readonly WorldgenRegistry[] = Object.f
 ]);
 
 /**
+ * The world generation registries whose folder only some targets have (`folders.dataSince`,
+ * plugin API 1.54.0, ADR 0158 A4): new in 26.x as files of their own.
+ */
+export const VERSIONED_WORLDGEN_REGISTRIES = Object.freeze([
+  'worldgen/block_state_provider',
+  'worldgen/material_condition',
+  'worldgen/material_rule',
+] as const satisfies readonly WorldgenRegistry[]);
+
+/**
  * Creates the kind of one registry.
  *
  * @param registry - One of {@link WORLDGEN_REGISTRIES}.
@@ -82,9 +92,22 @@ export function worldgenKind(registry: WorldgenRegistry): ElementKind {
   // Noise settings also get `defaultDataFor` (ADR 0036 D8): `defaultData` keeps the shape
   // with `default_block` for hosts that do not call it.
   const schema = `resource:${registry}`;
+  const versioned = (VERSIONED_WORLDGEN_REGISTRIES as readonly string[]).includes(registry);
   const lower: ElementKind['lower'] = registry.startsWith(WORLDGEN_PREFIX)
     ? (element, target) =>
-        lowerJsonData(element, target, 'worldgen', schema, registry.slice(WORLDGEN_PREFIX.length))
+        // A folder only some targets have (ADR 0158 A4): no file on a target whose game does not
+        // read it; `msm.datapack.not-in-this-version` says why.
+        versioned &&
+        target.folders.dataSince?.[registry as (typeof VERSIONED_WORLDGEN_REGISTRIES)[number]] ===
+          undefined
+          ? []
+          : lowerJsonData(
+              element,
+              target,
+              'worldgen',
+              schema,
+              registry.slice(WORLDGEN_PREFIX.length),
+            )
     : (element, target) => lowerJsonData(element, target, 'dimension', schema);
   return {
     id: kindId(registry),

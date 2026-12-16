@@ -197,27 +197,5 @@
     "layer": "resourcepack",
     "path": "assets/example/items/bare_bamboo.json",
     "schema": "::java::assets::item_definition::ItemDefinition"
-  },
-  {
-    "contents": {
-      "values": [
-        "example:bare_bamboo"
-      ]
-    },
-    "layer": "datapack",
-    "merge": "tag",
-    "path": "data/minecraft/tags/block/supports_bamboo.json",
-    "schema": "tag:block"
-  },
-  {
-    "contents": {
-      "values": [
-        "example:bare_bamboo_shoot"
-      ]
-    },
-    "layer": "datapack",
-    "merge": "tag",
-    "path": "data/minecraft/tags/block/supports_bamboo.json",
-    "schema": "tag:block"
   }
 ]

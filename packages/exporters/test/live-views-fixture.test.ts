@@ -17,7 +17,7 @@ import {
   type ProjectFileSystem,
   registerPlugin,
 } from '@msm/core';
-import type { Problem, Project } from '@msm/plugin-api';
+import type { Json, Problem, Project } from '@msm/plugin-api';
 import dataPackPlugin from '@msm/plugin-datapack';
 import { createSchemaIndex, parseVanillaMcdocSymbols } from '@msm/schemas';
 import { collectProjectObjectives, createMcfunctionService } from '@msm/schemas/mcfunction';
@@ -99,8 +99,24 @@ async function load(): Promise<{ project: Project; registry: ElementKindRegistry
   return { project, registry };
 }
 
-async function exportData(bundle: TargetBundle): Promise<Record<string, Uint8Array>> {
-  const { project, registry } = await load();
+/**
+ * On an older version (ADR 0158, B1394) the two loot tables counting with a number made of other
+ * numbers are refused in words; the export is the fixture without them.
+ */
+const REFUSED_ON_OLDER = ['live_views:count_dispatch', 'live_views:count_weighted'];
+
+async function exportData(
+  bundle: TargetBundle,
+  leaveOut: readonly string[] = [],
+): Promise<Record<string, Uint8Array>> {
+  const { project: whole, registry } = await load();
+  const project: Project = {
+    ...whole,
+    namespaces: whole.namespaces.map((namespace) => ({
+      ...namespace,
+      elements: namespace.elements.filter((element) => !leaveOut.includes(element.id)),
+    })),
+  };
   const read = (key: Parameters<typeof readVendoredJson>[1]) =>
     readVendoredJson(bundle, key, nodeReadFile);
   const [symbols, vanilla, commands, blocks] = await Promise.all([
@@ -165,7 +181,20 @@ async function exportData(bundle: TargetBundle): Promise<Record<string, Uint8Arr
       );
     },
   });
-  expect(report.problems.filter((problem) => problem.severity === 'error')).toEqual([]);
+  const refused = report.problems
+    .filter((problem) => problem.severity === 'error')
+    .map((problem) => [problem.code, problem.elementId, problem.message]);
+  if (bundle.target.support === 'older' && leaveOut.length === 0) {
+    expect(refused).toEqual(
+      REFUSED_ON_OLDER.map((id) => [
+        'older-target.refused',
+        id,
+        `A number made of other numbers is not on this older version of Minecraft (${bundle.target.mcVersion}), so this part cannot come and is left out of the mod.`,
+      ]),
+    );
+    return {};
+  }
+  expect(refused).toEqual([]);
   // The only warnings are the tags' deliberately missing entries.
   for (const problem of report.problems) {
     expect(problem.message).toMatch(
@@ -193,8 +222,17 @@ describe('live views parity fixture', () => {
       // schemas and every function line through the offline Spyglass service built for that
       // target (nothing to share between targets). 1 to 2 s alone, 2.2 to 3.4 s on CI and 5.3 s
       // once here under load (B714), against Vitest's 5 s default.
+      const older = bundle.target.support === 'older';
+      it.runIf(older)(
+        'refuses in words the two loot tables counting with numbers of numbers',
+        { timeout: 30_000 },
+        async () => {
+          expect(await exportData(bundle)).toEqual({});
+        },
+      );
+
       it('exports exactly the committed lowered data pack', { timeout: 30_000 }, async () => {
-        const exported = await exportData(bundle);
+        const exported = await exportData(bundle, older ? REFUSED_ON_OLDER : []);
         const loweredRoot = join(fixtureRoot, 'lowered');
         const committed: Record<string, string> = {};
         for (const path of await walk(join(loweredRoot, 'data'))) {
@@ -202,6 +240,39 @@ describe('live views parity fixture', () => {
             path,
             'utf8',
           );
+        }
+        if (older) {
+          // The committed files as the older version reads them: without the refused tables and
+          // the folders it has not got, and in its own formats (the target's `convertLowered`,
+          // B1377), so each file is checked whole there too.
+          const versioned = builtInTargets.flatMap((other) =>
+            Object.keys(other.target.folders.dataSince ?? {}),
+          );
+          const lacking = [...new Set(versioned)]
+            .filter((key) => bundle.target.folders.dataSince?.[key as never] === undefined)
+            .map((key) => `data/live_views/${key}/`);
+          const refusedPaths = REFUSED_ON_OLDER.map(
+            (id) => `data/live_views/loot_table/${id.split(':')[1]}.json`,
+          );
+          const kept = Object.entries(committed).filter(
+            ([path]) =>
+              !refusedPaths.includes(path) && !lacking.some((folder) => path.startsWith(folder)),
+          );
+          const converted =
+            bundle.target.convertLowered?.(
+              kept.map(([path, text]) =>
+                path.endsWith('.json')
+                  ? { path, contents: JSON.parse(text) as Json, layer: 'datapack' as const }
+                  : { path, contents: new TextEncoder().encode(text), layer: 'datapack' as const },
+              ),
+            ).files ?? [];
+          for (const key of Object.keys(committed)) delete committed[key];
+          for (const file of converted) {
+            committed[file.path] =
+              file.contents instanceof Uint8Array
+                ? new TextDecoder().decode(file.contents)
+                : JSON.stringify(file.contents);
+          }
         }
         const decoder = new TextDecoder();
         expect(Object.keys(exported).sort()).toEqual(Object.keys(committed).sort());

@@ -282,8 +282,14 @@ describe('vanilla parity 3, batch 1, in the vanilla data pack', () => {
         expect(files.has(`data/demo/${loot}/blocks/${path}.json`)).toBe(false);
       }
       expect(paths.some((path) => path.includes(`/${loot}/`))).toBe(false);
-      // A block transformer naming a project block would fail the whole pack: left out.
-      expect(left).toContain('data/demo/block_transformer/loam_shovel.json');
+      // A block transformer naming a project block would fail the whole pack: left out. An
+      // older version has no block transformers, so it lowers to nothing there (ADR 0158, B1394).
+      if (bundle.target.folders.dataSince?.block_transformer !== undefined) {
+        expect(left).toContain('data/demo/block_transformer/loam_shovel.json');
+      } else {
+        expect(paths.some((path) => path.includes('/block_transformer/'))).toBe(false);
+        expect(left).not.toContain('data/demo/block_transformer/loam_shovel.json');
+      }
       expect(FATAL_DATA_FOLDERS).toEqual(
         expect.arrayContaining([
           'block_transformer',

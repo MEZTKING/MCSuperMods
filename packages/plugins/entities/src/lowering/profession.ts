@@ -160,7 +160,9 @@ export function lowerProfession(element: Element, target: TargetFacts): OutputFi
     },
   ];
   const { tags, trade_set: tradeSetFolder } = target.folders.data;
-  if (!hasOwnTradeSets(data)) {
+  // The trade levels only where the target's game reads trade sets (ADR 0158 A4, A7); elsewhere
+  // the job comes without them and `datapack.not-in-this-version` says so.
+  if (!hasOwnTradeSets(data) && target.folders.dataSince?.trade_set !== undefined) {
     for (let level = 1; level <= PROFESSION_LEVELS; level += 1) {
       const setPath = `${path}/level_${level}`;
       files.push(

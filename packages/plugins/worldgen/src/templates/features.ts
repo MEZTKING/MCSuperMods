@@ -11,7 +11,7 @@
  * the providers elsewhere.
  */
 import type { ElementTemplate, Json, TemplateContext } from '@msm/plugin-api';
-import { FEATURES, fixed, ownId } from './shared';
+import { FEATURES, fixed, ownId, readsCurrentFormats } from './shared';
 
 const simple = (state: Json): Json => ({ type: 'minecraft:simple', state });
 
@@ -212,6 +212,8 @@ export const featureTemplates: readonly ElementTemplate[] = [
       title: 'Patch placement',
       description:
         "Scatters a configured feature into a patch on the surface, in about one chunk in four. Its feature starts as this element's own id: set it to your configured feature, such as flowers for flowers_placed.",
+      // Spread with the int provider `trapezoid`, new in 26.x (ADR 0158 A5).
+      supports: readsCurrentFormats,
     },
     (id) => ({
       feature: id,
