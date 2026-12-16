@@ -131,6 +131,8 @@ const REGION = { x0: -256, z0: -256, width: 512, depth: 512, step: 16 } as const
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
   'Make a world flows on the live map (%s)',
   (_id, target) => {
+    // The World designer is a fact of the target (`worldgen.designer`; ADR 0158 D9).
+    const designer = target.worldgen.designer !== undefined;
     it('are the five flows of ADR 0119 D11, in the worlds group', () => {
       expect([...WORLD_FLOW_IDS]).toEqual([
         'world-islands',
@@ -149,7 +151,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       for (const id of WORLD_FLOW_IDS) expect(starter(id).creator?.group).toBe('worlds');
     });
 
-    it.each(WORLD_FLOW_IDS.map((id) => [id] as const))(
+    it.runIf(designer).each(WORLD_FLOW_IDS.map((id) => [id] as const))(
       '%s draws from the project files alone for every answer',
       async (id) => {
         const flow = starter(id);
@@ -174,41 +176,44 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       60_000,
     );
 
-    it('islands rise out of a sea, mountains tower, caves hollow out the rock, the sky is empty', async () => {
-      const heights = async (id: string, values: Record<string, Json> = {}) => {
-        const bundle = build(starter(id), target, values);
-        const world = worldOf(await filesOf(bundle, target), sourceOf(bundle), target);
-        return { world, heights: [...sampleHeights(world, REGION, 'ocean_floor')] };
-      };
-      const islands = await heights('world-islands');
-      expect(Math.max(...islands.heights)).toBeGreaterThan(70);
-      expect(Math.min(...islands.heights)).toBeLessThan(55);
-      const mountains = await heights('world-mountains', { height: 'tallest' });
-      expect(Math.max(...mountains.heights)).toBeGreaterThan(180);
-      const flat = await heights('world-one-biome', { shape: 'flat' });
-      expect(new Set(flat.heights)).toEqual(new Set([63]));
+    it.runIf(designer)(
+      'islands rise out of a sea, mountains tower, caves hollow out the rock, the sky is empty',
+      async () => {
+        const heights = async (id: string, values: Record<string, Json> = {}) => {
+          const bundle = build(starter(id), target, values);
+          const world = worldOf(await filesOf(bundle, target), sourceOf(bundle), target);
+          return { world, heights: [...sampleHeights(world, REGION, 'ocean_floor')] };
+        };
+        const islands = await heights('world-islands');
+        expect(Math.max(...islands.heights)).toBeGreaterThan(70);
+        expect(Math.min(...islands.heights)).toBeLessThan(55);
+        const mountains = await heights('world-mountains', { height: 'tallest' });
+        expect(Math.max(...mountains.heights)).toBeGreaterThan(180);
+        const flat = await heights('world-one-biome', { shape: 'flat' });
+        expect(new Set(flat.heights)).toEqual(new Set([63]));
 
-      const caves = await heights('world-caves');
-      const window = { x0: 0, z0: 0, y0: 0, sizeX: 16, sizeY: 128, sizeZ: 16 };
-      const cut = buildColumns(caves.world, window, 'surface');
-      const names = cut.palette;
-      const air = names.indexOf('minecraft:air');
-      const counts = new Map<string, number>();
-      for (const index of cut.blocks) {
-        const name = names[index] ?? '?';
-        counts.set(name, (counts.get(name) ?? 0) + 1);
-      }
-      expect(counts.get('minecraft:stone') ?? 0).toBeGreaterThan(0);
-      expect(air === -1 ? 0 : (counts.get('minecraft:air') ?? 0)).toBeGreaterThan(0);
+        const caves = await heights('world-caves');
+        const window = { x0: 0, z0: 0, y0: 0, sizeX: 16, sizeY: 128, sizeZ: 16 };
+        const cut = buildColumns(caves.world, window, 'surface');
+        const names = cut.palette;
+        const air = names.indexOf('minecraft:air');
+        const counts = new Map<string, number>();
+        for (const index of cut.blocks) {
+          const name = names[index] ?? '?';
+          counts.set(name, (counts.get(name) ?? 0) + 1);
+        }
+        expect(counts.get('minecraft:stone') ?? 0).toBeGreaterThan(0);
+        expect(air === -1 ? 0 : (counts.get('minecraft:air') ?? 0)).toBeGreaterThan(0);
 
-      const sky = await heights('world-empty-sky');
-      const skyCut = buildColumns(sky.world, { ...window, y0: 0, sizeY: 32 }, 'surface');
-      expect(skyCut.palette.filter((_name, index) => skyCut.blocks.includes(index))).toEqual([
-        'minecraft:air',
-      ]);
-    });
+        const sky = await heights('world-empty-sky');
+        const skyCut = buildColumns(sky.world, { ...window, y0: 0, sizeY: 32 }, 'surface');
+        expect(skyCut.palette.filter((_name, index) => skyCut.blocks.includes(index))).toEqual([
+          'minecraft:air',
+        ]);
+      },
+    );
 
-    it('draws every world example from its project files alone', async () => {
+    it.runIf(designer)('draws every world example from its project files alone', async () => {
       for (const example of worldExamples) {
         const bundle = build(example, target);
         const world = worldOf(await filesOf(bundle, target), sourceOf(bundle), target);

@@ -9,7 +9,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Json } from '@msm/core';
-import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
   barCut,
@@ -24,6 +23,7 @@ import {
   screenCorner,
   screenGeometry,
 } from '../../../src/renderer/src/studios/screen/screen-layout';
+import { targetsWith, targetsWithout } from '../../helpers/target-with';
 
 const FIXTURE = join(__dirname, '../../../../fixtures/screen-layout');
 
@@ -39,7 +39,8 @@ const crate = (): Json => ({
   })),
 });
 
-const geometries = builtInTargets.map((bundle) => ({
+/** The targets with client facts (`client`; none on an older target, ADR 0158 D9). */
+const geometries = targetsWith((target) => target.client).map((bundle) => ({
   id: bundle.target.id,
   geometry: screenGeometry(bundle.target.client?.screens),
 }));
@@ -54,6 +55,14 @@ describe('screen layout', () => {
       expect(geometry.inventory).toEqual({ columns: 9, rows: 3, left: 8, aboveBottom: 82 });
       expect(geometry.hotbar).toEqual({ columns: 9, dx: 0, below: 58 });
       expect(geometry.maxSlots).toBe(54);
+    }
+  });
+
+  it('reads the defaults on a target without client facts (ADR 0158 D9)', () => {
+    for (const bundle of targetsWithout((target) => target.client)) {
+      expect(screenGeometry(bundle.target.client?.screens), bundle.target.id).toEqual(
+        screenGeometry(),
+      );
     }
   });
 

@@ -186,34 +186,40 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       await toolsFor(bundle);
     });
 
-    it('every function line passes the mcfunction checker with no error and no warning', async () => {
-      const tools = await toolsFor(bundle);
-      const all = await allFiles(bundle);
-      const folders = bundle.target.folders.data;
-      const extra: Record<string, string[]> = {};
-      for (const one of GAMES) {
-        for (const [category, ids] of Object.entries(gamesGeneratedIds(one))) {
-          extra[category] = [...(extra[category] ?? []), ...ids];
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'every function line passes the mcfunction checker with no error and no warning',
+      async () => {
+        const tools = await toolsFor(bundle);
+        const all = await allFiles(bundle);
+        const folders = bundle.target.folders.data;
+        const extra: Record<string, string[]> = {};
+        for (const one of GAMES) {
+          for (const [category, ids] of Object.entries(gamesGeneratedIds(one))) {
+            extra[category] = [...(extra[category] ?? []), ...ids];
+          }
         }
-      }
-      const projectIds = projectIdsOf(all, folders, extra);
-      const found: string[] = [];
-      for (const file of all.filter((entry) => entry.language === 'mcfunction')) {
-        const match = /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file.path);
-        const [, namespace, path] = match as unknown as [string, string, string];
-        const problems = await tools.mcfunction.check(textOf(file), {
-          uri: defaultFunctionUri(namespace, path, folders.function),
-          projectIds,
-        });
-        for (const problem of problems) {
-          if (problem.severity !== 'error' && problem.severity !== 'warning') continue;
-          found.push(`${file.path}:${problem.line + 1} ${problem.severity} ${problem.message}`);
+        const projectIds = projectIdsOf(all, folders, extra);
+        const found: string[] = [];
+        for (const file of all.filter((entry) => entry.language === 'mcfunction')) {
+          const match = /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file.path);
+          const [, namespace, path] = match as unknown as [string, string, string];
+          const problems = await tools.mcfunction.check(textOf(file), {
+            uri: defaultFunctionUri(namespace, path, folders.function),
+            projectIds,
+          });
+          for (const problem of problems) {
+            if (problem.severity !== 'error' && problem.severity !== 'warning') continue;
+            found.push(`${file.path}:${problem.line + 1} ${problem.severity} ${problem.message}`);
+          }
         }
-      }
-      expect(found).toEqual([]);
-    }, 240_000);
+        expect(found).toEqual([]);
+      },
+      240_000,
+    );
 
-    it('their generated ids are their files', () => {
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)('their generated ids are their files', () => {
       for (const one of GAMES) {
         const all = mechanicsOf(one).flatMap((mechanic) =>
           lowerMechanic(mechanic, { element: one, namespace: 'demo', target: bundle.target }),
@@ -244,19 +250,23 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       );
     });
 
-    it('K38: the menu, the kept choice and the default kit', () => {
-      const lines = linesOf(DUEL, 'kit_choice', bundle);
-      expect(lines).toContain('scoreboard objectives add demo.msm_kit trigger');
-      expect(lines).toContain(`scoreboard objectives add ${kitKeptObjective('demo')} dummy`);
-      expect(lines.some((line) => line.startsWith('dialog show @s '))).toBe(true);
-      expect(lines.some((line) => line.includes('trigger demo.msm_kit set 3'))).toBe(true);
-      expect(lines).toContain('function demo:msm_games/kit/sword/give');
-      // The lobby menu opens for whoever has not chosen.
-      const lobby = linesOf(STAYS, 'kit_choice', bundle);
-      expect(lobby.some((line) => line.includes(`scores={${kitKeptObjective('demo')}=0}`))).toBe(
-        true,
-      );
-    });
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'K38: the menu, the kept choice and the default kit',
+      () => {
+        const lines = linesOf(DUEL, 'kit_choice', bundle);
+        expect(lines).toContain('scoreboard objectives add demo.msm_kit trigger');
+        expect(lines).toContain(`scoreboard objectives add ${kitKeptObjective('demo')} dummy`);
+        expect(lines.some((line) => line.startsWith('dialog show @s '))).toBe(true);
+        expect(lines.some((line) => line.includes('trigger demo.msm_kit set 3'))).toBe(true);
+        expect(lines).toContain('function demo:msm_games/kit/sword/give');
+        // The lobby menu opens for whoever has not chosen.
+        const lobby = linesOf(STAYS, 'kit_choice', bundle);
+        expect(lobby.some((line) => line.includes(`scores={${kitKeptObjective('demo')}=0}`))).toBe(
+          true,
+        );
+      },
+    );
 
     it('lowers no kit menu without kits or a default', () => {
       const context = { element: DUEL, namespace: 'demo', target: bundle.target };

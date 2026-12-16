@@ -583,9 +583,18 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       ).not.toEqual([]);
     });
 
-    it('has a compost provider for every chance the format offers', () => {
+    // Compost chances as context providers are a fact of the target (`items.compostProviders`).
+    const providers = bundle.target.items?.compostProviders !== undefined;
+
+    it.runIf(providers)('has a compost provider for every chance the format offers', () => {
       for (const chance of ['30%', '50%', '65%', '85%', '100%']) {
         expect(compostProvider(bundle.target, chance), chance).toMatch(/^minecraft:compostable\//);
+      }
+    });
+
+    it.runIf(!providers)('has no compost provider for any chance (ADR 0158 D9)', () => {
+      for (const chance of ['30%', '50%', '65%', '85%', '100%']) {
+        expect(compostProvider(bundle.target, chance), chance).toBeUndefined();
       }
     });
 

@@ -196,69 +196,73 @@ describe('How it starts on the Command blocks tab', () => {
   }, 20_000);
 });
 
-describe.each(TARGETS.map((target) => [target.id, target] as const))(
-  'each start on the signal engine on %s',
-  (_id, target) => {
-    const facts = target.redstone;
-    if (facts === undefined) throw new Error('no redstone facts');
+describe.each(
+  TARGETS
+    // The signal engine runs on the targets with redstone facts (ADR 0158 D9).
+    .filter((target) => target.redstone !== undefined)
+    .map((target) => [target.id, target] as const),
+)('each start on the signal engine on %s', (_id, target) => {
+  const facts = target.redstone;
+  if (facts === undefined) throw new Error('no redstone facts');
 
-    it.each(STARTS)('%s %s reaches the chain’s first block', (start, clock) => {
-      const data = chainTemplateData(['say a', 'say b'], target, {
-        start,
-        ...(clock === undefined ? {} : { clock }),
-      });
-      const starter = chainStarter(start, clock);
-      const model = new StartRunModel({ facts, data, watch: starter.first });
-      for (let i = 0; i < 5; i++) model.step();
-      if (clock !== 'observer') expect(model.starts).toBe(0);
-      const before = model.starts;
-      if (starter.use !== null) expect(model.use(starter.use)).toBe(true);
-      for (let i = 0; i < 48; i++) model.step();
-      const starts = model.starts - before;
-      // One start for a button, lever or plate; one each turn of a clock (R17).
-      const expected =
-        start !== 'clock'
-          ? 1
-          : clock === 'comparator'
-            ? 48 / 4
-            : clock === 'observer'
-              ? 48 / 6
-              : // The loop's pulse first comes round after its first repeaters.
-                Math.floor(48 / 16);
-      expect(starts).toBe(expected);
-      expect(model.said).toEqual([]);
+  it.each(STARTS)('%s %s reaches the chain’s first block', (start, clock) => {
+    const data = chainTemplateData(['say a', 'say b'], target, {
+      start,
+      ...(clock === undefined ? {} : { clock }),
     });
-  },
-);
+    const starter = chainStarter(start, clock);
+    const model = new StartRunModel({ facts, data, watch: starter.first });
+    for (let i = 0; i < 5; i++) model.step();
+    if (clock !== 'observer') expect(model.starts).toBe(0);
+    const before = model.starts;
+    if (starter.use !== null) expect(model.use(starter.use)).toBe(true);
+    for (let i = 0; i < 48; i++) model.step();
+    const starts = model.starts - before;
+    // One start for a button, lever or plate; one each turn of a clock (R17).
+    const expected =
+      start !== 'clock'
+        ? 1
+        : clock === 'comparator'
+          ? 48 / 4
+          : clock === 'observer'
+            ? 48 / 6
+            : // The loop's pulse first comes round after its first repeaters.
+              Math.floor(48 / 16);
+    expect(starts).toBe(expected);
+    expect(model.said).toEqual([]);
+  });
+});
 
 describe('a chain started from its starter in Try it’s own area', () => {
-  it.each(TARGETS.map((target) => [target.id, target] as const))(
-    'runs its commands when the button is pressed on %s',
-    (_id, target) => {
-      const data = chainTemplateData(['say The button was pressed'], target, {
-        start: 'button',
-      });
-      const area = new LocalWorldSource({ files: new Map(), target, seed: 3 });
-      const corner = { x: 10, y: 1, z: 10 };
-      const at = (pos: readonly number[]): BlockPos => ({
-        x: corner.x + (pos[0] as number),
-        y: corner.y + (pos[1] as number),
-        z: corner.z + (pos[2] as number),
-      });
-      for (const [x, y, z, index] of data.blocks) {
-        const state = parseTraceState((data.palette[index] as string).replace(/^minecraft:/, ''));
-        if (state !== null) area.world.set(at([x, y, z]), state);
-      }
-      for (const entity of data.block_entities ?? []) {
-        area.world.setBlockEntity(at(entity.pos), parseSnbt(entity.nbt) as JsonObject);
-      }
-      area.tick();
-      for (let i = 0; i < 3; i++) area.tick();
-      expect(area.lines.some((line) => line.text.includes('The button was pressed'))).toBe(false);
-      const use = chainStarter('button').use as readonly number[];
-      area.act({ type: 'use', pos: at(use), face: 'up', hit: { x: 0.5, y: 0.1, z: 0.5 } });
-      for (let i = 0; i < 3; i++) area.tick();
-      expect(area.lines.some((line) => line.text.includes('The button was pressed'))).toBe(true);
-    },
-  );
+  it.each(
+    TARGETS
+      // The button's signal is Try it's redstone: the targets with redstone facts (ADR 0158 D9).
+      .filter((target) => target.redstone !== undefined)
+      .map((target) => [target.id, target] as const),
+  )('runs its commands when the button is pressed on %s', (_id, target) => {
+    const data = chainTemplateData(['say The button was pressed'], target, {
+      start: 'button',
+    });
+    const area = new LocalWorldSource({ files: new Map(), target, seed: 3 });
+    const corner = { x: 10, y: 1, z: 10 };
+    const at = (pos: readonly number[]): BlockPos => ({
+      x: corner.x + (pos[0] as number),
+      y: corner.y + (pos[1] as number),
+      z: corner.z + (pos[2] as number),
+    });
+    for (const [x, y, z, index] of data.blocks) {
+      const state = parseTraceState((data.palette[index] as string).replace(/^minecraft:/, ''));
+      if (state !== null) area.world.set(at([x, y, z]), state);
+    }
+    for (const entity of data.block_entities ?? []) {
+      area.world.setBlockEntity(at(entity.pos), parseSnbt(entity.nbt) as JsonObject);
+    }
+    area.tick();
+    for (let i = 0; i < 3; i++) area.tick();
+    expect(area.lines.some((line) => line.text.includes('The button was pressed'))).toBe(false);
+    const use = chainStarter('button').use as readonly number[];
+    area.act({ type: 'use', pos: at(use), face: 'up', hit: { x: 0.5, y: 0.1, z: 0.5 } });
+    for (let i = 0; i < 3; i++) area.tick();
+    expect(area.lines.some((line) => line.text.includes('The button was pressed'))).toBe(true);
+  });
 });

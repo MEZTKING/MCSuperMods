@@ -95,6 +95,8 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   'a world design project (%s)',
   (_id, bundle) => {
     const { target } = bundle;
+    // The World designer is a fact of the target (`worldgen.designer`; ADR 0158 D9).
+    const designer = target.worldgen.designer !== undefined;
 
     async function context(project: Project) {
       const { schemaIndex } = await indexesFor(bundle);
@@ -126,7 +128,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(element.data).toEqual(project.namespaces[0]?.elements[0]?.data);
     });
 
-    it('validates with no problem and passes the worldgen validators', async () => {
+    it.runIf(designer)('validates with no problem and passes the worldgen validators', async () => {
       const project = designProject(target.id);
       const { schemaIndex, registries } = await context(project);
       const elements = project.namespaces.flatMap((namespace) => namespace.elements);
@@ -144,7 +146,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(found.filter((problem) => problem.severity !== 'info')).toEqual([]);
     });
 
-    it('exports as a vanilla data pack with no error or warning', async () => {
+    it.runIf(designer)('exports as a vanilla data pack with no error or warning', async () => {
       const project = designProject(target.id);
       const { schemaIndex, registries } = await context(project);
       const sink = createZipSink();
@@ -181,7 +183,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       expect(Object.keys(entries).some((path) => path.startsWith('assets/'))).toBe(false);
     });
 
-    it('exports as a Fabric content jar with no error or warning', async () => {
+    it.runIf(designer)('exports as a Fabric content jar with no error or warning', async () => {
       const project = designProject(target.id);
       const { schemaIndex, registries } = await context(project);
       const sink = createZipSink();

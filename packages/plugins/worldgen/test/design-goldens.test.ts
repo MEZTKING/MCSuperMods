@@ -22,7 +22,6 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Element, Json, OutputFile, TargetFacts } from '@msm/plugin-api';
-import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
   isFlowPreset,
@@ -34,6 +33,7 @@ import {
   type WorldDesignData,
 } from '../src/index';
 import { sortedJson } from './support';
+import { targetsWith } from './targets-with';
 
 /** Set `UPDATE_GOLDENS=1` to rewrite the goldens instead of comparing. */
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
@@ -308,7 +308,9 @@ describe('the flow presets', () => {
 });
 
 describe('the targets', () => {
-  const designers = builtInTargets.map((bundle) => bundle.target.worldgen.designer);
+  const designers = targetsWith((target) => target.worldgen.designer).map(
+    (bundle) => bundle.target.worldgen.designer,
+  );
 
   it('have the two cell caches, and one has no default_block', () => {
     expect(new Set(designers.map((designer) => designer?.cellCache?.type))).toEqual(
@@ -323,216 +325,210 @@ describe('the targets', () => {
   });
 });
 
-describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
-  'world design goldens on %s',
-  (targetId, target: TargetFacts) => {
-    it.each(Object.keys(ALL))('%s', async (name) => {
-      const design = ALL[name] as WorldDesignData;
+describe.each(
+  targetsWith((target) => target.worldgen.designer).map(
+    (bundle) => [bundle.target.id, bundle.target] as const,
+  ),
+)('world design goldens on %s', (targetId, target: TargetFacts) => {
+  it.each(Object.keys(ALL))('%s', async (name) => {
+    const design = ALL[name] as WorldDesignData;
+    const files = lowerWorldDesign(element(idOf(name), design), target);
+    const actual = sortedJson(files.map(recorded));
+    const url = goldenUrl(targetId, name);
+    if (UPDATE) {
+      await mkdir(dirname(fileURLToPath(url)), { recursive: true });
+      await writeFile(url, actual);
+    }
+    expect(actual).toBe(await readFile(url, 'utf8'));
+  });
+
+  it('writes no cell cache, for a flow preset or a design of its own (B936)', () => {
+    for (const [name, design] of Object.entries(GOLDENS)) {
+      expect(cacheTypes(lowerWorldDesign(element(idOf(name), design), target)), name).toEqual([]);
+    }
+    // Part 2: only an End of my own, once, in its own noise settings (ADR 0139 D17 as amended).
+    for (const [name, design] of Object.entries(PART_2)) {
       const files = lowerWorldDesign(element(idOf(name), design), target);
-      const actual = sortedJson(files.map(recorded));
-      const url = goldenUrl(targetId, name);
-      if (UPDATE) {
-        await mkdir(dirname(fileURLToPath(url)), { recursive: true });
-        await writeFile(url, actual);
-      }
-      expect(actual).toBe(await readFile(url, 'utf8'));
-    });
-
-    it('writes no cell cache, for a flow preset or a design of its own (B936)', () => {
-      for (const [name, design] of Object.entries(GOLDENS)) {
-        expect(cacheTypes(lowerWorldDesign(element(idOf(name), design), target)), name).toEqual([]);
-      }
-      // Part 2: only an End of my own, once, in its own noise settings (ADR 0139 D17 as amended).
-      for (const [name, design] of Object.entries(PART_2)) {
-        const files = lowerWorldDesign(element(idOf(name), design), target);
-        const expected =
-          design.end?.kind === 'own' ? [target.worldgen.designer?.cellCache?.type] : [];
-        expect(cacheTypes(files), name).toEqual(expected);
-        for (const file of files) {
-          if (!file.path.endsWith('/end/terrain.json')) {
-            expect(cacheTypes([file]), `${name} ${file.path}`).toEqual([]);
-          }
+      const expected =
+        design.end?.kind === 'own' ? [target.worldgen.designer?.cellCache?.type] : [];
+      expect(cacheTypes(files), name).toEqual(expected);
+      for (const file of files) {
+        if (!file.path.endsWith('/end/terrain.json')) {
+          expect(cacheTypes([file]), `${name} ${file.path}`).toEqual([]);
         }
       }
-      const blank = lowerWorldDesign(element('demo:blank', WORLD_DESIGN_BLANK), target);
-      const finalDensity = blank.find((file) => file.path.endsWith('/blank/final_density.json'));
-      expect(finalDensity).toBeDefined();
-      expect(cacheTypes(blank)).toEqual([]);
-    });
+    }
+    const blank = lowerWorldDesign(element('demo:blank', WORLD_DESIGN_BLANK), target);
+    const finalDensity = blank.find((file) => file.path.endsWith('/blank/final_density.json'));
+    expect(finalDensity).toBeDefined();
+    expect(cacheTypes(blank)).toEqual([]);
+  });
 
-    it("gives a tall world's own type the overworld's sky, fog and cloud colours (B936)", () => {
-      const tall = {
-        ...(WORLD_DESIGN_BLANK as unknown as WorldDesignData),
-        height: { min_y: -128, height: 512 },
-      } as WorldDesignData;
-      const files = lowerWorldDesign(element('demo:tall', tall), target);
-      const type = files.find((file) => file.path.includes('/dimension_type/'));
-      const attributes = (type?.contents as { attributes?: Record<string, Json> } | undefined)
-        ?.attributes;
-      expect(attributes?.['minecraft:visual/sky_color']).toBe('#78a7ff');
-      expect(attributes?.['minecraft:visual/fog_color']).toBe('#c0d8ff');
-      expect(attributes?.['minecraft:visual/cloud_color']).toBe('#ccffffff');
-    });
+  it("gives a tall world's own type the overworld's sky, fog and cloud colours (B936)", () => {
+    const tall = {
+      ...(WORLD_DESIGN_BLANK as unknown as WorldDesignData),
+      height: { min_y: -128, height: 512 },
+    } as WorldDesignData;
+    const files = lowerWorldDesign(element('demo:tall', tall), target);
+    const type = files.find((file) => file.path.includes('/dimension_type/'));
+    const attributes = (type?.contents as { attributes?: Record<string, Json> } | undefined)
+      ?.attributes;
+    expect(attributes?.['minecraft:visual/sky_color']).toBe('#78a7ff');
+    expect(attributes?.['minecraft:visual/fog_color']).toBe('#c0d8ff');
+    expect(attributes?.['minecraft:visual/cloud_color']).toBe('#ccffffff');
+  });
 
-    it('writes default_block only where the target has it', () => {
-      const has = target.worldgen.designer?.noiseSettingsFields.includes('default_block');
-      for (const [name, design] of Object.entries(ALL)) {
-        for (const file of lowerWorldDesign(element(idOf(name), design), target)) {
-          const found = [...objects(file.contents as Json)].some((node) => 'default_block' in node);
-          if (!has) expect(found, `${name} ${file.path}`).toBe(false);
-        }
+  it('writes default_block only where the target has it', () => {
+    const has = target.worldgen.designer?.noiseSettingsFields.includes('default_block');
+    for (const [name, design] of Object.entries(ALL)) {
+      for (const file of lowerWorldDesign(element(idOf(name), design), target)) {
+        const found = [...objects(file.contents as Json)].some((node) => 'default_block' in node);
+        if (!has) expect(found, `${name} ${file.path}`).toBe(false);
       }
-    });
+    }
+  });
 
-    it('writes no vanilla file: only its own folder and tag entries that merge', () => {
-      for (const [name, design] of Object.entries(ALL)) {
-        const id = idOf(name);
-        const [namespace] = id.split(':') as [string];
-        for (const file of lowerWorldDesign(element(id, design), target)) {
-          const own =
-            file.path.startsWith(`data/${namespace}/`) ||
-            file.path.startsWith(`assets/${namespace}/`);
-          if (own) continue;
-          // Elsewhere only tag entries, merged with the game's (never `replace: true`).
-          expect(file.merge, `${name} ${file.path}`).toBe('tag');
-          expect((file.contents as { replace?: boolean }).replace ?? false).toBe(false);
-        }
+  it('writes no vanilla file: only its own folder and tag entries that merge', () => {
+    for (const [name, design] of Object.entries(ALL)) {
+      const id = idOf(name);
+      const [namespace] = id.split(':') as [string];
+      for (const file of lowerWorldDesign(element(id, design), target)) {
+        const own =
+          file.path.startsWith(`data/${namespace}/`) ||
+          file.path.startsWith(`assets/${namespace}/`);
+        if (own) continue;
+        // Elsewhere only tag entries, merged with the game's (never `replace: true`).
+        expect(file.merge, `${name} ${file.path}`).toBe('tag');
+        expect((file.contents as { replace?: boolean }).replace ?? false).toBe(false);
       }
-    });
+    }
+  });
 
-    it("keeps today's bytes when a design names Minecraft's Nether and End", () => {
-      for (const [name, design] of Object.entries(GOLDENS)) {
-        const named = { ...design, nether: { kind: 'minecraft' }, end: { kind: 'minecraft' } };
-        expect(
-          lowerWorldDesign(element(idOf(name), named as WorldDesignData), target),
-          name,
-        ).toEqual(lowerWorldDesign(element(idOf(name), design), target));
-      }
-    });
-
-    it('names no Minecraft data id in MCSuperMods Nether but blocks, biomes and its type (S22)', () => {
-      const nether = target.worldgen.designer?.nether;
-      if (nether === undefined) throw new Error('no Nether facts');
-      for (const name of ['nether-msm', 'nether-msm-tall']) {
-        const files = lowerWorldDesign(
-          element(idOf(name), PART_2[name] as WorldDesignData),
-          target,
-        );
-        const stem = stemOf(files, 'minecraft:the_nether');
-        const own = files.filter((file) => /\/nether\/(?!type\.json)/.test(file.path));
-        expect(own.length, name).toBeGreaterThan(0);
-        const named = new Set<string>();
-        const walk = (value: Json, key: string): void => {
-          if (typeof value === 'string') {
-            if (key !== 'type' && value.startsWith('minecraft:')) named.add(value);
-          } else if (Array.isArray(value)) {
-            for (const item of value) walk(item, key);
-          } else if (typeof value === 'object' && value !== null) {
-            for (const [k, v] of Object.entries(value)) walk(v, k);
-          }
-        };
-        for (const file of own) walk(file.contents as Json, '');
-        walk(stem.generator, '');
-        // The rock, bedrock, the lava sea and the five biomes' floors (B1047).
-        const blocks = [
-          'bedrock',
-          'lava',
-          'netherrack',
-          'blackstone',
-          'basalt',
-          'crimson_nylium',
-          'warped_nylium',
-          'nether_wart_block',
-          'warped_wart_block',
-          'soul_sand',
-          'soul_soil',
-          'gravel',
-        ].map((b) => `minecraft:${b}`);
-        const biomes = nether.biomes.map((biome) => biome.id);
-        expect(
-          [...named].filter((id) => !blocks.includes(id) && !biomes.includes(id)),
-          name,
-        ).toEqual([]);
-        // The type: Minecraft's by id up to a roof of 256, the design's own above it.
-        expect(stem.type, name).toBe(
-          name === 'nether-msm'
-            ? nether.dimensionType
-            : `demo:${name.replaceAll('-', '_')}/nether/type`,
-        );
-      }
-    });
-
-    it("lays Minecraft's Nether with own biomes over the target's Nether climate", () => {
-      const nether = target.worldgen.designer?.nether;
-      if (nether === undefined) throw new Error('no Nether facts');
-      const files = lowerWorldDesign(
-        element('demo:own_biomes', PART_2['nether-own-biomes'] as WorldDesignData),
-        target,
+  it("keeps today's bytes when a design names Minecraft's Nether and End", () => {
+    for (const [name, design] of Object.entries(GOLDENS)) {
+      const named = { ...design, nether: { kind: 'minecraft' }, end: { kind: 'minecraft' } };
+      expect(lowerWorldDesign(element(idOf(name), named as WorldDesignData), target), name).toEqual(
+        lowerWorldDesign(element(idOf(name), design), target),
       );
+    }
+  });
+
+  it('names no Minecraft data id in MCSuperMods Nether but blocks, biomes and its type (S22)', () => {
+    const nether = target.worldgen.designer?.nether;
+    if (nether === undefined) throw new Error('no Nether facts');
+    for (const name of ['nether-msm', 'nether-msm-tall']) {
+      const files = lowerWorldDesign(element(idOf(name), PART_2[name] as WorldDesignData), target);
       const stem = stemOf(files, 'minecraft:the_nether');
-      expect(stem.type).toBe(nether.dimensionType);
-      expect(stem.generator.settings).toBe(nether.noiseSettings);
-      // Nether wastes (half the share) in the first row, up to the median of vanilla's temperature.
-      const median = nether.climate.temperature.find(([, share]) => share >= 0.5);
-      const first = ((
-        stem.generator.biome_source as { biomes: { parameters: { temperature: number[] } }[] }
-      ).biomes[0]?.parameters.temperature ?? [])[1] as number;
-      expect(first).toBeGreaterThan(-0.1);
-      expect(first).toBeLessThanOrEqual((median as readonly [number, number])[0]);
-    });
+      const own = files.filter((file) => /\/nether\/(?!type\.json)/.test(file.path));
+      expect(own.length, name).toBeGreaterThan(0);
+      const named = new Set<string>();
+      const walk = (value: Json, key: string): void => {
+        if (typeof value === 'string') {
+          if (key !== 'type' && value.startsWith('minecraft:')) named.add(value);
+        } else if (Array.isArray(value)) {
+          for (const item of value) walk(item, key);
+        } else if (typeof value === 'object' && value !== null) {
+          for (const [k, v] of Object.entries(value)) walk(v, k);
+        }
+      };
+      for (const file of own) walk(file.contents as Json, '');
+      walk(stem.generator, '');
+      // The rock, bedrock, the lava sea and the five biomes' floors (B1047).
+      const blocks = [
+        'bedrock',
+        'lava',
+        'netherrack',
+        'blackstone',
+        'basalt',
+        'crimson_nylium',
+        'warped_nylium',
+        'nether_wart_block',
+        'warped_wart_block',
+        'soul_sand',
+        'soul_soil',
+        'gravel',
+      ].map((b) => `minecraft:${b}`);
+      const biomes = nether.biomes.map((biome) => biome.id);
+      expect(
+        [...named].filter((id) => !blocks.includes(id) && !biomes.includes(id)),
+        name,
+      ).toEqual([]);
+      // The type: Minecraft's by id up to a roof of 256, the design's own above it.
+      expect(stem.type, name).toBe(
+        name === 'nether-msm'
+          ? nether.dimensionType
+          : `demo:${name.replaceAll('-', '_')}/nether/type`,
+      );
+    }
+  });
 
-    it("keeps an End of my own's middle Minecraft's, from the target's facts (S18, S20)", () => {
-      const end = target.worldgen.designer?.end;
-      if (end === undefined) throw new Error('no End facts');
-      for (const name of ['end-own', 'end-own-islands', 'end-own-mix']) {
-        const files = lowerWorldDesign(
-          element(idOf(name), PART_2[name] as WorldDesignData),
-          target,
-        );
-        const stem = stemOf(files, 'minecraft:the_end');
-        expect(stem.type, name).toBe(end.dimensionType);
-        // Never vanilla's `end` settings with a data biome source.
-        expect(stem.generator.settings, name).toBe(`${idOf(name)}/end/terrain`);
-        const biomes = (
-          stem.generator.biome_source as {
-            biomes: { biome: string; parameters: { continentalness: number[] } }[];
-          }
-        ).biomes;
-        expect(biomes[0], name).toEqual(
-          expect.objectContaining({
-            biome: end.middleBiome,
-            parameters: expect.objectContaining({ continentalness: [-2, 0] }),
-          }),
-        );
-        for (const outer of biomes.slice(1)) {
-          expect(
-            end.outerBiomes.map((biome) => biome.id),
-            name,
-          ).toContain(outer.biome);
-          expect(outer.parameters.continentalness, name).toEqual([0, 2]);
+  it("lays Minecraft's Nether with own biomes over the target's Nether climate", () => {
+    const nether = target.worldgen.designer?.nether;
+    if (nether === undefined) throw new Error('no Nether facts');
+    const files = lowerWorldDesign(
+      element('demo:own_biomes', PART_2['nether-own-biomes'] as WorldDesignData),
+      target,
+    );
+    const stem = stemOf(files, 'minecraft:the_nether');
+    expect(stem.type).toBe(nether.dimensionType);
+    expect(stem.generator.settings).toBe(nether.noiseSettings);
+    // Nether wastes (half the share) in the first row, up to the median of vanilla's temperature.
+    const median = nether.climate.temperature.find(([, share]) => share >= 0.5);
+    const first = ((
+      stem.generator.biome_source as { biomes: { parameters: { temperature: number[] } }[] }
+    ).biomes[0]?.parameters.temperature ?? [])[1] as number;
+    expect(first).toBeGreaterThan(-0.1);
+    expect(first).toBeLessThanOrEqual((median as readonly [number, number])[0]);
+  });
+
+  it("keeps an End of my own's middle Minecraft's, from the target's facts (S18, S20)", () => {
+    const end = target.worldgen.designer?.end;
+    if (end === undefined) throw new Error('no End facts');
+    for (const name of ['end-own', 'end-own-islands', 'end-own-mix']) {
+      const files = lowerWorldDesign(element(idOf(name), PART_2[name] as WorldDesignData), target);
+      const stem = stemOf(files, 'minecraft:the_end');
+      expect(stem.type, name).toBe(end.dimensionType);
+      // Never vanilla's `end` settings with a data biome source.
+      expect(stem.generator.settings, name).toBe(`${idOf(name)}/end/terrain`);
+      const biomes = (
+        stem.generator.biome_source as {
+          biomes: { biome: string; parameters: { continentalness: number[] } }[];
         }
-        const settings = files.find((file) => file.path.endsWith('/end/terrain.json'));
-        const text = JSON.stringify(settings?.contents);
-        for (const id of [end.islands, end.slopedCheese, end.materialRule]) {
-          expect(text, name).toContain(`"${id}"`);
-        }
-        expect(text, name).toContain(`"right":-${end.middleRadius}`);
-        expect(text.includes(`"right":-${end.outerFrom}`), name).toBe(name !== 'end-own');
+      ).biomes;
+      expect(biomes[0], name).toEqual(
+        expect.objectContaining({
+          biome: end.middleBiome,
+          parameters: expect.objectContaining({ continentalness: [-2, 0] }),
+        }),
+      );
+      for (const outer of biomes.slice(1)) {
+        expect(
+          end.outerBiomes.map((biome) => biome.id),
+          name,
+        ).toContain(outer.biome);
+        expect(outer.parameters.continentalness, name).toEqual([0, 2]);
       }
-    });
+      const settings = files.find((file) => file.path.endsWith('/end/terrain.json'));
+      const text = JSON.stringify(settings?.contents);
+      for (const id of [end.islands, end.slopedCheese, end.materialRule]) {
+        expect(text, name).toContain(`"${id}"`);
+      }
+      expect(text, name).toContain(`"right":-${end.middleRadius}`);
+      expect(text.includes(`"right":-${end.outerFrom}`), name).toBe(name !== 'end-own');
+    }
+  });
 
-    it('lowers a design in under 20 ms (median of 50)', () => {
-      for (const design of [WORLD_DESIGN_BLANK as unknown as WorldDesignData, WITH_LANDS]) {
-        const input = element('demo:timed', design);
+  it('lowers a design in under 20 ms (median of 50)', () => {
+    for (const design of [WORLD_DESIGN_BLANK as unknown as WorldDesignData, WITH_LANDS]) {
+      const input = element('demo:timed', design);
+      lowerWorldDesign(input, target);
+      const times: number[] = [];
+      for (let i = 0; i < 50; i += 1) {
+        const start = performance.now();
         lowerWorldDesign(input, target);
-        const times: number[] = [];
-        for (let i = 0; i < 50; i += 1) {
-          const start = performance.now();
-          lowerWorldDesign(input, target);
-          times.push(performance.now() - start);
-        }
-        expect(median(times)).toBeLessThan(20);
+        times.push(performance.now() - start);
       }
-    });
-  },
-);
+      expect(median(times)).toBeLessThan(20);
+    }
+  });
+});

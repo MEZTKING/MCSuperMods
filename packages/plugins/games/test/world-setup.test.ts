@@ -41,6 +41,7 @@ import plugin, {
   worldSetupTemplates,
   worldSetupValidators,
 } from '../src/index';
+import { placesWhileGenerating, startsWhileGenerating } from './targets-with';
 import { WORLD_SETUP_CASES as CASES } from './world-setup-samples';
 
 const update = process.env.UPDATE_GOLDENS === '1';
@@ -203,26 +204,28 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       context = await contextFor(bundle);
     });
 
-    it.each(Object.keys(CASES))(
-      '%s equals its golden, validates and passes the checker',
-      async (name) => {
-        const files = await worldSetupKind.lower(setup(name), bundle.target);
-        expect(files).toEqual(lowerWorldSetup(setup(name), bundle.target));
-        const golden = join(here, 'fixtures', targetId, 'world-setup', `${name}.json`);
-        const actual = `${JSON.stringify(goldenOf(files), null, 2)}\n`;
-        if (update) {
-          await mkdir(dirname(golden), { recursive: true });
-          await writeFile(golden, actual);
-        }
-        expect(actual).toBe(await readFile(golden, 'utf8'));
-        const ids = projectIds(files, bundle.target);
-        const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
-        expect(schemaProblems(files, context, registries)).toEqual([]);
-        expect(await functionProblems(files, context, ids)).toEqual([]);
-      },
+    // A start placed while the world generates needs the target's `dimension_origin`.
+    const cases = Object.keys(CASES).filter(
+      (name) => placesWhileGenerating(bundle.target) || !startsWhileGenerating(CASES[name]),
     );
 
-    it.each(Object.keys(CASES))('%s names every id its files define', async (name) => {
+    it.each(cases)('%s equals its golden, validates and passes the checker', async (name) => {
+      const files = await worldSetupKind.lower(setup(name), bundle.target);
+      expect(files).toEqual(lowerWorldSetup(setup(name), bundle.target));
+      const golden = join(here, 'fixtures', targetId, 'world-setup', `${name}.json`);
+      const actual = `${JSON.stringify(goldenOf(files), null, 2)}\n`;
+      if (update) {
+        await mkdir(dirname(golden), { recursive: true });
+        await writeFile(golden, actual);
+      }
+      expect(actual).toBe(await readFile(golden, 'utf8'));
+      const ids = projectIds(files, bundle.target);
+      const registries = createRegistryIndex({ vanilla: context.vanilla, project: ids });
+      expect(schemaProblems(files, context, registries)).toEqual([]);
+      expect(await functionProblems(files, context, ids)).toEqual([]);
+    });
+
+    it.each(cases)('%s names every id its files define', async (name) => {
       const files = await worldSetupKind.lower(setup(name), bundle.target);
       const fromFiles = projectIds(files, bundle.target);
       for (const fixed of ['structure', 'advancement', 'worldgen/world_preset']) {
@@ -328,7 +331,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       );
     });
 
-    it('checks the project with the validators', () => {
+    it.runIf(placesWhileGenerating(bundle.target))('checks the project with the validators', () => {
       const registries = createRegistryIndex({
         vanilla: context.vanilla,
         project: {
@@ -490,3 +493,26 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     });
   },
 );
+
+describe.each(
+  builtInTargets
+    .filter((bundle) => !placesWhileGenerating(bundle.target))
+    .map((bundle) => [bundle.target.id, bundle] as const),
+)('world setup on %s, which places nothing while the world generates', (_targetId, bundle) => {
+  it('refuses a start placed while the world generates, in words and in the lowering', async () => {
+    const problems = worldSetupValidators.flatMap(
+      (validator) =>
+        validator.validate({
+          elements: [ISLAND, setup('islands_worldgen')],
+          target: bundle.target,
+          registry: { has: () => true, ids: () => [] },
+        }) as Problem[],
+    );
+    expect(
+      problems.map((problem) => [problem.severity, problem.code, problem.path]),
+    ).toContainEqual(['error', 'games.world-setup.no-origin-placement', '/start/when']);
+    await expect(
+      Promise.resolve().then(() => worldSetupKind.lower(setup('void_worldgen'), bundle.target)),
+    ).rejects.toThrow(/has no minecraft:dimension_origin placement/);
+  });
+});

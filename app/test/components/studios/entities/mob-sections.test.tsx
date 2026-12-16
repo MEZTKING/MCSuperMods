@@ -431,7 +431,7 @@ describe('Entity Studio mob sections', () => {
     expect(screen.getByTestId('entity-renderer-note').textContent).toBe(
       rendererNote(undefined, false, SNAPSHOT.mcVersion),
     );
-    expect(targetOf(SNAPSHOT.id).entities?.projectileItems).toContain('minecraft:ice_ball');
+    expect(targetOf(SNAPSHOT.id).geckolib).toBeUndefined();
   });
 });
 

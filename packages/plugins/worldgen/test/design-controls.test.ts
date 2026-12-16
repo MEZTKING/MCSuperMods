@@ -15,7 +15,6 @@
  * End control never touches the overworld's files.
  */
 import type { Element, Json, OutputFile, TargetFacts } from '@msm/plugin-api';
-import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { LOOK_FEATURES } from '../src/design/lands';
 import {
@@ -27,6 +26,7 @@ import {
   WORLD_DESIGN_RANGES,
   type WorldDesignData,
 } from '../src/index';
+import { targetsWith } from './targets-with';
 
 type Data = Record<string, Json>;
 
@@ -456,112 +456,111 @@ const NOISE_NAMES = new Set([
   ...['temperature', 'humidity'].map((name) => `end/noise/${name}`),
 ]);
 
-describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
-  'world design controls on %s',
-  (_id, target: TargetFacts) => {
-    const lower = (data: Data): OutputFile[] => lowerWorldDesign(element(data), target);
+describe.each(
+  targetsWith((target) => target.worldgen.designer).map(
+    (bundle) => [bundle.target.id, bundle.target] as const,
+  ),
+)('world design controls on %s', (_id, target: TargetFacts) => {
+  const lower = (data: Data): OutputFile[] => lowerWorldDesign(element(data), target);
 
-    it.each(CONTROLS.map(([name, low, high]) => [name, low, high] as const))(
-      '%s changes the files and keeps every noise id',
-      (name, low, high) => {
-        const a = lower(low);
-        const b = lower(high);
-        expect(JSON.stringify(a)).not.toBe(JSON.stringify(b));
-        for (const id of [...noiseIds(a), ...noiseIds(b)]) {
-          expect(id.startsWith('demo:moved/'), id).toBe(true);
-          expect(NOISE_NAMES.has(id.slice('demo:moved/'.length)), id).toBe(true);
-        }
-        // A control moved within its range writes the same noises at both ends; a switch that
-        // turns a term on (the caves' open top, its hills) adds that term's noise only.
-        if (low.land === high.land && !SWITCHES.has(name)) {
-          expect(noiseIds(a)).toEqual(noiseIds(b));
-        }
-      },
-    );
-
-    it.each(
-      CONTROLS.filter(([, low, high]) => low.nether !== high.nether || low.end !== high.end).map(
-        ([name, low, high]) => [name, low, high] as const,
-      ),
-    )('%s leaves the overworld alone', (_name, low, high) => {
+  it.each(CONTROLS.map(([name, low, high]) => [name, low, high] as const))(
+    '%s changes the files and keeps every noise id',
+    (name, low, high) => {
       const a = lower(low);
       const b = lower(high);
-      expect(overworldFiles(a)).toEqual(overworldFiles(b));
-      expect(overworldStem(a)).toEqual(overworldStem(b));
-    });
+      expect(JSON.stringify(a)).not.toBe(JSON.stringify(b));
+      for (const id of [...noiseIds(a), ...noiseIds(b)]) {
+        expect(id.startsWith('demo:moved/'), id).toBe(true);
+        expect(NOISE_NAMES.has(id.slice('demo:moved/'.length)), id).toBe(true);
+      }
+      // A control moved within its range writes the same noises at both ends; a switch that
+      // turns a term on (the caves' open top, its hills) adds that term's noise only.
+      if (low.land === high.land && !SWITCHES.has(name)) {
+        expect(noiseIds(a)).toEqual(noiseIds(b));
+      }
+    },
+  );
 
-    it("lowers Minecraft's Nether and End, named or absent, to the same bytes", () => {
-      const named = blank();
-      named.nether = { kind: 'minecraft' };
-      named.end = { kind: 'minecraft' };
-      expect(lower(named)).toEqual(lower(blank()));
-    });
+  it.each(
+    CONTROLS.filter(([, low, high]) => low.nether !== high.nether || low.end !== high.end).map(
+      ([name, low, high]) => [name, low, high] as const,
+    ),
+  )('%s leaves the overworld alone', (_name, low, high) => {
+    const a = lower(low);
+    const b = lower(high);
+    expect(overworldFiles(a)).toEqual(overworldFiles(b));
+    expect(overworldStem(a)).toEqual(overworldStem(b));
+  });
 
-    it('the preview seed is read only by the preview', () => {
-      const a = blank();
-      group(a, 'more').preview_seed = 1;
-      const b = blank();
-      group(b, 'more').preview_seed = 99;
-      expect(lower(a)).toEqual(lower(b));
-    });
+  it("lowers Minecraft's Nether and End, named or absent, to the same bytes", () => {
+    const named = blank();
+    named.nether = { kind: 'minecraft' };
+    named.end = { kind: 'minecraft' };
+    expect(lower(named)).toEqual(lower(blank()));
+  });
 
-    it('keeps mountains and rivers inland only on a design of its own', () => {
-      const own = JSON.stringify(lower(blank()));
-      expect(own).toContain('"type":"minecraft:clamp"');
-      expect(ownDesignTerms(blank() as unknown as WorldDesignData)).toContain('rivers');
-      const preset = blank();
-      for (const key of ['underground', 'lands']) delete preset[key];
-      group(preset, 'land_and_sea').coastline = 0;
-      delete group(preset, 'hills_and_mountains').rivers;
-      group(preset, 'biomes').layout = 'bands';
-      expect(ownDesignTerms(preset as unknown as WorldDesignData)).toEqual([]);
-      const flow = JSON.stringify(lower(preset));
-      expect(flow).not.toContain('minecraft:clamp');
-      expect(flow).not.toContain('"cell_size');
-    });
+  it('the preview seed is read only by the preview', () => {
+    const a = blank();
+    group(a, 'more').preview_seed = 1;
+    const b = blank();
+    group(b, 'more').preview_seed = 99;
+    expect(lower(a)).toEqual(lower(b));
+  });
 
-    it('lays the river biome on its weirdness band, the land on either side', () => {
-      const files = lower(blank());
-      const preset = files.find((file) => file.path.endsWith('world_preset/moved.json'));
-      if (preset === undefined) throw new Error('no world preset');
-      const biomes = (
-        preset.contents as {
-          dimensions: Record<string, { generator: { biome_source: { biomes: Data[] } } }>;
-        }
-      ).dimensions['minecraft:overworld']?.generator.biome_source.biomes as Data[];
-      const river = biomes.find((entry) => entry.biome === 'minecraft:river');
-      expect((river?.parameters as Data | undefined)?.weirdness).toEqual([-0.04, 0.04]);
-      const land = biomes.filter((entry) => entry.biome === 'minecraft:forest');
-      expect(land.map((entry) => (entry.parameters as Data).weirdness)).toEqual([
-        [-2, -0.04],
-        [0.04, 2],
-      ]);
-    });
+  it('keeps mountains and rivers inland only on a design of its own', () => {
+    const own = JSON.stringify(lower(blank()));
+    expect(own).toContain('"type":"minecraft:clamp"');
+    expect(ownDesignTerms(blank() as unknown as WorldDesignData)).toContain('rivers');
+    const preset = blank();
+    for (const key of ['underground', 'lands']) delete preset[key];
+    group(preset, 'land_and_sea').coastline = 0;
+    delete group(preset, 'hills_and_mountains').rivers;
+    group(preset, 'biomes').layout = 'bands';
+    expect(ownDesignTerms(preset as unknown as WorldDesignData)).toEqual([]);
+    const flow = JSON.stringify(lower(preset));
+    expect(flow).not.toContain('minecraft:clamp');
+    expect(flow).not.toContain('"cell_size');
+  });
 
-    it("lists a land kind's features in vanilla's order, its own ores after them", () => {
-      const files = lower(withLand((l) => (l.ores = { gold: 'more' })));
-      const biome = files.find((file) => file.path.endsWith('worldgen/biome/moved/gold.json'));
-      if (biome === undefined) throw new Error('no land kind biome');
-      const steps = (biome.contents as { features: string[][] }).features;
-      const order = target.worldgen.vanillaFeatureOrder ?? {};
-      steps.forEach((features, step) => {
-        const vanilla = order[target.worldgen.featureSteps[step] as string] ?? [];
-        const known = features.filter((id) => vanilla.includes(id));
-        expect(known).toEqual([...known].sort((a, b) => vanilla.indexOf(a) - vanilla.indexOf(b)));
-        const own = features.filter((id) => id.startsWith('demo:'));
-        expect(features.slice(features.length - own.length)).toEqual(own);
-      });
-      expect(steps.flat()).toContain('demo:moved/gold/ore_gold');
-      expect(
-        files.some((file) =>
-          file.path.endsWith('worldgen/placed_feature/moved/gold/ore_gold.json'),
-        ),
-      ).toBe(true);
-    });
+  it('lays the river biome on its weirdness band, the land on either side', () => {
+    const files = lower(blank());
+    const preset = files.find((file) => file.path.endsWith('world_preset/moved.json'));
+    if (preset === undefined) throw new Error('no world preset');
+    const biomes = (
+      preset.contents as {
+        dimensions: Record<string, { generator: { biome_source: { biomes: Data[] } } }>;
+      }
+    ).dimensions['minecraft:overworld']?.generator.biome_source.biomes as Data[];
+    const river = biomes.find((entry) => entry.biome === 'minecraft:river');
+    expect((river?.parameters as Data | undefined)?.weirdness).toEqual([-0.04, 0.04]);
+    const land = biomes.filter((entry) => entry.biome === 'minecraft:forest');
+    expect(land.map((entry) => (entry.parameters as Data).weirdness)).toEqual([
+      [-2, -0.04],
+      [0.04, 2],
+    ]);
+  });
 
-    it("knows every look preset's features on this target", () => {
-      const known = new Set(Object.values(target.worldgen.vanillaFeatureOrder ?? {}).flat());
-      expect(LOOK_FEATURES.filter((id) => !known.has(id))).toEqual([]);
+  it("lists a land kind's features in vanilla's order, its own ores after them", () => {
+    const files = lower(withLand((l) => (l.ores = { gold: 'more' })));
+    const biome = files.find((file) => file.path.endsWith('worldgen/biome/moved/gold.json'));
+    if (biome === undefined) throw new Error('no land kind biome');
+    const steps = (biome.contents as { features: string[][] }).features;
+    const order = target.worldgen.vanillaFeatureOrder ?? {};
+    steps.forEach((features, step) => {
+      const vanilla = order[target.worldgen.featureSteps[step] as string] ?? [];
+      const known = features.filter((id) => vanilla.includes(id));
+      expect(known).toEqual([...known].sort((a, b) => vanilla.indexOf(a) - vanilla.indexOf(b)));
+      const own = features.filter((id) => id.startsWith('demo:'));
+      expect(features.slice(features.length - own.length)).toEqual(own);
     });
-  },
-);
+    expect(steps.flat()).toContain('demo:moved/gold/ore_gold');
+    expect(
+      files.some((file) => file.path.endsWith('worldgen/placed_feature/moved/gold/ore_gold.json')),
+    ).toBe(true);
+  });
+
+  it("knows every look preset's features on this target", () => {
+    const known = new Set(Object.values(target.worldgen.vanillaFeatureOrder ?? {}).flat());
+    expect(LOOK_FEATURES.filter((id) => !known.has(id))).toEqual([]);
+  });
+});

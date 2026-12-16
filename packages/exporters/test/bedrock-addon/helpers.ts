@@ -13,9 +13,9 @@ import type {
   Json,
   Target,
 } from '@msm/plugin-api';
-import { builtInTargets } from '@msm/targets';
 import { encodePng } from '../../src/bedrock-addon/icon';
 import type { BedrockAddonElement, BedrockAddonInput } from '../../src/bedrock-addon/index';
+import { bedrockTargets } from '../targets-with';
 
 /** What the host loads through a target's hooks. */
 export interface TargetAddon {
@@ -28,13 +28,13 @@ export interface TargetAddon {
 let loaded: Promise<TargetAddon[]> | undefined;
 
 /**
- * Every built-in target's add-on facts and tables, loaded once. A test file loads them in its
+ * The add-on facts and tables of every built-in target that has them (`bedrockTargets`), loaded once. A test file loads them in its
  * `beforeAll` (`loadAddons`), so the first test is never timed with the one-time load, which
  * takes several seconds on a busy machine.
  */
 export function allAddons(): Promise<TargetAddon[]> {
   loaded ??= Promise.all(
-    builtInTargets.map(async ({ target }) => {
+    bedrockTargets().map(async ({ target }) => {
       if (target.loadBedrockAddonFacts === undefined || target.loadConversionFacts === undefined) {
         throw new Error(`${target.id} has no Bedrock facts`);
       }

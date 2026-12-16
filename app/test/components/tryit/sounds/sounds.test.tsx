@@ -289,24 +289,37 @@ describe.each(builtInTargets.map(({ target }) => [target.id, target as Target] a
     }
     const up = { x: 0.5, y: 1, z: 0.5 };
 
-    it('plays placing a project block by its sound type, at the type pitch', async () => {
-      const { area, played } = await connected();
-      expect(area.source.stateFacts.facts).toBeDefined();
-      area.act({
-        type: 'place',
-        pos: { x: 22, y: -1, z: 24 },
-        face: 'up',
-        hit: up,
-        block: 'demo:ruby_block',
-      });
-      await settle();
-      expect(played).toEqual([{ key: 'minecraft/sounds/dig/stone1.ogg', volume: 1, pitch: 1 }]);
-      area.act({ type: 'break', pos: { x: 22, y: 0, z: 24 } });
-      await settle();
-      expect(played).toHaveLength(2);
-      expect(area.lines.some((line) => line.text.includes('heard flat'))).toBe(true);
-      area.dispose();
-    });
+    // Block sound types by state are Try it's measured preview facts (`loadPreviewFacts`).
+    it.runIf(target.loadPreviewFacts !== undefined)(
+      'plays placing a project block by its sound type, at the type pitch',
+      async () => {
+        const { area, played } = await connected();
+        expect(area.source.stateFacts.facts).toBeDefined();
+        area.act({
+          type: 'place',
+          pos: { x: 22, y: -1, z: 24 },
+          face: 'up',
+          hit: up,
+          block: 'demo:ruby_block',
+        });
+        await settle();
+        expect(played).toEqual([{ key: 'minecraft/sounds/dig/stone1.ogg', volume: 1, pitch: 1 }]);
+        area.act({ type: 'break', pos: { x: 22, y: 0, z: 24 } });
+        await settle();
+        expect(played).toHaveLength(2);
+        expect(area.lines.some((line) => line.text.includes('heard flat'))).toBe(true);
+        area.dispose();
+      },
+    );
+
+    it.runIf(target.loadPreviewFacts === undefined)(
+      'reads no block state facts on a target without preview facts (ADR 0158 D9)',
+      async () => {
+        const { area } = await connected();
+        expect(area.source.stateFacts.facts).toBeUndefined();
+        area.dispose();
+      },
+    );
 
     it("plays a door's set type sound once when it opens, and closes", async () => {
       const { area, played } = await connected();
@@ -335,45 +348,49 @@ describe.each(builtInTargets.map(({ target }) => [target.id, target as Target] a
       area.dispose();
     });
 
-    it('plays footsteps on the ground as the player walks, and stops when disconnected', async () => {
-      const { area, sounds, played } = await connected();
-      area.source.player.teleport({ x: 24.5, y: 1, z: 24.5 });
-      for (let z = 20; z < 47; z += 1) {
+    // Block sound types by state are Try it's measured preview facts (`loadPreviewFacts`).
+    it.runIf(target.loadPreviewFacts !== undefined)(
+      'plays footsteps on the ground as the player walks, and stops when disconnected',
+      async () => {
+        const { area, sounds, played } = await connected();
+        area.source.player.teleport({ x: 24.5, y: 1, z: 24.5 });
+        for (let z = 20; z < 47; z += 1) {
+          area.act({
+            type: 'place',
+            pos: { x: 24, y: -1, z },
+            face: 'up',
+            hit: up,
+            block: 'demo:ruby_block',
+          });
+        }
+        for (let i = 0; i < 20; i += 1) area.source.tick();
+        await settle();
+        // Placing 27 blocks in one tick plays eight of them.
+        expect(played).toHaveLength(8);
+        played.length = 0;
         area.act({
-          type: 'place',
-          pos: { x: 24, y: -1, z },
-          face: 'up',
-          hit: up,
-          block: 'demo:ruby_block',
+          type: 'move',
+          forward: 1,
+          strafe: 0,
+          jump: false,
+          sneak: false,
+          toggleFly: false,
+          yaw: 0,
+          pitch: 0,
         });
-      }
-      for (let i = 0; i < 20; i += 1) area.source.tick();
-      await settle();
-      // Placing 27 blocks in one tick plays eight of them.
-      expect(played).toHaveLength(8);
-      played.length = 0;
-      area.act({
-        type: 'move',
-        forward: 1,
-        strafe: 0,
-        jump: false,
-        sneak: false,
-        toggleFly: false,
-        yaw: 0,
-        pitch: 0,
-      });
-      for (let i = 0; i < 30; i += 1) area.source.tick();
-      await settle();
-      const steps = played.filter((p) => p.key === 'minecraft/sounds/step/stone1.ogg');
-      expect(steps.length).toBeGreaterThan(0);
-      expect(steps[0]?.volume).toBeCloseTo(0.15, 5);
-      sounds.dispose();
-      played.length = 0;
-      for (let i = 0; i < 30; i += 1) area.source.tick();
-      await settle();
-      expect(played).toEqual([]);
-      area.dispose();
-    });
+        for (let i = 0; i < 30; i += 1) area.source.tick();
+        await settle();
+        const steps = played.filter((p) => p.key === 'minecraft/sounds/step/stone1.ogg');
+        expect(steps.length).toBeGreaterThan(0);
+        expect(steps[0]?.volume).toBeCloseTo(0.15, 5);
+        sounds.dispose();
+        played.length = 0;
+        for (let i = 0; i < 30; i += 1) area.source.tick();
+        await settle();
+        expect(played).toEqual([]);
+        area.dispose();
+      },
+    );
   },
 );
 

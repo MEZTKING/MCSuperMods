@@ -4,13 +4,14 @@
  * functions only, the first three lines that do not carry named; a function that runs one that
  * does not go is left out too.
  */
-import { builtInTargets, defaultTargetId } from '@msm/targets';
+import { defaultTargetId } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { translateFunction } from '../../../src/bedrock-addon/parts/commands/index';
+import { bedrockTargets } from '../../targets-with';
 import { EXAMPLES } from './examples';
 import { functionElement, inputOf, settingOf, translate } from './support';
 
-const TARGETS = builtInTargets.map((bundle) => bundle.target.id);
+const TARGETS = bedrockTargets().map((bundle) => bundle.target.id);
 
 /** A line that does not carry: its reason and words. */
 async function notCarried(

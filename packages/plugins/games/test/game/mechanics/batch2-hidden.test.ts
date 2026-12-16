@@ -276,117 +276,134 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       await toolsFor(bundle);
     });
 
-    it('every function line passes the mcfunction checker with no error and no warning', async () => {
-      const tools = await toolsFor(bundle);
-      const all = await allFiles(bundle);
-      const folders = bundle.target.folders.data;
-      const extra: Record<string, string[]> = {};
-      for (const one of GAMES) {
-        for (const [category, ids] of Object.entries(gamesGeneratedIds(one))) {
-          extra[category] = [...(extra[category] ?? []), ...ids];
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'every function line passes the mcfunction checker with no error and no warning',
+      async () => {
+        const tools = await toolsFor(bundle);
+        const all = await allFiles(bundle);
+        const folders = bundle.target.folders.data;
+        const extra: Record<string, string[]> = {};
+        for (const one of GAMES) {
+          for (const [category, ids] of Object.entries(gamesGeneratedIds(one))) {
+            extra[category] = [...(extra[category] ?? []), ...ids];
+          }
         }
-      }
-      const projectIds = projectIdsOf(all, folders, extra);
-      const found: string[] = [];
-      let lines = 0;
-      for (const file of all.filter((entry) => entry.language === 'mcfunction')) {
-        const match = /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file.path);
-        const [, namespace, path] = match as unknown as [string, string, string];
-        const text = textOf(file);
-        lines += text.split('\n').filter((line) => line.trim() !== '').length;
-        const problems = await tools.mcfunction.check(text, {
-          uri: defaultFunctionUri(namespace, path, folders.function),
-          projectIds,
-        });
-        for (const problem of problems) {
-          if (problem.severity !== 'error' && problem.severity !== 'warning') continue;
-          found.push(`${file.path}:${problem.line + 1} ${problem.severity} ${problem.message}`);
+        const projectIds = projectIdsOf(all, folders, extra);
+        const found: string[] = [];
+        let lines = 0;
+        for (const file of all.filter((entry) => entry.language === 'mcfunction')) {
+          const match = /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file.path);
+          const [, namespace, path] = match as unknown as [string, string, string];
+          const text = textOf(file);
+          lines += text.split('\n').filter((line) => line.trim() !== '').length;
+          const problems = await tools.mcfunction.check(text, {
+            uri: defaultFunctionUri(namespace, path, folders.function),
+            projectIds,
+          });
+          for (const problem of problems) {
+            if (problem.severity !== 'error' && problem.severity !== 'warning') continue;
+            found.push(`${file.path}:${problem.line + 1} ${problem.severity} ${problem.message}`);
+          }
         }
-      }
-      expect(found).toEqual([]);
-      expect(lines).toBeGreaterThan(400);
-    }, 240_000);
+        expect(found).toEqual([]);
+        expect(lines).toBeGreaterThan(400);
+      },
+      240_000,
+    );
 
-    it('the hurt advancement is the target’s data form, the seekers’ team as its source', async () => {
-      const all = await allFiles(bundle);
-      const hurt = all.find((file) =>
-        /^data\/demo\/[^/]+\/msm_games\/game\/hide\/disguise\/hurt\.json$/.test(file.path),
-      );
-      expect(hurt?.contents).toEqual({
-        criteria: {
-          hurt: {
-            trigger: 'minecraft:entity_hurt_player',
-            conditions: { damage: { source_entity: { 'minecraft:team': 'demo.seekers' } } },
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'the hurt advancement is the target’s data form, the seekers’ team as its source',
+      async () => {
+        const all = await allFiles(bundle);
+        const hurt = all.find((file) =>
+          /^data\/demo\/[^/]+\/msm_games\/game\/hide\/disguise\/hurt\.json$/.test(file.path),
+        );
+        expect(hurt?.contents).toEqual({
+          criteria: {
+            hurt: {
+              trigger: 'minecraft:entity_hurt_player',
+              conditions: { damage: { source_entity: { 'minecraft:team': 'demo.seekers' } } },
+            },
           },
-        },
-        rewards: { function: 'demo:msm_games/game/hide/disguise/hurt' },
-      });
-      // The mob look found only by a hit or a use has no advancement.
-      expect(all.some((file) => file.path.includes('/game/pigs/disguise/hurt'))).toBe(false);
-    });
+          rewards: { function: 'demo:msm_games/game/hide/disguise/hurt' },
+        });
+        // The mob look found only by a hit or a use has no advancement.
+        expect(all.some((file) => file.path.includes('/game/pigs/disguise/hurt'))).toBe(false);
+      },
+    );
 
-    it('each mechanic’s generated ids are its files', () => {
-      for (const one of GAMES) {
-        const context = { element: one, namespace: 'demo', target: bundle.target };
-        for (const mechanic of mechanicsOf(one)) {
-          if (!MINE.includes(String(mechanic.type))) continue;
-          const files = lowerMechanic(mechanic, context);
-          const ids = gamesGeneratedIds(one);
-          for (const [category, list] of Object.entries(generatedIdsOf(files, bundle.target))) {
-            for (const id of list) {
-              expect(ids[category] ?? [], `${one.id} ${category}`).toContain(id);
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'each mechanic’s generated ids are its files',
+      () => {
+        for (const one of GAMES) {
+          const context = { element: one, namespace: 'demo', target: bundle.target };
+          for (const mechanic of mechanicsOf(one)) {
+            if (!MINE.includes(String(mechanic.type))) continue;
+            const files = lowerMechanic(mechanic, context);
+            const ids = gamesGeneratedIds(one);
+            for (const [category, list] of Object.entries(generatedIdsOf(files, bundle.target))) {
+              for (const id of list) {
+                expect(ids[category] ?? [], `${one.id} ${category}`).toContain(id);
+              }
             }
           }
         }
-      }
-    });
+      },
+    );
 
-    it('K22: the hider emptied and invisible, a block display and an interaction kept on them', () => {
-      const lines = linesOf(HIDE, 'disguise', bundle);
-      expect(lines).toContain('clear @s * 2147483647');
-      expect(lines).toContain('effect give @s minecraft:invisibility infinite 0 true');
-      expect(lines).toContain(
-        'summon minecraft:block_display ~-0.5 ~ ~-0.5 {Tags:["demo.game.hide.disguise.look","demo.game.hide.disguise.new"],block_state:{id:"minecraft:oak_leaves",properties:{persistent:"true"}},teleport_duration:1}',
-      );
-      expect(lines).toContain(
-        'summon minecraft:interaction ~ ~ ~ {Tags:["demo.game.hide.disguise.catch","demo.game.hide.disguise.new"],width:1.0f,height:1.0f,response:1b}',
-      );
-      expect(lines).toContain(
-        'execute as @e[type=minecraft:block_display,tag=demo.game.hide.disguise.look] if score @s demo.msm_disguise = #hide.disguise_current demo.msm_disguise run tp @s ~-0.5 ~ ~-0.5',
-      );
-      // B753: a hider numbered within the pool (the game's most players, 8) finds their things by
-      // halving the range on their number, then moves them by the number's tag.
-      const files = filesOf(HIDE, 'disguise', bundle);
-      const fnOf = (name: string) => `demo:msm_games/game/hide/disguise/${name}`;
-      expect(files.get('disguise/tick')?.slice(0, 2)).toEqual([
-        `execute as @a[tag=demo.game.hide.disguised] at @s run execute if score @s demo.msm_disguise matches 1..8 run function ${fnOf('to/1_8')}`,
-        `execute as @a[tag=demo.game.hide.disguised] at @s run execute unless score @s demo.msm_disguise matches 1..8 run function ${fnOf('follow')}`,
-      ]);
-      expect(files.get('disguise/to/1_8')).toEqual([
-        `execute if score @s demo.msm_disguise matches 1..4 run function ${fnOf('to/1_4')}`,
-        `execute if score @s demo.msm_disguise matches 5..8 run function ${fnOf('to/5_8')}`,
-      ]);
-      expect(files.get('disguise/to/3_4')).toEqual([
-        'execute if score @s demo.msm_disguise matches 3 run tp @e[type=minecraft:block_display,tag=demo.game.hide.disguise.n3,limit=1] ~-0.5 ~ ~-0.5',
-        'execute if score @s demo.msm_disguise matches 3 run tp @e[type=minecraft:interaction,tag=demo.game.hide.disguise.n3,limit=1] ~ ~ ~',
-        'execute if score @s demo.msm_disguise matches 4 run tp @e[type=minecraft:block_display,tag=demo.game.hide.disguise.n4,limit=1] ~-0.5 ~ ~-0.5',
-        'execute if score @s demo.msm_disguise matches 4 run tp @e[type=minecraft:interaction,tag=demo.game.hide.disguise.n4,limit=1] ~ ~ ~',
-      ]);
-      expect([...files.keys()].filter((name) => name.startsWith('disguise/to/')).sort()).toEqual(
-        ['1_2', '1_4', '1_8', '3_4', '5_6', '5_8', '7_8'].map((name) => `disguise/to/${name}`),
-      );
-      // The things are tagged with the number when they are made; past the pool, the score's way.
-      expect(files.get('disguise/pool')).toContain(
-        'execute if score @s demo.msm_disguise matches 3 run tag @e[tag=demo.game.hide.disguise.new] add demo.game.hide.disguise.n3',
-      );
-      expect(files.get('disguise/pool')).toHaveLength(8);
-      // A mob look stays hittable: never Invulnerable.
-      const pigs = linesOf(PIGS, 'disguise', bundle);
-      expect(pigs).toContain(
-        'summon minecraft:pig ~ ~ ~ {Tags:["demo.game.pigs.disguise.look","demo.game.pigs.disguise.new"],NoAI:1b,Silent:1b,PersistenceRequired:1b}',
-      );
-      expect(pigs.join('\n')).not.toContain('Invulnerable');
-    });
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'K22: the hider emptied and invisible, a block display and an interaction kept on them',
+      () => {
+        const lines = linesOf(HIDE, 'disguise', bundle);
+        expect(lines).toContain('clear @s * 2147483647');
+        expect(lines).toContain('effect give @s minecraft:invisibility infinite 0 true');
+        expect(lines).toContain(
+          'summon minecraft:block_display ~-0.5 ~ ~-0.5 {Tags:["demo.game.hide.disguise.look","demo.game.hide.disguise.new"],block_state:{id:"minecraft:oak_leaves",properties:{persistent:"true"}},teleport_duration:1}',
+        );
+        expect(lines).toContain(
+          'summon minecraft:interaction ~ ~ ~ {Tags:["demo.game.hide.disguise.catch","demo.game.hide.disguise.new"],width:1.0f,height:1.0f,response:1b}',
+        );
+        expect(lines).toContain(
+          'execute as @e[type=minecraft:block_display,tag=demo.game.hide.disguise.look] if score @s demo.msm_disguise = #hide.disguise_current demo.msm_disguise run tp @s ~-0.5 ~ ~-0.5',
+        );
+        // B753: a hider numbered within the pool (the game's most players, 8) finds their things by
+        // halving the range on their number, then moves them by the number's tag.
+        const files = filesOf(HIDE, 'disguise', bundle);
+        const fnOf = (name: string) => `demo:msm_games/game/hide/disguise/${name}`;
+        expect(files.get('disguise/tick')?.slice(0, 2)).toEqual([
+          `execute as @a[tag=demo.game.hide.disguised] at @s run execute if score @s demo.msm_disguise matches 1..8 run function ${fnOf('to/1_8')}`,
+          `execute as @a[tag=demo.game.hide.disguised] at @s run execute unless score @s demo.msm_disguise matches 1..8 run function ${fnOf('follow')}`,
+        ]);
+        expect(files.get('disguise/to/1_8')).toEqual([
+          `execute if score @s demo.msm_disguise matches 1..4 run function ${fnOf('to/1_4')}`,
+          `execute if score @s demo.msm_disguise matches 5..8 run function ${fnOf('to/5_8')}`,
+        ]);
+        expect(files.get('disguise/to/3_4')).toEqual([
+          'execute if score @s demo.msm_disguise matches 3 run tp @e[type=minecraft:block_display,tag=demo.game.hide.disguise.n3,limit=1] ~-0.5 ~ ~-0.5',
+          'execute if score @s demo.msm_disguise matches 3 run tp @e[type=minecraft:interaction,tag=demo.game.hide.disguise.n3,limit=1] ~ ~ ~',
+          'execute if score @s demo.msm_disguise matches 4 run tp @e[type=minecraft:block_display,tag=demo.game.hide.disguise.n4,limit=1] ~-0.5 ~ ~-0.5',
+          'execute if score @s demo.msm_disguise matches 4 run tp @e[type=minecraft:interaction,tag=demo.game.hide.disguise.n4,limit=1] ~ ~ ~',
+        ]);
+        expect([...files.keys()].filter((name) => name.startsWith('disguise/to/')).sort()).toEqual(
+          ['1_2', '1_4', '1_8', '3_4', '5_6', '5_8', '7_8'].map((name) => `disguise/to/${name}`),
+        );
+        // The things are tagged with the number when they are made; past the pool, the score's way.
+        expect(files.get('disguise/pool')).toContain(
+          'execute if score @s demo.msm_disguise matches 3 run tag @e[tag=demo.game.hide.disguise.new] add demo.game.hide.disguise.n3',
+        );
+        expect(files.get('disguise/pool')).toHaveLength(8);
+        // A mob look stays hittable: never Invulnerable.
+        const pigs = linesOf(PIGS, 'disguise', bundle);
+        expect(pigs).toContain(
+          'summon minecraft:pig ~ ~ ~ {Tags:["demo.game.pigs.disguise.look","demo.game.pigs.disguise.new"],NoAI:1b,Silent:1b,PersistenceRequired:1b}',
+        );
+        expect(pigs.join('\n')).not.toContain('Invulnerable');
+      },
+    );
 
     it('K25: barrier boxes, moving back, faces for a box too big for one fill', () => {
       const lines = linesOf(BUILD, 'plots', bundle);

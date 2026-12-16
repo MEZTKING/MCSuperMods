@@ -17,6 +17,7 @@ import {
 } from '../src/index';
 import { SAMPLES } from './pieces-samples';
 import { element, textOf } from './pieces-support';
+import { placesWhileGenerating, startsWhileGenerating } from './targets-with';
 import { WORLD_SETUP_CASES } from './world-setup-samples';
 
 /** Every element the test lowers: the samples, the cases, the templates and each default. */
@@ -105,7 +106,11 @@ const kindOf = (id: string) => {
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
   'gamesGeneratedIds on %s',
   (_targetId, bundle) => {
-    it.each(ELEMENTS)('%s lists every id its files define and no other', async (_name, el) => {
+    it.each(
+      ELEMENTS.filter(
+        ([, el]) => placesWhileGenerating(bundle.target) || !startsWhileGenerating(el.data),
+      ),
+    )('%s lists every id its files define and no other', async (_name, el) => {
       const files = await kindOf(el.kind).lower(el, bundle.target);
       expect(files.length).toBeGreaterThan(0);
       expect(gamesGeneratedIds(el)).toEqual(idsOfFiles(files, bundle.target));

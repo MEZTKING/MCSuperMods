@@ -5,7 +5,8 @@
  * version literal.
  */
 
-import { builtInTargets } from '@msm/targets';
+import type { Target } from '@msm/plugin-api';
+import { builtInTargets, type TargetBundle } from '@msm/targets';
 
 export type TargetMember = 'geckolib' | 'loadJavaProject' | 'paper';
 
@@ -21,6 +22,21 @@ export function targetWithout(member: TargetMember): string {
   const found = builtInTargets.find((entry) => entry.target[member] === undefined);
   if (found === undefined) throw new Error(`Every built-in target has ${member}.`);
   return found.target.id;
+}
+
+/**
+ * The built-in targets for which `fact` gives a value, chosen by the fact's presence and never by
+ * a target's id (B1375b): an older target leaves some facts out by design (ADR 0158 D9,
+ * `packages/targets/mc-1.21.11/CHANGES.md`), so a test of a feature built on one runs on the
+ * targets that have it.
+ */
+export function targetsWith(fact: (target: Target) => unknown): TargetBundle[] {
+  return builtInTargets.filter((entry) => fact(entry.target) !== undefined);
+}
+
+/** The built-in targets for which `fact` gives `undefined`: where the feature is absent. */
+export function targetsWithout(fact: (target: Target) => unknown): TargetBundle[] {
+  return builtInTargets.filter((entry) => fact(entry.target) === undefined);
 }
 
 /**

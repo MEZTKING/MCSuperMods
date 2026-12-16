@@ -23153,3 +23153,19 @@ Next
 - B1395: the client GameTests on 1.21.11, among them `MsmFogClientGameTest`, which checks the fog Mixin's `updateBuffer` argument order. The 1.21.11 test source set still has 16 errors in `DevWorldSettingsTest` (26.x `LevelSettings` accessors).
 - B1382: the `${geckolib_suggests}` parse warning from the remapping Loom.
 - A later brief: block render layers on 1.21.11.
+## 2026-12-16 — executor — B1375b: tests scoped to the facts they test; the open 1.21.11 cases by brief
+
+**What**
+- Tests of a fact or hook 1.21.11 leaves out by design (ADR 0158 D9: the World designer, data forms, `dimension_origin` placements, controls, trade sets, GeckoLib, place templates, Bedrock add-on and conversion facts, redstone, client facts, preview facts, compost providers, game rule defaults) now run on the targets that have the fact, chosen by its presence, never by a target id. Helpers: `targetsWith` and `targetsWithout` in each of `packages/exporters/test/`, `packages/plugins/{controls,entities,games,structures,worldgen}/test/targets-with.ts` and in `app/test/helpers/target-with.ts`; games adds `placesWhileGenerating`, `startsWhileGenerating` and `wantsDataForms`; the exporters add `bedrockTargets`.
+- Where nothing checked it, one test per feature checks what the code already does on a target without the fact: the world design validator and lowering refuse, stories and mechanics refuse for want of data forms, `void_worldgen` refuses without an origin placement, key binds get no clash or unknown-key check, trade sets are unknown, a building's lowering and export refuse, no clock period without redstone, no compost provider, screen layout defaults, no block state facts for sounds, Bedrock export's `no-facts` refusal.
+- Five test files that failed at load (worldgen stand-ins, structures' building, app's stand-ins, chain-start and key-codes) run again on 26.3 and 26.4.
+- `docs/reference/older-versions-open-tests.md`: the 1,334 1.21.11 cases left failing on purpose, by owning brief (B1377 684, B1378 4, B1379 21, B1382 105, B1384 7, B1394 513).
+- Failures before and after: plugins 874 to 646 (worldgen 225 to 51, games 86 to 42, structures 12 to 7, entities 58 to 56, controls 8 to 7, library 2 to 1, blocks-items 335 to 334), exporters 708 to 621, app 172 to 67 with no file failing to load. No 26.3 or 26.4 case changed or vanished.
+
+**Decisions**
+- A test whose 1.21.11 case should pass once a later brief lands stays failing and is listed, not skipped.
+- `mob-sections.test.tsx`'s `ice_ball` line on the frozen snapshot (not run since B1219) now asserts the snapshot target has no GeckoLib.
+
+**Next**
+- `app/src/main/platform/try-it-worlds.ts` picks the target nearest a world's data version, now 1.21.11, which has no building facts: worlds of data version 4671 or older cannot be read in Try it, on 26.x installs too (listed under B1379).
+- sim, ai, core, search, terrain, interop and buildings were not run against 1.21.11 in this brief.

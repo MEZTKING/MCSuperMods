@@ -59,7 +59,13 @@ const HUT: Json = {
   ],
 };
 
-describe.each(builtInTargets.map((_, index) => index))('structures on target %i', (index) => {
+describe.each(
+  builtInTargets
+    .map((bundle, index) => [bundle, index] as const)
+    // Export for Bedrock is a fact of the target (`loadBedrockAddonFacts`; ADR 0158 D9).
+    .filter(([bundle]) => bundle.target.loadBedrockAddonFacts !== undefined)
+    .map(([, index]) => index),
+)('structures on target %i', (index) => {
   it('makes a job of a made-up template in the facts folder, by its Bedrock identifier', async () => {
     const facts = await factsOf(index);
     const lowering = lowerStructure(

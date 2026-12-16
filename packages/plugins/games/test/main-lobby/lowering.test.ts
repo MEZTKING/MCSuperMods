@@ -16,6 +16,7 @@ import {
 } from '../../src/index';
 import { floorAreaPatches } from '../../src/lowering/game/mechanics/floor';
 import { projectIdsOf, textOf, toolsFor } from '../pieces-support';
+import { targetsWith } from '../targets-with';
 import { applyPatches, expanded, fixtureElements, gameOf, NS, nightOf } from './support';
 
 const THREE = ['spleef', 'tnt-run', 'sky-battles'] as const;
@@ -58,7 +59,7 @@ describe('the main lobby lowered (B886)', () => {
     async (_name, extra) => {
       const { elements } = nightOf(THREE, extra);
       const lobby = elements.find((one) => one.kind === 'msm:main_lobby') as Element;
-      for (const bundle of builtInTargets) {
+      for (const bundle of targetsWith((target) => target.dataForms)) {
         const files = await lowerAll(elements, bundle.target);
         const own = await mainLobbyKind.lower(lobby, bundle.target);
         expect(own.length).toBeGreaterThan(10);
@@ -139,7 +140,7 @@ describe('the main lobby lowered (B886)', () => {
       expect(after).toEqual(applyPatches(elements, floorAreaPatches(elements)));
       const game = gameOf(after);
       const before = gameOf(applyPatches(elements, floorAreaPatches(elements)));
-      for (const bundle of builtInTargets) {
+      for (const bundle of targetsWith((target) => target.dataForms)) {
         const a = await gameKind.lower(game, bundle.target);
         const b = await gameKind.lower(before, bundle.target);
         expect(JSON.stringify(a), folder).toBe(JSON.stringify(b));

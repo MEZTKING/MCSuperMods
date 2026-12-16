@@ -13,6 +13,7 @@ import plugin, {
   VEHICLE_PROBLEM_CODES,
 } from '../src/index';
 import { element, indexesFor } from './support';
+import { targetsWith, targetsWithout } from './targets-with';
 
 const FIRST = builtInTargets[0] as TargetBundle;
 
@@ -140,40 +141,56 @@ describe('villager validators', () => {
     });
   });
 
-  describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
-    'entities.trade-set-villager-only on %s',
-    (_id, bundle) => {
-      const facts = bundle.target.entities?.vanillaTradeSets ?? {};
-      const villagerOnly = Object.keys(facts).filter((id) => facts[id]?.villagerOnly);
-      const plain = Object.keys(facts).filter((id) => !facts[id]?.villagerOnly);
+  describe.each(
+    targetsWith((target) => target.entities?.vanillaTradeSets).map(
+      (bundle) => [bundle.target.id, bundle] as const,
+    ),
+  )('entities.trade-set-villager-only on %s', (_id, bundle) => {
+    const facts = bundle.target.entities?.vanillaTradeSets ?? {};
+    const villagerOnly = Object.keys(facts).filter((id) => facts[id]?.villagerOnly);
+    const plain = Object.keys(facts).filter((id) => !facts[id]?.villagerOnly);
 
-      it('has villager-only and plain sets in the facts', () => {
-        expect(villagerOnly).toContain('minecraft:cartographer/level_2');
-        expect(plain).toContain('minecraft:wandering_trader/common');
-      });
+    it('has villager-only and plain sets in the facts', () => {
+      expect(villagerOnly).toContain('minecraft:cartographer/level_2');
+      expect(plain).toContain('minecraft:wandering_trader/common');
+    });
 
-      it('warns about a vanilla set only villagers fully offer, not about others', async () => {
-        const problems = await validate(
-          [
-            trader('demo:a', [
-              'minecraft:wandering_trader/common',
-              'minecraft:cartographer/level_2',
-            ]),
-            // A project set with the vanilla name replaces it.
-            trader('demo:b', ['minecraft:fisherman/level_5']),
-            element('minecraft:trade_set', 'minecraft:fisherman/level_5', {
-              trades: '#minecraft:fisherman/level_5',
-              amount: 1,
-            }),
-          ],
-          bundle,
-        );
-        expect(only(problems, 'entities.trade-set-villager-only')).toEqual([
-          ['demo:a', 'warning', '/components/msm:trader/trade_sets/1/trade_set'],
-        ]);
-      });
-    },
-  );
+    it('warns about a vanilla set only villagers fully offer, not about others', async () => {
+      const problems = await validate(
+        [
+          trader('demo:a', ['minecraft:wandering_trader/common', 'minecraft:cartographer/level_2']),
+          // A project set with the vanilla name replaces it.
+          trader('demo:b', ['minecraft:fisherman/level_5']),
+          element('minecraft:trade_set', 'minecraft:fisherman/level_5', {
+            trades: '#minecraft:fisherman/level_5',
+            amount: 1,
+          }),
+        ],
+        bundle,
+      );
+      expect(only(problems, 'entities.trade-set-villager-only')).toEqual([
+        ['demo:a', 'warning', '/components/msm:trader/trade_sets/1/trade_set'],
+      ]);
+    });
+  });
+
+  describe.each(
+    targetsWithout((target) => target.entities?.vanillaTradeSets).map(
+      (bundle) => [bundle.target.id, bundle] as const,
+    ),
+  )('trade sets on %s, which has none (ADR 0158 D9)', (_id, bundle) => {
+    it('says a vanilla trade set is not in this version, and warns of no villager-only set', async () => {
+      const problems = await validate(
+        [trader('demo:a', ['minecraft:wandering_trader/common', 'minecraft:cartographer/level_2'])],
+        bundle,
+      );
+      expect(only(problems, 'entities.trade-set-unknown')).toEqual([
+        ['demo:a', 'error', '/components/msm:trader/trade_sets/0/trade_set'],
+        ['demo:a', 'error', '/components/msm:trader/trade_sets/1/trade_set'],
+      ]);
+      expect(only(problems, 'entities.trade-set-villager-only')).toEqual([]);
+    });
+  });
 
   describe('entities.trader-monster', () => {
     it('informs about a monster trader only', async () => {

@@ -364,7 +364,12 @@ describe('the twelve built games hand the world back (B883)', () => {
     expect(forced).toBeGreaterThan(0);
   });
 
-  it.each(builtInTargets.map((bundle, index) => [bundle.target.id, index] as const))(
+  it.each(
+    builtInTargets
+      .map((bundle, index) => [bundle.target.id, index] as const)
+      // The twelve games' kill pairs and menus need the target's data forms (ADR 0132).
+      .filter(([, index]) => builtInTargets[index]?.target.dataForms !== undefined),
+  )(
     'every line of the twelve rounds and their hand-backs passes the checker on %s',
     async (_id, index) => {
       const bundle = builtInTargets[index];

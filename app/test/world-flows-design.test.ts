@@ -198,56 +198,65 @@ const median = (values: number[]): number =>
 describe.each(TARGETS.map((target) => [target.id, target] as const))(
   'Make a world flows as designs (%s)',
   (_id, target) => {
-    it('lower every answer of every flow to the bytes the flows wrote before B924', async () => {
-      const golden = goldenOf(target);
-      const flows: Record<string, string[]> = {};
-      const counts: Record<string, number> = {};
-      const differences: string[] = [];
-      for (const flowId of WORLD_FLOW_IDS) {
-        const flow = starter(flowId);
-        const answers = everyAnswer(flow.parameters ?? []);
-        const hashes: string[] = [];
-        for (const [index, values] of answers.entries()) {
-          const bundle = build(flow, target, values);
-          expect(
-            bundle.elements.map((entry) => entry.kind),
-            flowId,
-          ).toEqual(['minecraft:pack_mcmeta', WORLD_DESIGN_KIND]);
-          const hash = hashOf(await filesOf(bundle, target));
-          hashes.push(hash);
-          if (hash !== golden.flows[flowId]?.[index] && differences.length < 10) {
-            differences.push(`${flowId} ${JSON.stringify(values)}`);
+    // The World designer is a fact of the target (`worldgen.designer`; ADR 0158 D9).
+    const designer = target.worldgen.designer !== undefined;
+    it.runIf(designer)(
+      'lower every answer of every flow to the bytes the flows wrote before B924',
+      async () => {
+        const golden = goldenOf(target);
+        const flows: Record<string, string[]> = {};
+        const counts: Record<string, number> = {};
+        const differences: string[] = [];
+        for (const flowId of WORLD_FLOW_IDS) {
+          const flow = starter(flowId);
+          const answers = everyAnswer(flow.parameters ?? []);
+          const hashes: string[] = [];
+          for (const [index, values] of answers.entries()) {
+            const bundle = build(flow, target, values);
+            expect(
+              bundle.elements.map((entry) => entry.kind),
+              flowId,
+            ).toEqual(['minecraft:pack_mcmeta', WORLD_DESIGN_KIND]);
+            const hash = hashOf(await filesOf(bundle, target));
+            hashes.push(hash);
+            if (hash !== golden.flows[flowId]?.[index] && differences.length < 10) {
+              differences.push(`${flowId} ${JSON.stringify(values)}`);
+            }
           }
+          flows[flowId] = hashes;
+          counts[flowId] = answers.length;
         }
-        flows[flowId] = hashes;
-        counts[flowId] = answers.length;
-      }
-      const examples: Record<string, string> = {};
-      for (const example of worldExamples) {
-        if (!example.id.startsWith('example_world_') || example.id === 'example_world_four_climes')
-          continue;
-        examples[example.id] = hashOf(await filesOf(build(example, target), target));
-      }
-      if (UPDATE) {
-        writeFileSync(
-          join(FIXTURES, `${target.id}.json`),
-          `${JSON.stringify({ ...golden, flows, examples }, null, 2)}\n`,
-        );
-        return;
-      }
-      expect(differences, 'answers whose files differ from the flows before B924').toEqual([]);
-      expect(flows).toEqual(golden.flows);
-      expect(examples).toEqual(golden.examples);
-      // 4,689 answers: Islands 2,286, Tall mountains 2,268, One biome everywhere 39, Caves only
-      // 90, Empty sky 6.
-      expect(counts).toEqual({
-        'world-islands': 2286,
-        'world-mountains': 2268,
-        'world-one-biome': 39,
-        'world-caves': 90,
-        'world-empty-sky': 6,
-      });
-    }, 120_000); // About 3 s a target on the cloud machine (4,689 designs lowered and hashed).
+        const examples: Record<string, string> = {};
+        for (const example of worldExamples) {
+          if (
+            !example.id.startsWith('example_world_') ||
+            example.id === 'example_world_four_climes'
+          )
+            continue;
+          examples[example.id] = hashOf(await filesOf(build(example, target), target));
+        }
+        if (UPDATE) {
+          writeFileSync(
+            join(FIXTURES, `${target.id}.json`),
+            `${JSON.stringify({ ...golden, flows, examples }, null, 2)}\n`,
+          );
+          return;
+        }
+        expect(differences, 'answers whose files differ from the flows before B924').toEqual([]);
+        expect(flows).toEqual(golden.flows);
+        expect(examples).toEqual(golden.examples);
+        // 4,689 answers: Islands 2,286, Tall mountains 2,268, One biome everywhere 39, Caves only
+        // 90, Empty sky 6.
+        expect(counts).toEqual({
+          'world-islands': 2286,
+          'world-mountains': 2268,
+          'world-one-biome': 39,
+          'world-caves': 90,
+          'world-empty-sky': 6,
+        });
+      },
+      120_000,
+    ); // About 3 s a target on the cloud machine (4,689 designs lowered and hashed).
 
     it('writes flow presets only (no cell cache, no term of a design of its own)', () => {
       for (const flowId of WORLD_FLOW_IDS) {
@@ -258,49 +267,56 @@ describe.each(TARGETS.map((target) => [target.id, target] as const))(
       }
     });
 
-    it('nine pairs of Islands answers write the same files: mushroom fields only, few or many trees', () => {
-      const golden = goldenOf(target);
-      const answers = everyAnswer(starter('world-islands').parameters ?? []);
-      const byHash = new Map<string, Record<string, Json>[]>();
-      (golden.flows['world-islands'] ?? []).forEach((hash, index) => {
-        byHash.set(hash, [...(byHash.get(hash) ?? []), answers[index] as Record<string, Json>]);
-      });
-      const pairs = [...byHash.values()].filter((group) => group.length > 1);
-      expect(pairs).toHaveLength(9);
-      for (const pair of pairs) {
-        expect(pair.map((values) => values.trees)).toEqual(['few', 'many']);
-        for (const values of pair) expect(values.biomes).toEqual(['mushroom']);
-      }
-    });
-
-    it('the recogniser finds the flow and answers of every answer, by the fast path', async () => {
-      const times: number[] = [];
-      for (const flowId of WORLD_FLOW_IDS) {
-        for (const values of everyAnswer(starter(flowId).parameters ?? [])) {
-          const bundle = build(starter(flowId), target, values);
-          const elements = looseElements(await filesOf(bundle, target), target);
-          const presetId = (bundle.elements[1] as { id: string }).id;
-          const start = performance.now();
-          const found = await recogniseWorld(elements, presetId, target, lower, {
-            table: false,
-          });
-          times.push(performance.now() - start);
-          const label = `${flowId} ${JSON.stringify(values)}`;
-          expect(found?.flowId, label).toBe(flowId);
-          expect(found?.via, label).toBe('parse');
-          // The mushroom-only Islands pairs: the first (few trees) is reported.
-          const expected =
-            flowId === 'world-islands' && JSON.stringify(values.biomes) === '["mushroom"]'
-              ? { ...values, trees: 'few' }
-              : values;
-          expect(found?.values, label).toEqual(expected);
-          expect(found?.design, label).toEqual(worldFlowDesign(flowId, expected));
+    it.runIf(designer)(
+      'nine pairs of Islands answers write the same files: mushroom fields only, few or many trees',
+      () => {
+        const golden = goldenOf(target);
+        const answers = everyAnswer(starter('world-islands').parameters ?? []);
+        const byHash = new Map<string, Record<string, Json>[]>();
+        (golden.flows['world-islands'] ?? []).forEach((hash, index) => {
+          byHash.set(hash, [...(byHash.get(hash) ?? []), answers[index] as Record<string, Json>]);
+        });
+        const pairs = [...byHash.values()].filter((group) => group.length > 1);
+        expect(pairs).toHaveLength(9);
+        for (const pair of pairs) {
+          expect(pair.map((values) => values.trees)).toEqual(['few', 'many']);
+          for (const values of pair) expect(values.biomes).toEqual(['mushroom']);
         }
-      }
-      // Well under a millisecond each on the cloud machine (one lowering and a comparison);
-      // the brief's budget is 200 ms a project.
-      expect(median(times)).toBeLessThan(200);
-    }, 120_000); // About 4 s a target on the cloud machine.
+      },
+    );
+
+    it.runIf(designer)(
+      'the recogniser finds the flow and answers of every answer, by the fast path',
+      async () => {
+        const times: number[] = [];
+        for (const flowId of WORLD_FLOW_IDS) {
+          for (const values of everyAnswer(starter(flowId).parameters ?? [])) {
+            const bundle = build(starter(flowId), target, values);
+            const elements = looseElements(await filesOf(bundle, target), target);
+            const presetId = (bundle.elements[1] as { id: string }).id;
+            const start = performance.now();
+            const found = await recogniseWorld(elements, presetId, target, lower, {
+              table: false,
+            });
+            times.push(performance.now() - start);
+            const label = `${flowId} ${JSON.stringify(values)}`;
+            expect(found?.flowId, label).toBe(flowId);
+            expect(found?.via, label).toBe('parse');
+            // The mushroom-only Islands pairs: the first (few trees) is reported.
+            const expected =
+              flowId === 'world-islands' && JSON.stringify(values.biomes) === '["mushroom"]'
+                ? { ...values, trees: 'few' }
+                : values;
+            expect(found?.values, label).toEqual(expected);
+            expect(found?.design, label).toEqual(worldFlowDesign(flowId, expected));
+          }
+        }
+        // Well under a millisecond each on the cloud machine (one lowering and a comparison);
+        // the brief's budget is 200 ms a project.
+        expect(median(times)).toBeLessThan(200);
+      },
+      120_000,
+    ); // About 4 s a target on the cloud machine.
 
     it('the recogniser finds the five world examples and the five flows of the old mirror', async () => {
       const expected: Record<string, [WorldFlowId, Record<string, Json>]> = {
@@ -383,55 +399,61 @@ describe.each(TARGETS.map((target) => [target.id, target] as const))(
       }
     });
 
-    it('the recogniser finds nothing in fixtures/worldgen-parity, nor in an edited world, even with the table', async () => {
-      const start = performance.now();
-      const table = await worldFlowTable(target, lower);
-      const tableTime = performance.now() - start;
-      // About a second a target on the cloud machine; built lazily, in a worker in the app.
-      expect(table.entries.size).toBeGreaterThan(4600);
-      expect(tableTime).toBeLessThan(30_000);
-      const parity = join(REPO, 'fixtures', 'worldgen-parity', target.id);
-      const found = await recogniseWorlds(projectElements(parity), target, lower, {
-        prebuilt: table,
-      });
-      expect(found).toEqual([]);
-
-      // A flow world with one number changed by hand is no flow's any more.
-      const bundle = build(starter('world-islands'), target);
-      const elements = looseElements(await filesOf(bundle, target), target).map((entry) =>
-        entry.kind === 'minecraft:worldgen/noise' && entry.id.endsWith('/noise/land')
-          ? { ...entry, data: { ...(entry.data as Record<string, Json>), base_octave: -6 } }
-          : entry,
-      );
-      const presetId = (bundle.elements[1] as { id: string }).id;
-      expect(await recogniseWorld(elements, presetId, target, lower, { prebuilt: table })).toBe(
-        null,
-      );
-      // An extra element in the World Type's own folder would be lost: no match.
-      const extra = [
-        ...looseElements(await filesOf(bundle, target), target),
-        {
-          kind: 'minecraft:worldgen/noise',
-          id: `${presetId}/noise/extra`,
-          data: { base_octave: -4, amplitudes: [1] } as Json,
-        },
-      ];
-      expect(await recogniseWorld(extra, presetId, target, lower, { prebuilt: table })).toBe(null);
-      // The table alone (as a worker asks once the fast path found nothing) finds every flow's
-      // first answers and the world examples too.
-      for (const flowId of WORLD_FLOW_IDS) {
-        const flowBundle = build(starter(flowId), target);
-        const id = (flowBundle.elements[1] as { id: string }).id;
-        const plain = looseElements(await filesOf(flowBundle, target), target);
-        const viaTable = await recogniseWorld(plain, id, target, lower, {
-          parse: false,
+    it.runIf(designer)(
+      'the recogniser finds nothing in fixtures/worldgen-parity, nor in an edited world, even with the table',
+      async () => {
+        const start = performance.now();
+        const table = await worldFlowTable(target, lower);
+        const tableTime = performance.now() - start;
+        // About a second a target on the cloud machine; built lazily, in a worker in the app.
+        expect(table.entries.size).toBeGreaterThan(4600);
+        expect(tableTime).toBeLessThan(30_000);
+        const parity = join(REPO, 'fixtures', 'worldgen-parity', target.id);
+        const found = await recogniseWorlds(projectElements(parity), target, lower, {
           prebuilt: table,
         });
-        expect(viaTable?.via, flowId).toBe('table');
-        expect(viaTable?.flowId, flowId).toBe(flowId);
-        expect(viaTable?.design, flowId).toEqual(worldFlowDesign(flowId));
-      }
-    }, 60_000); // The table: about a second a target on the cloud machine.
+        expect(found).toEqual([]);
+
+        // A flow world with one number changed by hand is no flow's any more.
+        const bundle = build(starter('world-islands'), target);
+        const elements = looseElements(await filesOf(bundle, target), target).map((entry) =>
+          entry.kind === 'minecraft:worldgen/noise' && entry.id.endsWith('/noise/land')
+            ? { ...entry, data: { ...(entry.data as Record<string, Json>), base_octave: -6 } }
+            : entry,
+        );
+        const presetId = (bundle.elements[1] as { id: string }).id;
+        expect(await recogniseWorld(elements, presetId, target, lower, { prebuilt: table })).toBe(
+          null,
+        );
+        // An extra element in the World Type's own folder would be lost: no match.
+        const extra = [
+          ...looseElements(await filesOf(bundle, target), target),
+          {
+            kind: 'minecraft:worldgen/noise',
+            id: `${presetId}/noise/extra`,
+            data: { base_octave: -4, amplitudes: [1] } as Json,
+          },
+        ];
+        expect(await recogniseWorld(extra, presetId, target, lower, { prebuilt: table })).toBe(
+          null,
+        );
+        // The table alone (as a worker asks once the fast path found nothing) finds every flow's
+        // first answers and the world examples too.
+        for (const flowId of WORLD_FLOW_IDS) {
+          const flowBundle = build(starter(flowId), target);
+          const id = (flowBundle.elements[1] as { id: string }).id;
+          const plain = looseElements(await filesOf(flowBundle, target), target);
+          const viaTable = await recogniseWorld(plain, id, target, lower, {
+            parse: false,
+            prebuilt: table,
+          });
+          expect(viaTable?.via, flowId).toBe('table');
+          expect(viaTable?.flowId, flowId).toBe(flowId);
+          expect(viaTable?.design, flowId).toEqual(worldFlowDesign(flowId));
+        }
+      },
+      60_000,
+    ); // The table: about a second a target on the cloud machine.
   },
 );
 
@@ -456,7 +478,11 @@ describe('the World designer flow', () => {
     });
   });
 
-  it.each(TARGETS.map((target) => [target.id, target] as const))(
+  it.each(
+    TARGETS.filter((target) => target.worldgen.designer !== undefined).map(
+      (target) => [target.id, target] as const,
+    ),
+  )(
     'lowers every preset on %s; the flow presets as their flows at the first answers',
     async (_id, target) => {
       for (const entry of WORLD_DESIGN_PRESETS) {

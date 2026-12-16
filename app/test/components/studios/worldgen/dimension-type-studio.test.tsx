@@ -255,7 +255,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       const [pointer, value] = onChange.mock.calls.at(-1) as [string, Record<string, Json>];
       expect(pointer).toBe('/attributes');
       expect(value['minecraft:gameplay/bed_rule']).toEqual(bedRule('explode'));
-      expect(value['minecraft:gameplay/straw_bed_rule']).toEqual(bedRule('explode'));
+      // Every bed rule the target has (`blocks.bedRules`): the straw bed's is 26.x's alone.
+      const rules = Object.values(bundle.target.blocks?.bedRules ?? {});
+      expect(rules).toContain('minecraft:gameplay/bed_rule');
+      for (const rule of rules) expect(value[rule], rule).toEqual(bedRule('explode'));
+      if (!rules.includes('minecraft:gameplay/straw_bed_rule')) {
+        expect(value['minecraft:gameplay/straw_bed_rule']).toBeUndefined();
+      }
       expect(value['minecraft:visual/sky_color']).toBe('#000000');
     });
 

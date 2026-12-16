@@ -116,7 +116,8 @@ describe('the example’s world files', () => {
   });
 
   it('carry the stand-ins for exactly the ids a design of its own names (B1040)', async () => {
-    for (const each of TARGETS) {
+    // The World designer is a fact of the target (`worldgen.designer`; ADR 0158 D9).
+    for (const each of TARGETS.filter((one) => one.worldgen.designer !== undefined)) {
       const example = await filesOf('example_world_four_climes', each);
       const files = await exampleTerrainFiles(example);
       expect(files.standIns, each.id).toEqual(standInIds(each));

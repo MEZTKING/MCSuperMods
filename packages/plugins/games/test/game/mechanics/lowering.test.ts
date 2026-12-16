@@ -23,6 +23,7 @@ import { lowerMechanic } from '../../../src/lowering/game/mechanics/index';
 import { generatedIdsOf, type MechanicIds } from '../../../src/lowering/game/mechanics/kill-pair';
 import { trackerGeneratedIds } from '../../../src/lowering/game/mechanics/tracker';
 import { projectIdsOf, textOf, toolsFor } from '../../pieces-support';
+import { wantsDataForms } from '../../targets-with';
 import { type GameSample, PIECES, sampleElement } from '../samples';
 import { MECHANIC_EXTRA_IDS, MECHANIC_SAMPLES } from './samples';
 
@@ -105,7 +106,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       await toolsFor(bundle);
     });
 
-    it.each(MECHANIC_SAMPLES.map((sample) => [sample.name, sample] as const))(
+    // On a target without data forms, the samples whose kill pairs need one are refused (below).
+    const forms = bundle.target.dataForms !== undefined;
+    const samples = MECHANIC_SAMPLES.filter(
+      (sample) => forms || !wantsDataForms(() => mechanicFiles(sample, bundle)),
+    );
+
+    it.each(samples.map((sample) => [sample.name, sample] as const))(
       '%s matches the golden',
       async (_name, sample) => {
         const actual = golden(mechanicFiles(sample, bundle));
@@ -121,68 +128,80 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       },
     );
 
-    it('every function line passes the mcfunction checker with no error and no warning', async () => {
-      const tools = await toolsFor(bundle);
-      const all = await allFiles(bundle);
-      const folders = bundle.target.folders.data;
-      const extra: Record<string, string[]> = { ...MECHANIC_EXTRA_IDS } as Record<string, string[]>;
-      for (const sample of MECHANIC_SAMPLES) {
-        for (const [category, ids] of Object.entries(gamesGeneratedIds(sampleElement(sample)))) {
-          extra[category] = [...(extra[category] ?? []), ...ids];
+    it.runIf(forms)(
+      'every function line passes the mcfunction checker with no error and no warning',
+      async () => {
+        const tools = await toolsFor(bundle);
+        const all = await allFiles(bundle);
+        const folders = bundle.target.folders.data;
+        const extra: Record<string, string[]> = { ...MECHANIC_EXTRA_IDS } as Record<
+          string,
+          string[]
+        >;
+        for (const sample of MECHANIC_SAMPLES) {
+          for (const [category, ids] of Object.entries(gamesGeneratedIds(sampleElement(sample)))) {
+            extra[category] = [...(extra[category] ?? []), ...ids];
+          }
         }
-      }
-      const projectIds = projectIdsOf(all, folders, extra);
-      const found: string[] = [];
-      let macros = 0;
-      let lines = 0;
-      for (const file of all.filter((entry) => entry.language === 'mcfunction')) {
-        const match = /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file.path);
-        const [, namespace, path] = match as unknown as [string, string, string];
-        const text = textOf(file).split('\n');
-        macros += text.filter((line) => line.startsWith('$')).length;
-        lines += text.filter((line) => line.trim() !== '').length;
-        const filled = text.map(fillMacro);
-        const problems = await tools.mcfunction.check(filled.join('\n'), {
-          uri: defaultFunctionUri(namespace, path, folders.function),
-          projectIds,
-        });
-        for (const problem of problems) {
-          if (problem.severity !== 'error' && problem.severity !== 'warning') continue;
-          found.push(`${file.path}:${problem.line + 1} ${problem.severity} ${problem.message}`);
+        const projectIds = projectIdsOf(all, folders, extra);
+        const found: string[] = [];
+        let macros = 0;
+        let lines = 0;
+        for (const file of all.filter((entry) => entry.language === 'mcfunction')) {
+          const match = /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file.path);
+          const [, namespace, path] = match as unknown as [string, string, string];
+          const text = textOf(file).split('\n');
+          macros += text.filter((line) => line.startsWith('$')).length;
+          lines += text.filter((line) => line.trim() !== '').length;
+          const filled = text.map(fillMacro);
+          const problems = await tools.mcfunction.check(filled.join('\n'), {
+            uri: defaultFunctionUri(namespace, path, folders.function),
+            projectIds,
+          });
+          for (const problem of problems) {
+            if (problem.severity !== 'error' && problem.severity !== 'warning') continue;
+            found.push(`${file.path}:${problem.line + 1} ${problem.severity} ${problem.message}`);
+          }
         }
-      }
-      expect(found).toEqual([]);
-      // The hearts' `set` and the trackers' `set` (two hand slots each) are macro lines.
-      expect(macros).toBe(3 + 2 * 2);
-      expect(lines).toBeGreaterThan(600);
-      // No warning on either target: the snapshot target's "Unknown key" warnings on the inline
-      // item modifiers of `item modify` were the checker's snapshot gating, fixed by B831. A
-      // line with a wrong form does not pass.
-      const wrong = await tools.mcfunction.check(
-        'attribute @s minecraft:max_health base set\nexecute as @a run function',
-        { uri: defaultFunctionUri('demo', 'wrong', folders.function), projectIds },
-      );
-      expect(wrong.filter((problem) => problem.severity === 'error').length).toBeGreaterThan(0);
-    }, 240_000);
+        expect(found).toEqual([]);
+        // The hearts' `set` and the trackers' `set` (two hand slots each) are macro lines.
+        expect(macros).toBe(3 + 2 * 2);
+        expect(lines).toBeGreaterThan(600);
+        // No warning on either target: the snapshot target's "Unknown key" warnings on the inline
+        // item modifiers of `item modify` were the checker's snapshot gating, fixed by B831. A
+        // line with a wrong form does not pass.
+        const wrong = await tools.mcfunction.check(
+          'attribute @s minecraft:max_health base set\nexecute as @a run function',
+          { uri: defaultFunctionUri('demo', 'wrong', folders.function), projectIds },
+        );
+        expect(wrong.filter((problem) => problem.severity === 'error').length).toBeGreaterThan(0);
+      },
+      240_000,
+    );
 
-    it('every JSON file passes its schema with no error and no unknown id', async () => {
-      const tools = await toolsFor(bundle);
-      const files = MECHANIC_SAMPLES.flatMap((sample) => mechanicFiles(sample, bundle));
-      const json = files.filter((file) => file.language === undefined);
-      expect(json.some((file) => file.schema === 'resource:advancement')).toBe(true);
-      expect(json.some((file) => file.schema === 'resource:recipe')).toBe(true);
-      for (const file of json) {
-        expect(file.schema, file.path).toBeDefined();
-        const problems = validateJson(
-          file.contents as Json,
-          tools.schemas.resolveSchemaRef(file.schema as string),
-          { registries: tools.registries },
-        ).filter((problem) => problem.severity === 'error' || problem.code === 'schema.unknown-id');
-        expect(problems, file.path).toEqual([]);
-      }
-    });
+    it.runIf(forms)(
+      'every JSON file passes its schema with no error and no unknown id',
+      async () => {
+        const tools = await toolsFor(bundle);
+        const files = MECHANIC_SAMPLES.flatMap((sample) => mechanicFiles(sample, bundle));
+        const json = files.filter((file) => file.language === undefined);
+        expect(json.some((file) => file.schema === 'resource:advancement')).toBe(true);
+        expect(json.some((file) => file.schema === 'resource:recipe')).toBe(true);
+        for (const file of json) {
+          expect(file.schema, file.path).toBeDefined();
+          const problems = validateJson(
+            file.contents as Json,
+            tools.schemas.resolveSchemaRef(file.schema as string),
+            { registries: tools.registries },
+          ).filter(
+            (problem) => problem.severity === 'error' || problem.code === 'schema.unknown-id',
+          );
+          expect(problems, file.path).toEqual([]);
+        }
+      },
+    );
 
-    it('writes each path once, but for tags that merge', async () => {
+    it.runIf(forms)('writes each path once, but for tags that merge', async () => {
       const byPath = new Map<string, OutputFile[]>();
       for (const file of await allFiles(bundle)) {
         expect(file.layer).toBe('datapack');
@@ -207,7 +226,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       tracker: trackerGeneratedIds,
       head_start: headStartGeneratedIds,
     };
-    it.each(MECHANIC_SAMPLES.map((sample) => [sample.name, sample] as const))(
+    it.each(samples.map((sample) => [sample.name, sample] as const))(
       'the generated ids of %s are those its mechanics write',
       (_name, sample) => {
         const element = sampleElement(sample);
@@ -228,6 +247,24 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     );
   },
 );
+
+describe.each(
+  builtInTargets
+    .filter((bundle) => bundle.target.dataForms === undefined)
+    .map((bundle) => [bundle.target.id, bundle] as const),
+)('the mechanics on %s, which has no data forms (ADR 0158 D9)', (_targetId, bundle) => {
+  it('refuses in words each sample game whose kill pairs need a data form', () => {
+    const refused = MECHANIC_SAMPLES.filter((sample) =>
+      wantsDataForms(() => mechanicFiles(sample, bundle)),
+    );
+    expect(refused.length).toBeGreaterThan(0);
+    for (const sample of refused) {
+      expect(() => mechanicFiles(sample, bundle), sample.name).toThrow(
+        /has no data form "[a-z_]+" \(plugin API 1\.27\.0\), so the game cannot be lowered for it/,
+      );
+    }
+  });
+});
 
 describe('what the spike measured, in the lowered lines', () => {
   const [bundle] = builtInTargets;

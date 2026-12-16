@@ -31,6 +31,7 @@ import {
   planMakeOwn,
 } from '../../src/renderer/src/studios/world-designer/hand-off-files';
 import { PRESETS } from '../../src/renderer/src/studios/world-designer/presets';
+import { targetsWith } from '../helpers/target-with';
 
 const NOW = () => '2026-12-06T12:00:00.000Z';
 const DESIGN_KIND = 'msm:world_design';
@@ -95,109 +96,111 @@ const DESIGNS: readonly [string, Json][] = [
   ]),
 ];
 
-describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
-  'Hand off on %s',
-  (_id, target: TargetFacts) => {
-    it.each(DESIGNS)(
-      '%s: the elements lower to the same files, and undo restores the design',
-      async (_name, data) => {
-        const project = designProject(data, target.id);
-        const kinds = handOffKinds();
-        const before = await lowerProjectAsync(project, kinds, target);
-        expect(before.problems).toEqual([]);
-
-        const plan = await planMakeOwn(project, designOf(project), target);
-        if (!plan.ok) throw new Error(plan.reason);
-        expect(plan.merged).toEqual([]);
-        // The World Type keeps the design's id; nothing is named by the kind's id.
-        expect(plan.elements.find((entry) => entry.id === 'isles:sunny')?.kind).toBe(
-          'minecraft:worldgen/world_preset',
-        );
-        for (const entry of plan.entries) expect(kindWords(entry.kind)).not.toBe(entry.kind);
-
-        const saved = await savedBytes(project);
-        const stack = new CommandStack(project);
-        expand(stack, plan.elements);
-        expect(
-          stack.state.namespaces
-            .flatMap((namespace) => namespace.elements)
-            .some((e) => e.kind === DESIGN_KIND),
-        ).toBe(false);
-        const after = await lowerProjectAsync(stack.state, kinds, target);
-        expect(after.problems).toEqual([]);
-        expect(stableStringify(after.files as unknown as Json)).toBe(
-          stableStringify(before.files as unknown as Json),
-        );
-
-        expect(stack.undo()).toBe(true);
-        expect(stableStringify(stack.state as unknown as Json)).toBe(
-          stableStringify(project as unknown as Json),
-        );
-        expect(await savedBytes(stack.state)).toEqual(saved);
-      },
-    );
-
-    it('merges into the World Type list and the language file the mod already has', async () => {
-      const project = designProject(structuredClone(WORLD_DESIGN_BLANK) as Json, target.id);
-      project.namespaces[0]?.elements.push(
-        createElement({
-          id: 'isles:en_us',
-          kind: 'minecraft:lang',
-          data: { 'item.isles.shell': 'Shell' },
-          now: NOW,
-        }),
-      );
-      project.namespaces.push({
-        name: 'minecraft',
-        elements: [
-          createElement({
-            id: 'minecraft:normal',
-            kind: 'minecraft:tag/worldgen/world_preset',
-            data: { values: ['other:world'] },
-            now: NOW,
-            notes: 'Mine',
-          }),
-        ],
-        assets: [],
-      });
+describe.each(
+  // The World designer is a fact of the target (`worldgen.designer`; ADR 0158 D9).
+  targetsWith((target) => target.worldgen.designer).map(
+    (bundle) => [bundle.target.id, bundle.target] as const,
+  ),
+)('Hand off on %s', (_id, target: TargetFacts) => {
+  it.each(DESIGNS)(
+    '%s: the elements lower to the same files, and undo restores the design',
+    async (_name, data) => {
+      const project = designProject(data, target.id);
       const kinds = handOffKinds();
       const before = await lowerProjectAsync(project, kinds, target);
       expect(before.problems).toEqual([]);
+
       const plan = await planMakeOwn(project, designOf(project), target);
       if (!plan.ok) throw new Error(plan.reason);
-      expect([...plan.merged].sort()).toEqual(['isles:en_us', 'minecraft:normal']);
+      expect(plan.merged).toEqual([]);
+      // The World Type keeps the design's id; nothing is named by the kind's id.
+      expect(plan.elements.find((entry) => entry.id === 'isles:sunny')?.kind).toBe(
+        'minecraft:worldgen/world_preset',
+      );
+      for (const entry of plan.entries) expect(kindWords(entry.kind)).not.toBe(entry.kind);
+
+      const saved = await savedBytes(project);
       const stack = new CommandStack(project);
       expand(stack, plan.elements);
+      expect(
+        stack.state.namespaces
+          .flatMap((namespace) => namespace.elements)
+          .some((e) => e.kind === DESIGN_KIND),
+      ).toBe(false);
       const after = await lowerProjectAsync(stack.state, kinds, target);
       expect(after.problems).toEqual([]);
       expect(stableStringify(after.files as unknown as Json)).toBe(
         stableStringify(before.files as unknown as Json),
       );
-      const tag = stack.state.namespaces
-        .find((namespace) => namespace.name === 'minecraft')
-        ?.elements.find((element) => element.id === 'minecraft:normal');
-      expect(tag?.meta.notes).toBe('Mine');
-    });
 
-    it('refuses when the mod uses one of its ids for another kind', async () => {
-      const project = designProject(structuredClone(WORLD_DESIGN_BLANK) as Json, target.id);
-      const entries = await designFiles(designOf(project), target);
-      const taken = entries.find((entry) => entry.kind === 'minecraft:worldgen/noise_settings');
-      expect(taken).toBeDefined();
-      project.namespaces[0]?.elements.push(
-        createElement({
-          id: taken?.id as Element['id'],
-          kind: 'minecraft:worldgen/biome',
-          data: {},
-          now: NOW,
-        }),
+      expect(stack.undo()).toBe(true);
+      expect(stableStringify(stack.state as unknown as Json)).toBe(
+        stableStringify(project as unknown as Json),
       );
-      const plan = await planMakeOwn(project, designOf(project), target);
-      expect(plan.ok).toBe(false);
-      if (!plan.ok) expect(plan.reason).toMatch(/already has .* as a Biome; rename it first/);
+      expect(await savedBytes(stack.state)).toEqual(saved);
+    },
+  );
+
+  it('merges into the World Type list and the language file the mod already has', async () => {
+    const project = designProject(structuredClone(WORLD_DESIGN_BLANK) as Json, target.id);
+    project.namespaces[0]?.elements.push(
+      createElement({
+        id: 'isles:en_us',
+        kind: 'minecraft:lang',
+        data: { 'item.isles.shell': 'Shell' },
+        now: NOW,
+      }),
+    );
+    project.namespaces.push({
+      name: 'minecraft',
+      elements: [
+        createElement({
+          id: 'minecraft:normal',
+          kind: 'minecraft:tag/worldgen/world_preset',
+          data: { values: ['other:world'] },
+          now: NOW,
+          notes: 'Mine',
+        }),
+      ],
+      assets: [],
     });
-  },
-);
+    const kinds = handOffKinds();
+    const before = await lowerProjectAsync(project, kinds, target);
+    expect(before.problems).toEqual([]);
+    const plan = await planMakeOwn(project, designOf(project), target);
+    if (!plan.ok) throw new Error(plan.reason);
+    expect([...plan.merged].sort()).toEqual(['isles:en_us', 'minecraft:normal']);
+    const stack = new CommandStack(project);
+    expand(stack, plan.elements);
+    const after = await lowerProjectAsync(stack.state, kinds, target);
+    expect(after.problems).toEqual([]);
+    expect(stableStringify(after.files as unknown as Json)).toBe(
+      stableStringify(before.files as unknown as Json),
+    );
+    const tag = stack.state.namespaces
+      .find((namespace) => namespace.name === 'minecraft')
+      ?.elements.find((element) => element.id === 'minecraft:normal');
+    expect(tag?.meta.notes).toBe('Mine');
+  });
+
+  it('refuses when the mod uses one of its ids for another kind', async () => {
+    const project = designProject(structuredClone(WORLD_DESIGN_BLANK) as Json, target.id);
+    const entries = await designFiles(designOf(project), target);
+    const taken = entries.find((entry) => entry.kind === 'minecraft:worldgen/noise_settings');
+    expect(taken).toBeDefined();
+    project.namespaces[0]?.elements.push(
+      createElement({
+        id: taken?.id as Element['id'],
+        kind: 'minecraft:worldgen/biome',
+        data: {},
+        now: NOW,
+      }),
+    );
+    const plan = await planMakeOwn(project, designOf(project), target);
+    expect(plan.ok).toBe(false);
+    if (!plan.ok) expect(plan.reason).toMatch(/already has .* as a Biome; rename it first/);
+  });
+});
 
 describe('elementOfFile', () => {
   const target = builtInTargets[0]?.target as TargetFacts;

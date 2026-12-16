@@ -5,11 +5,14 @@
  */
 import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { REDSTONE_CONTRAPTIONS } from '@msm/plugin-library';
-import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { ContraptionRun, templateOf } from '../../../src/renderer/src/redstone/contraption-run';
+import { targetsWith } from '../../helpers/target-with';
 
-const TARGETS: readonly Target[] = builtInTargets.map((bundle) => bundle.target);
+/** The targets with redstone facts, which the signal engine runs on (ADR 0158 D9: none on an older one). */
+const TARGETS: readonly Target[] = targetsWith((target) => target.redstone).map(
+  (bundle) => bundle.target,
+);
 
 describe("the showroom's runner (B907)", () => {
   it.each(REDSTONE_CONTRAPTIONS.map((one) => [one.example.id, one] as const))(

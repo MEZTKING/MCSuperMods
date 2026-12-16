@@ -87,6 +87,8 @@ async function worldOf(target: Target, dimension: string): Promise<TerrainWorld>
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
   'Crimson Isles (%s)',
   (_id, target) => {
+    // The World designer is a fact of the target (`worldgen.designer`; ADR 0158 D9).
+    const designer = target.worldgen.designer !== undefined;
     it("has an MCSuperMods Nether and Minecraft's End", async () => {
       const bundle = await exampleBundle(target);
       const design = bundle.elements.find((entry) => entry.kind === 'msm:world_design');
@@ -97,38 +99,46 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] a
       expect(design?.notes).not.toContain('The Nether and the End are the vanilla ones.');
     });
 
-    it('draws its Nether without the Minecraft folder (B1030 S22)', async () => {
-      const world = await worldOf(target, 'minecraft:the_nether');
-      expect(world.unsupported()).toEqual([]);
-      expect(world.biomesKnown).toBe(true);
-      expect(world.generator).toBe('noise');
-      const biomes = sampleBiomes(world, {
-        x0: -1024,
-        z0: -1024,
-        width: 2048,
-        depth: 2048,
-        step: 32,
-        y: 64,
-      });
-      const seen = new Set<string>();
-      for (const cell of biomes.cells) seen.add(biomes.palette[cell] as string);
-      expect([...seen].sort()).toEqual([...NETHER_BIOMES].sort());
-      const slice = sampleSlice(world, {
-        axis: 'x',
-        at: 0,
-        from: -128,
-        to: 128,
-        step: 4,
-        yStep: 4,
-      });
-      expect(slice.palette).toEqual(
-        expect.arrayContaining(['minecraft:netherrack', 'minecraft:lava']),
-      );
-    }, 60_000);
+    it.runIf(designer)(
+      'draws its Nether without the Minecraft folder (B1030 S22)',
+      async () => {
+        const world = await worldOf(target, 'minecraft:the_nether');
+        expect(world.unsupported()).toEqual([]);
+        expect(world.biomesKnown).toBe(true);
+        expect(world.generator).toBe('noise');
+        const biomes = sampleBiomes(world, {
+          x0: -1024,
+          z0: -1024,
+          width: 2048,
+          depth: 2048,
+          step: 32,
+          y: 64,
+        });
+        const seen = new Set<string>();
+        for (const cell of biomes.cells) seen.add(biomes.palette[cell] as string);
+        expect([...seen].sort()).toEqual([...NETHER_BIOMES].sort());
+        const slice = sampleSlice(world, {
+          axis: 'x',
+          at: 0,
+          from: -128,
+          to: 128,
+          step: 4,
+          yStep: 4,
+        });
+        expect(slice.palette).toEqual(
+          expect.arrayContaining(['minecraft:netherrack', 'minecraft:lava']),
+        );
+      },
+      60_000,
+    );
 
-    it('draws its overworld without the Minecraft folder', async () => {
-      const world = await worldOf(target, 'minecraft:overworld');
-      expect(world.unsupported()).toEqual([]);
-    }, 60_000);
+    it.runIf(designer)(
+      'draws its overworld without the Minecraft folder',
+      async () => {
+        const world = await worldOf(target, 'minecraft:overworld');
+        expect(world.unsupported()).toEqual([]);
+      },
+      60_000,
+    );
   },
 );

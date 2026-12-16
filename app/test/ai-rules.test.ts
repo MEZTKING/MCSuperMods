@@ -364,7 +364,9 @@ describe('the system prompt names the villager, fluid and dimension type content
       const facts = bundle.target;
       for (const set of ['minecraft:wandering_trader/common', 'minecraft:mason/level_1']) {
         expect(text, set).toContain(`"${set}"`);
-        expect(facts.entities?.vanillaTradeSets?.[set], `${facts.id}: ${set}`).toBeDefined();
+        // Trade sets are a fact of the target (`entities.vanillaTradeSets`; ADR 0158 D9).
+        if (facts.entities?.vanillaTradeSets === undefined) continue;
+        expect(facts.entities.vanillaTradeSets[set], `${facts.id}: ${set}`).toBeDefined();
       }
       for (const attribute of [
         'minecraft:visual/sky_color',

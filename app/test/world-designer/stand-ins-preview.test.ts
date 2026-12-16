@@ -71,54 +71,64 @@ beforeEach(() => forgetVanillaWorldgen());
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
   'The preview and Try it without the Minecraft folder (%s, B938)',
   (_id, target) => {
-    it("hands on the stand-ins for Blank's ids and its World Type draws with nothing missing", async () => {
-      const state = await filesFor(target, WORLD_DESIGN_BLANK as Json, null);
-      expect(state.problems).toEqual([]);
-      expect(state.standIns.length).toBeGreaterThan(0);
-      expect(state.standIns.every((id) => standInIds(target).includes(id))).toBe(true);
-      expect(state.vanilla).toEqual(standInFiles(target));
-      expect(state.vanillaKey).toBe(`stand-ins:${target.id}`);
-      // Anything else of Minecraft's still asks for the folder, and the views keep looking.
-      expect(state.needsSetUp).toBe(true);
-      expect(hasVanillaFiles(state)).toBe(false);
-      const world = createTerrainWorld({
-        files: { vanilla: state.vanilla, project: state.project },
-        source: { preset: DESIGN_ID, dimension: 'minecraft:overworld' },
-        seed: seedFromText('12345'),
-        facts: state.facts,
-      });
-      expect(world.unsupported().filter((entry) => entry.kind === 'file')).toEqual([]);
-      const heights = sampleHeights(
-        world,
-        { x0: -512, z0: -512, width: 1024, depth: 1024, step: 32 },
-        'surface',
-      );
-      const above = [...heights].filter((y) => y > world.seaLevel).length;
-      expect(above).toBeGreaterThan(0);
-      expect(above).toBeLessThan(heights.length);
-    }, 60_000);
+    // The World designer is a fact of the target (`worldgen.designer`; ADR 0158 D9).
+    const designer = target.worldgen.designer !== undefined;
+    it.runIf(designer)(
+      "hands on the stand-ins for Blank's ids and its World Type draws with nothing missing",
+      async () => {
+        const state = await filesFor(target, WORLD_DESIGN_BLANK as Json, null);
+        expect(state.problems).toEqual([]);
+        expect(state.standIns.length).toBeGreaterThan(0);
+        expect(state.standIns.every((id) => standInIds(target).includes(id))).toBe(true);
+        expect(state.vanilla).toEqual(standInFiles(target));
+        expect(state.vanillaKey).toBe(`stand-ins:${target.id}`);
+        // Anything else of Minecraft's still asks for the folder, and the views keep looking.
+        expect(state.needsSetUp).toBe(true);
+        expect(hasVanillaFiles(state)).toBe(false);
+        const world = createTerrainWorld({
+          files: { vanilla: state.vanilla, project: state.project },
+          source: { preset: DESIGN_ID, dimension: 'minecraft:overworld' },
+          seed: seedFromText('12345'),
+          facts: state.facts,
+        });
+        expect(world.unsupported().filter((entry) => entry.kind === 'file')).toEqual([]);
+        const heights = sampleHeights(
+          world,
+          { x0: -512, z0: -512, width: 1024, depth: 1024, step: 32 },
+          'surface',
+        );
+        const above = [...heights].filter((y) => y > world.seaLevel).length;
+        expect(above).toBeGreaterThan(0);
+        expect(above).toBeLessThan(heights.length);
+      },
+      60_000,
+    );
 
-    it('draws the example Four Climes with no Minecraft files', async () => {
-      const example = worldExamples.find((entry) => entry.id === 'example_world_four_climes');
-      if (example === undefined) throw new Error('no Four Climes');
-      const bundle = (await example.build({
-        namespace: 'demo',
-        projectName: 'Worlds',
-        target,
-        values: {},
-      })) as ContentBundle;
-      const design = bundle.elements.find((one) => one.kind === 'msm:world_design');
-      if (design === undefined) throw new Error('no design');
-      const state = await filesFor(target, bundle, null);
-      expect(state.standIns.length).toBeGreaterThan(0);
-      const world = createTerrainWorld({
-        files: { vanilla: state.vanilla, project: state.project },
-        source: { preset: design.id, dimension: 'minecraft:overworld' },
-        seed: seedFromText('12345'),
-        facts: state.facts,
-      });
-      expect(world.unsupported().filter((entry) => entry.kind === 'file')).toEqual([]);
-    }, 60_000);
+    it.runIf(designer)(
+      'draws the example Four Climes with no Minecraft files',
+      async () => {
+        const example = worldExamples.find((entry) => entry.id === 'example_world_four_climes');
+        if (example === undefined) throw new Error('no Four Climes');
+        const bundle = (await example.build({
+          namespace: 'demo',
+          projectName: 'Worlds',
+          target,
+          values: {},
+        })) as ContentBundle;
+        const design = bundle.elements.find((one) => one.kind === 'msm:world_design');
+        if (design === undefined) throw new Error('no design');
+        const state = await filesFor(target, bundle, null);
+        expect(state.standIns.length).toBeGreaterThan(0);
+        const world = createTerrainWorld({
+          files: { vanilla: state.vanilla, project: state.project },
+          source: { preset: design.id, dimension: 'minecraft:overworld' },
+          seed: seedFromText('12345'),
+          facts: state.facts,
+        });
+        expect(world.unsupported().filter((entry) => entry.kind === 'file')).toEqual([]);
+      },
+      60_000,
+    );
 
     it('gives a flow preset no stand-ins', async () => {
       const preset = presetById('islands');

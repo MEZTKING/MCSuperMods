@@ -301,37 +301,49 @@ describe('the match in words', () => {
 describe.each(builtInTargets.map((one) => [one.target.id, one.target] as const))(
   'Duels on %s, from the starter’s real lowered files',
   (_id, target) => {
-    it('the round script: Ann chooses the bow, Sam nothing, and Ann wins the first round', () => {
-      expect(roundScriptFor('duels')).toBe(DUELS_ROUND);
-      const { run } = playStarter('duels', target);
-      expect(run.won).toBe(true);
-      expect(run.winners).toEqual(['Ann']);
-      expect(run.lines).toContain('To Ann: You will play with the Bow kit.');
-      expect(run.lines).toContain('To Sam: You chose no kit: you play with the Sword kit.');
-      expect(run.lines).toContain('Round 1 of 3 of the match: the first to win 2 rounds wins it.');
-      expect(run.lines).toContain('Ann won the round of Iron Pit!'.replace('Iron Pit', 'Duels'));
-    });
+    // A game whose kill pairs or menus need the target's data forms (ADR 0132; none on an older
+    // target, ADR 0158 D9).
+    it.runIf(target.dataForms !== undefined)(
+      'the round script: Ann chooses the bow, Sam nothing, and Ann wins the first round',
+      () => {
+        expect(roundScriptFor('duels')).toBe(DUELS_ROUND);
+        const { run } = playStarter('duels', target);
+        expect(run.won).toBe(true);
+        expect(run.winners).toEqual(['Ann']);
+        expect(run.lines).toContain('To Ann: You will play with the Bow kit.');
+        expect(run.lines).toContain('To Sam: You chose no kit: you play with the Sword kit.');
+        expect(run.lines).toContain(
+          'Round 1 of 3 of the match: the first to win 2 rounds wins it.',
+        );
+        expect(run.lines).toContain('Ann won the round of Iron Pit!'.replace('Iron Pit', 'Duels'));
+      },
+    );
 
-    it('the match: three rounds, Ann wins it 2 to 1; Cid, who came late, only watches', () => {
-      const { match, source } = playStarterMatch(target);
-      expect(match.over).toBe(true);
-      expect(match.winner).toBe('Ann');
-      expect(match.rounds.map((one) => one.winners)).toEqual([['Ann'], ['Sam'], ['Ann']]);
-      expect(match.lines).toContain('Ann won the match of Duels!');
-      expect(source.functions.state.score('Ann', 'demo.msm_wins')).toBe(2);
-      expect(source.functions.state.score('Sam', 'demo.msm_wins')).toBe(1);
-      expect(match.matchRounds.map((one) => matchRoundWords(one, ['Ann', 'Sam']))).toEqual([
-        'Round 1 of 3, Ann 0, Sam 0',
-        'Round 2 of 3, Ann 1, Sam 0',
-        'Round 3 of 3, Ann 1, Sam 1',
-      ]);
-      // A player who chose nothing gets the default kit, each round.
-      expect(match.kits.get('Sam')).toBe('Sword');
-      expect(match.defaulted).toEqual(['Sam']);
-      expect(match.kits.get('Ann')).toBe('Bow');
-      expect(match.lines.some((line) => /^Cid .*(won|has won)/.test(line))).toBe(false);
-      expect(match.lines.some((line) => line.startsWith('To Cid: You chose no kit'))).toBe(false);
-    });
+    // A game whose kill pairs or menus need the target's data forms (ADR 0132; none on an older
+    // target, ADR 0158 D9).
+    it.runIf(target.dataForms !== undefined)(
+      'the match: three rounds, Ann wins it 2 to 1; Cid, who came late, only watches',
+      () => {
+        const { match, source } = playStarterMatch(target);
+        expect(match.over).toBe(true);
+        expect(match.winner).toBe('Ann');
+        expect(match.rounds.map((one) => one.winners)).toEqual([['Ann'], ['Sam'], ['Ann']]);
+        expect(match.lines).toContain('Ann won the match of Duels!');
+        expect(source.functions.state.score('Ann', 'demo.msm_wins')).toBe(2);
+        expect(source.functions.state.score('Sam', 'demo.msm_wins')).toBe(1);
+        expect(match.matchRounds.map((one) => matchRoundWords(one, ['Ann', 'Sam']))).toEqual([
+          'Round 1 of 3, Ann 0, Sam 0',
+          'Round 2 of 3, Ann 1, Sam 0',
+          'Round 3 of 3, Ann 1, Sam 1',
+        ]);
+        // A player who chose nothing gets the default kit, each round.
+        expect(match.kits.get('Sam')).toBe('Sword');
+        expect(match.defaulted).toEqual(['Sam']);
+        expect(match.kits.get('Ann')).toBe('Bow');
+        expect(match.lines.some((line) => /^Cid .*(won|has won)/.test(line))).toBe(false);
+        expect(match.lines.some((line) => line.startsWith('To Cid: You chose no kit'))).toBe(false);
+      },
+    );
   },
 );
 

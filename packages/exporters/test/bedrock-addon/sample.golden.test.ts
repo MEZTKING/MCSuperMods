@@ -72,6 +72,7 @@ import {
   picturePath,
 } from '../../src/bedrock-addon/index';
 import { defaultTarget } from '../selected-target';
+import { bedrockTargets } from '../targets-with';
 import { type TargetAddon, UUIDS } from './helpers';
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -611,7 +612,7 @@ describe("MSM's Bedrock sample (fixtures/sample-bedrock-addon, ADR 0155 D14)", (
     }
   });
 
-  it.each(builtInTargets.map((bundle) => bundle.target.id))(
+  it.each(bedrockTargets().map((bundle) => bundle.target.id))(
     'exports the sample on %s as the goldens hold it, the same bytes twice',
     async (targetId) => {
       const addon = await addonOf(targetId);

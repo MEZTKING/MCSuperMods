@@ -274,8 +274,11 @@ describe.each(builtInTargets.map((one) => [one.target.id, one.target] as const))
       expect(run.lines).toContain('Sam was slain by Kai');
       expect(run.winners).toEqual(['Alex']);
       expect(run.lines).toContain('Alex won the round of UHC!');
-      // The round is over: the game rule is back to normal.
-      expect(source.functions.state.games.rule('natural_health_regeneration')).not.toBe(false);
+      // The round is over: the game rule is back to normal, read at the target's value on a new
+      // world (`gameRules.defaults`; none on an older target, ADR 0158 D9).
+      if (target.gameRules?.defaults !== undefined) {
+        expect(source.functions.state.games.rule('natural_health_regeneration')).not.toBe(false);
+      }
     });
 
     it('plays in the Studio’s live round on the games files alone', async () => {

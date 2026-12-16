@@ -3,7 +3,6 @@
  * each target's `keyboardNamesByCode`, mouse buttons 0 to 4 as codes 1 to 5 through
  * `mouseNamesByCode`, never a reverse lookup, and the words shown for a name.
  */
-import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import {
   HID_USAGE_BY_CODE,
@@ -11,8 +10,10 @@ import {
   keyNameForMouseButton,
   keyWords,
 } from '../../../../src/renderer/src/studios/controls/key-codes';
+import { targetsWith } from '../../../helpers/target-with';
 
-const targets = builtInTargets.map((bundle) => bundle.target);
+/** The targets with control facts (`controls`; none on an older target, ADR 0158 D9). */
+const targets = targetsWith((target) => target.controls).map((bundle) => bundle.target);
 
 describe.each(targets.map((target) => [target.id, target] as const))(
   'key codes on %s',

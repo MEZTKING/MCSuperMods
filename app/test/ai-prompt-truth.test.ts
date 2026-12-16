@@ -996,8 +996,10 @@ describe('the prompt against the code (ADR 0125 D7)', () => {
         ).toContain(attribute);
       }
       expect(target.worldgen.environmentAttributes ?? []).toContain('minecraft:gameplay/bed_rule');
-      // "the runtime's own keys are fire (B), second fire (V), horn (H) and descend (Left Alt)".
-      expect(target.controls?.runtimeKeys, target.mcVersion).toMatchObject({
+      // "the runtime's own keys are fire (B), second fire (V), horn (H) and descend (Left Alt)",
+      // on every target with controls (none on an older one, ADR 0158 D9).
+      if (target.controls === undefined) continue;
+      expect(target.controls.runtimeKeys, target.mcVersion).toMatchObject({
         fire: 'key.keyboard.b',
         second: 'key.keyboard.v',
         horn: 'key.keyboard.h',
@@ -1204,7 +1206,8 @@ describe('the redstone line (B911, ADR 0138)', () => {
         'FROM_ABOVE_WORDS',
       ),
     ).toBe(R.fromAbove);
-    const targets = truthSources().targets;
+    // Redstone in Try it is a fact of the target (`redstone`; none on an older one, ADR 0158 D9).
+    const targets = truthSources().targets.filter((target) => target.redstone !== undefined);
     expect(targets.length).toBeGreaterThan(1);
     for (const target of targets) {
       expect(target.redstone?.pistons.pushLimit, target.mcVersion).toBe(R.pushLimit);
@@ -1225,8 +1228,9 @@ describe('the redstone line (B911, ADR 0138)', () => {
     const things = readRepoFile(`${renderer}/redstone/redstone-things.ts`);
     expect(things).toMatch(/REDSTONE_PICKER_ITEMS[^\n]*'item_frame'/);
     expect(readRepoFile(`${renderer}/input.ts`)).toContain('turn an item in a frame');
-    // A step is heard, and not from a sneaking source, on both targets (R46 to R48).
-    const targets = truthSources().targets;
+    // A step is heard, and not from a sneaking source, on both targets (R46 to R48), the targets
+    // with redstone facts.
+    const targets = truthSources().targets.filter((target) => target.redstone !== undefined);
     expect(targets.length).toBeGreaterThan(1);
     for (const target of targets) {
       const step = target.redstone?.vibrations?.events?.find((event) => event.name === 'step');

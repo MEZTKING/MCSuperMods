@@ -9,12 +9,13 @@ import { builtInTargets, type TargetBundle } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import plugin, { ENTITIES_MOB_PROBLEM_CODES, ENTITIES_PROBLEM_CODES } from '../src/index';
 import { element, indexesFor } from './support';
+import { targetsWith } from './targets-with';
 
-const oldest = builtInTargets.at(-1);
+const oldest = targetsWith((target) => target.geckolib).at(-1);
 const newest = builtInTargets[0];
 if (oldest === undefined || newest === undefined) throw new Error('No built-in target');
 if (oldest.target.geckolib === undefined) throw new Error(`${oldest.target.id} has no GeckoLib`);
-/** A target with GeckoLib facts (the oldest built-in target). */
+/** A target with GeckoLib facts (the oldest built-in target that has them). */
 const WITH_GECKOLIB: TargetBundle = oldest;
 /**
  * A made-up target without GeckoLib facts, where `auto` mobs draw with the vanilla renderer: the

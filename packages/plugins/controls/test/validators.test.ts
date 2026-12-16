@@ -7,6 +7,7 @@ import { builtInTargets, type TargetBundle } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import plugin, { CONTROLS_PROBLEM_CODES, controlsValidators } from '../src/index';
 import { element, indexesFor, registryOf } from './support';
+import { targetsWith, targetsWithout } from './targets-with';
 
 const firstBundle = builtInTargets[0] as TargetBundle;
 
@@ -67,8 +68,8 @@ describe('controls validators', () => {
       expect(withCode(problems, 'unknown-key')).toEqual([['demo:a', '/default_key', 'error']]);
     });
 
-    it('controls.vanilla-key-clash: names the vanilla control, on both targets', async () => {
-      for (const bundle of builtInTargets) {
+    it('controls.vanilla-key-clash: names the vanilla control, on every target with controls', async () => {
+      for (const bundle of targetsWith((target) => target.controls)) {
         const problems = await validate([keyBind('demo:a', { default_key: 'key.keyboard.p' })], {
           bundle,
         });
@@ -81,6 +82,20 @@ describe('controls validators', () => {
         )?.[0];
         expect(control).toBeDefined();
         expect(problems[0]?.message).toContain(control as string);
+      }
+    });
+
+    it('checks key binds without key names on a target without controls (ADR 0158 D9)', async () => {
+      for (const bundle of targetsWithout((target) => target.controls)) {
+        const problems = await validate(
+          [
+            keyBind('demo:a', { default_key: 'key.keyboard.p' }),
+            keyBind('demo:b', { default_key: 'key.keyboard.no_such_key' }),
+          ],
+          { bundle },
+        );
+        expect(withCode(problems, 'vanilla-key-clash'), bundle.target.id).toEqual([]);
+        expect(withCode(problems, 'unknown-key'), bundle.target.id).toEqual([]);
       }
     });
 

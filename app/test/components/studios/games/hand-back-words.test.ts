@@ -20,6 +20,7 @@ import {
   playRound,
   roundElements,
 } from '../../../../src/renderer/src/studios/games/game-sections/round-play';
+import { targetsWith } from '../../../helpers/target-with';
 import { gameOf, SKY_STARTERS, starterProject } from './sky-rounds';
 
 const REPO_ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
@@ -112,7 +113,9 @@ describe('what a round puts back (B883)', () => {
   }, 60_000);
 
   it("B903: a rule never set counts at the target's value on a new world (GameRuleFacts.defaults)", () => {
-    for (const bundle of builtInTargets) {
+    // Each game rule's value on a new world is a fact of the target (`gameRules.defaults`; none on
+    // an older target, ADR 0158 D9).
+    for (const bundle of targetsWith((target) => target.gameRules?.defaults)) {
       const defaults = bundle.target.gameRules?.defaults;
       if (defaults === undefined) throw new Error(`${bundle.target.id}: no game rule defaults`);
       const world = (rules: [string, boolean | number][]) => ({

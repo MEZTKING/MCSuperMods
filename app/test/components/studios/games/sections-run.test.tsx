@@ -348,45 +348,55 @@ describe.each(builtInTargets.map((one) => [one.target.id, one.target] as const))
       expect(run.lines).toContain('Alex won the round of Parkour!');
     });
 
-    it('Murder mystery: roles only in private lines; the detective’s shot wins it for the innocents and the detective', () => {
-      const { run } = playStarter('murder-mystery', target);
-      expect(run.won).toBe(true);
-      // Who was dealt which role, as each was told in a line of their own (the tags go with the
-      // practice players when the round is over).
-      const players = ['Alex', 'Sam', 'Kai', 'Ann'];
-      const withRole = (role: string) =>
-        players.filter((name) => run.lines.includes(`To ${name}: You are ${role}.`));
-      const [murderer] = withRole('Murderer');
-      const [detective] = withRole('Detective');
-      expect(withRole('Murderer')).toHaveLength(1);
-      expect(withRole('Detective')).toHaveLength(1);
-      expect(withRole('Innocent')).toHaveLength(2);
-      // Every line naming a role is a private one ("To Kai: ...").
-      for (const line of run.lines) {
-        if (/Murderer|Detective|Innocent/.test(line)) expect(line).toMatch(/^To [A-Z][a-z]+: /);
-      }
-      expect(run.lines).toContain(`${murderer} was shot by ${detective}`);
-      // The detective wins with the innocents (B753): everyone but the murderer.
-      const side = players.filter((name) => name !== murderer);
-      expect(run.winners).toEqual(side);
-      expect(run.lines).toContain(`${side.join(', ')} won the round of Murder mystery!`);
-    });
+    // A game whose kill pairs or menus need the target's data forms (ADR 0132; none on an older
+    // target, ADR 0158 D9).
+    it.runIf(target.dataForms !== undefined)(
+      'Murder mystery: roles only in private lines; the detective’s shot wins it for the innocents and the detective',
+      () => {
+        const { run } = playStarter('murder-mystery', target);
+        expect(run.won).toBe(true);
+        // Who was dealt which role, as each was told in a line of their own (the tags go with the
+        // practice players when the round is over).
+        const players = ['Alex', 'Sam', 'Kai', 'Ann'];
+        const withRole = (role: string) =>
+          players.filter((name) => run.lines.includes(`To ${name}: You are ${role}.`));
+        const [murderer] = withRole('Murderer');
+        const [detective] = withRole('Detective');
+        expect(withRole('Murderer')).toHaveLength(1);
+        expect(withRole('Detective')).toHaveLength(1);
+        expect(withRole('Innocent')).toHaveLength(2);
+        // Every line naming a role is a private one ("To Kai: ...").
+        for (const line of run.lines) {
+          if (/Murderer|Detective|Innocent/.test(line)) expect(line).toMatch(/^To [A-Z][a-z]+: /);
+        }
+        expect(run.lines).toContain(`${murderer} was shot by ${detective}`);
+        // The detective wins with the innocents (B753): everyone but the murderer.
+        const side = players.filter((name) => name !== murderer);
+        expect(run.winners).toEqual(side);
+        expect(run.lines).toContain(`${side.join(', ')} won the round of Murder mystery!`);
+      },
+    );
 
-    it('plays in the Studio’s live round on the games files alone', async () => {
-      for (const id of RUN_STARTERS) {
-        const project = starterProject(id, target);
-        const game = gameOf(project);
-        const elements = roundElements(project, game);
-        const play = playRound({
-          files: await lowerRoundFiles(elements, target),
-          elements,
-          gameId: game.id,
-          target,
-        });
-        expect(isRoundPlay(play) && play.won, id).toBe(true);
-        expect(isRoundPlay(play) && play.winners.length > 0, id).toBe(true);
-      }
-    });
+    // A game whose kill pairs or menus need the target's data forms (ADR 0132; none on an older
+    // target, ADR 0158 D9).
+    it.runIf(target.dataForms !== undefined)(
+      'plays in the Studio’s live round on the games files alone',
+      async () => {
+        for (const id of RUN_STARTERS) {
+          const project = starterProject(id, target);
+          const game = gameOf(project);
+          const elements = roundElements(project, game);
+          const play = playRound({
+            files: await lowerRoundFiles(elements, target),
+            elements,
+            gameId: game.id,
+            target,
+          });
+          expect(isRoundPlay(play) && play.won, id).toBe(true);
+          expect(isRoundPlay(play) && play.winners.length > 0, id).toBe(true);
+        }
+      },
+    );
   },
 );
 

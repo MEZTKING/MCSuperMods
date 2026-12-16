@@ -31,6 +31,7 @@ import {
   type BedrockExportRequest,
 } from '../src/shared/bedrock-export';
 import { makePng } from './helpers/synthetic-jar';
+import { targetsWithout } from './helpers/target-with';
 
 const UUIDS = {
   behaviour: '11111111-1111-4111-8111-111111111111',
@@ -182,6 +183,16 @@ describe('bedrockExport:facts', () => {
       if (!answer.ok) continue;
       expect(answer.facts).toEqual(await target.loadBedrockAddonFacts?.());
       expect(structuredClone(answer.facts)).toEqual(answer.facts);
+    }
+  });
+
+  it('refuses a built-in target without add-on facts, in words (ADR 0158 D9)', async () => {
+    for (const { target } of targetsWithout((one) => one.loadBedrockAddonFacts)) {
+      expect(await service().facts({ targetId: target.id }), target.id).toEqual({
+        ok: false,
+        code: 'no-facts',
+        message: 'This version of Minecraft cannot export for Bedrock yet.',
+      });
     }
   });
 

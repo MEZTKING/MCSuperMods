@@ -245,82 +245,104 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       await toolsFor(bundle);
     });
 
-    it('every function line passes the mcfunction checker with no error and no warning', async () => {
-      const tools = await toolsFor(bundle);
-      const all = await allFiles(bundle);
-      const folders = bundle.target.folders.data;
-      const extra: Record<string, string[]> = Object.fromEntries(
-        Object.entries(EXTRA_IDS).map(([category, ids]) => [category, [...ids]]),
-      );
-      for (const one of GAMES) {
-        for (const [category, ids] of Object.entries(gamesGeneratedIds(one))) {
-          extra[category] = [...(extra[category] ?? []), ...ids];
-        }
-      }
-      const projectIds = projectIdsOf(all, folders, extra);
-      const found: string[] = [];
-      let lines = 0;
-      for (const file of all.filter((entry) => entry.language === 'mcfunction')) {
-        const match = /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file.path);
-        const [, namespace, path] = match as unknown as [string, string, string];
-        const text = textOf(file);
-        lines += text.split('\n').filter((line) => line.trim() !== '').length;
-        const problems = await tools.mcfunction.check(text, {
-          uri: defaultFunctionUri(namespace, path, folders.function),
-          projectIds,
-        });
-        for (const problem of problems) {
-          if (problem.severity !== 'error' && problem.severity !== 'warning') continue;
-          found.push(`${file.path}:${problem.line + 1} ${problem.severity} ${problem.message}`);
-        }
-      }
-      expect(found).toEqual([]);
-      expect(lines).toBeGreaterThan(300);
-    }, 240_000);
-
-    it('every JSON file passes its schema with no error and no unknown id', async () => {
-      const tools = await toolsFor(bundle);
-      for (const file of (await allFiles(bundle)).filter((entry) => entry.language === undefined)) {
-        expect(file.schema, file.path).toBeDefined();
-        const problems = validateJson(
-          file.contents as Json,
-          tools.schemas.resolveSchemaRef(file.schema as string),
-          { registries: tools.registries },
-        ).filter((problem) => problem.severity === 'error' || problem.code === 'schema.unknown-id');
-        expect(problems, file.path).toEqual([]);
-      }
-    });
-
-    it('each mechanic’s generated ids are its files', () => {
-      for (const one of GAMES) {
-        const context = { element: one, namespace: 'demo', target: bundle.target };
-        const ids = gamesGeneratedIds(one);
-        for (const mechanic of mechanicsOf(one)) {
-          if (!OWN.includes(String(mechanic.type))) continue;
-          const files = lowerMechanic(mechanic, context);
-          for (const [category, list] of Object.entries(generatedIdsOf(files, bundle.target))) {
-            for (const id of list)
-              expect(ids[category] ?? [], `${one.id} ${category}`).toContain(id);
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'every function line passes the mcfunction checker with no error and no warning',
+      async () => {
+        const tools = await toolsFor(bundle);
+        const all = await allFiles(bundle);
+        const folders = bundle.target.folders.data;
+        const extra: Record<string, string[]> = Object.fromEntries(
+          Object.entries(EXTRA_IDS).map(([category, ids]) => [category, [...ids]]),
+        );
+        for (const one of GAMES) {
+          for (const [category, ids] of Object.entries(gamesGeneratedIds(one))) {
+            extra[category] = [...(extra[category] ?? []), ...ids];
           }
         }
-      }
-    });
+        const projectIds = projectIdsOf(all, folders, extra);
+        const found: string[] = [];
+        let lines = 0;
+        for (const file of all.filter((entry) => entry.language === 'mcfunction')) {
+          const match = /^data\/([^/]+)\/[^/]+\/(.+)\.mcfunction$/.exec(file.path);
+          const [, namespace, path] = match as unknown as [string, string, string];
+          const text = textOf(file);
+          lines += text.split('\n').filter((line) => line.trim() !== '').length;
+          const problems = await tools.mcfunction.check(text, {
+            uri: defaultFunctionUri(namespace, path, folders.function),
+            projectIds,
+          });
+          for (const problem of problems) {
+            if (problem.severity !== 'error' && problem.severity !== 'warning') continue;
+            found.push(`${file.path}:${problem.line + 1} ${problem.severity} ${problem.message}`);
+          }
+        }
+        expect(found).toEqual([]);
+        expect(lines).toBeGreaterThan(300);
+      },
+      240_000,
+    );
 
-    it('B753: with secret roles the innocents win with their whole side, the detective too', async () => {
-      const all = await allFiles(bundle);
-      const won = (index: number) =>
-        textOf(
-          all.find(
-            (file) =>
-              file.path === `data/demo/function/msm_games/game/murder/win/${index}/won.mcfunction`,
-          ) as OutputFile,
-        );
-      const side =
-        'execute as @a[tag=demo.game.murder.player,tag=!demo.game.murder.role.murderer] run tag @s add demo.game.murder.winner';
-      // `role_dies` (the murderer out) and `timer_ends` (the time up): the open side wins.
-      expect(won(0)).toContain(side);
-      expect(won(2)).toContain(side);
-    });
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'every JSON file passes its schema with no error and no unknown id',
+      async () => {
+        const tools = await toolsFor(bundle);
+        for (const file of (await allFiles(bundle)).filter(
+          (entry) => entry.language === undefined,
+        )) {
+          expect(file.schema, file.path).toBeDefined();
+          const problems = validateJson(
+            file.contents as Json,
+            tools.schemas.resolveSchemaRef(file.schema as string),
+            { registries: tools.registries },
+          ).filter(
+            (problem) => problem.severity === 'error' || problem.code === 'schema.unknown-id',
+          );
+          expect(problems, file.path).toEqual([]);
+        }
+      },
+    );
+
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'each mechanic’s generated ids are its files',
+      () => {
+        for (const one of GAMES) {
+          const context = { element: one, namespace: 'demo', target: bundle.target };
+          const ids = gamesGeneratedIds(one);
+          for (const mechanic of mechanicsOf(one)) {
+            if (!OWN.includes(String(mechanic.type))) continue;
+            const files = lowerMechanic(mechanic, context);
+            for (const [category, list] of Object.entries(generatedIdsOf(files, bundle.target))) {
+              for (const id of list)
+                expect(ids[category] ?? [], `${one.id} ${category}`).toContain(id);
+            }
+          }
+        }
+      },
+    );
+
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'B753: with secret roles the innocents win with their whole side, the detective too',
+      async () => {
+        const all = await allFiles(bundle);
+        const won = (index: number) =>
+          textOf(
+            all.find(
+              (file) =>
+                file.path ===
+                `data/demo/function/msm_games/game/murder/win/${index}/won.mcfunction`,
+            ) as OutputFile,
+          );
+        const side =
+          'execute as @a[tag=demo.game.murder.player,tag=!demo.game.murder.role.murderer] run tag @s add demo.game.murder.winner';
+        // `role_dies` (the murderer out) and `timer_ends` (the time up): the open side wins.
+        expect(won(0)).toContain(side);
+        expect(won(2)).toContain(side);
+      },
+    );
 
     it('K23: four corners under the feet, a marker per stepped block, gone after the delay', () => {
       const files = filesOf(TNT, 'vanishing_floor', bundle);
@@ -435,45 +457,49 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       ]);
     });
 
-    it('K24 and GL16: kills told apart by the projectile tag; the quiet rules for a round', () => {
-      const files = filesOf(MURDER, 'secret_roles', bundle);
-      // B883: each rule recorded as the round found it, and put back to that when it ends.
-      const rules = ['show_advancement_messages', 'show_death_messages', 'keep_inventory'];
-      const found = (rule: string): string => `#murder.found_${rule} demo.msm_game`;
-      expect(files.get('secret_roles/start')).toEqual([
-        ...rules.map((rule) => `execute store result score ${found(rule)} run gamerule ${rule}`),
-        'gamerule show_advancement_messages false',
-        'gamerule show_death_messages false',
-        'gamerule keep_inventory true',
-      ]);
-      expect(files.get('secret_roles/hand_back')).toEqual([
-        ...rules.flatMap((rule) => [
-          `execute if score ${found(rule)} matches 0 run gamerule ${rule} false`,
-          `execute unless score ${found(rule)} matches 0 run gamerule ${rule} true`,
-        ]),
-        'clear @a[tag=demo.game.murder.player] * 2147483647',
-      ]);
-      expect(files.get('secret_roles/show')).toContain(
-        'execute if entity @s[tag=demo.game.murder.role.murderer] run title @s subtitle {"text":"Get everyone out unseen"}',
-      );
-      const context = { element: MURDER, namespace: 'demo', target: bundle.target };
-      const advancements = mechanicsOf(MURDER)
-        .flatMap((mechanic) => lowerMechanic(mechanic, context))
-        .filter((file) => file.path.includes('/advancement/'));
-      const blow = (way: string) =>
-        JSON.stringify(
-          (
-            advancements.find((file) =>
-              file.path.endsWith(`secret_roles/kill/${way}.json`),
-            ) as OutputFile
-          ).contents,
+    // Lowers a game whose kill pairs or menus need the target's data forms (ADR 0132).
+    it.runIf(bundle.target.dataForms !== undefined)(
+      'K24 and GL16: kills told apart by the projectile tag; the quiet rules for a round',
+      () => {
+        const files = filesOf(MURDER, 'secret_roles', bundle);
+        // B883: each rule recorded as the round found it, and put back to that when it ends.
+        const rules = ['show_advancement_messages', 'show_death_messages', 'keep_inventory'];
+        const found = (rule: string): string => `#murder.found_${rule} demo.msm_game`;
+        expect(files.get('secret_roles/start')).toEqual([
+          ...rules.map((rule) => `execute store result score ${found(rule)} run gamerule ${rule}`),
+          'gamerule show_advancement_messages false',
+          'gamerule show_death_messages false',
+          'gamerule keep_inventory true',
+        ]);
+        expect(files.get('secret_roles/hand_back')).toEqual([
+          ...rules.flatMap((rule) => [
+            `execute if score ${found(rule)} matches 0 run gamerule ${rule} false`,
+            `execute unless score ${found(rule)} matches 0 run gamerule ${rule} true`,
+          ]),
+          'clear @a[tag=demo.game.murder.player] * 2147483647',
+        ]);
+        expect(files.get('secret_roles/show')).toContain(
+          'execute if entity @s[tag=demo.game.murder.role.murderer] run title @s subtitle {"text":"Get everyone out unseen"}',
         );
-      expect(blow('shot')).toContain('{"id":"#minecraft:is_projectile","expected":true}');
-      expect(blow('blow')).toContain('{"id":"#minecraft:is_projectile","expected":false}');
-      // Murder mystery's kits give each item into its slot (GL17).
-      expect(itemsWithoutSlot(KNIFE)).toEqual([]);
-      expect(itemsWithoutSlot(BOW)).toEqual([]);
-    });
+        const context = { element: MURDER, namespace: 'demo', target: bundle.target };
+        const advancements = mechanicsOf(MURDER)
+          .flatMap((mechanic) => lowerMechanic(mechanic, context))
+          .filter((file) => file.path.includes('/advancement/'));
+        const blow = (way: string) =>
+          JSON.stringify(
+            (
+              advancements.find((file) =>
+                file.path.endsWith(`secret_roles/kill/${way}.json`),
+              ) as OutputFile
+            ).contents,
+          );
+        expect(blow('shot')).toContain('{"id":"#minecraft:is_projectile","expected":true}');
+        expect(blow('blow')).toContain('{"id":"#minecraft:is_projectile","expected":false}');
+        // Murder mystery's kits give each item into its slot (GL17).
+        expect(itemsWithoutSlot(KNIFE)).toEqual([]);
+        expect(itemsWithoutSlot(BOW)).toEqual([]);
+      },
+    );
   },
 );
 

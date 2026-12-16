@@ -246,26 +246,31 @@ describe('the two types in the Game Studio', () => {
 describe.each(builtInTargets.map((one) => [one.target.id, one.target] as const))(
   'the round scripts on %s, from the starters’ real lowered files',
   (_id, target) => {
-    it('Hide and seek: the seeker is held, then finds both hiders; the seekers win', () => {
-      const { run } = playStarter('hide-and-seek', target);
-      expect(run.won).toBe(true);
-      const held = run.lines.indexOf('Seekers: wait 30 seconds while the others get away.');
-      const go = run.lines.indexOf('Go! Seekers can move.');
-      expect(held).toBeGreaterThan(run.lines.indexOf('Hide and seek: the round has started.'));
-      expect(go).toBeGreaterThan(held);
-      expect(run.lines).toContain(
-        'To Sam: You are in disguise: hide, and keep still when a seeker comes near.',
-      );
-      // Sam's disguise is hit, Kai is shot; each found hider seeks too.
-      expect(run.lines.indexOf('Alex hit the interaction.')).toBeGreaterThan(go);
-      expect(run.lines.indexOf('Sam was found!')).toBeGreaterThan(go);
-      expect(run.lines).toContain('To Sam: You were found: now you seek the others.');
-      expect(run.lines).toContain('Kai was found!');
-      expect(run.lines).toContain('Alex shot Kai.');
-      expect(run.lines).toContain('Every hider was found.');
-      expect(run.winners).toEqual(['Alex', 'Sam', 'Kai']);
-      expect(run.lines).toContain('Alex, Sam, Kai won the round of Hide and seek!');
-    });
+    // A game whose kill pairs or menus need the target's data forms (ADR 0132; none on an older
+    // target, ADR 0158 D9).
+    it.runIf(target.dataForms !== undefined)(
+      'Hide and seek: the seeker is held, then finds both hiders; the seekers win',
+      () => {
+        const { run } = playStarter('hide-and-seek', target);
+        expect(run.won).toBe(true);
+        const held = run.lines.indexOf('Seekers: wait 30 seconds while the others get away.');
+        const go = run.lines.indexOf('Go! Seekers can move.');
+        expect(held).toBeGreaterThan(run.lines.indexOf('Hide and seek: the round has started.'));
+        expect(go).toBeGreaterThan(held);
+        expect(run.lines).toContain(
+          'To Sam: You are in disguise: hide, and keep still when a seeker comes near.',
+        );
+        // Sam's disguise is hit, Kai is shot; each found hider seeks too.
+        expect(run.lines.indexOf('Alex hit the interaction.')).toBeGreaterThan(go);
+        expect(run.lines.indexOf('Sam was found!')).toBeGreaterThan(go);
+        expect(run.lines).toContain('To Sam: You were found: now you seek the others.');
+        expect(run.lines).toContain('Kai was found!');
+        expect(run.lines).toContain('Alex shot Kai.');
+        expect(run.lines).toContain('Every hider was found.');
+        expect(run.winners).toEqual(['Alex', 'Sam', 'Kai']);
+        expect(run.lines).toContain('Alex, Sam, Kai won the round of Hide and seek!');
+      },
+    );
 
     it('Build battle: each builds on a plot of their own, the votes are added up; the most points win', () => {
       const { run } = playStarter('build-battle', target);
@@ -288,20 +293,25 @@ describe.each(builtInTargets.map((one) => [one.target.id, one.target] as const))
       expect(run.lines).toContain('Alex won the round of Build battle!');
     });
 
-    it('plays in the Studio’s live round on the games files alone', async () => {
-      for (const id of HIDDEN_STARTERS) {
-        const project = starterProject(id, target);
-        const game = gameOf(project);
-        const elements = roundElements(project, game);
-        const play = playRound({
-          files: await lowerRoundFiles(elements, target),
-          elements,
-          gameId: game.id,
-          target,
-        });
-        expect(isRoundPlay(play) && play.won, id).toBe(true);
-      }
-    });
+    // A game whose kill pairs or menus need the target's data forms (ADR 0132; none on an older
+    // target, ADR 0158 D9).
+    it.runIf(target.dataForms !== undefined)(
+      'plays in the Studio’s live round on the games files alone',
+      async () => {
+        for (const id of HIDDEN_STARTERS) {
+          const project = starterProject(id, target);
+          const game = gameOf(project);
+          const elements = roundElements(project, game);
+          const play = playRound({
+            files: await lowerRoundFiles(elements, target),
+            elements,
+            gameId: game.id,
+            target,
+          });
+          expect(isRoundPlay(play) && play.won, id).toBe(true);
+        }
+      },
+    );
   },
 );
 

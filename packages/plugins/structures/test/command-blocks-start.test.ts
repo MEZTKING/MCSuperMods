@@ -211,14 +211,26 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       );
     }, 120_000);
 
-    it('times the clocks by the target’s facts as the B900 spike measured them (R17)', () => {
-      expect(clockPeriodTicks('comparator', facts)).toBe(4);
-      expect(clockPeriodTicks('observer', facts)).toBe(6);
-      expect(clockPeriodTicks('repeater_loop', facts)).toBe(16);
-      expect(everyWords(4)).toBe('every 0.2 seconds');
-      expect(everyWords(16)).toBe('every 0.8 seconds');
-      expect(everyWords(20)).toBe('every 1 second');
-    });
+    it.runIf(facts.redstone !== undefined)(
+      'times the clocks by the target’s facts as the B900 spike measured them (R17)',
+      () => {
+        expect(clockPeriodTicks('comparator', facts)).toBe(4);
+        expect(clockPeriodTicks('observer', facts)).toBe(6);
+        expect(clockPeriodTicks('repeater_loop', facts)).toBe(16);
+        expect(everyWords(4)).toBe('every 0.2 seconds');
+        expect(everyWords(16)).toBe('every 0.8 seconds');
+        expect(everyWords(20)).toBe('every 1 second');
+      },
+    );
+
+    it.runIf(facts.redstone === undefined)(
+      'gives no clock period on a target without redstone facts (ADR 0158 D9)',
+      () => {
+        for (const clock of ['comparator', 'observer', 'repeater_loop'] as const) {
+          expect(clockPeriodTicks(clock, facts)).toBeUndefined();
+        }
+      },
+    );
 
     it('writes block entities the schema takes, block states the blocks have and checked commands', async () => {
       const indexes = await indexesFor(bundle);

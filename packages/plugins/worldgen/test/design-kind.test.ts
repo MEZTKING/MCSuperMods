@@ -390,6 +390,8 @@ describe('the kind msm:world_design', () => {
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const))(
   'msm:world_design on %s',
   (_id, bundle) => {
+    // The World designer is a fact of the target (`worldgen.designer`; ADR 0158 D9).
+    const hasDesigner = bundle.target.worldgen.designer !== undefined;
     const target = bundle.target;
     const schema = MSM_SCHEMA_REFS.worldDesign;
 
@@ -556,56 +558,61 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
     });
 
-    it('lowers Blank to the World Type, its land, its tag entry and its name', () => {
-      const files = lowerWorldDesign(element('demo:worlds/sunny', WORLD_DESIGN_BLANK), target);
-      const worldgen = `data/demo/${target.folders.data.worldgen}`;
-      const paths = files.map((file) => file.path);
-      expect(paths[0]).toBe(`${worldgen}/noise_settings/worlds/sunny/terrain.json`);
-      expect(paths.slice(-3)).toEqual([
-        `${worldgen}/world_preset/worlds/sunny.json`,
-        `data/minecraft/${target.folders.data.tags}/worldgen/world_preset/normal.json`,
-        `assets/demo/${target.folders.resource.lang}/en_us.json`,
-      ]);
-      expect(files.map((file) => file.layer)).toEqual([
-        ...Array<string>(files.length - 1).fill('datapack'),
-        'resourcepack',
-      ]);
-      const settings = files[0] as OutputFile;
-      const preset = files[files.length - 3] as OutputFile;
-      const overworld = (preset.contents as { dimensions: Record<string, Json> }).dimensions[
-        'minecraft:overworld'
-      ] as { generator: { settings: string; biome_source: { biomes: { biome: string }[] } } };
-      expect(overworld.generator.settings).toBe('demo:worlds/sunny/terrain');
-      expect(new Set(overworld.generator.biome_source.biomes.map((entry) => entry.biome))).toEqual(
-        new Set([
-          'minecraft:deep_ocean',
-          'minecraft:ocean',
-          'minecraft:beach',
-          'minecraft:river',
-          'minecraft:snowy_plains',
-          'minecraft:forest',
-          'minecraft:plains',
-          'minecraft:desert',
-        ]),
-      );
-      expect('default_block' in (settings.contents as object)).toBe(
-        target.worldgen.noiseSettingsDefaultBlock !== false,
-      );
-      expect(files[files.length - 2]?.contents).toEqual({ values: ['demo:worlds/sunny'] });
-      expect(files[files.length - 2]?.merge).toBe('tag');
-      expect(files[files.length - 1]?.contents).toEqual({
-        'generator.demo.worlds.sunny': 'My World',
-      });
-      expect(files[files.length - 1]?.merge).toBe('object');
-      // The design's controls reach the files.
-      const other = lowerWorldDesign(element('demo:worlds/sunny', asJson(TALL)), target);
-      expect(other).not.toEqual(files);
-      expect(other[other.length - 1]?.contents).toEqual({
-        'generator.demo.worlds.sunny': 'Tall World',
-      });
-    });
+    it.runIf(hasDesigner)(
+      'lowers Blank to the World Type, its land, its tag entry and its name',
+      () => {
+        const files = lowerWorldDesign(element('demo:worlds/sunny', WORLD_DESIGN_BLANK), target);
+        const worldgen = `data/demo/${target.folders.data.worldgen}`;
+        const paths = files.map((file) => file.path);
+        expect(paths[0]).toBe(`${worldgen}/noise_settings/worlds/sunny/terrain.json`);
+        expect(paths.slice(-3)).toEqual([
+          `${worldgen}/world_preset/worlds/sunny.json`,
+          `data/minecraft/${target.folders.data.tags}/worldgen/world_preset/normal.json`,
+          `assets/demo/${target.folders.resource.lang}/en_us.json`,
+        ]);
+        expect(files.map((file) => file.layer)).toEqual([
+          ...Array<string>(files.length - 1).fill('datapack'),
+          'resourcepack',
+        ]);
+        const settings = files[0] as OutputFile;
+        const preset = files[files.length - 3] as OutputFile;
+        const overworld = (preset.contents as { dimensions: Record<string, Json> }).dimensions[
+          'minecraft:overworld'
+        ] as { generator: { settings: string; biome_source: { biomes: { biome: string }[] } } };
+        expect(overworld.generator.settings).toBe('demo:worlds/sunny/terrain');
+        expect(
+          new Set(overworld.generator.biome_source.biomes.map((entry) => entry.biome)),
+        ).toEqual(
+          new Set([
+            'minecraft:deep_ocean',
+            'minecraft:ocean',
+            'minecraft:beach',
+            'minecraft:river',
+            'minecraft:snowy_plains',
+            'minecraft:forest',
+            'minecraft:plains',
+            'minecraft:desert',
+          ]),
+        );
+        expect('default_block' in (settings.contents as object)).toBe(
+          target.worldgen.noiseSettingsDefaultBlock !== false,
+        );
+        expect(files[files.length - 2]?.contents).toEqual({ values: ['demo:worlds/sunny'] });
+        expect(files[files.length - 2]?.merge).toBe('tag');
+        expect(files[files.length - 1]?.contents).toEqual({
+          'generator.demo.worlds.sunny': 'My World',
+        });
+        expect(files[files.length - 1]?.merge).toBe('object');
+        // The design's controls reach the files.
+        const other = lowerWorldDesign(element('demo:worlds/sunny', asJson(TALL)), target);
+        expect(other).not.toEqual(files);
+        expect(other[other.length - 1]?.contents).toEqual({
+          'generator.demo.worlds.sunny': 'Tall World',
+        });
+      },
+    );
 
-    it.each(Object.entries(VALID))(
+    it.runIf(hasDesigner).each(Object.entries(VALID))(
       'every lowered file of the %s design validates against its schema',
       async (_name, data) => {
         const indexes = await indexesFor(bundle);
@@ -624,7 +631,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       },
     );
 
-    it('lowers the same files every time (pure and deterministic)', () => {
+    it.runIf(hasDesigner)('lowers the same files every time (pure and deterministic)', () => {
       const design = element('demo:sunny_isles', asJson(ISLANDS));
       expect(lowerWorldDesign(design, target)).toEqual(lowerWorldDesign(design, target));
     });

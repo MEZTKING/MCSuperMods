@@ -88,15 +88,20 @@ async function playType(script: RoundScript, elements: readonly Element[], targe
 describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle.target] as const))(
   'round scripts on %s',
   (_id, target) => {
-    it('Lifesteal: hearts move from the loser to the winner until one is left', async () => {
-      const { run } = await playType(LIFESTEAL_ROUND, LIFESTEAL, target);
-      expect(run.won).toBe(true);
-      expect(run.lines).toContain('Kai took a heart from Alex.');
-      expect(run.lines).toContain('Alex took a heart from Sam.');
-      expect(run.lines).toContain('Sam has no hearts left.');
-      expect(run.winners).toEqual(['Alex']);
-      expect(run.lines).toContain('Alex won the round of Lifesteal!');
-    });
+    // A game whose kill pairs or menus need the target's data forms (ADR 0132; none on an older
+    // target, ADR 0158 D9).
+    it.runIf(target.dataForms !== undefined)(
+      'Lifesteal: hearts move from the loser to the winner until one is left',
+      async () => {
+        const { run } = await playType(LIFESTEAL_ROUND, LIFESTEAL, target);
+        expect(run.won).toBe(true);
+        expect(run.lines).toContain('Kai took a heart from Alex.');
+        expect(run.lines).toContain('Alex took a heart from Sam.');
+        expect(run.lines).toContain('Sam has no hearts left.');
+        expect(run.winners).toEqual(['Alex']);
+        expect(run.lines).toContain('Alex won the round of Lifesteal!');
+      },
+    );
 
     it('Manhunt: the runner gets away, a hunter follows and catches them', async () => {
       const { source, run } = await playType(MANHUNT_ROUND, MANHUNT, target);

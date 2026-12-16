@@ -50,12 +50,15 @@ import {
   SimWorld,
   traceState,
 } from '@msm/sim';
-import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
 import { builtInPlugins } from '../../src/renderer/src/plugins/built-in';
 import { bundlePreviewProject } from '../../src/renderer/src/preview/bundle-source';
+import { targetsWith } from '../helpers/target-with';
 
-const TARGETS: readonly Target[] = builtInTargets.map((bundle) => bundle.target);
+/** The targets with redstone facts, which the signal engine runs on (ADR 0158 D9: none on an older one). */
+const TARGETS: readonly Target[] = targetsWith((target) => target.redstone).map(
+  (bundle) => bundle.target,
+);
 const MARGIN = 4;
 
 let registry: ElementKindRegistry | null = null;

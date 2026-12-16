@@ -144,6 +144,8 @@ describe("the Redstone showroom's contraptions (B905)", () => {
 
   it('are built from vanilla blocks with the facts’ properties, fit Try it’s area and name blocks in them', async () => {
     for (const [index, bundle] of builtInTargets.entries()) {
+      // The parts' properties are the target's redstone facts (ADR 0158 D9: none on an older one).
+      if (bundle.target.redstone === undefined) continue;
       const facts = bundle.target.redstone as RedstoneFacts;
       const families = Object.values(facts.parts);
       for (const example of CHECKED) {

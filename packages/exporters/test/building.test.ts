@@ -170,127 +170,168 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       ]);
     });
 
-    it('exports as a vanilla data pack with no error or warning, in two parts', async () => {
-      const project = buildingProject(target.id);
-      const expansion = await expandProject(project, PLUGINS, target);
-      const { schemaIndex } = await indexesFor(bundle);
-      const lazy = await loadBuilding();
-      const ids = lazy.buildingGeneratedIds(elementsOf(expansion.project)[0] as Element, target);
-      const [commands, blocks, vanilla] = await Promise.all([
-        readVendoredJson(bundle, 'mcmetaCommands', nodeReadFile),
-        readVendoredJson(bundle, 'mcmetaBlocks', nodeReadFile),
-        readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile),
-      ]);
-      const mcfunction = await createMcfunctionService(
-        { commands, blocks, registries: vanilla as Record<string, string[]> } as never,
-        { mcVersion: target.mcVersion },
-      );
-      const checked: string[] = [];
-      const sink = createZipSink();
-      const report = await runExport({
-        project: expansion.project,
-        registry: kindRegistry(),
-        target,
-        schemaIndex,
-        registries: await registriesFor(project),
-        exporter: dataPackExporter,
-        sink,
-        readAsset: async () => new Uint8Array(),
-        meta: { msmVersion: '1.5.28', plugins: PLUGINS.map((plugin) => plugin.id) },
-        async validateText(file) {
-          if (file.language !== 'mcfunction') return [];
-          checked.push(file.path);
-          const found = await mcfunction.check(
-            utf8.decode(file.contents as Uint8Array).replace(/\n$/, ''),
-            {
-              uri: `file:///msm/${file.path}`,
-              projectIds: {
-                function: ids.function,
-                objective: ids.objective,
-                structure: PIECES.map((entry) => `town:${entry.path}`),
-              },
-            },
-          );
-          return found.map(
-            (problem): Problem => ({
-              severity: problem.severity,
-              code: problem.code,
-              message: `line ${problem.line + 1}: ${problem.message}`,
-              file: file.path,
-            }),
-          );
-        },
-      });
-      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
-      expect(report.ok).toBe(true);
-      const entries = unzipSync(sink.finish());
-      const functions = Object.keys(entries)
-        .filter((path) => path.endsWith('.mcfunction'))
-        .sort();
-      // The entry, two parts and the last step, plain and three turns.
-      expect(functions).toEqual(
-        ['', '/turned_180', '/turned_270', '/turned_90']
-          .flatMap((turn) => [
-            `data/town/${folder}/build/keep${turn}.mcfunction`,
-            `data/town/${folder}/build/keep${turn}/part_2.mcfunction`,
-            `data/town/${folder}/build/keep${turn}/part_3.mcfunction`,
-            `data/town/${folder}/build/keep${turn}/part_4.mcfunction`,
-          ])
-          .sort(),
-      );
-      expect(checked.sort()).toEqual(functions);
-      expect(
-        functions.map((path) => `town:${path.slice(`data/town/${folder}/`.length, -11)}`),
-      ).toEqual(ids.function);
-      // The entry keeps the spot and places nothing (B1130b); the first part places.
-      const entry = utf8.decode(entries[`data/town/${folder}/build/keep.mcfunction`] as Uint8Array);
-      expect(entry).not.toContain('place template');
-      const first = utf8.decode(
-        entries[`data/town/${folder}/build/keep/part_2.mcfunction`] as Uint8Array,
-      );
-      expect(first).toContain('run place template town:keep/piece_0_0_0 ~-16 ~ ~-32\n');
-      expect(first).not.toContain('piece_0_0_1');
-      const second = utf8.decode(
-        entries[`data/town/${folder}/build/keep/part_3.mcfunction`] as Uint8Array,
-      );
-      expect(second).toContain('run place template town:keep/piece_0_0_1 ~-16 ~ ~\n');
-      expect(second).toContain('run place template town:keep/piece_1_0_0 ~16 ~ ~-32\n');
-      // The pieces are in the pack as ordinary structure files.
-      for (const part of PIECES) {
-        expect(
-          entries[`data/town/${target.folders.data.structure}/${part.path}.nbt`],
-        ).toBeDefined();
-      }
-    }, 120_000);
+    // Placing a building is a fact of the target (`placeTemplate`; ADR 0158 D9).
+    const places = target.placeTemplate !== undefined;
 
-    it('exports the whole building through the plugin’s exporter', async () => {
-      const project = buildingProject(target.id);
-      const expansion = await expandProject(project, PLUGINS, target);
-      const { schemaIndex } = await indexesFor(bundle);
-      const exporter = (structuresPlugin.contributes.exporters ?? []).find(
-        (entry) => entry.id === 'building-sponge-schematic',
-      ) as Exporter;
-      const sink = createMemorySink();
-      const report = await runExport({
-        project: expansion.project,
-        registry: kindRegistry(),
-        target,
-        schemaIndex,
-        registries: await registriesFor(project),
-        exporter,
-        sink,
-        readAsset: async () => new Uint8Array(),
-        meta: { msmVersion: '1.5.28', plugins: PLUGINS.map((plugin) => plugin.id) },
-        validateText: async () => [],
-      });
-      expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
-      expect(report.ok).toBe(true);
-      expect([...sink.files().keys()]).toEqual(['town/keep.schem']);
-      const read = readSchem(sink.files().get('town/keep.schem') as Uint8Array);
-      expect(read.problems).toEqual([]);
-      expect(read.blocks?.size).toEqual([36, 32, 64]);
-      expect(read.blocks?.palette).toEqual(['minecraft:stone_bricks']);
-      expect((read.blocks?.blocks.length ?? 0) / 4).toBe(32_768 + 30_720 + 64);
-    }, 120_000);
+    it.runIf(!places)(
+      'says by name that the building cannot be lowered for this target',
+      async () => {
+        const project = buildingProject(target.id);
+        const expansion = await expandProject(project, PLUGINS, target);
+        const { schemaIndex } = await indexesFor(bundle);
+        const report = await runExport({
+          project: expansion.project,
+          registry: kindRegistry(),
+          target,
+          schemaIndex,
+          registries: await registriesFor(project),
+          exporter: dataPackExporter,
+          sink: createZipSink(),
+          readAsset: async () => new Uint8Array(),
+          meta: { msmVersion: '1.5.28', plugins: PLUGINS.map((plugin) => plugin.id) },
+          validateText: async () => [],
+        });
+        expect(report.ok).toBe(false);
+        expect(
+          report.problems.filter((problem) => problem.severity === 'error').map((p) => p.code),
+        ).toContain('lowering.failed');
+        expect(report.problems.map((problem) => problem.message).join('\n')).toMatch(
+          /has no place template facts \(plugin API 1\.45\.0\), so a building cannot be lowered for it/,
+        );
+      },
+    );
+
+    it.runIf(places)(
+      'exports as a vanilla data pack with no error or warning, in two parts',
+      async () => {
+        const project = buildingProject(target.id);
+        const expansion = await expandProject(project, PLUGINS, target);
+        const { schemaIndex } = await indexesFor(bundle);
+        const lazy = await loadBuilding();
+        const ids = lazy.buildingGeneratedIds(elementsOf(expansion.project)[0] as Element, target);
+        const [commands, blocks, vanilla] = await Promise.all([
+          readVendoredJson(bundle, 'mcmetaCommands', nodeReadFile),
+          readVendoredJson(bundle, 'mcmetaBlocks', nodeReadFile),
+          readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile),
+        ]);
+        const mcfunction = await createMcfunctionService(
+          { commands, blocks, registries: vanilla as Record<string, string[]> } as never,
+          { mcVersion: target.mcVersion },
+        );
+        const checked: string[] = [];
+        const sink = createZipSink();
+        const report = await runExport({
+          project: expansion.project,
+          registry: kindRegistry(),
+          target,
+          schemaIndex,
+          registries: await registriesFor(project),
+          exporter: dataPackExporter,
+          sink,
+          readAsset: async () => new Uint8Array(),
+          meta: { msmVersion: '1.5.28', plugins: PLUGINS.map((plugin) => plugin.id) },
+          async validateText(file) {
+            if (file.language !== 'mcfunction') return [];
+            checked.push(file.path);
+            const found = await mcfunction.check(
+              utf8.decode(file.contents as Uint8Array).replace(/\n$/, ''),
+              {
+                uri: `file:///msm/${file.path}`,
+                projectIds: {
+                  function: ids.function,
+                  objective: ids.objective,
+                  structure: PIECES.map((entry) => `town:${entry.path}`),
+                },
+              },
+            );
+            return found.map(
+              (problem): Problem => ({
+                severity: problem.severity,
+                code: problem.code,
+                message: `line ${problem.line + 1}: ${problem.message}`,
+                file: file.path,
+              }),
+            );
+          },
+        });
+        expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+        expect(report.ok).toBe(true);
+        const entries = unzipSync(sink.finish());
+        const functions = Object.keys(entries)
+          .filter((path) => path.endsWith('.mcfunction'))
+          .sort();
+        // The entry, two parts and the last step, plain and three turns.
+        expect(functions).toEqual(
+          ['', '/turned_180', '/turned_270', '/turned_90']
+            .flatMap((turn) => [
+              `data/town/${folder}/build/keep${turn}.mcfunction`,
+              `data/town/${folder}/build/keep${turn}/part_2.mcfunction`,
+              `data/town/${folder}/build/keep${turn}/part_3.mcfunction`,
+              `data/town/${folder}/build/keep${turn}/part_4.mcfunction`,
+            ])
+            .sort(),
+        );
+        expect(checked.sort()).toEqual(functions);
+        expect(
+          functions.map((path) => `town:${path.slice(`data/town/${folder}/`.length, -11)}`),
+        ).toEqual(ids.function);
+        // The entry keeps the spot and places nothing (B1130b); the first part places.
+        const entry = utf8.decode(
+          entries[`data/town/${folder}/build/keep.mcfunction`] as Uint8Array,
+        );
+        expect(entry).not.toContain('place template');
+        const first = utf8.decode(
+          entries[`data/town/${folder}/build/keep/part_2.mcfunction`] as Uint8Array,
+        );
+        expect(first).toContain('run place template town:keep/piece_0_0_0 ~-16 ~ ~-32\n');
+        expect(first).not.toContain('piece_0_0_1');
+        const second = utf8.decode(
+          entries[`data/town/${folder}/build/keep/part_3.mcfunction`] as Uint8Array,
+        );
+        expect(second).toContain('run place template town:keep/piece_0_0_1 ~-16 ~ ~\n');
+        expect(second).toContain('run place template town:keep/piece_1_0_0 ~16 ~ ~-32\n');
+        // The pieces are in the pack as ordinary structure files.
+        for (const part of PIECES) {
+          expect(
+            entries[`data/town/${target.folders.data.structure}/${part.path}.nbt`],
+          ).toBeDefined();
+        }
+      },
+      120_000,
+    );
+
+    it.runIf(places)(
+      'exports the whole building through the plugin’s exporter',
+      async () => {
+        const project = buildingProject(target.id);
+        const expansion = await expandProject(project, PLUGINS, target);
+        const { schemaIndex } = await indexesFor(bundle);
+        const exporter = (structuresPlugin.contributes.exporters ?? []).find(
+          (entry) => entry.id === 'building-sponge-schematic',
+        ) as Exporter;
+        const sink = createMemorySink();
+        const report = await runExport({
+          project: expansion.project,
+          registry: kindRegistry(),
+          target,
+          schemaIndex,
+          registries: await registriesFor(project),
+          exporter,
+          sink,
+          readAsset: async () => new Uint8Array(),
+          meta: { msmVersion: '1.5.28', plugins: PLUGINS.map((plugin) => plugin.id) },
+          validateText: async () => [],
+        });
+        expect(report.problems.filter((problem) => problem.severity !== 'info')).toEqual([]);
+        expect(report.ok).toBe(true);
+        expect([...sink.files().keys()]).toEqual(['town/keep.schem']);
+        const read = readSchem(sink.files().get('town/keep.schem') as Uint8Array);
+        expect(read.problems).toEqual([]);
+        expect(read.blocks?.size).toEqual([36, 32, 64]);
+        expect(read.blocks?.palette).toEqual(['minecraft:stone_bricks']);
+        expect((read.blocks?.blocks.length ?? 0) / 4).toBe(32_768 + 30_720 + 64);
+      },
+      120_000,
+    );
   },
 );

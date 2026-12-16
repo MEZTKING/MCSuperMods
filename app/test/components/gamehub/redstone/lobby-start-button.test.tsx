@@ -273,58 +273,58 @@ async function lowered(
   return files;
 }
 
-describe.each(TARGETS.map((target) => [target.id, target] as const))(
-  'the lobby’s start button from the real lowered files on %s',
-  (_id, target) => {
-    it('starts the game’s round when pressed in Try it’s area; the game lowers the same', async () => {
-      const mod = arenaMod();
-      const game = gameOf(mod);
-      const plan = lobbyButtonPlan(mod, game, target, [1, 1, 1]);
-      const withButton = applied(mod, plan.items);
-      const before = await lowered(mod, target);
-      const files = await lowered(withButton, target);
-      // Nothing of the game changes: only the lobby building's structure file.
-      const changed = [...files.keys()].filter((path) => {
-        const a = files.get(path);
-        const b = before.get(path);
-        if (a instanceof Uint8Array && b instanceof Uint8Array) {
-          return a.length !== b.length || a.some((byte, i) => byte !== b[i]);
-        }
-        return a !== b;
-      });
-      expect(changed).toEqual(['data/demo/structure/lobby.nbt']);
-      expect(new Set(files.keys())).toEqual(new Set(before.keys()));
-
-      const bytes = files.get('data/demo/structure/lobby.nbt');
-      if (!(bytes instanceof Uint8Array)) throw new Error('no lobby building');
-      const { data } = structureTemplateFromNbt(readNbt(bytes).root);
-      const [block] = commandBlocksOf(data);
-      expect(block?.command).toBe(gameStartCommand(game));
-
-      const area = new LocalWorldSource({ files, target, seed: 3, logLimit: 10_000 });
-      const corner = { x: 12, y: 1, z: 12 };
-      const at = (pos: readonly number[]): BlockPos => ({
-        x: corner.x + (pos[0] as number),
-        y: corner.y + (pos[1] as number),
-        z: corner.z + (pos[2] as number),
-      });
-      for (const [x, y, z, index] of data.blocks) {
-        const state = parseTraceState((data.palette[index] as string).replace(/^minecraft:/, ''));
-        if (state !== null && state.name !== 'minecraft:air') area.world.set(at([x, y, z]), state);
+describe.each(
+  TARGETS
+    // The button runs in Try it's signal engine: the targets with redstone facts (ADR 0158 D9).
+    .filter((target) => target.redstone !== undefined)
+    .map((target) => [target.id, target] as const),
+)('the lobby’s start button from the real lowered files on %s', (_id, target) => {
+  it('starts the game’s round when pressed in Try it’s area; the game lowers the same', async () => {
+    const mod = arenaMod();
+    const game = gameOf(mod);
+    const plan = lobbyButtonPlan(mod, game, target, [1, 1, 1]);
+    const withButton = applied(mod, plan.items);
+    const before = await lowered(mod, target);
+    const files = await lowered(withButton, target);
+    // Nothing of the game changes: only the lobby building's structure file.
+    const changed = [...files.keys()].filter((path) => {
+      const a = files.get(path);
+      const b = before.get(path);
+      if (a instanceof Uint8Array && b instanceof Uint8Array) {
+        return a.length !== b.length || a.some((byte, i) => byte !== b[i]);
       }
-      for (const entity of data.block_entities ?? []) {
-        area.world.setBlockEntity(at(entity.pos), parseSnbt(entity.nbt) as JsonObject);
-      }
-      for (let i = 0; i < 3; i++) area.tick();
-      const state = () =>
-        area.functions.state.objectives.get('demo.msm_game')?.scores.get('#arena.state');
-      expect(state() ?? 0).toBe(0);
-      area.act({ type: 'use', pos: at([1, 1, 1]), face: 'up', hit: { x: 0.5, y: 0.1, z: 0.5 } });
-      for (let i = 0; i < 3; i++) area.tick();
-      expect(state(), target.mcVersion).toBe(1);
-      expect(area.lines.some((line) => line.text.includes('Arena starts in 5 seconds.'))).toBe(
-        true,
-      );
-    }, 60_000);
-  },
-);
+      return a !== b;
+    });
+    expect(changed).toEqual(['data/demo/structure/lobby.nbt']);
+    expect(new Set(files.keys())).toEqual(new Set(before.keys()));
+
+    const bytes = files.get('data/demo/structure/lobby.nbt');
+    if (!(bytes instanceof Uint8Array)) throw new Error('no lobby building');
+    const { data } = structureTemplateFromNbt(readNbt(bytes).root);
+    const [block] = commandBlocksOf(data);
+    expect(block?.command).toBe(gameStartCommand(game));
+
+    const area = new LocalWorldSource({ files, target, seed: 3, logLimit: 10_000 });
+    const corner = { x: 12, y: 1, z: 12 };
+    const at = (pos: readonly number[]): BlockPos => ({
+      x: corner.x + (pos[0] as number),
+      y: corner.y + (pos[1] as number),
+      z: corner.z + (pos[2] as number),
+    });
+    for (const [x, y, z, index] of data.blocks) {
+      const state = parseTraceState((data.palette[index] as string).replace(/^minecraft:/, ''));
+      if (state !== null && state.name !== 'minecraft:air') area.world.set(at([x, y, z]), state);
+    }
+    for (const entity of data.block_entities ?? []) {
+      area.world.setBlockEntity(at(entity.pos), parseSnbt(entity.nbt) as JsonObject);
+    }
+    for (let i = 0; i < 3; i++) area.tick();
+    const state = () =>
+      area.functions.state.objectives.get('demo.msm_game')?.scores.get('#arena.state');
+    expect(state() ?? 0).toBe(0);
+    area.act({ type: 'use', pos: at([1, 1, 1]), face: 'up', hit: { x: 0.5, y: 0.1, z: 0.5 } });
+    for (let i = 0; i < 3; i++) area.tick();
+    expect(state(), target.mcVersion).toBe(1);
+    expect(area.lines.some((line) => line.text.includes('Arena starts in 5 seconds.'))).toBe(true);
+  }, 60_000);
+});
