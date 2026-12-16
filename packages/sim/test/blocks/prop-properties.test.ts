@@ -7,9 +7,9 @@
 import type { PreviewFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { LocalWorldSource, rowProperties } from '../../src/index.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { previewFactsOf, targetsWith, targetsWithout } from '../targets-with.js';
 
-const targets = await builtInTargets();
+const targets = await targetsWith(previewFactsOf);
 
 describe.each(targets.map((target) => [target.id, target] as const))('on %s', (_id, target) => {
   let facts: PreviewFacts;
@@ -66,3 +66,20 @@ describe.each(targets.map((target) => [target.id, target] as const))('on %s', (_
     expect(s.world.get({ x: 1, y: 1, z: 1 })?.properties.level).toBe('7');
   });
 });
+
+// B1375c: a target that leaves the preview facts out (ADR 0158 D9) has no rows to read, so a prop
+// keeps only what its block state file lists, as an area before the facts arrive does.
+describe.each((await targetsWithout(previewFactsOf)).map((target) => [target.id, target] as const))(
+  'on %s, which has no preview facts',
+  (_id, target) => {
+    it('keeps a prop with no measured properties', () => {
+      const s = new LocalWorldSource({ files: new Map(), target, seed: 1, logLimit: 100 });
+      s.functions.runLine('setblock ~1 ~1 ~1 minecraft:light[level=7]', {
+        as: null,
+        at: { x: 0, y: 0, z: 0 },
+        quiet: true,
+      });
+      expect(s.world.get({ x: 1, y: 1, z: 1 })?.properties.level).toBeUndefined();
+    });
+  },
+);

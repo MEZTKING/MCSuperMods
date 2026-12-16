@@ -18,7 +18,8 @@ import {
   remainderByRule,
   specialFor,
 } from '../../src/index.js';
-import { builtInTargets, lowerFixture } from '../lower-fixture.js';
+import { lowerFixture } from '../lower-fixture.js';
+import { previewFactsOf, targetsWith } from '../targets-with.js';
 import { spikeResult, vanillaFromJar } from './helpers.js';
 
 /** Each grid's width and height, as the spike laid it (its `Screens.java`). */
@@ -122,7 +123,7 @@ let targets: readonly Target[] = [];
 const sampleMod = new Map<string, SimFiles>();
 
 beforeAll(async () => {
-  targets = await builtInTargets();
+  targets = await targetsWith(previewFactsOf);
   for (const target of targets)
     sampleMod.set(target.id, (await lowerFixture('sample-mod', target)).files);
 }, 120_000);

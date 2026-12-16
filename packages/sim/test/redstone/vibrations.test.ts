@@ -16,14 +16,14 @@ import { MobSteps } from '../../src/sounds/mobs.js';
 import { StepSounds } from '../../src/sounds/steps.js';
 import type { BlockPos, BlockState, EntitySnapshot } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 import { loadB1076Cases, playB1076Case } from './b1076.js';
 import { VIBRATIONS_B1076_IGNORED } from './not-matched/vibrations.js';
 
 let targets: { id: string; facts: RedstoneFacts }[] = [];
 
 beforeAll(async () => {
-  targets = (await builtInTargets()).map((one: Target) => ({
+  targets = (await targetsWith(redstoneOf)).map((one: Target) => ({
     id: one.id,
     facts: one.redstone as RedstoneFacts,
   }));

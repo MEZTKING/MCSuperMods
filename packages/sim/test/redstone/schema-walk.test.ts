@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import type { RedstoneFacts, RedstonePartFamily, Target } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import { PART_COVERAGE, PARTS, RedstoneFactsIndex } from '../../src/redstone/index.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 
 /**
  * How the engine treats each fact outside `parts`: `read` (the engine reads the number or list;
@@ -218,7 +218,7 @@ function engineSource(): string {
 
 describe('redstone schema walk', () => {
   it('handles or says every part family, block and property of each target', async () => {
-    for (const target of await builtInTargets()) {
+    for (const target of await targetsWith(redstoneOf)) {
       const facts = (target as Target).redstone as RedstoneFacts;
       const index = new RedstoneFactsIndex(facts);
       for (const [family, part] of Object.entries(facts.parts) as [
@@ -241,7 +241,7 @@ describe('redstone schema walk', () => {
 
   it('reads, carries out or says every other redstone fact of each target', async () => {
     const source = engineSource();
-    for (const target of await builtInTargets()) {
+    for (const target of await targetsWith(redstoneOf)) {
       const facts = (target as Target).redstone as RedstoneFacts;
       for (const path of leaves(facts)) {
         const treatment = FACTS[path];

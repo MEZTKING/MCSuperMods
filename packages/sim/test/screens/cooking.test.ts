@@ -9,7 +9,8 @@ import type { Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { SimFiles } from '../../src/index.js';
 import { containerItems, machineCooker, vanillaCooker } from '../../src/index.js';
-import { builtInTargets, lowerFixture } from '../lower-fixture.js';
+import { lowerFixture } from '../lower-fixture.js';
+import { previewFactsOf, targetsWith } from '../targets-with.js';
 import { screenArea, shown, spikeResult, vanillaFromJar } from './helpers.js';
 
 /** Each case's block, input and fuel, as the spike set them (its `Screens.java`). */
@@ -48,7 +49,7 @@ let targets: readonly Target[] = [];
 const machines = new Map<string, SimFiles>();
 
 beforeAll(async () => {
-  targets = await builtInTargets();
+  targets = await targetsWith(previewFactsOf);
   for (const target of targets) {
     machines.set(target.id, (await lowerFixture('sample-machines', target)).files);
   }

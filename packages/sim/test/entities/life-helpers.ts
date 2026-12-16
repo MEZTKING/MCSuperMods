@@ -16,7 +16,8 @@ import {
   type VanillaStateFacts,
 } from '../../src/index.js';
 import { FAKE_TARGET, testFiles, testLog } from '../blocks/helpers.js';
-import { builtInTargets, lowerFixture } from '../lower-fixture.js';
+import { lowerFixture } from '../lower-fixture.js';
+import { previewFactsOf, targetsWith } from '../targets-with.js';
 import { mob, mobFiles, onFloor } from './helpers.js';
 
 /** One built-in target, its measured facts and the sample mod's lowered files. */
@@ -29,14 +30,15 @@ export interface LifeTarget {
 
 let loaded: Promise<readonly LifeTarget[]> | undefined;
 
-/** The built-in targets with their facts and the sample mod, loaded once a test file. */
+/** The built-in targets with preview facts, those facts and the sample mod, loaded once a test file. */
 export function lifeTargets(): Promise<readonly LifeTarget[]> {
   loaded ??= (async () => {
     const out: LifeTarget[] = [];
-    for (const target of await builtInTargets()) {
+    // B1375c: the targets with preview facts (an older target leaves them out, ADR 0158 D9).
+    for (const target of await targetsWith(previewFactsOf)) {
       const load = (target as Target & { loadPreviewFacts?: () => Promise<PreviewFacts> })
         .loadPreviewFacts;
-      if (load === undefined) throw new Error(`${target.id} has no preview facts`);
+      if (load === undefined) continue;
       const facts = await load.call(target);
       const lowered = await lowerFixture('sample-mod', target);
       const items = new Map(

@@ -13,7 +13,8 @@ import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import { RedstoneFactsIndex } from '../../src/redstone/index.js';
 import type { BlockState } from '../../src/types.js';
-import { builtInTargets, REPO_ROOT } from '../lower-fixture.js';
+import { REPO_ROOT } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 
 type Outcome = 'moves' | 'breaks' | 'stays' | 'stays (pops)' | 'air' | 'unplaced';
 
@@ -35,7 +36,7 @@ const AS_SWEEP: Readonly<Record<string, Outcome>> = { pops: 'stays (pops)' };
 
 describe('the registry sweep (ADR 0138 D9)', () => {
   it('gives every vanilla block of each target its measured push, pull and slime pull', async () => {
-    for (const target of await builtInTargets()) {
+    for (const target of await targetsWith(redstoneOf)) {
       const facts = (target as Target).redstone as RedstoneFacts;
       const index = new RedstoneFactsIndex(facts);
       const sweep = sweepFile(target.id, 'push-sweep.json');
@@ -85,7 +86,7 @@ describe('the registry sweep (ADR 0138 D9)', () => {
   });
 
   it('gives every project block type its measured outcomes', async () => {
-    for (const target of await builtInTargets()) {
+    for (const target of await targetsWith(redstoneOf)) {
       const facts = (target as Target).redstone as RedstoneFacts;
       const index = new RedstoneFactsIndex(facts);
       const measured = sweepFile(target.id, 'push-sweep-project.json').blocks;
@@ -119,7 +120,7 @@ describe('the registry sweep (ADR 0138 D9)', () => {
   });
 
   it('keeps an extended piston in place, whatever the sweep says of the default state', async () => {
-    for (const target of await builtInTargets()) {
+    for (const target of await targetsWith(redstoneOf)) {
       const index = new RedstoneFactsIndex((target as Target).redstone as RedstoneFacts);
       for (const name of ['minecraft:piston', 'minecraft:sticky_piston']) {
         expect(index.pistonTreats({ name, properties: { extended: 'false' } })).toBe('moves');

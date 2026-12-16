@@ -13,10 +13,12 @@ import {
   perfLimits,
   readPerformance,
 } from '../../src/index.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { targetsWith, targetsWithout } from '../targets-with.js';
 import { files, loads, NO_DEFAULTS, ticks, WITH_DEFAULTS } from './made-up.js';
 
-const targets = await builtInTargets();
+// B1375c: the limits come from the game rule defaults, which an older target leaves out.
+const gameRuleDefaultsOf = (target: Target): unknown => target.gameRules?.defaults;
+const targets = await targetsWith(gameRuleDefaultsOf);
 
 function found(
   entries: Readonly<Record<string, string | object>>,
@@ -43,6 +45,17 @@ describe('limits', () => {
     const entries = { ...ticks('ns:t'), 'ns:t': 'fill 0 0 0 99 99 99 stone' };
     expect(found(entries, 'perf.big-fill', NO_DEFAULTS)).toEqual([]);
     expect(found(entries, 'perf.big-fill')).toHaveLength(1);
+  });
+
+  it('are known only in Minecraft on a built-in target without defaults (B1375c)', async () => {
+    const entries = files({ 'ns:t': 'fill 0 0 0 99 99 99 stone' });
+    for (const target of await targetsWithout(gameRuleDefaultsOf)) {
+      expect(perfLimits(target).unknown, target.id).toEqual([
+        BLOCK_MODIFICATIONS_RULE,
+        MAX_SEQUENCE_RULE,
+      ]);
+      expect(readPerformance(entries, target).findings.map((one) => one.id)).toEqual([]);
+    }
   });
 
   it('read a real target the same as the made-up one', () => {

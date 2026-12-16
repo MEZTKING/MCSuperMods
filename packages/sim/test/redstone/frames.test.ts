@@ -16,7 +16,7 @@ import {
 } from '../../src/redstone/index.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 import {
   B1076_SUBJECTS,
   B1076_TARGETS,
@@ -28,7 +28,7 @@ import { turnCase } from './harness.js';
 
 let targets: readonly { id: string; facts: RedstoneFacts }[] = [];
 beforeAll(async () => {
-  targets = ((await builtInTargets()) as Target[]).map((target) => ({
+  targets = ((await targetsWith(redstoneOf)) as Target[]).map((target) => ({
     id: target.id,
     facts: target.redstone as RedstoneFacts,
   }));

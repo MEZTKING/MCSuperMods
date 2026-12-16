@@ -12,12 +12,12 @@ import { LocalWorldSource, RedstoneFlow, RedstoneThings, Vibrations } from '../.
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { FAKE_TARGET } from '../blocks/helpers.js';
 import { EV, evFiles } from '../events/helpers.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith, targetsWithout } from '../targets-with.js';
 
 let targets: { id: string; redstone: RedstoneFacts }[] = [];
 
 beforeAll(async () => {
-  targets = (await builtInTargets()).map((one: Target) => ({
+  targets = (await targetsWith(redstoneOf)).map((one: Target) => ({
     id: one.id,
     redstone: one.redstone as RedstoneFacts,
   }));
@@ -120,6 +120,18 @@ describe('redstone in Try it', () => {
     area.act({ type: 'use', pos: at(2, 0, 4), face: 'up', hit: { x: 0.5, y: 0.1, z: 0.5 } });
     ticks(area, 3);
     expect(lit(area, at(8, 0, 4))).not.toBe('true');
+  });
+
+  it('runs nothing on a built-in target that leaves the redstone facts out (B1375c)', async () => {
+    for (const target of await targetsWithout(redstoneOf)) {
+      const files = evFiles({ [`msm/${EV}/block/emitter.json`]: EMITTER });
+      const area = new LocalWorldSource({ files, target, seed: 3, logLimit: 100_000 });
+      leverLine(area);
+      area.tick();
+      area.act({ type: 'use', pos: at(2, 0, 4), face: 'up', hit: { x: 0.5, y: 0.1, z: 0.5 } });
+      ticks(area, 3);
+      expect(lit(area, at(8, 0, 4)), target.id).not.toBe('true');
+    }
   });
 
   it('lights a lamp with the Power tool through the engine', () => {

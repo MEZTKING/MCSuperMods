@@ -7,7 +7,7 @@ import type { PreviewFacts, RedstoneFacts, Target } from '@msm/plugin-api';
 import { type BlockPos, type BlockState, LocalWorldSource } from '../../src/index.js';
 import { FAKE_TARGET } from '../blocks/helpers.js';
 import { evFiles } from '../events/helpers.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { previewFactsOf, targetsWith } from '../targets-with.js';
 
 /** One built-in target with its measured facts. */
 export interface TargetWithFacts {
@@ -18,14 +18,15 @@ export interface TargetWithFacts {
 
 let loaded: Promise<readonly TargetWithFacts[]> | undefined;
 
-/** The built-in targets and their facts, loaded once for the test file. */
+/** The built-in targets with preview facts and their facts, loaded once for the test file. */
 export function targetsWithFacts(): Promise<readonly TargetWithFacts[]> {
   loaded ??= (async () => {
     const out: TargetWithFacts[] = [];
-    for (const target of await builtInTargets()) {
+    // B1375c: the targets with preview facts (an older target leaves them out, ADR 0158 D9).
+    for (const target of await targetsWith(previewFactsOf)) {
       const load = (target as Target & { loadPreviewFacts?: () => Promise<PreviewFacts> })
         .loadPreviewFacts;
-      if (load === undefined) throw new Error(`${target.id} has no preview facts`);
+      if (load === undefined) continue;
       out.push({
         id: target.id,
         redstone: target.redstone as RedstoneFacts,

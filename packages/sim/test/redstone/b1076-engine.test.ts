@@ -10,7 +10,7 @@
 
 import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 import { type B1076Case, type B1076Subject, loadB1076Cases, playB1076Case } from './b1076.js';
 import { type PlayResult, turnCase } from './harness.js';
 import { PISTONS_B1076, PISTONS_B1076_ON } from './not-matched/pistons.js';
@@ -40,7 +40,7 @@ const TURNED = new Set(['command_lever']);
 
 let targets: readonly { id: string; facts: RedstoneFacts }[] = [];
 beforeAll(async () => {
-  targets = ((await builtInTargets()) as Target[]).map((target) => ({
+  targets = ((await targetsWith(redstoneOf)) as Target[]).map((target) => ({
     id: target.id,
     facts: target.redstone as RedstoneFacts,
   }));

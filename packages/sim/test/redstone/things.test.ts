@@ -14,14 +14,14 @@ import { ARROW_DRAG, ITEM_DRAG, targetStrength } from '../../src/redstone/things
 import type { RedstoneThingSummon } from '../../src/redstone/types.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 import { loadB1076Cases, playB1076Case } from './b1076.js';
 import { THINGS_B1076_IGNORED, THINGS_B1076_UNTIL } from './not-matched/things.js';
 
 let targets: { id: string; facts: RedstoneFacts }[] = [];
 
 beforeAll(async () => {
-  targets = (await builtInTargets()).map((one: Target) => ({
+  targets = (await targetsWith(redstoneOf)).map((one: Target) => ({
     id: one.id,
     facts: one.redstone as RedstoneFacts,
   }));

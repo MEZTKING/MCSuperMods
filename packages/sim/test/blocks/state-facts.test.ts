@@ -118,8 +118,8 @@ describe('state facts (B1160)', () => {
 
 describe("the targets' measured facts (B1158)", () => {
   it('reads oak stairs on every state and the honey block once a target has them', async () => {
-    const { builtInTargets } = await import('../lower-fixture.js');
-    for (const target of await builtInTargets()) {
+    const { previewFactsOf, targetsWith } = await import('../targets-with.js');
+    for (const target of await targetsWith(previewFactsOf)) {
       const load = (target as { loadPreviewFacts?: () => Promise<PreviewFacts> }).loadPreviewFacts;
       expect(load, target.id).toBeDefined();
       if (load === undefined) continue;

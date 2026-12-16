@@ -30,7 +30,7 @@ import {
 import type { RedstoneChangeCause, RedstoneFrameFacing } from '../../src/redstone/types.js';
 import type { BlockPos, BlockState, Vec3 } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 
 const RESULTS = new URL('../../../../docs/reference/spikes/b1184/results/', import.meta.url);
 
@@ -56,7 +56,7 @@ interface ProbeCase {
   variants: ProbeVariant[];
 }
 
-const targets: readonly Target[] = await builtInTargets();
+const targets: readonly Target[] = await targetsWith(redstoneOf);
 
 async function cases(id: string, file: string): Promise<ProbeCase[]> {
   const text = await readFile(new URL(`${id}/${file}`, RESULTS), 'utf8');

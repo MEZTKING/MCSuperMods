@@ -15,7 +15,7 @@ import {
   type TabNode,
 } from '../../src/index.js';
 import { element, lowerGames } from '../games/lower-games.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { targetsWith, targetsWithout } from '../targets-with.js';
 
 const STORY = element('msm:story', 'demo:tale', {
   name: 'The tale',
@@ -52,7 +52,8 @@ let targets: readonly Target[] = [];
 const filesByTarget = new Map<string, SimFiles>();
 
 beforeAll(async () => {
-  targets = await builtInTargets();
+  // B1375c: a story lowers by the target's data forms (an older target leaves them out).
+  targets = await targetsWith((target) => target.dataForms);
   for (const target of targets) filesByTarget.set(target.id, await lowerGames([STORY], target));
 }, 60_000);
 
@@ -181,5 +182,13 @@ describe('what the advancements screen shows (K30)', () => {
       'd',
       'e',
     ]);
+  });
+});
+
+describe('a target without data forms (B1375c)', () => {
+  it('refuses to lower a story, in words', async () => {
+    for (const target of await targetsWithout((one) => one.dataForms)) {
+      await expect(lowerGames([STORY], target), target.id).rejects.toThrow(/has no data form "/);
+    }
   });
 });

@@ -15,7 +15,7 @@ import { createRedstoneEngine, RedstoneFactsIndex } from '../../src/redstone/ind
 import type { RedstoneEngine } from '../../src/redstone/types.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 import { type B1076Case, loadB1076Cases, playB1076Case } from './b1076.js';
 import { type PlayResult, turnCase } from './harness.js';
 
@@ -33,7 +33,7 @@ const NINE = [
 
 let targets: readonly { id: string; facts: RedstoneFacts }[] = [];
 beforeAll(async () => {
-  targets = ((await builtInTargets()) as Target[]).map((target) => ({
+  targets = ((await targetsWith(redstoneOf)) as Target[]).map((target) => ({
     id: target.id,
     facts: target.redstone as RedstoneFacts,
   }));

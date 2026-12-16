@@ -26,12 +26,12 @@ import { diodeTickPriority } from '../../src/redstone/parts/repeater.js';
 import type { RedstoneChangeCause } from '../../src/redstone/types.js';
 import type { BlockPos, BlockState } from '../../src/types.js';
 import { SimWorld } from '../../src/world/sim-world.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 
 let targets: { id: string; facts: RedstoneFacts }[] = [];
 
 beforeAll(async () => {
-  targets = (await builtInTargets()).map((one: Target) => ({
+  targets = (await targetsWith(redstoneOf)).map((one: Target) => ({
     id: one.id,
     facts: one.redstone as RedstoneFacts,
   }));

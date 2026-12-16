@@ -11,12 +11,12 @@ import { partPlacement } from '../../src/redstone/placement.js';
 import type { BlockPos, Face } from '../../src/types.js';
 import { FAKE_TARGET } from '../blocks/helpers.js';
 import { evFiles } from '../events/helpers.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 
 let targets: { id: string; redstone: RedstoneFacts }[] = [];
 
 beforeAll(async () => {
-  targets = (await builtInTargets()).map((one: Target) => ({
+  targets = (await targetsWith(redstoneOf)).map((one: Target) => ({
     id: one.id,
     redstone: one.redstone as RedstoneFacts,
   }));

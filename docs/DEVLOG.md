@@ -23224,3 +23224,19 @@ Next
   - others named in the report.
 - The client GameTests after vehicles.
 - CI's 1.21.11 leg run on the merged branch.
+## 2026-12-16 — executor — B1375c: sim and interop tests scoped to the facts they test; the open cases listed
+
+**What**
+- `@msm/sim`'s tests of a fact 1.21.11 leaves out by design (ADR 0158 D9) now run on the targets that have it, chosen by the fact's presence with `targetsWith` and `targetsWithout` in the new `packages/sim/test/targets-with.ts`: redstone (nineteen redstone files), preview facts (prop properties, state facts, light layouts, the screens' clicks, cooking and crafting, and the helpers `player/facts-world.ts` and `entities/life-helpers.ts`), data forms (the story and the games lines) and game rule defaults (the performance limits).
+- Four files that failed at load run again on 26.3 and 26.4: `entities/life.test.ts`, `entities/life-source.test.ts`, `player/movement.test.ts`, `blocks/part-shapes.test.ts`; `advancements/story.test.ts` no longer fails in its `beforeAll`.
+- New tests of what a built-in target without the fact does today: no redstone runs (a lever line leaves the lamp dark), a prop keeps no measured properties, a story is refused in words for want of a data form, and the performance limits are known only in Minecraft with no big-fill finding.
+- `docs/reference/older-versions-open-tests.md` "Added by B1375c (sim, interop)": 17 open cases (B1377 2, B1382 8 with four suites and interop's one, B1383 1, reserve B1390 6).
+- Failures before and after: sim 123 failed tests and 2 files failing at load and 7 failing suites, to 12 failed tests and 4 failing suites (49 more tests pass; no 26.3 or 26.4 case changed or vanished; only 1.21.11 cases left the run). Interop 1 failed, unchanged (B1382).
+
+**Decisions**
+- No source change in `packages/sim/src`: every 1.21.11 failure was a test reading a fact the target leaves out; the code already refuses or defaults (the idle redstone engine, `NO_STATE_FACTS`, the games plugin's data form refusal, `perfLimits`' unknown list).
+- The live views parity expectations are B1383's (the parity GameTest on 1.21.11); the loot and predicate engines' 1.21 type names are listed under reserve B1390.
+
+**Next**
+- `packages/sim/test/light/layouts.test.ts`' first test now checks the spike results of each target with facts, not that every target has facts.
+- `@msm/ai`, `@msm/core`, `@msm/search` and `@msm/buildings` were not run against 1.21.11 in this brief.

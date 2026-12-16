@@ -19,9 +19,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import type { PreviewFacts, RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { type DispenseHost, readDispenseBook } from '../src/redstone/dispense.js';
-import { builtInTargets, REPO_ROOT } from './lower-fixture.js';
+import { REPO_ROOT } from './lower-fixture.js';
 import { type PlayResult, playCase, type SpikeCase, type SpikeStep } from './redstone/harness.js';
 import { NOT_MATCHED, NOT_MATCHED_ON } from './redstone/not-matched/index.js';
+import { redstoneOf, targetsWith } from './targets-with.js';
 
 type Pos3 = readonly [number, number, number];
 
@@ -159,7 +160,7 @@ describe('the redstone parity fixture through the signal engine (B909)', () => {
   let targets: readonly Target[] = [];
   const previews = new Map<string, PreviewFacts | undefined>();
   beforeAll(async () => {
-    targets = await builtInTargets();
+    targets = await targetsWith(redstoneOf);
     // Item frames by hand and their check read the lazy preview facts (B1186; R41 to R45).
     for (const target of targets) previews.set(target.id, await target.loadPreviewFacts?.());
   });

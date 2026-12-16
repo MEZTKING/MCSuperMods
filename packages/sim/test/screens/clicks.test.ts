@@ -10,12 +10,12 @@ import type { RedstoneFacts, Target } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { BlockPos, ScreenClick } from '../../src/index.js';
 import { containerItems, RedstoneEngineImpl, ScreenInventories } from '../../src/index.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { previewFactsOf, targetsWith } from '../targets-with.js';
 import { screenArea, shown } from './helpers.js';
 
 let targets: readonly Target[] = [];
 beforeAll(async () => {
-  targets = await builtInTargets();
+  targets = await targetsWith(previewFactsOf);
 });
 
 const left = (slot: number | 'result', where: 'screen' | 'hotbar' = 'screen'): ScreenClick => ({

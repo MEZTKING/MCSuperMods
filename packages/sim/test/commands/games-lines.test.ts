@@ -11,7 +11,8 @@ import { pathToFileURL } from 'node:url';
 import type { Element, OutputFile, Target } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import { LocalWorldSource, lineSupport } from '../../src/index.js';
-import { builtInTargets, REPO_ROOT } from '../lower-fixture.js';
+import { REPO_ROOT } from '../lower-fixture.js';
+import { targetsWith } from '../targets-with.js';
 
 interface Sample {
   readonly name: string;
@@ -39,7 +40,9 @@ const b726 = await load<{
   expandedSamples(pieces: readonly Sample[]): Element[];
 }>('test/game/mechanics/samples-b726.ts');
 
-const targets = await builtInTargets();
+// B1375c: the samples' kill pairs and stories lower by the target's data forms (ADR 0132), which
+// an older target leaves out; the games plugin's tests check its refusal there.
+const targets = await targetsWith((target) => target.dataForms);
 
 /** Every element the samples lower: the games, the kits and the pieces they name. */
 function sampleElements(): Element[] {

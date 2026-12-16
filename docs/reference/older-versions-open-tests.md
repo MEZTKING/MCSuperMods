@@ -2064,3 +2064,85 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 | worldgen templates for mc-1.21.11 block_state_provider validates and lowers cleanly | writes `block_state_provider`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | worldgen templates for mc-1.21.11 material_condition validates and lowers cleanly | writes `material_condition`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
 | worldgen templates for mc-1.21.11 material_rule validates and lowers cleanly | writes `material_rule`, a folder 1.21.11 lacks: refused in words through `dataSince`, and its template offered only where the folder exists |
+
+## Added by B1375c (sim, interop)
+
+B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B1375b had not. The tests of a fact 1.21.11 leaves out by design (redstone, preview facts, data forms, game rule defaults) now run on the targets that have it, chosen with `packages/sim/test/targets-with.ts`. The cases below stay failing until the brief named lands. A "suite" row is a `describe` whose `beforeAll` fails: its tests are reported as skipped, and the suite fails.
+
+| Brief | Open | By package |
+|---|---:|---|
+| B1377 | 2 | `@msm/sim` 2 |
+| B1382 | 8 | `@msm/sim` 3 tests and 4 suites, `@msm/interop` 1 |
+| B1383 | 1 | `@msm/sim` 1 |
+| reserve B1390 | 6 | `@msm/sim` 6 |
+| All | 17 | |
+
+### B1377, the 1.21.11 formats and the lowered files
+
+#### `@msm/sim`, `packages/sim/test/blocks/sample-mod.test.ts` (2)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| sample-mod on mc-1.21.11 reads every block definition, none as a prop, saying nothing | five sample-mod blocks with a compost chance fail to lower (`items.compostProviders` left out): the lowering throws instead of dropping it or refusing it with a sentence, so 28 of the 30 definitions are read |
+| sample-mod on mc-1.21.11 knows the types of the Wood, Stone and Crop sets | the same: the maple sapling and leaves are not lowered, so their types are unknown |
+
+### B1382, Fabric mods on 1.21.11
+
+#### `@msm/sim`, `fixtures/sim-parity/lower.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| mod/<target> holds the lowered fixture project | `fabric` left out: `sim_parity:mod` cannot become `fabric.mod.json` |
+
+#### `@msm/sim`, `packages/sim/test/blocks/sample-mod.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| sample-mod on mc-1.21.11 lowers without errors | `fabric` left out (`msm_sample_mod:mod`); also five compost chances (B1377) |
+
+#### `@msm/sim`, `packages/sim/test/entities/sample-creatures.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| sample-creatures on mc-1.21.11 lowers without errors and reads every mob, saying nothing | `fabric` left out: `msm_sample_creatures:mod` cannot become `fabric.mod.json` |
+
+#### `@msm/sim`, suites (4)
+
+| Suite | Why it fails on 1.21.11 today |
+|---|---|
+| `packages/sim/test/sim-parity.test.ts` > sim parity on mc-1.21.11 (163 tests skipped) | `fabric` left out: the `sim-parity` fixture's mod does not lower |
+| `packages/sim/test/blocks/types2.test.ts` > sample-vanilla-blocks on mc-1.21.11 (20 tests skipped) | `fabric` left out, and `rules.no-scripts`: some rules need a script, and 1.21.11 has no script runtime in MSM until the runtime is there |
+| `packages/sim/test/blocks/types3.test.ts` > vanilla parity 3 on mc-1.21.11 (13 tests skipped) | `fabric` left out: the `sim-parity` fixture's mod does not lower |
+| `packages/sim/test/blocks/vanilla-rules.test.ts` > block rules in Try it on mc-1.21.11 (10 tests skipped) | `fabric` left out: the `sim-parity` fixture's mod does not lower |
+
+#### `@msm/interop`, `packages/interop/test/modrinth/publish.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| modrinthProjectOfUrl reads the project of each target’s Fabric API and GeckoLib addresses | `fabric` left out: 1.21.11 has no `fabric.apiModrinth` address yet |
+
+### B1383, parity on 1.21.11
+
+#### `@msm/sim`, `packages/sim/test/live-views-parity.test.ts` (1)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| has expectations for every built-in target | `fixtures/live-views/expectations.json` has no 1.21.11 section: the parity GameTest `LiveViewsDataParityTest` has not been run on 1.21.11 |
+
+### Reserve B1390, Try it on 1.21.11
+
+#### `@msm/sim`, `packages/sim/test/loot/schema-walk.test.ts` (3)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| the loot type lists of mc-1.21.11 has a fidelity for every loot function type, and no other | the loot engine knows 26.x's function types; 1.21.11 lists `reference` and lacks `set_random_dyes` and `set_random_potion` |
+| the loot type lists of mc-1.21.11 has a fidelity for every enchantment provider and number type | 1.21.11 has `loot_number_provider_type`, not 26.x's `context_int_provider_type` and `context_float_provider_type` |
+| the loot type lists of mc-1.21.11 runs every function type, or names it | the 1.21 function `reference` is neither run nor named |
+
+#### `@msm/sim`, `packages/sim/test/predicates/schema-walk.test.ts` (3)
+
+| Test | Why it fails on 1.21.11 today |
+|---|---|
+| the type lists of mc-1.21.11 has every condition type handled or said | the test asks for at least 20 condition types, 26.x's count; 1.21.11 lists 19, with `block_state_property`, `reference` and `value_check` where 26.x has others |
+| the type lists of mc-1.21.11 has every whole and decimal number type handled or said | 1.21.11 has no `context_int_provider_type` or `context_float_provider_type` list |
+| the type lists of mc-1.21.11 handles no condition type the target does not list | the engine handles `match_block`, `int_value_check` and `float_value_check`, which 1.21.11 lacks |

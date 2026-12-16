@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { rowProperties } from '../../src/blocks/state-facts.js';
 import { frameBoxInCell, RedstoneFactsIndex } from '../../src/redstone/index.js';
 import type { BlockState, Face } from '../../src/types.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { redstoneOf, targetsWith } from '../targets-with.js';
 
 const RESULTS = new URL('../../../../docs/reference/spikes/b1184/results/', import.meta.url);
 
@@ -28,7 +28,7 @@ interface Sweep {
 }
 
 // Loaded before the cases are collected, so each target gets its own case.
-const targets: readonly Target[] = await builtInTargets();
+const targets: readonly Target[] = await targetsWith(redstoneOf);
 
 function targetOf(id: string): Target {
   const found = targets.find((one) => one.id === id);

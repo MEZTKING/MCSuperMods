@@ -12,7 +12,7 @@ import {
   VanillaLight,
   type VanillaStateFacts,
 } from '../../src/index.js';
-import { builtInTargets } from '../lower-fixture.js';
+import { previewFactsOf, targetsWith } from '../targets-with.js';
 import {
   type LayoutWorld,
   layoutWorld,
@@ -75,12 +75,13 @@ function lampLine(layout: LayoutWorld, light: VanillaLight): string {
 }
 
 describe('the light layouts of B1156 (TQ3) on both targets', async () => {
-  const targets = (await builtInTargets()).filter(
-    (target) => (target as { loadPreviewFacts?: unknown }).loadPreviewFacts !== undefined,
-  );
+  // B1375c: the targets with preview facts (an older target leaves them out, ADR 0158 D9).
+  const targets = await targetsWith(previewFactsOf);
 
-  it('has every target with its facts and its spike results', async () => {
-    expect(targets.length).toBe((await builtInTargets()).length);
+  it('has every target with its facts and its spike results', () => {
+    for (const target of targets) {
+      expect(Object.keys(readSpikeLight(target.id).builds).length, target.id).toBeGreaterThan(0);
+    }
     expect(targets.length).toBeGreaterThanOrEqual(2);
   });
 

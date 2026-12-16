@@ -6,12 +6,13 @@
 import type { PreviewFacts, Target } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import { LocalWorldSource } from '../../src/index.js';
-import { builtInTargets, lowerFixture } from '../lower-fixture.js';
+import { lowerFixture } from '../lower-fixture.js';
+import { previewFactsOf, targetsWith } from '../targets-with.js';
 
 const ARCHER = 'msm_sample_creatures:archer';
 
 const targets = await Promise.all(
-  (await builtInTargets()).map(async (target) => ({
+  (await targetsWith(previewFactsOf)).map(async (target) => ({
     target,
     facts: await (
       target as Target & { loadPreviewFacts: () => Promise<PreviewFacts> }
