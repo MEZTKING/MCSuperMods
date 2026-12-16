@@ -1728,12 +1728,102 @@ export const target: Target = {
     red: '#b02e26',
     black: '#1d1d21',
   },
-  // dataForms (ADR 0132; plugin API 1.27.0) left out (2026-12-16, B1375): the community game
-  // types' JSON was measured on 26.x servers only (B720, B740, B880), and 1.21.11's gated
-  // vanilla-mcdoc reads it differently (a condition keyed by `condition`, an advancement
-  // criterion's `entity` as a list of conditions or an entity predicate, entity predicates by
-  // field rather than by sub-predicate key). The kill pairs and stories that fill them refuse on
-  // this target until the forms are measured on a 1.21.11 server (verify at implementation).
+  // dataForms (ADR 0132; plugin API 1.27.0): the JSON the community game types write, measured
+  // by B1398 on 2026-12-16 on a vanilla 1.21.11 dedicated server (server jar SHA-1
+  // 64bb6d763bed0a9f1d632ec347938594144943ed, as the version manifest gives it;
+  // two stand-in players acting through the game's own protocol;
+  // `docs/reference/spikes/b1398/README.md`): every form loaded with no error and fired, and did
+  // not fire, as on 26.x. 1.21.11's shapes, not 26.x's: a condition keyed by `condition`, an
+  // advancement criterion's entity test a list of conditions, entity predicates by field
+  // (`type`, `type_specific` with its `type`, `nbt`, `location`, `team`) and a loot entry's
+  // `functions` keyed by `function`; `convertLowered` leaves each as it is. The projectile tag
+  // alone is in the current formats' spelling (`#minecraft:is_projectile`, as every lowered file
+  // is before `convertLowered`, where a bare id is a damage kind): the conversion gives the game
+  // `minecraft:is_projectile`, the form the server loaded (with `#` it refuses the file). 26.x's
+  // shapes on this server: the predicates and advancements do not load, `minecraft:team` is
+  // ignored (a hurt by anyone fires) and the head's `modifier` is ignored (a head with no
+  // owner). The dialog parts are 26.x's.
+  dataForms: {
+    entity_is_type: {
+      condition: 'minecraft:entity_properties',
+      entity: 'this',
+      predicate: { type: '<entity_type>' },
+    },
+    player_killed_entity: {
+      trigger: 'minecraft:player_killed_entity',
+      conditions: { entity: ['<entity_condition>'] },
+    },
+    consume_item_with_data: {
+      trigger: 'minecraft:consume_item',
+      conditions: {
+        item: { items: '<item>', predicates: { 'minecraft:custom_data': '<custom_data>' } },
+      },
+    },
+    player_head_of_this: {
+      type: 'minecraft:item',
+      name: 'minecraft:player_head',
+      functions: [{ function: 'minecraft:fill_player_head', entity: 'this' }],
+    },
+    player_has_advancement: {
+      condition: 'minecraft:entity_properties',
+      entity: 'this',
+      predicate: { type_specific: { type: 'minecraft:player', advancements: '<advancements>' } },
+    },
+    player_hurt_by_team: {
+      trigger: 'minecraft:entity_hurt_player',
+      conditions: { damage: { source_entity: { team: '<team>' } } },
+    },
+    player_killed_by_projectile: {
+      trigger: 'minecraft:player_killed_entity',
+      conditions: {
+        entity: ['<entity_condition>'],
+        killing_blow: { tags: [{ id: '#minecraft:is_projectile', expected: '<expected>' }] },
+      },
+    },
+    player_interacted_with_tagged: {
+      trigger: 'minecraft:player_interacted_with_entity',
+      conditions: {
+        player: ['<player_condition>'],
+        entity: [
+          {
+            condition: 'minecraft:entity_properties',
+            entity: 'this',
+            predicate: { nbt: '<entity_nbt>' },
+          },
+        ],
+      },
+    },
+    player_in_box: {
+      trigger: 'minecraft:location',
+      conditions: {
+        player: [
+          {
+            condition: 'minecraft:entity_properties',
+            entity: 'this',
+            predicate: {
+              type_specific: { type: 'minecraft:player', advancements: '<advancements>' },
+              location: { position: { x: '<x>', y: '<y>', z: '<z>' } },
+            },
+          },
+        ],
+      },
+    },
+    dialog_command_button: {
+      label: '<label>',
+      action: { type: 'minecraft:run_command', command: '<command>' },
+    },
+    dialog_choice_input: {
+      type: 'minecraft:single_option',
+      key: '<key>',
+      label: '<label>',
+      options: '<options>',
+    },
+    dialog_choice_option: { id: '<id>', display: '<display>' },
+    dialog_template_button: {
+      label: '<label>',
+      action: { type: 'minecraft:dynamic/run_command', template: '<template>' },
+    },
+  },
   // fabric (ADR 0158 D2, B1382). Read again 2026-12-16: meta.fabricmc.net
   // (`/v2/versions/loader/1.21.11`) lists Loader 0.20.1 as the stable loader for 1.21.11; Fabric
   // API 0.141.7+1.21.11 (2026-12-04) is the newest Modrinth build whose `game_versions` is

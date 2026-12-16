@@ -24,7 +24,7 @@ import { generatedIdsOf, type MechanicIds } from '../../../src/lowering/game/mec
 import { trackerGeneratedIds } from '../../../src/lowering/game/mechanics/tracker';
 import { lowerOn } from '../../on-target';
 import { projectIdsOf, textOf, toolsFor } from '../../pieces-support';
-import { wantsDataForms } from '../../targets-with';
+import { madeUpWithoutDataForms, wantsDataForms } from '../../targets-with';
 import { type GameSample, PIECES, sampleElement } from '../samples';
 import { MECHANIC_EXTRA_IDS, MECHANIC_SAMPLES } from './samples';
 
@@ -250,22 +250,26 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
 );
 
 describe.each(
-  builtInTargets
-    .filter((bundle) => bundle.target.dataForms === undefined)
-    .map((bundle) => [bundle.target.id, bundle] as const),
-)('the mechanics on %s, which has no data forms (ADR 0158 D9)', (_targetId, bundle) => {
-  it('refuses in words each sample game whose kill pairs need a data form', () => {
-    const refused = MECHANIC_SAMPLES.filter((sample) =>
-      wantsDataForms(() => mechanicFiles(sample, bundle)),
-    );
-    expect(refused.length).toBeGreaterThan(0);
-    for (const sample of refused) {
-      expect(() => mechanicFiles(sample, bundle), sample.name).toThrow(
-        /has no data form "[a-z_]+" \(plugin API 1\.27\.0\), so the game cannot be lowered for it/,
+  [
+    ...builtInTargets.filter((bundle) => bundle.target.dataForms === undefined),
+    madeUpWithoutDataForms(),
+  ].map((bundle) => [bundle.target.id, bundle] as const),
+)(
+  'the mechanics on %s without data forms (ADR 0158 D9; made up since B1398)',
+  (_targetId, bundle) => {
+    it('refuses in words each sample game whose kill pairs need a data form', () => {
+      const refused = MECHANIC_SAMPLES.filter((sample) =>
+        wantsDataForms(() => mechanicFiles(sample, bundle)),
       );
-    }
-  });
-});
+      expect(refused.length).toBeGreaterThan(0);
+      for (const sample of refused) {
+        expect(() => mechanicFiles(sample, bundle), sample.name).toThrow(
+          /has no data form "[a-z_]+" \(plugin API 1\.27\.0\), so the game cannot be lowered for it/,
+        );
+      }
+    });
+  },
+);
 
 describe('what the spike measured, in the lowered lines', () => {
   const [bundle] = builtInTargets;

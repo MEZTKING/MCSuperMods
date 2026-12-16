@@ -10,10 +10,9 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 |---|---:|---|
 | B1377c | 1 | `@msm/app` 1 |
 | B1384 | 10 | `@msm/app` 10 |
-| B1394 | 5 | `@msm/exporters` 5 |
-| All | 16 | |
+| All | 11 | |
 
-The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 59 more rows (a suite row counts once): B1377c 8, B1383 1, B1390 40, B1398 10.
+The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 49 more rows (a suite row counts once): B1377c 8, B1383 1, B1390 40.
 
 ## B1377, the 1.21.11 formats and the lowered files
 
@@ -85,19 +84,7 @@ None left (B1396, 2026-12-16).
 
 ## B1394, vanilla packs on 1.21.11 and the library
 
-The rows left here wait for the games' data forms measured on a 1.21.11 server: brief B1398 owns them.
-
-5 left (B1394, 2026-12-16): the rest pass, or moved to the brief that owns what still fails, with the reason in their rows.
-
-### `@msm/exporters`, `packages/exporters/test/sample-community-games.golden.test.ts` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample community games export (mc-1.21.11) duels exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): a fact measured on a 1.21.11 server for `packages/targets/mc-1.21.11/`, outside B1394's rows, so no B1394 change makes them pass; the plan names the brief (moved from B1377) |
-| sample community games export (mc-1.21.11) game-night exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): a fact measured on a 1.21.11 server for `packages/targets/mc-1.21.11/`, outside B1394's rows, so no B1394 change makes them pass; the plan names the brief (moved from B1377) |
-| sample community games export (mc-1.21.11) hide-and-seek exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): a fact measured on a 1.21.11 server for `packages/targets/mc-1.21.11/`, outside B1394's rows, so no B1394 change makes them pass; the plan names the brief (moved from B1377) |
-| sample community games export (mc-1.21.11) lifesteal exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): a fact measured on a 1.21.11 server for `packages/targets/mc-1.21.11/`, outside B1394's rows, so no B1394 change makes them pass; the plan names the brief (moved from B1377) |
-| sample community games export (mc-1.21.11) murder-mystery exports the vanilla data pack with no problem above info | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): a fact measured on a 1.21.11 server for `packages/targets/mc-1.21.11/`, outside B1394's rows, so no B1394 change makes them pass; the plan names the brief (moved from B1377) |
+None left (B1398, 2026-12-16): the five community games data pack rows pass with the games' data forms measured on a 1.21.11 server.
 
 ## B1377c, the converters' and the app's leftovers
 
@@ -155,9 +142,8 @@ B1382, 2026-12-16: the cases of B1382's lists (and of its rows in "Added by B137
 | Brief | Moved | By package |
 |---|---:|---|
 | B1377b | 8 | `@msm/app` 1, `@msm/exporters` 2, `@msm/plugin-rules` 5 |
-| The games' data forms on 1.21.11 (no brief named) | 10 | `@msm/exporters` 10 |
 | Reserve B1390 | 32 | `@msm/sim` 32 |
-| All | 50 | |
+| All | 40 | |
 
 ### B1377c, the lowering's leftovers and the app's element schemas
 
@@ -191,20 +177,7 @@ B1382, 2026-12-16: the cases of B1382's lists (and of its rows in "Added by B137
 
 ### B1398, the games' data forms measured on 1.21.11
 
-#### `@msm/exporters`, `packages/exporters/test/sample-community-games.golden.test.ts` (10)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample community games export (mc-1.21.11) duels content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) duels exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) game-night content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) game-night exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) hide-and-seek content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) hide-and-seek exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) lifesteal content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) lifesteal exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) murder-mystery content jar has the recorded SHA-256 in two time zones | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
-| sample community games export (mc-1.21.11) murder-mystery exports the content jar with the round functions and no msm definitions | the games need the target's `dataForms` (`entity_is_type`, `dialog_command_button`, `player_hurt_by_team`, `player_has_advancement`), left out of 1.21.11's facts (B1375): the content jar now exports on 1.21.11 (B1382), but its round functions name these forms; a fact measured on a 1.21.11 server, as the five vanilla data pack rows under B1394 (moved from B1382) |
+None left (B1398, 2026-12-16): the ten community games content jar and SHA-256 rows pass, with new 1.21.11 hashes.
 
 ### Reserve B1390, Try it on 1.21.11
 

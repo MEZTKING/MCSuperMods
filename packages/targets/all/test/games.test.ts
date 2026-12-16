@@ -1065,12 +1065,10 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         project: { advancement: ['msm:story/root', 'msm:story/talk'] },
       });
       const forms = target.dataForms;
-      if (target.support === 'older') {
-        // Measured on 26.x servers only, and 1.21.11 reads conditions differently (a list, keyed
-        // by `condition`): left out until measured there, so kill pairs and stories refuse.
-        expect(forms).toBeUndefined();
-        return;
-      }
+      // An older target's forms are in its own shapes (B1398 on 1.21.11: conditions keyed by
+      // `condition`, a criterion's entity test a list), so the 26.x-only checks below are not
+      // run there.
+      const older = target.support === 'older';
       expect(forms).toBeDefined();
       if (forms === undefined) return;
       const condition = fillJson(forms.entity_is_type, { entity_type: 'minecraft:player' });
@@ -1100,15 +1098,20 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         };
         expect(problemsOf('advancement', advancement), id).toEqual([]);
       }
-      // The one-condition form: a list where the game wants one condition is refused.
-      expect(
-        problemsOf('advancement', {
-          criteria: { c: fillJson(forms.player_killed_entity, { entity_condition: [condition] }) },
-        }),
-      ).not.toEqual([]);
+      // The one-condition form: a list where the game wants one condition is refused (26.x).
+      if (!older) {
+        expect(
+          problemsOf('advancement', {
+            criteria: {
+              c: fillJson(forms.player_killed_entity, { entity_condition: [condition] }),
+            },
+          }),
+        ).not.toEqual([]);
+      }
       // A loot table run by a command: the context set `command` until Mojang split it into
       // `command_modifier` and `command_predicate` (the 26.4 release, B826 section 6); the form
-      // is an item modifier's, so the modifier's set where the split has happened.
+      // is an item modifier's, so the modifier's set where the split has happened (1.21.11 lists
+      // no context key sets and has `command`, as B1398's server ran it).
       const contextSets =
         (
           (await readVendoredJson(bundle, 'mcmetaRegistries', nodeReadFile)) as Record<
@@ -1117,7 +1120,9 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
           >
         ).context_key_set ?? [];
       const lootTable: Json = {
-        type: contextSets.includes('command') ? 'minecraft:command' : 'minecraft:command_modifier',
+        type: contextSets.includes('command_modifier')
+          ? 'minecraft:command_modifier'
+          : 'minecraft:command',
         pools: [{ rolls: 1, entries: [forms.player_head_of_this] }],
       };
       expect(problemsOf('loot_table', lootTable)).toEqual([]);
@@ -1163,18 +1168,21 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
       }
       // The guard alone is a loot condition (a predicate file), as a step's own check.
       expect(problemsOf('predicate', guard)).toEqual([]);
-      // K32: the 26.x key is `type_specific/player`; the old `minecraft:player` is refused.
-      expect(
-        problemsOf('predicate', {
-          type: 'minecraft:entity_properties',
-          entity: 'this',
-          predicate: { 'minecraft:player': { advancements: { 'msm:story/root': true } } },
-        }),
-      ).not.toEqual([]);
-      // The projectile tag keeps its `#` (without it the pack does not load, K24).
+      // The projectile tag keeps its `#` (without it a 26.x pack does not load, K24; on 1.21.11
+      // the target's `convertLowered` writes it without, as B1398's server read it).
       expect(JSON.stringify(forms.player_killed_by_projectile)).toContain(
         '#minecraft:is_projectile',
       );
+      if (!older) {
+        // K32: the 26.x key is `type_specific/player`; the old `minecraft:player` is refused.
+        expect(
+          problemsOf('predicate', {
+            type: 'minecraft:entity_properties',
+            entity: 'this',
+            predicate: { 'minecraft:player': { advancements: { 'msm:story/root': true } } },
+          }),
+        ).not.toEqual([]);
+      }
 
       // Batch 3's dialog parts (1.34.0, the B880 spike): K38's kits and K45's games menu, a
       // button a choice running `/trigger`, and K45's vote, one option list and a template.

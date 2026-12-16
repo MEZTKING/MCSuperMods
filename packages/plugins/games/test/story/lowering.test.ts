@@ -17,16 +17,18 @@ import {
   storyKind,
   storyNames,
 } from '../../src/index';
+import { lowerOn } from '../on-target';
 import { projectIdsOf, textOf, toolsFor } from '../pieces-support';
-import { targetsWith, targetsWithout } from '../targets-with';
+import { madeUpWithoutDataForms, targetsWith, targetsWithout } from '../targets-with';
 import { BELL, LOST_KEY, MATCH, STORY_EXTRA_IDS, STORY_PIECES, STORY_SAMPLES } from './samples';
 
+/** Every piece and sample lowered, as the target's game reads them (converted on an older one). */
 async function lowerAll(bundle: TargetBundle): Promise<OutputFile[]> {
   const out: OutputFile[] = [];
   for (const one of [...STORY_PIECES, ...STORY_SAMPLES.map((sample) => sample.element)]) {
     const kind = gamesKinds.find((entry) => entry.id === one.kind);
     if (kind === undefined) throw new Error(`no kind ${one.kind}`);
-    out.push(...(await kind.lower(one, bundle.target)));
+    out.push(...(await lowerOn(bundle.target, kind.lower(one, bundle.target))));
   }
   return out;
 }
@@ -309,8 +311,10 @@ describe.each(
 });
 
 describe.each(
-  targetsWithout((target) => target.dataForms).map((bundle) => [bundle.target.id, bundle] as const),
-)('msm:story on %s, which has no data forms (ADR 0158 D9)', (_targetId, bundle) => {
+  [...targetsWithout((target) => target.dataForms), madeUpWithoutDataForms()].map(
+    (bundle) => [bundle.target.id, bundle] as const,
+  ),
+)('msm:story on %s without data forms (ADR 0158 D9; made up since B1398)', (_targetId, bundle) => {
   it.each(STORY_SAMPLES.map((sample) => [sample.name, sample] as const))(
     '%s is refused in words',
     async (_name, sample) => {

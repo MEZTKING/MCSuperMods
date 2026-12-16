@@ -1,0 +1,32 @@
+Starting net.minecraft.server.Main
+[ServerMain/INFO]: Found new data pack file/msm-bed-wars, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-build-battle, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-capture-the-flag, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-duels, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-game-night, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-hide-and-seek, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-king-of-the-hill, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-lifesteal, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-manhunt, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-murder-mystery, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-one-block, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-parkour, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-prison, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-sky-battles, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-skyblock, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-spleef, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-survival-games, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-tnt-run, loading it automatically
+[ServerMain/INFO]: Found new data pack file/msm-uhc, loading it automatically
+[ServerMain/INFO]: No existing world data, creating new world
+[ServerMain/ERROR]: No key layers in MapLike[{}]
+[ServerMain/INFO]: Loaded 1473 recipes
+[ServerMain/INFO]: Loaded 1621 advancements
+[Server thread/INFO]: Starting minecraft server version 1.21.11
+[Server thread/INFO]: Selecting global world spawn...
+[Server thread/INFO]: Loading 0 persistent chunks...
+[Server thread/INFO]: Done (0.584s)! For help, type "help"
+[Server thread/INFO]: There are 20 data pack(s) enabled: [vanilla (built-in)], [file/msm-bed-wars (world)], [file/msm-build-battle (world)], [file/msm-capture-the-flag (world)], [file/msm-duels (world)], [file/msm-game-night (world)], [file/msm-hide-and-seek (world)], [file/msm-king-of-the-hill (world)], [file/msm-lifesteal (world)], [file/msm-manhunt (world)], [file/msm-murder-mystery (world)], [file/msm-one-block (world)], [file/msm-parkour (world)], [file/msm-prison (world)], [file/msm-sky-battles (world)], [file/msm-skyblock (world)], [file/msm-spleef (world)], [file/msm-survival-games (world)], [file/msm-tnt-run (world)], [file/msm-uhc (world)]
+[Server thread/INFO]: There are no more data packs available
+[Server thread/INFO]: Stopping the server
+[Server thread/INFO]: Stopping server

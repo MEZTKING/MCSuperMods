@@ -41,7 +41,8 @@ const b726 = await load<{
 }>('test/game/mechanics/samples-b726.ts');
 
 // B1375c: the samples' kill pairs and stories lower by the target's data forms (ADR 0132), which
-// an older target leaves out; the games plugin's tests check its refusal there.
+// an older target may leave out (1.21.11 has them since B1398); the games plugin's tests check
+// the refusal on a target without them.
 const targets = await targetsWith((target) => target.dataForms);
 
 /** Every element the samples lower: the games, the kits and the pieces they name. */
@@ -166,7 +167,12 @@ describe.each(targets.map((target) => [target.id, target] as const))(
           else expect(line.text, game.id).not.toMatch(/^Unknown function|, line \d+: /);
         }
       }
-      const unnamed = [...said].filter((text) => !SAID.some((start) => text.includes(start)));
+      // A target without the game rules' defaults (1.21.11 leaves them out, ADR 0158 D9) says so.
+      const named =
+        target.gameRules?.defaults === undefined
+          ? [...SAID, 'the default of the game rule ']
+          : SAID;
+      const unnamed = [...said].filter((text) => !named.some((start) => text.includes(start)));
       expect(unnamed).toEqual([]);
     });
   },

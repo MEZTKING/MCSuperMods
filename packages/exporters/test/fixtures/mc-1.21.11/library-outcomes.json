@@ -25,9 +25,7 @@
   "library content (mc-1.21.11) > example bed-wars loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example build-battle loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example capture-the-flag loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > example duels loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > example duels loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_advancement loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_atlas loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_banner_pattern loads, validates and exports with zero problems": [],
@@ -276,9 +274,7 @@
   "library content (mc-1.21.11) > example example_msm_spine_cactus loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_msm_stat loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_msm_stone_set loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > example example_msm_story loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > example example_msm_story loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_msm_tameable_pet loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_msm_team loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_msm_teleport_staff loads, validates and exports with zero problems": [],
@@ -405,17 +401,11 @@
   ],
   "library content (mc-1.21.11) > example example_world_preset loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_zombie_nautilus_variant loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > example hide-and-seek loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > example hide-and-seek loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example king-of-the-hill loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > example lifesteal loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > example lifesteal loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example manhunt loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > example murder-mystery loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > example murder-mystery loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example parkour loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example prison loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example redstone_and_gate loads, validates and exports with zero problems": [],
@@ -500,9 +490,7 @@
   "library content (mc-1.21.11) > starter data_pack loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter desert-plants loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter dimension loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > starter duels loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > starter duels loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter enchantment loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter extra-drop loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter farm-animal loads, validates and exports with zero problems": [],
@@ -516,14 +504,10 @@
   "library content (mc-1.21.11) > starter glider loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter goals loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter goat-horn loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > starter hide-and-seek loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > starter hide-and-seek loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter jigsaw_structure loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter king-of-the-hill loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > starter lifesteal loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > starter lifesteal loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter lights loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter lucky-block loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter machine loads, validates and exports with zero problems": [],
@@ -532,9 +516,7 @@
     "a part left out in words"
   ],
   "library content (mc-1.21.11) > starter mount loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > starter murder-mystery loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > starter murder-mystery loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter music-disc-item loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter music_disc loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter one-block loads, validates and exports with zero problems": [],
@@ -774,12 +756,8 @@
     "a part left out in words"
   ],
   "library content (mc-1.21.11) > wizard dimension minimums loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > wizard duels alternative 1 loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
-  "library content (mc-1.21.11) > wizard duels minimums loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > wizard duels alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard duels minimums loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard enchantment alternative 1 loads, validates and exports with zero problems": [
     "waits for a block state provider inside an enchantment converted (B1377b)"
   ],
@@ -854,20 +832,12 @@
   "library content (mc-1.21.11) > wizard goat-horn alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard goat-horn alternative 2 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard goat-horn minimums loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > wizard hide-and-seek alternative 1 loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
-  "library content (mc-1.21.11) > wizard hide-and-seek minimums loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > wizard hide-and-seek alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard hide-and-seek minimums loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard king-of-the-hill alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard king-of-the-hill minimums loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > wizard lifesteal alternative 1 loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
-  "library content (mc-1.21.11) > wizard lifesteal minimums loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > wizard lifesteal alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard lifesteal minimums loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard lights alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard lights alternative 2 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard lights minimums loads, validates and exports with zero problems": [],
@@ -908,12 +878,8 @@
   "library content (mc-1.21.11) > wizard mount alternative 6 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard mount alternative 7 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard mount minimums loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > wizard murder-mystery alternative 1 loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
-  "library content (mc-1.21.11) > wizard murder-mystery minimums loads, validates and exports with zero problems": [
-    "waits for the games' data forms measured on this version"
-  ],
+  "library content (mc-1.21.11) > wizard murder-mystery alternative 1 loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > wizard murder-mystery minimums loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard music-disc-item alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard music-disc-item alternative 2 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard music-disc-item alternative 3 loads, validates and exports with zero problems": [],

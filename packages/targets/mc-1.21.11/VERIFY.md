@@ -10,7 +10,7 @@ The facts and hooks left out, with their features and the reserves that may brin
 
 - [ ] `commands.forms` and `commands.fragments`: run on a 1.21.11 server (B1394's server check); today checked by the offline checker in 1.21.11's shapes only.
 - [ ] `worlds`: the void biome, floating islands, the fixed placement and the first-join criterion on a 1.21.11 server.
-- [ ] `dataForms`: measured on a 1.21.11 server, then put back.
+- [x] `dataForms`: measured on a vanilla 1.21.11 server on 2026-12-16 and put back (B1398; `CHANGES.md`).
 - [ ] Structure template palette keys at data version 4671 on a 1.21.11 server.
 - [ ] `vehicles`: the move-vehicle check with the runtime on 1.21.11 (B1393).
 - [ ] `controls`: a dump in a running 1.21.11 client with the runtime (B1380).

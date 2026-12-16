@@ -1,0 +1,15 @@
+{
+  "entity_is_type": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:entity_type": "<entity_type>"}},
+  "player_killed_entity": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": "<entity_condition>"}},
+  "consume_item_with_data": {"trigger": "minecraft:consume_item", "conditions": {"item": {"items": "<item>", "predicates": {"minecraft:custom_data": "<custom_data>"}}}},
+  "player_head_of_this": {"type": "minecraft:item", "name": "minecraft:player_head", "modifier": [{"type": "minecraft:fill_player_head", "entity": "this"}]},
+  "player_has_advancement": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:type_specific/player": {"advancements": "<advancements>"}}},
+  "player_hurt_by_team": {"trigger": "minecraft:entity_hurt_player", "conditions": {"damage": {"source_entity": {"minecraft:team": "<team>"}}}},
+  "player_killed_by_projectile": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": "<entity_condition>", "killing_blow": {"tags": [{"id": "#minecraft:is_projectile", "expected": "<expected>"}]}}},
+  "player_interacted_with_tagged": {"trigger": "minecraft:player_interacted_with_entity", "conditions": {"player": "<player_condition>", "entity": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:nbt": "<entity_nbt>"}}}},
+  "player_in_box": {"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:type_specific/player": {"advancements": "<advancements>"}, "minecraft:location": {"position": {"x": "<x>", "y": "<y>", "z": "<z>"}}}}}},
+  "dialog_command_button": {"label": "<label>", "action": {"type": "minecraft:run_command", "command": "<command>"}},
+  "dialog_choice_input": {"type": "minecraft:single_option", "key": "<key>", "label": "<label>", "options": "<options>"},
+  "dialog_choice_option": {"id": "<id>", "display": "<display>"},
+  "dialog_template_button": {"label": "<label>", "action": {"type": "minecraft:dynamic/run_command", "template": "<template>"}}
+}

@@ -13,6 +13,18 @@ export function targetsWith(fact: (target: Target) => unknown): TargetBundle[] {
   return builtInTargets.filter((bundle) => fact(bundle.target) !== undefined);
 }
 
+/**
+ * A made-up target without the data forms, for the refusal in words (ADR 0158 D9): the newest
+ * built-in target stripped of them, since every built-in target has them (1.21.11's measured by
+ * B1398). Its id is the newest target's.
+ */
+export function madeUpWithoutDataForms(): TargetBundle {
+  const [newest] = builtInTargets;
+  if (newest === undefined) throw new Error('No built-in target');
+  const { dataForms: _dataForms, ...target } = newest.target;
+  return { ...newest, target };
+}
+
 /** The built-in targets for which `fact` gives `undefined`: where the feature is absent. */
 export function targetsWithout(fact: (target: Target) => unknown): TargetBundle[] {
   return builtInTargets.filter((bundle) => fact(bundle.target) === undefined);

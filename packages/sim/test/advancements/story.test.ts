@@ -187,7 +187,12 @@ describe('what the advancements screen shows (K30)', () => {
 
 describe('a target without data forms (B1375c)', () => {
   it('refuses to lower a story, in words', async () => {
-    for (const target of await targetsWithout((one) => one.dataForms)) {
+    // Every built-in target has them since B1398, so a made-up one: the first stripped of them.
+    const [first] = await targetsWith((one) => one.dataForms);
+    if (first === undefined) throw new Error('No built-in target');
+    const { dataForms: _dataForms, ...madeUp } = first;
+    const without = [...(await targetsWithout((one) => one.dataForms)), madeUp];
+    for (const target of without) {
       await expect(lowerGames([STORY], target), target.id).rejects.toThrow(/has no data form "/);
     }
   });

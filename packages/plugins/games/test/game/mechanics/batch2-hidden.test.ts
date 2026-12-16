@@ -24,7 +24,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { gamesGeneratedIds, gamesKinds, gameValidator } from '../../../src/index';
 import { DISGUISE_LISTED } from '../../../src/lowering/game/mechanics/disguise';
 import { lowerMechanic } from '../../../src/lowering/game/mechanics/index';
-import { generatedIdsOf } from '../../../src/lowering/game/mechanics/kill-pair';
+import { fillDataForm, generatedIdsOf } from '../../../src/lowering/game/mechanics/kill-pair';
 import {
   boxFaces,
   PLOTS_LISTED,
@@ -49,6 +49,7 @@ import { PLOTS_PROBLEM_CODES } from '../../../src/validators-mechanics/plots';
 import { THEMES_PROBLEM_CODES } from '../../../src/validators-mechanics/themes';
 import { VOTING_PROBLEM_CODES } from '../../../src/validators-mechanics/voting';
 import { MOST_POINTS_PROBLEM_CODES } from '../../../src/validators-wins/most-points';
+import { lowerOn } from '../../on-target';
 import { element, projectIdsOf, textOf, toolsFor } from '../../pieces-support';
 import { type Action, play, warmUp } from './sim-support';
 
@@ -215,7 +216,7 @@ async function allFiles(bundle: TargetBundle): Promise<OutputFile[]> {
   for (const one of [...GAMES, ...PIECES]) {
     const kind = gamesKinds.find((entry) => entry.id === one.kind);
     if (kind === undefined) throw new Error(`no kind ${one.kind}`);
-    out.push(...(await kind.lower(one, bundle.target)));
+    out.push(...(await lowerOn(bundle.target, kind.lower(one, bundle.target))));
   }
   return out;
 }
@@ -322,10 +323,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         );
         expect(hurt?.contents).toEqual({
           criteria: {
-            hurt: {
-              trigger: 'minecraft:entity_hurt_player',
-              conditions: { damage: { source_entity: { 'minecraft:team': 'demo.seekers' } } },
-            },
+            hurt: fillDataForm(bundle.target, 'player_hurt_by_team', { team: 'demo.seekers' }),
           },
           rewards: { function: 'demo:msm_games/game/hide/disguise/hurt' },
         });

@@ -41,6 +41,7 @@ import {
 } from '../../../src/validators-mechanics/secret-roles';
 import { VANISHING_FLOOR_PROBLEM_CODES } from '../../../src/validators-mechanics/vanishing-floor';
 import { FIRST_TO_FINISH_PROBLEM_CODES } from '../../../src/validators-wins/first-to-finish';
+import { lowerOn } from '../../on-target';
 import { element, projectIdsOf, textOf, toolsFor } from '../../pieces-support';
 import { type Action, play, warmUp } from './sim-support';
 
@@ -213,7 +214,7 @@ async function allFiles(bundle: TargetBundle): Promise<OutputFile[]> {
   for (const one of [...GAMES, ...PIECES]) {
     const kind = gamesKinds.find((entry) => entry.id === one.kind);
     if (kind === undefined) throw new Error(`no kind ${one.kind}`);
-    out.push(...(await kind.lower(one, bundle.target)));
+    out.push(...(await lowerOn(bundle.target, kind.lower(one, bundle.target))));
   }
   return out;
 }
@@ -493,8 +494,13 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
               ) as OutputFile
             ).contents,
           );
-        expect(blow('shot')).toContain('{"id":"#minecraft:is_projectile","expected":true}');
-        expect(blow('blow')).toContain('{"id":"#minecraft:is_projectile","expected":false}');
+        // The tag named as the target's form names it (26.x with `#`, 1.21.11 without, B1398).
+        const tag = /"id":"(#?minecraft:is_projectile)"/.exec(
+          JSON.stringify(bundle.target.dataForms?.player_killed_by_projectile),
+        )?.[1];
+        expect(tag).toBeDefined();
+        expect(blow('shot')).toContain(`{"id":"${tag}","expected":true}`);
+        expect(blow('blow')).toContain(`{"id":"${tag}","expected":false}`);
         // Murder mystery's kits give each item into its slot (GL17).
         expect(itemsWithoutSlot(KNIFE)).toEqual([]);
         expect(itemsWithoutSlot(BOW)).toEqual([]);

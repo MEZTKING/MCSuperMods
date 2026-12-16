@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import type { DataFormName, Json, OutputFile } from '@msm/plugin-api';
 import { createSchemaIndex, isVersionInRange, parseVanillaMcdocSymbols } from '@msm/schemas';
 import { describe, expect, it } from 'vitest';
 import { target } from '../src/index';
@@ -846,8 +847,138 @@ describe('target mc-1.21.11', () => {
       /^\{function:"minecraft:set_components",/,
     );
     expect(target.commands?.argumentTypes?.team_colour).toEqual({ parser: 'minecraft:color' });
-    // The community game types' data forms were measured on 26.x only: left out until measured.
-    expect(target.dataForms).toBeUndefined();
+  });
+  it("sets the community game types' data forms B1398 measured on a 1.21.11 server", () => {
+    const forms = target.dataForms;
+    // Every form 26.x has: each loaded and fired on a vanilla 1.21.11 server (B1398).
+    expect(Object.keys(forms ?? {}).sort()).toEqual(
+      [
+        'consume_item_with_data',
+        'dialog_choice_input',
+        'dialog_choice_option',
+        'dialog_command_button',
+        'dialog_template_button',
+        'entity_is_type',
+        'player_has_advancement',
+        'player_head_of_this',
+        'player_hurt_by_team',
+        'player_in_box',
+        'player_interacted_with_tagged',
+        'player_killed_by_projectile',
+        'player_killed_entity',
+      ].sort(),
+    );
+    const text = JSON.stringify(forms);
+    // 1.21.11's shapes: conditions keyed by `condition`, entity predicates by field, a loot
+    // entry's `functions` keyed by `function`.
+    expect(text).not.toMatch(/"minecraft:(entity_type|type_specific\/player|nbt|team|location)":/);
+    expect(forms?.entity_is_type).toEqual({
+      condition: 'minecraft:entity_properties',
+      entity: 'this',
+      predicate: { type: '<entity_type>' },
+    });
+    // An advancement criterion's entity test is a list of conditions: a single condition would
+    // be read as an empty entity predicate, which matches every entity.
+    expect(forms?.player_killed_entity).toEqual({
+      trigger: 'minecraft:player_killed_entity',
+      conditions: { entity: ['<entity_condition>'] },
+    });
+    expect(forms?.player_head_of_this).toEqual({
+      type: 'minecraft:item',
+      name: 'minecraft:player_head',
+      functions: [{ function: 'minecraft:fill_player_head', entity: 'this' }],
+    });
+    expect(forms?.player_hurt_by_team).toEqual({
+      trigger: 'minecraft:entity_hurt_player',
+      conditions: { damage: { source_entity: { team: '<team>' } } },
+    });
+  });
+  it('gives the data forms to the game as B1398 measured them, through convertLowered', () => {
+    const forms: Partial<Record<DataFormName, Json>> = target.dataForms ?? {};
+    // Every form filled as the games fill it, in the files they go in.
+    const fill = (value: Json, values: Readonly<Record<string, Json>>): Json => {
+      if (typeof value === 'string') {
+        const key = /^<([a-z0-9_]+)>$/.exec(value)?.[1];
+        return key === undefined ? value : (values[key] as Json);
+      }
+      if (Array.isArray(value)) return value.map((item) => fill(item, values));
+      if (typeof value === 'object' && value !== null) {
+        return Object.fromEntries(
+          Object.entries(value).map(([key, item]) => [key, fill(item, values)]),
+        );
+      }
+      return value;
+    };
+    const form = (name: DataFormName, values: Readonly<Record<string, Json>> = {}): Json =>
+      fill(forms[name] as Json, values);
+    const zombie = form('entity_is_type', { entity_type: 'minecraft:zombie' });
+    const guard = form('player_has_advancement', { advancements: { 'demo:story/root': true } });
+    const advancement = (criterion: Json): Json => ({
+      criteria: { c: criterion },
+      rewards: { function: 'demo:fired' },
+    });
+    const criteria: Record<string, Json> = {
+      kill: form('player_killed_entity', { entity_condition: zombie }),
+      eat: form('consume_item_with_data', {
+        item: 'minecraft:milk_bucket',
+        custom_data: '{msm_heart:1b}',
+      }),
+      found: form('player_hurt_by_team', { team: 'demo.seek' }),
+      talk: form('player_interacted_with_tagged', {
+        player_condition: guard,
+        entity_nbt: '{Tags:["demo.anna"]}',
+      }),
+      tower: form('player_in_box', {
+        advancements: { 'demo:story/root': true },
+        x: { min: 20, max: 23 },
+        y: { min: -61, max: -55 },
+        z: { min: 20, max: 23 },
+      }),
+    };
+    const files: OutputFile[] = [
+      ...Object.entries(criteria).map(([name, criterion]) => ({
+        path: `data/demo/advancement/${name}.json`,
+        layer: 'datapack' as const,
+        contents: advancement(criterion),
+      })),
+      { path: 'data/demo/predicate/guard.json', layer: 'datapack', contents: guard },
+      {
+        path: 'data/demo/loot_table/head.json',
+        layer: 'datapack',
+        contents: {
+          type: 'minecraft:command',
+          pools: [{ rolls: 1, entries: [form('player_head_of_this')] }],
+        },
+      },
+    ];
+    const converted = target.convertLowered?.(files);
+    expect(converted?.problems).toEqual([]);
+    // Each is already in 1.21.11's shape, so the game gets it as written.
+    expect(converted?.files.map((file) => file.contents)).toEqual(
+      files.map((file) => file.contents),
+    );
+    // The projectile tag is written in the current formats' spelling (`#`): the conversion
+    // gives the game the tag without it, the form B1398's server loaded and fired (with `#` a
+    // 1.21.11 server refuses the file; a bare id is a damage kind in the current formats).
+    const shot = target.convertLowered?.([
+      {
+        path: 'data/demo/advancement/shot.json',
+        layer: 'datapack',
+        contents: advancement(
+          form('player_killed_by_projectile', { entity_condition: zombie, expected: true }),
+        ),
+      },
+    ]);
+    expect(shot?.problems).toEqual([]);
+    expect(shot?.files[0]?.contents).toEqual(
+      advancement({
+        trigger: 'minecraft:player_killed_entity',
+        conditions: {
+          entity: [zombie],
+          killing_blow: { tags: [{ id: 'minecraft:is_projectile', expected: true }] },
+        },
+      }),
+    );
   });
   it('sets the dye colour values B619 measured (ADR 0121 D5; plugin API 1.25.0)', async () => {
     const dyes = target.dyes ?? {};

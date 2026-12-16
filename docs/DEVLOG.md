@@ -23419,3 +23419,21 @@ Next
 **Next**
 - CI's 1.21.11 engine-mod job now runs every content step. The sample community games and the sample villagers exports fail there until their moved rows land (data forms, B1377b), and the parity runs on 1.21.11 are B1383's.
 - `packages/sim/test/traders/traders.test.ts` (the Wandering merchant starter on 1.21.11) and `packages/plugins/entities/test/bedrock-mobs.test.ts` fail on 1.21.11 with or without Fabric facts, and neither is in a list.
+
+## 2026-12-16 — executor — B1398: the games' data forms measured on 1.21.11
+
+**What**
+- `mc-1.21.11` has `dataForms` again: all thirteen forms of 26.x in 1.21.11's shapes (conditions keyed by `condition`, a criterion's entity test a list of conditions, entity predicates by field, `team` in `source_entity`, the player head's `functions`; the dialog parts as 26.x's). None is left out.
+- Measured on a vanilla 1.21.11 dedicated server (server jar SHA-1 checked against the version manifest, JDK 21) with two stand-in players (scratch mineflayer bots over the game's own protocol): every filled form loaded with no error and fired when it should and not otherwise (kills by hand and by arrow, a player kill, a seeker's hit and arrow, milk with and without the data, the guard, a talk, a box, a player's own head, both dialogs shown). 26.x's shapes on the same server for the contrast: predicates and advancements refused, `minecraft:team` ignored (any hurt fires), the head's `modifier` ignored. The 19 sample games' 1.21.11 data packs load there together with no error. Evidence in `docs/reference/spikes/b1398/`; `CHANGES.md` and `VERIFY.md` updated.
+- The projectile tag is written `#minecraft:is_projectile` (the current formats' spelling, where a bare id is a damage kind the converter refuses); `convertLowered` gives the game the bare tag the server read. A target test pins every other form as unchanged by `convertLowered` and that one as converted.
+- Tests: the 1.21.11 data forms in `mc-1.21.11`'s target test and `targets/all` `games.test.ts`; the games plugin's story and batch 2 tests read the files as the target's game reads them (`lowerOn`), the hurt advancement compared with the target's form and the projectile tag as the target names it; new 1.21.11 goldens (three mechanics, five content jar hashes); the refusal in words on a made-up target without data forms (games plugin and sim); the sim's games lines name the game rule default 1.21.11 leaves out.
+- The library on 1.21.11: 17 more cases pass (680 of 814; starters 81, examples 264); the reason "waits for the games' data forms" is gone. `docs/reference/older-versions-open-tests.md`: B1394's 5 rows and B1398's 10 rows pass and are removed.
+
+**Decisions**
+- The forms are 1.21.11's own rather than 26.x's left to the converter: a 26.x single condition is read by 1.21.11 as an empty entity predicate and `minecraft:team` is ignored, so both would load and match everything, and the converter does not convert a criterion's `damage.source_entity`.
+- The loot table type in `games.test.ts` is `command_modifier` where the target lists it, else `command` (1.21.11 lists no context key sets).
+
+**Next**
+- `convertLowered` converts a criterion's `damage.type` but not `damage.source_entity` or `damage.direct_entity` (`src/formats/advancement.ts`): a 26.x sub-predicate map there reaches a 1.21.11 game unconverted.
+- `exporters/test/library.test.ts` still maps "has no data form" to a reason no built-in target gives now.
+- Sizes not measured (target facts only, in the lazily loaded older target).
