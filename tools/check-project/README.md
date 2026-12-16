@@ -17,7 +17,7 @@ For each folder and each target:
 
 1. Reads the folder and applies the file rules below.
 2. Opens a copy of the project in memory with the app's own `ProjectSession` (`app/src/renderer/src/session/project-session.ts`), the built-in plugins and the built-in targets; nothing is written back. The app's mcfunction broker and scripting service (`app/src/main/platform/`) check functions and scripts, as in the app.
-3. When the target is not the project's own (the first one its `msm.project.json` lists), upgrades it exactly as **Upgrade project target** does: `upgradeTargetPreview` and then `upgradeTarget`. The examples are projects of the default target, so on the other target they are checked after an upgrade.
+3. When the target is not the project's own (the first one its `msm.project.json` lists), moves it exactly as **Upgrade project target** does: `upgradeTargetPreview` and then `upgradeTarget`. A move to an older target is a move down and the report says so ("moved down from"; `moved: 'down'` in `--json`), with everything that cannot come in its problems (ADR 0158 A6); a move to a newer one is an upgrade. Before the first move the checker loads every change set kept as vendored data (mc-26.3's from 1.21.11) from disk, as the app does through main. The examples are projects of the default target, so on the other targets they are checked after a move down.
 4. Runs every validator (`flushValidation`): schema, references, the plugins' project validators, functions and scripts.
 5. Exports the resource pack and the data pack as the app's zip export does, and builds the Fabric mod jar with the runtime and GeckoLib left beside it (`separateRuntime`; the checker has neither jar).
 6. Says plainly which exports the content needs: the layers its lowered files belong to (resource pack files or any asset: the resource pack; data pack files: the data pack; `msm` files: the Fabric mod jar). Every export runs anyway, and an error in any of them fails the check.
@@ -54,3 +54,4 @@ The workspace packages import each other's files without endings, which bundlers
 | `files.ts` | The file rules and the size caps. |
 | `platform.ts` | The headless platform adapter the session runs on. |
 | `check-project.test.ts` | Tests (`pnpm --filter @msm/tools test`). |
+| `move-chain.test.ts` | The chain across the three built-in lines with `@msm/core` (B1381): up from 1.21.11, down from 26.x, back after a move, and every example of `examples/` moved from 26.4 down to 1.21.11 and back up, counted. It lives here because `@msm/targets` may not depend on `@msm/core`. |

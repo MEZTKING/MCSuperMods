@@ -9,9 +9,20 @@
  */
 
 import { readFile } from 'node:fs/promises';
-import { createMemoryFileSystem, type Problem, UpgradeProblemCodes } from '@msm/core';
+import { fileURLToPath } from 'node:url';
+import {
+  createMemoryFileSystem,
+  moveDirection,
+  type Problem,
+  UpgradeProblemCodes,
+} from '@msm/core';
 import type { OutputLayer } from '@msm/plugin-api';
-import { builtInTargets, targetById } from '@msm/targets';
+import {
+  builtInTargets,
+  CHANGE_SET_VENDORED_KEYS,
+  readVendoredJson,
+  targetById,
+} from '@msm/targets';
 import { unzipSync } from 'fflate';
 import { builtInPlugins } from '../../app/src/renderer/src/plugins/built-in.ts';
 import { mcfunctionCheckerFromPlatform } from '../../app/src/renderer/src/session/mcfunction-problems.ts';
@@ -53,8 +64,13 @@ export interface PlainProblem {
 export interface TargetCheck {
   targetId: string;
   mcVersion: string;
-  /** Whether the project was upgraded from its own target to this one. */
+  /** Whether the project was moved from its own target to this one, up or down. */
   upgraded: boolean;
+  /**
+   * Which way the project was moved (ADR 0158 A6): `up` to a newer target, `down` to an older
+   * one; absent when it was checked on its own target.
+   */
+  moved?: 'up' | 'down';
   ok: boolean;
   errors: PlainProblem[];
   warnings: PlainProblem[];
@@ -94,6 +110,26 @@ function msmVersion(): Promise<string> {
 
 /** Every built-in target id, newest first. */
 export const ALL_TARGETS: readonly string[] = builtInTargets.map((bundle) => bundle.target.id);
+
+let changeSets: Promise<void> | null = null;
+
+/**
+ * Loads the change set of every built-in target that keeps it as vendored data (ADR 0158 A6),
+ * once, from the files on disk, as the app reads them through main before a move: such a
+ * target's migration works only once its set is loaded.
+ */
+export function loadChangeSets(): Promise<void> {
+  changeSets ??= Promise.all(
+    builtInTargets.map((bundle) =>
+      bundle.target.loadChanges?.((file) =>
+        readVendoredJson(bundle, CHANGE_SET_VENDORED_KEYS[file], async (url) =>
+          readFile(fileURLToPath(url)),
+        ),
+      ),
+    ),
+  ).then(() => undefined);
+  return changeSets;
+}
 
 function where(problem: Problem, fallback: string): string {
   return problem.elementId ?? problem.file ?? fallback;
@@ -186,12 +222,19 @@ async function checkTarget(
     for (const problem of list) (problem.severity === 'error' ? errors : warnings).push(problem);
   };
   const upgraded = sourceTarget !== targetId;
+  const direction = moveDirection(
+    builtInTargets.map((one) => one.target),
+    sourceTarget,
+    targetId,
+  );
+  const moved = direction === 'up' || direction === 'down' ? direction : undefined;
   const finish = (): { check: TargetCheck; outputText: string[] } => {
     session.dispose();
     const check: TargetCheck = {
       targetId,
       mcVersion: bundle.target.mcVersion,
       upgraded,
+      ...(moved === undefined ? {} : { moved }),
       ok: false,
       errors: dedupe(errors),
       warnings: dedupe(warnings),
@@ -212,14 +255,23 @@ async function checkTarget(
   }
   if (upgraded) {
     // The app's own dry run (ADR 0136 D4): the chain on a copy, validated and lowered on the
-    // new target, then the report it would show is applied as the dialog applies it.
+    // new target, then the report it would show is applied as the dialog applies it. A move
+    // down to an older target lists what cannot come (ADR 0158 A6).
+    await loadChangeSets();
     const dryRun = await session.upgradeReport(targetId);
     // Moving back without a saved move up (a project made on the newer target) has nothing
     // to put back; that is no problem of the project.
     const problems = dryRun.migration.problems.filter(
       (problem) => problem.code !== UpgradeProblemCodes.noSavedReport,
     );
-    add(plain(problems, `Upgrade project target to ${targetId}`));
+    add(
+      plain(
+        problems,
+        moved === 'down'
+          ? `Move the project down to ${targetId}`
+          : `Upgrade project target to ${targetId}`,
+      ),
+    );
     await session.upgradeTarget(targetId, dryRun.migration, { keepCopy: false });
   }
   await session.flushValidation();

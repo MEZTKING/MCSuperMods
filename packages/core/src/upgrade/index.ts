@@ -10,17 +10,21 @@ export type {
   ChainHop,
   ChainRun,
   ChainStep,
+  ChangeSetReader,
   InvertResult,
   MigrationChain,
   NotRestored,
   NotRestoredReason,
   Restored,
+  RunChainOptions,
 } from './chain';
 export {
   applyMigration,
   elementDataHash,
   invert,
+  loadChainChanges,
   migrationChain,
+  moveDirection,
   runChain,
   UpgradeProblemCodes,
 } from './chain';

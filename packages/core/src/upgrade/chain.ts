@@ -19,6 +19,8 @@ import type {
   Project,
   ResourceLocation,
   Target,
+  TargetChangeSet,
+  TargetChangeSetFile,
 } from '@msm/plugin-api';
 import { parseJsonPointer } from '../commands/json-pointer';
 import { stableStringify } from '../serialise/stable-json';
@@ -40,8 +42,11 @@ export interface ChainStep {
   /** The target the project is on after this hop. */
   to: Target;
   /**
-   * `up` when `to` follows `from` (`to.previous === from.id`): the hop runs `to.migrateFrom`.
-   * `down` when moving back: nothing runs, {@link invert} puts values back from a saved report.
+   * `up` when `to` follows `from` (`to.previous === from.id`): the hop runs `from.migrateTo` when
+   * `from` is an older target, then `to.migrateFrom`. `down` when `to` is the older end: moving
+   * back puts values back from a saved report ({@link invert}); a hop down to an older target
+   * (`support: 'older'`) also runs its `migrateFrom` (ADR 0158 A6), unless the move is told it
+   * reverses a saved move ({@link RunChainOptions.reversing}).
    */
   direction: 'up' | 'down';
 }
@@ -147,25 +152,71 @@ export interface ChainRun {
   hops: ChainHop[];
 }
 
+/** Options of {@link runChain}. */
+export interface RunChainOptions {
+  /**
+   * The move reverses a saved move up ({@link invert} puts its values back), so a hop down to an
+   * older target runs nothing either. Without it, such a hop runs the older target's
+   * `migrateFrom`, which lists what cannot come (ADR 0158 A6).
+   */
+  reversing?: boolean;
+}
+
+/** Whether `target` is an older target (ADR 0158 D3). */
+function isOlder(target: Target): boolean {
+  return target.support === 'older';
+}
+
 /**
- * Runs a chain on an in-memory copy (ADR 0136 D3): each up hop's `to.migrateFrom(from, copy)`,
- * its changes applied before the next hop, and the reports merged so the host applies them as
- * one undo step. Down hops run nothing (moving back goes through {@link invert}). `project` is
- * not changed.
+ * One hop's own report: up, the older end's `migrateTo` (an older target only) and then the newer
+ * end's `migrateFrom`, the second run on the copy the first left; down to an older target, its
+ * `migrateFrom`; otherwise nothing. Each hook sees the copy on the hop's first target.
+ */
+function hopReport(copy: Project, step: ChainStep, options: RunChainOptions): MigrationReport {
+  const on = (project: Project): Project => ({ ...project, targets: [step.from.id] });
+  if (step.direction === 'down') {
+    if (options.reversing === true || !isOlder(step.to) || step.to.migrateFrom === undefined) {
+      return { changes: [], problems: [] };
+    }
+    return structuredClone(step.to.migrateFrom(step.from, on(copy)));
+  }
+  const raised =
+    isOlder(step.from) && step.from.migrateTo !== undefined
+      ? structuredClone(step.from.migrateTo(step.to, on(copy)))
+      : undefined;
+  const start = raised === undefined ? copy : applyMigration(copy, raised);
+  const own =
+    step.to.migrateFrom === undefined
+      ? undefined
+      : structuredClone(step.to.migrateFrom(step.from, on(start)));
+  if (raised === undefined) return own ?? { changes: [], problems: [] };
+  if (own === undefined) return raised;
+  return mergeReports([raised, own], applyMigration(start, own));
+}
+
+/**
+ * Runs a chain on an in-memory copy (ADR 0136 D3): each up hop's `to.migrateFrom(from, copy)`
+ * (after `from.migrateTo(to, copy)` when `from` is an older target, ADR 0158 A6), its changes
+ * applied before the next hop, and the reports merged so the host applies them as one undo step.
+ * A down hop runs nothing (moving back goes through {@link invert}), except a hop down to an older
+ * target, which runs that target's `migrateFrom` unless `options.reversing` is set. A hook that
+ * reads a change set kept as vendored data needs it loaded first ({@link loadChainChanges}).
+ * `project` is not changed.
  *
  * @param project - The project on the chain's first target.
  * @param steps - The hops, from {@link migrationChain}.
+ * @param options - Whether the move reverses a saved move up.
  * @returns The moved copy, the merged report and each hop's report.
  */
-export function runChain(project: Project, steps: readonly ChainStep[]): ChainRun {
+export function runChain(
+  project: Project,
+  steps: readonly ChainStep[],
+  options: RunChainOptions = {},
+): ChainRun {
   let copy = cloneProject(project);
   const hops: ChainHop[] = [];
   for (const step of steps) {
-    const own =
-      step.direction === 'up' && step.to.migrateFrom !== undefined
-        ? step.to.migrateFrom(step.from, { ...copy, targets: [step.from.id] })
-        : { changes: [], problems: [] };
-    const report = structuredClone(own);
+    const report = hopReport(copy, step, options);
     hops.push({ from: step.from.id, to: step.to.id, direction: step.direction, report });
     copy = applyMigration(copy, report, step.to.id);
   }
@@ -177,6 +228,64 @@ export function runChain(project: Project, steps: readonly ChainStep[]): ChainRu
     ),
     hops,
   };
+}
+
+/**
+ * Reads, for a host, how a file of a target's change set is read: `targetId` names the target
+ * whose `loadChanges` asks, `file` the file by name (ADR 0158 A6).
+ */
+export type ChangeSetReader = (targetId: string, file: TargetChangeSetFile) => Promise<unknown>;
+
+/**
+ * Loads the change set of every target of a chain that keeps its set as vendored data
+ * (`Target.loadChanges`, ADR 0158 A6) through the host's reader, before the chain runs: such a
+ * target's `migrateFrom` works only once its set is loaded. Targets whose set is a fact
+ * (`changes`) are given as they are. Resolves to every target's set by id, either end of each
+ * hop; rejects when a file cannot be read.
+ *
+ * @param steps - The hops, from {@link migrationChain}.
+ * @param read - Reads one file of a target's set, already parsed.
+ * @returns The change sets by target id.
+ */
+export async function loadChainChanges(
+  steps: readonly ChainStep[],
+  read: ChangeSetReader,
+): Promise<Map<string, TargetChangeSet>> {
+  const targets = new Map<string, Target>();
+  for (const step of steps) {
+    targets.set(step.from.id, step.from);
+    targets.set(step.to.id, step.to);
+  }
+  const sets = new Map<string, TargetChangeSet>();
+  await Promise.all(
+    [...targets.values()].map(async (target) => {
+      if (target.changes !== undefined) {
+        sets.set(target.id, target.changes);
+      } else if (target.loadChanges !== undefined) {
+        sets.set(target.id, await target.loadChanges((file) => read(target.id, file)));
+      }
+    }),
+  );
+  return sets;
+}
+
+/**
+ * The direction of a move between two targets (ADR 0158 A6): `up` to a newer target along the
+ * targets' `previous` links, `down` to an older one (a move back, or to an older target such as
+ * `support: 'older'`), `same` for a target and itself, `undefined` when there is no path.
+ *
+ * @param targets - Every target the host knows.
+ * @param fromId - The target the project is on.
+ * @param toId - The target to move to.
+ */
+export function moveDirection(
+  targets: readonly Target[],
+  fromId: string,
+  toId: string,
+): 'up' | 'down' | 'same' | undefined {
+  const chain = migrationChain(targets, fromId, toId);
+  if (!chain.ok) return undefined;
+  return chain.steps[0]?.direction ?? 'same';
 }
 
 /**

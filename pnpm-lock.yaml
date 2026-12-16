@@ -1105,6 +1105,9 @@ importers:
       '@msm/target-java-project':
         specifier: workspace:*
         version: link:../java-project
+      '@msm/target-migrate':
+        specifier: workspace:*
+        version: link:../migrate
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

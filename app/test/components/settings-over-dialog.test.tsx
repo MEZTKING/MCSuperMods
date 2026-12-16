@@ -101,7 +101,9 @@ async function renderApp(options: { ready?: boolean } = {}): Promise<Harness> {
       readVendored: async (targetId, key) => {
         const bundle = builtInTargets.find((entry) => entry.target.id === targetId);
         if (bundle === undefined) throw new Error(`Unknown target ${targetId}`);
-        const buffer = await readFile(toPath(bundle.vendored[key]));
+        const url = bundle.vendored[key];
+        if (url === undefined) throw new Error(`No vendored file ${key}`);
+        const buffer = await readFile(toPath(url));
         return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
       },
     },

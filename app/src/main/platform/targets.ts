@@ -63,6 +63,10 @@ export function createTargetsService(
       const bundle = targetById(targetId);
       if (bundle === undefined) throw new Error(`Unknown target ${JSON.stringify(targetId)}.`);
       const url = bundle.vendored[key];
+      // A change set's files are vendored only by the target whose set they are (ADR 0158 A6).
+      if (url === undefined) {
+        throw new Error(`The target ${JSON.stringify(targetId)} has no vendored file ${key}.`);
+      }
       return decodeVendored(url, await read(url));
     },
   };

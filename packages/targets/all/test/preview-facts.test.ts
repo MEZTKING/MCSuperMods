@@ -117,8 +117,11 @@ describe('the preview facts of the built-in targets (ADR 0147 D16, A18)', () => 
   });
 
   it("copies the previous target's packed facts byte for byte as a target's base", async () => {
+    const ids = new Set(targets.map((target) => target.id));
     for (const target of targets) {
-      if (target.previous === undefined) continue;
+      // An older previous target has no preview facts to copy (ADR 0158 A1; mc-26.3 follows
+      // mc-1.21.11 since B1381): the first current target's base is its own.
+      if (target.previous === undefined || !ids.has(target.previous)) continue;
       const base = await readFile(new URL('base.generated.ts', folder(target.id)), 'utf8');
       const previous = await readFile(
         new URL('measured.generated.ts', folder(target.previous)),

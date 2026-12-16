@@ -51,7 +51,9 @@ function session(
     },
   );
   made.platform.targets.readVendored = async (_targetId, key) => {
-    const buffer = await readFile(fileURLToPath(base.vendored[key]));
+    const url = base.vendored[key];
+    if (url === undefined) throw new Error(`No vendored file ${key}`);
+    const buffer = await readFile(fileURLToPath(url));
     return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   };
   return { session: made.session, loads };

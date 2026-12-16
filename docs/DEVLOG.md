@@ -23278,3 +23278,23 @@ Next
 - The app shows and checks an older target's elements with its gated schema while templates, starters and defaults are in the current formats (rows under B1379, the Biome Studio and placed feature `state` items the orchestrator named): convert on create, or the current schema in the Studio.
 - `app/src/renderer/src/session/plain-problems.ts` needs `asSaid` entries for `older-target.dropped` and `older-target.refused`; app spots calling `kind.lower` directly skip the conversion.
 - Sizes: the converters are about 39 KB minified in the lazily loaded target chunk (over the plan's 30 KB); the driver's step adds about 0.6 KB to first paint; app.asar not measured (needs `dist:dir`).
+
+## 2026-12-16 — executor — B1381: the change set and the chain both ways
+
+**What**
+- `packages/targets/mc-26.3/vendor/changes/`: the change set from 1.21.11 generated afresh by `tools/diff-targets` (2,070 changes: 1,281 manual, 3 auto, 786 none; vanilla files 4,298 added, 422 removed, 110 moved, 4,989 changed; `--check` says up to date), vendored under the keys `changesGenerated` and `changesVanillaFiles` (the additions file has no key and is not bundled), with `CHANGES-draft.md`.
+- `mc-26.3/src/changes/curated.ts`: the curated half worked out over the generated half (type registries handled `none`, content removals with a hint, 93 certain renames confirmed with shape `none` and reported only, moved registries, format families converted or manual with in-game checks, commands, pack formats); `changes/load.ts` reads it in a chunk of its own; `migrate.ts` and `removed-ids.ts` give `migrateFrom` over the engine once `target.loadChanges` has run (before that, one error `target.changes-not-loaded`). `previous: 'mc-1.21.11'`.
+- `mc-1.21.11/src/migrate.ts`: `migrateFrom` for a move down (the folders 1.21.11 lacks refused in words, the formats' problems by element) and `migrateTo` for a move up (each element's lowered file raised by B1377's `convertRaised`, an update change when it differs). Both hooks set without enumeration where they are not plain data.
+- `@msm/core` `upgrade/chain.ts`: a hop up runs the older target's `migrateTo` and then the newer one's `migrateFrom`; a hop down to an older target runs its `migrateFrom`, or nothing with `{ reversing: true }`; `loadChainChanges` and `moveDirection`.
+- The app's vendored keys and main's reader take the three change set keys; `tools/check-project` loads the change sets and says "moved down from" on a move down.
+- Tests: `mc-26.3/test/changes.test.ts`, `migrate.test.ts`; `mc-1.21.11/test/migrate.test.ts`; `core/test/upgrade/older-chain.test.ts`; `targets/all/test/change-chain.test.ts`; `tools/check-project/move-chain.test.ts`, which moves every example 26.4 to 1.21.11 and back (193 projects, 1,978 elements, all 193 back equal; down 15 dropped and 52 refused parts; up one removed-id error from 26.4's own set).
+
+**Decisions**
+- The three-target chain test lives in `tools/check-project/`, since `@msm/targets` may not depend on `@msm/core`.
+- The 1.21.11 up converters stay in that target's lazily loaded chunk rather than a module of their own: `migrateTo` is synchronous.
+- The lazily loaded change set chunk imports nothing from the start-up bundle, so the engine stays where it was.
+- Sizes from an empty `app/out` against the base commit: first paint +1,480 bytes; renderer +12,686 bytes (7,466 the curated half, 3,740 the 1.21.11 hooks, both lazy; over the 10 KB share); main +113,296; vendored data +89,285 gzipped; app.asar 36,443,755 to 36,570,821 (+127,066).
+
+**Next**
+- The app's move and move back must call `loadChainChanges` before a run and pass `{ reversing: true }` for recorded parts; `plain-problems.ts` words for the new codes.
+- 26.4's `minecraft:command` context key set reads as a removed id in `examples/games/manhunt`.

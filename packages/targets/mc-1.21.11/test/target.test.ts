@@ -31,9 +31,12 @@ describe('target mc-1.21.11', () => {
       'loadConversionFacts',
       'loadBedrockAddonFacts',
       'changes',
-      'migrateFrom',
+      'loadChanges',
     ] as const)
       expect(target[key], key).toBeUndefined();
+    // Moving a mod both ways (B1381): the older end of the chain gives both hooks.
+    expect(typeof target.migrateFrom).toBe('function');
+    expect(typeof target.migrateTo).toBe('function');
     expect(target.worldgen.designer).toBeUndefined();
     expect(target.gameRules?.defaults).toBeUndefined();
     expect(target.items?.dispenseBehaviours).toBeUndefined();

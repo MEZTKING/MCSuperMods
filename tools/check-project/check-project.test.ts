@@ -184,6 +184,12 @@ describe('checkProject', () => {
     expect(result.targets.map((target) => target.upgraded)).toEqual(
       ALL_TARGETS.map((id) => id !== result.sourceTarget),
     );
+    // Every other built-in target is older than the example's own, so each check is a move down
+    // (ADR 0158 A6), and the report says so.
+    expect(result.targets.map((target) => target.moved)).toEqual(
+      ALL_TARGETS.map((id) => (id === result.sourceTarget ? undefined : 'down')),
+    );
+    expect(formatCheck(result)).toContain(`moved down from ${result.sourceTarget}`);
     for (const target of result.targets) {
       expect(target.exports.map((entry) => [entry.name, entry.ok, entry.needed])).toEqual([
         ['resource pack', true, true],

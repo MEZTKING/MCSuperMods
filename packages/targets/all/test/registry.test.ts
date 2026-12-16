@@ -86,7 +86,13 @@ describe('createTargetRegistry', () => {
 
 describe('readVendoredJson', () => {
   it('names a vendored file the bundle does not have', async () => {
-    const bundle = bundleWith({});
+    // mc-26.3 vendors its change set from mc-1.21.11 (B1381); a bundle without it.
+    const {
+      changesGenerated: _generated,
+      changesVanillaFiles: _files,
+      ...vendored
+    } = current.vendored;
+    const bundle: TargetBundle = { target: current.target, vendored };
     await expect(
       readVendoredJson(bundle, 'changesGenerated', async () => new Uint8Array()),
     ).rejects.toThrow(/has no vendored file changesGenerated/);

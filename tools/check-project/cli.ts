@@ -75,7 +75,11 @@ export function formatCheck(check: ProjectCheck): string {
     lines.push(`  error: ${problem.path}: ${problem.message}`);
   let previous: { targetId: string; warnings: string } | undefined;
   for (const target of check.targets) {
-    const how = target.upgraded ? `, upgraded from ${check.sourceTarget}` : '';
+    const how = !target.upgraded
+      ? ''
+      : target.moved === 'down'
+        ? `, moved down from ${check.sourceTarget}`
+        : `, upgraded from ${check.sourceTarget}`;
     lines.push(
       `  ${target.ok ? 'pass' : 'FAIL'} on ${target.targetId} (Minecraft ${target.mcVersion}${how})`,
     );

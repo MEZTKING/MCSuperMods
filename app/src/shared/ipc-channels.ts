@@ -677,13 +677,20 @@ export function isPublishProgressPayload(value: unknown): value is {
   );
 }
 
-/** The vendored data files of a target that the renderer may read. */
+/**
+ * The vendored data files of a target that the renderer may read. The last three are a change
+ * set kept as vendored data (ADR 0158 A6), which only a target whose `loadChanges` reads them
+ * has; asking another target for one is an error.
+ */
 export const VENDORED_KEYS = [
   'vanillaMcdocSymbols',
   'mcmetaRegistries',
   'mcmetaVersion',
   'mcmetaCommands',
   'mcmetaBlocks',
+  'changesGenerated',
+  'changesCurated',
+  'changesVanillaFiles',
 ] as const;
 
 /** A vendored data file key. */

@@ -15,7 +15,7 @@ import * as sentences from '../../app/src/renderer/src/components/upgrade/senten
 import { builtInPlugins } from '../../app/src/renderer/src/plugins/built-in.ts';
 import { mcfunctionCheckerFromPlatform } from '../../app/src/renderer/src/session/mcfunction-problems.ts';
 import { ProjectSession } from '../../app/src/renderer/src/session/project-session.ts';
-import { ALL_TARGETS } from './check.ts';
+import { ALL_TARGETS, loadChangeSets } from './check.ts';
 import { type FileProblem, fileProblems, PROJECT_FILE, projectFiles, readFolder } from './files.ts';
 import { checkerPlatform } from './platform.ts';
 
@@ -150,6 +150,8 @@ export async function upgradeReports(
     (id) => options.targets === undefined || options.targets.includes(id),
   );
   if (wanted.length === 0) return result;
+  // A target that keeps its change set as vendored data migrates once it is loaded (ADR 0158 A6).
+  await loadChangeSets();
   const version = (
     JSON.parse(await readFile(new URL('../../app/package.json', import.meta.url), 'utf8')) as {
       version: string;

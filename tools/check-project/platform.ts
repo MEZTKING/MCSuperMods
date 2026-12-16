@@ -33,7 +33,9 @@ export interface SavedFile {
 export async function readVendored(targetId: string, key: VendoredKeyName): Promise<Uint8Array> {
   const bundle = targetById(targetId);
   if (bundle === undefined) throw new Error(`Unknown target ${targetId}.`);
-  const buffer = await readFile(fileURLToPath(bundle.vendored[key]));
+  const url = bundle.vendored[key];
+  if (url === undefined) throw new Error(`No vendored file ${key}`);
+  const buffer = await readFile(fileURLToPath(url));
   return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
 }
 

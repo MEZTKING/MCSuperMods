@@ -54,6 +54,26 @@ describe('createTargetsService.readVendored', () => {
     expect(seen).toEqual([bundle.vendored.mcmetaVersion.pathname]);
   });
 
+  it('reads a change set kept as vendored data, and only from the target that has it (ADR 0158 A6)', async () => {
+    const service = createTargetsService();
+    const owners = builtInTargets.filter(
+      (bundle) => bundle.vendored.changesGenerated !== undefined,
+    );
+    expect(owners.length).toBeGreaterThan(0);
+    for (const bundle of owners) {
+      const set = JSON.parse(
+        text(await service.readVendored(bundle.target.id, 'changesGenerated')),
+      );
+      expect(set.to).toBe(bundle.target.id);
+      expect(set.from).toBe(bundle.target.previous);
+    }
+    const other = builtInTargets.find((bundle) => bundle.vendored.changesGenerated === undefined);
+    if (other === undefined) throw new Error('every target vendors a change set');
+    await expect(service.readVendored(other.target.id, 'changesGenerated')).rejects.toThrow(
+      /has no vendored file changesGenerated/,
+    );
+  });
+
   it('rejects an unknown target', async () => {
     await expect(createTargetsService().readVendored('mc-0.0', 'mcmetaVersion')).rejects.toThrow(
       /Unknown target/,

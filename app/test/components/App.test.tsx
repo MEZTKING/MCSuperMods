@@ -323,7 +323,9 @@ async function renderApp(
         const bundle =
           targetById(targetId) ?? options.targets?.find((entry) => entry.target.id === targetId);
         if (bundle === undefined) throw new Error(`Unknown target ${targetId}`);
-        const buffer = await readFile(toPath(bundle.vendored[key]));
+        const url = bundle.vendored[key];
+        if (url === undefined) throw new Error(`No vendored file ${key}`);
+        const buffer = await readFile(toPath(url));
         return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
       },
     },

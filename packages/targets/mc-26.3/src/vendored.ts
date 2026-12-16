@@ -2,7 +2,12 @@
  * Locations of the vendored data for this target. Consumers read these with their own file
  * access; `@msm/core` and `@msm/schemas` never read files themselves.
  *
- * The files under `vendor/` are regenerated only by `tools/sync-mcdoc` and `tools/sync-mcmeta`.
+ * The files under `vendor/` are regenerated only by `tools/sync-mcdoc` and `tools/sync-mcmeta`,
+ * and those under `vendor/changes/` only by `tools/diff-targets` (through `tools/new-target
+ * --older`): this target's change set from `mc-1.21.11`, kept as vendored data and read by
+ * `target.loadChanges` (ADR 0158 A6, B1381). Its additions list
+ * (`vendor/changes/generated.additions.json`) has no key: nothing reads it at run time, so the
+ * app's build leaves it out.
  */
 export const vendored = {
   /** Spyglass symbol export of vanilla-mcdoc at `target.mcdocRef`. */
@@ -15,4 +20,8 @@ export const vendored = {
   mcmetaCommands: new URL('../vendor/mcmeta/commands.json', import.meta.url),
   /** misode/mcmeta block states, `[properties, defaults]` per block (`blocks/data.min.json`). */
   mcmetaBlocks: new URL('../vendor/mcmeta/blocks.json', import.meta.url),
+  /** The generated half of the change set from `mc-1.21.11`, as `tools/diff-targets` wrote it. */
+  changesGenerated: new URL('../vendor/changes/generated.json', import.meta.url),
+  /** The vanilla files that changed since `mc-1.21.11` (paths only), from the same run. */
+  changesVanillaFiles: new URL('../vendor/changes/generated.vanilla-files.json', import.meta.url),
 } as const;

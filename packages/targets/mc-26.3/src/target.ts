@@ -2,10 +2,11 @@
  * Verified facts for Minecraft Java 26.3 (checked 2026-11-04; sources in `CHANGES.md`).
  */
 
-import type { Target } from '@msm/plugin-api';
+import type { Target, TargetChangeSetFile } from '@msm/plugin-api';
 import featureOrder from '../vendor/worldgen/feature-order.json' with { type: 'json' };
 import { controls } from './controls';
 import { designer } from './designer';
+import { migrateFrom, useChangeSet } from './migrate';
 import { redstoneFacts } from './redstone';
 import { SOUND_TYPES } from './sound-types';
 
@@ -129,6 +130,11 @@ export const target: Target = {
   id: 'mc-26.3',
   mcVersion: '26.3',
   channel: 'release',
+  // The target this one follows (ADR 0136 D2, ADR 0158 A6, B1381): the older version 1.21.11.
+  // Its change set spans three releases, so it is vendored data (`vendor/changes/`, written only by
+  // `tools/diff-targets`) read on first use through `loadChanges` (set below), in a chunk of its
+  // own; never `changes` beside it. `migrateFrom` works once the set is loaded (`src/migrate.ts`).
+  previous: 'mc-1.21.11',
   java: 25,
   packFormats: {
     resource: { major: 97, minor: 1 },
@@ -2273,4 +2279,15 @@ export const target: Target = {
   // else may import `./java-project/` statically, or the chunk folds back in.
   loadJavaProject: () =>
     import('./java-project/index').then((module) => module.javaProjectGenerator),
+  // A move up from 1.21.11: the change set's removed ids and renames (`src/migrate.ts`).
+  migrateFrom,
 };
+
+// loadChanges (plugin API 1.54.0, ADR 0158 A6): not enumerable, as the lazy facts hooks of
+// `index.ts` are, so a copy of the target made by spreading it stays plain data that can be cloned.
+Object.defineProperty(target, 'loadChanges', {
+  value: (readJson: (file: TargetChangeSetFile) => Promise<unknown>) =>
+    import('./changes/load')
+      .then((module) => module.readChangeSetParts(readJson))
+      .then((parts) => useChangeSet(parts.generated, parts.curated, parts.vanillaFiles)),
+});

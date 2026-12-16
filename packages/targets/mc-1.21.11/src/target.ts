@@ -11,6 +11,7 @@ import type { Target } from '@msm/plugin-api';
 import featureOrder from '../vendor/worldgen/feature-order.json' with { type: 'json' };
 import { convertLowered } from './formats/index';
 import { identity } from './identity';
+import { migrateFrom, migrateTo } from './migrate';
 import { SOUND_TYPES } from './sound-types';
 
 /** The decoration step names, in the order the game runs them (`worldgen.featureSteps`). */
@@ -1735,4 +1736,13 @@ export const target: Target = {
   // convertLowered (ADR 0158 A5, B1377): the 26.x formats this version reads differently,
   // converted, dropped or refused in `./formats/` (its README lists each).
   convertLowered,
+  // Moving a mod between this version and the current ones (ADR 0158 A6, B1381; `./migrate.ts`):
+  // a move down from mc-26.3 lists what cannot come and changes nothing, as element data stays in
+  // the current formats; a move up writes 1.21.11's formats in the current ones before mc-26.3's
+  // own migrateFrom runs (`migrateTo`, set below). mc-26.3 names this target as its previous.
+  migrateFrom,
 };
+
+// migrateTo (plugin API 1.54.0): not enumerable, as the lazy facts hooks of `index.ts` are, so a
+// copy of the target made by spreading it stays plain data that can be cloned.
+Object.defineProperty(target, 'migrateTo', { value: migrateTo });
