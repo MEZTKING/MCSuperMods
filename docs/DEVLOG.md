@@ -23039,3 +23039,24 @@ Next
 **Decisions.** "Measured" is read from the plugin API's `@experimental` tag and `FACT_CLASSES`' `U`, not a list in the tool, so `gameRules.defaults`, `client` and `placeTemplate` are left out too (no D9 row: said so in `VERIFY.md`). `loadPackHistory` is kept (its module reads only `vendor/`). `tools/check-deps` has no README; the pattern's comment carries the words.
 
 **Next.** B1375 makes the real target with this tool; B1381 takes the change set's hand steps; ADR 0158 D9 may want rows for `gameRules.defaults`, `client` and `placeTemplate`.
+## 2026-12-16 — executor — B1374: the runtime's build for Minecraft 1.21.11 (ADR 0158 D8, A7)
+
+**What**
+- `engine-mod/versions/<mc>.properties` gain `java_release` and `loom_plugin` beside `loom_version` (26.3 and 26.4: `25`, `net.fabricmc.fabric-loom`); new `versions/1.21.11.properties` from the spike B1370 (2026-12-15, OQ10): Minecraft 1.21.11, Loader 0.20.1, Fabric API 0.141.7+1.21.11, Loom `net.fabricmc.fabric-loom-remap` 1.19.3, `java_release=21`, no GeckoLib (both GeckoLib facts blank, A7), `minecraft_dependency=~1.21.11`.
+- `settings.gradle.kts` (and `parity/settings.gradle.kts`) put Loom's jar, which carries both plugin ids, on the settings classpath and apply the id `loom_plugin` names to the project before its build script runs (a Kotlin `plugins {}` block cannot take a variable id). `build.gradle.kts` reaches Loom's extension by type, sets `--release` and the Java compatibility from `java_release`, and only under the remapping plugin adds `mappings(officialMojangMappings())` and takes Loader and Fabric API through `modImplementation`; GeckoLib on a remapping version is refused with a line naming reserve B1397. The parity build reads the same facts.
+- The runtime's and the parity mod's `fabric.mod.json` write `depends.java` as `>=<java_release>` (`>=25` on 26.x as before; `>=21` on 1.21.11, which a Java 21 game would otherwise refuse).
+- Shared code at the Java 21 level: `Projectiles.kind`'s three `case ... _ ->` take named pattern variables; a Java 21 parse of every runtime and parity source finds nothing else.
+- `packages/terrain/test/vanilla-jar.ts`: `loomJars()` leaves out the Loom folder `1.21.11` (`msm-allow-version`, a line naming B1378), proven by running `vanilla.test.ts` without it (the End case fails on the 1.21.11 jar) and with it (green).
+
+**Checks**
+- `./gradlew build`: 974 required GameTests passed (26.3); `-Pmc=26.4`: 974 passed; `-PwithoutGeckolib`: 974 passed; `./gradlew -p parity build` on 26.3 and 26.4 green.
+- 26.x unchanged: the runtime jars of both versions built from the base `e6b4acf4` and from this change differ only in `Projectiles.class` (a checkcast and a local store per named case; the same result for every item); `fabric.mod.json` identical; the parity jars identical.
+- `-Pmc=1.21.11 compileJava` (in a scratch copy with the 26.3 overlay copied as a start, as the spike did; the repository has no 1.21.11 overlay until B1376): Loom resolved, downloaded and remapped 1.21.11 with Mojang's mappings; javac at `--release 21` stops with **473 errors in 96 files** (9 of them the overlay's), the spike's 588 less the GeckoLib bridge's 115: the bridge compiles with no error against the 26.3 GeckoLib jar (`geckolib_compile_fallback_version_id`). Only the spike's classes of error (26.x-only game classes, changed supertype methods, Fabric API's renamed modules, the overlay's nine files); none from the Java library.
+- `pnpm --filter @msm/terrain test` green with the 1.21.11 jar in the Loom cache (715 passed, 16 skipped); `pnpm lint`; terrain `tsc`; `node tools/check-deps/index.ts`; `tools/sync-runtime-sources --check`.
+
+**Decisions**
+- Loom applied from the settings script, not by the build script's `plugins {}`: Kotlin accessors (`minecraft`, `include`, `fabricApi`, `localRuntime`) still work because the plugin is applied before the script's accessors are computed; `mod*` configurations are named by string, since they exist only under the remapping plugin.
+- A version without a GeckoLib build keeps compiling the bridge against the 26.3 fallback jar and never runs GeckoLib (ADR 0038 D3), on 1.21.11 as on 26.4 before B1219; the fallback compiles there.
+
+**Next**
+- B1376 starts the overlay `engine-mod/src/mc/1.21.11/`; until then `-Pmc=1.21.11` stops at "No engine-mod/src/mc/1.21.11/java". No release is cut before the 1.21.11 runtime builds: `release.yml` builds every `versions/*.properties` and `stage-runtime.mjs --require` wants a jar for each (B1382 owns both).

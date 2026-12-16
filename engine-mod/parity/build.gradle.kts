@@ -1,9 +1,9 @@
 import java.io.StringReader
 import java.util.Properties
+import net.fabricmc.loom.api.LoomGradleExtensionAPI
 
-plugins {
-    id("net.fabricmc.fabric-loom") // version from settings.gradle.kts (loom_version)
-}
+// Loom is applied by settings.gradle.kts, which reads the plugin id (`loom_plugin`) and version (`loom_version`)
+// of the selected version, as engine-mod's settings do (ADR 0158 D8, A7).
 
 // `-Pmc=<version>` (default: ../gradle.properties default_mc) reads the Minecraft and Fabric facts and the
 // fabric.mod.json "minecraft" range from ../versions/<version>.properties (ADR 0038 D5).
@@ -19,6 +19,17 @@ val versionFacts: Properties = loadProperties("../versions/$mc.properties")
 
 fun fact(name: String): String = versionFacts.getProperty(name)?.trim() ?: error("versions/$mc.properties has no $name")
 
+// The remapping Loom (an obfuscated Minecraft jar, such as 1.21.11's) maps the game with Mojang's own mappings and
+// takes Fabric Loader and Fabric API through its `mod*` configurations, as engine-mod's build does.
+val remapping: Boolean = when (val plugin = fact("loom_plugin")) {
+    "net.fabricmc.fabric-loom" -> false
+    "net.fabricmc.fabric-loom-remap" -> true
+    else -> error("versions/$mc.properties: loom_plugin $plugin is neither net.fabricmc.fabric-loom nor net.fabricmc.fabric-loom-remap")
+}
+
+// The Java level of the jar (`--release`), compiled by the JDK 25 toolchain: 25 on 26.x, 21 on 1.21.11 (ADR 0158 D8).
+val javaRelease: Int = fact("java_release").toInt()
+
 version = providers.gradleProperty("mod_version").get() + "+mc$mc"
 group = providers.gradleProperty("maven_group").get()
 
@@ -32,8 +43,12 @@ base {
 // dependency on msm_runtime, no Loom test source set, no fabricApi { configureTests }.
 dependencies {
     minecraft("com.mojang:minecraft:${fact("minecraft_version")}")
-    implementation("net.fabricmc:fabric-loader:${fact("loader_version")}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${fact("fabric_api_version")}")
+    if (remapping) {
+        "mappings"(extensions.getByType<LoomGradleExtensionAPI>().officialMojangMappings())
+    }
+    val fabricConfiguration = if (remapping) "modImplementation" else "implementation"
+    fabricConfiguration("net.fabricmc:fabric-loader:${fact("loader_version")}")
+    fabricConfiguration("net.fabricmc.fabric-api:fabric-api:${fact("fabric_api_version")}")
 }
 
 // The worldgen parity fixture (ADR 0119 D13, B579): the committed expectations and the target id go
@@ -50,11 +65,14 @@ tasks.processResources {
     val worldgenTarget = "mc-$mc"
     val version = project.version
     val minecraftDependency = fact("minecraft_dependency")
+    // `depends.java`: the Java the jar is compiled for (>=25 on 26.x, >=21 on 1.21.11; ADR 0158 D8).
+    val release = javaRelease
     inputs.property("version", version)
     inputs.property("minecraftDependency", minecraftDependency)
     inputs.property("worldgenTarget", worldgenTarget)
+    inputs.property("javaRelease", release)
     filesMatching("fabric.mod.json") {
-        expand("version" to version, "minecraft_dependency" to minecraftDependency)
+        expand("version" to version, "minecraft_dependency" to minecraftDependency, "java_release" to release)
     }
     filesMatching("worldgen_parity/target.properties") {
         expand("target" to worldgenTarget)
@@ -76,13 +94,13 @@ require(overlayDir.asFile.isDirectory) { "No engine-mod/parity/src/mc/$mc/java: 
 sourceSets.main { java.srcDir(overlayDir) }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release = 25
+    options.release = javaRelease
     options.encoding = "UTF-8"
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.toVersion(javaRelease)
+    targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
 
 // The fixture's data pack as a mod of its own (B581): `fabric.mod.json` from src/worldgen-fixture, this

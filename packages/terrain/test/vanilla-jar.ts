@@ -2,7 +2,7 @@
  * Test helper: vanilla worldgen files read at test time from the Loom cache's client jars
  * (`~/.gradle/caches/fabric-loom/<version>/minecraft-client.jar`), as the app reads the user's own
  * jar. Nothing is written or kept; tests that need these files skip when no jar is there. The
- * version folders are found by listing, so no version is named here.
+ * version folders are found by listing; only `LEFT_OUT` names one.
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -13,11 +13,17 @@ import type { WorldgenFileMap } from '../src/api';
 
 const LOOM = join(homedir(), '.gradle', 'caches', 'fabric-loom');
 
+/**
+ * Version folders left out of `loomJars()`. Building the runtime for the older line leaves its jar in the shared
+ * Loom cache, whose End the preview does not draw yet (ADR 0158 A9); B1378 takes this line out.
+ */
+const LEFT_OUT = new Set(['1.21.11']); // msm-allow-version: the older line's Loom folder, until B1378
+
 /** The Loom cache's client jars, by version folder. */
 export function loomJars(): { version: string; path: string }[] {
   if (!existsSync(LOOM)) return [];
   return readdirSync(LOOM, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
+    .filter((d) => d.isDirectory() && !LEFT_OUT.has(d.name))
     .map((d) => ({ version: d.name, path: join(LOOM, d.name, 'minecraft-client.jar') }))
     .filter((j) => existsSync(j.path))
     .sort((a, b) => a.version.localeCompare(b.version));

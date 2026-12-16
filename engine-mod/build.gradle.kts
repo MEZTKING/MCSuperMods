@@ -1,9 +1,10 @@
 import java.io.StringReader
 import java.util.Properties
+import net.fabricmc.loom.api.LoomGradleExtensionAPI
 
-plugins {
-    id("net.fabricmc.fabric-loom") // version from settings.gradle.kts (loom_version)
-}
+// Loom is applied by settings.gradle.kts, which reads the plugin id (`loom_plugin`) and version (`loom_version`)
+// of the selected version: a Kotlin `plugins {}` block cannot take a variable id (ADR 0158 D8, A7). 26.x uses the
+// non-remapping `net.fabricmc.fabric-loom`, 1.21.11 the remapping `net.fabricmc.fabric-loom-remap`.
 
 // `-Pmc=<version>` (default: gradle.properties default_mc) reads the Minecraft, Loader, Fabric API and
 // GeckoLib facts and the fabric.mod.json "minecraft" range from versions/<version>.properties (ADR 0038 D1).
@@ -18,6 +19,21 @@ val versionFacts: Properties = readVersionFacts(mc)
 
 /** A fact of the selected version; blank values are allowed (GeckoLib on a version without a build). */
 fun fact(name: String): String = versionFacts.getProperty(name)?.trim() ?: error("versions/$mc.properties has no $name")
+
+// Loom's extension by type: the two plugin ids register the same extension (ADR 0158 A7).
+val loomExtension: LoomGradleExtensionAPI = extensions.getByType<LoomGradleExtensionAPI>()
+
+// The remapping Loom (an obfuscated Minecraft jar, such as 1.21.11's) maps the game with Mojang's own mappings and
+// takes Fabric Loader and Fabric API through its `mod*` configurations; the non-remapping Loom (26.x) has neither.
+val remapping: Boolean = when (val plugin = fact("loom_plugin")) {
+    "net.fabricmc.fabric-loom" -> false
+    "net.fabricmc.fabric-loom-remap" -> true
+    else -> error("versions/$mc.properties: loom_plugin $plugin is neither net.fabricmc.fabric-loom nor net.fabricmc.fabric-loom-remap")
+}
+
+// The Java level of the jar (`--release`), compiled by the JDK 25 toolchain: 25 on 26.x, 21 on 1.21.11 (ADR 0158 D8).
+// The shared source stays at the Java 21 level so one tree serves every version.
+val javaRelease: Int = fact("java_release").toInt()
 
 // gradle.properties mirrors the default version's Fabric facts for tools/check-deps only; keep them equal.
 run {
@@ -56,8 +72,12 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:${fact("minecraft_version")}")
-    implementation("net.fabricmc:fabric-loader:${fact("loader_version")}")
-    implementation("net.fabricmc.fabric-api:fabric-api:${fact("fabric_api_version")}")
+    if (remapping) {
+        "mappings"(loomExtension.officialMojangMappings())
+    }
+    val fabricConfiguration = if (remapping) "modImplementation" else "implementation"
+    fabricConfiguration("net.fabricmc:fabric-loader:${fact("loader_version")}")
+    fabricConfiguration("net.fabricmc.fabric-api:fabric-api:${fact("fabric_api_version")}")
 
     // Rhino (ADR 0031 D1): the plain runtime jar, unmodified, nested through Loom's jar-in-jar (`include`);
     // Loom generates a fabric.mod.json for it inside the nested jar.
@@ -113,7 +133,7 @@ fabricApi {
 // version (fixtures/sim-parity/mod/mc-<mc>, a mod folder) as an extra mod, and MsmSimParityGameTest plays
 // fixtures/sim-parity/scenarios.json; `-PupdateSimParity` writes the values the runtime produced back into the file.
 val simParity = layout.projectDirectory.dir("../fixtures/sim-parity")
-loom.runs.named("gameTest") {
+loomExtension.runs.named("gameTest") {
     vmArg("-Dfabric.addMods=${simParity.dir("mod/mc-$mc").asFile.absolutePath}")
     property("msm.sim.parity.scenarios", simParity.file("scenarios.json").asFile.absolutePath)
     if (providers.gradleProperty("updateSimParity").isPresent) {
@@ -126,9 +146,14 @@ dependencies {
     // Non-remapping Loom has no mod* configurations: a plain jar with a fabric.mod.json on the run classpath is
     // discovered by Fabric Loader as a mod. `localRuntime` puts it on runClient, runServer and runGameTest without
     // exposing it to consumers; -PwithoutGeckolib leaves it off to check the runtime without GeckoLib.
-    // A version without a GeckoLib build (blank id, such as 26.4) compiles the bridge against
-    // geckolib_compile_fallback_version_id and never puts GeckoLib on the run classpath (ADR 0038 D3).
+    // A version without a GeckoLib build (blank id, such as 26.4 before B1219 and 1.21.11) compiles the bridge
+    // against geckolib_compile_fallback_version_id and never puts GeckoLib on the run classpath (ADR 0038 D3,
+    // ADR 0158 A7).
     val geckolibId = fact("geckolib_modrinth_version_id")
+    require(!remapping || geckolibId.isBlank()) {
+        "versions/$mc.properties names a GeckoLib build on the remapping Loom: its mod* configurations are not wired " +
+            "for GeckoLib yet (reserve B1397, ADR 0158 A7)"
+    }
     val geckolib = "maven.modrinth:geckolib:${geckolibId.ifBlank { providers.gradleProperty("geckolib_compile_fallback_version_id").get() }}"
     compileOnly(geckolib)
     "gametestCompileOnly"(geckolib)
@@ -143,14 +168,18 @@ tasks.processResources {
     val geckolibVersion = fact("geckolib_version")
     val geckolibSuggests = if (geckolibVersion.isBlank()) "" else "    \"geckolib\": \">=$geckolibVersion\""
     val minecraftDependency = fact("minecraft_dependency")
+    // `depends.java`: the Java the jar is compiled for (>=25 on 26.x, >=21 on 1.21.11; ADR 0158 D8).
+    val release = javaRelease
     inputs.property("version", version)
     inputs.property("geckolibSuggests", geckolibSuggests)
     inputs.property("minecraftDependency", minecraftDependency)
+    inputs.property("javaRelease", release)
     filesMatching("fabric.mod.json") {
         expand(
             "version" to version,
             "geckolib_suggests" to geckolibSuggests,
             "minecraft_dependency" to minecraftDependency,
+            "java_release" to release,
         )
     }
 }
@@ -165,12 +194,12 @@ for ((sourceSet, overlay) in listOf("main" to "java", "gametest" to "gametest"))
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release = 25
+    options.release = javaRelease
     options.encoding = "UTF-8"
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.toVersion(javaRelease)
+    targetCompatibility = JavaVersion.toVersion(javaRelease)
 }

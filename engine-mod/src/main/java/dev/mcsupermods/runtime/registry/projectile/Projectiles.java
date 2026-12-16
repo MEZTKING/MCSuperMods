@@ -54,10 +54,11 @@ public final class Projectiles {
         if (item.isEmpty() || item.get() == Items.AIR) {
             return Kind.NONE;
         }
+        // Named pattern variables, not `_`: the shared code stays at the Java 21 level (ADR 0158 D8).
         return switch (item.get()) {
-            case ArrowItem _ -> Kind.ARROW;
-            case MsmThrowableItem _ -> Kind.THROWABLE; // before ProjectileItem, which it also is
-            case ProjectileItem _ -> Kind.ITEM;
+            case ArrowItem arrow -> Kind.ARROW;
+            case MsmThrowableItem throwable -> Kind.THROWABLE; // before ProjectileItem, which it also is
+            case ProjectileItem projectile -> Kind.ITEM;
             default -> Kind.NONE;
         };
     }
