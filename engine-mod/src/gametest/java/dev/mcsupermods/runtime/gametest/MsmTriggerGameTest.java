@@ -107,22 +107,31 @@ public class MsmTriggerGameTest {
     }
 
     /** The game times of {@code firings}: one per interval, never twice in a tick. Returns an error or null. */
-    private static String oncePerInterval(List<Firing> firings, int interval, int atLeast) {
+    /**
+     * Each gap is {@code interval} ticks, or, where the game checks only every {@code checkTicks} ticks, the first check at
+     * or after it (from {@code interval} to {@code interval + checkTicks - 1}).
+     */
+    private static String oncePerInterval(List<Firing> firings, int interval, int atLeast, int checkTicks) {
         if (firings.size() < atLeast) {
             return firings.size() + " firing(s), expected at least " + atLeast;
         }
         for (int n = 1; n < firings.size(); n++) {
             long gap = firings.get(n).time() - firings.get(n - 1).time();
-            if (gap != interval) {
-                return "gap of " + gap + " ticks between firings " + (n - 1) + " and " + n + ", expected " + interval + ": "
-                        + firings.stream().map(Firing::time).toList();
+            if (gap < interval || gap >= interval + checkTicks) {
+                return "gap of " + gap + " ticks between firings " + (n - 1) + " and " + n + ", expected " + interval
+                        + (checkTicks > 1 ? " to " + (interval + checkTicks - 1) : "") + ": " + firings.stream().map(Firing::time).toList();
             }
         }
         return null;
     }
 
     private static void assertOncePerInterval(GameTestHelper helper, List<Firing> firings, int interval, int atLeast, String what) {
-        String error = oncePerInterval(firings, interval, atLeast);
+        assertOncePerInterval(helper, firings, interval, atLeast, 1, what);
+    }
+
+    private static void assertOncePerInterval(GameTestHelper helper, List<Firing> firings, int interval, int atLeast, int checkTicks,
+            String what) {
+        String error = oncePerInterval(firings, interval, atLeast, checkTicks);
         helper.assertTrue(error == null, what + ": " + error);
     }
 
@@ -391,7 +400,9 @@ public class MsmTriggerGameTest {
             List<Firing> byCow = r.of("inside", ctx -> ctx.entity() == cow);
             List<Firing> byDrop = r.of("inside", ctx -> ctx.entity() == drop);
             assertOncePerInterval(helper, byCow, 5, 4, "cow");
-            assertOncePerInterval(helper, byDrop, 5, 4, "item entity");
+            // A resting item has the block it is in applied every tick on 26.x, every fourth tick on 1.21.11.
+            int every = TestVanilla.RESTING_ITEM_CHECK_TICKS;
+            assertOncePerInterval(helper, byDrop, 5, every == 1 ? 4 : 3, every, "item entity");
             helper.assertTrue(byCow.getFirst().ctx().other() == cow, "other is the mob inside");
             helper.assertTrue(byDrop.getFirst().ctx().other() == null, "an item entity is not living");
             r.close();

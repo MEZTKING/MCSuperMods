@@ -6,7 +6,6 @@ import dev.mcsupermods.runtime.loader.types.FurnitureFields;
 import dev.mcsupermods.runtime.registry.PushReactions;
 import java.util.Optional;
 import java.util.function.Consumer;
-import net.fabricmc.fabric.api.object.builder.v1.block.type.WoodTypeBuilder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -110,12 +109,10 @@ public final class FurnitureTypes {
 
     /**
      * The element's own wood type (ADR 0094 D6, amended after B440): named {@code <ns>:<path>}, copying the sounds and
-     * block set type of its {@code wood_type}, built with Fabric's builder and not registered. The same source works on
-     * 26.3 and 26.4 (B440), so no version seam is needed.
+     * block set type of its {@code wood_type}; unregistered on 26.x, registered on 1.21.11 ({@link SignWoodTypes}).
      */
     private static WoodType woodType(Identifier id, BlockDefinition definition) {
-        WoodType base = BlockTypes.woodType(((FurnitureFields.Sign) definition.typeFields()).woodType());
-        return WoodTypeBuilder.copyOf(base).build(id, base.setType());
+        return SignWoodTypes.of(id, BlockTypes.woodType(((FurnitureFields.Sign) definition.typeFields()).woodType()));
     }
 
     /**

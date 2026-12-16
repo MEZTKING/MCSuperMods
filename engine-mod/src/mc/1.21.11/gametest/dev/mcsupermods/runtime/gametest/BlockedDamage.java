@@ -5,7 +5,7 @@ import net.minecraft.world.item.component.BlocksAttacks;
 
 /**
  * Version seam for the runtime GameTests (ADR 0038 D2; B1211): the damage a {@code blocks_attacks} component blocks.
- * 26.3: {@code resolveBlockedDamage} returns it.
+ * 1.21.11, as 26.3 (checked with {@code javap}, 2026-12-16): {@code resolveBlockedDamage} returns it.
  */
 final class BlockedDamage {
     private BlockedDamage() {}

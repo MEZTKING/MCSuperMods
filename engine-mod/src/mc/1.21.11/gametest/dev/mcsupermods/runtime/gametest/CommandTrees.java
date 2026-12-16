@@ -13,13 +13,16 @@ import net.minecraft.server.MinecraftServer;
 
 /**
  * Version seam for the runtime GameTests (ADR 0038 D2; B1211): the server's command tree, a fresh one, running a line
- * and whether an argument type reaches a client's tree. 26.3: the server's {@code Commands} keeps its dispatcher
- * ({@code getDispatcher}), and {@code ArgumentTypeInfos} knows the types sent to clients. Also the GameTest mod's
- * entrypoint, which does nothing here (26.4 keeps the tree it is handed).
+ * and whether an argument type reaches a client's tree. 1.21.11, as 26.3 (checked with {@code javap}, 2026-12-16):
+ * the server's {@code Commands} keeps its dispatcher ({@code getDispatcher}), and {@code ArgumentTypeInfos} knows the
+ * types sent to clients. Also the GameTest mod's entrypoint, which here registers {@link FlatEverywherePack} (26.4
+ * keeps the tree it is handed).
  */
 public final class CommandTrees implements ModInitializer {
     @Override
-    public void onInitialize() {}
+    public void onInitialize() {
+        FlatEverywherePack.register();
+    }
 
     /** The root of the server's command tree. */
     static CommandNode<CommandSourceStack> root(MinecraftServer server) {

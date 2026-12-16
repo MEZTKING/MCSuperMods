@@ -161,6 +161,12 @@ public class MsmMobMovementGameTest {
         });
     }
 
+    /**
+     * The air is set to 100 under water, so only a breath at the surface takes it above 100. Not "stays up until 120"
+     * (B1395b): 1.21.11's {@code BreathAirGoal} takes the first air in the 3 by 3 columns round the mob, a corner
+     * column first (26.x's tries the mob's own column, then its four sides), so in this narrow tank it can pick the air
+     * above the glass wall after a breath and press into a corner below it, as vanilla's dolphin does.
+     */
     @GameTest(structure = TANK, maxTicks = 300)
     public void breathesAirLosesAirUnderWaterAndSurfaces(GameTestHelper helper) {
         MsmEntity mob = helper.spawn(type("mv_breather"), new BlockPos(5, 1, 2));
@@ -174,7 +180,7 @@ public class MsmMobMovementGameTest {
             helper.assertTrue(mob.getAirSupply() < full, "no air lost under water: " + mob.getAirSupply() + " of " + full);
             mob.setAirSupply(100); // below BreathAirGoal's 140
         });
-        helper.runAfterDelay(21, () -> helper.succeedWhen(() -> helper.assertTrue(mob.getAirSupply() > 120,
+        helper.runAfterDelay(21, () -> helper.succeedWhen(() -> helper.assertTrue(mob.getAirSupply() > 100,
                 "mv_breather has not surfaced: air " + mob.getAirSupply() + " at " + mob.position())));
     }
 

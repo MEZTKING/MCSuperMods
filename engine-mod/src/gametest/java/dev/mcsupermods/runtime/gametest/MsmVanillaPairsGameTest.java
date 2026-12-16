@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -153,8 +154,10 @@ public class MsmVanillaPairsGameTest {
                 "rules errors: " + MsmRuntime.report().errors());
         helper.assertTrue(BlockExtras.lateWarnings().isEmpty(), "unknown targets after start-up: " + BlockExtras.lateWarnings());
         // strip 2 (one replaced, both used) + flatten 1 + till 2 + wax 1 + burn 1 (+ age 1 where it works),
-        // and the sim_parity fixture's tool_rules (strip, flatten, till and wax: 4).
-        helper.assertValueEqual(BlockExtras.rulesUsed(), VanillaPairs.agesVanillaBlocks() ? 12 : 11, "rules used");
+        // and the sim_parity fixture's tool_rules (strip, flatten, till and wax: 4) where the fixture's mod loads (not on
+        // 1.21.11, which has no lowering of it yet).
+        int simParity = FabricLoader.getInstance().isModLoaded("sim_parity") ? 4 : 0;
+        helper.assertValueEqual(BlockExtras.rulesUsed(), (VanillaPairs.agesVanillaBlocks() ? 8 : 7) + simParity, "rules used");
         helper.succeed();
     }
 

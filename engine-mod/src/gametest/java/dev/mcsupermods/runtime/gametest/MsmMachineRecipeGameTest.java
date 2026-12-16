@@ -99,8 +99,10 @@ public class MsmMachineRecipeGameTest {
     @GameTest
     public void recipeCodecFollowsTheFormat(GameTestHelper helper) {
         String type = "\"type\":\"msm_test:machine_grinder\"";
+        // The most sand a result holds: 99 on 26.x, the stack size (64) on 1.21.11, as each version's recipes allow.
+        int most = TestVanilla.RESULTS_PAST_STACK_SIZE ? 99 : 64;
         DataResult<Recipe<?>> valid = decode(helper, "{" + type + ",\"ingredient\":[\"minecraft:cobblestone\",\"minecraft:gravel\"],"
-                + "\"count\":64,\"result\":{\"id\":\"minecraft:sand\",\"count\":99,\"components\":{\"minecraft:custom_name\":\"Finesand\"}},"
+                + "\"count\":64,\"result\":{\"id\":\"minecraft:sand\",\"count\":" + most + ",\"components\":{\"minecraft:custom_name\":\"Finesand\"}},"
                 + "\"time\":32767,\"experience\":0.5}");
         helper.assertTrue(valid.result().isPresent() && valid.result().get() instanceof MsmMachineRecipe,
                 "valid recipe: " + valid.error().map(DataResult.Error::message).orElse(""));

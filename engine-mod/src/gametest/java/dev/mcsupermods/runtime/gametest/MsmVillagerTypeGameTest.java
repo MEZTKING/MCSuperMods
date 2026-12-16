@@ -114,16 +114,16 @@ public class MsmVillagerTypeGameTest {
         BlockPos at = new BlockPos(5, 1, 5);
         helper.assertValueEqual(level.getBiome(helper.absolutePos(at)).unwrapKey().map(k -> k.identifier().toString()).orElse("?"),
                 "minecraft:cherry_grove", "biome after fillbiome");
-        Villager natural = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at), EntitySpawnReason.NATURAL);
-        Villager born = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at.east()), EntitySpawnReason.BREEDING);
+        Villager natural = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at), TestVanilla.VILLAGER_SPAWN);
+        Villager born = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at.east()), TestVanilla.VILLAGER_BIRTH);
         ZombieVillager zombie = TestEntityTypes.ZOMBIE_VILLAGER.spawn(level, helper.absolutePos(at.west()), EntitySpawnReason.NATURAL);
         helper.assertValueEqual(type(natural), "msm_test:vt_blossom", "a villager spawned in the cherry grove");
-        helper.assertValueEqual(type(born), "msm_test:vt_blossom", "a villager born in the cherry grove");
+        helper.assertValueEqual(type(born), "msm_test:vt_blossom", "a villager born (or from a spawn egg, " + TestVanilla.VILLAGER_BIRTH + ") in the cherry grove");
         helper.assertValueEqual(type(zombie), "msm_test:vt_blossom", "a zombie villager spawned in the cherry grove");
         zombie.discard();
 
         fillBiome(helper, "minecraft:mangrove_swamp");
-        Villager marsh = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at.north()), EntitySpawnReason.NATURAL);
+        Villager marsh = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at.north()), TestVanilla.VILLAGER_SPAWN);
         helper.assertValueEqual(type(marsh), "msm_test:vt_marsh", "a villager spawned in the mangrove swamp (by tag)");
 
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
@@ -143,7 +143,7 @@ public class MsmVillagerTypeGameTest {
         helper.assertValueEqual(level.getDifficulty(), Difficulty.NORMAL, "the test environment's difficulty");
         fillBiome(helper, "minecraft:cherry_grove");
         BlockPos at = new BlockPos(5, 1, 5);
-        Villager villager = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at), EntitySpawnReason.NATURAL);
+        Villager villager = TestEntityTypes.VILLAGER.spawn(level, helper.absolutePos(at), TestVanilla.VILLAGER_SPAWN);
         helper.assertValueEqual(type(villager), "msm_test:vt_blossom", "the villager's type");
         Zombie zombie = helper.spawn(TestEntityTypes.ZOMBIE, new BlockPos(2, 1, 2));
         helper.assertTrue(zombie.convertVillagerToZombieVillager(level, villager), "the villager was not converted");

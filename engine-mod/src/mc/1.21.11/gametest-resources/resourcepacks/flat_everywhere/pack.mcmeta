@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "MCSuperMods GameTests: minecraft:flat with a flat Nether and End, as 26.x's flat_all_dimensions",
+    "min_format": [94, 1],
+    "max_format": [94, 1]
+  }
+}

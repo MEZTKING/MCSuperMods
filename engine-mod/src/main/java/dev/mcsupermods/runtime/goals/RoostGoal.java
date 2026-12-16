@@ -125,7 +125,8 @@ public class RoostGoal extends Goal {
 
     /** Where the mob's feet go to hang from {@link #ceiling}: under its middle, the box's top at its underside. */
     private Vec3 hangAt() {
-        return new Vec3(ceiling.getX() + 0.5, ceiling.getY() - mob.getBbHeight(), ceiling.getZ() + 0.5);
+        // In double: an int less a float is a float, a few millionths off far from y 0.
+        return new Vec3(ceiling.getX() + 0.5, ceiling.getY() - (double) mob.getBbHeight(), ceiling.getZ() + 0.5);
     }
 
     @Override

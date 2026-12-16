@@ -6,8 +6,8 @@ import net.minecraft.world.level.block.SignBlock;
 /**
  * Version seam for the runtime GameTests (ADR 0038 D2, ADR 0094 D6): a project sign's own wood type copies the sounds
  * of its {@code wood_type} (B446 needs no runtime seam for it: {@code WoodTypeBuilder.copyOf(...).build(...)} is the
- * same source on both versions). 26.3: {@code WoodType.soundType()} and {@code hangingSignSoundType()} are {@code
- * SoundType}s, and the blocks sound as vanilla's sign of that wood.
+ * same source on every version). 1.21.11, as 26.3 (checked with {@code javap}, 2026-12-16): {@code WoodType.soundType()}
+ * and {@code hangingSignSoundType()} are {@code SoundType}s, and the blocks sound as vanilla's sign of that wood.
  */
 final class FurnitureSeamCheck {
     private FurnitureSeamCheck() {}

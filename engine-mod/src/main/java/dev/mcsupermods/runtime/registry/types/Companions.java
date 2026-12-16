@@ -37,8 +37,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
  * (so its default loot table is {@code <ns>:blocks/<path>_wall}, which the lowering writes to drop the element's item), the
  * element's events and no item of its own. Signs and their wall forms join vanilla's {@code SIGN} and {@code HANGING_SIGN}
  * block entity types (ADR 0094 D6). The element's item is made here too ({@link #blockItem}): vanilla's
- * {@link StandingAndWallBlockItem} for torches and signs (stacking to 16 for signs unless {@code item.max_stack_size} says
- * otherwise), {@link HangingSignItem} for hanging signs (16), scaffolding's own {@link MsmScaffoldingBlock.PlacingItem},
+ * {@link StandingAndWallBlockItem} for torches, the version's sign item for signs ({@link SignItems}; stacking to 16
+ * unless {@code item.max_stack_size} says otherwise), {@link HangingSignItem} for hanging signs (16), scaffolding's own {@link MsmScaffoldingBlock.PlacingItem},
  * a plain block item stacking to 1 for beds, and a double-high item for small dripleaves; both forms then give the item on
  * pick block.
  */
@@ -152,7 +152,7 @@ public final class Companions {
         return Optional.ofNullable(switch (block) {
             case MsmTorchBlock torch when companion != null -> new StandingAndWallBlockItem(torch, companion, Direction.DOWN, props);
             case MsmSignBlock sign when companion != null ->
-                    new StandingAndWallBlockItem(sign, companion, Direction.DOWN, defaultStack(raw, props, 16));
+                    SignItems.standing(sign, companion, defaultStack(raw, props, 16));
             case MsmCeilingHangingSignBlock sign when companion != null -> new HangingSignItem(sign, companion, defaultStack(raw, props, 16));
             case MsmScaffoldingBlock scaffolding -> new MsmScaffoldingBlock.PlacingItem(scaffolding, props);
             case MsmBedBlock bed -> new BlockItem(bed, defaultStack(raw, props, 1));

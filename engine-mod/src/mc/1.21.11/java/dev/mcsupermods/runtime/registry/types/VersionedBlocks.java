@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.SmallDripleafBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.TallFlowerBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -45,7 +46,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *       answered with a codec of the block itself.
  *   <li>Beds: {@link Bed} takes whether the bed uses the straw bed rule. 1.21.11: beds have no environment attribute of
  *       their own and there is no straw bed rule (checked with {@code javap}, 2026-12-16), so a bed with the rule
- *       {@code straw_bed} uses vanilla's bed rule and says so in one warning.
+ *       {@code straw_bed} uses vanilla's bed rule and says so in one warning. A 1.21.11 bed is an {@code EntityBlock}
+ *       whose {@code BedBlockEntity} only draws vanilla's coloured bed and is valid in vanilla's beds alone (26.x beds
+ *       have no block entity); a project bed makes none, so it is drawn by its own model as on 26.x.
  *   <li>Stems: {@link Stem} and {@link AttachedStem} take the soil tags. 1.21.11: vanilla's constructors take no tags
  *       (checked with {@code javap}, 2026-12-16); the stem and its attached form stand on blocks of {@code soil}
  *       through {@code mayPlaceOn}, and the fruit grows where 1.21.11's own stem rule allows ({@code fruit_soil} is not
@@ -479,7 +482,7 @@ public final class VersionedBlocks {
         }
     }
 
-    /** Vanilla's {@link BedBlock}; the straw bed rule is not on 1.21.11 (one warning). */
+    /** Vanilla's {@link BedBlock} without its block entity; the straw bed rule is not on 1.21.11 (one warning). */
     public abstract static class Bed extends BedBlock {
         private static boolean strawWarned;
 
@@ -490,6 +493,12 @@ public final class VersionedBlocks {
                 MsmRuntime.LOGGER.warn("[{}] {}: rule straw_bed is not in Minecraft 1.21.11 (it came with 26.x); the bed uses vanilla's "
                         + "bed rule", MsmRuntime.MOD_ID, id);
             }
+        }
+
+        /** None: vanilla's {@code BedBlockEntity} would draw a vanilla bed over the project's model. */
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return null;
         }
     }
 

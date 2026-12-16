@@ -5,8 +5,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.DispenserBlock;
 
 /**
- * Version seam for the runtime GameTests (ADR 0038 D2; B1211): what a dispenser does with an item. 26.3: the
- * behaviours registered per item in {@code DispenserBlock}'s map.
+ * Version seam for the runtime GameTests (ADR 0038 D2; B1211): what a dispenser does with an item. 1.21.11, as 26.3
+ * (checked with {@code javap}, 2026-12-16): the behaviours registered per item in {@code DispenserBlock}'s map.
  */
 final class DispenseCheck {
     private DispenseCheck() {}

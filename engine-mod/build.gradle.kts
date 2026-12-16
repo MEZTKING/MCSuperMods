@@ -145,6 +145,22 @@ loomExtension.runs.named("gameTest") {
         property("msm.sim.parity.update", "true")
     }
 }
+// A new GameTest world each run (B1395b): the server keeps `world` in the run folder, and what one run built (portals and
+// their indexes, chunks of another version's generator) otherwise stays for the next, on any version.
+tasks.named<JavaExec>("runGameTest") {
+    val world = layout.projectDirectory.dir(loomExtension.runs.getByName("gameTest").runDir).dir("world").asFile
+    doFirst { world.deleteRecursively() }
+}
+// A version whose client GameTest API still has Fabric's network synchronizer may turn it off (an optional fact; see
+// versions/1.21.11.properties, B1395b).
+if (versionFacts.getProperty("client_gametest_disable_network_synchronizer")?.trim() == "true") {
+    loomExtension.runs.named("clientGameTest") { property("fabric.client.gametest.disableNetworkSynchronizer", "true") }
+}
+// The same for the client GameTests' saves: a run that stopped on a failure leaves its worlds behind.
+tasks.named<JavaExec>("runClientGameTest") {
+    val saves = layout.projectDirectory.dir(loomExtension.runs.getByName("clientGameTest").runDir).dir("saves").asFile
+    doFirst { saves.deleteRecursively() }
+}
 
 dependencies {
     // GeckoLib (ADR 0029 D6): compiled against, never bundled, never a hard dependency (fabric.mod.json "suggests").
@@ -205,6 +221,12 @@ for ((sourceSet, overlay) in listOf("main" to "java", "gametest" to "gametest", 
 // The gametest mod's data that differs by version (B1395): src/mc/<mc>/gametest-resources (the test environments,
 // whose types differ: 26.x's `clock_time` and `difficulty`, 1.21.11's `time_of_day` and a function).
 sourceSets.named("gametest") { resources.srcDir(layout.projectDirectory.dir("src/mc/$mc/gametest-resources")) }
+// The runtime's own data that only one version needs (B1395b), when that version has the folder: src/mc/<mc>/resources
+// (1.21.11: the 26.x `#minecraft:supports_*` block tags the runtime's soil defaults name, filled with what 1.21.11's
+// own blocks stand on). 26.x has none, so its jar is unchanged.
+layout.projectDirectory.dir("src/mc/$mc/resources").let { dir ->
+    if (dir.asFile.isDirectory) sourceSets.named("main") { resources.srcDir(dir) }
+}
 
 // GameTests left out on a version (ADR 0158 D8; B1395): src/mc/<mc>/gametest-left-out.properties names each reason
 // (`reason.<KEY> = why`), each test it leaves out (`<TestClass>.<method> = <KEY>`; the test says

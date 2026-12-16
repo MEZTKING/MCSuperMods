@@ -285,12 +285,16 @@ public class MsmPotionGameTest {
         });
     }
 
+    /**
+     * The potion lands on the ground beside the cow, not on the cow: 1.21.11 leaves the cloud where the bottle broke (a
+     * hit on the cow's head puts it above the cow), 26.x moves it to the feet of a mob it hits.
+     */
     @GameTest(maxTicks = 100)
     public void lingeringCloudGivesTheEffect(GameTestHelper helper) {
         Mob cow = cow(helper);
         Holder<Potion> draught = potion(helper, "frost_draught");
         Holder<MobEffect> frostbite = frostbite();
-        Vec3 from = above(helper, 3);
+        Vec3 from = above(helper, 3).add(1.25, 0, 0);
         ThrownLingeringPotion thrown = new ThrownLingeringPotion(helper.getLevel(), from.x, from.y, from.z,
                 bottle(Items.LINGERING_POTION, draught));
         thrown.setDeltaMovement(0, -0.5, 0);

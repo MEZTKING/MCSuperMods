@@ -65,11 +65,12 @@ import net.minecraft.world.phys.Vec3;
  * this world does not have).
  *
  * <p>F20 does not hold (B330): a dimension shipped in the GameTest resources creates no level, so travel uses the Nether
- * and the End (limit P8). The GameTest world (flat in every dimension) and its portal indexes are kept between local runs:
- * tests that look for a built exit first forget (and clear) the exits of their own block around the spot. A moved
- * non-player is re-created in the other level, so arrivals are found by a tag the traveller carries (F19). Tests that
- * need ticking entities stand in their test structure; the others call {@code getPortalDestination} directly at spots
- * far out in the overworld (4096 blocks apart, so 512 apart in the Nether).
+ * and the End (limit P8). The GameTest world is flat in every dimension (26.x's {@code flat_all_dimensions}; on 1.21.11
+ * {@code minecraft:flat} from the gametest mod's pack {@code flat_everywhere}) and new each run (B1395b); tests that look
+ * for a built exit still first forget (and clear) the exits of their own block around the spot, as other tests share
+ * the world. A moved non-player is re-created in the other level, so arrivals are found by a tag the traveller carries
+ * (F19). Tests that need ticking entities stand in their test structure; the others call {@code getPortalDestination}
+ * directly at spots far out in the overworld (4096 blocks apart, so 512 apart in the Nether).
  */
 public class MsmPortalTravelGameTest {
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;

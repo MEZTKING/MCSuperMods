@@ -900,27 +900,13 @@ public final class MsmRegistrar {
     }
 
     /**
-     * The nine floats vanilla passes to {@code Item.Properties.spear} per tier, read from {@code Items.<clinit>} of the
-     * 26.3 jar (ADR 0044 D3): attack duration (seconds), kinetic damage multiplier, kinetic delay (seconds), dismount
-     * max duration and min speed, knockback max duration and min speed, damage max duration and min relative speed. A
-     * custom material uses iron's.
-     */
-    static final Map<ItemComponents.ToolTier, float[]> SPEAR_CONSTANTS = Map.of(
-            ItemComponents.ToolTier.WOOD, new float[] {0.65f, 0.7f, 0.75f, 5.0f, 14.0f, 10.0f, 5.1f, 15.0f, 4.6f},
-            ItemComponents.ToolTier.STONE, new float[] {0.75f, 0.82f, 0.7f, 4.5f, 13.0f, 9.0f, 5.1f, 13.75f, 4.6f},
-            ItemComponents.ToolTier.COPPER, new float[] {0.85f, 0.82f, 0.65f, 4.0f, 12.0f, 8.25f, 5.1f, 12.5f, 4.6f},
-            ItemComponents.ToolTier.IRON, new float[] {0.95f, 0.95f, 0.6f, 2.5f, 11.0f, 6.75f, 5.1f, 11.25f, 4.6f},
-            ItemComponents.ToolTier.GOLD, new float[] {0.95f, 0.7f, 0.7f, 3.5f, 13.0f, 8.5f, 5.1f, 13.75f, 4.6f},
-            ItemComponents.ToolTier.DIAMOND, new float[] {1.05f, 1.075f, 0.5f, 3.0f, 10.0f, 6.5f, 5.1f, 10.0f, 4.6f},
-            ItemComponents.ToolTier.NETHERITE, new float[] {1.15f, 1.2f, 0.4f, 2.5f, 9.0f, 5.5f, 5.1f, 8.75f, 4.6f});
-
-    /**
-     * A spear through {@code Item.Properties.spear} with the tier's vanilla constants. {@code attack_speed} sets the
-     * attack duration ({@code 1 / (attack_speed + 4)} seconds, as vanilla derives the speed modifier from it), so it must
-     * be above -4; {@code attack_damage} replaces vanilla's base of 0 (the material's bonus is still added).
+     * A spear through {@code Item.Properties.spear} with the tier's vanilla constants ({@link SpearConstants}, by
+     * version). {@code attack_speed} sets the attack duration ({@code 1 / (attack_speed + 4)} seconds, as vanilla derives
+     * the speed modifier from it), so it must be above -4; {@code attack_damage} replaces vanilla's base of 0 (the
+     * material's bonus is still added).
      */
     static Item.Properties spear(Item.Properties props, ItemComponents.Tool tool, ToolMaterial material) throws DefinitionException {
-        float[] k = tool.tier() instanceof ItemComponents.ToolTier t ? SPEAR_CONSTANTS.get(t) : SPEAR_CONSTANTS.get(ItemComponents.ToolTier.IRON);
+        float[] k = SpearConstants.BY_TIER.get(tool.tier() instanceof ItemComponents.ToolTier t ? t : ItemComponents.ToolTier.IRON);
         float duration = k[0];
         if (tool.attackSpeed().isPresent()) {
             float speed = tool.attackSpeed().get();

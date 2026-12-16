@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -47,8 +48,9 @@ public class MsmEmitterClientGameTest implements FabricClientGameTest {
         }
     }
 
-    private static ServerPlayer player(TestServerContext server) {
-        return server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst());
+    /** The one player, on the server thread (1.21.11's harness refuses {@code computeOnServer} from there, B1395b). */
+    private static ServerPlayer player(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().getFirst();
     }
 
     @Override
@@ -135,7 +137,7 @@ public class MsmEmitterClientGameTest implements FabricClientGameTest {
         TestServerContext server = world.getServer();
         ItemStack wand = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("msm_test", "em_wand")));
         check(!wand.is(Items.AIR), "em_wand is not registered");
-        server.runOnServer(s -> player(server).setItemInHand(InteractionHand.MAIN_HAND, wand.copy()));
+        server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, wand.copy()));
         context.waitTicks(5);
         long before = context.computeOnClient(mc -> EmitterClient.stats()).spawnedByKind().getOrDefault(EmitterClient.Kind.HELD, 0L);
         context.waitTicks(20);
@@ -145,7 +147,7 @@ public class MsmEmitterClientGameTest implements FabricClientGameTest {
         Vec3 hand = context.computeOnClient(mc -> mc.player.getRopeHoldPosition(1f));
         Vec3 at = stats.lastPlace().get(EmitterClient.Kind.HELD);
         check(at != null && at.distanceTo(hand) < 0.5, "the wand's particles start at " + at + ", the hand is at " + hand);
-        server.runOnServer(s -> player(server).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+        server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
         // A mob holding the wand: its right hand bone's arm end (pivot 2 pixels from the top of a 24-pixel model, then
         // 10 down: 0.75 blocks up, 5/16 to its right).
         // Spawned as a spawn egg does: /summon with NBT skips finalizeSpawn, which gives the held items.

@@ -23298,3 +23298,37 @@ Next
 **Next**
 - The app's move and move back must call `loadChainChanges` before a run and pass `{ reversing: true }` for recorded parts; `plain-problems.ts` words for the new codes.
 - 26.4's `minecraft:command` context key set reads as a removed id in `examples/games/manhunt`.
+
+## 2026-12-16 — executor — B1395b: the 1.21.11 GameTests and client GameTests green
+
+**What**
+- Minecraft 1.21.11: all 783 required GameTests pass (974 less the 191 left out; the left-out list is unchanged), and all 17 client GameTests pass. 26.3 and 26.4 still pass all 974 GameTests and all 17 client GameTests each. `tools/sync-runtime-sources --check` is up to date; `pnpm lint` and the typecheck are clean.
+- The 36 failures of B1395, by cause:
+  - Plants and soil (13): 1.21.11 has no `#minecraft:supports_*` block tags. The runtime's new optional resource overlay `src/mc/1.21.11/resources/` adds them, filled with what 1.21.11's own plant classes accept (read by decompiling `CropBlock`, `CactusBlock`, `SugarCaneBlock` and the rest). The project cactus now always uses its own rule, because 1.21.11's cactus rule stacks only on `minecraft:cactus`, never on the project's cactus.
+  - Beds (3): 1.21.11's `BedBlockEntity` only accepts vanilla beds, so project beds have no block entity there (26.x beds have none either).
+  - Signs: 1.21.11 opens the sign editor from `SignItem`, not from the block. A new seam `SignItems` uses `SignItem` on 1.21.11 and `StandingAndWallBlockItem` on 26.x.
+  - Spears: 1.21.11's dismount speeds differ. A new seam `SpearConstants` holds each version's table.
+  - Passthrough holders (2): `DelayedComponents` on 1.21.11 now sets the components again when the server starts and after each data pack reload.
+  - Loot and trees: the fixtures were in the 26.x format (`condition`, `modifier`, `match_block`, `worldgen/feature`). Each version now has its own copy in its `gametest-resources`, and 1.21.11's copies use 1.21.11's format. A machine result count above 99 is refused through a strict codec, because 1.21.11's stack codec quietly turned 100 into 1.
+  - Portals (4): 1.21.11's GameTest world uses `minecraft:flat`, whose Nether and End are not flat. The GameTest mod's built-in pack `flat_everywhere` (registered as not enabled by default, so only the GameTest server, which turns on every pack, loads it) makes them flat as on 26.x. Every run of `runGameTest` and `runClientGameTest` now starts from a new world.
+  - Cauldrons (2): an empty-interaction map with no default value returned null on 1.21.11.
+  - Villager types (2): 1.21.11 picks the type from the biome only for some spawn reasons. A test seam names the reasons per version.
+  - The rest: the lingering cloud forms where the bottle breaks; a resting item is checked for "inside" every 4 ticks; 1.21.11 has no `sim_parity` mod; the roost goal needed `double` maths (it was 1.5e-6 off). Each is fixed in its test through a `TestVanilla` fact, or in the runtime.
+- Client GameTests on 1.21.11:
+  - Vehicles: the driver's client kept an old interpolation, and 1.21.11's `ServerboundMoveVehiclePacket.fromEntity` sends the interpolation's target while one runs, so the server never saw the car move. The side that moves a vehicle now drops it.
+  - Signs: 1.21.11's sign renderer has a model only for registered wood types. A seam `SignWoodTypes` registers the project sign's wood type on 1.21.11; it stays unregistered on 26.x.
+  - Fog: the 1.21.11 fog Mixin read `updateBuffer`'s distances in the wrong order, and its colour injection was not cancellable.
+  - The emitter test called `computeOnServer` from the server thread.
+  - The dev reopen: the client GameTests turn off the network synchronizer of 1.21.11's Fabric harness. It waits ten seconds for packets that a closing connection never delivers, and 26.x's harness has no such synchronizer. This is the optional version fact `client_gametest_disable_network_synchronizer`.
+- `breathesAirLosesAirUnderWaterAndSurfaces` failed in about one run in three on 1.21.11. Vanilla 1.21.11's `BreathAirGoal` takes the first air in the 3 by 3 columns round the mob, starting with a corner, so in the narrow tank it can head for the air above the glass wall after a breath. The test now checks that the air rose above the 100 it was set to, which only a breath at the surface can do.
+- The ten copied 1.21.11 checks name 1.21.11 in their notes, checked with `javap`. `makeMockServerPlayerInLevel` stays: it is deprecated on 1.21.11 and 26.3 alike, and 1.21.11 has no other way to put a mock player in a level.
+
+**Decisions**
+- Nothing went on the left-out list.
+- New seams have an implementation on every version: `SignItems`, `SignWoodTypes`, `SpearConstants` and the test fact `TestVanilla`.
+- The flat Nether and End are a pack that is not enabled by default rather than a data override, so a world the client creates keeps the game's own `minecraft:flat` and opens again without the experimental settings screen.
+- The "Preparing spawn area: 16%" stall did not come back in eleven client runs on 1.21.11. The line repeats while the spawn chunks generate.
+
+**Next**
+- 1.21.11's lowering writes no `entity/signs/` board picture, so a project sign's board shows the missing texture there. This belongs with the target facts (B1382).
+- The doc comment of `packages/targets/mc-26.3/test/java-project.test.ts` still names `src/gametest/resources` for `zombie_gem`, which now lives in each version's `gametest-resources`.

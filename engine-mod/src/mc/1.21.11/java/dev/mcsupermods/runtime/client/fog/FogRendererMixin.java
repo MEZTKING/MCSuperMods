@@ -19,9 +19,9 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
  * {@code FogRendererMixin}, under the same name in the same package, so the client Mixin config lists one class on
  * every version. 1.21.11's {@code FogRenderer.setupFog} (checked with {@code javap}, 2026-12-16) returns the fog's
  * colour as a {@code Vector4f} and writes the distances itself through its private
- * {@code updateBuffer(ByteBuffer, int, Vector4f, float x6)}, whose six floats are taken to be {@code FogData}'s six
- * fields in their declared order (environmental start, render distance start, environmental end, render distance end,
- * sky end, cloud end). So, while the camera is inside a project fluid whose definition has {@code fog}
+ * {@code updateBuffer(ByteBuffer, int, Vector4f, float x6)}, whose six floats are, as {@code setupFog} passes them
+ * (decompiled, B1395b), the environmental start and end, the render distance start and end, the sky end and the cloud
+ * end. So, while the camera is inside a project fluid whose definition has {@code fog}
  * ({@link FluidFog}, {@link FluidFogTable}):
  *
  * <ul>
@@ -31,7 +31,8 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
  * </ul>
  *
  * <p>Outside such a fluid nothing is changed. Client only, through {@code msm_runtime.client.mixins.json}. The fog's
- * pixels are checked by {@code MsmFogClientGameTest} once the client GameTests run on 1.21.11 (B1395).
+ * pixels are checked by {@code MsmFogClientGameTest} on 1.21.11 too (B1395b: replacing the returned colour needs a
+ * cancellable injection).
  */
 @Mixin(FogRenderer.class)
 abstract class FogRendererMixin {
@@ -41,21 +42,21 @@ abstract class FogRendererMixin {
         msm$cameraFog().ifPresent(fog -> {
             FogData data = new FogData();
             data.environmentalStart = args.<Float>get(3);
-            data.renderDistanceStart = args.<Float>get(4);
-            data.environmentalEnd = args.<Float>get(5);
+            data.environmentalEnd = args.<Float>get(4);
+            data.renderDistanceStart = args.<Float>get(5);
             data.renderDistanceEnd = args.<Float>get(6);
             data.skyEnd = args.<Float>get(7);
             data.cloudEnd = args.<Float>get(8);
             FluidFogTable.apply(fog, data);
             args.set(2, new Vector4f(fog.red(), fog.green(), fog.blue(), 1f));
             args.set(3, data.environmentalStart);
-            args.set(5, data.environmentalEnd);
+            args.set(4, data.environmentalEnd);
             args.set(7, data.skyEnd);
             args.set(8, data.cloudEnd);
         });
     }
 
-    @Inject(method = "setupFog", at = @At("RETURN"))
+    @Inject(method = "setupFog", at = @At("RETURN"), cancellable = true)
     private void msm$ownFogColour(CallbackInfoReturnable<Vector4f> cir) {
         Vector4f colour = cir.getReturnValue();
         if (colour != null) {

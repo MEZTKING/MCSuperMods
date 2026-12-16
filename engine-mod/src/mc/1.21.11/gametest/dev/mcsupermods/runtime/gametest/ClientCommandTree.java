@@ -13,7 +13,7 @@ import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 
 /**
  * Version seam for the client GameTests (ADR 0038 D2; B1211): the command tree a joined client was sent, as chat reads
- * it. 26.3: the connection's dispatcher ({@code getCommands}).
+ * it. 1.21.11, as 26.3 (checked with {@code javap}, 2026-12-16): the connection's dispatcher ({@code getCommands}).
  */
 final class ClientCommandTree {
     private ClientCommandTree() {}

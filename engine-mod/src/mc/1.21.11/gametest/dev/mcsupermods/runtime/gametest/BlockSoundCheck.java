@@ -7,7 +7,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Version seam for the runtime GameTests (ADR 0038 D2): whether a block state sounds like an mcdoc {@code sound_type}.
- * 26.3: compares {@code getSoundType()} with the vanilla {@link SoundType} constant of the same name.
+ * 1.21.11, as 26.3 (checked with {@code javap}, 2026-12-16): compares {@code getSoundType()} with the vanilla
+ * {@link SoundType} constant of the same name.
  * Knows only the sound types the tests use.
  */
 final class BlockSoundCheck {

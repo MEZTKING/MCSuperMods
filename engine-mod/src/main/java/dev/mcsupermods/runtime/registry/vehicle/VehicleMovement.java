@@ -48,9 +48,18 @@ public final class VehicleMovement {
         return new VehiclePhysics.Env(vehicle.onGround(), vehicle.getFluidHeight(FluidTags.WATER), engine);
     }
 
-    /** Every tick, on every side. */
+    /**
+     * Every tick, on every side. The side that moves the vehicle drops what is left of an interpolation from before it
+     * did (the server's last positions before a driver got in): the driver's client sends the interpolation's target
+     * instead of the vehicle's position while one runs (1.21.11's {@code ServerboundMoveVehiclePacket.fromEntity}, as
+     * 26.x's {@code getClientPositionAndRotation}), so the server would never see the vehicle move (B1395b).
+     */
     void tick() {
         if (vehicle.isLocalInstanceAuthoritative()) {
+            InterpolationHandler leftover = vehicle.getInterpolation();
+            if (leftover != null && leftover.hasActiveInterpolation()) {
+                leftover.cancel();
+            }
             Player driver = vehicle.driver();
             VehiclePhysics.Input input = driver != null
                     ? VehicleDriver.physicsInput(driver, vehicle)
