@@ -28,7 +28,11 @@
  * 6. Each target's Fabric facts (`packages/targets/mc-<line>/src/target.ts`: `mcVersion` and
  *    `fabric.loader`, `api`, `loom`, `minecraftDependency`) equal the runtime's Gradle facts for
  *    that line (`engine-mod/versions/<line>.properties`), which the target's exports name in their
- *    `fabric.mod.json` and the runtime is built against (B1211).
+ *    `fabric.mod.json` and the runtime is built against (B1211). Its NeoForge facts
+ *    (`src/neoforge-facts.ts`: `version`, `buildTool.version`, `modsToml.minecraft` and
+ *    `geckolib.file.versionId`) equal the same file's `neoforge_version`, `moddev_version`,
+ *    `neoforge_minecraft_dependency` and `neoforge_geckolib_modrinth_version_id`, which the
+ *    runtime's NeoForge build reads (B1408); a target without NeoForge facts leaves them blank.
  * 7. The published Bedrock packages `@minecraft/vanilla-data` and `@minecraft/bedrock-schemas`
  *    are dependencies of `@msm/tools` only (ADR 0155 A3 and A11): never of the app or any
  *    package, so no name list or schema of theirs is bundled. Their one version literal is the
@@ -70,6 +74,7 @@ export interface Violation {
     | 'unknown-package'
     | 'gradle-facts'
     | 'target-fabric-facts'
+    | 'target-neoforge-facts'
     | 'engine-import'
     | 'tools-only'
     | 'loader-name';
@@ -632,6 +637,97 @@ function targetFabricFacts(root: string): Violation[] {
   return violations;
 }
 
+/**
+ * The `src/neoforge-facts.ts` members and the `engine-mod/versions/<line>.properties` keys that
+ * must agree (B1408): the NeoForge build's version, its ModDevGradle version, the Minecraft range
+ * of its `neoforge.mods.toml` and the GeckoLib build it compiles against.
+ */
+export const TARGET_NEOFORGE_KEYS = [
+  ['version', 'neoforge_version'],
+  ['buildTool.version', 'moddev_version'],
+  ['modsToml.minecraft', 'neoforge_minecraft_dependency'],
+  ['geckolib.file.versionId', 'neoforge_geckolib_modrinth_version_id'],
+] as const;
+
+/**
+ * Reads a quoted member of a target's NeoForge facts: `version` at the top level of the object,
+ * or a dotted member inside its block (`buildTool.version`, `geckolib.file.versionId`).
+ */
+export function readNeoForgeFact(source: string, member: string): string | undefined {
+  const parts = member.split('.');
+  let scope = source;
+  let indent = 2;
+  for (const block of parts.slice(0, -1)) {
+    const start = new RegExp(`\\n {${indent}}${block}: \\{`).exec(scope);
+    if (start === null) return undefined;
+    scope = scope.slice(start.index + 1);
+    // A block on one line ends at its first `}`, one over several lines at its closing line.
+    const firstLine = scope.slice(0, scope.indexOf('\n') < 0 ? undefined : scope.indexOf('\n'));
+    const close = firstLine.includes('}')
+      ? scope.indexOf('}') + 1
+      : scope.search(new RegExp(`\\n {${indent}}\\}`));
+    scope = scope.slice(0, close < 0 ? undefined : close);
+    indent += 2;
+  }
+  const name = parts[parts.length - 1];
+  // A top-level member only by its indentation; a block's also inline (`{ a: '1', b: '2' }`).
+  const lead = parts.length === 1 ? `\\n {${indent}}` : `(?:\\n {${indent}}|[{,] )`;
+  const value = new RegExp(`${lead}${name}: '([^']*)'`).exec(scope);
+  return value?.[1];
+}
+
+/**
+ * Reports every NeoForge fact of a target that differs from the runtime's properties; a target
+ * without NeoForge facts (`facts` undefined) must leave the keys blank.
+ */
+export function compareTargetNeoForgeFacts(
+  factsLabel: string,
+  facts: string | undefined,
+  propertiesLabel: string,
+  properties: string,
+): Violation[] {
+  const props = parseProperties(properties);
+  const violations: Violation[] = [];
+  for (const [member, key] of TARGET_NEOFORGE_KEYS) {
+    const left = facts === undefined ? '' : (readNeoForgeFact(facts, member) ?? '');
+    const right = props.get(key) ?? '';
+    if (left !== right) {
+      violations.push({
+        kind: 'target-neoforge-facts',
+        message: `${member}: ${factsLabel} has ${left || '(none)'}, ${key} in ${propertiesLabel} has ${right || '(none)'}`,
+      });
+    }
+  }
+  return violations;
+}
+
+/** Check 6's NeoForge half over every `packages/targets/mc-<line>/` with a `src/target.ts`. */
+function targetNeoForgeFacts(root: string): Violation[] {
+  const targets = join(root, 'packages', 'targets');
+  if (!existsSync(targets)) return [];
+  const violations: Violation[] = [];
+  for (const entry of readdirSync(targets, { withFileTypes: true })) {
+    const line = /^mc-(.+)$/.exec(entry.name)?.[1];
+    if (!entry.isDirectory() || line === undefined) continue;
+    if (!existsSync(join(targets, entry.name, 'src', 'target.ts'))) continue;
+    const propertiesLabel = `engine-mod/versions/${line}.properties`;
+    const properties = join(root, propertiesLabel);
+    // A missing properties file is check 6's Fabric half's to report.
+    if (!existsSync(properties)) continue;
+    const factsLabel = `packages/targets/${entry.name}/src/neoforge-facts.ts`;
+    const facts = join(root, factsLabel);
+    violations.push(
+      ...compareTargetNeoForgeFacts(
+        factsLabel,
+        existsSync(facts) ? readFileSync(facts, 'utf8') : undefined,
+        propertiesLabel,
+        readFileSync(properties, 'utf8'),
+      ),
+    );
+  }
+  return violations;
+}
+
 /** Runs every check against a repository root. */
 export function run(root: string): Violation[] {
   const layers = JSON.parse(
@@ -657,6 +753,7 @@ export function run(root: string): Violation[] {
     ...findEngineImports(sources),
     ...gradle,
     ...targetFabricFacts(root),
+    ...targetNeoForgeFacts(root),
     ...findLoaderNames(runtimeJava),
   ];
 }
@@ -670,7 +767,7 @@ function main(): void {
     process.exit(1);
   }
   console.log(
-    "check-deps: dependency direction, version facts, conversion facts, the shared target packages, Gradle facts, the targets' Fabric facts, the tools-only packages and the runtime's loader seams OK",
+    "check-deps: dependency direction, version facts, conversion facts, the shared target packages, Gradle facts, the targets' Fabric and NeoForge facts, the tools-only packages and the runtime's loader seams OK",
   );
 }
 

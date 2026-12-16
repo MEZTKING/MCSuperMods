@@ -175,6 +175,8 @@ public final class MsmEntityRegistrar {
             builder = builder.clientTrackingRange(BOSS_TRACKING_RANGE); // ADR 0071 D5: the wither's 10 chunks
         }
         EntityType<T> type = builder.build(key);
+        // The loader seam's attributes and spawn placement for the built type (on NeoForge, B1408; nothing on Fabric).
+        EntityTypes.built(builder, type);
         // The definition must be known before the first instance exists: registerGoals runs in the constructor.
         DEFINITIONS.put(type, def);
         Registry.register(BuiltInRegistries.ENTITY_TYPE, key, type);

@@ -26,6 +26,7 @@ import {
 import {
   CLIENT_SEAMS,
   OVERLAY_FILE,
+  overlaySource,
   overlayText,
   parseOverlay,
   seamsModule,
@@ -479,7 +480,8 @@ export function ownOverlay(id: string): string {
  * The new target's record for `tools/sync-runtime-sources` (ADR 0157 F3): the copied folder
  * carries the base's `src/java-project/runtime-overlay.json` and the client seams generated from
  * it. When the repository at `root` already has the new line's runtime overlay with every client
- * seam and the base's version-only Mixins, the record is pointed at it and the seams module is
+ * seam (in the overlay or in the line's Fabric seams, `engine-mod/src/loader/fabric/mc/<line>/`,
+ * B1408) and the base's version-only Mixins, the record is pointed at it and the seams module is
  * written again from it, as the sync writes it; otherwise both stay the base's, byte for byte,
  * and `VERIFY.md` says what to change. `undefined` when the base has no Java generator.
  */
@@ -495,7 +497,11 @@ export async function retargetOverlay(
   const own = ownOverlay(id);
   if (base.overlay === own) return { overlay: own, own: true };
   const needed = [...CLIENT_SEAMS, ...base.versionMixins];
-  const present = await Promise.all(needed.map((name) => exists(join(root, own, name))));
+  // A seam is in the line's shared overlay or in its Fabric seams (`engine-mod/src/loader/fabric/
+  // mc/<line>/`, ADR 0159 D2), where `seamsModule` reads it from: the Java project is Fabric's.
+  const present = await Promise.all(
+    needed.map((name) => exists(join(root, overlaySource(root, own, name)))),
+  );
   if (present.some((p) => !p)) return { overlay: base.overlay, own: false };
   const record: TargetOverlay = { overlay: own, versionMixins: base.versionMixins };
   await write(work, OVERLAY_FILE, overlayText(record), written);

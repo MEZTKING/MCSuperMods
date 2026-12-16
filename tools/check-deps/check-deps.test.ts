@@ -6,6 +6,7 @@ import {
   checkToolsOnly,
   compareGradleFacts,
   compareTargetFabricFacts,
+  compareTargetNeoForgeFacts,
   FABRIC_BLOCK,
   findConversionFacts,
   findEngineImports,
@@ -21,6 +22,7 @@ import {
   matchesPattern,
   parseProperties,
   parseWorkspaceGlobs,
+  readNeoForgeFact,
   readTargetString,
   ruleFor,
   run,
@@ -664,6 +666,90 @@ describe("the targets' Fabric facts against engine-mod/versions (B1211)", () => 
   it('holds for the repository', () => {
     const root = new URL('../..', import.meta.url).pathname;
     expect(run(root).filter((v) => v.kind === 'target-fabric-facts')).toEqual([]);
+  });
+});
+
+describe("the targets' NeoForge facts against engine-mod/versions (B1408)", () => {
+  const facts = [
+    "import type { NeoForgeFacts } from '@msm/plugin-api';",
+    '',
+    'export const neoforgeFacts: NeoForgeFacts = {',
+    "  version: '1.0.1-beta',",
+    "  channel: 'beta',",
+    "  buildTool: { pluginId: 'net.neoforged.moddev', version: '2.0.1' },",
+    "  modsToml: { minecraft: '[1.0,1.1)', neoforge: '[1.0.1-beta,)', loaderVersion: '[1,)' },",
+    '  geckolib: {',
+    "    version: '5.0',",
+    '    file: {',
+    "      versionId: 'xyz',",
+    "      fileName: 'geckolib.jar',",
+    '    },',
+    '  },',
+    "  fml: '13.0.0',",
+    '};',
+  ].join('\n');
+  const properties = [
+    'minecraft_version=1.0',
+    'neoforge_version=1.0.1-beta',
+    'moddev_version=2.0.1',
+    'neoforge_minecraft_dependency=[1.0,1.1)',
+    'neoforge_geckolib_modrinth_version_id=xyz',
+  ].join('\n');
+
+  it('reads the top-level version, members of one-line blocks and of nested blocks', () => {
+    expect(readNeoForgeFact(facts, 'version')).toBe('1.0.1-beta');
+    expect(readNeoForgeFact(facts, 'buildTool.version')).toBe('2.0.1');
+    expect(readNeoForgeFact(facts, 'modsToml.minecraft')).toBe('[1.0,1.1)');
+    expect(readNeoForgeFact(facts, 'geckolib.file.versionId')).toBe('xyz');
+    expect(readNeoForgeFact(facts, 'geckolib.version')).toBe('5.0');
+    expect(
+      readNeoForgeFact(facts.replace('  geckolib: {', '  other: {'), 'geckolib.file.versionId'),
+    ).toBe(undefined);
+  });
+
+  it('passes when every fact agrees, and reports one that differs', () => {
+    expect(compareTargetNeoForgeFacts('f.ts', facts, 'p.properties', properties)).toEqual([]);
+    const violations = compareTargetNeoForgeFacts(
+      'f.ts',
+      facts,
+      'p.properties',
+      properties.replace('moddev_version=2.0.1', 'moddev_version=2.0.2'),
+    );
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.kind).toBe('target-neoforge-facts');
+    expect(violations[0]?.message).toContain('buildTool.version: f.ts has 2.0.1');
+  });
+
+  it('wants the keys blank for a target without NeoForge facts', () => {
+    const blank = [
+      'minecraft_version=1.0',
+      'neoforge_version=',
+      'moddev_version=',
+      'neoforge_minecraft_dependency=',
+      'neoforge_geckolib_modrinth_version_id=',
+    ].join('\n');
+    expect(compareTargetNeoForgeFacts('f.ts', undefined, 'p.properties', blank)).toEqual([]);
+    expect(
+      compareTargetNeoForgeFacts('f.ts', undefined, 'p.properties', 'minecraft_version=1.0'),
+    ).toEqual([]);
+    expect(compareTargetNeoForgeFacts('f.ts', undefined, 'p.properties', properties)).toHaveLength(
+      4,
+    );
+  });
+
+  it('holds for the repository', () => {
+    const read = (path: string): string =>
+      readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    for (const line of ['26.3', '26.4']) {
+      expect(
+        compareTargetNeoForgeFacts(
+          'facts',
+          read(`packages/targets/mc-${line}/src/neoforge-facts.ts`),
+          'properties',
+          read(`engine-mod/versions/${line}.properties`),
+        ),
+      ).toEqual([]);
+    }
   });
 });
 

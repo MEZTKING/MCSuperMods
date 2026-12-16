@@ -18,7 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
 /**
- * Version seam (ADR 0038 D2, ADR 0098 D2 and its amendment): registers the point of interest type of a project job
+ * Version seam (ADR 0038 D2, ADR 0098 D2 and its amendment), Fabric's since B1408 (NeoForge's maps the states its own
+ * way, ADR 0159 D3): registers the point of interest type of a project job
  * site, one entry for every state of the block. 26.4 (written on snapshot-7, still the route on the release, B1211):
  * Fabric API 0.165.4+26.4 had no {@code PoiHelper}
  * (object builder API 25.0.8), and vanilla's {@code PoiTypes.register(ResourceKey, Set, int, int)} is private; the

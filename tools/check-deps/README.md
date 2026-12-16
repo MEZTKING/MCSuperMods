@@ -6,7 +6,7 @@ Checks the monorepo's dependency direction, where version facts may live and the
 node tools/check-deps/index.ts   # part of pnpm lint
 ```
 
-The checks are numbered in `index.ts`'s header: 1 the layers of `layers.json`, 2 version literals outside the target packages, 3 the shared packages beside the targets importing no target, 4 Bedrock versions and Chunker format names, 5 the parity build's Gradle facts, 6 each target's Fabric facts against `engine-mod/versions/<line>.properties`, 7 the tools-only Bedrock packages, and 8 below.
+The checks are numbered in `index.ts`'s header: 1 the layers of `layers.json`, 2 version literals outside the target packages, 3 the shared packages beside the targets importing no target, 4 Bedrock versions and Chunker format names, 5 the parity build's Gradle facts, 6 each target's Fabric facts, and its NeoForge facts (`src/neoforge-facts.ts`, blank where it has none; B1408), against `engine-mod/versions/<line>.properties`, 7 the tools-only Bedrock packages, and 8 below.
 
 ## Check 8: the runtime's loader seams (ADR 0159 D2, B1404)
 

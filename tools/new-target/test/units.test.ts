@@ -672,6 +672,42 @@ describe("a new target's record for sync-runtime-sources (ADR 0157 F3)", () => {
     }
   });
 
+  it("finds the client seams in the line's Fabric seams too (ADR 0159 D2, B1408)", async () => {
+    const scratch = await mkdtemp(join(tmpdir(), 'msm-new-target-overlay-'));
+    try {
+      const root = join(scratch, 'repo');
+      const work = join(scratch, 'work', 'mc-99.0');
+      const own = ownOverlay('mc-99.0');
+      const fabric = 'engine-mod/src/loader/fabric/mc/99.0/java/dev/mcsupermods/runtime';
+      await put(
+        work,
+        OVERLAY_FILE,
+        overlayText({
+          overlay: 'engine-mod/src/mc/26.4/java/dev/mcsupermods/runtime',
+          versionMixins: ['mixin/EntityFluidMixin.java'],
+        }),
+      );
+      await put(root, `${own}/mixin/EntityFluidMixin.java`, 'package m;\nclass M {}\n');
+      const [first, ...rest] = CLIENT_SEAMS;
+      if (first === undefined) throw new Error('no client seams');
+      await put(root, `${own}/${first}`, 'package o;\nclass O {}\n');
+      for (const name of rest) await put(root, `${fabric}/${name}`, 'package f;\nclass F {}\n');
+      const written: string[] = [];
+      expect(await retargetOverlay(root, work, 'mc-99.0', written)).toEqual({
+        overlay: own,
+        own: true,
+      });
+      const seams = await readFile(
+        join(work, 'src/java-project/runtime-client-seams.generated.ts'),
+        'utf8',
+      );
+      expect(seams).toContain('`package f;');
+      expect(seams).toContain('`package o;');
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
+  });
+
   it('leaves a base without a Java generator alone', async () => {
     const scratch = await mkdtemp(join(tmpdir(), 'msm-new-target-overlay-'));
     try {

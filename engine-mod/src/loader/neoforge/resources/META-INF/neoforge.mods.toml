@@ -1,0 +1,40 @@
+# The NeoForge runtime's metadata (ADR 0159 D2, D3; B1408), the counterpart of src/loader/fabric/resources/fabric.mod.json:
+# the same mod id and version, the shared Mixin configs (all Mixins apply unchanged on NeoForge, B1400 S4), and the
+# version's ranges, which neoforge/build.gradle.kts expands from ../versions/<mc>.properties.
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "msm_runtime"
+version = "${version}"
+displayName = "MSM Runtime"
+description = "Registers blocks, items and entities from msm/ definitions in every loaded mod."
+authors = "MCSuperMods"
+
+[[mixins]]
+config = "msm_runtime.mixins.json"
+
+[[mixins]]
+config = "msm_runtime.client.mixins.json"
+
+[[dependencies.msm_runtime]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_dependency}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.msm_runtime]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_dependency}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.msm_runtime]]
+modId = "geckolib"
+type = "optional"
+versionRange = "[${geckolib_version},)"
+ordering = "NONE"
+side = "BOTH"

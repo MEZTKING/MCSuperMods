@@ -26,4 +26,10 @@ public final class EntityTypes {
         return FabricEntityType.Builder.createMob(factory, category,
                 mob -> MobSpawnPlacement.set(mob.defaultAttributes(attributes), placement, heightmap, rule));
     }
+
+    /**
+     * The type {@code builder} built (B1408): nothing to do on Fabric, whose mob type builder carries the attributes and
+     * the spawn placement itself; NeoForge's seam hands them to its own events here.
+     */
+    public static <T extends Mob> void built(EntityType.Builder<T> builder, EntityType<T> type) {}
 }
