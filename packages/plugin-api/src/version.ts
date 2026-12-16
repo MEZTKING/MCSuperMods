@@ -16,4 +16,4 @@
  *
  * @stable
  */
-export const API_VERSION = '1.55.0' as const;
+export const API_VERSION = '1.56.0' as const;

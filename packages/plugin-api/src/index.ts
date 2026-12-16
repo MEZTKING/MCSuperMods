@@ -194,9 +194,14 @@ export { VIEW_KIT_VERSION, VIEW_NODE_TYPES } from './app/views';
 export type { MaybePromise } from './async';
 export type {
   BedrockAddonFacts,
+  BedrockBehaviourFileFacts,
+  BedrockBehaviourFolder,
   BedrockBlockFacts,
   BedrockCommandFacts,
   BedrockCommandRow,
+  BedrockComponentFacts,
+  BedrockComponentShape,
+  BedrockComponentValueShape,
   BedrockEntityFacts,
   BedrockFile,
   BedrockFileContents,
@@ -226,10 +231,12 @@ export type {
   BedrockSpawnRuleFacts,
   BedrockStructureFacts,
   BedrockStructureJob,
+  BedrockSupport,
   BedrockTextureFacts,
   BedrockValueRule,
+  ProjectEdition,
 } from './bedrock';
-export { bedrockRef, isBedrockRef } from './bedrock';
+export { bedrockRef, bedrockSupportOf, isBedrockRef } from './bedrock';
 export type {
   Command,
   EditorContribution,

@@ -91,25 +91,44 @@ export type BedrockRef = {
     ref: BedrockRefKind;
     java: Json;
     as?: BedrockRefForm;
+    /**
+     * Where in the element's data the name came from, an RFC 6901 JSON pointer (`/drops/0/item`).
+     * When the reference has no answer, the host copies it into the {@link BedrockLeftOut.at} of
+     * the part it leaves out, so a Studio can mark the field (ADR 0160 D6). Since 1.56.0.
+     *
+     * @experimental
+     */
+    at?: string;
   };
 };
 
 /**
- * A reference to a vanilla name, for the host to resolve. Since 1.52.0.
+ * A reference to a vanilla name, for the host to resolve. Since 1.52.0; `at` since 1.56.0.
  *
  * @example
  * ```ts
  * const web = bedrockRef('item', 'minecraft:cobweb'); // resolves to "minecraft:web"
+ * const drop = bedrockRef('item', 'minecraft:cobweb', undefined, '/drops/0/item');
  * ```
  *
  * @param ref - The kind of the name.
  * @param java - The Java side: an id, a state, or a function's lines.
  * @param as - The form of the answer; `name` when omitted.
+ * @param at - Where in the element's data the name came from (a JSON pointer), copied into the
+ *   part left out when the reference has no answer; omitted when the part has no one place.
  * @returns The reference, a plain JSON value.
  * @experimental
  */
-export function bedrockRef(ref: BedrockRefKind, java: Json, as?: BedrockRefForm): BedrockRef {
-  return { $msm: as === undefined ? { ref, java } : { ref, java, as } };
+export function bedrockRef(
+  ref: BedrockRefKind,
+  java: Json,
+  as?: BedrockRefForm,
+  at?: string,
+): BedrockRef {
+  const body: BedrockRef['$msm'] = { ref, java };
+  if (as !== undefined) body.as = as;
+  if (at !== undefined) body.at = at;
+  return { $msm: body };
 }
 
 /**
@@ -322,6 +341,25 @@ export interface BedrockLeftOut {
   reason: BedrockLeftOutReason;
   /** One plain sentence, British English, no ids beyond the element's own name. */
   words: string;
+  /**
+   * Where in the element's data the part left out or changed is, an RFC 6901 JSON pointer that
+   * resolves in `element.data` (`/components/msm:weathering`, `/pools/0`), so a Studio can say
+   * so at the field (ADR 0160 D3 and D6). Absent with `section` for a part that has no one
+   * field, and absent with neither for a part said at the Studio's head. A part from a
+   * {@link BedrockRef} with no answer takes the reference's own `at`. Since 1.56.0.
+   *
+   * @experimental
+   */
+  at?: string;
+  /**
+   * The Studio section the part belongs to, for a part with no one field: a section id of the
+   * kind's Studio, or the well-known `'name'` for a part that is the element's name (its
+   * identifier changed or refused by Bedrock's rule), shown at the Name field. A part with
+   * neither `at` nor `section` is said at the Studio's head. Since 1.56.0.
+   *
+   * @experimental
+   */
+  section?: string;
 }
 
 /**
@@ -882,6 +920,132 @@ export interface BedrockReadingFacts {
 }
 
 /**
+ * Which Minecraft a project is made for (ADR 0160 D1): `java` (a mod for Minecraft Java),
+ * `bedrock` (an add-on for Bedrock, made over a Java target's paired Bedrock version) or `both`.
+ * Read by the host from the project's `msm.edition` setting, Java when the setting is absent or
+ * not known; a project's edition is never a target. Since 1.56.0.
+ *
+ * @experimental
+ */
+export type ProjectEdition = 'java' | 'bedrock' | 'both';
+
+/**
+ * How much of a kind's elements a Bedrock add-on takes, the kind's static answer for the Add
+ * dialog and the Creator (ADR 0160 D3 and D6), so no element has to be lowered to sort a list:
+ *
+ * - `full`: every element of the kind goes to Bedrock whole.
+ * - `partial`: elements go, some of them with changes or with parts left out.
+ * - `none`: the kind is Java only.
+ *
+ * Since 1.56.0.
+ *
+ * @experimental
+ */
+export type BedrockSupport = 'full' | 'partial' | 'none';
+
+/**
+ * A kind's {@link BedrockSupport}: its own `bedrockSupport` when it gives one, else `partial`
+ * for a kind with a Bedrock lowering and `none` for a kind without one. Since 1.56.0.
+ *
+ * @param kind - The kind, or the two members the answer reads.
+ * @returns The kind's answer.
+ * @experimental
+ */
+export function bedrockSupportOf(kind: {
+  bedrockSupport?: BedrockSupport;
+  lowerBedrock?: unknown;
+}): BedrockSupport {
+  if (kind.bedrockSupport !== undefined) return kind.bedrockSupport;
+  return kind.lowerBedrock === undefined ? 'none' : 'partial';
+}
+
+/**
+ * The shape of one value in a Bedrock component: the kinds of value it takes, as Microsoft's
+ * `@minecraft/bedrock-schemas` forms name them (`boolean`, `int`, `float`, `string`, `object`,
+ * `stringEnum` and so on), and its values when it is one of a few. Ranges are not here: a
+ * value's range is the facts' own (`values`). Since 1.56.0.
+ *
+ * @experimental
+ */
+export interface BedrockComponentValueShape {
+  /** The kinds of value it takes, sorted. */
+  kinds: readonly string[];
+  /** The values it takes when there are at most twelve, sorted; absent otherwise. */
+  values?: readonly string[];
+}
+
+/**
+ * The shape of a block's or item's Bedrock component: its value, and for an object its
+ * first-level fields (ADR 0160 D4, B1426 BPQ3). Since 1.56.0.
+ *
+ * @experimental
+ */
+export interface BedrockComponentShape extends BedrockComponentValueShape {
+  /** Its first-level fields by name, when it is an object with named fields. */
+  fields?: Readonly<Record<string, BedrockComponentValueShape>>;
+}
+
+/**
+ * Bedrock's components at the paired version, each name without `minecraft:` (ADR 0160 D4, B1426
+ * BPQ3). A component a project adds that is not here is a warning, never a refusal: the lists
+ * come from Microsoft's forms and can lag the game. Since 1.56.0.
+ *
+ * @experimental
+ */
+export interface BedrockComponentFacts {
+  /** Blocks' components with their shapes. */
+  blocks: Readonly<Record<string, BedrockComponentShape>>;
+  /** Items' components with their shapes. */
+  items: Readonly<Record<string, BedrockComponentShape>>;
+  /** Entities' component names (goals among them, `behavior.<name>`), sorted; no shapes. */
+  entities: readonly string[];
+}
+
+/**
+ * One folder a behaviour pack takes and the files it holds (ADR 0160 D4, B1426 BPQ4). Since
+ * 1.56.0.
+ *
+ * @experimental
+ */
+export interface BedrockBehaviourFolder {
+  /** The folder under the pack's root, one or more names (`cameras/presets`). */
+  path: string;
+  /** The endings a file in it takes, sorted (`.json`, `.mcfunction`). */
+  endings: readonly string[];
+  /** Files it takes by name beside its endings (`tick.json`), relative to it, sorted. */
+  files?: readonly string[];
+  /** True when its files sit right in it, never in a folder below. */
+  flat?: boolean;
+  /** True when the add-on writes files here from elements; false for a folder only a project's own files fill. */
+  fromElements: boolean;
+}
+
+/**
+ * The behaviour pack's files: the folders it takes, the files at its root, the paths the add-on
+ * writes itself and the folders not taken yet (ADR 0160 D4, B1426 BPQ4). A project's own Bedrock
+ * file sits in a folder of `folders` with an ending it takes, never at a path of `written` or
+ * under a folder of `refused`; a file with an ending of `binary` is kept as bytes, any other is
+ * text. Since 1.56.0.
+ *
+ * @experimental
+ */
+export interface BedrockBehaviourFileFacts {
+  /** Every folder the pack takes, sorted by path. */
+  folders: readonly BedrockBehaviourFolder[];
+  /** The files the pack keeps at its root, sorted. */
+  rootFiles: readonly string[];
+  /**
+   * The paths the add-on writes itself, sorted: a file's path, or a folder's path ending in `/`
+   * for everything under it. A project's own Bedrock file never takes one.
+   */
+  written: readonly string[];
+  /** Folders a pack may hold that a project's own files may not, sorted (`scripts`). */
+  refused: readonly string[];
+  /** The endings of files that are not text, sorted (`.mcstructure`). */
+  binary: readonly string[];
+}
+
+/**
  * The add-on facts of a Java target's paired Bedrock version (ADR 0155 D5 as amended by A2 and
  * A3), loaded through {@link Target.loadBedrockAddonFacts}. Plain data: a host may send them to
  * another process by structured clone. Since 1.52.0.
@@ -918,4 +1082,21 @@ export interface BedrockAddonFacts {
    * @experimental
    */
   reading?: BedrockReadingFacts;
+  /**
+   * Bedrock's block, item and entity components with their value shapes, for checking the
+   * components a project adds of its own (ADR 0160 D4 and D6). Absent on a target that has not
+   * measured them: a host then checks no component names. Since 1.56.0.
+   *
+   * @experimental
+   */
+  components?: BedrockComponentFacts;
+  /**
+   * The behaviour pack's folders, the file types each takes and the paths the add-on writes
+   * itself, shared by the export's checks and a project's own Bedrock files (ADR 0160 D4).
+   * Absent on a target that does not give them: a host then takes only the folders
+   * {@link BedrockPathFacts.behaviour} names. Since 1.56.0.
+   *
+   * @experimental
+   */
+  behaviourFiles?: BedrockBehaviourFileFacts;
 }

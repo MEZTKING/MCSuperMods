@@ -9,6 +9,7 @@
  */
 
 import type { MaybePromise } from './async';
+import type { ProjectEdition } from './bedrock';
 import type { Json, ResourceLocation } from './json';
 import type { OutputLayer } from './output';
 import type { TargetFacts } from './target';
@@ -44,6 +45,14 @@ export interface TemplateContext {
    * `target.worldgen.featureSteps`) instead of hard-coding a version. Since 1.0.0.
    */
   target: TargetFacts;
+  /**
+   * Which Minecraft the open project is made for (ADR 0160 D1), so a template can give a
+   * Bedrock-shaped default in a Bedrock or Both project; absent from a host before 1.56.0, read
+   * as `java`. Since 1.56.0.
+   *
+   * @experimental
+   */
+  edition?: ProjectEdition;
 }
 
 /**

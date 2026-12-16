@@ -15,6 +15,7 @@ import {
   type MaybePromise,
   type OutputLayer,
   type PluginContributions,
+  type ProjectEdition,
   type ProjectStarter,
   type ResourceLocation,
   type SetStarterParameter,
@@ -84,6 +85,7 @@ describe('0.4.0 library contribution points', () => {
       namespaces: readonly string[];
       kindDefault: Json | undefined;
       target: TargetFacts;
+      edition?: ProjectEdition;
     }>();
     expectTypeOf<ElementTemplate['data']>().toEqualTypeOf<
       (context: TemplateContext) => MaybePromise<Json>

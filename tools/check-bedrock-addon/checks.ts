@@ -28,7 +28,12 @@
  */
 
 import { readMcstructure } from '@msm/interop';
-import type { BedrockAddonFacts, BedrockFileType } from '@msm/plugin-api';
+import type {
+  BedrockAddonFacts,
+  BedrockBehaviourFileFacts,
+  BedrockBehaviourFolder,
+  BedrockFileType,
+} from '@msm/plugin-api';
 import type { Addon, PackFiles } from './addon.ts';
 import type { Pack } from './schemas.ts';
 
@@ -379,14 +384,42 @@ function top(path: string): string {
   return path.split('/')[0] as string;
 }
 
+/**
+ * The behaviour pack's folder rule from the facts' `behaviourFiles` (plugin API 1.56.0, ADR 0160
+ * D4), the one list a project's own Bedrock files are held to as well: the folder whose path the
+ * file is under (the longest that matches), then an ending it takes or a file it names, and no
+ * folder below a flat one. `undefined` for a file under no folder the pack takes.
+ */
+function behaviourRule(
+  files: BedrockBehaviourFileFacts,
+  path: string,
+): ((path: string) => boolean) | undefined {
+  let found: BedrockBehaviourFolder | undefined;
+  for (const folder of files.folders) {
+    if (!path.startsWith(`${folder.path}/`)) continue;
+    if (found === undefined || folder.path.length > found.path.length) found = folder;
+  }
+  if (found === undefined) return undefined;
+  const folder = found;
+  return (one) => {
+    const inside = one.slice(folder.path.length + 1);
+    if (folder.files?.includes(inside) === true) return true;
+    if (folder.flat === true && inside.includes('/')) return false;
+    return folder.endings.some((ending) => inside.endsWith(ending));
+  };
+}
+
 function folders(one: ReadPack, pack: Pack, facts: BedrockAddonFacts, add: Add): void {
   const paths = facts.paths;
-  const rootFiles = new Set([paths.manifest, paths.icon]);
+  const fromFacts = pack === 'behaviour' ? facts.behaviourFiles : undefined;
+  const rootFiles = new Set(fromFacts?.rootFiles ?? [paths.manifest, paths.icon]);
   if (pack === 'resources') {
     rootFiles.add(paths.resources.blocksList);
     rootFiles.add(paths.resources.soundsList);
   }
   const rules = folderRules(pack, facts);
+  const ruleOf = (path: string): ((path: string) => boolean) | undefined =>
+    fromFacts === undefined ? rules.get(top(path)) : behaviourRule(fromFacts, path);
   for (const path of one.files.keys()) {
     if (
       !path
@@ -405,7 +438,7 @@ function folders(one: ReadPack, pack: Pack, facts: BedrockAddonFacts, add: Add):
       if (!rootFiles.has(path)) add('folder', 'is not a file a pack keeps at its root', pack, path);
       continue;
     }
-    const rule = rules.get(top(path));
+    const rule = ruleOf(path);
     if (rule === undefined)
       add('folder', `is in a folder the ${pack} pack does not take`, pack, path);
     else if (!rule(path)) add('folder', 'is not a file its folder takes', pack, path);

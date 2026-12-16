@@ -13,6 +13,7 @@
  */
 import type {
   BedrockAddonFacts,
+  BedrockBehaviourFileFacts,
   BedrockBlockFacts,
   BedrockEntityFacts,
   BedrockFileType,
@@ -561,6 +562,56 @@ export const READING: BedrockReadingFacts = {
   behaviourFolders: { scripts: 'scripts' },
 };
 
+/**
+ * The behaviour pack's files (ADR 0160 D4, plugin API 1.56.0), shared by
+ * `tools/check-bedrock-addon`'s folder rule and a project's own Bedrock files: the folders the
+ * add-on writes (`PATHS.behaviour`, with `texts`) and the folders B1426 found a behaviour pack
+ * holds that MSM has no element for (BPQ4, from Microsoft's add-on pages and the catalogue of
+ * `@minecraft/bedrock-schemas` 1.26.60, read 2026-12-16: `animation_controllers`, `animations`,
+ * `biomes`, `cameras/presets`, `dialogue`, `feature_rules`, `features`, `item_catalog`,
+ * `trading`, `voxel_shapes`), each with the endings it takes; the paths the add-on writes itself;
+ * `scripts` refused until Bedrock's Script API (reserve B1323) puts a script module in the
+ * manifest; `.mcstructure` the one file that is not text (the pack icon is the add-on's own).
+ */
+export const BEHAVIOUR_FILES: BedrockBehaviourFileFacts = {
+  folders: [
+    { path: 'animation_controllers', endings: words('.json'), fromElements: false },
+    { path: 'animations', endings: words('.json'), fromElements: false },
+    { path: 'biomes', endings: words('.json'), fromElements: false },
+    { path: 'blocks', endings: words('.json'), fromElements: true },
+    { path: 'cameras/presets', endings: words('.json'), fromElements: false },
+    { path: 'dialogue', endings: words('.json'), fromElements: false },
+    { path: 'entities', endings: words('.json'), fromElements: true },
+    { path: 'feature_rules', endings: words('.json'), fromElements: false },
+    { path: 'features', endings: words('.json'), fromElements: false },
+    {
+      path: 'functions',
+      endings: words('.mcfunction'),
+      files: words('tick.json'),
+      fromElements: true,
+    },
+    { path: 'item_catalog', endings: words('.json'), fromElements: false },
+    { path: 'items', endings: words('.json'), fromElements: true },
+    { path: 'loot_tables', endings: words('.json'), fromElements: true },
+    { path: 'recipes', endings: words('.json'), fromElements: true },
+    { path: 'spawn_rules', endings: words('.json'), fromElements: true },
+    { path: 'structures', endings: words('.mcstructure'), fromElements: true },
+    {
+      path: 'texts',
+      endings: words('.lang'),
+      files: words('languages.json'),
+      flat: true,
+      fromElements: true,
+    },
+    { path: 'trading', endings: words('.json'), fromElements: false },
+    { path: 'voxel_shapes', endings: words('.json'), fromElements: false },
+  ],
+  rootFiles: words('manifest.json pack_icon.png'),
+  written: words('functions/tick.json manifest.json pack_icon.png texts/'),
+  refused: words('scripts'),
+  binary: words('.mcstructure'),
+};
+
 /** The facts both targets share; `index.ts` adds the command table and its own. */
 export const SHARED: Omit<BedrockAddonFacts, 'commands' | 'notInPairedVersion'> = {
   version: VERSION,
@@ -581,4 +632,5 @@ export const SHARED: Omit<BedrockAddonFacts, 'commands' | 'notInPairedVersion'> 
   structures: STRUCTURES,
   names: NAMES,
   reading: READING,
+  behaviourFiles: BEHAVIOUR_FILES,
 };

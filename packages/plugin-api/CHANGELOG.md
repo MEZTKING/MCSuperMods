@@ -2,6 +2,18 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.56.0 — 2026-12-16
+
+Bedrock projects (ADR 0160 D6 with its amendment after the spike B1426; plan brief B1429 of `PLAN-bedrock-projects.md`, wave P1). `API_VERSION` is `1.56.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. No migration note: nothing breaks. No built-in kind sets `bedrockSupport`, `at` or `section` yet (B1431 does) and no host reads the edition, the components or the behaviour files yet (B1432 to B1438), so no output changes; both current built-in targets give `components` and `behaviourFiles`, the older target gives no Bedrock facts.
+
+- `ProjectEdition` (`'java' | 'bedrock' | 'both'`): which Minecraft a project is made for, read by the host from `settings['msm.edition']` (Java when absent or not known). A Bedrock project is a setting over a Java target, never a target. `@msm/core`'s `ProjectEdition` is now this type.
+- `TemplateContext.edition?` and `ValidationInput.edition?`: the open project's edition for templates and validators; absent from an older host, read as `java`.
+- `BedrockSupport` (`'full' | 'partial' | 'none'`), `ElementKind.bedrockSupport?` and `bedrockSupportOf(kind)`: a kind's static answer for the Add dialog and the Creator; without it, `partial` for a kind with `lowerBedrock` and `none` for one without.
+- `BedrockLeftOut.at?` (an RFC 6901 JSON pointer that resolves in the element's data) and `BedrockLeftOut.section?` (a Studio section id, or the well-known `'name'` for a part that is the element's name): where a Studio says a part is left out or changed; with neither, at the Studio's head.
+- `BedrockRef`'s `$msm.at?` and `bedrockRef(ref, java, as?, at?)`: the place in the element's data a vanilla name came from, which the host copies into the left-out part's `at` when the reference has no answer. A reference without `at` is written as before.
+- `BedrockAddonFacts.components?` with `BedrockComponentFacts`, `BedrockComponentShape` and `BedrockComponentValueShape`: Bedrock's block and item components with their value kinds, first-level fields and values (at most twelve), and entities' component names, all without `minecraft:` (B1426 BPQ3's shape; no ranges).
+- `BedrockAddonFacts.behaviourFiles?` with `BedrockBehaviourFileFacts` and `BedrockBehaviourFolder`: the behaviour pack's folders with the endings and named files each takes (`flat`, `fromElements`), the files at its root, the paths the add-on writes itself, the folders refused (`scripts`) and the endings that are not text (B1426 BPQ4). `tools/check-bedrock-addon`'s folder rule reads them.
+
 ## 1.55.0 — 2026-12-16
 
 NeoForge as a third host of a target (ADR 0159 D1 and D5 with its amendment after the spike B1400; plan brief B1403, wave N1; the plan is folded into ADR 0159 at its close B1419). `API_VERSION` is `1.55.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. Facts only: nothing reads them yet (B1406 to B1409 do), and no kind sets `neoforgeLeftOut`, so no output changes. Both current built-in targets give the facts, from the spike's readings of 2026-12-16; 26.4's pin is NeoForge's test build (`channel: 'beta'`); the older target gives none.

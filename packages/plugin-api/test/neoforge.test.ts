@@ -1,17 +1,16 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import {
-  API_VERSION,
-  type Element,
-  type ElementKind,
-  type ModrinthFileFacts,
-  type NeoForgeChannel,
-  type NeoForgeFacts,
-  type NeoForgeGeckolibFacts,
-  type NeoForgeLauncherFacts,
-  type NeoForgeLaunchersFacts,
-  type NeoForgeOfficialLauncherFacts,
-  type Target,
-  type TargetFacts,
+import type {
+  Element,
+  ElementKind,
+  ModrinthFileFacts,
+  NeoForgeChannel,
+  NeoForgeFacts,
+  NeoForgeGeckolibFacts,
+  NeoForgeLauncherFacts,
+  NeoForgeLaunchersFacts,
+  NeoForgeOfficialLauncherFacts,
+  Target,
+  TargetFacts,
 } from '../src/index';
 import { testTarget } from './target-fixture';
 
@@ -47,10 +46,6 @@ const neoforge: NeoForgeFacts = {
 };
 
 describe('1.55.0 additions (ADR 0159)', () => {
-  it('is 1.55.0', () => {
-    expect(API_VERSION).toBe('1.55.0');
-  });
-
   it('types the NeoForge facts of a target', () => {
     expectTypeOf<NeoForgeChannel>().toEqualTypeOf<'stable' | 'beta'>();
     expectTypeOf<TargetFacts['neoforge']>().toEqualTypeOf<NeoForgeChannel | undefined>();

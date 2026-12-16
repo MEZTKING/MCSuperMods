@@ -647,6 +647,7 @@ export function verifyText(input: VerifyInput): string {
     "- [ ] Re-read the Bedrock add-on facts (`src/bedrock-addon-facts/`, ADR 0155 D5): whether this target pairs with the same Bedrock version as the one before it (`ConversionFacts.bedrock.version`, moved only with Chunker's pin); if it moved, set the workspace catalog's `@minecraft/vanilla-data` and `@minecraft/bedrock-schemas` to it and read each format version, component, rule and name again by the spike B1300's method (`docs/reference/spikes/b1300/README.md`), recording each in `CHANGES.md` with its date and source.",
     "- [ ] Re-read the Bedrock add-on facts' `notInPairedVersion`: this target's blocks and items that the paired Bedrock version has by no name (`@minecraft/vanilla-data`), and measure the block and item tables again (`tools/measure-bedrock-blocks`).",
     "- [ ] Re-read the Bedrock command table (`src/bedrock-addon-facts/commands.ts`): a row for each of this version's command roots; then `node tools/bedrock-names/index.ts --check` and `pnpm --filter @msm/targets test`.",
+    "- [ ] Re-read the Bedrock project facts (ADR 0160 D4): if the paired version moved, the components in `src/bedrock-addon-facts/components.ts` from `@minecraft/bedrock-schemas`' forms in the shape of the spike B1426 (BPQ3, `docs/reference/spikes/b1426/`), and the behaviour pack's folders in `shared.ts`' `BEHAVIOUR_FILES` (BPQ4).",
   );
   if (input.older !== undefined) {
     const oldest = input.older.oldest;

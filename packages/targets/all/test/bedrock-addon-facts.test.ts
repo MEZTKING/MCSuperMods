@@ -91,7 +91,7 @@ describe('the Bedrock add-on facts of the built-in targets (ADR 0155 D5, A2, A3)
   });
 
   it('keeps the shared modules the same files in every target', async () => {
-    for (const file of ['shared.ts', 'commands.ts']) {
+    for (const file of ['shared.ts', 'commands.ts', 'components.ts']) {
       const sources = await Promise.all(
         targets.map((target) =>
           readFile(

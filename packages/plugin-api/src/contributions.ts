@@ -9,7 +9,12 @@
 import type { CommandContext, CommandPlacement, CommandResult } from './app/commands';
 import type { AppContributions } from './app/points';
 import type { MaybePromise } from './async';
-import type { BedrockLowerContext, BedrockLowering } from './bedrock';
+import type {
+  BedrockLowerContext,
+  BedrockLowering,
+  BedrockSupport,
+  ProjectEdition,
+} from './bedrock';
 import type { Json } from './json';
 import type { ElementTemplate, ExampleProject, ProjectStarter } from './library';
 import type { Asset, Element } from './model';
@@ -160,6 +165,21 @@ export interface ElementKind<D extends Json = Json> {
    * @experimental
    */
   bedrockLeftOut?: string;
+  /**
+   * How much of this kind's elements a Bedrock add-on takes (ADR 0160 D6): `full`, `partial` or
+   * `none`, the kind's static answer for the Add dialog and the Creator, so nothing has to be
+   * lowered to sort a list. When absent the host reads `partial` for a kind with
+   * {@link ElementKind.lowerBedrock} and `none` for one without (`bedrockSupportOf`). Since
+   * 1.56.0.
+   *
+   * @example
+   * ```ts
+   * bedrockSupport: 'full',
+   * ```
+   *
+   * @experimental
+   */
+  bedrockSupport?: BedrockSupport;
   /**
    * What a NeoForge jar leaves out of elements of this kind (ADR 0159 D5): one plain sentence when
    * the whole kind is left out on every NeoForge version, or a function of the element and the
@@ -428,6 +448,14 @@ export interface ValidationInput {
   target: TargetFacts;
   /** Vanilla plus project ids, as the host's registry index sees them. */
   registry: ValidationRegistry;
+  /**
+   * Which Minecraft the project is made for (ADR 0160 D1), so a validator can hold a Bedrock or
+   * Both project to Bedrock's rules; absent from a host before 1.56.0, read as `java`. Since
+   * 1.56.0.
+   *
+   * @experimental
+   */
+  edition?: ProjectEdition;
 }
 
 /**

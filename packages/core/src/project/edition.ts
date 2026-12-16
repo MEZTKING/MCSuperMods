@@ -10,14 +10,14 @@
  * @packageDocumentation
  */
 
-import type { Json, Problem } from '@msm/plugin-api';
+import type { Json, Problem, ProjectEdition } from '@msm/plugin-api';
 import { ProblemCodes } from '../problems/codes';
 import { EDITION_SETTING } from './edition-setting';
 
 export { EDITION_SETTING } from './edition-setting';
 
-/** Which Minecraft a project is made for. */
-export type ProjectEdition = 'java' | 'bedrock' | 'both';
+/** Which Minecraft a project is made for: the plugin API's type (since 1.56.0). */
+export type { ProjectEdition };
 
 /** Every edition, in the order the app offers them. */
 export const PROJECT_EDITIONS: readonly ProjectEdition[] = Object.freeze([

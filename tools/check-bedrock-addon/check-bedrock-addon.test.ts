@@ -10,7 +10,7 @@ import { builtInTargets } from '@msm/targets';
 import { zipSync } from 'fflate';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { type Addon, addonFromFiles } from './addon.ts';
-import type { CheckName } from './checks.ts';
+import { type CheckName, structuralChecks } from './checks.ts';
 import { ALL_TARGETS, parseArgs } from './cli.ts';
 import { targetAddon } from './gather.ts';
 import { checkAddon } from './run.ts';
@@ -234,6 +234,61 @@ describe.each(TARGETS)('the sample on %s', (id) => {
     expect(result.findings.map((finding) => finding.check)).toEqual(['origin']);
   });
 });
+
+describe.each(TARGETS)(
+  "the behaviour pack's folder rule from the facts on %s (ADR 0160 D4)",
+  (id) => {
+    /** The folder findings of the sample with the given behaviour files added. */
+    async function folderFindings(paths: readonly string[], withFacts = true): Promise<string[]> {
+      const facts = (await targetAddon(id)).facts;
+      const { behaviourFiles: _files, ...older } = facts;
+      const used = withFacts ? facts : older;
+      const addon = addonFromFiles(sample(id).result.files, used);
+      for (const path of paths) addon.packs.behaviour?.set(path, encoder.encode('{}'));
+      return structuralChecks(addon, used, {})
+        .filter((finding) => finding.check === 'folder')
+        .map((finding) => `${finding.path}: ${finding.message}`);
+    }
+
+    it('reads the folders from the facts, which give them', async () => {
+      expect((await targetAddon(id)).facts.behaviourFiles).toBeDefined();
+      expect(await folderFindings([])).toEqual([]);
+    });
+
+    it('takes the folders a pack holds that MSM has no element for', async () => {
+      expect(
+        await folderFindings([
+          'biomes/demo_marsh.json',
+          'cameras/presets/demo_view.json',
+          'trading/economy_trades/demo.json',
+        ]),
+      ).toEqual([]);
+    });
+
+    it('refuses scripts, a wrong ending, a file below a flat folder and a near miss', async () => {
+      expect(
+        await folderFindings([
+          'cameras/demo_view.json',
+          'functions/demo.json',
+          'scripts/main.js',
+          'texts/more/en_US.lang',
+        ]),
+      ).toEqual([
+        'cameras/demo_view.json: is in a folder the behaviour pack does not take',
+        'functions/demo.json: is not a file its folder takes',
+        'scripts/main.js: is in a folder the behaviour pack does not take',
+        'texts/more/en_US.lang: is not a file its folder takes',
+      ]);
+    });
+
+    it("keeps the earlier rule for facts without them, the sample's result unchanged", async () => {
+      expect(await folderFindings([], false)).toEqual([]);
+      expect(await folderFindings(['biomes/demo_marsh.json'], false)).toEqual([
+        'biomes/demo_marsh.json: is in a folder the behaviour pack does not take',
+      ]);
+    });
+  },
+);
 
 describe("MSM's own schemas and the package's", () => {
   it('keeps the same bytes in every target, with the files the tool reads and their source', async () => {
