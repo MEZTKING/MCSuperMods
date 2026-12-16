@@ -329,4 +329,4 @@ The B740 spike had no client, so these are seen only in the game (any of the gam
 
 ## Parity on Minecraft 1.21.11 (B1383)
 
-Not run on 1.21.11 until B1398: the export stops on the games' data forms. 26.4: 40 of 40.
+Not run on 1.21.11 until B1398: the export stops on the games' data forms. 26.4: 40 of 40. Since B1398 the export runs on 1.21.11 and the 19 games' 1.21.11 data packs load together on a vanilla 1.21.11 server with no error; the parity count on 1.21.11 is recorded by CI's first 1.21.11 run after the close (ADR 0158 "Close (B1385)").

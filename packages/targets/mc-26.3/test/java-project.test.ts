@@ -2,6 +2,8 @@
  * The 26.3 Java generator (ADR 0033 D3): identifier derivation, one golden per kind built from
  * the runtime's GameTest kitchen-sink definitions (copied from
  * `engine-mod/src/gametest/resources/msm/msm_test/` into `test/fixtures/java-project/input/`;
+ * since B1395b `loot_addition/zombie_gem` lives in each version's
+ * `engine-mod/src/mc/<version>/gametest-resources/msm/msm_test/` instead, in its data format;
  * `block-shape_*` are the `MsmShapeGameTest` blocks; `biome_addition-*`, `loot_addition-*`,
  * `block-fuel_block` and `item-fuel_gem` are the `MsmAdditionGameTest` definitions; the trigger
  * items, blocks and `entity-ticker` are the `MsmTriggerGameTest` definitions;

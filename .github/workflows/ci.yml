@@ -108,7 +108,8 @@ jobs:
         # Parity on 1.21.11 (B1383): the parity jar leaves out the classes and tests of what 1.21.11
         # lacks by the keys of engine-mod/parity/src/mc/1.21.11/gametest-left-out.properties. The
         # steps B1383 left red there, each named and never gated, have their fixes merged: the
-        # villagers' (B1377c, vanilla trade sets), the community games' (B1398, the games' data
+        # villagers' (B1377c, vanilla trade sets; B1383c, the mod's own trader and the job's sets,
+        # and the villagers parity's trades left out), the community games' (B1398, the games' data
         # forms), and B1383b's three, run green on 1.21.11: the sample mod's "leaves sheared" (26.x's
         # tool predicates as 1.21.11's match_tool), structures parity (block states as objects; the
         # lists whose rule tests 1.21.11 lacks left out of its fixture and its test) and worldgen

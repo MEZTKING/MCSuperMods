@@ -107,6 +107,18 @@ The Paper column of [ADR 0134](adr/0134-paper-server-plugins.md), given as a not
 | Rules (`msm:rules`) | Yes, but rules on the mod's own things (since B1108, ADR 0144) | Rules on players, the world, any block, item or mob, the project's commands and its games run: 32 of 69 triggers, 63 of 70 steps, 26 of 27 conditions, 14 of 17 values. Rules made of commands on the games triggers and on a player joining, dying, respawning or every few seconds play from the data pack as functions (also in a vanilla data pack and a Map, with no plugin); the rest run in the plugin's script host on Rhino; a command's event runs by the plugin. A rule that needs MSM's Fabric mod is left out with `export.paper.rule-needs-mod` (the export goes ahead), the rest counted by `export.paper.rules-run`. Hand-written scripts go in when they use only what the Paper typings have. Parity: `fixtures/sample-rules-paper` 41 of 41 on Paper (B1106, B1106b) |
 | Game rules, stats, scoreboard, boss bars, titles | As the data pack does them | Through commands in functions; project game rules and statistics are runtime registrations and stay Fabric only |
 
+### 1.5 On an older target: Minecraft 1.21.11 (added at B1385, 2026-12-16)
+
+[ADR 0158](adr/0158-older-minecraft-versions.md) D10, accepted with findings at B1385: the golden rule (anything vanilla can make is possible through MSM) holds in full on the current targets; on the older `mc-1.21.11` it holds for **what both have**. `tools/coverage-check` runs on 1.21.11 by being in `builtInTargets` and exits 0 on all three targets (B1378): 161 rows for 1.21.11, 2 code-only and 5 covered by another row, with no new line in `reasons.json` (1.21.11's code registries `block_type` and `loot_number_provider_type` name no folder or kind, so they are not rows). The renamed folders `worldgen/configured_feature` and `worldgen/configured_carver` (and their tag folders) match `minecraft:worldgen/feature` and `minecraft:worldgen/carver` through `folders.dataRenamed`, as the lowering driver renames them.
+
+| Row group | On 1.21.11 | How |
+|---|---|---|
+| 1.1 Data pack registries both versions have | Yes | The current formats lowered and converted to 1.21.11's by `convertLowered` (`packages/targets/mc-1.21.11/src/formats/`); a part with no 1.21.11 form dropped or refused in words (`older-target.dropped`, `older-target.refused`) |
+| 1.1 The fifteen folders 1.21.11 lacks (`villager_trade`, `trade_set`, the four `*_sound_variant`, `world_clock`, `decorated_pot_pattern`, `block_transformer`, `sulfur_cube_archetype`, `context_int_provider`, `context_float_provider`, `worldgen/block_state_provider`, `worldgen/material_condition`, `worldgen/material_rule`) and `dispense_behavior` | No, said | Refused through `folders.dataSince` with `datapack.not-in-this-version`; their templates are offered only where the folder exists |
+| 1.2 Resource pack assets | Yes | The same folders; 26.x's renamed mob look pictures named as 1.21.11 has them |
+| 1.3 Runtime content (blocks, items, mobs, the rest) | Yes, with Fabric | The runtime's 1.21.11 build; left out in words: the data-driven traders, brewing recipes as data, compost chances and a fuel's burn time as components, the block transformer, GeckoLib models |
+| Anything only 1.21.11 has | None found | OQ5 and B1378: no older-only content, so no "waits" line |
+
 ## 2. Behavioural limits
 
 ### 2.1 Known limits (documented)

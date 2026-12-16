@@ -23594,3 +23594,23 @@ Next
 - 1.21.11's `GameTestHelper.assertValueEqual` names its arguments the other way round from 26.x, so the parity tests' failure messages on 1.21.11 read expected and actual swapped (pass and fail are right).
 - `packages/sim/CLAUDE.md` still says the schema walks fail on a type of "either target" and does not name `STANDS_ON`.
 - `.github/workflows/ci.yml`'s matrix comment credits the villagers' fix to B1377c alone.
+
+## 2026-12-16 — orchestrator — B1385: close of the older versions plan
+
+**What**
+- [ADR 0158](adr/0158-older-minecraft-versions.md) accepted with findings: "Close (B1385)" (what shipped by brief with its commit, from the plan `896dccc2` through FX7 to FX10, B1370 to B1384, B1393 to B1396 and B1398, the nine briefs added as reports found work and the five orchestrator fixes, to B1383c `60713ccb`; each decision and amendment as built; the spike's answers as they held; counts; budgets; findings F1 to F18; vetoable defaults; reserves) and "From the plan" (the goal, what was checked, E1 to E11 as they ended, the rules that worked, notes). `docs/PLAN-older-versions.md` deleted; every mention outside the DEVLOG now points at the ADR.
+- [ADR 0151](adr/0151-bring-in-a-pack-or-mod.md): F20, F31's first half, F34 and F35 closed with FX8, FX7, FX9 and FX10.
+- DESIGN section 1 (the non-goal row: versions before 1.21), 9 (the support policy's older line; the older targets paragraph as built: `support`, the two builds and `loadTarget`, `dataRenamed`, `convertLowered` with elements in the current formats, `loadChanges`, `migrateTo`, Java 21) and 10 (the toolchain's Java 21 level and Loom by version, `FogRendererMixin` as a seam, the ten client seams, three runtime jars and the left-out list); section 13 unchanged (Play's instance did not move). 30 H2 headings before and after.
+- ROADMAP "Older Minecraft versions" ticked with commits and a Milestone Log row; `COVERAGE-AUDIT.md` 1.5 and `LIVE-VIEW-AUDIT.md`'s 1.21.11 section from B1378's lines; HANDOFF's state, Next item 0 and "Waiting on the user" item 65 (the eight questions; the checks in a 1.21.11 client, a Fabric mod made on 1.21.11 in Prism Launcher on Windows, a move up to 26.4 and a move down).
+- Root `CLAUDE.md` (targets, plugin API 1.54.0, the Java rule, GameTests and parity on 1.21.11, 97 e2e spec files, the batch's line), `docs/CLAUDE.md`'s status, `packages/targets/CLAUDE.md` (the older line, `--older`, the two builds and `./identity`, the older version pattern, "Don't add pre-26.1 targets" replaced by the 1.21 floor), `engine-mod/CLAUDE.md` (`java_release`, `loom_plugin`, the overlays and the left-out list, the clean world, the client seams), `packages/terrain/CLAUDE.md` (`src/legacy.ts`), `packages/sim/CLAUDE.md` (`STANDS_ON`, the schema walks by `elementFormatsTarget`), `packages/plugin-api/CLAUDE.md` (1.54.0); `mc-1.21.11/VERIFY.md` ticked (two lines left: `worlds` and `controls`).
+- Stale texts fixed (F17): the 1.21.11 parity lines of the sample mod's, sample villagers' and sample community games' READMEs; `mc-26.3/test/java-project.test.ts`' doc comment on `zombie_gem`; `ci.yml`'s matrix comment crediting the villagers' fix to B1377c and B1383c.
+
+**Decisions**
+- A5 as amended at B1377b is recorded as the decision: elements stay in the current formats, read on an older target with the schema of the current target they convert from (`elementFormatsTarget`); only lowered files are in the older target's formats.
+- Tests scoped by a fact's presence (`targetsWith`, `targetsWithout`), never by a target id, is the rule for every later target or older line.
+- The plan's first paint and `app.asar` overruns (F1, F3) are recorded, not refunded: the stop lines hold, and ADRs 0159 to 0162 start by trimming or raising `app.asar` (75,396 bytes of room).
+- The sample community games' parity count on 1.21.11 is left to CI's first 1.21.11 run (F15); no Gradle was run at this close.
+
+**Next**
+- Cut **1.5.39** with Minecraft 1.21.11 and FX7 to FX10 once CI is green on all three `engine-mod` legs (B1383b, B1383c and this close were `[skip ci]`, F14), then ask the user HANDOFF item 65.
+- Then ADR 0159's plan (NeoForge), followed by ADRs 0160 to 0162.

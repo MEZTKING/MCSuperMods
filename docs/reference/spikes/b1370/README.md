@@ -1,6 +1,6 @@
 # B1370: Minecraft 1.21.11, data and runtime, the spike
 
-The spike for [ADR 0158](../../../adr/0158-older-minecraft-versions.md) (brief B1370 of `docs/PLAN-older-versions.md`, wave W0), run on 2026-12-15 in a scratch worktree of `main` at `160eee6d`. It answers OQ1 to OQ17 with evidence before any 1.21.11 code is written. Nothing of Mojang's is kept here: no jar, class, vanilla file, `javap` listing or screenshot; only Minecraft, Fabric and GeckoLib class, member, folder and file names where an answer needs them.
+The spike for [ADR 0158](../../../adr/0158-older-minecraft-versions.md) (brief B1370 of the older versions plan, wave W0; the plan folded into the ADR at its close, B1385), run on 2026-12-15 in a scratch worktree of `main` at `160eee6d`. It answers OQ1 to OQ17 with evidence before any 1.21.11 code is written. Nothing of Mojang's is kept here: no jar, class, vanilla file, `javap` listing or screenshot; only Minecraft, Fabric and GeckoLib class, member, folder and file names where an answer needs them.
 
 Files beside this one:
 
