@@ -1,0 +1,11 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "msmspike"
+version = "0.0.1"
+displayName = "MSM spike runtime"
+
+[[mixins]]
+config = "msmspike.mixins.json"

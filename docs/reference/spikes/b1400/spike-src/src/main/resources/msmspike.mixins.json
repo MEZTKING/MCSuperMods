@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.msmspike.mixin",
+  "plugin": "dev.msmspike.mixin.SpikeMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["AdvancementMixin", "AdvancementRewardsMixin", "BlockItemPlaceMixin", "ConsumeMixin", "CraftedMixin", "ItemPickupMixin", "ServerExplosionMixin"],
+  "client": ["FogRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

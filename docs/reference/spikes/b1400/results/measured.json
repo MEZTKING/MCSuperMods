@@ -1,0 +1,68 @@
+{
+  "read": "2026-12-16, in the container, by B1400",
+  "neoforge": {
+    "repository": "https://maven.neoforged.net/releases",
+    "coordinates": "net.neoforged:neoforge:<version> (classifiers universal, userdev, installer, sources)",
+    "metadata": "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml (lastUpdated 20261215155537, latest 26.4.0.34-beta)",
+    "builds": {
+      "26.4": { "pin": "26.4.0.34-beta", "channel": "beta", "published": "2026-12-15", "first": "26.4.0.0-beta 2026-12-08", "stable": null, "count": 34 },
+      "26.3": { "pin": "26.3.0.119", "channel": "stable", "published": "2026-12-02", "first": "26.3.0.0-beta 2026-09-15", "firstStable": "26.3.0.76 2026-10-11", "count": 115 },
+      "1.21.11": { "pin": "21.11.48", "channel": "stable", "published": "2026-10-15", "first": "21.11.0-beta 2025-12-09", "firstStable": "21.11.42 2026-03-28" }
+    },
+    "followed": {
+      "source": "Minecraft release times from piston-meta.mojang.com version_manifest_v2.json; NeoForge dates from each POM's Last-Modified on maven.neoforged.net",
+      "26.1.2": { "minecraft": "2026-04-09", "firstBeta": "2026-04-09", "firstStable": "2026-06-02 (26.1.2.71)", "daysToStable": 54 },
+      "26.2": { "minecraft": "2026-06-16", "firstBeta": "2026-06-16", "firstStable": "2026-08-09 (26.2.0.57)", "daysToStable": 54 },
+      "26.3": { "minecraft": "2026-09-15", "firstBeta": "2026-09-15", "firstStable": "2026-10-11 (26.3.0.76)", "daysToStable": 26 },
+      "26.4": { "minecraft": "2026-12-08", "firstBeta": "2026-12-08", "firstStable": null, "daysWithoutStable": 8 }
+    },
+    "installers": {
+      "26.4.0.34-beta": { "bytes": 3759390, "sha256": "a58bccb39196b36da5faa61a60c4c4a2e5ade52474f902ad0d6559bbf9d30a10" },
+      "26.3.0.119": { "bytes": 3693624, "sha256": "59c2e0cc29382afba2935f8314e42d5f4ce8b22b361a7ed27a15cedcd21a7309" },
+      "21.11.48": { "bytes": 4236966, "sha256": "1f14a4bac4aa885a497550fa5a8374451b7014cec27e1bb69ab16742fb689db0" },
+      "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/<v>/neoforge-<v>-installer.jar; each .sha256 beside it on the repository equals ours; each .sha1 matched"
+    },
+    "fml": { "26.4": "fancymodloader loader 13.0.0", "26.3": "12.0.17", "1.21.11": "10.0.36" },
+    "mixin": { "26.x": "net.fabricmc:sponge-mixin 0.17.5+mixin.0.8.7 with MixinExtras (mixinextras-neoforge 0.5.5)", "1.21.11": "sponge-mixin 0.16.5+mixin.0.8.7" }
+  },
+  "buildTool": { "id": "net.neoforged.moddev", "version": "2.0.150", "published": "2026-12-08", "metadata": "https://maven.neoforged.net/releases/net/neoforged/moddev-gradle/maven-metadata.xml", "gradle": "9.8.2 (engine-mod's wrapper) worked for all three versions", "alternative": "net.neoforged.gradle.userdev 7.1.39 (2026-09-15), not tried" },
+  "geckolibNeoForge": {
+    "source": "api.modrinth.com/v2/project/geckolib/version?loaders=[\"neoforge\"]&game_versions=[<v>]",
+    "26.3": { "id": "2s1O42FX", "version": "5.5.7", "type": "release", "published": "2026-09-22", "file": "geckolib-neoforge-26.3-5.5.7.jar", "bytes": 1159026 },
+    "26.4": { "id": "qi5CoJdt", "version": "5.6-alpha-1", "type": "alpha", "published": "2026-12-10", "file": "geckolib-neoforge-26.4-5.6-alpha-1.jar", "bytes": 1171357 }
+  },
+  "launchers": {
+    "prism": { "uid": "net.neoforged", "index": "https://meta.prismlauncher.org/v1/net.neoforged/index.json", "26.4.0.34-beta": "type beta, requires net.minecraft 26.4", "26.3.0.119": "type release", "21.11.48": "type release", "mainClass": "io.github.zekerzhayard.forgewrapper.installer.Main", "conflicts": "net.fabricmc.fabric-loader and others" },
+    "multimc": { "uid": "net.neoforged", "newest26.4": "26.4.0.4-beta (lags 30 builds)", "26.3.0.119": "present", "21.11.48": "present" },
+    "polymc": { "uid": "net.neoforged.neoforge", "newest": "26.3.0.117; no 26.4 build", "note": "a different uid from Prism and MultiMC" },
+    "official": { "route": "installer --install-client <minecraft dir> (needs launcher_profiles.json)", "seconds": 6, "profile": "NeoForge, lastVersionId neoforge-26.4.0.34-beta, type custom" }
+  },
+  "timings": {
+    "workspaceSetupColdSeconds": { "26.4": 204, "26.3": 156, "1.21.11": 174, "what": "MDG's NeoForm runtime: download, decompile, patch, recompile; cache ~0.5 GB a version in ~/.gradle/caches/neoformruntime" },
+    "gameTestServerRunSeconds": { "26.4": 20, "26.3": "about 20", "tests": "7 (6 own and 1 NeoForge's) in 0.8 to 2.4 s" },
+    "serverInstallSeconds": { "26.4": 8, "26.3": 7, "1.21.11": 12 },
+    "serverLaunchToDoneSeconds": { "26.4": 11, "26.3": 13, "1.21.11": 14, "java": "25 for 26.x, 21 for 1.21.11" },
+    "clientLaunchToTitleSeconds": { "26.4": 17, "how": "runClient under xvfb with Mesa llvmpipe (OpenGL 4.5 core); Vulkan refused, OpenAL absent" },
+    "scanMs": { "26.4": "51 to 97", "26.3": "59 to 107" },
+    "onePassMs": 3
+  },
+  "ci": {
+    "run": 49537739824,
+    "commit": "b2a5eb07",
+    "engineMod26.3Minutes": 52.2,
+    "engineMod26.4Minutes": 71.6,
+    "engineMod26.4Steps": { "parity GameTests": 22.3, "world designer parity": 11.6, "headless Fabric server check": 6.3, "headless vanilla server check": 5.4, "client GameTests": 4.9, "build and GameTests": 2.0 }
+  },
+  "sizes": {
+    "installerPublished1.5.38Bytes": 139362959,
+    "installerLineBytes": 157286400,
+    "fabricRuntimeJar1.5.31mc26.4Bytes": 3968027,
+    "rhinoNestedBytes": 1677086,
+    "neoforgeExporterMinified": { "fabricContentJarStandalone": 13901, "neoforgeOnlyPartSharingTheFabricAssembly": 1394, "how": "esbuild 0.28.2 --bundle --minify, @msm/* external" }
+  },
+  "modrinth": {
+    "mods26.4": { "neoforge": 2984, "fabric": 4948, "facet": "categories:neoforge" },
+    "mrpack": { "project": "optimized-fps", "dependencies": { "neoforge": "26.4.0.16-beta", "minecraft": "26.4" } }
+  },
+  "connector": { "slug": "connector", "newest": "3.1.0-beta.4+26.2 (2026-10-30)", "26.3": 0, "26.4": 0, "1.21.11": 0, "forgifiedFabricApi26.3or26.4": 0 }
+}

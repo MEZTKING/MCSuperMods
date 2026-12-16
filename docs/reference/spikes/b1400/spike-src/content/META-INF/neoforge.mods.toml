@@ -1,0 +1,29 @@
+modLoader = "lowcodefml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "msm_spike"
+version = "0.0.1"
+displayName = "MSM spike content"
+
+[[dependencies.msm_spike]]
+modId = "msmspike"
+type = "required"
+versionRange = "[0.0.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.msm_spike]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.0.0-beta,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.msm_spike]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.3,26.4)"
+ordering = "NONE"
+side = "BOTH"

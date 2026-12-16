@@ -23692,3 +23692,17 @@ Next
 
 **Next**
 - The fold (B1402) and wave N1; the room serves ADRs 0159 to 0162 together.
+## 2026-12-16 — executor — B1400: the NeoForge spike
+
+**What**
+- Answered ADR 0159's NQ1 to NQ14 on NeoForge 26.4 and 26.3 (and NQ1 and NQ13 on 1.21.11) with a scratch ModDevGradle project in the scratchpad; evidence in `docs/reference/spikes/b1400/` (README, `results/measured.json`, `results/seam-table.md`, `results/compile-errors.md`, `results/log-excerpts.md`, `spike-src/`). Nothing else in the repository changed.
+- Builds (maven.neoforged.net, 2026-12-16): 26.4 `26.4.0.34-beta` (beta, no stable yet), 26.3 `26.3.0.119` (stable), 1.21.11 `21.11.48` (stable); ModDevGradle 2.0.150; installer SHA-256s equal to the published ones. NeoForge's first beta came the same day as each of the last four Minecraft releases, a stable build 26 to 54 days later.
+- The shared runtime compiles against NeoForge's game with 18 (26.4) and 16 (26.3) errors, all at Fabric's injected methods or widened access; 95 Fabric-touching files map to 25 seams. The one-pass scan and registration ran at the first `RegisterEvent` (the registry is frozen in the `@Mod` constructor); five checks modelled on `MsmSpikeGameTest` passed as GameTests on both versions; every runtime Mixin applied; a `lowcodefml` content jar with the runtime nested by jar-in-jar (Rhino nested inside it) started real NeoForge servers on both versions; `changed-jar.ts` copied NeoForge jars with nested jars byte for byte and the copy loaded.
+- Timings: workspace 156 to 204 s cold, server install 7 to 12 s, start 11 to 14 s, the 26.4 client to its title screen 17 s under Mesa.
+
+**Decisions**
+- Recommended pins, the seam list (five seams per loader and version: client registration, HUD, fluids, creative tabs, networking), registration at the first `RegisterEvent`, Mixins shared on both loaders, SNBT test structures converted to `.nbt` for NeoForge, a headless client start in place of client GameTests (NeoForge has no driver), NeoForge CI legs of at most 40 minutes beside the Fabric legs, and keeping B1417 (1.21.11: Mojang names in production, one compile difference).
+- No Sinytra Connector line in the guide: Connector has no build for 26.3, 26.4 or 1.21.11.
+
+**Next**
+- B1402 folds the README into ADR 0159 and the plan. Notes for the plan: add a `b1400/` line to `docs/reference/spikes/README.md`; PolyMC's NeoForge uid is `net.neoforged.neoforge`; the installer keeps about 2 MB under its line after three NeoForge runtime jars.

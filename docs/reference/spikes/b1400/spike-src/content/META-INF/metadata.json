@@ -1,0 +1,10 @@
+{
+  "jars": [
+    {
+      "identifier": {"group": "dev.msmspike", "artifact": "msmspike"},
+      "version": {"range": "[0.0.1,)", "artifactVersion": "0.0.1"},
+      "path": "META-INF/jarjar/msmspike-0.0.1.jar",
+      "isObfuscated": false
+    }
+  ]
+}

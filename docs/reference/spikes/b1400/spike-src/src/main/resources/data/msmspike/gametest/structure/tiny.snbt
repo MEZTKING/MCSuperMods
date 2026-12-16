@@ -1,0 +1,10 @@
+{
+    DataVersion: 2730,
+    size: [1, 2, 1],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:stone"},
+        {pos: [0, 1, 0], state: "minecraft:gold_block"}
+    ],
+    entities: [],
+    palette: ["minecraft:stone", "minecraft:gold_block"]
+}
