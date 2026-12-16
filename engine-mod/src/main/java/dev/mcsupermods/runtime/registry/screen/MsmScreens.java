@@ -16,25 +16,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuConstructor;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.level.block.Block;
 
 /**
  * Screens of a container's or machine's own (ADR 0142 D2, D3), the server half: the menu type
- * {@code msm_runtime:screen} (Fabric's extended menu type, registered at init on both sides; the menu registry is synced,
+ * {@code msm_runtime:screen} (Fabric's extended menu type through the {@link ScreenMenus} seam, registered at init on both sides; the menu registry is synced,
  * so a client without it is refused when it joins, B1000 CS1), which blocks use their {@code screen}, and the menus and
  * providers they open.
  *
@@ -50,7 +45,7 @@ public final class MsmScreens {
     public static final Identifier MENU_ID = Identifier.fromNamespaceAndPath(MsmRuntime.MOD_ID, "screen");
 
     private static final Map<Object, Resolved> RESOLVED = new ConcurrentHashMap<>();
-    private static volatile ExtendedMenuType<MsmScreenMenu, ScreenOpening> menuType;
+    private static volatile MenuType<MsmScreenMenu> menuType;
 
     private MsmScreens() {}
 
@@ -73,8 +68,7 @@ public final class MsmScreens {
     /** Registers the menu type and checks every project block's {@code screen}; problems join the report. */
     public static LoadReport register(LoadReport report) {
         if (menuType == null) {
-            menuType = Registry.register(BuiltInRegistries.MENU, MENU_ID,
-                    new ExtendedMenuType<>(MsmScreenMenu::client, ScreenOpening.STREAM_CODEC));
+            menuType = Registry.register(BuiltInRegistries.MENU, MENU_ID, ScreenMenus.create());
         }
         List<String> errors = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
@@ -114,7 +108,7 @@ public final class MsmScreens {
     }
 
     /** The menu type {@code msm_runtime:screen}; registered by {@link #register}. */
-    public static ExtendedMenuType<MsmScreenMenu, ScreenOpening> menuType() {
+    public static MenuType<MsmScreenMenu> menuType() {
         if (menuType == null) {
             throw new IllegalStateException(MENU_ID + " is not registered yet");
         }
@@ -154,7 +148,7 @@ public final class MsmScreens {
     /** What a machine opens: the block entity itself, or with a screen of its own a provider that also sends the screen. */
     public static MenuProvider provider(MsmMachineBlockEntity machine) {
         return machineScreen(machine.spec())
-                .<MenuProvider>map(use -> new Provider(machine.getDisplayName(), new ScreenOpening(use.screenId(), machine.getContainerSize()),
+                .<MenuProvider>map(use -> ScreenMenus.provider(machine.getDisplayName(), new ScreenOpening(use.screenId(), machine.getContainerSize()),
                         machine::createMenu))
                 .orElse(machine);
     }
@@ -162,7 +156,7 @@ public final class MsmScreens {
     /** What a container opens: the block entity itself, or with a screen of its own a provider that also sends the screen. */
     public static MenuProvider provider(MsmStorageBlockEntity storage) {
         return containerScreen(storage.spec())
-                .<MenuProvider>map(use -> new Provider(storage.getDisplayName(), new ScreenOpening(use.screenId(), storage.getContainerSize()),
+                .<MenuProvider>map(use -> ScreenMenus.provider(storage.getDisplayName(), new ScreenOpening(use.screenId(), storage.getContainerSize()),
                         storage::createMenu))
                 .orElse(storage);
     }
@@ -173,27 +167,9 @@ public final class MsmScreens {
      */
     public static MenuProvider storeProvider(MsmStorageBlockEntity storage, Container store, MenuProvider vanilla) {
         return containerScreen(storage.spec())
-                .<MenuProvider>map(use -> new Provider(vanilla.getDisplayName(), new ScreenOpening(use.screenId(), store.getContainerSize()),
+                .<MenuProvider>map(use -> ScreenMenus.provider(vanilla.getDisplayName(), new ScreenOpening(use.screenId(), store.getContainerSize()),
                         (id, inventory, player) -> containerMenu(storage, id, inventory, store).orElse(null)))
                 .orElse(vanilla);
-    }
-
-    /** A menu provider that also sends the opening data, as Fabric's extended menu type needs. */
-    private record Provider(Component name, ScreenOpening opening, MenuConstructor constructor) implements ExtendedMenuProvider<ScreenOpening> {
-        @Override
-        public ScreenOpening getScreenOpeningData(ServerPlayer player) {
-            return opening;
-        }
-
-        @Override
-        public Component getDisplayName() {
-            return name;
-        }
-
-        @Override
-        public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-            return constructor.createMenu(id, inventory, player);
-        }
     }
 
     private static Resolved machine(BlockComponents.Machine spec) {

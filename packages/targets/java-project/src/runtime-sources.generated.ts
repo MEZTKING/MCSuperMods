@@ -410,7 +410,7 @@ public record ItemRef(ItemStack stack) {
     static Stream<ItemStack> contents(ItemStack stack) {
         ItemContainerContents container = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         BundleContents bundle = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        return Stream.concat(container.nonEmptyItemCopyStream(), bundle.itemCopies().filter(s -> !s.isEmpty()));
+        return Stream.concat(VersionedCalls.containerItems(container), VersionedCalls.bundleItems(bundle).filter(s -> !s.isEmpty()));
     }
 
     public ItemRef {
@@ -904,7 +904,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
@@ -1055,7 +1054,7 @@ final class ScriptBossBars {
         if (old != null) {
             remove(old);
         }
-        ServerBossEvent event = new ServerBossEvent(UUID.randomUUID(), Component.literal(title), color, style);
+        ServerBossEvent event = VersionedCalls.bossEvent(Component.literal(title), color, style);
         event.setProgress(progress);
         Bar bar = new Bar(namespace, id, event);
         bars.computeIfAbsent(namespace, k -> new LinkedHashMap<>()).put(id, bar);
@@ -1120,7 +1119,6 @@ final class ScriptBossBars {
   'ScriptBridges.java': `package dev.mcsupermods.runtime.scripting;
 
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -1205,8 +1203,8 @@ public final class ScriptBridges {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> playerJoined(handler.player));
         ServerPlayerEvents.AFTER_RESPAWN.register(ScriptBridges::afterRespawn);
         ServerPlayerEvents.LEAVE.register(ScriptBridges::playerLeft);
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(ScriptBridges::changedDimension);
-        ServerEntityLevelChangeEvents.AFTER_ENTITY_CHANGE_LEVEL.register((from, to, origin, destination) -> EntityHandle.moved(from, to));
+        VersionedCalls.afterPlayerChangedLevel(ScriptBridges::changedDimension);
+        VersionedCalls.afterEntityChangedLevel((from, to, origin, destination) -> EntityHandle.moved(from, to));
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(ScriptBridges::allowChat);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(ScriptBridges::afterDamage);
         ScriptServices.get().listen(LISTENER);
@@ -2037,9 +2035,9 @@ public final class ScriptDataAttachment {
         }
     }
 
-    /** Where {@code msm.storage} lives: the server's global attachments (ADR 0062 D3 finding). */
+    /** Where {@code msm.storage} lives: the server's global attachments (ADR 0062 D3 finding; {@link VersionedCalls#storage}). */
     public static AttachmentTarget world(MinecraftServer server) {
-        return server.globalAttachments();
+        return VersionedCalls.storage(server);
     }
 }
 `,
@@ -5352,7 +5350,7 @@ import org.mozilla.javascript.Scriptable;
  * {@code itemsNear} ({@link DroppedItemHandle}); script API 1.7 (ADR 0111 D5) adds {@code gameRule} and {@code setGameRule}
  * (the server's rules, any rule of the {@code game_rule} registry: vanilla's, a project's, another mod's); script API 1.9
  * (ADR 0142 D12) adds {@code playBlockAnimation} ({@link ScriptServices#playBlockAnimation}). Weather is the server's
- * ({@code MinecraftServer.getWeatherData()}), shown only in dimensions with an open sky. Commands and functions run as the server with permission
+ * ({@code MinecraftServer.getWeatherData()}; {@link VersionedCalls}), shown only in dimensions with an open sky. Commands and functions run as the server with permission
  * level 2 (as {@code run_function} actions do) and suppressed output, at the world spawn point with no {@code @s}, or
  * at the optional {@code at} position (ADR 0058 D2). {@code Entity.runCommand} and {@code Entity.runFunction} share
  * {@link #runCommand} and {@link #runFunction}.
@@ -5371,9 +5369,9 @@ final class ScriptWorld {
             .constant("dimension", ServerLevel.class, (api, l) -> l.dimension().identifier().toString())
             .live("time", ServerLevel.class, (api, l) -> (double) l.getGameTime())
             .live("dayTime", ServerLevel.class, (api, l) -> (double) dayTime(l))
-            .live("isRaining", ServerLevel.class, (api, l) -> openSky(l) && l.getServer().getWeatherData().isRaining())
-            .live("isThundering", ServerLevel.class, (api, l) -> openSky(l) && l.getServer().getWeatherData().isRaining()
-                    && l.getServer().getWeatherData().isThundering())
+            .live("isRaining", ServerLevel.class, (api, l) -> openSky(l) && VersionedCalls.isRaining(l))
+            .live("isThundering", ServerLevel.class, (api, l) -> openSky(l) && VersionedCalls.isRaining(l)
+                    && VersionedCalls.isThundering(l))
             .method("getBlock", 1, 1, ServerLevel.class, (api, l, args) ->
                     BlockStateParser.serialize(l.getBlockState(ScriptPos.arg(args, 0, "pos").block())))
             .method("setBlock", 2, 2, ServerLevel.class, (api, l, args) -> {
@@ -5498,14 +5496,14 @@ final class ScriptWorld {
                     ticks = length.sample(l.getRandom());
                 }
                 boolean clear = kind.equals("clear");
-                l.getServer().setWeatherParameters(clear ? ticks : 0, clear ? 0 : ticks, !clear, kind.equals("thunder"));
+                VersionedCalls.setWeather(l, clear ? ticks : 0, clear ? 0 : ticks, !clear, kind.equals("thunder"));
                 return null;
             })
             // Script API 1.7 (ADR 0111 D5): game rules, the server's (every world shares them).
             .method("gameRule", 1, 1, ServerLevel.class, (api, l, args) -> {
                 String text = ScriptValues.string(args, 0, "game rule id");
                 GameRule<?> rule = BuiltInRegistries.GAME_RULE.getValue(ScriptValues.id(text, "game rule id"));
-                return rule == null ? null : l.getServer().getGameRules().get(rule);
+                return rule == null ? null : VersionedCalls.gameRules(l.getServer()).get(rule);
             })
             .method("setGameRule", 2, 2, ServerLevel.class, (api, l, args) -> {
                 setGameRule(l.getServer(), gameRule(args), args[1]);
@@ -5536,7 +5534,7 @@ final class ScriptWorld {
             if (!(value instanceof Boolean b)) {
                 throw ScriptRuntime.typeError("game rule " + rule.id() + " takes true or false");
             }
-            server.getGameRules().set((GameRule<Boolean>) rule, b, server);
+            VersionedCalls.gameRules(server).set((GameRule<Boolean>) rule, b, server);
             return;
         }
         if (rule.valueClass() == Integer.class) {
@@ -5544,7 +5542,7 @@ final class ScriptWorld {
                 throw ScriptRuntime.typeError("game rule " + rule.id() + " takes a whole number");
             }
             GameRule<Integer> integer = (GameRule<Integer>) rule;
-            server.getGameRules().set(integer, withinRange(integer, Math.floor(n.doubleValue())), server);
+            VersionedCalls.gameRules(server).set(integer, withinRange(integer, Math.floor(n.doubleValue())), server);
             return;
         }
         throw ScriptRuntime.typeError("game rule " + rule.id() + " holds neither true or false nor a whole number");
@@ -5586,7 +5584,7 @@ final class ScriptWorld {
      * as ticks 0 to 23999.
      */
     static long dayTime(ServerLevel level) {
-        long ticks = level.dimensionType().defaultClock().isPresent() ? level.getDefaultClockTime() : level.getOverworldClockTime();
+        long ticks = VersionedCalls.clockTicks(level);
         return Math.floorMod(ticks, 24000L);
     }
 

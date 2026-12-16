@@ -10,6 +10,7 @@ import dev.mcsupermods.runtime.loader.RawDefinition;
 import dev.mcsupermods.runtime.registry.CreativeTabEvents;
 import dev.mcsupermods.runtime.registry.Dispensing;
 import dev.mcsupermods.runtime.registry.MsmCreativeTabs;
+import dev.mcsupermods.runtime.registry.VanillaEntityTypes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,7 +22,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.entity.vehicle.boat.Boat;
@@ -39,8 +39,8 @@ import net.minecraft.world.item.Item;
  * {@code <wood>_chest_boat} ({@code _chest_raft}; {@link BoatParser.Boat#chestBoatId}) as an item (vanilla's
  * {@link BoatItem}) and an entity type (vanilla's {@link ChestBoat} or {@link ChestRaft}). Sizes, tracking range and
  * update interval are those of vanilla's oak boat, oak chest boat, bamboo raft and bamboo chest raft, read from
- * {@link EntityTypes} at registration. No class of our own drives a boat: paddling, water and ice, the two seats, the chest
- * menu and the drops on breaking are vanilla's.
+ * vanilla's entity types at registration ({@link VanillaEntityTypes}). No class of our own drives a boat: paddling,
+ * water and ice, the two seats, the chest menu and the drops on breaking are vanilla's.
  *
  * <p>{@link #register} (from {@code MsmRuntime}, after every item) gives each boat item and chest boat item vanilla's
  * boat dispenser behaviour ({@link BoatDispenseItemBehavior}: a dispenser facing water puts the boat on it, as for
@@ -105,8 +105,8 @@ public final class MsmBoats {
         }
         AtomicReference<Item> boatItem = new AtomicReference<>();
         EntityType<? extends AbstractBoat> boatType = spec.raft()
-                ? MsmBoats.<Raft>type(id, (t, level) -> new Raft(t, level, boatItem::get), EntityTypes.BAMBOO_RAFT)
-                : MsmBoats.<Boat>type(id, (t, level) -> new Boat(t, level, boatItem::get), EntityTypes.OAK_BOAT);
+                ? MsmBoats.<Raft>type(id, (t, level) -> new Raft(t, level, boatItem::get), VanillaEntityTypes.BAMBOO_RAFT)
+                : MsmBoats.<Boat>type(id, (t, level) -> new Boat(t, level, boatItem::get), VanillaEntityTypes.OAK_BOAT);
         MsmBoatItem item = new MsmBoatItem(id, definition, boatType, properties);
         boatItem.set(item);
 
@@ -119,8 +119,8 @@ public final class MsmBoats {
             } else {
                 AtomicReference<Item> chestRef = new AtomicReference<>();
                 EntityType<? extends AbstractBoat> type = spec.raft()
-                        ? MsmBoats.<ChestRaft>type(chestId, (t, level) -> new ChestRaft(t, level, chestRef::get), EntityTypes.BAMBOO_CHEST_RAFT)
-                        : MsmBoats.<ChestBoat>type(chestId, (t, level) -> new ChestBoat(t, level, chestRef::get), EntityTypes.OAK_CHEST_BOAT);
+                        ? MsmBoats.<ChestRaft>type(chestId, (t, level) -> new ChestRaft(t, level, chestRef::get), VanillaEntityTypes.BAMBOO_CHEST_RAFT)
+                        : MsmBoats.<ChestBoat>type(chestId, (t, level) -> new ChestBoat(t, level, chestRef::get), VanillaEntityTypes.OAK_CHEST_BOAT);
                 ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, chestId);
                 Item chest = Registry.register(BuiltInRegistries.ITEM, key, new VersionedBoatItem(type, new Item.Properties().setId(key).stacksTo(1)));
                 chestRef.set(chest);

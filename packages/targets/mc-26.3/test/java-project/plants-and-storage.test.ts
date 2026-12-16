@@ -153,6 +153,32 @@ const PLANT_RENAMES: readonly (readonly [RegExp, string])[] = [
   [/\bBlockType\.IdOrTag\b/g, 'PlantSpec.IdOrTag'],
 ];
 
+/**
+ * The runtime's version seams for Minecraft 1.21.11 (ADR 0158 D8, B1376): the vanilla bases
+ * (`VersionedBlocks`), bone meal's three methods and the build height (`BuildHeight`); the 26.3
+ * eject writes 26.3's names in place, as the seams' 26.3 versions have them.
+ */
+const PLANT_SEAMS_1_21_11: readonly (readonly [RegExp, string])[] = [
+  [/\bVersionedBlocks\.GrowingPlantHead\b/g, 'GrowingPlantHeadBlock'],
+  [/\bVersionedBlocks\.GrowingPlantBody\b/g, 'GrowingPlantBodyBlock'],
+  [/\bVersionedBlocks\.KelpPlant\b/g, 'KelpPlantBlock'],
+  [/\bVersionedBlocks\.Kelp\b/g, 'KelpBlock'],
+  [/\bVersionedBlocks\.Bamboo\b/g, 'BambooStalkBlock'],
+  [/\bVersionedBlocks\.GlowLichen\b/g, 'GlowLichenBlock'],
+  [/\bVersionedBlocks\.BigDripleaf\b/g, 'BigDripleafBlock'],
+  [/\bVersionedBlocks\.DripleafStem\b/g, 'BigDripleafStemBlock'],
+  [/\bVersionedBlocks\.SmallDripleaf\b/g, 'SmallDripleafBlock'],
+  [/\bprotected boolean canBonemeal\(/g, 'public boolean isValidBonemealTarget('],
+  [/\bprotected boolean bonemealSucceeds\(/g, 'public boolean isBonemealSuccess('],
+  [/\bprotected void bonemeal\(/g, 'public void performBonemeal('],
+  [/\bVersionedBlocks\.Bonemeal bonemeal\)/g, 'BonemealSource source)'],
+  [/\.canBonemeal\(/g, '.isValidBonemealTarget('],
+  [/\.bonemealSucceeds\(/g, '.isBonemealSuccess('],
+  [/\bsuper\.bonemeal\(/g, 'super.performBonemeal('],
+  [/, bonemeal\)/g, ', source)'],
+  [/\bBuildHeight\.inside\(level, (\w+(?:\.\w+\(\))?)\)/g, 'level.isInsideBuildHeight($1)'],
+];
+
 /** The deliberate differences of the plant copies: constructors take their fields, and companions are attached. */
 const PLANT_DIFFERENCES: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
   ModGrowingPlantHeadBlock: [
@@ -395,6 +421,7 @@ async function runtimePlantAsEjected(name: string): Promise<string> {
     await readFile(join(runtimeRoot, 'types', `${name.replace(/^Mod/, 'Msm')}.java`), 'utf8'),
   );
   for (const [from, to] of PLANT_RENAMES) source = source.replace(from, to);
+  for (const [from, to] of PLANT_SEAMS_1_21_11) source = source.replace(from, to);
   source = withoutDocs(source);
   for (const [from, to] of PLANT_DIFFERENCES[name] ?? []) {
     expect(source, `${name}: ${from}`).toContain(from);

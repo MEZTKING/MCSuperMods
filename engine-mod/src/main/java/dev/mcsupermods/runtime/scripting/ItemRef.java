@@ -33,7 +33,7 @@ public record ItemRef(ItemStack stack) {
     static Stream<ItemStack> contents(ItemStack stack) {
         ItemContainerContents container = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         BundleContents bundle = stack.getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
-        return Stream.concat(container.nonEmptyItemCopyStream(), bundle.itemCopies().filter(s -> !s.isEmpty()));
+        return Stream.concat(VersionedCalls.containerItems(container), VersionedCalls.bundleItems(bundle).filter(s -> !s.isEmpty()));
     }
 
     public ItemRef {

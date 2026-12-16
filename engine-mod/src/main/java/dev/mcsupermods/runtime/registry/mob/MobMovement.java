@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -20,9 +19,9 @@ import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.BreathAirGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
-import net.minecraft.world.entity.ai.goal.TryFindLiquidGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
@@ -45,7 +44,9 @@ import net.minecraft.world.phys.Vec3;
  * keeps the ground move control, paths through water with {@code AmphibiousPathNavigation}, has no float goal and
  * breathes both. Never overrides or calls {@code travelFlying}, {@code checkFallDamage} or {@code jumpInLiquid} (their
  * signatures differ between 26.3 and 26.4; plan limit M9): flight avoids fall damage through {@link #causeFallDamage}.
- * Every class and member used here is the same on both versions ({@code SmoothSwimmingLookControl} is only constructed).
+ * Every class and member used here is the same on 26.3 and 26.4 ({@code SmoothSwimmingLookControl} is only constructed);
+ * the move controls are generic on 26.x only, so they are named raw, and the fire path types, the water-seeking goal and
+ * the goal selector come through {@link MobParts} and {@link MobGoals#goalSelector()} (ADR 0158 D8).
  *
  * <p>ADR 0109 D3 as amended after B524: {@code hover} flies as {@code fly} but holds {@code hover_height} blocks over the
  * ground below ({@link HoverMoveControl}: the top of the first block with a collision shape, or the surface of a liquid,
@@ -96,36 +97,38 @@ public final class MobMovement {
      * gravity, path costs and the goals a mode adds besides {@code msm:ai_goals}. {@code swims} keeps its float goal only for
      * {@code walk} and {@code fly}.
      */
+    @SuppressWarnings({"rawtypes", "unchecked"}) // the move controls are generic on 26.x only (ADR 0158 D8)
     public void afterConstruct() {
         PathfinderMob self = mob.asMob();
         switch (movement.mode()) {
             case WALK -> {}
             case FLY, HOVER, PHASE -> {
                 mob.setControls(movement.mode() == MovementMode.HOVER ? new HoverMoveControl(self, movement.hoverHeight())
-                        : new FlyingMoveControl<>(self, FLY_MAX_TURN, movement.hovers()), null);
+                        : new FlyingMoveControl(self, FLY_MAX_TURN, movement.hovers()), null);
                 self.setNoGravity(true);
                 // A bee's and a parrot's path costs: no fire, no water.
-                self.setPathfindingMalus(PathType.FIRE, -1.0f);
-                self.setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, -1.0f);
+                self.setPathfindingMalus(MobParts.IN_FIRE, -1.0f);
+                self.setPathfindingMalus(MobParts.NEAR_FIRE, -1.0f);
                 self.setPathfindingMalus(PathType.WATER, -1.0f);
                 self.setPathfindingMalus(PathType.WATER_BORDER, 16.0f);
             }
             case SWIM -> {
-                mob.setControls(new SmoothSwimmingMoveControl<>(self, SWIM_MAX_TURN_X, SWIM_MAX_TURN_Y, SWIM_IN_WATER_SPEED,
+                mob.setControls(new SmoothSwimmingMoveControl(self, SWIM_MAX_TURN_X, SWIM_MAX_TURN_Y, SWIM_IN_WATER_SPEED,
                         SWIM_OUT_OF_WATER_SPEED, true), new SmoothSwimmingLookControl(self, SWIM_MAX_TURN_Y));
                 self.setPathfindingMalus(PathType.WATER, 0.0f);
-                self.getGoalSelector().removeAllGoals(g -> g instanceof FloatGoal);
+                GoalSelector goals = mob.driver().goals().goalSelector();
+                goals.removeAllGoals(g -> g instanceof FloatGoal);
                 if (movement.breathesAir()) {
                     // A dolphin's: surface for air, and look for water when stranded.
-                    self.getGoalSelector().addGoal(0, new BreathAirGoal(self));
-                    self.getGoalSelector().addGoal(0, new TryFindLiquidGoal(self, FluidTags.WATER));
+                    goals.addGoal(0, new BreathAirGoal(self));
+                    goals.addGoal(0, MobParts.findWater(self));
                 } else {
                     self.setAirSupply(movement.dryOutTicks());
                 }
             }
             case AMPHIBIOUS -> {
                 self.setPathfindingMalus(PathType.WATER, 0.0f);
-                self.getGoalSelector().removeAllGoals(g -> g instanceof FloatGoal);
+                mob.driver().goals().goalSelector().removeAllGoals(g -> g instanceof FloatGoal);
             }
         }
     }
@@ -293,7 +296,8 @@ public final class MobMovement {
      * target; then the climb or sink to {@code hover_height} over the ground, a fixed share of the error each tick up to
      * {@link #HOVER_MAX_SPEED}, which settles without overshooting.
      */
-    public static final class HoverMoveControl extends FlyingMoveControl<PathfinderMob> {
+    @SuppressWarnings({"rawtypes", "unchecked"}) // generic on 26.x only; the raw type compiles on every version (ADR 0158 D8)
+    public static final class HoverMoveControl extends FlyingMoveControl {
         private final double height;
 
         HoverMoveControl(PathfinderMob mob, double height) {

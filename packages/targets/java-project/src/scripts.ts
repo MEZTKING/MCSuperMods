@@ -135,6 +135,14 @@ export function writeScripting(
       contents: rewrite(text, javaPackage),
     });
   }
+  // The scripts' calls that differ between versions (ADR 0158 D8): the target's copy of the seam.
+  const versioned = context.seams.clientSeams['scripting/VersionedCalls.java'];
+  if (versioned === undefined)
+    throw new Error('the target has no scripting/VersionedCalls.java seam');
+  context.files.push({
+    path: `${msmRoot}/scripting/VersionedCalls.java`,
+    contents: rewrite(versioned, javaPackage),
+  });
   for (const [name, text] of Object.entries(SCRIPT_MIXIN_SOURCES)) {
     context.files.push({ path: `${msmRoot}/mixin/${name}`, contents: rewrite(text, javaPackage) });
     context.mixins.push(name.replace(/\.java$/, ''));

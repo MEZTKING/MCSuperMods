@@ -16,14 +16,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +41,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
  * {@code removed} and call this class; none constructs a {@code Slot} (F7 of ADR 0074).
  */
 public final class BagGuard {
-    /** The off-hand button of a {@link ContainerInput#SWAP} (the F key in a screen) and the off-hand inventory index. */
+    /** The off-hand button of a {@link BagMenus.Click#SWAP} (the F key in a screen) and the off-hand inventory index. */
     static final int OFF_HAND = Inventory.SLOT_OFFHAND;
 
     /** A bag menu: one of the four menu classes. */
@@ -100,7 +98,7 @@ public final class BagGuard {
         ItemInventoryParser.Bag spec = item.bag();
         int size = spec.slots();
         ItemContainerContents stored = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        NonNullList<ItemStack> all = NonNullList.withSize(Math.max(size, stored.size()), ItemStack.EMPTY);
+        NonNullList<ItemStack> all = NonNullList.withSize(Math.max(size, BagMenus.size(stored)), ItemStack.EMPTY);
         stored.copyInto(all);
         BagContainer container = new BagContainer(size);
         for (int n = 0; n < size; n++) {
@@ -168,13 +166,13 @@ public final class BagGuard {
      * is the bag's hotbar index or, for a bag in the off hand, the off-hand button; a double-click gathering bags of
      * this item; and a click, drag, swap or shift-click that would put an item that does not fit into a bag slot.
      */
-    boolean refuses(AbstractContainerMenu menu, int slotId, int button, ContainerInput input) {
+    boolean refuses(AbstractContainerMenu menu, int slotId, int button, BagMenus.Click input) {
         int size = container.getContainerSize();
         boolean valid = slotId >= 0 && slotId < menu.slots.size();
         if (valid && isBagSlot(menu.getSlot(slotId))) {
             return true;
         }
-        if (input == ContainerInput.SWAP && button == inventorySlot) {
+        if (input == BagMenus.Click.SWAP && button == inventorySlot) {
             return true;
         }
         boolean intoBag = valid && slotId < size;
@@ -205,7 +203,7 @@ public final class BagGuard {
             ItemStack stack = container.getItem(n);
             if (!fits(stack)) {
                 container.getItems().set(n, ItemStack.EMPTY);
-                clicker.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
+                BagMenus.placeBack(clicker, stack);
             }
         }
         write();

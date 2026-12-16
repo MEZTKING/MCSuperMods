@@ -5,7 +5,6 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.ProfessionParser;
 import dev.mcsupermods.runtime.loader.RawDefinition;
 import dev.mcsupermods.runtime.registry.PoiTypes;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -22,7 +21,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -121,11 +119,7 @@ public final class MsmProfessions {
             }
             return found;
         }).orElse(null);
-        Int2ObjectOpenHashMap<ResourceKey<TradeSet>> sets = new Int2ObjectOpenHashMap<>();
         List<Identifier> tradeSets = def.tradeSetsOf(id);
-        for (int level = 1; level <= tradeSets.size(); level++) {
-            sets.put(level, ResourceKey.create(Registries.TRADE_SET, tradeSets.get(level - 1)));
-        }
         Holder<PoiType> poi;
         try {
             poi = PoiTypes.register(id, jobSite);
@@ -134,9 +128,9 @@ public final class MsmProfessions {
         }
         ResourceKey<PoiType> poiKey = poi.unwrapKey().orElse(ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, id));
         ResourceKey<VillagerProfession> key = ResourceKey.create(Registries.VILLAGER_PROFESSION, id);
-        VillagerProfession profession = new VillagerProfession(Component.translatable(ProfessionParser.nameKey(id)),
+        VillagerProfession profession = TradeSets.profession(Component.translatable(ProfessionParser.nameKey(id)),
                 holder -> holder.is(poiKey), holder -> holder.is(poiKey), ImmutableSet.copyOf(requested),
-                ImmutableSet.copyOf(secondary), workSound, sets);
+                ImmutableSet.copyOf(secondary), workSound, tradeSets, problem -> warnings.add(file + ": " + problem));
         Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, key, profession);
         REGISTERED.put(id, new Registered(key, poi, jobSite));
         return null;

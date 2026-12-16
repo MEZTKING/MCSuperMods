@@ -171,6 +171,55 @@ const UPDATE_TAG_ON_26_4: readonly (readonly [string, string])[] = [
   ],
 ];
 
+/**
+ * The runtime's version seams for Minecraft 1.21.11 (ADR 0158 D8, B1393): the fuel's burn time,
+ * speed and remainder (`FuelledBlockEntity`, `Fuels`), the recipe's result (`ResultStack`) and
+ * its `assemble` and serializer (`MachineRecipeParts`); the 26.3 eject writes 26.3's calls in
+ * place, as the seams' 26.3 versions make them.
+ */
+const SEAMS_1_21_11: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+  MachineBlockEntity: [
+    ['extends FuelledBlockEntity implements', 'extends BaseContainerBlockEntity implements'],
+    ['&& Fuels.isFuel(level, stack);', '&& stack.has(DataComponents.COOKING_FUEL);'],
+    [
+      'int burn = fuelBurnTime(level, fuel);',
+      'int burn = ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, getLootContext(level), 0);',
+    ],
+    [
+      'float speed = fuelSpeed(level, fuel);',
+      'float speed = ResolvableFloat.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::speedMultiplier,\n                getLootContext(level), 1.0f);',
+    ],
+    [
+      'ItemStack remainder = Fuels.remainder(fuel);',
+      'ItemStackTemplate remainder = fuel.getItem().getCraftingRemainder();',
+    ],
+    ['if (!remainder.isEmpty()) {', 'if (remainder != null) {'],
+    ['items.set(fuelSlot, remainder);', 'items.set(fuelSlot, remainder.create());'],
+    ['pos.getZ(), remainder);', 'pos.getZ(), remainder.create());'],
+  ],
+  MachineRecipe: [
+    [
+      'implements MachineRecipeParts.Assembled<MachineInput> {',
+      'implements Recipe<MachineInput> {',
+    ],
+    ['record Output(ResultStack item,', 'record Output(ItemStackTemplate item,'],
+    ['ResultStack.STREAM_CODEC, Output::item,', 'ItemStackTemplate.STREAM_CODEC, Output::item,'],
+    [
+      'Ingredient.CODEC, ResultStack.CODEC)',
+      'Ingredient.CODEC, ItemStackTemplate.MAP_CODEC.codec())',
+    ],
+    ['public ResultStack result() {', 'public ItemStackTemplate result() {'],
+    [
+      'public ItemStack result(MachineInput input) {',
+      'public ItemStack assemble(MachineInput input) {',
+    ],
+  ],
+  MachineRecipes: [
+    ['MachineRecipeParts.serializer(', 'new RecipeSerializer<>('],
+    ['MachineRecipeParts.assemble(h.value(), in, level)', 'h.value().assemble(in)'],
+  ],
+};
+
 const DIFFERENCES: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
   StorageBlockEntity: UPDATE_TAG_ON_26_4,
   MachineBlockEntity: UPDATE_TAG_ON_26_4,
@@ -262,6 +311,7 @@ async function runtimeAsEjected(
   const differences = [
     ...(screens ? [] : (SCREENLESS[ejected] ?? [])),
     ...(DIFFERENCES[ejected] ?? []),
+    ...(SEAMS_1_21_11[ejected] ?? []),
   ];
   for (const [from, to] of differences) {
     expect(source, `${ejected}: ${from}`).toContain(from);

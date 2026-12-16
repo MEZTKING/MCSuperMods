@@ -140,6 +140,9 @@ describe('the 26.4 vanilla tables', () => {
       'client/screen/ScreenRegistration.java',
       'client/screen/VersionedContainerScreen.java',
       'registry/container/SlotFactory.java',
+      'registry/machine/Fuels.java',
+      'registry/screen/ScreenMenus.java',
+      'scripting/VersionedCalls.java',
     ]);
     expect(seams.clientSeams).toBe(RUNTIME_CLIENT_SEAMS);
     expect(Object.keys(seams.fluids.entityMixins)).toEqual(['mixin/EntityFluidMixin.java']);

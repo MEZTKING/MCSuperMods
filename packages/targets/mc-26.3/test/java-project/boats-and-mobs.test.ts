@@ -278,7 +278,16 @@ describe('the 26.3 generator, boats, mobs 2 and bed homes (B537b)', () => {
     const read = (path: string) => readFile(join(runtime, path), 'utf8');
     const seam = join(engine, 'src/mc/26.3/java/dev/mcsupermods/runtime/registry/PoiTypes.java');
     const pairs: [string, string[]][] = [
-      ['boat/ModBoats.java', [await read('registry/boat/MsmBoats.java')]],
+      [
+        'boat/ModBoats.java',
+        // The vanilla entity types through the runtime's seam (ADR 0158 D8, B1393); 26.3's names.
+        [
+          (await read('registry/boat/MsmBoats.java')).replaceAll(
+            'VanillaEntityTypes.',
+            'EntityTypes.',
+          ),
+        ],
+      ],
       ['client/boat/BoatRenderers.java', [await read('client/boat/BoatRenderers.java')]],
       [
         'entity/MobHabits.java',

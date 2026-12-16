@@ -16,7 +16,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -36,18 +35,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
-import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -81,7 +75,7 @@ import net.minecraft.world.phys.Vec3;
  *       otherwise nothing is sent, as before.
  * </ul>
  */
-public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+public class MsmMachineBlockEntity extends FuelledBlockEntity implements WorldlyContainer {
     /** The input slot of a machine without a screen of its own (the furnace's layout). */
     public static final int INPUT = 0;
     /** The fuel slot of a machine without a screen of its own. */
@@ -278,9 +272,9 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         return MsmScreens.provider(this);
     }
 
-    /** Whether the fuel slot takes {@code stack}: a {@code cooking_fuel} item, and only with {@code power: fuel}. */
+    /** Whether the fuel slot takes {@code stack}: a fuel item ({@link Fuels}), and only with {@code power: fuel}. */
     public boolean isFuel(ItemStack stack) {
-        return spec.power() == MachinePower.FUEL && stack.has(DataComponents.COOKING_FUEL);
+        return spec.power() == MachinePower.FUEL && Fuels.isFuel(level, stack);
     }
 
     /** Whether any recipe of the machine's types takes {@code stack} (shift-click into an input slot); server only. */
@@ -489,22 +483,21 @@ public class MsmMachineBlockEntity extends BaseContainerBlockEntity implements W
         if (fuel.isEmpty()) {
             return false;
         }
-        int burn = ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, getLootContext(level), 0);
+        int burn = fuelBurnTime(level, fuel);
         if (burn <= 0) {
             return false;
         }
-        float speed = ResolvableFloat.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::speedMultiplier,
-                getLootContext(level), 1.0f);
+        float speed = fuelSpeed(level, fuel);
         litTime = burn;
         litDuration = burn;
         fuelSpeed = speed > 0 ? speed : 1.0f;
-        ItemStackTemplate remainder = fuel.getItem().getCraftingRemainder();
+        ItemStack remainder = Fuels.remainder(fuel);
         fuel.shrink(1);
-        if (remainder != null) {
+        if (!remainder.isEmpty()) {
             if (fuel.isEmpty()) {
-                items.set(fuelSlot, remainder.create());
+                items.set(fuelSlot, remainder);
             } else {
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder.create());
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder);
             }
         }
         return true;

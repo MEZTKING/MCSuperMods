@@ -20,8 +20,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.InterpolationHandler;
-import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
@@ -54,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
  * {@link #DATA_TURRET_PITCH}, {@link #DATA_AMMO} and {@link #DATA_READY_AT} per weapon index, plus vanilla's damage,
  * hurt time and hurt direction.
  */
-public class MsmVehicle extends VehicleEntity {
+public class MsmVehicle extends VersionedVehicleEntity {
     /** Ticks of fuel left (0 when the vehicle needs none). */
     public static final EntityDataAccessor<Integer> DATA_FUEL = SynchedEntityData.defineId(MsmVehicle.class, EntityDataSerializers.INT);
     /** The paint: 0 is {@code model.texture}, {@code n} is {@code model.paints[n - 1]} (ADR 0090 D12). */
@@ -262,11 +260,6 @@ public class MsmVehicle extends VehicleEntity {
     }
 
     @Override
-    protected InterpolationHandler createInterpolationHandler() {
-        return LinearInterpolationHandler.create(this, INTERPOLATION_STEPS);
-    }
-
-    @Override
     public float maxUpStep() {
         return (float) constants().stepHeight();
     }
@@ -328,7 +321,7 @@ public class MsmVehicle extends VehicleEntity {
      * hand swings only when the server will act.
      */
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+    protected InteractionResult use(Player player, InteractionHand hand) {
         if (player.isSecondaryUseActive()) {
             return storage().map(s -> s.open(player)).orElse(InteractionResult.PASS);
         }

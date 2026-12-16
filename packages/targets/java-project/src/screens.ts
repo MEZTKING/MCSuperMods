@@ -184,6 +184,9 @@ function copyScreenClasses(context: GenerationContext, blockPackage: string): st
   copyRuntime(context, 'registry/container/SlotFactory.java');
   copyRuntime(context, 'registry/screen/ScreenOpening.java');
   copyRuntime(context, 'registry/screen/QuickMoveOrder.java');
+  // The fuel check and the menu type are version seams (ADR 0158 D8): copied from the target.
+  copyRuntime(context, 'registry/machine/Fuels.java');
+  copyRuntime(context, 'registry/screen/ScreenMenus.java');
   copyRuntime(context, 'registry/screen/ScreenSlot.java');
   copyRuntime(context, 'registry/screen/ScreenResultSlot.java', {
     classes: { [`${runtime}.registry.machine.MsmMachineBlockEntity`]: machineEntity },
@@ -206,8 +209,7 @@ function copyScreenClasses(context: GenerationContext, blockPackage: string): st
           '     */',
           '    public static void register(Map<String, Object> blocks) {',
           '        if (menuType == null) {',
-          '            menuType = Registry.register(BuiltInRegistries.MENU, MENU_ID,',
-          '                    new ExtendedMenuType<>(MsmScreenMenu::client, ScreenOpening.STREAM_CODEC));',
+          '            menuType = Registry.register(BuiltInRegistries.MENU, MENU_ID, ScreenMenus.create());',
           '        }',
           '        int used = 0;',
           '        for (Map.Entry<String, Object> block : blocks.entrySet()) {',

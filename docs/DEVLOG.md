@@ -23105,3 +23105,19 @@ Next
 
 **Next**
 - B1377 (formats and the plugins' 1.21.11 cases), B1378 (coverage rows and terrain), B1381 (the change set kept for it), B1382 (Fabric facts), B1394 (the folders and goldens).
+
+## 2026-12-16 — executor — B1393: the runtime's 1.21.11 overlay, part 2 (every package outside `client/`)
+
+**What**
+- `engine-mod/src/mc/1.21.11/java/` now 59 files, 3,253 lines (B1376 left 45 and 2,546). Fourteen new seams, each with its 26.3 and 26.4 implementation moving the existing code unchanged: `registry/mob/TradeSets` (drawing a trade set's offers and a profession's trade sets; 1.21.11 has none), `registry/mob/MobParts` (fire path types, finding water, `canAgeUp`, the boss bar's id, a dimension's clock), `events/MotionSync`, `registry/vehicle/VersionedVehicleEntity` (interaction, interpolation, a stack's entity config), `net/PayloadTypes`, `registry/OwnBlockEntityTypes`, `registry/machine/FuelledBlockEntity`, `Fuels`, `ResultStack` and `MachineRecipeParts` (`assemble`, the serializer), `registry/fluid/VersionedCauldrons`, `registry/screen/ScreenMenus` (`menu.v1` and `ExtendedMenuType`), `registry/inventory/BagMenus` (`ContainerInput` as the runtime's own `Click`, the four bag menus' bases) and `scripting/VersionedCalls` (inside `scripting/`, as `ScriptingClosureTest` wants: weather, game rules, clocks, stored contents, the level-change events, `msm.storage`); `commands/ArgumentTypes.item` on an existing seam.
+- Data-driven traders are left out on 1.21.11 at load: a mob with `msm:trader` loads without trading and a profession that names trade sets loads without them, each with a warning in the load report ("data-driven trades (trade sets) are not on this older version of Minecraft").
+- `registry/mob/VillagerTypes` finds vanilla's biome map by its type, not by the Mojang field name, since 1.21.11 is obfuscated outside development.
+- The Java project eject copies three of the new seams (`Fuels`, `ScreenMenus`, `VersionedCalls`) from each target's overlay: `tools/sync-runtime-sources`' `CLIENT_SEAMS`, `writeScripting` and `screens.ts`; twelve Java project tree hashes moved for that reason alone (the copied scripting, screen and fuel classes). The 26.3 generator's line-by-line tests name the seams' 26.3 forms for the machine classes, boats and (B1376's) plant classes.
+- `./gradlew -Pmc=1.21.11 compileJava`: no error outside `client/`; 80 left in `client/`, the same set as before. `./gradlew build` and `-Pmc=26.4`: 974 required GameTests each, green.
+
+**Decisions**
+- Where 1.21.11 has no counterpart the seam says what happens instead: fuel burns at speed 1 (no `cooking_fuel` component), a dimension's clock is the Overworld's day time, `msm.storage` lives on the Overworld's attachments, the client's fuel slot accepts any item until the server checks.
+- The mob's goal selector is read through `MobGoals.goalSelector()` instead of the protected field, so `MobTrader` and `MobMovement` need no access seam.
+
+**Next**
+- B1380: the 80 errors in `client/` (with `BlockTintSource`); the validators read `folders.dataSince` (`trade_set`, `villager_trade`, `world_clock`) to warn before Play.

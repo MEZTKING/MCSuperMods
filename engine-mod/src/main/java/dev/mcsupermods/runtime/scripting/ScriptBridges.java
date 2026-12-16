@@ -1,7 +1,6 @@
 package dev.mcsupermods.runtime.scripting;
 
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -86,8 +85,8 @@ public final class ScriptBridges {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> playerJoined(handler.player));
         ServerPlayerEvents.AFTER_RESPAWN.register(ScriptBridges::afterRespawn);
         ServerPlayerEvents.LEAVE.register(ScriptBridges::playerLeft);
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register(ScriptBridges::changedDimension);
-        ServerEntityLevelChangeEvents.AFTER_ENTITY_CHANGE_LEVEL.register((from, to, origin, destination) -> EntityHandle.moved(from, to));
+        VersionedCalls.afterPlayerChangedLevel(ScriptBridges::changedDimension);
+        VersionedCalls.afterEntityChangedLevel((from, to, origin, destination) -> EntityHandle.moved(from, to));
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(ScriptBridges::allowChat);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(ScriptBridges::afterDamage);
         ScriptServices.get().listen(LISTENER);

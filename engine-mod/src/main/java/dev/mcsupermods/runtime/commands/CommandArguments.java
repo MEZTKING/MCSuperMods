@@ -17,7 +17,6 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.commands.arguments.AngleArgument;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.CompoundTagArgument;
@@ -40,7 +39,6 @@ import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
-import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -144,7 +142,7 @@ public final class CommandArguments {
                 json.add(name, triple(pos.getX(), pos.getY(), pos.getZ()));
             }
             case ITEM -> {
-                String value = BuiltInRegistries.ITEM.getKey(ItemArgument.getItem(context, name).item().value()).toString();
+                String value = BuiltInRegistries.ITEM.getKey(ArgumentTypes.item(context, name)).toString();
                 macros.putString(name, value);
                 json.addProperty(name, value);
             }
@@ -210,7 +208,8 @@ public final class CommandArguments {
                 json.addProperty(name, plain);
             }
             case INT_RANGE -> {
-                MinMaxBounds.Bounds<Integer> bounds = RangeArgument.Ints.getRange(context, name).bounds();
+                // The bounds' class moved package between versions; its members did not (ADR 0158 D8).
+                var bounds = RangeArgument.Ints.getRange(context, name).bounds();
                 macros.putString(name, typed(context, name));
                 JsonObject range = new JsonObject();
                 bounds.min().ifPresent(min -> range.addProperty("min", min));

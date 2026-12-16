@@ -113,7 +113,7 @@ public final class MobBreeding {
             self.setInLove(player);
             return InteractionResult.SUCCESS_SERVER;
         }
-        if (self.canAgeUp()) {
+        if (MobParts.canAgeUp(self)) {
             stack.consume(1, player);
             self.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(-age), true);
             return InteractionResult.SUCCESS;

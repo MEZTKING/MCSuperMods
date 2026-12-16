@@ -115,6 +115,9 @@ export const CLIENT_SEAMS = [
   'client/screen/ScreenRegistration.java',
   'client/screen/VersionedContainerScreen.java',
   'registry/container/SlotFactory.java',
+  'registry/machine/Fuels.java',
+  'registry/screen/ScreenMenus.java',
+  'scripting/VersionedCalls.java',
 ] as const;
 
 /**

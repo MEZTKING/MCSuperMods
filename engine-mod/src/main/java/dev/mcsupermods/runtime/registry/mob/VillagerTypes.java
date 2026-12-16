@@ -5,6 +5,7 @@ import dev.mcsupermods.runtime.loader.LoadReport;
 import dev.mcsupermods.runtime.loader.RawDefinition;
 import dev.mcsupermods.runtime.loader.VillagerTypeParser;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -134,7 +135,7 @@ public final class VillagerTypes {
             return byBiome;
         }
         try {
-            Field field = VillagerType.class.getDeclaredField("BY_BIOME");
+            Field field = biomeMapField();
             field.setAccessible(true);
             Map<ResourceKey<Biome>, ResourceKey<VillagerType>> map = (Map<ResourceKey<Biome>, ResourceKey<VillagerType>>) field.get(null);
             map.putAll(Map.of()); // throws now, not per biome, when the map cannot change
@@ -144,6 +145,26 @@ public final class VillagerTypes {
                     + "); project villager types are registered without biomes");
         }
         return byBiome;
+    }
+
+    /**
+     * {@code VillagerType.BY_BIOME}, found by its type, the class's only static map: outside the development run an older
+     * version's game has other names than Mojang's (intermediary, ADR 0158 D8), so a name would not find it there.
+     */
+    private static Field biomeMapField() throws NoSuchFieldException {
+        Field found = null;
+        for (Field field : VillagerType.class.getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers()) && Map.class.isAssignableFrom(field.getType())) {
+                if (found != null) {
+                    throw new NoSuchFieldException("BY_BIOME: more than one static map in VillagerType");
+                }
+                found = field;
+            }
+        }
+        if (found == null) {
+            throw new NoSuchFieldException("BY_BIOME: no static map in VillagerType");
+        }
+        return found;
     }
 
     /**

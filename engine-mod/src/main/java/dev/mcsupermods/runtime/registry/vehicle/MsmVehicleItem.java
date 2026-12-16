@@ -108,7 +108,7 @@ public class MsmVehicleItem extends Item {
             return null;
         }
         vehicle.snapTo(at.x, at.y, at.z, yaw, 0);
-        EntityType.<MsmVehicle>createDefaultStackConfig(level, stack, player).apply(vehicle);
+        VersionedVehicleEntity.applyStackConfig(vehicle, level, stack, player);
         if (!level.noCollision(vehicle, vehicle.getBoundingBox().deflate(0.01))) {
             return null;
         }

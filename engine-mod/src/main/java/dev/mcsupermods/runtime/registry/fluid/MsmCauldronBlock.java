@@ -2,7 +2,6 @@ package dev.mcsupermods.runtime.registry.fluid;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -14,7 +13,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,8 +23,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * The cauldron of a project fluid, {@code <ns>:<path>_cauldron} (ADR 0108 D2 and its amendment after B525), with no
  * Mixin: vanilla's cauldron classes with an empty interaction dispatcher ({@code CauldronInteraction.Dispatcher.put} is
- * not public on either version) and their own {@code useItemOn} over vanilla's public helpers
- * ({@code CauldronInteractions.fillBucket}/{@code emptyBucket}, {@code LayeredCauldronBlock.lowerFillLevel}); the
+ * not public on either version; both through the {@link VersionedCauldrons} seam) and their own {@code useItemOn} over
+ * vanilla's public helpers ({@code CauldronInteractions.fillBucket}/{@code emptyBucket},
+ * {@code LayeredCauldronBlock.lowerFillLevel}); the
  * interactions themselves are {@link MsmCauldrons#useOnProjectCauldron}. Two shapes:
  *
  * <ul>
@@ -43,9 +42,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * empty cauldron.
  */
 public sealed interface MsmCauldronBlock permits MsmCauldronBlock.Layered, MsmCauldronBlock.Full {
-    /** The interaction dispatcher every project cauldron gets: empty, so vanilla's own interactions never run on it. */
-    CauldronInteraction.Dispatcher NO_INTERACTIONS = new CauldronInteraction.Dispatcher();
-
     /** The fluid this cauldron holds. */
     MsmFluids.Entry fluid();
 
@@ -59,11 +55,11 @@ public sealed interface MsmCauldronBlock permits MsmCauldronBlock.Layered, MsmCa
     boolean isFullState(BlockState state);
 
     /** The cauldron with three levels (water-like or {@code none} fluids with {@code levels}). */
-    final class Layered extends LayeredCauldronBlock implements MsmCauldronBlock {
+    final class Layered extends VersionedCauldrons.Layered implements MsmCauldronBlock {
         private final MsmFluids.Entry fluid;
 
         Layered(Properties properties, MsmFluids.Entry fluid) {
-            super(Biome.Precipitation.NONE, NO_INTERACTIONS, properties);
+            super(properties); // no precipitation, no vanilla interactions
             this.fluid = fluid;
         }
 
@@ -121,7 +117,7 @@ public sealed interface MsmCauldronBlock permits MsmCauldronBlock.Layered, MsmCa
     }
 
     /** The full-only cauldron (lava-like fluids, and any fluid without {@code levels}). */
-    final class Full extends AbstractCauldronBlock implements MsmCauldronBlock {
+    final class Full extends VersionedCauldrons.Full implements MsmCauldronBlock {
         /** How high the contents reach, in blocks (fifteen sixteenths). */
         static final double CONTENT_HEIGHT = 15.0 / 16.0;
         /** The space inside the walls up to the contents: where an entity is in the fluid. */
@@ -130,7 +126,7 @@ public sealed interface MsmCauldronBlock permits MsmCauldronBlock.Layered, MsmCa
         private final MsmFluids.Entry fluid;
 
         Full(Properties properties, MsmFluids.Entry fluid) {
-            super(properties, NO_INTERACTIONS);
+            super(properties); // no vanilla interactions
             this.fluid = fluid;
         }
 

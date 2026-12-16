@@ -7,6 +7,7 @@ import dev.mcsupermods.runtime.events.EventRunner;
 import dev.mcsupermods.runtime.registry.MsmAnimal;
 import dev.mcsupermods.runtime.registry.MsmMob;
 import dev.mcsupermods.runtime.registry.mob.MobTrader;
+import dev.mcsupermods.runtime.registry.mob.TradeSets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -395,7 +396,7 @@ public class MsmTraderGameTest {
         for (String set : List.of("farmer/level_1", "librarian/level_1", "fletcher/level_5", "wandering_trader/common")) {
             MerchantOffers out = new MerchantOffers();
             List<String> dropped = new ArrayList<>();
-            int added = MobTrader.drawOffers(level, mob, tradeSet(level, Identifier.withDefaultNamespace(set)), out, dropped);
+            int added = TradeSets.drawOffers(level, mob, tradeSet(level, Identifier.withDefaultNamespace(set)), out, dropped);
             helper.assertTrue(added > 0 && added == out.size(), "minecraft:" + set + " gave a project trader no offers: dropped " + dropped);
         }
         helper.succeed();
@@ -427,8 +428,8 @@ public class MsmTraderGameTest {
         MsmRuntime.LOGGER.info("[msm_runtime] trader: trade_rebalance {} packs {} armorer/level_5 trades {}", rebalance, packs, trades);
 
         List<String> dropped = new ArrayList<>();
-        int forMob = MobTrader.drawOffers(level, mob, armourer, new MerchantOffers(), dropped);
-        int forVillager = MobTrader.drawOffers(level, villager, armourer, new MerchantOffers(), new ArrayList<>());
+        int forMob = TradeSets.drawOffers(level, mob, armourer, new MerchantOffers(), dropped);
+        int forVillager = TradeSets.drawOffers(level, villager, armourer, new MerchantOffers(), new ArrayList<>());
         String base = "armorer/5/emerald_enchanted_diamond_helmet";
         if (rebalance) {
             helper.assertTrue(packs.stream().anyMatch(p -> p.contains("trade_rebalance")), "the experiment is on but its pack is not selected: " + packs);

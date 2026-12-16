@@ -7,10 +7,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeBookCategories;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -26,7 +24,7 @@ import net.minecraft.world.level.Level;
  * are the machine's ({@link MachineRecipes.Kind}). Not shown in the recipe book: {@link #display()} is empty (limit C11),
  * the category {@code FURNACE_MISC}, no unlock notification.
  */
-public final class MsmMachineRecipe implements Recipe<MachineInput> {
+public final class MsmMachineRecipe implements MachineRecipeParts.Assembled<MachineInput> {
     private final MachineRecipes.Kind kind;
     private final List<Input> inputs;
     private final List<Output> outputs;
@@ -43,9 +41,9 @@ public final class MsmMachineRecipe implements Recipe<MachineInput> {
     }
 
     /** One result: {@code item}, made with {@code chance} (0 to 1) each time; the first is the main result. */
-    public record Output(ItemStackTemplate item, float chance) {
+    public record Output(ResultStack item, float chance) {
         static final StreamCodec<RegistryFriendlyByteBuf, Output> STREAM_CODEC = StreamCodec.composite(
-                ItemStackTemplate.STREAM_CODEC, Output::item,
+                ResultStack.STREAM_CODEC, Output::item,
                 ByteBufCodecs.FLOAT, Output::chance,
                 Output::new);
     }
@@ -60,7 +58,7 @@ public final class MsmMachineRecipe implements Recipe<MachineInput> {
 
     /** The data pack codec of {@code kind}'s recipes: vanilla's ingredient and result shapes in {@link MachineRecipeFormat}. */
     static MapCodec<MsmMachineRecipe> codec(MachineRecipes.Kind kind) {
-        return MachineRecipeFormat.fullMapCodec(Ingredient.CODEC, ItemStackTemplate.MAP_CODEC.codec()).xmap(
+        return MachineRecipeFormat.fullMapCodec(Ingredient.CODEC, ResultStack.CODEC).xmap(
                 full -> new MsmMachineRecipe(kind,
                         full.inputs().stream().map(i -> new Input(i.ingredient(), i.count())).toList(),
                         full.outputs().stream().map(o -> new Output(o.item(), o.chance())).toList(),
@@ -102,7 +100,7 @@ public final class MsmMachineRecipe implements Recipe<MachineInput> {
     }
 
     /** The main result. */
-    public ItemStackTemplate result() {
+    public ResultStack result() {
         return outputs.getFirst().item();
     }
 
@@ -133,9 +131,9 @@ public final class MsmMachineRecipe implements Recipe<MachineInput> {
         return assign(input).isPresent();
     }
 
-    /** The main result. */
+    /** The main result ({@code assemble}, whose parameters differ between versions: {@link MachineRecipeParts}). */
     @Override
-    public ItemStack assemble(MachineInput input) {
+    public ItemStack result(MachineInput input) {
         return result().create();
     }
 

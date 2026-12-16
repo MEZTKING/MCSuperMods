@@ -55,6 +55,9 @@ public final class MobGoals {
     private final MsmMob mob;
     private final EntityDefinition definition;
 
+    /** The body's goal selector, kept by {@link #registerGoals}. */
+    private GoalSelector goalSelector;
+
     MobGoals(MsmMob mob, EntityDefinition definition) {
         this.mob = mob;
         this.definition = definition;
@@ -96,8 +99,20 @@ public final class MobGoals {
         }
     }
 
+    /**
+     * The body's goal selector, as {@link #registerGoals} received it: the modules that add goals later reach it here,
+     * since {@code Mob.getGoalSelector()} is not on every version (ADR 0158 D8).
+     */
+    public GoalSelector goalSelector() {
+        if (goalSelector == null) {
+            throw new IllegalStateException("the goals are not registered yet");
+        }
+        return goalSelector;
+    }
+
     /** Runs inside the {@code Mob} constructor; the body passes its protected selectors. */
     public void registerGoals(GoalSelector goalSelector, GoalSelector targetSelector) {
+        this.goalSelector = goalSelector;
         if (definition == null) {
             return;
         }

@@ -7,26 +7,18 @@ import dev.mcsupermods.runtime.goals.RestockAtWorkSiteGoal;
 import dev.mcsupermods.runtime.loader.EntityDefinition;
 import dev.mcsupermods.runtime.loader.TraderParser;
 import dev.mcsupermods.runtime.registry.MsmMob;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.RandomSource;
-import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.npc.villager.VillagerData;
@@ -36,14 +28,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
-import net.minecraft.world.item.trading.TradeSet;
-import net.minecraft.world.item.trading.VillagerTrade;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
  * Trading (ADR 0098 D1, {@code msm:trader}) on every mob base. Every body is a {@link Merchant} through {@link MsmMob},
@@ -52,8 +38,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
  * opens the menu ({@code Merchant.openTradingScreen} on the body); vanilla's menu does the paying, the result slot and
  * shift-click trading, and calls {@link #notifyTrade} for each trade. A mob without {@code msm:trader} has no offers.
  *
- * <p>Offers are drawn per level from the level's trade set with vanilla's rules ({@link TradeSet#calculateNumberOfTrades}
- * and {@link VillagerTrade#getOffer} in a {@code VILLAGER_TRADE} loot context with the origin, the mob as this entity
+ * <p>Offers are drawn per level from the level's trade set with vanilla's rules ({@link TradeSets#drawOffers}:
+ * {@code TradeSet.calculateNumberOfTrades} and {@code VillagerTrade.getOffer} in a {@code VILLAGER_TRADE} loot context with the origin, the mob as this entity
  * and additional costs allowed; B469), saved on the mob with their uses, the trading XP, the level and the last restock.
  * A trade uses the offer, gives the mob trading XP (with {@code levels}) and the player experience orbs (when the offer
  * rewards them), then fires {@code on_trade}; the trade sound plays when the result slot fills (at most once a second)
@@ -111,7 +97,8 @@ public final class MobTrader {
     MobTrader(MsmMob mob, EntityDefinition definition) {
         this.mob = mob;
         this.definition = definition;
-        this.trader = definition == null ? null : definition.components().trader().orElse(null);
+        // Left out where the version has no data-driven trades (ADR 0158 A7): the registrar warned at load.
+        this.trader = definition == null || TradeSets.leftOut().isPresent() ? null : definition.components().trader().orElse(null);
         this.reputation = trader == null ? null : trader.reputation().map(TraderReputation::new).orElse(null);
     }
 
@@ -289,53 +276,13 @@ public final class MobTrader {
             return;
         }
         Identifier id = trader.tradeSets().get(forLevel - 1).tradeSet();
-        ResourceKey<TradeSet> key = ResourceKey.create(Registries.TRADE_SET, id);
-        Optional<TradeSet> set = server.registryAccess().lookupOrThrow(Registries.TRADE_SET).getOptional(key);
-        if (set.isEmpty()) {
+        if (!TradeSets.draw(server, body(), id, offers)) {
             Identifier type = BuiltInRegistries.ENTITY_TYPE.getKey(body().getType());
             if (WARNED.add(type + " " + id)) {
                 MsmRuntime.LOGGER.warn("[{}] {}: msm:trader level {} names trade set {}, which is not loaded; that level has no offers",
                         MsmRuntime.MOD_ID, type, forLevel, id);
             }
-            return;
         }
-        drawOffers(server, body(), set.get(), offers, null);
-    }
-
-    /**
-     * Adds the offers of one draw from {@code set} to {@code out}, as a villager's: the set's number of trades, picked at
-     * random (without repeats unless the set allows duplicates); a trade whose {@code getOffer} gives nothing (its
-     * {@code merchant_predicate} or item filter refuses) is skipped and its id added to {@code dropped} when given.
-     * Returns the number added.
-     */
-    public static int drawOffers(ServerLevel server, Entity self, TradeSet set, MerchantOffers out, List<String> dropped) {
-        LootContext context = new LootContext.Builder(new LootParams.Builder(server)
-                .withParameter(LootContextParams.ORIGIN, self.position())
-                .withParameter(LootContextParams.THIS_ENTITY, self)
-                .withParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED, Unit.INSTANCE)
-                .create(LootContextParamSets.VILLAGER_TRADE)).create(set.randomSequence());
-        int wanted = set.calculateNumberOfTrades(context);
-        List<Holder<VillagerTrade>> pool = new ArrayList<>();
-        set.trades().forEach(pool::add);
-        RandomSource random = context.getRandom();
-        int added = 0;
-        while (added < wanted && !pool.isEmpty()) {
-            int i = random.nextInt(pool.size());
-            Holder<VillagerTrade> trade = pool.get(i);
-            MerchantOffer offer = trade.value().getOffer(context);
-            if (offer == null || !set.allowDuplicates()) {
-                pool.remove(i);
-            }
-            if (offer == null) {
-                if (dropped != null) {
-                    dropped.add(trade.unwrapKey().map(k -> k.identifier().toString()).orElse("(inline trade)"));
-                }
-                continue;
-            }
-            out.add(offer);
-            added++;
-        }
-        return added;
     }
 
     // Trading
@@ -459,7 +406,7 @@ public final class MobTrader {
 
     /** The dimension's clock, or the Overworld's when its type names none (as {@code ScriptWorld.dayTime}, unwrapped). */
     public static long clockTicks(ServerLevel level) {
-        return level.dimensionType().defaultClock().isPresent() ? level.getDefaultClockTime() : level.getOverworldClockTime();
+        return MobParts.clockTicks(level);
     }
 
     /**
@@ -528,7 +475,7 @@ public final class MobTrader {
         if (workSiteGoal == null && trader.workSite().isPresent()) {
             // MobGoals runs inside the vanilla constructor; the goal joins on the first server AI step instead.
             workSiteGoal = new RestockAtWorkSiteGoal(body, this, trader.workSite().get());
-            body.getGoalSelector().addGoal(MobTaming.afterFighting(definition.components()), workSiteGoal);
+            mob.driver().goals().goalSelector().addGoal(MobTaming.afterFighting(definition.components()), workSiteGoal);
         }
         if (Math.floorMod(server.getGameTime() + body.getId(), 20L) == 0) {
             long clock = clockTicks(server);

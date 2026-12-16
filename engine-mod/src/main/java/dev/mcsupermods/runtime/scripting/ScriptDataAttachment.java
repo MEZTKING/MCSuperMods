@@ -41,8 +41,8 @@ public final class ScriptDataAttachment {
         }
     }
 
-    /** Where {@code msm.storage} lives: the server's global attachments (ADR 0062 D3 finding). */
+    /** Where {@code msm.storage} lives: the server's global attachments (ADR 0062 D3 finding; {@link VersionedCalls#storage}). */
     public static AttachmentTarget world(MinecraftServer server) {
-        return server.globalAttachments();
+        return VersionedCalls.storage(server);
     }
 }

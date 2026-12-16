@@ -4,11 +4,11 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.loader.ScreenDefinition;
 import dev.mcsupermods.runtime.registry.container.SlotFactory;
 import dev.mcsupermods.runtime.registry.container.SlotRole;
+import dev.mcsupermods.runtime.registry.machine.Fuels;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -163,7 +163,7 @@ public class MsmScreenMenu extends AbstractContainerMenu {
         ItemStack original = stack.copy();
         boolean fromBlock = roles.get(index) != SlotRole.PLAYER_INVENTORY && roles.get(index) != SlotRole.PLAYER_HOTBAR;
         boolean taken = !fromBlock && takenByInput.test(stack);
-        boolean burns = !fromBlock && stack.has(DataComponents.COOKING_FUEL);
+        boolean burns = !fromBlock && Fuels.isFuel(player.level(), stack);
         if (!moveAlong(stack, QuickMoveOrder.targets(roles, index, taken, burns))) {
             return ItemStack.EMPTY;
         }

@@ -9,6 +9,7 @@ import dev.mcsupermods.runtime.loader.EntityDefinition;
 import dev.mcsupermods.runtime.loader.ParseResult;
 import dev.mcsupermods.runtime.loader.RawDefinition;
 import dev.mcsupermods.runtime.registry.mob.MobBuckets;
+import dev.mcsupermods.runtime.registry.mob.TradeSets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -135,6 +136,10 @@ public final class MsmEntityRegistrar {
                     GEO_TYPES.add(type);
                 }
                 registered.add(raw.id());
+                if (def.components().trader().isPresent()) {
+                    // ADR 0158 A7: an older version without data-driven trades registers the mob without trading.
+                    TradeSets.leftOut().ifPresent(reason -> warnings.add(raw.describe() + ": components: msm:trader: " + reason));
+                }
                 if (def.spawnEgg().isPresent()) {
                     registerEgg(raw, eggId, def.spawnEgg().get(), type);
                     items.add(eggId);

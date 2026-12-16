@@ -119,8 +119,9 @@ public final class BlockDisplays {
             MsmRuntime.LOGGER.error("[{}] {}", MsmRuntime.MOD_ID, message);
             return;
         }
-        BlockEntityType<MsmDisplayBlockEntity> type = new BlockEntityType<>(
-                (pos, state) -> new MsmDisplayBlockEntity(OWN_TYPES.get(block), pos, state), Set.of(block));
+        // Named in full: an ejected project cuts this method, and its copy keeps this file's imports (ADR 0158 D8).
+        BlockEntityType<MsmDisplayBlockEntity> type = dev.mcsupermods.runtime.registry.OwnBlockEntityTypes.create(
+                (pos, state) -> new MsmDisplayBlockEntity(OWN_TYPES.get(block), pos, state), block);
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type);
         OWN_TYPES.put(block, type);
         BlockEntityHooks.countBlockEntityType();
@@ -140,7 +141,7 @@ public final class BlockDisplays {
     public static LoadReport register(LoadReport report) {
         if (!payloadRegistered) {
             payloadRegistered = true;
-            PayloadTypeRegistry.clientboundPlay().register(BlockAnimPayload.TYPE, BlockAnimPayload.CODEC);
+            dev.mcsupermods.runtime.net.PayloadTypes.clientbound(BlockAnimPayload.TYPE, BlockAnimPayload.CODEC); // in full, as above
         }
         Map<Identifier, String> files = new HashMap<>();
         for (RawDefinition raw : report.definitions()) {

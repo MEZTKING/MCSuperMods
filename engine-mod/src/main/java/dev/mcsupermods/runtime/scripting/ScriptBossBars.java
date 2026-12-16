@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
@@ -155,7 +154,7 @@ final class ScriptBossBars {
         if (old != null) {
             remove(old);
         }
-        ServerBossEvent event = new ServerBossEvent(UUID.randomUUID(), Component.literal(title), color, style);
+        ServerBossEvent event = VersionedCalls.bossEvent(Component.literal(title), color, style);
         event.setProgress(progress);
         Bar bar = new Bar(namespace, id, event);
         bars.computeIfAbsent(namespace, k -> new LinkedHashMap<>()).put(id, bar);

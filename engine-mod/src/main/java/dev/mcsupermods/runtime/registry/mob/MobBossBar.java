@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -52,7 +51,7 @@ public final class MobBossBar {
         if (event == null && component().isPresent() && mob.asMob().level() instanceof ServerLevel) {
             EntityComponents.BossBar bar = component().get();
             PathfinderMob body = mob.asMob();
-            event = new ServerBossEvent(Mth.createInsecureUUID(body.getRandom()), body.getDisplayName(),
+            event = MobParts.bossEvent(body.getRandom(), body.getDisplayName(),
                     BossEvent.BossBarColor.valueOf(bar.colour().name()), BossEvent.BossBarOverlay.valueOf(bar.overlay().name()));
             event.setDarkenScreen(bar.darkenSky());
             event.setPlayBossMusic(bar.music());

@@ -41,6 +41,7 @@ import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.scores.ScoreHolder;
 
@@ -118,6 +119,11 @@ public final class ArgumentTypes {
     /** The colour name of a {@code team_colour} argument ({@code dark_blue}, {@code reset}). */
     static String teamColour(CommandContext<CommandSourceStack> context, String name) {
         return TeamColorArgument.getTeamColor(context, name).getSerializedName();
+    }
+
+    /** The item of an {@code item} argument. */
+    static Item item(CommandContext<CommandSourceStack> context, String name) {
+        return ItemArgument.getItem(context, name).item().value();
     }
 
     /** The one score holder of a {@code score_holder} argument ({@code *} is every tracked player, as on 26.3). */

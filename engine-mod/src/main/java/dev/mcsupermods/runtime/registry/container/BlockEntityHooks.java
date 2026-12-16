@@ -4,13 +4,13 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import dev.mcsupermods.runtime.components.BlockComponents;
 import dev.mcsupermods.runtime.loader.BlockDefinition;
 import dev.mcsupermods.runtime.loader.RawDefinition;
+import dev.mcsupermods.runtime.registry.OwnBlockEntityTypes;
 import dev.mcsupermods.runtime.registry.display.BlockDisplays;
 import dev.mcsupermods.runtime.registry.display.MsmDisplayBlockEntity;
 import dev.mcsupermods.runtime.registry.machine.MachineRecipes;
 import dev.mcsupermods.runtime.registry.machine.MsmMachineBlockEntity;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -90,8 +90,8 @@ public final class BlockEntityHooks {
                     + " is already registered; the block registers without its container");
             return;
         }
-        BlockEntityType<MsmDoubleChestBlockEntity> type = new BlockEntityType<>(
-                (pos, state) -> new MsmDoubleChestBlockEntity(block.storageType(), pos, state), Set.of(block));
+        BlockEntityType<MsmDoubleChestBlockEntity> type = OwnBlockEntityTypes.create(
+                (pos, state) -> new MsmDoubleChestBlockEntity(block.storageType(), pos, state), block);
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type);
         block.attachStorage(type);
         countBlockEntityType();
@@ -111,8 +111,8 @@ public final class BlockEntityHooks {
         }
         MachineRecipes.register(id);
         countMachineRecipeType();
-        BlockEntityType<MsmMachineBlockEntity> type = new BlockEntityType<>(
-                (pos, state) -> new MsmMachineBlockEntity(block.machineType(), pos, state, id, spec), Set.of(block));
+        BlockEntityType<MsmMachineBlockEntity> type = OwnBlockEntityTypes.create(
+                (pos, state) -> new MsmMachineBlockEntity(block.machineType(), pos, state, id, spec), block);
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type);
         block.attachMachine(type);
         countBlockEntityType();
@@ -132,8 +132,8 @@ public final class BlockEntityHooks {
                     + " is already registered; the block registers without its container");
             return;
         }
-        BlockEntityType<MsmStorageBlockEntity> type = new BlockEntityType<>(
-                (pos, state) -> new MsmStorageBlockEntity(block.storageType(), pos, state, spec), Set.of(block));
+        BlockEntityType<MsmStorageBlockEntity> type = OwnBlockEntityTypes.create(
+                (pos, state) -> new MsmStorageBlockEntity(block.storageType(), pos, state, spec), block);
         Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type);
         block.attachStorage(type);
         countBlockEntityType();

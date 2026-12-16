@@ -2,6 +2,8 @@ package dev.mcsupermods.runtime.registry.weathering;
 
 import dev.mcsupermods.runtime.components.BlockComponents;
 import dev.mcsupermods.runtime.registry.BlockExtras;
+import dev.mcsupermods.runtime.registry.LevelEvents;
+import dev.mcsupermods.runtime.registry.SoundValues;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -68,7 +70,7 @@ public final class Waxing {
         if (!level.isClientSide()) {
             Weathering.replace(level, pos, state, waxed.get());
             // A null source: the waxing player's own client shows the effect too (its client predicts nothing, B464a).
-            level.levelEvent(null, LevelEvent.PARTICLES_WAX_ON, pos, 0);
+            level.levelEvent(null, LevelEvents.WAX_ON, pos, 0);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, waxed.get()));
             stack.consume(1, player);
         }
@@ -89,7 +91,7 @@ public final class Waxing {
         }
         BlockState into = scraped.orElseGet(unwaxed::get);
         if (!level.isClientSide()) {
-            SoundEvent sound = scraped.isPresent() ? SoundEvents.AXE_SCRAPE.value() : SoundEvents.AXE_WAX_OFF.value();
+            SoundEvent sound = scraped.isPresent() ? SoundValues.of(SoundEvents.AXE_SCRAPE) : SoundValues.of(SoundEvents.AXE_WAX_OFF);
             Weathering.replace(level, pos, state, into);
             level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0f, 1.0f);
             // A null source, as for wax on: the acting player sees the particles too (B464a).

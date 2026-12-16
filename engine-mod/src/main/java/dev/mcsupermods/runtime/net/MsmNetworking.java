@@ -1,7 +1,6 @@
 package dev.mcsupermods.runtime.net;
 
 import dev.mcsupermods.runtime.controls.KeyBinds;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 /**
@@ -22,8 +21,8 @@ public final class MsmNetworking {
             return;
         }
         initialised = true;
-        PayloadTypeRegistry.serverboundPlay().register(KeyPayload.TYPE, KeyPayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(HudPayload.TYPE, HudPayload.CODEC);
+        PayloadTypes.serverbound(KeyPayload.TYPE, KeyPayload.CODEC);
+        PayloadTypes.clientbound(HudPayload.TYPE, HudPayload.CODEC);
         // Fabric hands the payload over on the server thread (B406 S7).
         ServerPlayNetworking.registerGlobalReceiver(KeyPayload.TYPE, (payload, context) -> KeyBinds.receive(context.player(), payload));
     }

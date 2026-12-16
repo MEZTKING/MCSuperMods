@@ -51,7 +51,7 @@ public final class MachineRecipes {
                     return id.toString();
                 }
             };
-            this.serializer = new RecipeSerializer<>(MsmMachineRecipe.codec(this), MsmMachineRecipe.streamCodec(this));
+            this.serializer = MachineRecipeParts.serializer(MsmMachineRecipe.codec(this), MsmMachineRecipe.streamCodec(this));
         }
 
         public Identifier id() {
@@ -182,7 +182,7 @@ public final class MachineRecipes {
                 int used = slot;
                 SingleRecipeInput in = new SingleRecipeInput(inputs.get(slot));
                 return check.getRecipeFor(in, level).map(h -> new Match(h, List.of(new Use(used, 1)),
-                        List.of(new Product(h.value().assemble(in), 1.0f)), Optional.of(h.value().cookingTime()), h.value().experience()));
+                        List.of(new Product(MachineRecipeParts.assemble(h.value(), in, level), 1.0f)), Optional.of(h.value().cookingTime()), h.value().experience()));
             }
 
             @Override

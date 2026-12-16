@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -265,12 +264,12 @@ public final class MsmCauldrons {
             Player player, InteractionHand hand) {
         MsmFluids.Entry fluid = cauldron.fluid();
         if (stack.is(Items.BUCKET)) {
-            return CauldronInteractions.fillBucket(state, level, pos, player, hand, stack, new ItemStack(fluid.bucket()), cauldron::isFullState,
+            return VersionedCauldrons.fillBucket(state, level, pos, player, hand, stack, new ItemStack(fluid.bucket()), cauldron::isFullState,
                     MsmFluids.pickupSound(fluid.definition()));
         }
         Pour pour = pourOf(stack);
         if (pour != null) {
-            return CauldronInteractions.emptyBucket(level, pos, player, hand, stack, pour.into(), pour.sound());
+            return VersionedCauldrons.emptyBucket(level, pos, player, hand, stack, pour.into(), pour.sound());
         }
         if (!(cauldron instanceof MsmCauldronBlock.Layered)) {
             return null;
@@ -328,7 +327,7 @@ public final class MsmCauldrons {
         ItemStack stack = player.getItemInHand(hand);
         Pour pour = projectPour(stack);
         if (pour != null) {
-            return CauldronInteractions.emptyBucket(level, pos, player, hand, stack, pour.into(), pour.sound());
+            return VersionedCauldrons.emptyBucket(level, pos, player, hand, stack, pour.into(), pour.sound());
         }
         Companions c = stack.isEmpty() ? null : BY_BOTTLE.get(stack.getItem());
         if (c != null && state.is(Blocks.CAULDRON) && c.cauldron() instanceof MsmCauldronBlock.Layered layered) {
