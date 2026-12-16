@@ -18,4 +18,6 @@ run/
 docs/site/.vitepress/cache/
 docs/site/.vitepress/dist/
 engine-mod/logs/
+engine-mod/neoforge/logs/
+engine-mod/parity/neoforge/logs/
 __pycache__/
