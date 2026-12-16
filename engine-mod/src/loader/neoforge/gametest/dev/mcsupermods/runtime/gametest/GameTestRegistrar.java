@@ -56,6 +56,7 @@ public final class GameTestRegistrar {
             }
         }));
         modBus.addListener(RegisterGameTestsEvent.class, GameTestRegistrar::registerInstances);
+        TestConnections.listen();
         if (dist.isClient()) {
             ClientStartCheck.listen();
         }

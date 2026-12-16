@@ -147,6 +147,6 @@ The fixture's parity GameTests on its NeoForge content jar (`@msm/exporters/neof
 
 | Filter | Fabric 26.4 | NeoForge 26.4 | NeoForge 26.3 |
 | --- | --- | --- | --- |
-| `sample_script_*` | 15 | 14 | 14 |
+| `sample_script_*` | 15 | 15 | 15 |
 
-Every test run passed. Left out on NeoForge: `SampleScriptParityTest.bossBarFollowsRespawnAndLeave` (`NEOFORGE_RESPAWN_BAR`): after a respawn on NeoForge the script's boss bar does not move to the new player (the runtime's respawn hook runs, but the old player is no longer on the bar when `ScriptBossBars.playerRespawned` looks), a runtime fault named as a follow-up. Chat goes through NeoForge's chat event before the broadcast (`ParityEvents.chat`), as a player's chat packet does. Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).
+Every test run passed. Left out on NeoForge: none. `bossBarFollowsRespawnAndLeave` came back on 2026-12-16: B1413 left it out because the boss bar did not follow a respawn, as the runtime's NeoForge respawn hook kept NeoForge's clone event by the player, whose equality is its network id, which the respawn copies from the old player after the clone event, so the hook never found the old player again; the hook now keeps it by the player's UUID. Chat goes through NeoForge's chat event before the broadcast (`ParityEvents.chat`), as a player's chat packet does. Not on NeoForge yet: the ejected jar (reserve B1420) and 1.21.11 (B1417).

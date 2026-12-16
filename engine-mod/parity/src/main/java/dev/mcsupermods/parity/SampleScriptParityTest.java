@@ -398,7 +398,7 @@ public class SampleScriptParityTest {
      * Boss bars (D4): shown and filled; after a respawn the new player takes the old one's place (the client is sent the
      * bar again, and later updates reach it); a player who leaves is taken off the bar; the last "!bar off" removes it.
      */
-    @GameTest(manualOnly = LeftOut.NEOFORGE_RESPAWN_BAR)
+    @GameTest
     public void bossBarFollowsRespawnAndLeave(GameTestHelper helper) {
         ParityEars a = new ParityEars(helper, AT, GameType.SURVIVAL, "msm-bar-a");
         try (ParityEars b = new ParityEars(helper, AT.east(2), GameType.SURVIVAL, "msm-bar-b")) {

@@ -520,7 +520,7 @@ public class MsmEntityGameTest {
         });
     }
 
-    @GameTest(manualOnly = LeftOut.NEOFORGE_GECKOLIB_MOCK_NETWORK)
+    @GameTest
     public void onInteractFiresForThePlayer(GameTestHelper helper) {
         if (withoutGeckolib(helper, "kitchen_sink")) {
             return;
@@ -546,7 +546,7 @@ public class MsmEntityGameTest {
         helper.succeed();
     }
 
-    @GameTest(manualOnly = LeftOut.NEOFORGE_GECKOLIB_MOCK_NETWORK)
+    @GameTest
     public void playAnimationTriggersOnAGeoEntity(GameTestHelper helper) {
         if (withoutGeckolib(helper, "kitchen_sink")) {
             return;

@@ -128,20 +128,31 @@ final class ScriptEventHooks {
         }
     }
 
-    /** The respawn hook, with the old player from NeoForge's clone event (as Fabric's {@code AFTER_RESPAWN} gives it). */
+    /**
+     * The respawn hook, with the old player from NeoForge's clone event (as Fabric's {@code AFTER_RESPAWN} gives it). The
+     * clone event is kept by the player's UUID, which the old and new players share, and matched to the respawn event by
+     * identity: an entity's equality and hash are its network id, which the player list copies from the old player to the
+     * new one after the clone event, so a map keyed by the player never found the event again, the old player was taken
+     * for the new one and the boss bars were never handed over (B1413's {@code NEOFORGE_RESPAWN_BAR}).
+     */
     private static void respawns() {
         // The events' players are Player on 26.3 and ServerPlayer on 26.4: the patterns compile on both.
-        java.util.Map<Object, PlayerEvent.Clone> clones = new java.util.WeakHashMap<>();
-        NeoForge.EVENT_BUS.addListener(PlayerEvent.Clone.class, event -> clones.put(event.getEntity(), event));
+        java.util.Map<java.util.UUID, PlayerEvent.Clone> clones = new java.util.HashMap<>();
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.Clone.class, event -> clones.put(event.getEntity().getUUID(), event));
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, event -> {
             if (!(event.getEntity() instanceof ServerPlayer player)) {
                 return;
             }
-            PlayerEvent.Clone clone = clones.remove(player);
+            PlayerEvent.Clone clone = clones.remove(player.getUUID());
+            if (clone != null && clone.getEntity() != player) {
+                clone = null;
+            }
             ServerPlayer old = clone != null && clone.getOriginal() instanceof ServerPlayer original ? original : player;
             boolean alive = clone == null ? event.isEndConquered() : !clone.isWasDeath();
             ScriptBridges.afterRespawn(old, player, alive);
         });
+        // A clone with no respawn after it (another mod's copy) is not kept past the player's stay.
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, event -> clones.remove(event.getEntity().getUUID()));
     }
 
     /** {@link MoreEvents}'s bed events. */
