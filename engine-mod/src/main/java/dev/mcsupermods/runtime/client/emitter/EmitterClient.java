@@ -1,6 +1,7 @@
 package dev.mcsupermods.runtime.client.emitter;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.RenderCalls;
 import dev.mcsupermods.runtime.components.ClientComponents;
 import dev.mcsupermods.runtime.components.EntityComponents;
 import dev.mcsupermods.runtime.components.ItemComponents;
@@ -119,7 +120,7 @@ public final class EmitterClient {
         if (level == null || mc.isPaused()) {
             return;
         }
-        Vec3 camera = mc.gameRenderer.mainCamera().position();
+        Vec3 camera = RenderCalls.mainCamera(mc.gameRenderer).position();
         long time = level.getGameTime();
         List<Request> requests = new ArrayList<>();
         for (Entity entity : level.entitiesForRendering()) {
@@ -297,8 +298,8 @@ public final class EmitterClient {
                 return rope;
             }
             Vec3 d = rope.subtract(player.position());
-            float yaw = Minecraft.getInstance().player == player && !Minecraft.getInstance().gameRenderer.mainCamera().isDetached()
-                    ? player.getYRot() : player.yBodyRot;
+            Minecraft mc = Minecraft.getInstance();
+            float yaw = mc.player == player && !RenderCalls.mainCamera(mc.gameRenderer).isDetached() ? player.getYRot() : player.yBodyRot;
             double[] m = EmitterMath.mirror(d.x, d.y, d.z, yaw);
             return player.position().add(m[0], m[1], m[2]);
         }

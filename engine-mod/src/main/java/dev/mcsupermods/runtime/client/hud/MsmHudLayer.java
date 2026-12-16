@@ -1,6 +1,6 @@
 package dev.mcsupermods.runtime.client.hud;
 
-import dev.mcsupermods.runtime.client.HudRegistration;
+import dev.mcsupermods.runtime.client.HudCanvas;
 import dev.mcsupermods.runtime.hud.HudServer;
 import dev.mcsupermods.runtime.hud.HudState;
 import dev.mcsupermods.runtime.loader.HudDefinition;
@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
@@ -39,7 +38,7 @@ public final class MsmHudLayer {
 
     /** Paints one placed element. */
     interface Painter {
-        void paint(GuiGraphicsExtractor graphics, int x, int y);
+        void paint(HudCanvas graphics, int x, int y);
     }
 
     /** One element of a frame: its box and how it is painted. */
@@ -55,7 +54,7 @@ public final class MsmHudLayer {
     }
 
     /** Draws the frame's elements. */
-    static void draw(GuiGraphicsExtractor graphics) {
+    static void draw(HudCanvas graphics) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null) {
@@ -85,7 +84,7 @@ public final class MsmHudLayer {
         }
         List<HudLayout.Box> boxes = new ArrayList<>(items.size());
         items.forEach(item -> boxes.add(item.box()));
-        List<HudLayout.Placed> placed = HudLayout.place(graphics.guiWidth(), graphics.guiHeight(), boxes);
+        List<HudLayout.Placed> placed = HudLayout.place(graphics.width(), graphics.height(), boxes);
         for (int k = 0; k < items.size(); k++) {
             items.get(k).painter().paint(graphics, placed.get(k).x(), placed.get(k).y());
         }
@@ -187,11 +186,11 @@ public final class MsmHudLayer {
         return new HudLayout.Box(id, def.anchor(), def.offsetX(), def.offsetY(), def.order(), width, height);
     }
 
-    private static void paintBar(GuiGraphicsExtractor g, HudDefinition.BarStyle bar, int x, int y, int filled) {
+    private static void paintBar(HudCanvas g, HudDefinition.BarStyle bar, int x, int y, int filled) {
         int w = bar.width();
         int h = bar.height();
         if (bar.backSprite().isPresent()) {
-            HudRegistration.sprite(g, bar.backSprite().get(), x, y, w, h);
+            g.sprite(bar.backSprite().get(), x, y, w, h);
         } else {
             g.fill(x, y, x + w, y + h, 0xff000000 | bar.backColor());
         }
@@ -199,24 +198,24 @@ public final class MsmHudLayer {
             return;
         }
         if (bar.sprite().isPresent()) {
-            HudRegistration.spriteLeft(g, bar.sprite().get(), w, h, x, y, filled);
+            g.spriteLeft(bar.sprite().get(), w, h, x, y, filled);
         } else {
             g.fill(x, y, x + filled, y + h, 0xff000000 | bar.fillColor());
         }
     }
 
-    private static void paintIcons(GuiGraphicsExtractor g, HudDefinition.IconStyle icons, HudLayout.IconFill fill, int x, int y) {
+    private static void paintIcons(HudCanvas g, HudDefinition.IconStyle icons, HudLayout.IconFill fill, int x, int y) {
         int k = 0;
         for (int n = 0; n < fill.full(); n++, k++) {
-            HudRegistration.sprite(g, icons.icon().get(), x + k * HudLayout.ICON_STEP, y, HudLayout.ICON_SIZE, HudLayout.ICON_SIZE);
+            g.sprite(icons.icon().get(), x + k * HudLayout.ICON_STEP, y, HudLayout.ICON_SIZE, HudLayout.ICON_SIZE);
         }
         if (fill.half() > 0 && icons.halfIcon().isPresent()) {
-            HudRegistration.sprite(g, icons.halfIcon().get(), x + k * HudLayout.ICON_STEP, y, HudLayout.ICON_SIZE, HudLayout.ICON_SIZE);
+            g.sprite(icons.halfIcon().get(), x + k * HudLayout.ICON_STEP, y, HudLayout.ICON_SIZE, HudLayout.ICON_SIZE);
             k++;
         }
         if (icons.emptyIcon().isPresent()) {
             for (int n = 0; n < fill.empty(); n++, k++) {
-                HudRegistration.sprite(g, icons.emptyIcon().get(), x + k * HudLayout.ICON_STEP, y, HudLayout.ICON_SIZE, HudLayout.ICON_SIZE);
+                g.sprite(icons.emptyIcon().get(), x + k * HudLayout.ICON_STEP, y, HudLayout.ICON_SIZE, HudLayout.ICON_SIZE);
             }
         }
     }

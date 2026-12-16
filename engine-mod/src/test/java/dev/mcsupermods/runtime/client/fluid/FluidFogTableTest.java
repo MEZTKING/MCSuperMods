@@ -8,11 +8,13 @@ import java.util.Optional;
 import net.minecraft.client.renderer.fog.FogData;
 import org.junit.jupiter.api.Test;
 
-/** A fluid's own fog written over vanilla's (ADR 0142 D5). */
+/**
+ * A fluid's own fog written over vanilla's (ADR 0142 D5). The colour is the fog Mixin's to write, since each version keeps
+ * it in its own place, so it is checked on the {@link FluidFogTable.Fog} the Mixin reads.
+ */
 class FluidFogTableTest {
     private static FogData vanilla() {
         FogData data = new FogData();
-        data.color.set(0.03f, 0.03f, 0.3f, 1f);
         data.environmentalStart = -8f;
         data.environmentalEnd = 24f;
         data.skyEnd = 24f;
@@ -25,12 +27,12 @@ class FluidFogTableTest {
     @Test
     void colourAndDistancesReplaceVanillas() {
         FogData data = vanilla();
-        FluidFogTable.apply(FluidFogTable.Fog.of(new ClientComponents.Fog(0xFF8000, Optional.of(1f), Optional.of(3f)),
-                FluidDefinition.Behaviour.WATER), data);
-        assertEquals(1f, data.color.x());
-        assertEquals(128 / 255f, data.color.y(), 1e-6);
-        assertEquals(0f, data.color.z());
-        assertEquals(1f, data.color.w());
+        FluidFogTable.Fog fog = FluidFogTable.Fog.of(new ClientComponents.Fog(0xFF8000, Optional.of(1f), Optional.of(3f)),
+                FluidDefinition.Behaviour.WATER);
+        FluidFogTable.apply(fog, data);
+        assertEquals(1f, fog.red());
+        assertEquals(128 / 255f, fog.green(), 1e-6);
+        assertEquals(0f, fog.blue());
         assertEquals(1f, data.environmentalStart);
         assertEquals(3f, data.environmentalEnd);
         assertEquals(3f, data.skyEnd);
@@ -44,8 +46,9 @@ class FluidFogTableTest {
         for (FluidDefinition.Behaviour behaviour : new FluidDefinition.Behaviour[] {FluidDefinition.Behaviour.WATER,
                 FluidDefinition.Behaviour.LAVA}) {
             FogData data = vanilla();
-            FluidFogTable.apply(FluidFogTable.Fog.of(new ClientComponents.Fog(0x00FF00, Optional.empty(), Optional.empty()), behaviour), data);
-            assertEquals(1f, data.color.y());
+            FluidFogTable.Fog fog = FluidFogTable.Fog.of(new ClientComponents.Fog(0x00FF00, Optional.empty(), Optional.empty()), behaviour);
+            FluidFogTable.apply(fog, data);
+            assertEquals(1f, fog.green());
             assertEquals(-8f, data.environmentalStart);
             assertEquals(24f, data.environmentalEnd);
         }

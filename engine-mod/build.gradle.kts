@@ -182,6 +182,11 @@ tasks.processResources {
             "java_release" to release,
         )
     }
+    // The Mixin configs' `compatibilityLevel` is the jar's Java (JAVA_25 on 26.x, JAVA_21 on 1.21.11): Mixin refuses a
+    // level above the Java it runs on (ADR 0158 D8).
+    filesMatching(listOf("msm_runtime.mixins.json", "msm_runtime.client.mixins.json")) {
+        expand("java_release" to release)
+    }
 }
 
 // Version overlays (ADR 0038 D2): src/mc/<mc>/java joins the main source set and src/mc/<mc>/gametest the

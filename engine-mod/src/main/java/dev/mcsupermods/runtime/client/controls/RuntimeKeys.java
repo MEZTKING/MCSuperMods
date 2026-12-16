@@ -2,11 +2,11 @@ package dev.mcsupermods.runtime.client.controls;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.controls.KeyBinds;
 import dev.mcsupermods.runtime.controls.KeyBinds.RuntimeKey;
 import java.util.EnumMap;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 
 /**
@@ -29,7 +29,7 @@ public final class RuntimeKeys {
         KeyMapping.Category category = ProjectKeyMappings.category(KeyBinds.RUNTIME_CATEGORY);
         for (RuntimeKey key : RuntimeKey.values()) {
             InputConstants.Key input = ProjectKeyMappings.key(key.id().toString(), key.defaultKey());
-            MAPPINGS.put(key, KeyMappingHelper.registerKeyMapping(new KeyMapping(key.translationKey(), input.getType(), input.getValue(), category)));
+            MAPPINGS.put(key, ClientCalls.registerKeyMapping(new KeyMapping(key.translationKey(), input.getType(), input.getValue(), category)));
         }
         MsmRuntime.LOGGER.info("[{}] registered {} vehicle key mapping(s)", MsmRuntime.MOD_ID, MAPPINGS.size());
         return MAPPINGS;

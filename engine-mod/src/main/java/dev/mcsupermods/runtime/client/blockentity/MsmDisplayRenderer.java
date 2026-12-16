@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.client.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.RenderCalls;
 import dev.mcsupermods.runtime.client.vanilla.GeoAnimationBaker;
 import dev.mcsupermods.runtime.client.vanilla.GeoModelBaker;
 import dev.mcsupermods.runtime.components.ClientComponents;
@@ -22,21 +23,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -69,7 +67,7 @@ import org.joml.Vector3f;
  *       draws.</li>
  * </ul>
  */
-public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity, MsmDisplayRenderer.State> {
+public final class MsmDisplayRenderer implements VersionedBlockEntityRenderer<BlockEntity, MsmDisplayRenderer.State> {
     /** How long a block first seen has been in its state, in ticks (about 14 hours): its animation is long under way. */
     private static final double LONG_AGO = 1_000_000.0;
 
@@ -268,7 +266,7 @@ public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity
         state.ticks = (level == null ? 0L : level.getGameTime()) + partialTick;
         state.turn = turn(blockState);
         // A solid block is dark inside; its model, drawn on or above it, takes the light above it (as the items take theirs).
-        state.modelLight = level != null && blockState.isSolidRender() ? LightCoordsUtil.getLightCoords(level, pos.above()) : state.lightCoords;
+        state.modelLight = level != null && blockState.isSolidRender() ? RenderCalls.lightAt(level, pos.above()) : state.lightCoords;
         extractItems(blockEntity, state, level, pos);
         extractAnimation(blockEntity, state, blockState);
     }
@@ -295,7 +293,7 @@ public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity
             state.itemPoses[i].set(state.turn).mul(DisplayPose.item(item, state.ticks));
             Vector3f at = state.turn.transformPosition(item.offset().get(0), item.offset().get(1), item.offset().get(2), new Vector3f());
             BlockPos lightAt = BlockPos.containing(pos.getX() + at.x, pos.getY() + at.y, pos.getZ() + at.z);
-            state.itemLight[i] = level == null || lightAt.equals(pos) ? state.modelLight : LightCoordsUtil.getLightCoords(level, lightAt);
+            state.itemLight[i] = level == null || lightAt.equals(pos) ? state.modelLight : RenderCalls.lightAt(level, lightAt);
         }
     }
 
@@ -373,12 +371,12 @@ public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity
     }
 
     @Override
-    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void draw(State state, PoseStack pose, SubmitNodeCollector collector) {
         if (model != null) {
             pose.pushPose();
             pose.mulPose(state.turn);
             pose.mulPose(DisplayPose.model());
-            collector.submitModel(model, state, pose, texture, state.modelLight, OverlayTexture.NO_OVERLAY, 0);
+            RenderCalls.submitModel(collector, model, state, pose, texture, state.modelLight, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }
         for (int i = 0; i < state.items.length; i++) {

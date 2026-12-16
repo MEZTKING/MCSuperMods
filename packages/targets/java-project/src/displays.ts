@@ -290,6 +290,9 @@ export function generateDisplays(
 /** The client half: the renderers and the animation payload's receiver (`BlockEntityClient.init`). */
 function writeDisplayClient(context: GenerationContext): void {
   copyRuntime(context, 'client/blockentity/BlockEntityRendererRegistration.java');
+  // The renderer's light, model and camera calls are version seams (ADR 0158 D8): copied from the target.
+  copyRuntime(context, 'client/RenderCalls.java');
+  copyRuntime(context, 'client/blockentity/VersionedBlockEntityRenderer.java');
   for (const path of [
     'model/GeoMesh.java',
     'model/GeoMeshReader.java',

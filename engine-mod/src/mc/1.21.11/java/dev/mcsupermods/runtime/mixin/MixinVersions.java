@@ -5,7 +5,10 @@ package dev.mcsupermods.runtime.mixin;
  * types, because {@link MsmMixinPlugin} asks before the game is loaded.
  *
  * <p>1.21.11 (ADR 0158 D8): 26.3's file unchanged, which compiles against 1.21.11 as Loom maps it; the in-game check is
- * B1395's. Where this note names 26.3, 1.21.11 is meant to behave the same.
+ * B1395's. Where this note names 26.3, 1.21.11 is meant to behave the same. {@code EntityFluidMixin} stays off: as on
+ * 26.3, 1.21.11's {@code Entity} keeps its fluid heights by fluid tag ({@code fluidHeight},
+ * {@code updateFluidHeightAndDoFluidPushing(TagKey, double)}, checked with {@code javap}, 2026-12-16), so a project
+ * fluid in {@code #minecraft:water} or {@code #minecraft:lava} is swum in through its tag alone.
  */
 final class MixinVersions {
     private MixinVersions() {}

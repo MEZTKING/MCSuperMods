@@ -312,6 +312,8 @@ const DRAWN_RENDERER_COPIES = [
   'client/mob/HandChain.java',
   'client/vanilla/MsmVanillaModel.java',
   'client/vanilla/MsmVanillaRenderState.java',
+  // The renderer's submit, whose camera differs between versions, is a seam (ADR 0158 D8): copied from the target.
+  'client/vanilla/VersionedMobRenderer.java',
   'client/vanilla/MsmVanillaRenderer.java',
 ] as const;
 

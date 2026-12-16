@@ -1,13 +1,13 @@
 package dev.mcsupermods.runtime.client.boat;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.client.EntityRendererRegistration;
 import dev.mcsupermods.runtime.registry.boat.MsmBoats;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.boat.BoatModel;
@@ -23,8 +23,8 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
  * and its amendment after B524). Client only.
  *
  * <p>Each boat gets the model layer {@code <wood ns>:boat/<wood path>#main} (a chest boat {@code chest_boat/<wood path>})
- * registered through Fabric's {@code ModelLayerRegistry} with vanilla's boat or raft layer definition, and vanilla's
- * {@link BoatRenderer} (a raft {@link RaftRenderer}) over it. Vanilla's renderer reads the picture named after the layer:
+ * registered through Fabric API ({@link ClientCalls#registerModelLayer}) with vanilla's boat or raft layer definition,
+ * and vanilla's {@link BoatRenderer} (a raft {@link RaftRenderer}) over it. Vanilla's renderer reads the picture named after the layer:
  * {@code <wood ns>:textures/entity/boat/<wood path>.png} (128 x 64) and {@code .../entity/chest_boat/<wood path>.png}
  * (128 x 128), the paths the plugin's {@code boatTextureId} names. A layer vanilla already knows (a {@code wood_texture}
  * naming a vanilla wood, such as {@code minecraft:oak}) is used as it is and not registered again; two project boats of
@@ -67,7 +67,7 @@ public final class BoatRenderers {
             LAYERS.put(layer, known);
         }
         if (known == null) {
-            ModelLayerRegistry.registerModelLayer(layer, raft
+            ClientCalls.registerModelLayer(layer, raft
                     ? (chest ? RaftModel::createChestRaftModel : RaftModel::createRaftModel)
                     : (chest ? BoatModel::createChestBoatModel : BoatModel::createBoatModel));
             LAYERS.put(layer, raft);

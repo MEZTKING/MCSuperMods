@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.client.vehicle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.RenderCalls;
 import dev.mcsupermods.runtime.client.vanilla.GeoAnimationBaker;
 import dev.mcsupermods.runtime.client.vanilla.GeoModelBaker;
 import dev.mcsupermods.runtime.loader.VehicleDefinition;
@@ -22,9 +23,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -45,7 +44,7 @@ import net.minecraft.util.Mth;
  * clips are named {@code idle} and {@code moving}, or end in {@code .idle} and {@code .moving} (Bedrock's
  * {@code animation.<name>.idle}).
  */
-public class MsmVehicleRenderer extends EntityRenderer<MsmVehicle, VehicleRenderState> {
+public class MsmVehicleRenderer extends VersionedEntityRenderer<MsmVehicle, VehicleRenderState> {
     /** Problems already logged this game (resource reloads rebuild renderers and would repeat them). */
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
     /** Vanilla's model space has the model's feet 24 pixels below its origin. */
@@ -257,21 +256,21 @@ public class MsmVehicleRenderer extends EntityRenderer<MsmVehicle, VehicleRender
     }
 
     @Override
-    public void submit(VehicleRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    protected void submitAround(VehicleRenderState state, PoseStack poseStack, SubmitNodeCollector collector, Runnable vanilla) {
         if (state.texture != null && !state.isInvisible) {
             poseStack.pushPose();
-            poseStack.rotate(Axis.YP.rotationDegrees(180f - state.yRot));
-            poseStack.rotate(Axis.XP.rotationDegrees(-state.xRot));
+            RenderCalls.rotate(poseStack, Axis.YP.rotationDegrees(180f - state.yRot));
+            RenderCalls.rotate(poseStack, Axis.XP.rotationDegrees(-state.xRot));
             if (state.wobble != 0) {
-                poseStack.rotate(Axis.ZP.rotationDegrees(state.wobble));
+                RenderCalls.rotate(poseStack, Axis.ZP.rotationDegrees(state.wobble));
             }
             poseStack.scale(-scale, -scale, scale);
             poseStack.translate(0f, -FEET, 0f);
             model.setupAnim(state);
-            collector.submitModel(model, state, poseStack, model.renderType(state.texture), state.lightCoords, OverlayTexture.NO_OVERLAY,
-                    state.outlineColor);
+            RenderCalls.submitModel(collector, model, state, poseStack, model.renderType(state.texture), state.lightCoords,
+                    OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
-        super.submit(state, poseStack, collector, camera);
+        vanilla.run();
     }
 }

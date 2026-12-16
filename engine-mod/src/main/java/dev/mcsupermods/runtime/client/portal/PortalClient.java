@@ -1,6 +1,7 @@
 package dev.mcsupermods.runtime.client.portal;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.HudCanvas;
 import dev.mcsupermods.runtime.client.HudRegistration;
 import dev.mcsupermods.runtime.components.ClientComponents;
 import dev.mcsupermods.runtime.registry.portal.PortalTravel;
@@ -8,7 +9,6 @@ import dev.mcsupermods.runtime.registry.types.MsmPortalBlock;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -154,7 +154,7 @@ public final class PortalClient {
     }
 
     /** The picture or the tint over the whole screen. */
-    private static void draw(GuiGraphicsExtractor graphics) {
+    private static void draw(HudCanvas graphics) {
         ClientComponents.PortalOverlay drawn = overlay;
         if (drawn == null || intensity <= 0f || (drawn.picture().isEmpty() && drawn.tint().isEmpty())) {
             return;
@@ -164,11 +164,11 @@ public final class PortalClient {
             return;
         }
         int argb = (alpha << 24) | (drawn.tint().orElse(0xFFFFFF) & 0xFFFFFF);
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
+        int width = graphics.width();
+        int height = graphics.height();
         if (drawn.picture().isPresent()) {
             Identifier texture = drawn.picture().get().withPath(p -> "textures/" + p + ".png");
-            HudRegistration.texture(graphics, texture, 0, 0, width, height, argb);
+            graphics.texture(texture, 0, 0, width, height, argb);
         } else {
             graphics.fill(0, 0, width, height, argb);
         }

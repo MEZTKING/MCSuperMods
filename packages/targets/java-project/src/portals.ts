@@ -410,6 +410,7 @@ export function writePortalOverlays(context: GenerationContext): void {
   const pkg = context.input.javaPackage;
   const runtime = 'dev.mcsupermods.runtime';
   writeRuntimeStandIn(context);
+  copyRuntime(context, 'client/HudCanvas.java');
   copyRuntime(context, 'client/HudRegistration.java');
   copyRuntime(context, 'client/portal/PortalCurve.java');
   const client = copyRuntime(context, 'client/portal/PortalClient.java', {

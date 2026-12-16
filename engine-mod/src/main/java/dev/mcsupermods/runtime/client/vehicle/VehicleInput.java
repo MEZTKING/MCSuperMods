@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.client.vehicle;
 
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.client.controls.RuntimeKeys;
 import dev.mcsupermods.runtime.controls.KeyBinds.RuntimeKey;
 import dev.mcsupermods.runtime.loader.VehicleDefinition;
@@ -85,7 +86,7 @@ public final class VehicleInput {
     /** One client tick: the local shooter's predictions, then every vehicle's server answers. */
     static void tick(Minecraft client, ClientLevel level, Iterable<MsmVehicle> vehicles) {
         LocalPlayer player = client.player;
-        boolean active = client.gui.screen() == null && client.isWindowActive();
+        boolean active = ClientCalls.screen(client) == null && client.isWindowActive();
         boolean fire = active && RuntimeKeys.isDown(RuntimeKey.FIRE);
         boolean second = active && RuntimeKeys.isDown(RuntimeKey.SECOND);
         if (player != null && player.getVehicle() instanceof MsmVehicle vehicle) {

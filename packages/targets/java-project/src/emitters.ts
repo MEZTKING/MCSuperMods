@@ -140,6 +140,8 @@ export function writeEmitters(context: GenerationContext): void {
   copyRuntime(context, 'model/GeoMesh.java');
   copyRuntime(context, 'model/GeoMeshReader.java');
   copyRuntime(context, 'client/emitter/EmitterMath.java');
+  // The main camera is a version seam (ADR 0158 D8): copied from the target.
+  copyRuntime(context, 'client/RenderCalls.java');
   writeEmitterSources(context, use, components);
   const client = copyRuntime(context, 'client/emitter/EmitterClient.java', {
     classes: {

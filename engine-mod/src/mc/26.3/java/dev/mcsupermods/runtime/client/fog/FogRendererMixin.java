@@ -27,6 +27,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * referenced): the helpers are {@link FluidFog} (the version seam) and {@link FluidFogTable} in {@code client/fluid/}.
  * Covered by {@code MsmFogClientGameTest} on both versions (the fog colour's pixels under a project fluid; it fails
  * without this Mixin).
+ *
+ * <p>A version seam since ADR 0158 D8: 1.21.11's {@code setupFog} returns the colour, not a {@code FogData}, so each
+ * version's overlay has its own {@code FogRendererMixin} under the one name the client Mixin config lists. 26.3 and 26.4
+ * share this file.
  */
 @Mixin(FogRenderer.class)
 abstract class FogRendererMixin {
@@ -38,6 +42,9 @@ abstract class FogRendererMixin {
         }
         FluidFog.cameraFluid(Minecraft.getInstance().gameRenderer.mainCamera())
                 .flatMap(FluidFogTable::fogFor)
-                .ifPresent(fog -> FluidFogTable.apply(fog, data));
+                .ifPresent(fog -> {
+                    data.color.set(fog.red(), fog.green(), fog.blue(), 1f);
+                    FluidFogTable.apply(fog, data);
+                });
     }
 }

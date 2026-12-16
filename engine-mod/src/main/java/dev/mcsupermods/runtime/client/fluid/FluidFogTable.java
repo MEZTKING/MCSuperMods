@@ -77,9 +77,11 @@ public final class FluidFogTable {
         return Optional.ofNullable(table.get(fluid));
     }
 
-    /** Writes {@code fog} into vanilla's {@code data}: the colour, and the distances the definition gives. */
+    /**
+     * Writes the distances the definition gives into vanilla's {@code data} and counts the fog as applied; the colour is
+     * the fog Mixin's to write, since each version keeps it in its own place (ADR 0158 D8).
+     */
     public static void apply(Fog fog, FogData data) {
-        data.color.set(fog.red(), fog.green(), fog.blue(), 1f);
         fog.start().ifPresent(start -> data.environmentalStart = start);
         fog.end().ifPresent(end -> {
             data.environmentalEnd = end;

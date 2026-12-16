@@ -3,6 +3,7 @@ package dev.mcsupermods.runtime.client;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -10,26 +11,15 @@ import net.minecraft.resources.Identifier;
 /**
  * The HUD seam, 26.3 (ADR 0089 D4, plan V10): Fabric's {@code HudElement} is
  * {@code extractRenderState(GuiGraphicsExtractor, DeltaTracker)} here, and sprites take a {@code RenderPipeline}.
+ * Each layer draws on a {@link HudCanvas} over the version's GUI graphics (ADR 0158 D8).
  */
 public final class HudRegistration {
     private HudRegistration() {}
 
     /** Adds the HUD layer {@code id} before vanilla's chat; {@code draw} runs every frame the HUD is drawn. */
-    public static void register(Identifier id, Consumer<GuiGraphicsExtractor> draw) {
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id, (graphics, delta) -> draw.accept(graphics));
-    }
-
-    /** Draws the GUI sprite {@code sprite} stretched to {@code width} by {@code height} at {@code x}, {@code y}. */
-    public static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
-    }
-
-    /**
-     * Draws the left {@code width} pixels of the GUI sprite {@code sprite} laid out at {@code fullWidth} by
-     * {@code height} (a bar's filled part) at {@code x}, {@code y}.
-     */
-    public static void spriteLeft(GuiGraphicsExtractor graphics, Identifier sprite, int fullWidth, int height, int x, int y, int width) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, fullWidth, height, 0, 0, x, y, width, height);
+    public static void register(Identifier id, Consumer<HudCanvas> draw) {
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id,
+                (graphics, delta) -> draw.accept(new Canvas(graphics)));
     }
 
     /**
@@ -38,7 +28,7 @@ public final class HudRegistration {
      * runs before vanilla's, {@code after} after it (even when it throws), then {@code draw} draws over it in the same
      * place in the HUD's order. Called once at client init.
      */
-    public static void wrapCameraOverlays(Runnable before, Runnable after, Consumer<GuiGraphicsExtractor> draw) {
+    public static void wrapCameraOverlays(Runnable before, Runnable after, Consumer<HudCanvas> draw) {
         HudElementRegistry.replaceElement(VanillaHudElements.MISC_OVERLAYS, vanilla -> (graphics, delta) -> {
             before.run();
             try {
@@ -46,15 +36,45 @@ public final class HudRegistration {
             } finally {
                 after.run();
             }
-            draw.accept(graphics);
+            draw.accept(new Canvas(graphics));
         });
     }
 
-    /**
-     * Draws the whole picture {@code texture} (the full texture id, {@code textures/...png}) stretched to {@code width}
-     * by {@code height} at {@code x}, {@code y}, multiplied by the ARGB colour {@code argb}.
-     */
-    public static void texture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height, int argb) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, width, height, argb);
+    /** {@link HudCanvas} over this version's {@code GuiGraphicsExtractor}. */
+    private record Canvas(GuiGraphicsExtractor graphics) implements HudCanvas {
+        @Override
+        public int width() {
+            return graphics.guiWidth();
+        }
+
+        @Override
+        public int height() {
+            return graphics.guiHeight();
+        }
+
+        @Override
+        public void fill(int x0, int y0, int x1, int y1, int argb) {
+            graphics.fill(x0, y0, x1, y1, argb);
+        }
+
+        @Override
+        public void text(Font font, String text, int x, int y, int argb, boolean shadow) {
+            graphics.text(font, text, x, y, argb, shadow);
+        }
+
+        @Override
+        public void sprite(Identifier sprite, int x, int y, int width, int height) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
+        }
+
+        @Override
+        public void spriteLeft(Identifier sprite, int fullWidth, int height, int x, int y, int width) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, fullWidth, height, 0, 0, x, y, width, height);
+        }
+
+        @Override
+        public void texture(Identifier texture, int x, int y, int width, int height, int argb) {
+            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, width, height, width, height, argb);
+        }
     }
 }

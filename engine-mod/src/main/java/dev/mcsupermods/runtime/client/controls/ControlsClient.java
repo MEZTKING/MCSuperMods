@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.client.controls;
 
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.net.KeyPayload;
 import dev.mcsupermods.runtime.registry.vehicle.VehicleDriver;
 import java.util.HashSet;
@@ -68,7 +69,7 @@ public final class ControlsClient {
             KEYS.keySet().forEach(ControlsClient::drainClicks);
             return;
         }
-        boolean active = client.gui.screen() == null && client.isWindowActive();
+        boolean active = ClientCalls.screen(client) == null && client.isWindowActive();
         for (Map.Entry<KeyMapping, Identifier> entry : KEYS.entrySet()) {
             KeyMapping mapping = entry.getKey();
             Identifier id = entry.getValue();

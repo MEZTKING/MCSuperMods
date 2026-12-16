@@ -23121,3 +23121,35 @@ Next
 
 **Next**
 - B1380: the 80 errors in `client/` (with `BlockTintSource`); the validators read `folders.dataSince` (`trade_set`, `villager_trade`, `world_clock`) to warn before Play.
+
+## 2026-12-16 — executor — B1380: the runtime's 1.21.11 overlay, part 3 (the client packages)
+
+**What**
+- `./gradlew -Pmc=1.21.11 compileJava` and `assemble` are green: the 80 errors in `client/` are gone, and `msm_runtime-1.5.38+mc1.21.11.jar` is built. A 1.21.11 dedicated server with the runtime alone starts and stops cleanly on Java 21 (`tools/run-fabric-server --minecraft 1.21.11 --loader 0.20.1 --fabric-api 0.141.7+1.21.11`). `runClient` on 1.21.11 reaches the title screen headless.
+- `engine-mod/src/mc/1.21.11/java/` now has 69 files and 3,697 lines; B1393 left it at 59 files and 3,253 lines.
+- Ten client seams, each with its 26.3 and 26.4 forms carrying the existing code:
+  - `client/RenderCalls`: the camera, light at a spot, submitting a model, rotating a pose.
+  - `ClientCalls`: the screen and overlay, a system message, a screen's widgets, key mappings, model layers, the test world's settings.
+  - `BlockTints`: `BlockTintSource` on 26.x, a colour provider on 1.21.11.
+  - `client/blockentity/VersionedBlockEntityRenderer`, `client/vanilla/VersionedMobRenderer` and `client/vehicle/VersionedEntityRenderer`: the render state's `submit` shapes.
+  - `client/particle/VersionedQuadParticle` (full-bright light) and `ParticleProviders`.
+  - `client/fluid/FluidRendering`: fluid models on 26.x, `SimpleFluidRenderHandler` on 1.21.11.
+  - `client/fog/FogRendererMixin`, now one class a version. 1.21.11's `setupFog` returns its colour as a `Vector4f` and writes the distances through `updateBuffer`.
+  - `HudRegistration` now hands each layer a version-free `client/HudCanvas` instead of the version's GUI graphics class.
+- `FluidFogTable.apply` writes the distances only; the colour is the Mixin's to write.
+- The Mixin configs' `compatibilityLevel` is filled from `java_release` (`JAVA_25` on 26.x as before, `JAVA_21` on 1.21.11). Mixin refused `JAVA_25` on the Java 21 server.
+- The eject copies `HudCanvas` from main and four seams from each target's overlay (`RenderCalls`, `VersionedBlockEntityRenderer`, `VersionedMobRenderer`, `FogRendererMixin`), through `tools/sync-runtime-sources`, `portals.ts`, `emitters.ts`, `displays.ts` and `client.ts`.
+- Eight Java project hashes moved for that reason alone: 26.3 sample-client, and 26.4 sample-client, creatures, mob, mobs-and-commands, rules and villagers-and-fluids, plus sample-mob's `msm.export.json` (`fileCount` 44 to 45).
+- The ejected sample-client builds on 26.3 and 26.4, and sample-mob builds on 26.4.
+- `./gradlew build` and `-Pmc=26.4 build` each pass 974 required GameTests. One 26.4 run failed `MsmWeathering2GameTest`'s lightning test once (random strikes; nothing here touches the server) and passed on the rerun.
+
+**Decisions**
+- `MixinVersions.entityFluid()` stays false on 1.21.11, because its `Entity` keeps fluid heights by tag, as 26.3 does.
+- The client Mixin config needs no version-only plugin: the fog Mixin is a seam with one class of the same name on every version.
+- The GeckoLib bridge stays out of the 1.21.11 build.
+- Fluids are drawn translucent on 1.21.11; blocks' cutout and translucent layers are not set there yet, since 1.21.11 models have no `render_type`.
+
+**Next**
+- B1395: the client GameTests on 1.21.11, among them `MsmFogClientGameTest`, which checks the fog Mixin's `updateBuffer` argument order. The 1.21.11 test source set still has 16 errors in `DevWorldSettingsTest` (26.x `LevelSettings` accessors).
+- B1382: the `${geckolib_suggests}` parse warning from the remapping Loom.
+- A later brief: block render layers on 1.21.11.

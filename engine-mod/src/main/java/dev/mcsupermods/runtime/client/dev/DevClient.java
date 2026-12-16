@@ -2,6 +2,7 @@ package dev.mcsupermods.runtime.client.dev;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.Action;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.DevRequest;
 import dev.mcsupermods.runtime.client.dev.DevClientFiles.GameState;
@@ -25,7 +26,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -40,7 +40,6 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * Runtime dev mode, client side (ADR 0084 D2, D4, D5, D6; B374). Inert unless {@code <gameDir>/msm-dev/dev.json} is a valid
@@ -266,7 +265,7 @@ public final class DevClient {
     // ---- play.json ----
 
     private static boolean atTitle(Minecraft mc) {
-        return mc.gui.screen() instanceof TitleScreen && mc.gui.overlay() == null && mc.level == null
+        return ClientCalls.screen(mc) instanceof TitleScreen && ClientCalls.overlay(mc) == null && mc.level == null
                 && mc.getSingleplayerServer() == null;
     }
 
@@ -302,7 +301,7 @@ public final class DevClient {
             if (worldMade(mc, p.world)) {
                 mc.createWorldOpenFlows().openWorld(p.world, () -> {
                     p.cancelled = true;
-                    mc.gui.setScreen(new TitleScreen());
+                    ClientCalls.setScreen(mc, new TitleScreen());
                 });
             } else if (p.game != null) {
                 DevWorldSettings.GameWorld game = p.game;
@@ -329,7 +328,7 @@ public final class DevClient {
             return false;
         }
         Path folder = mc.getLevelSource().getBaseDir().resolve(world);
-        return Files.isRegularFile(folder.resolve(LevelResource.LEVEL_DATA_FILE.id()));
+        return Files.isRegularFile(folder.resolve(ClientCalls.levelDataFile()));
     }
 
     /** "the test world", or "your game" for a Play my game world. */
@@ -464,7 +463,7 @@ public final class DevClient {
 
     private static boolean inWorld(Minecraft mc) {
         return mc.level != null && mc.player != null && mc.getSingleplayerServer() != null
-                && !(mc.gui.screen() instanceof LevelLoadingScreen);
+                && !(ClientCalls.screen(mc) instanceof LevelLoadingScreen);
     }
 
     private void advance(Minecraft mc) {
@@ -482,12 +481,12 @@ public final class DevClient {
                 if (inWorld(mc)) {
                     afterData(mc, p);
                 } else if (!p.backupAnswered && DevWorldSettings.isGameFolder(p.world)
-                        && mc.gui.screen() instanceof BackupConfirmScreen screen) {
+                        && ClientCalls.screen(mc) instanceof BackupConfirmScreen screen) {
                     p.backupAnswered = true;
                     skipBackup(screen, p.world);
                 } else if (p.cancelled) {
                     finish(mc, false, "Opening " + place(p.world) + " was cancelled.");
-                } else if (mc.level == null && mc.gui.screen() instanceof TitleScreen
+                } else if (mc.level == null && ClientCalls.screen(mc) instanceof TitleScreen
                         && elapsed > DevWorldSettings.OPEN_FAILED_GRACE_TICKS) {
                     finish(mc, false, capitalised(place(p.world)) + " could not be opened; see the game log.");
                 } else if (elapsed > DevWorldSettings.OPEN_TIMEOUT_TICKS) {
@@ -549,7 +548,7 @@ public final class DevClient {
                 }
                 if (p.measureStarted.get() && !p.measureAnnounced && mc.player != null) {
                     p.measureAnnounced = true;
-                    mc.player.sendSystemMessage(Component.literal("MCSuperMods: measuring your mod for " + p.measureSeconds
+                    ClientCalls.tell(mc.player, Component.literal("MCSuperMods: measuring your mod for " + p.measureSeconds
                             + " seconds. Keep the game running and not paused until it says it is done."));
                 }
                 IntegratedServer server = mc.getSingleplayerServer();
@@ -570,7 +569,7 @@ public final class DevClient {
      * translation key; when it is not there the screen stays for the user to answer.
      */
     private static void skipBackup(BackupConfirmScreen screen, String world) {
-        for (AbstractWidget widget : Screens.getWidgets(screen)) {
+        for (AbstractWidget widget : ClientCalls.widgets(screen)) {
             if (widget instanceof AbstractButton button && widget.getMessage().getContents() instanceof TranslatableContents key
                     && DevWorldSettings.BACKUP_SKIP_BUTTON_KEY.equals(key.getKey())) {
                 MsmRuntime.LOGGER.info("[{}] dev: {} uses its own world type; opening it without a backup (experimental settings screen)",
@@ -620,11 +619,11 @@ public final class DevClient {
         }
         if (mc.player != null) {
             if (!ok) {
-                mc.player.sendSystemMessage(Component.literal("MCSuperMods: " + message));
+                ClientCalls.tell(mc.player, Component.literal("MCSuperMods: " + message));
             } else if (p.action == Action.MEASURE) {
-                mc.player.sendSystemMessage(Component.literal("MCSuperMods: measured; the numbers are in MCSuperMods."));
+                ClientCalls.tell(mc.player, Component.literal("MCSuperMods: measured; the numbers are in MCSuperMods."));
             } else if (p.action == Action.RELOAD || p.action == Action.REOPEN) {
-                mc.player.sendSystemMessage(Component.literal(DevClientFiles.chatLine(p.action, p.changes,
+                ClientCalls.tell(mc.player, Component.literal(DevClientFiles.chatLine(p.action, p.changes,
                         p.world != null && DevWorldSettings.isGameFolder(p.world))));
             }
         }
@@ -640,7 +639,7 @@ public final class DevClient {
         if (mc.level != null) {
             return GameState.WORLD;
         }
-        return mc.gui.overlay() != null ? GameState.LOADING : GameState.TITLE;
+        return ClientCalls.overlay(mc) != null ? GameState.LOADING : GameState.TITLE;
     }
 
     private static String worldFolder(Minecraft mc) {

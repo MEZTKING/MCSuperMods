@@ -10,11 +10,11 @@ import dev.mcsupermods.runtime.client.fluid.FluidClient;
 import dev.mcsupermods.runtime.client.hud.HudClient;
 import dev.mcsupermods.runtime.client.mob.MobClient;
 import dev.mcsupermods.runtime.client.particle.MsmParticleProvider;
+import dev.mcsupermods.runtime.client.particle.ParticleProviders;
 import dev.mcsupermods.runtime.client.portal.PortalClient;
 import dev.mcsupermods.runtime.client.screen.ScreenClient;
 import dev.mcsupermods.runtime.client.vanilla.MsmVanillaRenderer;
 import dev.mcsupermods.runtime.client.vehicle.VehicleClient;
-import dev.mcsupermods.runtime.loader.BlockType;
 import dev.mcsupermods.runtime.registry.MsmEntityRegistrar;
 import dev.mcsupermods.runtime.registry.MsmParticles;
 import dev.mcsupermods.runtime.registry.MsmThrownItem;
@@ -23,11 +23,7 @@ import dev.mcsupermods.runtime.registry.types.BlockTypes;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.color.block.BlockTintSource;
-import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.Identifier;
@@ -40,11 +36,11 @@ import net.minecraft.world.entity.Mob;
  * definition entities of geo bodies get a GeckoLib renderer (only when GeckoLib is loaded, {@link GeckolibRenderers}), every
  * other definition entity (plain bodies: {@code renderer: vanilla}, or {@code auto} without GeckoLib) the vanilla
  * renderer {@link MsmVanillaRenderer} (ADR 0072 D1, D4). Tinted leaves
- * (ADR 0068 D6) register their tint with Fabric's {@link BlockColorRegistry}: vanilla's foliage, grass or dry foliage
- * colour of the biome, or a constant colour. This is the runtime's first client block hook; it is an in-game check (CI
- * runs no client). Every project particle type (ADR 0080 D4) gets an {@link MsmParticleProvider} through Fabric's
- * {@link ParticleProviderRegistry}; this entrypoint is the only place that names {@code MsmParticleProvider} (and
- * through it {@code MsmParticle}), so a dedicated server never loads them.
+ * (ADR 0068 D6) register their tint with Fabric API ({@link BlockTints}, the version seam): vanilla's foliage, grass or
+ * dry foliage colour of the biome, or a constant colour. This is the runtime's first client block hook; it is an
+ * in-game check (CI runs no client). Every project particle type (ADR 0080 D4) gets an {@link MsmParticleProvider}
+ * through Fabric API ({@link ParticleProviders}, the version seam); this entrypoint is the only place that names the
+ * particle providers (and through them {@code MsmParticle}), so a dedicated server never loads them.
  */
 public final class MsmRuntimeClient implements ClientModInitializer {
     @Override
@@ -54,9 +50,9 @@ public final class MsmRuntimeClient implements ClientModInitializer {
             GeckolibRenderers.registerAll();
         }
         registerVanillaRenderers();
-        BlockTypes.tintedLeaves().forEach((block, tint) -> BlockColorRegistry.register(List.of(tintSource(tint)), block));
+        BlockTypes.tintedLeaves().forEach(BlockTints::register);
         // Project cauldrons in their fluid's colour (ADR 0148 D6): the content face's tint index 0.
-        MsmCauldrons.tintedCauldrons().forEach((block, rgb) -> BlockColorRegistry.register(List.of(cauldronTint(rgb)), block));
+        MsmCauldrons.tintedCauldrons().forEach(BlockTints::constant);
         registerParticleProviders();
         // Vehicles, project and runtime keys, HUD elements (ADRs 0088 to 0090).
         VehicleClient.init();
@@ -80,9 +76,8 @@ public final class MsmRuntimeClient implements ClientModInitializer {
      * description {@code assets/<ns>/particles/<path>.json}, and it draws with the definition's {@code ParticleLook.Spec}.
      */
     private static void registerParticleProviders() {
-        ParticleProviderRegistry registry = ParticleProviderRegistry.getInstance();
         for (Map.Entry<Identifier, SimpleParticleType> entry : MsmParticles.types().entrySet()) {
-            registry.register(entry.getValue(), MsmParticleProvider.pending(entry.getKey(), MsmParticles.spec(entry.getKey())));
+            ParticleProviders.register(entry.getValue(), entry.getKey(), MsmParticles.spec(entry.getKey()));
         }
         MsmRuntime.LOGGER.info("[{}] registered {} particle provider(s)", MsmRuntime.MOD_ID, MsmParticles.types().size());
     }
@@ -104,22 +99,5 @@ public final class MsmRuntimeClient implements ClientModInitializer {
             count++;
         }
         MsmRuntime.LOGGER.info("[{}] registered {} vanilla entity renderer(s)", MsmRuntime.MOD_ID, count);
-    }
-
-    /** The tint source of a project cauldron's content: the fluid's RGB colour with full alpha. */
-    static BlockTintSource cauldronTint(int rgb) {
-        return BlockTintSources.constant(0xFF000000 | (rgb & 0xFFFFFF));
-    }
-
-    /** The vanilla tint source of a leaf tint; a constant colour gets full alpha, as vanilla's spruce and birch leaves. */
-    static BlockTintSource tintSource(BlockType.Tint tint) {
-        return switch (tint) {
-            case BlockType.SourceTint s -> switch (s.source()) {
-                case FOLIAGE -> BlockTintSources.foliage();
-                case GRASS -> BlockTintSources.grass();
-                case DRY_FOLIAGE -> BlockTintSources.dryFoliage();
-            };
-            case BlockType.ColourTint c -> BlockTintSources.constant(0xFF000000 | c.rgb());
-        };
     }
 }

@@ -65,12 +65,12 @@ export const SCRIPT_MIXINS = [
  * and the few names the eject gives its own classes (`java-project/runtime-copies.ts`).
  */
 export const CLIENT_SOURCES = [
+  'client/HudCanvas.java',
   'client/blockentity/BlockEntityClient.java',
   'client/blockentity/MsmDisplayRenderer.java',
   'client/emitter/EmitterClient.java',
   'client/emitter/EmitterMath.java',
   'client/fluid/FluidFogTable.java',
-  'client/fog/FogRendererMixin.java',
   'client/mob/AimPose.java',
   'client/portal/PortalClient.java',
   'client/portal/PortalCurve.java',
@@ -109,11 +109,15 @@ export const CLIENT_SOURCES = [
 /** The version seams the eject copies with them, relative to each target's overlay. */
 export const CLIENT_SEAMS = [
   'client/HudRegistration.java',
+  'client/RenderCalls.java',
   'client/blockentity/BlockEntityRendererRegistration.java',
+  'client/blockentity/VersionedBlockEntityRenderer.java',
   'client/fluid/FluidFog.java',
+  'client/fog/FogRendererMixin.java',
   'client/screen/ScreenDraw.java',
   'client/screen/ScreenRegistration.java',
   'client/screen/VersionedContainerScreen.java',
+  'client/vanilla/VersionedMobRenderer.java',
   'registry/container/SlotFactory.java',
   'registry/machine/Fuels.java',
   'registry/screen/ScreenMenus.java',

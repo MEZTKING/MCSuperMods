@@ -26,10 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -63,7 +61,7 @@ import net.minecraft.world.item.ItemStack;
  * mob's model with one warning. A variant's {@code scale} is the {@code minecraft:scale} attribute, which vanilla's
  * renderer already applies.
  */
-public class MsmVanillaRenderer extends MobRenderer<Mob, MsmVanillaRenderState, MsmVanillaModel> {
+public class MsmVanillaRenderer extends VersionedMobRenderer<Mob, MsmVanillaRenderState, MsmVanillaModel> {
     /** Problems already logged this game (resource reloads rebuild renderers and would repeat them). */
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
 
@@ -410,10 +408,10 @@ public class MsmVanillaRenderer extends MobRenderer<Mob, MsmVanillaRenderState, 
      * only, so the hand layer ({@code getParentModel()}) walks the same model that is drawn.
      */
     @Override
-    public void submit(MsmVanillaRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    protected void submitAround(MsmVanillaRenderState state, PoseStack poseStack, SubmitNodeCollector collector, Runnable vanilla) {
         this.model = modelFor(state);
         try {
-            super.submit(state, poseStack, collector, camera);
+            vanilla.run();
         } finally {
             this.model = base;
         }

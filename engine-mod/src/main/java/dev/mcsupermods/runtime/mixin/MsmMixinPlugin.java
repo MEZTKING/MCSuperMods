@@ -11,6 +11,10 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * lists the Mixins of every version; {@link #getMixins} adds the others from the {@link MixinVersions} seam. Mixin loads
  * a listed class before it asks {@link #shouldApplyMixin}, so a class that exists on one version only cannot be listed in
  * the file. Touches no Minecraft class: it runs before the game is loaded.
+ *
+ * <p>The client config {@code msm_runtime.client.mixins.json} needs no plugin (ADR 0158 D8): its one Mixin,
+ * {@code client.fog.FogRendererMixin}, is a version seam with a class of that name in every version's overlay (1.21.11's
+ * {@code setupFog} returns the fog's colour, 26.x's a {@code FogData}), so the file can list it on every version.
  */
 public final class MsmMixinPlugin implements IMixinConfigPlugin {
     @Override

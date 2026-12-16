@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "dev.mcsupermods.runtime.mixin",
   "plugin": "dev.mcsupermods.runtime.mixin.MsmMixinPlugin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_${java_release}",
   "mixins": [
     "AdvancementMixin",
     "AdvancementRewardsMixin",

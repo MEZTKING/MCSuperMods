@@ -9,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.mcsupermods.runtime.client.particle.ParticleLook.Animation;
 import dev.mcsupermods.runtime.client.particle.ParticleLook.Fade;
 import dev.mcsupermods.runtime.client.particle.ParticleLook.Spec;
-import java.lang.reflect.Proxy;
 import java.util.List;
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet;
+import java.util.function.Supplier;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import org.junit.jupiter.api.Test;
@@ -211,18 +211,8 @@ class ParticleLookTest {
                 .createParticle(null, null, 0, 0, 0, 0, 0, 0, RandomSource.create(1)));
     }
 
-    /**
-     * A sprite set before (or without) any pictures. A proxy rather than a class, because {@code SpriteSet} gains an
-     * abstract {@code size()} on 26.4 (snapshot-7 and the release, B1211) that the runtime never implements or calls.
-     */
-    private static FabricSpriteSet emptySprites() {
-        return (FabricSpriteSet) Proxy.newProxyInstance(FabricSpriteSet.class.getClassLoader(),
-                new Class<?>[] {FabricSpriteSet.class}, (proxy, method, args) -> switch (method.getName()) {
-                    case "getSprites" -> List.of();
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    case "equals" -> proxy == args[0];
-                    case "toString" -> "empty sprites";
-                    default -> method.getReturnType() == int.class ? 0 : null;
-                });
+    /** The frames of a sprite set before (or without) any pictures. */
+    private static Supplier<List<TextureAtlasSprite>> emptySprites() {
+        return List::of;
     }
 }

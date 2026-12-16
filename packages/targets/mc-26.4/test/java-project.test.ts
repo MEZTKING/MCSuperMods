@@ -134,11 +134,15 @@ describe('the 26.4 vanilla tables', () => {
   it('copies exactly the runtime overlay seams of the client batch and the fluid Mixin (C18, C19)', () => {
     expect(Object.keys(RUNTIME_CLIENT_SEAMS).sort()).toEqual([
       'client/HudRegistration.java',
+      'client/RenderCalls.java',
       'client/blockentity/BlockEntityRendererRegistration.java',
+      'client/blockentity/VersionedBlockEntityRenderer.java',
       'client/fluid/FluidFog.java',
+      'client/fog/FogRendererMixin.java',
       'client/screen/ScreenDraw.java',
       'client/screen/ScreenRegistration.java',
       'client/screen/VersionedContainerScreen.java',
+      'client/vanilla/VersionedMobRenderer.java',
       'registry/container/SlotFactory.java',
       'registry/machine/Fuels.java',
       'registry/screen/ScreenMenus.java',

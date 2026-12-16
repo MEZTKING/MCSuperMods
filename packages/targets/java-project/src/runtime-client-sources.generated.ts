@@ -17,6 +17,45 @@ export const RUNTIME_PACKAGE = 'dev.mcsupermods.runtime';
  * tool; ADR 0157 D5 as amended after B1340).
  */
 export const RUNTIME_CLIENT_SOURCES: Readonly<Record<string, string>> = {
+  'client/HudCanvas.java': `package dev.mcsupermods.runtime.client;
+
+import net.minecraft.client.gui.Font;
+import net.minecraft.resources.Identifier;
+
+/**
+ * What a HUD layer draws on (ADR 0089 D4, ADR 0158 D8): the same calls on every version, so the shared HUD and the
+ * portal overlay name no GUI class of one version. {@link HudRegistration} (the version seam) hands one to each layer
+ * it draws, over that version's own GUI graphics class. Positions are GUI pixels.
+ */
+public interface HudCanvas {
+    /** The GUI's width in GUI pixels. */
+    int width();
+
+    /** The GUI's height in GUI pixels. */
+    int height();
+
+    /** Fills the rectangle from {@code x0}, {@code y0} to {@code x1}, {@code y1} (exclusive) with the colour {@code argb}. */
+    void fill(int x0, int y0, int x1, int y1, int argb);
+
+    /** Draws {@code text} at {@code x}, {@code y} in the colour {@code argb}, with a shadow when {@code shadow}. */
+    void text(Font font, String text, int x, int y, int argb, boolean shadow);
+
+    /** Draws the GUI sprite {@code sprite} stretched to {@code width} by {@code height} at {@code x}, {@code y}. */
+    void sprite(Identifier sprite, int x, int y, int width, int height);
+
+    /**
+     * Draws the left {@code width} pixels of the GUI sprite {@code sprite} laid out at {@code fullWidth} by
+     * {@code height} (a bar's filled part) at {@code x}, {@code y}.
+     */
+    void spriteLeft(Identifier sprite, int fullWidth, int height, int x, int y, int width);
+
+    /**
+     * Draws the whole picture {@code texture} (the full texture id, {@code textures/...png}) stretched to {@code width}
+     * by {@code height} at {@code x}, {@code y}, multiplied by the ARGB colour {@code argb}.
+     */
+    void texture(Identifier texture, int x, int y, int width, int height, int argb);
+}
+`,
   'client/blockentity/BlockEntityClient.java': `package dev.mcsupermods.runtime.client.blockentity;
 
 import dev.mcsupermods.runtime.MsmRuntime;
@@ -70,6 +109,7 @@ public final class BlockEntityClient {
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.RenderCalls;
 import dev.mcsupermods.runtime.client.vanilla.GeoAnimationBaker;
 import dev.mcsupermods.runtime.client.vanilla.GeoModelBaker;
 import dev.mcsupermods.runtime.components.ClientComponents;
@@ -90,21 +130,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -137,7 +174,7 @@ import org.joml.Vector3f;
  *       draws.</li>
  * </ul>
  */
-public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity, MsmDisplayRenderer.State> {
+public final class MsmDisplayRenderer implements VersionedBlockEntityRenderer<BlockEntity, MsmDisplayRenderer.State> {
     /** How long a block first seen has been in its state, in ticks (about 14 hours): its animation is long under way. */
     private static final double LONG_AGO = 1_000_000.0;
 
@@ -336,7 +373,7 @@ public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity
         state.ticks = (level == null ? 0L : level.getGameTime()) + partialTick;
         state.turn = turn(blockState);
         // A solid block is dark inside; its model, drawn on or above it, takes the light above it (as the items take theirs).
-        state.modelLight = level != null && blockState.isSolidRender() ? LightCoordsUtil.getLightCoords(level, pos.above()) : state.lightCoords;
+        state.modelLight = level != null && blockState.isSolidRender() ? RenderCalls.lightAt(level, pos.above()) : state.lightCoords;
         extractItems(blockEntity, state, level, pos);
         extractAnimation(blockEntity, state, blockState);
     }
@@ -363,7 +400,7 @@ public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity
             state.itemPoses[i].set(state.turn).mul(DisplayPose.item(item, state.ticks));
             Vector3f at = state.turn.transformPosition(item.offset().get(0), item.offset().get(1), item.offset().get(2), new Vector3f());
             BlockPos lightAt = BlockPos.containing(pos.getX() + at.x, pos.getY() + at.y, pos.getZ() + at.z);
-            state.itemLight[i] = level == null || lightAt.equals(pos) ? state.modelLight : LightCoordsUtil.getLightCoords(level, lightAt);
+            state.itemLight[i] = level == null || lightAt.equals(pos) ? state.modelLight : RenderCalls.lightAt(level, lightAt);
         }
     }
 
@@ -441,12 +478,12 @@ public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity
     }
 
     @Override
-    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void draw(State state, PoseStack pose, SubmitNodeCollector collector) {
         if (model != null) {
             pose.pushPose();
             pose.mulPose(state.turn);
             pose.mulPose(DisplayPose.model());
-            collector.submitModel(model, state, pose, texture, state.modelLight, OverlayTexture.NO_OVERLAY, 0);
+            RenderCalls.submitModel(collector, model, state, pose, texture, state.modelLight, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
         }
         for (int i = 0; i < state.items.length; i++) {
@@ -469,6 +506,7 @@ public final class MsmDisplayRenderer implements BlockEntityRenderer<BlockEntity
   'client/emitter/EmitterClient.java': `package dev.mcsupermods.runtime.client.emitter;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.RenderCalls;
 import dev.mcsupermods.runtime.components.ClientComponents;
 import dev.mcsupermods.runtime.components.EntityComponents;
 import dev.mcsupermods.runtime.components.ItemComponents;
@@ -587,7 +625,7 @@ public final class EmitterClient {
         if (level == null || mc.isPaused()) {
             return;
         }
-        Vec3 camera = mc.gameRenderer.mainCamera().position();
+        Vec3 camera = RenderCalls.mainCamera(mc.gameRenderer).position();
         long time = level.getGameTime();
         List<Request> requests = new ArrayList<>();
         for (Entity entity : level.entitiesForRendering()) {
@@ -765,8 +803,8 @@ public final class EmitterClient {
                 return rope;
             }
             Vec3 d = rope.subtract(player.position());
-            float yaw = Minecraft.getInstance().player == player && !Minecraft.getInstance().gameRenderer.mainCamera().isDetached()
-                    ? player.getYRot() : player.yBodyRot;
+            Minecraft mc = Minecraft.getInstance();
+            float yaw = mc.player == player && !RenderCalls.mainCamera(mc.gameRenderer).isDetached() ? player.getYRot() : player.yBodyRot;
             double[] m = EmitterMath.mirror(d.x, d.y, d.z, yaw);
             return player.position().add(m[0], m[1], m[2]);
         }
@@ -1004,9 +1042,11 @@ public final class FluidFogTable {
         return Optional.ofNullable(table.get(fluid));
     }
 
-    /** Writes {@code fog} into vanilla's {@code data}: the colour, and the distances the definition gives. */
+    /**
+     * Writes the distances the definition gives into vanilla's {@code data} and counts the fog as applied; the colour is
+     * the fog Mixin's to write, since each version keeps it in its own place (ADR 0158 D8).
+     */
     public static void apply(Fog fog, FogData data) {
-        data.color.set(fog.red(), fog.green(), fog.blue(), 1f);
         fog.start().ifPresent(start -> data.environmentalStart = start);
         fog.end().ifPresent(end -> {
             data.environmentalEnd = end;
@@ -1019,50 +1059,6 @@ public final class FluidFogTable {
     /** How many times a fog was applied since start (client GameTests). */
     public static long applied() {
         return APPLIED.get();
-    }
-}
-`,
-  'client/fog/FogRendererMixin.java': `package dev.mcsupermods.runtime.client.fog;
-
-import dev.mcsupermods.runtime.client.fluid.FluidFog;
-import dev.mcsupermods.runtime.client.fluid.FluidFogTable;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.fog.FogData;
-import net.minecraft.client.renderer.fog.FogRenderer;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-/**
- * A project fluid's own fog (ADR 0142 D5 and D11 as amended after the spike B1000, CS10, CS11, CS22): at the return of
- * {@code FogRenderer.setupFog}, while the camera is inside a project fluid whose definition has {@code fog}, the
- * returned {@code FogData}'s colour and distances ({@code color}, {@code environmentalStart},
- * {@code environmentalEnd}, {@code skyEnd}, {@code cloudEnd}) become the definition's ({@link FluidFogTable}). Nothing
- * else is read or written; outside such a fluid the method's result is untouched.
- *
- * <p>Why a Mixin (DESIGN section 10 "Mixin policy"): Fabric API has no fog event or registry on either version (B1000
- * read every module); 26.3's fog environments are a private static list reachable only by reflection, 26.4's list is
- * immutable and its {@code FogType} a closed enum, so no fog of the project's own can be added through vanilla either.
- * {@code GameRenderer} uploads what {@code setupFog} returns on both versions, so changing the returned data is enough.
- * The handler takes no target arguments, so this one class matches 26.3's five-argument and 26.4's six-argument
- * method. Client only: the config {@code msm_runtime.client.mixins.json} is listed with {@code environment: client},
- * so a dedicated server loads none of it. This package holds nothing else (a class in a Mixin package cannot be
- * referenced): the helpers are {@link FluidFog} (the version seam) and {@link FluidFogTable} in {@code client/fluid/}.
- * Covered by {@code MsmFogClientGameTest} on both versions (the fog colour's pixels under a project fluid; it fails
- * without this Mixin).
- */
-@Mixin(FogRenderer.class)
-abstract class FogRendererMixin {
-    @Inject(method = "setupFog", at = @At("RETURN"))
-    private void msm$ownFluidFog(CallbackInfoReturnable<FogData> cir) {
-        FogData data = cir.getReturnValue();
-        if (data == null || FluidFogTable.isEmpty()) {
-            return;
-        }
-        FluidFog.cameraFluid(Minecraft.getInstance().gameRenderer.mainCamera())
-                .flatMap(FluidFogTable::fogFor)
-                .ifPresent(fog -> FluidFogTable.apply(fog, data));
     }
 }
 `,
@@ -1177,6 +1173,7 @@ public record HandChain(ModelPart bone, List<ModelPart> parts) {
   'client/portal/PortalClient.java': `package dev.mcsupermods.runtime.client.portal;
 
 import dev.mcsupermods.runtime.MsmRuntime;
+import dev.mcsupermods.runtime.client.HudCanvas;
 import dev.mcsupermods.runtime.client.HudRegistration;
 import dev.mcsupermods.runtime.components.ClientComponents;
 import dev.mcsupermods.runtime.registry.portal.PortalTravel;
@@ -1184,7 +1181,6 @@ import dev.mcsupermods.runtime.registry.types.MsmPortalBlock;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -1330,7 +1326,7 @@ public final class PortalClient {
     }
 
     /** The picture or the tint over the whole screen. */
-    private static void draw(GuiGraphicsExtractor graphics) {
+    private static void draw(HudCanvas graphics) {
         ClientComponents.PortalOverlay drawn = overlay;
         if (drawn == null || intensity <= 0f || (drawn.picture().isEmpty() && drawn.tint().isEmpty())) {
             return;
@@ -1340,11 +1336,11 @@ public final class PortalClient {
             return;
         }
         int argb = (alpha << 24) | (drawn.tint().orElse(0xFFFFFF) & 0xFFFFFF);
-        int width = graphics.guiWidth();
-        int height = graphics.guiHeight();
+        int width = graphics.width();
+        int height = graphics.height();
         if (drawn.picture().isPresent()) {
             Identifier texture = drawn.picture().get().withPath(p -> "textures/" + p + ".png");
-            HudRegistration.texture(graphics, texture, 0, 0, width, height, argb);
+            graphics.texture(texture, 0, 0, width, height, argb);
         } else {
             graphics.fill(0, 0, width, height, argb);
         }
@@ -2527,10 +2523,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -2564,7 +2558,7 @@ import net.minecraft.world.item.ItemStack;
  * mob's model with one warning. A variant's {@code scale} is the {@code minecraft:scale} attribute, which vanilla's
  * renderer already applies.
  */
-public class MsmVanillaRenderer extends MobRenderer<Mob, MsmVanillaRenderState, MsmVanillaModel> {
+public class MsmVanillaRenderer extends VersionedMobRenderer<Mob, MsmVanillaRenderState, MsmVanillaModel> {
     /** Problems already logged this game (resource reloads rebuild renderers and would repeat them). */
     private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
 
@@ -2911,10 +2905,10 @@ public class MsmVanillaRenderer extends MobRenderer<Mob, MsmVanillaRenderState, 
      * only, so the hand layer ({@code getParentModel()}) walks the same model that is drawn.
      */
     @Override
-    public void submit(MsmVanillaRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    protected void submitAround(MsmVanillaRenderState state, PoseStack poseStack, SubmitNodeCollector collector, Runnable vanilla) {
         this.model = modelFor(state);
         try {
-            super.submit(state, poseStack, collector, camera);
+            vanilla.run();
         } finally {
             this.model = base;
         }

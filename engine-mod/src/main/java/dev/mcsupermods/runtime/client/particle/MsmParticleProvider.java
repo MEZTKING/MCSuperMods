@@ -4,8 +4,7 @@ import dev.mcsupermods.runtime.MsmRuntime;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.fabricmc.fabric.api.client.particle.v1.FabricSpriteSet;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import java.util.function.Supplier;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -19,26 +18,21 @@ import net.minecraft.util.RandomSource;
  * {@link ParticleLook.Spec} and the frames Fabric loaded for it from the particle description (the sprite set is read
  * at each spawn, so a resource reload is seen). It never throws: a type with no frames (no description, or every
  * picture missing) or a particle that cannot be made gives {@code null}, which vanilla skips, and one warning per type
- * (limit K10). {@code MsmRuntimeClient} registers {@link #pending} for every project type through Fabric's
- * {@link ParticleProviderRegistry}.
+ * (limit K10). {@code MsmRuntimeClient} registers one for every project type through Fabric API
+ * ({@link ParticleProviders}, the version seam).
  */
 public final class MsmParticleProvider implements ParticleProvider<SimpleParticleType> {
     private static final Set<Identifier> WARNED = ConcurrentHashMap.newKeySet();
 
     private final Identifier id;
     private final ParticleLook.Spec spec;
-    private final FabricSpriteSet sprites;
+    private final Supplier<List<TextureAtlasSprite>> sprites;
 
-    public MsmParticleProvider(Identifier id, ParticleLook.Spec spec, FabricSpriteSet sprites) {
+    /** The provider of type {@code id}; {@code sprites} reads the type's frames Fabric loaded (null for none). */
+    public MsmParticleProvider(Identifier id, ParticleLook.Spec spec, Supplier<List<TextureAtlasSprite>> sprites) {
         this.id = id;
         this.spec = spec;
         this.sprites = sprites;
-    }
-
-    /** The pending provider to register for type {@code id}: Fabric hands it the type's sprite set. */
-    public static ParticleProviderRegistry.PendingParticleProvider<SimpleParticleType> pending(
-            Identifier id, ParticleLook.Spec spec) {
-        return sprites -> new MsmParticleProvider(id, spec, sprites);
     }
 
     @Override
@@ -53,7 +47,7 @@ public final class MsmParticleProvider implements ParticleProvider<SimpleParticl
             double zd,
             RandomSource random) {
         try {
-            List<TextureAtlasSprite> frames = sprites == null ? null : sprites.getSprites();
+            List<TextureAtlasSprite> frames = sprites == null ? null : sprites.get();
             if (frames == null || frames.isEmpty()) {
                 warnOnce("has no sprites (add its pictures and the description assets/"
                         + id.getNamespace() + "/particles/" + id.getPath() + ".json)");

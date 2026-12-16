@@ -5,10 +5,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -23,7 +21,7 @@ import net.minecraft.util.RandomSource;
  * <p>A static counter of particles made per type, {@link #created(Identifier)}, is kept for the client GameTest
  * (ADR 0081 D6 (c), B356).
  */
-public final class MsmParticle extends SingleQuadParticle {
+public final class MsmParticle extends VersionedQuadParticle {
     private static final Map<Identifier, AtomicInteger> CREATED = new ConcurrentHashMap<>();
 
     private final Identifier id;
@@ -95,8 +93,8 @@ public final class MsmParticle extends SingleQuadParticle {
     }
 
     @Override
-    protected int getLightCoords(float partial) {
-        return spec.emissive() ? LightCoordsUtil.FULL_BRIGHT : super.getLightCoords(partial);
+    protected boolean glows() {
+        return spec.emissive();
     }
 
     /** The particle type's id. */

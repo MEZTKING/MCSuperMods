@@ -128,10 +128,24 @@ const OWN_LOGGER = `    private static final String MOD_ID = "msm_test";
  * GameTest) and the provider its test accessor; both shared classes log through their own logger;
  * `ParticleSpecs` gains `Spec.parse` (the generated constants) and `spawn` (the runtime's
  * `EventRunner.spawnParticle`) and drops the start check (the generator checks options objects
- * instead); `AmbientParticles` holds the component as its own record.
+ * instead); `AmbientParticles` holds the component as its own record. The particle's light and the
+ * provider's sprites are version seams in the runtime (ADR 0158 D8, B1380): the 26.3 eject keeps
+ * their 26.3 forms inline (`VersionedQuadParticle` and `ParticleProviders` of the 26.3 overlay).
  */
 const DIFFERENCES: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
   ModParticle: [
+    [
+      'public final class ModParticle extends VersionedQuadParticle {',
+      'public final class ModParticle extends SingleQuadParticle {',
+    ],
+    [
+      `    protected boolean glows() {
+        return spec.emissive();
+    }`,
+      `    protected int getLightCoords(float partial) {
+        return spec.emissive() ? LightCoordsUtil.FULL_BRIGHT : super.getLightCoords(partial);
+    }`,
+    ],
     [
       `    private static final Map<Identifier, AtomicInteger> CREATED = new ConcurrentHashMap<>();
 `,
@@ -157,6 +171,33 @@ const DIFFERENCES: Readonly<Record<string, readonly (readonly [string, string])[
 `,
       `public final class ModParticleProvider implements ParticleProvider<SimpleParticleType> {
 ${OWN_LOGGER}`,
+    ],
+    [
+      '    private final Supplier<List<TextureAtlasSprite>> sprites;',
+      '    private final FabricSpriteSet sprites;',
+    ],
+    [
+      `    public ModParticleProvider(Identifier id, ParticleLook.Spec spec, Supplier<List<TextureAtlasSprite>> sprites) {
+        this.id = id;
+        this.spec = spec;
+        this.sprites = sprites;
+    }
+`,
+      `    public ModParticleProvider(Identifier id, ParticleLook.Spec spec, FabricSpriteSet sprites) {
+        this.id = id;
+        this.spec = spec;
+        this.sprites = sprites;
+    }
+
+    public static ParticleProviderRegistry.PendingParticleProvider<SimpleParticleType> pending(
+            Identifier id, ParticleLook.Spec spec) {
+        return sprites -> new ModParticleProvider(id, spec, sprites);
+    }
+`,
+    ],
+    [
+      'List<TextureAtlasSprite> frames = sprites == null ? null : sprites.get();',
+      'List<TextureAtlasSprite> frames = sprites == null ? null : sprites.getSprites();',
     ],
     [
       `    static boolean warned(Identifier id) {

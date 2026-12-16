@@ -14,19 +14,15 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
-import net.minecraft.client.color.block.BlockTintSource;
-import net.minecraft.client.renderer.block.FluidModel;
-import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;
 
 /**
- * Client side of project fluids (ADR 0099 D2 and its amendment): one {@code FluidModel.Unbaked} per fluid through
- * Fabric's {@code FluidRenderingRegistry} (the still and the flowing fluid on 26.3, the one fluid on 26.4), with the
- * still and flowing pictures, the optional overlay (drawn on glass and leaves beside the fluid) and the definition's
- * {@code tint} as a plain RGB {@code BlockTintSource} (no tint without it). A dedicated server never loads this class.
+ * Client side of project fluids (ADR 0099 D2 and its amendment): each fluid drawn through Fabric API
+ * ({@link FluidRendering}, the version seam; the still and the flowing fluid, the one fluid on 26.4), with the still
+ * and flowing pictures, the optional overlay (drawn on glass and leaves beside the fluid) and the definition's
+ * {@code tint} as a plain RGB colour (no tint without it). A dedicated server never loads this class.
  *
  * <p>The pictures are editor-only fields that lower to assets (ADR 0099 D1): the liquid block's model
  * {@code assets/<ns>/models/block/<path>.json} carries them as the texture variables {@code still}, {@code flowing} and
@@ -56,25 +52,12 @@ public final class FluidClient {
         for (MsmFluids.Entry entry : MsmFluids.registered()) {
             try {
                 Pictures pictures = pictures(entry);
-                BlockTintSource tint = entry.definition().tint().map(FluidClient::tint).orElse(null);
-                FluidModel.Unbaked model = new FluidModel.Unbaked(new Material(pictures.still()), new Material(pictures.flowing()),
-                        pictures.overlay() == null ? null : new Material(pictures.overlay()), tint);
-                // One fluid at a time: Fabric API's two-fluid register is gone for 26.4 (fabric-rendering-fluids-v1 7, B1211).
-                FluidRenderingRegistry.register(entry.fluids().still(), model);
-                if (entry.fluids().flowing() != entry.fluids().still()) {
-                    FluidRenderingRegistry.register(entry.fluids().flowing(), model);
-                }
+                FluidRendering.register(entry.fluids().still(), entry.fluids().flowing(), pictures, entry.definition().tint());
                 PICTURES.put(entry.id(), pictures);
             } catch (RuntimeException e) {
                 MsmRuntime.LOGGER.error("[{}] fluid {}: could not register its renderer", MsmRuntime.MOD_ID, entry.id(), e);
             }
         }
-    }
-
-    /** A tint that multiplies the pictures by the RGB colour {@code rgb} wherever the fluid is. */
-    static BlockTintSource tint(int rgb) {
-        int colour = rgb & 0xFFFFFF;
-        return state -> colour;
     }
 
     /** The pictures of a fluid: from its liquid block's model, else vanilla's (see the class comment). */

@@ -1,5 +1,6 @@
 package dev.mcsupermods.runtime.client.dev;
 
+import dev.mcsupermods.runtime.client.ClientCalls;
 import dev.mcsupermods.runtime.dev.DevFiles;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -10,7 +11,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -126,8 +126,7 @@ public final class DevWorldSettings {
 
     /** The level settings of a new test world in {@code worldFolder}. */
     public static LevelSettings levelSettings(String worldFolder) {
-        return new LevelSettings(levelName(worldFolder), GAME_TYPE, new LevelSettings.DifficultySettings(DIFFICULTY, HARDCORE, false),
-                ALLOW_COMMANDS, WorldDataConfiguration.DEFAULT);
+        return ClientCalls.levelSettings(levelName(worldFolder), GAME_TYPE, DIFFICULTY, HARDCORE, ALLOW_COMMANDS);
     }
 
     /** The world options of a new test world: the fixed seed, no structures, no bonus chest. */
@@ -142,9 +141,8 @@ public final class DevWorldSettings {
 
     /** The level settings of a new Play my game world in {@code worldFolder}. */
     public static LevelSettings gameLevelSettings(String worldFolder, GameWorld game) {
-        return new LevelSettings(levelName(worldFolder), game.gameType(),
-                new LevelSettings.DifficultySettings(game.difficulty(), GAME_HARDCORE, false), GAME_ALLOW_COMMANDS,
-                WorldDataConfiguration.DEFAULT);
+        return ClientCalls.levelSettings(levelName(worldFolder), game.gameType(), game.difficulty(), GAME_HARDCORE,
+                GAME_ALLOW_COMMANDS);
     }
 
     /** The world options of a new Play my game world: {@code seed} (random, from the caller), structures on, no bonus chest. */

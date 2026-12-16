@@ -284,7 +284,20 @@ describe('the 26.3 generator, batch 2 (B537)', () => {
       ['fluid/FluidMixing.java', [await read(`${fluid}/FluidMixing.java`)]],
       ['fluid/ModCauldronBlock.java', [await read(`${fluid}/MsmCauldronBlock.java`)]],
       ['fluid/FluidCauldrons.java', [await read(`${fluid}/MsmCauldrons.java`)]],
-      ['client/fluid/FluidRenderers.java', [await read('client/fluid/FluidClient.java')]],
+      [
+        'client/fluid/FluidRenderers.java',
+        // How a fluid is drawn is a version seam (ADR 0158 D8, B1380): 26.3's form with the client.
+        [
+          await read('client/fluid/FluidClient.java'),
+          await readFile(
+            join(
+              engine,
+              'src/mc/26.3/java/dev/mcsupermods/runtime/client/fluid/FluidRendering.java',
+            ),
+            'utf8',
+          ),
+        ],
+      ],
       ['ModVillagerTypes.java', [await read('registry/mob/VillagerTypes.java')]],
     ];
     for (const [path, runtimeSources] of pairs) {

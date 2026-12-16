@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
@@ -24,31 +25,19 @@ import net.minecraft.resources.Identifier;
  * The HUD seam, 26.4 (ADR 0089 D4, plan V10): Fabric's {@code HudElement} extends {@code Updatable} here, with
  * {@code update(DeltaTracker)} and {@code extractRenderState(GuiGraphicsExtractor)}, and sprites take a
  * {@code GuiPipeline}.
+ * Each layer draws on a {@link HudCanvas} over the version's GUI graphics (ADR 0158 D8).
  */
 public final class HudRegistration {
     private HudRegistration() {}
 
     /** Adds the HUD layer {@code id} before vanilla's chat; {@code draw} runs every frame the HUD is drawn. */
-    public static void register(Identifier id, Consumer<GuiGraphicsExtractor> draw) {
+    public static void register(Identifier id, Consumer<HudCanvas> draw) {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, id, new HudElement() {
             @Override
             public void extractRenderState(GuiGraphicsExtractor graphics) {
-                draw.accept(graphics);
+                draw.accept(new Canvas(graphics));
             }
         });
-    }
-
-    /** Draws the GUI sprite {@code sprite} stretched to {@code width} by {@code height} at {@code x}, {@code y}. */
-    public static void sprite(GuiGraphicsExtractor graphics, Identifier sprite, int x, int y, int width, int height) {
-        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height);
-    }
-
-    /**
-     * Draws the left {@code width} pixels of the GUI sprite {@code sprite} laid out at {@code fullWidth} by
-     * {@code height} (a bar's filled part) at {@code x}, {@code y}.
-     */
-    public static void spriteLeft(GuiGraphicsExtractor graphics, Identifier sprite, int fullWidth, int height, int x, int y, int width) {
-        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, fullWidth, height, 0, 0, x, y, width, height);
     }
 
     /**
@@ -57,7 +46,7 @@ public final class HudRegistration {
      * runs before vanilla's, {@code after} after it (even when it throws), then {@code draw} draws over it in the same
      * place in the HUD's order. Called once at client init.
      */
-    public static void wrapCameraOverlays(Runnable before, Runnable after, Consumer<GuiGraphicsExtractor> draw) {
+    public static void wrapCameraOverlays(Runnable before, Runnable after, Consumer<HudCanvas> draw) {
         HudElementRegistry.replaceElement(VanillaHudElements.MISC_OVERLAYS, vanilla -> new HudElement() {
             @Override
             public void update(DeltaTracker delta) {
@@ -72,17 +61,98 @@ public final class HudRegistration {
                 } finally {
                     after.run();
                 }
-                draw.accept(graphics);
+                draw.accept(new Canvas(graphics));
             }
         });
     }
 
-    /**
-     * Draws the whole picture {@code texture} (the full texture id, {@code textures/...png}) stretched to {@code width}
-     * by {@code height} at {@code x}, {@code y}, multiplied by the ARGB colour {@code argb}.
-     */
-    public static void texture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height, int argb) {
-        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, width, height, width, height, argb);
+    /** {@link HudCanvas} over this version's {@code GuiGraphicsExtractor}. */
+    private record Canvas(GuiGraphicsExtractor graphics) implements HudCanvas {
+        @Override
+        public int width() {
+            return graphics.guiWidth();
+        }
+
+        @Override
+        public int height() {
+            return graphics.guiHeight();
+        }
+
+        @Override
+        public void fill(int x0, int y0, int x1, int y1, int argb) {
+            graphics.fill(x0, y0, x1, y1, argb);
+        }
+
+        @Override
+        public void text(Font font, String text, int x, int y, int argb, boolean shadow) {
+            graphics.text(font, text, x, y, argb, shadow);
+        }
+
+        @Override
+        public void sprite(Identifier sprite, int x, int y, int width, int height) {
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, width, height);
+        }
+
+        @Override
+        public void spriteLeft(Identifier sprite, int fullWidth, int height, int x, int y, int width) {
+            graphics.blitSprite(GuiPipeline.TEXTURED, sprite, fullWidth, height, 0, 0, x, y, width, height);
+        }
+
+        @Override
+        public void texture(Identifier texture, int x, int y, int width, int height, int argb) {
+            graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, width, height, width, height, argb);
+        }
+    }
+}
+`,
+  'client/RenderCalls.java': `package dev.mcsupermods.runtime.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Camera;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.Level;
+import org.joml.Quaternionfc;
+
+/**
+ * Version seam (ADR 0038 D2, ADR 0158 D8): the drawing calls that differ between versions, for the shared renderers
+ * (block displays, vehicles, emitters). 26.x: the main camera is {@code GameRenderer.mainCamera()}, light
+ * comes from {@code LightCoordsUtil}, a model is submitted with its texture or render type in seven arguments, and a
+ * pose turns with {@code rotate}.
+ */
+public final class RenderCalls {
+    private RenderCalls() {}
+
+    /** The camera the game draws the world from. */
+    public static Camera mainCamera(GameRenderer renderer) {
+        return renderer.mainCamera();
+    }
+
+    /** The packed light (block and sky) at {@code pos} in {@code level}, as vanilla lights a block there. */
+    public static int lightAt(Level level, BlockPos pos) {
+        return LightCoordsUtil.getLightCoords(level, pos);
+    }
+
+    /** Submits {@code model} posed by {@code state}, drawn with the picture {@code texture} (the full texture id). */
+    public static <S> void submitModel(SubmitNodeCollector collector, Model<? super S> model, S state, PoseStack pose,
+            Identifier texture, int light, int overlay, int outline) {
+        collector.submitModel(model, state, pose, texture, light, overlay, outline);
+    }
+
+    /** Submits {@code model} posed by {@code state}, drawn with the render type {@code type}. */
+    public static <S> void submitModel(SubmitNodeCollector collector, Model<? super S> model, S state, PoseStack pose,
+            RenderType type, int light, int overlay, int outline) {
+        collector.submitModel(model, state, pose, type, light, overlay, outline);
+    }
+
+    /** Turns {@code pose} by {@code rotation}. */
+    public static void rotate(PoseStack pose, Quaternionfc rotation) {
+        pose.rotate(rotation);
     }
 }
 `,
@@ -112,6 +182,31 @@ public final class BlockEntityRendererRegistration {
             BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> provider) {
         BlockEntityRenderers.register((WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, type, provider);
     }
+}
+`,
+  'client/blockentity/VersionedBlockEntityRenderer.java': `package dev.mcsupermods.runtime.client.blockentity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+/**
+ * Version seam (ADR 0038 D2, ADR 0158 D8): vanilla's {@code BlockEntityRenderer} with its {@code submit}, whose camera
+ * argument's class moved between versions, handed to {@link #draw} without it, so the shared {@link MsmDisplayRenderer}
+ * names no camera class. 26.x: the camera's state is {@code client.renderer.state.level.CameraRenderState}.
+ */
+public interface VersionedBlockEntityRenderer<T extends BlockEntity, S extends BlockEntityRenderState>
+        extends BlockEntityRenderer<T, S> {
+    @Override
+    default void submit(S state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        draw(state, pose, collector);
+    }
+
+    /** Submits what {@code state} draws. */
+    void draw(S state, PoseStack pose, SubmitNodeCollector collector);
 }
 `,
   'client/fluid/FluidFog.java': `package dev.mcsupermods.runtime.client.fluid;
@@ -146,6 +241,57 @@ public final class FluidFog {
             return Optional.empty();
         }
         return Optional.of(state.getType());
+    }
+}
+`,
+  'client/fog/FogRendererMixin.java': `package dev.mcsupermods.runtime.client.fog;
+
+import dev.mcsupermods.runtime.client.fluid.FluidFog;
+import dev.mcsupermods.runtime.client.fluid.FluidFogTable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.fog.FogData;
+import net.minecraft.client.renderer.fog.FogRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * A project fluid's own fog (ADR 0142 D5 and D11 as amended after the spike B1000, CS10, CS11, CS22): at the return of
+ * {@code FogRenderer.setupFog}, while the camera is inside a project fluid whose definition has {@code fog}, the
+ * returned {@code FogData}'s colour and distances ({@code color}, {@code environmentalStart},
+ * {@code environmentalEnd}, {@code skyEnd}, {@code cloudEnd}) become the definition's ({@link FluidFogTable}). Nothing
+ * else is read or written; outside such a fluid the method's result is untouched.
+ *
+ * <p>Why a Mixin (DESIGN section 10 "Mixin policy"): Fabric API has no fog event or registry on either version (B1000
+ * read every module); 26.3's fog environments are a private static list reachable only by reflection, 26.4's list is
+ * immutable and its {@code FogType} a closed enum, so no fog of the project's own can be added through vanilla either.
+ * {@code GameRenderer} uploads what {@code setupFog} returns on both versions, so changing the returned data is enough.
+ * The handler takes no target arguments, so this one class matches 26.3's five-argument and 26.4's six-argument
+ * method. Client only: the config {@code msm_runtime.client.mixins.json} is listed with {@code environment: client},
+ * so a dedicated server loads none of it. This package holds nothing else (a class in a Mixin package cannot be
+ * referenced): the helpers are {@link FluidFog} (the version seam) and {@link FluidFogTable} in {@code client/fluid/}.
+ * Covered by {@code MsmFogClientGameTest} on both versions (the fog colour's pixels under a project fluid; it fails
+ * without this Mixin).
+ *
+ * <p>A version seam since ADR 0158 D8: 1.21.11's {@code setupFog} returns the colour, not a {@code FogData}, so each
+ * version's overlay has its own {@code FogRendererMixin} under the one name the client Mixin config lists. 26.3 and 26.4
+ * share this file.
+ */
+@Mixin(FogRenderer.class)
+abstract class FogRendererMixin {
+    @Inject(method = "setupFog", at = @At("RETURN"))
+    private void msm$ownFluidFog(CallbackInfoReturnable<FogData> cir) {
+        FogData data = cir.getReturnValue();
+        if (data == null || FluidFogTable.isEmpty()) {
+            return;
+        }
+        FluidFog.cameraFluid(Minecraft.getInstance().gameRenderer.mainCamera())
+                .flatMap(FluidFogTable::fogFor)
+                .ifPresent(fog -> {
+                    data.color.set(fog.red(), fog.green(), fog.blue(), 1f);
+                    FluidFogTable.apply(fog, data);
+                });
     }
 }
 `,
@@ -305,6 +451,40 @@ public abstract class VersionedContainerScreen<M extends AbstractContainerMenu> 
 
     /** The side of a slot's item area in GUI pixels. */
     private static final int ITEM_SIZE = 16;
+}
+`,
+  'client/vanilla/VersionedMobRenderer.java': `package dev.mcsupermods.runtime.client.vanilla;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.entity.Mob;
+
+/**
+ * Version seam (ADR 0038 D2, ADR 0158 D8): vanilla's {@code MobRenderer} with its {@code submit}, whose camera
+ * argument's class moved between versions, handed to {@link #submitAround} without it, so the shared
+ * {@link MsmVanillaRenderer} names no camera class. 26.x: the camera's state is
+ * {@code client.renderer.state.level.CameraRenderState}.
+ */
+public abstract class VersionedMobRenderer<T extends Mob, S extends LivingEntityRenderState,
+        M extends EntityModel<? super S>> extends MobRenderer<T, S, M> {
+    protected VersionedMobRenderer(EntityRendererProvider.Context context, M model, float shadowRadius) {
+        super(context, model, shadowRadius);
+    }
+
+    @Override
+    public void submit(S state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        submitAround(state, poseStack, collector, () -> super.submit(state, poseStack, collector, camera));
+    }
+
+    /** Submits {@code state}: {@code vanilla} runs {@code MobRenderer}'s own submit, as a call to super. */
+    protected void submitAround(S state, PoseStack poseStack, SubmitNodeCollector collector, Runnable vanilla) {
+        vanilla.run();
+    }
 }
 `,
   'registry/container/SlotFactory.java': `package dev.mcsupermods.runtime.registry.container;
