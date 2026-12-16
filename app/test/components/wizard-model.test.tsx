@@ -223,15 +223,29 @@ describe('wizard model', () => {
     expect(targetLabel(release)).toBe(`Minecraft ${release.mcVersion}`);
   });
 
-  it('says what each version does not have yet, from its facts (ADR 0149 D5)', () => {
+  it('says what each version does not have yet, from its facts (ADR 0149 D5, ADR 0158 D9)', () => {
     for (const target of builtIn) {
       const hooks = full(target.id);
       const java = hooks?.loadJavaProject !== undefined || hooks?.javaProject !== undefined;
-      expect(notYetLines(target, full), target.id).toEqual([
-        ...(target.paper === undefined ? ['Paper server plugins: not yet for this version'] : []),
-        ...(java ? [] : ['Export as a Java project: not yet for this version']),
-        ...(target.geckolib === undefined ? ['GeckoLib models: not yet for this version'] : []),
-      ]);
+      const line = (thing: string): string =>
+        target.support === 'older'
+          ? `${thing}: not on this older version`
+          : `${thing}: not yet for this version`;
+      expect(notYetLines(target, full), target.id).toEqual(
+        [
+          target.fabric === undefined && 'Fabric mods',
+          target.paper === undefined && 'Paper server plugins',
+          !java && 'Export as a Java project',
+          target.geckolib === undefined && 'GeckoLib models',
+          hooks?.loadBedrockAddonFacts === undefined && 'Export for Bedrock',
+          (target.redstone === undefined || hooks?.loadPreviewFacts === undefined) &&
+            "Try it's measured blocks and redstone",
+          hooks?.loadBuildingFacts === undefined && 'Put a building in my world',
+          target.worldgen?.designer === undefined && 'The World designer',
+        ]
+          .filter((thing): thing is string => thing !== false)
+          .map(line),
+      );
     }
     // The version new mods start on has a Java project (B1342) and GeckoLib (B1219) but no Paper
     // yet; another version has them all.
@@ -248,5 +262,51 @@ describe('wizard model', () => {
     expect(notYetLines(snapshot, full)).toContain(
       'Export as a Java project: not yet for this version',
     );
+  });
+
+  it('reads the building and Bedrock lines from the measured facts the window has', () => {
+    // The window's bundle leaves both hooks out; `placeTemplate` stands for them there.
+    for (const target of builtIn) {
+      const hooks = full(target.id);
+      const measured = target.placeTemplate !== undefined;
+      expect(hooks?.loadBuildingFacts !== undefined, target.id).toBe(measured);
+      expect(hooks?.loadBedrockAddonFacts !== undefined, target.id).toBe(measured);
+    }
+  });
+
+  it('labels and words an older version, and never preselects it (ADR 0158 D3, D9)', () => {
+    // A made-up older version from the default's facts, with what an older one leaves out gone.
+    const start = builtIn.find((target) => target.id === defaultTargetId) as TargetFacts;
+    const {
+      fabric: _fabric,
+      geckolib: _geckolib,
+      placeTemplate: _placeTemplate,
+      redstone: _redstone,
+      ...kept
+    } = start;
+    const older: TargetFacts = {
+      ...kept,
+      id: 'mc-1.90.1',
+      mcVersion: '1.90.1',
+      support: 'older',
+      worldgen: { ...start.worldgen, designer: undefined },
+    } as unknown as TargetFacts;
+    expect(targetLabel(older)).toBe('Minecraft 1.90.1 (older version)');
+    expect(targetLabel(start)).toBe(`Minecraft ${start.mcVersion}`);
+    expect(notYetLines(older)).toEqual([
+      'Fabric mods: not on this older version',
+      'Paper server plugins: not on this older version',
+      'Export as a Java project: not on this older version',
+      'GeckoLib models: not on this older version',
+      'Export for Bedrock: not on this older version',
+      "Try it's measured blocks and redstone: not on this older version",
+      'Put a building in my world: not on this older version',
+      'The World designer: not on this older version',
+    ]);
+    // The default's lines are unchanged by the older words.
+    expect(notYetLines(start, full)).toEqual(['Paper server plugins: not yet for this version']);
+    // An older version sorts last and is never the one preselected.
+    expect(pickTargetId([older, start], 'mc-unknown')).toBe(start.id);
+    expect(pickTargetId([older, start], older.id)).toBe(older.id);
   });
 });

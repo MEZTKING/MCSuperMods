@@ -172,4 +172,86 @@ describe('NewProjectDialog with targets and wizards', () => {
     await user.click(screen.getByTestId('new-project-dialog-submit'));
     expect(onSubmit).toHaveBeenCalledExactlyOnceWith(ore);
   });
+
+  it('loads an older version when it is chosen, then says what it leaves out (ADR 0158 A2, D9)', async () => {
+    const current = builtIn.filter((target) => target.support !== 'older');
+    const start = current.find((target) => target.id === defaultTargetId) as TargetFacts;
+    const older = {
+      ...start,
+      id: 'mc-1.90.1',
+      mcVersion: '1.90.1',
+      support: 'older',
+      fabric: undefined,
+    } as unknown as TargetFacts;
+    let answer: (facts: TargetFacts | undefined) => void = () => undefined;
+    const loadTarget = vi.fn(
+      () =>
+        new Promise<TargetFacts | undefined>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    const onCreate = vi.fn<(request: NewProjectRequest) => void>();
+    render(
+      <NewProjectDialog
+        starters={[fakeStarter]}
+        targets={current}
+        choices={[
+          ...current,
+          { id: older.id, mcVersion: '1.90.1', channel: 'release', support: 'older' },
+        ]}
+        loadTarget={loadTarget}
+        defaultTargetId={defaultTargetId}
+        onCreate={onCreate}
+        onCancel={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('starter-test_starter'));
+    const select = screen.getByTestId('new-project-target') as HTMLSelectElement;
+    // Listed last, by its identity, before anything loads.
+    expect([...select.options].at(-1)?.textContent).toBe('Minecraft 1.90.1 (older version)');
+    expect(loadTarget).not.toHaveBeenCalled();
+    await user.selectOptions(select, older.id);
+    expect(loadTarget).toHaveBeenCalledExactlyOnceWith(older.id);
+    expect(screen.getByTestId('new-project-target-note').textContent).toBe(
+      'Loading Minecraft 1.90.1 (older version)…',
+    );
+    expect((screen.getByTestId('new-project-dialog-submit') as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+    answer(older);
+    await screen.findByText('Fabric mods: not on this older version');
+    expect(screen.queryByTestId('new-project-target-note')).toBeNull();
+    expect(
+      [...screen.getByTestId('new-project-target-not-yet').querySelectorAll('li')].map(
+        (line) => line.textContent,
+      ),
+    ).toEqual(notYetLines(older));
+    await user.click(screen.getByTestId('new-project-dialog-submit'));
+    expect(onCreate.mock.calls[0]?.[0].targetId).toBe(older.id);
+  });
+
+  it('says in words when an older version cannot be loaded, and keeps the version before', async () => {
+    const current = builtIn.filter((target) => target.support !== 'older');
+    const loadTarget = vi.fn(() => Promise.reject(new Error('the file is missing')));
+    render(
+      <NewProjectDialog
+        starters={[fakeStarter]}
+        targets={current}
+        choices={[{ id: 'mc-1.90.1', mcVersion: '1.90.1', channel: 'release', support: 'older' }]}
+        loadTarget={loadTarget}
+        defaultTargetId={defaultTargetId}
+        onCreate={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('starter-test_starter'));
+    const select = screen.getByTestId('new-project-target') as HTMLSelectElement;
+    await user.selectOptions(select, 'mc-1.90.1');
+    expect((await screen.findByTestId('new-project-target-note')).textContent).toBe(
+      'Minecraft 1.90.1 (older version) could not be loaded: the file is missing. Choose another version.',
+    );
+    expect(select.value).toBe(defaultTargetId);
+  });
 });

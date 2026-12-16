@@ -1825,6 +1825,14 @@
       "reason": "B825 (ADR 0136 D15): the move to a newer Minecraft is found by the words people use for it (update, upgrade, new version, port, move back); a version number is checked apart, from the targets, in move-words.test.ts."
     },
     {
+      "q": "older minecraft version",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:newProjectFromStarter",
+      "top3": ["command:upgradeTarget"],
+      "reason": "B1379 (ADR 0158 D3, D9): an older Minecraft version is chosen where a mod starts from a starter, in New project from starter…'s version picker, which lists it as \"(older version)\" with what it leaves out; moving a mod there is B1396's query."
+    },
+    {
       "q": "move back to an older minecraft",
       "class": "plain",
       "mode": "easy",

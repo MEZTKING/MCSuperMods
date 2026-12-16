@@ -35,7 +35,6 @@ import { Button } from './ui/Button';
 import { CardGrid } from './ui/CardGrid';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
 import { cardsWidth } from './ui/layout';
-import { MoreOptions } from './ui/MoreOptions';
 import { choiceClass, coverInputClass, dialogCards, useWindowWidth } from './wizard/choice';
 import LookPicture from './wizard/LookPicture';
 import { StarterWizard, TargetSelect } from './wizard/StarterWizard';
@@ -46,6 +45,8 @@ import {
   hasParameters,
   pickTargetId,
   type RawValues,
+  type TargetChoice,
+  targetLabel,
   targetsFor,
   toValues,
   wizardSteps,
@@ -75,6 +76,14 @@ export interface NewProjectDialogProps {
    * targets the dialog shows no target select. Default none.
    */
   targets?: readonly TargetFacts[];
+  /**
+   * Every version a new project can use, loaded or not (`targetChoices` of `@msm/targets`): one
+   * not among {@link targets} (an older version, ADR 0158 A2) is listed too, and choosing it
+   * calls {@link loadTarget} before its lines are said.
+   */
+  choices?: readonly TargetChoice[];
+  /** Loads a version's facts on first use (`session.loadTarget`); rejects when it cannot. */
+  loadTarget?(targetId: string): Promise<TargetFacts | undefined>;
   /** The target preselected in the select (never a snapshot by policy); default the first release target. */
   defaultTargetId?: string;
   onCancel(): void;
@@ -177,7 +186,46 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
   const starter = selected?.starter ?? null;
   const wizard = hasParameters(starter);
   const values = valuesByStarter[selectedId] ?? defaultRawValues(starter?.parameters);
-  const offered = targetsFor(starter, targets);
+  // Versions loaded here (an older one chosen in this dialog), and the line while one loads.
+  const [loaded, setLoaded] = useState<readonly TargetFacts[]>([]);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [targetNote, setTargetNote] = useState<string | null>(null);
+  const known = [...targets, ...loaded.filter((one) => !targets.some((t) => t.id === one.id))];
+  const offered = targetsFor(starter, known);
+  const pending = (props.choices ?? []).filter((choice) => !known.some((t) => t.id === choice.id));
+  const chooseTarget = (id: string): void => {
+    const choice = pending.find((entry) => entry.id === id);
+    const load = props.loadTarget;
+    if (choice === undefined || load === undefined) {
+      setTargetNote(null);
+      setTargetId(id);
+      return;
+    }
+    const label = targetLabel(choice);
+    const before = targetId;
+    setTargetId(id);
+    setLoadingId(id);
+    setTargetNote(`Loading ${label}…`);
+    load(id).then(
+      (facts) => {
+        setLoadingId(null);
+        if (facts === undefined) throw new Error('MCSuperMods does not know this version');
+        setLoaded((all) => [...all, facts]);
+        setTargetNote(
+          starter === null || targetsFor(starter, [facts]).length > 0
+            ? null
+            : `“${starter.title}” cannot be made for ${label}. Choose another version.`,
+        );
+      },
+      (error: unknown) => {
+        setLoadingId(null);
+        setTargetId(before);
+        setTargetNote(
+          `${label} could not be loaded: ${error instanceof Error ? error.message : String(error)}. Choose another version.`,
+        );
+      },
+    );
+  };
   const hintId = useId();
   const total = 1 + wizardSteps(starter?.parameters).length + (wizard ? 1 : 0);
 
@@ -198,10 +246,11 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
   }, [startWith]);
 
   const create = (): void => {
+    if (loadingId !== null) return;
     const request: NewProjectRequest = {
       starterId: starter?.id ?? null,
       folder: null,
-      targetId: pickTargetId(offered, targetId),
+      targetId: pickTargetId([...offered, ...pending], targetId),
       values: toValues(starter?.parameters, values),
     };
     if (props.onCreate !== undefined) props.onCreate(request);
@@ -255,9 +304,12 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
           {stage === 'wizard' && starter !== null && wizard ? (
             <StarterWizard
               starter={starter}
-              targets={targets}
+              targets={known}
+              choices={pending}
               targetId={targetId}
-              onTargetChange={setTargetId}
+              onTargetChange={chooseTarget}
+              targetNote={targetNote}
+              busy={loadingId !== null}
               values={values}
               onValuesChange={(next) =>
                 setValuesByStarter((all) => ({ ...all, [selectedId]: next }))
@@ -345,8 +397,10 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                 {!wizard && (
                   <TargetSelect
                     targets={offered}
-                    targetId={pickTargetId(offered, targetId)}
-                    onChange={setTargetId}
+                    choices={pending}
+                    targetId={pickTargetId([...offered, ...pending], targetId)}
+                    onChange={chooseTarget}
+                    note={targetNote}
                   />
                 )}
                 {props.onOpenCreator !== undefined && (
@@ -365,7 +419,11 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                       Next
                     </Button>
                   ) : (
-                    <Button type="submit" data-testid="new-project-dialog-submit">
+                    <Button
+                      type="submit"
+                      data-testid="new-project-dialog-submit"
+                      disabled={loadingId !== null}
+                    >
                       {CREATE_STEP_TITLE}
                     </Button>
                   )}
@@ -445,165 +503,11 @@ function StarterCard(props: { option: StarterOption; checked: boolean; onChoose(
   );
 }
 
-// Very easy: a name only (ADR 0083 D6) -----------------------------------------------------
-
-/** The characters a folder name cannot hold on Windows, macOS or Linux, and control characters. */
-// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what it rejects.
-const BAD_FOLDER_CHARACTERS = /[<>:"/\\|?*\u0000-\u001f]/;
-
-/** Why `name` cannot be a mod's folder name, or `null` when it can. */
-export function modNameError(name: string): string | null {
-  const trimmed = name.trim();
-  if (trimmed === '') return 'Type a name for your mod.';
-  if (trimmed.length > 60) return 'Use a shorter name (at most 60 letters).';
-  if (BAD_FOLDER_CHARACTERS.test(trimmed)) {
-    return 'Leave out these characters: < > : " / \\ | ? *';
-  }
-  if (/^\.+$/.test(trimmed) || trimmed.endsWith('.')) return 'Do not end the name with a dot.';
-  return null;
-}
-
-/** The folder a mod named `name` goes in: `<parent>/<name>`, with the parent's separator. */
-export function modFolder(parent: string, name: string): string {
-  const separator = parent.includes('\\') && !parent.includes('/') ? '\\' : '/';
-  const base = parent.endsWith(separator) ? parent.slice(0, -1) : parent;
-  return `${base}${separator}${name.trim()}`;
-}
-
-/** Props of {@link NewModDialog}. */
-export interface NewModDialogProps {
-  /** Where new mods go (`<Documents>/MCSuperMods`, or the last folder used). */
-  parent: string;
-  /** The name to start with (a showcase card's, "Elm Mod"); default empty. */
-  initialName?: string;
-  /** Asks for another parent folder; resolves with it, or `null` when cancelled. */
-  onChangeFolder?(): Promise<string | null>;
-  /**
-   * More options' **Use a folder of my own…** (ADR 0130 D3): a blank mod in an empty folder the
-   * user picks, named after the folder. Hidden when absent.
-   */
-  onChooseFolder?(): void;
-  onCancel(): void;
-  /** Creates the mod in `folder`; rejects or resolves with an error message to show. */
-  onCreate(folder: string, name: string): Promise<string | null>;
-}
-
-/**
- * "New" (ADR 0083 D6, ADR 0130 D5): asks only for a name and creates the mod in
- * `<parent>/<name>`, with a "Change folder" link. The namespace comes from the name, the target
- * is the default one. Its More options offers a folder of the user's own instead.
- */
-export function NewModDialog(props: NewModDialogProps) {
-  const [name, setName] = useState(props.initialName ?? '');
-  const [parent, setParent] = useState(props.parent);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const nameId = useId();
-
-  const submit = (event: FormEvent): void => {
-    event.preventDefault();
-    const problem = modNameError(name);
-    if (problem !== null) {
-      setError(problem);
-      return;
-    }
-    setBusy(true);
-    props.onCreate(modFolder(parent, name), name.trim()).then(
-      (message) => {
-        setBusy(false);
-        setError(message);
-      },
-      (failure: unknown) => {
-        setBusy(false);
-        setError(failure instanceof Error ? failure.message : String(failure));
-      },
-    );
-  };
-
-  return (
-    <DialogRoot
-      open
-      onOpenChange={(open) => {
-        if (!open) props.onCancel();
-      }}
-    >
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/40" />
-        <DialogContent
-          aria-describedby={undefined}
-          data-testid="new-mod-dialog"
-          className="fixed top-1/2 left-1/2 z-50 w-[min(90vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-md border border-border bg-panel p-4 text-text shadow-lg"
-        >
-          <form onSubmit={submit} className="flex flex-col gap-2">
-            <Dialog.Title className="font-semibold text-base">Start a new mod</Dialog.Title>
-            <label htmlFor={nameId} className="text-sm">
-              What is your mod called?
-            </label>
-            <input
-              id={nameId}
-              data-testid="new-mod-name"
-              className="rounded border border-border bg-bg px-2 py-1"
-              placeholder="Ruby mod"
-              // biome-ignore lint/a11y/noAutofocus: the dialog asks one thing; typing starts at once.
-              autoFocus
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                setError(null);
-              }}
-            />
-            <p className="text-muted text-xs" data-testid="new-mod-folder">
-              It is saved in {name.trim() === '' ? parent : modFolder(parent, name)}
-            </p>
-            {props.onChangeFolder !== undefined && (
-              <button
-                type="button"
-                data-testid="new-mod-change-folder"
-                className="self-start cursor-pointer text-accent text-xs underline-offset-2 hover:underline"
-                onClick={() => {
-                  props.onChangeFolder?.().then(
-                    (picked) => {
-                      if (picked !== null) setParent(picked);
-                    },
-                    () => undefined,
-                  );
-                }}
-              >
-                Change folder
-              </button>
-            )}
-            {props.onChooseFolder !== undefined && (
-              <MoreOptions storageKey="new-mod">
-                <button
-                  type="button"
-                  data-testid="new-mod-choose-folder"
-                  className="self-start cursor-pointer text-accent text-xs underline-offset-2 hover:underline"
-                  onClick={props.onChooseFolder}
-                >
-                  Use a folder of my own…
-                </button>
-                <p className="text-muted text-xs">
-                  Pick an empty folder; the mod is named after it, and so are the names Minecraft
-                  uses inside.
-                </p>
-              </MoreOptions>
-            )}
-            {error !== null && (
-              <p role="alert" className="text-error text-sm" data-testid="new-mod-error">
-                {error}
-              </p>
-            )}
-            <div className="mt-1 flex gap-1.5">
-              <Button type="submit" disabled={busy} data-testid="new-mod-dialog-submit">
-                Start
-              </Button>
-              <Dialog.Close asChild>
-                <Button>Cancel</Button>
-              </Dialog.Close>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog.Portal>
-    </DialogRoot>
-  );
-}
+// Very easy's name-only dialog lives in its own module (`NewModDialog.tsx`, B1379), so the window's
+// first paint holds it without this dialog, which loads on first use.
+export {
+  modFolder,
+  modNameError,
+  NewModDialog,
+  type NewModDialogProps,
+} from './NewModDialog';

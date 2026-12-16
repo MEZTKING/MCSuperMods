@@ -277,7 +277,7 @@ describe('B1193: no field lost with every More options open', () => {
       );
       return;
     }
-    const before = BEFORE[`${entry.studio}@${entry.target}`] ?? [];
+    const before = beforeOf(entry.studio, entry.bundle);
     expect(before.length).toBeGreaterThan(0);
     const lost = before
       .map((field) => RENAMED[field] ?? field)
@@ -343,6 +343,30 @@ const RENAMED: Readonly<Record<string, string>> = {
 };
 
 /** The fields each case showed before the split, every More options open (the base commit). */
+/**
+ * The record of `studio` on `bundle`'s version. An older version (ADR 0158) had no Studios before
+ * the split: its record is the oldest current version's, less the fields its own schema does not
+ * have (ADR 0158 D5: the dimension type's clock and two light attributes came after 1.21.11).
+ */
+function beforeOf(studio: string, bundle: TargetBundle): readonly string[] {
+  const own = BEFORE[`${studio}@${bundle.target.mcVersion}`];
+  if (own !== undefined || bundle.target.support !== 'older') return own ?? [];
+  const current = builtInTargets.filter((one) => one.target.support !== 'older').at(-1);
+  const record = BEFORE[`${studio}@${current?.target.mcVersion}`] ?? [];
+  return record.filter((field) => !OLDER_LEFT_OUT.includes(field));
+}
+
+/** The fields of the 26.x dimension type that an older version's schema does not have. */
+const OLDER_LEFT_OUT: readonly string[] = [
+  'id:dimension-attr-ambient_light_color',
+  'id:dimension-attr-block_light_tint',
+  'id:dimension-default_clock',
+  'id:dimension-default_clock-plain',
+  'label:Ambient light colour',
+  'label:Block light tint',
+  'label:Clock',
+];
+
 const BEFORE: Readonly<Record<string, readonly string[]>> = {
   'Biome@26.3': [
     'id:biome-carvers',

@@ -1,5 +1,5 @@
 import type { Plugin } from '@msm/plugin-api';
-import { builtInTargets } from '@msm/targets';
+import { builtInTargets, loadTarget, targetChoices } from '@msm/targets';
 import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
@@ -51,6 +51,9 @@ function start(root: HTMLElement): void {
     {
       plugins: builtInPlugins,
       targets: builtInTargets,
+      // An older version loads on first use (ADR 0158 A2): the picker lists every one.
+      targetChoices,
+      loadTarget,
       mcfunction: mcfunctionCheckerFromPlatform(msm.mcfunction, () => session.target.id),
       // Scripts are transpiled and checked by TypeScript in main (ADRs 0031 and 0032).
       scripting: msm.scripting,

@@ -23240,3 +23240,22 @@ Next
 **Next**
 - `packages/sim/test/light/layouts.test.ts`' first test now checks the spike results of each target with facts, not that every target has facts.
 - `@msm/ai`, `@msm/core`, `@msm/search` and `@msm/buildings` were not run against 1.21.11 in this brief.
+
+## 2026-12-16 — executor — B1379: the app on an older version (the picker, the words, opening)
+
+**What**
+- Try it reads a world with the building facts of the nearest target that has them (`try-it-worlds.ts` `defaultReadFacts`), so worlds of data version 4671 or older read again on every install (the regression from B1375).
+- The version picker (New project from a starter) lists every version by `targetChoices`: an older one last, as "Minecraft 1.21.11 (older version)", never preselected. Choosing it loads it (`session.loadTarget`, `@msm/targets`' `loadTarget`) before its lines are said, with "Loading …" meanwhile and a failure in words. The lines follow ADR 0158 D9 as A9 amends it (Fabric mods, Paper server plugins, the Java project, GeckoLib models, Export for Bedrock, Try it's measured blocks and redstone, Put a building in my world, the World designer), each from its fact, "<thing>: not on this older version" on an older version and unchanged on 26.4.
+- `ProjectSession` takes `targetChoices` and `loadTarget`: making or opening a project on a version not loaded yet loads it first (before the session takes the project), and a failed load is said in words. `main.tsx` passes both.
+- The status bar says "For Minecraft 1.21.11 (older version)"; the export menu's Fabric routes (mod jar, Java project, Test in Minecraft) say the older version cannot have Fabric mods yet and name the newest version with them; Export as a Java project on a version without a generator says so first; `version-words.ts` words Paper and the Java project for an older version; Try it says its one older-version line (D11).
+- The starter dialog loads on first use (`App.tsx` `lazy`), and the name-only New mod dialog moved to `components/NewModDialog.tsx` (re-exported from `NewProjectDialog.tsx`), so first paint fell instead of rising.
+- e2e `older-version-path` (green three runs in a row); golden query "older minecraft version" first on every target and setting; the 21 open B1379 cases in `docs/reference/older-versions-open-tests.md`: 19 pass, two worldgen Studio records moved to B1377 with reasons.
+
+**Decisions**
+- The window's bundle carries neither the building nor the Bedrock add-on hook, so those two lines follow `placeTemplate`; a test holds it equal to both hooks on every built-in target.
+- An older version's plain-split record is the oldest current version's less what it lacks (the redstone parts by the `redstone` fact; three dimension type fields its schema lacks).
+- Sizes from an empty `app/out`: first paint 5,701,493 to 5,695,694 (−5,799); renderer 23,539,371 to 23,548,361 (+8,990).
+
+**Next**
+- Play without mods on 1.21.11 needs a world MSM can make without Play my game (which needs Fabric): a decision for the orchestrator. The Plain instance's recipe already carries Java 21, and the local server's Java search already finds `java-runtime-delta`.
+- B1377: the Biome Studio's spawns and colours and the placed feature's state field on 1.21.11; the recipe starter's unlock advancement on 1.21.11.

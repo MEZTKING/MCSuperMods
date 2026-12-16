@@ -443,6 +443,14 @@ function readoutPointed(
   return found === null ? undefined : { kind: 'block', state: found };
 }
 
+/**
+ * Try it's one line on an older version (ADR 0158 D11): it shows the version's blocks, items and
+ * mobs, and what it measures on the game waits for that version.
+ */
+export function olderVersionLine(mcVersion: string): string {
+  return `Minecraft ${mcVersion} is an older version: Try it shows its blocks, items and mobs, but not the block shapes, light and redstone it measures on the newer versions.`;
+}
+
 /** Try it's view; see the module comment. */
 export default function TryItView(props: TryItViewProps) {
   const { session, root, vanilla } = props;
@@ -454,6 +462,7 @@ export default function TryItView(props: TryItViewProps) {
   const smallerChoice = useTryItStore((state) => state.smaller);
   const light = useTryItStore((state) => state.light);
   const [error, setError] = useState<string | null>(null);
+  const olderVersion = session.target.support === 'older' ? session.target.mcVersion : null;
   const [, rerender] = useReducer((count: number) => count + 1, 0);
   // My world generation's land maker, set once `useGeneratedGround` below has run: a portal's
   // destination is made with it (B1169).
@@ -1345,6 +1354,11 @@ export default function TryItView(props: TryItViewProps) {
       {error !== null && (
         <p role="alert" data-testid="tryit-error" className="px-3 py-1 text-sm text-error">
           Try it could not read the project: {error}
+        </p>
+      )}
+      {olderVersion !== null && (
+        <p data-testid="tryit-older-version" className="px-3 py-1 text-xs text-muted">
+          {olderVersionLine(olderVersion)}
         </p>
       )}
       <div className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_240px] min-[1400px]:grid-cols-[minmax(0,1fr)_280px]">

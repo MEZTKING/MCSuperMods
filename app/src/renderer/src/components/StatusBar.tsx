@@ -12,7 +12,8 @@ export function thingsToFixWords(count: number): string | null {
 
 /**
  * The mod's name, whether it is saved, the Minecraft it is for (ADR 0037 D4, plan B703: "For
- * Minecraft <version>" with a "snapshot" badge where it is one), undo and redo in words and the
+ * Minecraft <version>" with a "snapshot" badge where it is one, and "(older version)" on an older
+ * one, ADR 0158 D3), undo and redo in words and the
  * number of things to fix, all in plain words (the folder is reached by Show in folder on Home's
  * Your mods). Messages go to toasts. When a newer Minecraft is ready for the mod (ADR 0136 D5),
  * a small "X is ready" mark beside the version opens the report (`project-target-newer`).
@@ -58,6 +59,7 @@ export function StatusBar({
       {project !== null && target !== null && (
         <span className="flex items-center gap-1" data-testid="project-target">
           For Minecraft {target.mcVersion}
+          {target.support === 'older' && ' (older version)'}
           {target.channel === 'snapshot' && (
             <span
               className="rounded border border-border px-1 text-xs"

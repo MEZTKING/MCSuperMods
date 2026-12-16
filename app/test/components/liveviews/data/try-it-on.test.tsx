@@ -294,8 +294,12 @@ describe('an enchantment (B610)', () => {
       'the top slot costs 2 to 10, the middle 6 to 21 and the bottom 30 levels',
     );
     // The table's pool is vanilla's: without the Minecraft folder, the banner, not a made-up chance.
-    expect(screen.getByTestId('enchantment-table-chances').textContent).toContain(
-      'need Minecraft’s own enchantments',
+    // The card says so once its read of the Minecraft folder has answered (under load that comes
+    // after the first render: B1379 saw the line before it).
+    await waitFor(() =>
+      expect(screen.getByTestId('enchantment-table-chances').textContent).toContain(
+        'need Minecraft’s own enchantments',
+      ),
     );
     await waitFor(() => expect(screen.getByTestId('live-view-set-up')).toBeTruthy());
     client.dispose();

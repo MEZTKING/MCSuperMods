@@ -272,6 +272,19 @@ describe('plain-language problems', () => {
       expect(plainProblem(entry, 'Ruby').text).not.toMatch(/mc-|export\./);
   });
 
+  it('says what an older version is not given, naming the newer one that has it (ADR 0158 D9)', () => {
+    const older = { mcVersion: '1.90.1', channel: 'release', support: 'older' } as const;
+    expect(notYetWords('paper', older, '2.0')).toBe(
+      'Minecraft 1.90.1 is an older version, and MCSuperMods makes Paper server plugins only for newer ones: move your mod to Minecraft 2.0 with File, Move to another Minecraft version… to make one.',
+    );
+    expect(notYetWords('java-project', older, '2.0')).toBe(
+      'Minecraft 1.90.1 is an older version, and MCSuperMods makes Java projects only for newer ones: move your mod to Minecraft 2.0 with File, Move to another Minecraft version… to export one.',
+    );
+    expect(notYetWords('java-project', older, null)).toBe(
+      'Minecraft 1.90.1 is an older version, and MCSuperMods makes Java projects only for newer ones.',
+    );
+  });
+
   it('gives the Rule cards words only for known codes', () => {
     const words = plainProblemWords(project([]));
     expect(words(problem('rules.too-many-steps', { elementId: 'ruby:rules' }))).toBe(

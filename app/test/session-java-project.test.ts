@@ -148,7 +148,7 @@ describe('ProjectSession.exportJavaProject (ADR 0033)', () => {
         (entry) => entry.code === ExportProblemCodes.noJavaProjectTarget,
       );
       const words =
-        without.channel === 'release'
+        without.channel === 'release' && without.support !== 'older'
           ? `Minecraft ${without.mcVersion} does not have Java projects yet: move your mod back to Minecraft ${back.mcVersion} with File, Move to another Minecraft version… to export one.`
           : notYetWords('java-project', without, back.mcVersion);
       expect(problem?.message).toBe(words);

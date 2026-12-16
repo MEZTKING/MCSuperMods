@@ -8,12 +8,15 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 
 | Brief | Open tests | By package |
 |---|---:|---|
-| B1377 | 684 | `@msm/app` 22, `@msm/exporters` 67, `@msm/plugin-blocks-items` 328, `@msm/plugin-controls` 7, `@msm/plugin-datapack` 83, `@msm/plugin-entities` 54, `@msm/plugin-games` 42, `@msm/plugin-models-anim` 5, `@msm/plugin-resourcepack` 14, `@msm/plugin-scripting` 13, `@msm/plugin-structures` 7, `@msm/plugin-worldgen` 42 |
-| B1379 | 21 | `@msm/app` 21 |
+| B1377 | 686 | `@msm/app` 24, `@msm/exporters` 67, `@msm/plugin-blocks-items` 328, `@msm/plugin-controls` 7, `@msm/plugin-datapack` 83, `@msm/plugin-entities` 54, `@msm/plugin-games` 42, `@msm/plugin-models-anim` 5, `@msm/plugin-resourcepack` 14, `@msm/plugin-scripting` 13, `@msm/plugin-structures` 7, `@msm/plugin-worldgen` 42 |
+| B1378 | 0 | |
+| B1379 | 0 | |
 | B1382 | 105 | `@msm/app` 7, `@msm/exporters` 76, `@msm/plugin-blocks-items` 5, `@msm/plugin-rules` 17 |
 | B1384 | 7 | `@msm/app` 7 |
 | B1394 | 513 | `@msm/app` 6, `@msm/exporters` 478, `@msm/plugin-blocks-items` 1, `@msm/plugin-datapack` 16, `@msm/plugin-entities` 2, `@msm/plugin-library` 1, `@msm/plugin-worldgen` 9 |
-| All | 1330 | |
+| All | 1311 | |
+
+The section "Added by B1375c (sim, interop)" at the end holds 17 more: B1377 2, B1382 8, B1383 1, reserve B1390 6.
 
 ## B1377, the 1.21.11 formats and the lowered files
 
@@ -57,12 +60,14 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 |---|---|
 | additions model finds the simple pool shape in every built-in target | the lowered or checked files have schema or checker problems on 1.21.11: a 26.x format 1.21.11 reads differently |
 
-### `@msm/app`, `app/test/components/studios/worldgen/plain-split.test.tsx` (2)
+### `@msm/app`, `app/test/components/studios/worldgen/plain-split.test.tsx` (4)
 
 | Test | Why it fails on 1.21.11 today |
 |---|---|
 | B1193: no field lost with every More options open Tree on 1.21.11 | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
 | B1193: the default view is plain Tree on 1.21.11 | `worldgen/feature` and `worldgen/carver` are `configured_feature` and `configured_carver` on 1.21.11 (`folders.dataRenamed`; the driver renames the paths) |
+| B1193: no field lost with every More options open Biome on 1.21.11 | moved from B1379 (2026-12-16): the Biome Studio reads its Spawns and Colours sections from the target's schema, where 1.21.11 keeps spawns and colours in other places (`spawners`, `effects`) than 26.x's `attributes`; the element stays in 26.x's shape (A5), so the 26.3 record's spawn and colour fields are missing on 1.21.11 |
+| B1193: no field lost with every More options open Placed feature on 1.21.11 | moved from B1379 (2026-12-16): the block state provider's `state` field falls back to JSON on 1.21.11 (`label:state (JSON)` for `label:state` and `label:state variant`), as `form-coverage`'s placed feature case above |
 
 ### `@msm/app`, `app/test/components/studios/worldgen/tree-feature-studio.test.tsx` (9)
 
@@ -1093,46 +1098,7 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 
 ## B1379, the app on an older target
 
-### `@msm/app`, `app/test/components/studios/structures/plain-split.test.tsx` (7)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| B1197: no field lost with every More options open Pool (crypt) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1197: no field lost with every More options open Pool (garden) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1197: no field lost with every More options open Pool (streets) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1197: no field lost with every More options open Structure (command blocks) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1197: no field lost with every More options open Structure (containers) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1197: no field lost with every More options open Structure (jigsaw) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1197: no field lost with every More options open Structure (redstone) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-
-### `@msm/app`, `app/test/components/studios/worldgen/plain-split.test.tsx` (5)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| B1193: no field lost with every More options open Biome on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1193: no field lost with every More options open Dimension type (frost realm) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1193: no field lost with every More options open Dimension type on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1193: no field lost with every More options open Placed feature (ore) on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-| B1193: no field lost with every More options open Placed feature on 1.21.11 | the record of each Studio's fields before the plain split (`BEFORE`) has no 1.21.11 row; record it once the Studios open on an older target |
-
-### `@msm/app`, `app/test/main/try-it-worlds.test.ts` (8)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| Try it worlds includes the managed Play instance once | Try it reads a world with the building facts of the target nearest its data version, now 1.21.11, which has none (`defaultReadFacts` in `app/src/main/platform/try-it-worlds.ts`): see the report's follow-ups |
-| Try it worlds never reads outside saves/ | Try it reads a world with the building facts of the target nearest its data version, now 1.21.11, which has none (`defaultReadFacts` in `app/src/main/platform/try-it-worlds.ts`): see the report's follow-ups |
-| Try it worlds reads the area around the spawn from level.dat | Try it reads a world with the building facts of the target nearest its data version, now 1.21.11, which has none (`defaultReadFacts` in `app/src/main/platform/try-it-worlds.ts`): see the report's follow-ups |
-| Try it worlds serves both channels through the IPC handlers | Try it reads a world with the building facts of the target nearest its data version, now 1.21.11, which has none (`defaultReadFacts` in `app/src/main/platform/try-it-worlds.ts`): see the report's follow-ups |
-| Try it worlds: dimensions, the single player and what the area holds (B1170) brings the block entities, frames, stands and mobs of the area | Try it reads a world with the building facts of the target nearest its data version, now 1.21.11, which has none (`defaultReadFacts` in `app/src/main/platform/try-it-worlds.ts`): see the report's follow-ups |
-| Try it worlds: dimensions, the single player and what the area holds (B1170) centres on where the single player last stood, in their dimension | Try it reads a world with the building facts of the target nearest its data version, now 1.21.11, which has none (`defaultReadFacts` in `app/src/main/platform/try-it-worlds.ts`): see the report's follow-ups |
-| Try it worlds: dimensions, the single player and what the area holds (B1170) lists and reads the Nether and a data pack dimension, never a server folder beside | Try it reads a world with the building facts of the target nearest its data version, now 1.21.11, which has none (`defaultReadFacts` in `app/src/main/platform/try-it-worlds.ts`): see the report's follow-ups |
-| Try it worlds: dimensions, the single player and what the area holds (B1170) passes the dimension and Where I last stood through the IPC contract | Try it reads a world with the building facts of the target nearest its data version, now 1.21.11, which has none (`defaultReadFacts` in `app/src/main/platform/try-it-worlds.ts`): see the report's follow-ups |
-
-### `@msm/app`, `app/test/session-java-project.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| ProjectSession.exportJavaProject (ADR 0033) says a release without the Java project in plain words, with the version to move back to (ADR 0149 D5) | the export dialog does not yet name the version that has the Java project for an older target (`version-words.ts`) |
+None open: B1379 (2026-12-16) made the 19 pass (Try it worlds 8, the Java project's words 1, the structure Studios' records 7, the worldgen Studios' records 3) and moved two worldgen records to B1377 with their reasons.
 
 ## B1382, Fabric mods on 1.21.11
 

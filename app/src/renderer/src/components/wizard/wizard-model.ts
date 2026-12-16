@@ -480,53 +480,114 @@ export function targetsFor(
   return targets.filter((target) => starter?.supports?.(target) ?? true);
 }
 
+/** What a version picker lists of a target before it is loaded (`TargetIdentity` of `@msm/targets`). */
+export type TargetChoice = Pick<TargetFacts, 'id' | 'mcVersion' | 'channel' | 'support'>;
+
 /**
- * The target to preselect: `preferred` when it is offered, else the first offered release
- * target, else the first offered target, else `preferred` (no targets to choose from).
+ * The target to preselect: `preferred` when it is offered, else the first offered current release
+ * target, else the first offered target, else `preferred` (no targets to choose from). An older
+ * version (ADR 0158 D3) is never preselected unless asked for.
  */
-export function pickTargetId(offered: readonly TargetFacts[], preferred: string): string {
+export function pickTargetId(offered: readonly TargetChoice[], preferred: string): string {
   if (offered.some((target) => target.id === preferred)) return preferred;
-  return offered.find((target) => target.channel === 'release')?.id ?? offered[0]?.id ?? preferred;
+  return (
+    offered.find((target) => target.channel === 'release' && target.support !== 'older')?.id ??
+    offered[0]?.id ??
+    preferred
+  );
 }
 
-/** The text of a target option: its Minecraft version, marked when it is a snapshot. */
-export function targetLabel(target: TargetFacts): string {
-  return target.channel === 'snapshot'
-    ? `Minecraft ${target.mcVersion} (snapshot)`
+/**
+ * The text of a target option: its Minecraft version, marked when it is a snapshot or an older
+ * version (ADR 0158 D3).
+ */
+export function targetLabel(target: TargetChoice): string {
+  if (target.channel === 'snapshot') return `Minecraft ${target.mcVersion} (snapshot)`;
+  return target.support === 'older'
+    ? `Minecraft ${target.mcVersion} (older version)`
     : `Minecraft ${target.mcVersion}`;
 }
 
 /** The line of a thing a version does not have yet: "<thing>: not yet for this version". */
 export const notYetLine = (thing: string): string => `${thing}: not yet for this version`;
 
-/** The things some versions do not have yet, in the order the picker says them (ADR 0149 D5). */
-export const NOT_YET_THINGS = [
-  'Paper server plugins',
-  'Export as a Java project',
-  'GeckoLib models',
-] as const;
+/** The line of a thing an older version does not have (ADR 0158 D9). */
+export const notOnOlderLine = (thing: string): string => `${thing}: not on this older version`;
+
+/** A target with its hooks, as far as it is known (facts leave the hooks out). */
+type WithHooks = TargetFacts | Partial<Target> | undefined;
+
+/**
+ * The things some versions do not have, in the order the picker says them (ADR 0149 D5, ADR 0158
+ * D9 as A9 amends it), each with the fact or hook that says whether a version has it.
+ */
+export const NOT_YET_THINGS: readonly {
+  readonly thing: string;
+  readonly has: (facts: TargetFacts, hooks: WithHooks) => boolean;
+}[] = [
+  { thing: 'Fabric mods', has: (facts) => facts.fabric !== undefined },
+  { thing: 'Paper server plugins', has: (facts) => facts.paper !== undefined },
+  {
+    thing: 'Export as a Java project',
+    has: (facts, hooks) => ownJavaProject(facts) || ownJavaProject(hooks),
+  },
+  { thing: 'GeckoLib models', has: (facts) => facts.geckolib !== undefined },
+  {
+    thing: 'Export for Bedrock',
+    has: (facts, hooks) => measured(facts) || own(facts, hooks, 'loadBedrockAddonFacts'),
+  },
+  {
+    thing: "Try it's measured blocks and redstone",
+    has: (facts, hooks) => facts.redstone !== undefined && own(facts, hooks, 'loadPreviewFacts'),
+  },
+  {
+    thing: 'Put a building in my world',
+    has: (facts, hooks) => measured(facts) || own(facts, hooks, 'loadBuildingFacts'),
+  },
+  { thing: 'The World designer', has: (facts) => facts.worldgen?.designer !== undefined },
+];
 
 /**
  * Whether `target` can be exported as a Java project by its own `javaProject` or
  * `loadJavaProject`; facts leave the hooks out, so {@link notYetLines} also takes a lookup of the
  * full target (this module stays free of `@msm/targets`: workers import it).
  */
-function ownJavaProject(target: TargetFacts | Partial<Target> | undefined): boolean {
+function ownJavaProject(target: WithHooks): boolean {
   const own = target as Partial<Target> | undefined;
   return own?.loadJavaProject !== undefined || own?.javaProject !== undefined;
 }
 
 /**
- * One line for each of Paper server plugins, Export as a Java project and GeckoLib models that
- * `target` does not have (its `paper`, `loadJavaProject` and `geckolib` facts; ADR 0149 D5), for
- * the version picker to say before the user chooses. `fullTarget` finds the target with its hooks
- * by id (the built-in ones in the app).
+ * Whether the target has the facts measured on its server for buildings (`placeTemplate`, plain
+ * data). The window's bundle leaves the building and Bedrock add-on hooks out (they run in main),
+ * so their lines follow this fact there; `wizard-model.test` holds it equal to both hooks on every
+ * built-in target.
+ */
+function measured(facts: TargetFacts): boolean {
+  return facts.placeTemplate !== undefined;
+}
+
+/** Whether the facts or the full target carry the hook `name`. */
+function own(facts: TargetFacts, hooks: WithHooks, name: keyof Target): boolean {
+  return (
+    (facts as Partial<Target>)[name] !== undefined ||
+    (hooks as Partial<Target> | undefined)?.[name] !== undefined
+  );
+}
+
+/**
+ * One line for each thing of {@link NOT_YET_THINGS} that `target` does not have (from its facts;
+ * ADR 0149 D5, ADR 0158 D9), for the version picker to say before the user chooses: "<thing>: not
+ * yet for this version" on a current version, "<thing>: not on this older version" on an older
+ * one. `fullTarget` finds the target with its hooks by id (the built-in ones in the app).
  */
 export function notYetLines(
   target: TargetFacts,
   fullTarget: (id: string) => Partial<Target> | undefined = () => undefined,
 ): string[] {
-  const java = ownJavaProject(target) || ownJavaProject(fullTarget(target.id));
-  const has = [target.paper !== undefined, java, target.geckolib !== undefined];
-  return NOT_YET_THINGS.filter((_, index) => !has[index]).map(notYetLine);
+  const hooks = fullTarget(target.id);
+  const line = target.support === 'older' ? notOnOlderLine : notYetLine;
+  return NOT_YET_THINGS.filter((entry) => !entry.has(target, hooks)).map((entry) =>
+    line(entry.thing),
+  );
 }

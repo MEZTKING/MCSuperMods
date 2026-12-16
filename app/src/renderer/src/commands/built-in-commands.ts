@@ -146,12 +146,28 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: 'New project…',
     shortcut: 'Mod+Shift+N',
     sentence: 'Start a new mod from nothing or from a starter.',
-    words: ['new mod', 'create mod', 'start', 'blank project', 'make a mod'],
+    // An older Minecraft version is chosen in its version picker (ADR 0158 D3; B1379).
+    words: [
+      'new mod',
+      'create mod',
+      'start',
+      'blank project',
+      'make a mod',
+      'older minecraft version',
+    ],
   },
   newProjectFromStarter: {
     title: 'New project from starter…',
     sentence: 'Start a new mod from a ready-made starter.',
-    words: ['template', 'starter mod', 'wizard', 'quick start', 'new mod'],
+    // An older Minecraft version is chosen in its version picker (ADR 0158 D3; B1379).
+    words: [
+      'template',
+      'starter mod',
+      'wizard',
+      'quick start',
+      'new mod',
+      'older minecraft version',
+    ],
   },
   openProject: {
     title: 'Open project…',

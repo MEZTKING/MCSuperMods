@@ -331,7 +331,7 @@ describe('B1197: no field lost with every More options open', () => {
       );
       return;
     }
-    const before = BEFORE[`${entry.name}@${entry.target}`] ?? [];
+    const before = beforeOf(entry.name, entry.bundle);
     expect(before.length).toBeGreaterThan(0);
     const lost = before.filter(
       (field) =>
@@ -405,6 +405,31 @@ const ADDED: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** The fields each case showed before the split, every More options open (the base commit). */
+/**
+ * The record of `name` on `bundle`'s version. An older version (ADR 0158) had no Studios before
+ * the split: its record is the oldest current version's, less what the older version does not
+ * have, by its fact: Redstone in this building needs the measured redstone facts (D9).
+ */
+function beforeOf(name: string, bundle: TargetBundle): readonly string[] {
+  const own = BEFORE[`${name}@${bundle.target.mcVersion}`];
+  if (own !== undefined || bundle.target.support !== 'older') return own ?? [];
+  const current = builtInTargets.filter((one) => one.target.support !== 'older').at(-1);
+  const record = BEFORE[`${name}@${current?.target.mcVersion}`] ?? [];
+  return bundle.target.redstone === undefined
+    ? record.filter(
+        (field) =>
+          !/^id:(more-options-)?structure-redstone/.test(field) && !REDSTONE_LABELS.includes(field),
+      )
+    : record;
+}
+
+/** The labels of Redstone in this building's parts (a hopper's, a comparator's, a repeater's). */
+const REDSTONE_LABELS: readonly string[] = [
+  'label:Passes items',
+  'label:Sends its signal',
+  'label:What it does',
+];
+
 const BEFORE: Readonly<Record<string, readonly string[]>> = {
   'Pool (crypt)@26.3': [
     'id:every-setting',

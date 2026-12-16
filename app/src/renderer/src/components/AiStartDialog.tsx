@@ -16,7 +16,7 @@ import { AiKeySetup } from './ai/AiKeySetup';
 import { AI_PICTURES_MAX, type AiPicture, pictureFilesOf, readPictures } from './ai/ai-pictures';
 import { SETUP_WORDS, savedIn, startFooter } from './ai/ai-setup-words';
 import { fieldClass, Modal } from './NewElementDialog';
-import { modFolder, modNameError } from './NewProjectDialog';
+import { modFolder, modNameError } from './NewModDialog';
 import { Button, iconButtonClass } from './ui/Button';
 
 /** Ideas offered as one-click starting points. */

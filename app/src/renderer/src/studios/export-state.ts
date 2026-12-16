@@ -8,7 +8,7 @@
 
 import { type Element, isPaperOnlyFile, type Problem, type Project } from '@msm/core';
 import { ExportProblemCodes } from '@msm/exporters';
-import type { OutputFile, OutputLayer } from '@msm/plugin-api';
+import type { OutputFile, OutputLayer, TargetFacts } from '@msm/plugin-api';
 import type { GameLocationView, MinecraftStatus } from '../../../shared/platform';
 import type { InstallTargetOption } from '../components/install-target';
 
@@ -224,6 +224,22 @@ export function fabricJarExportDisabledReason(
   problems: readonly Problem[],
 ): string | null {
   return exportDisabledReason(hasProject, problems);
+}
+
+/**
+ * Why the Fabric routes (the mod jar, the Java project, Test in Minecraft) are off on a version
+ * without Fabric mods (an older version until it has them, ADR 0158 D9), naming the newest
+ * version that has them (`withFabric`); `null` when the version has them or no mod is open.
+ */
+export function noFabricReason(
+  target: Pick<TargetFacts, 'mcVersion' | 'support' | 'fabric'> | null,
+  withFabric: string | null,
+): string | null {
+  if (target === null || target.fabric !== undefined) return null;
+  const said = `Minecraft ${target.mcVersion}${target.support === 'older' ? ' (older version)' : ''} cannot have Fabric mods in MCSuperMods yet`;
+  return withFabric === null
+    ? `${said}.`
+    : `${said}: move your mod to Minecraft ${withFabric} with File, Move to another Minecraft version… to make one.`;
 }
 
 /**

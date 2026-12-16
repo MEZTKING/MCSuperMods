@@ -408,6 +408,14 @@ export interface SessionTarget {
   target: Target;
 }
 
+/** A version as a picker lists it before it is loaded (`TargetIdentity` of `@msm/targets`). */
+export type SessionTargetChoice = Pick<TargetFacts, 'id' | 'mcVersion' | 'channel' | 'support'>;
+
+/** "Minecraft <version>", with "(older version)" for an older one (ADR 0158 D3). */
+function versionName(choice: SessionTargetChoice): string {
+  return `Minecraft ${choice.mcVersion}${choice.support === 'older' ? ' (older version)' : ''}`;
+}
+
 /** Options for {@link ProjectSession}. */
 export interface ProjectSessionOptions {
   /** Plugins to register. */
@@ -426,6 +434,16 @@ export interface ProjectSessionOptions {
   now?: () => string;
   /** Built-in targets, newest first; the first is the default for new projects. */
   targets?: readonly SessionTarget[];
+  /**
+   * Every built-in version, loaded or not (`targetChoices` of `@msm/targets`, ADR 0158 A2): what
+   * a version picker lists. Default: the {@link targets}.
+   */
+  targetChoices?: readonly SessionTargetChoice[];
+  /**
+   * Loads a version that is not among {@link targets} yet (an older one: `loadTarget` of
+   * `@msm/targets`), before a project on it is made or opened; rejects when it cannot load.
+   */
+  loadTarget?(id: string): Promise<SessionTarget | undefined>;
   /** Debounce for live validation in milliseconds (default 150). */
   validationDelay?: number;
   /**
@@ -1173,7 +1191,8 @@ export class ProjectSession {
   #unsubscribeStatus: (() => void) | undefined;
   #externalSymbols: readonly VanillaMcdocSymbols[];
   #library: SessionLibrary;
-  readonly #targets: readonly SessionTarget[];
+  /** The loaded targets: the given ones, then each one {@link loadTarget} loaded. */
+  #targets: readonly SessionTarget[];
   readonly #validationDelay: number;
   readonly #mcfunction: McfunctionChecker | undefined;
   readonly #scripting: ScriptingChecker | undefined;
@@ -1768,6 +1787,45 @@ export class ProjectSession {
     return this.#availableTargets;
   }
 
+  /** Every built-in version, loaded or not, newest first, older last (ADR 0158 A2). */
+  get targetChoices(): readonly SessionTargetChoice[] {
+    return this.#options.targetChoices ?? this.availableTargets;
+  }
+
+  /**
+   * The facts of the version `id`, loading it first when it is not loaded yet (an older one,
+   * ADR 0158 A2); `undefined` for a version MSM does not have. Rejects when it cannot be loaded.
+   */
+  async loadTarget(id: string): Promise<TargetFacts | undefined> {
+    const known = this.#targetById(id);
+    if (known !== undefined) return targetFacts(id) ?? known;
+    const bundle = await this.#options.loadTarget?.(id);
+    if (bundle === undefined) return undefined;
+    if (this.#targetById(id) === undefined) {
+      this.#targets = [...this.#targets, bundle];
+      this.#availableTargets = null;
+    }
+    return targetFacts(id) ?? bundle.target;
+  }
+
+  /**
+   * Loads the version `id` of a project about to be made or opened when it is a version MSM has
+   * but has not loaded yet; `null` when nothing stops the project, else why in words.
+   */
+  async #loadTargetFor(id: string | undefined, doing: string): Promise<string | null> {
+    if (id === undefined || this.#targetById(id) !== undefined) return null;
+    const choice = this.#options.targetChoices?.find((entry) => entry.id === id);
+    if (choice === undefined) return null;
+    let why: string;
+    try {
+      if ((await this.loadTarget(id)) !== undefined) return null;
+      why = 'MCSuperMods does not have it';
+    } catch (error) {
+      why = messageOf(error);
+    }
+    return `${versionName(choice)} could not be loaded, so ${doing}: ${why}.`;
+  }
+
   /** The built-in target with `id`, or `undefined`. */
   #targetById(id: string): Target | undefined {
     return this.#targets.find((entry) => entry.target.id === id)?.target;
@@ -2198,6 +2256,8 @@ export class ProjectSession {
       return { ok: false, reason: `Unknown starter ${JSON.stringify(options.starterId)}.` };
     }
     const targetId = options.targetId ?? this.defaultTargetId;
+    const notLoaded = await this.#loadTargetFor(options.targetId, 'the project cannot be made');
+    if (notLoaded !== null) return { ok: false, reason: notLoaded };
     if (options.targetId !== undefined && this.#targetById(options.targetId) === undefined) {
       return { ok: false, reason: `Unknown target ${JSON.stringify(options.targetId)}.` };
     }
@@ -2409,6 +2469,10 @@ export class ProjectSession {
   async #loadOpened(path: string): Promise<OpenOutcome> {
     try {
       const { project, problems, manifest } = await loadProject(this.#fs, this.registry);
+      // An older version's facts load on first use, before the session takes the project (ADR
+      // 0158 A2).
+      const notLoaded = await this.#loadTargetFor(project.targets[0], 'this project cannot open');
+      if (notLoaded !== null) throw new Error(notLoaded);
       await loadRulesCompiler();
       this.#adopt(path, project, problems, manifest);
       await this.#fillKindDefaults(this.#currentTarget());
@@ -3844,6 +3908,21 @@ export class ProjectSession {
    * @throws Error If no project is open, or main refuses the tree.
    */
   async exportJavaProject(folder?: string): Promise<ExportResult> {
+    // A version without a Java project generator says so first, before its other gaps (an older
+    // version has no Fabric yet either; ADR 0158 D9).
+    const open = this.#stack === null ? undefined : this.target;
+    if (
+      open !== undefined &&
+      open.javaProject === undefined &&
+      open.loadJavaProject === undefined
+    ) {
+      const problem: Problem = {
+        severity: 'error',
+        code: ExportProblemCodes.noJavaProjectTarget,
+        message: `Target ${open.id} has no Java generator, so the project cannot be exported as a Java project for it.`,
+      };
+      return { ok: false, files: [], problems: await this.#versionWords([problem], open) };
+    }
     const sink = createMemorySink();
     const piped = await this.#runPipeline(this.#javaProjectExporter, sink);
     const { project, target } = piped;

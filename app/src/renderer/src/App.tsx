@@ -176,12 +176,7 @@ import {
   onOpenMinecraftFiles,
 } from './components/minecraft-files/open';
 import { NewElementDialog, NewNamespaceDialog } from './components/NewElementDialog';
-import {
-  modFolder,
-  modNameError,
-  NewModDialog,
-  NewProjectDialog,
-} from './components/NewProjectDialog';
+import { modFolder, modNameError, NewModDialog } from './components/NewModDialog';
 import { PluginExportDialog } from './components/PluginExportDialog';
 import { PublishToModrinthDialog } from './components/publish/open';
 import { RenameElementDialog, type SharedNameLines } from './components/RenameElementDialog';
@@ -302,6 +297,7 @@ import {
   installTargetOption,
   layerProblems,
   MSM_CONTENT_NOTE,
+  noFabricReason,
   userFacingExportProblems,
 } from './studios/export-state';
 import type { CompleteFunction } from './studios/FunctionEditor';
@@ -363,6 +359,10 @@ export function joinProjectPath(root: string, relative: string): string {
 
 /** The bar that says plugins are off (ADR 0137 D8; B845), loaded only when they are. */
 const SafeModeBar = lazy(() => import('./components/plugins/SafeModeBar'));
+/** New project from a starter, with its version picker (B1379: loaded on first use). */
+const NewProjectDialog = lazy(() =>
+  import('./components/NewProjectDialog').then((module) => ({ default: module.NewProjectDialog })),
+);
 /** Home's hero stage and the Learn row's pictures (ADR 0143 D6, B1059), lazy chunks. */
 const HeroStage = lazy(() => import('./components/home/gallery/HeroStage'));
 const LearnPicture = lazy(() => import('./components/home/gallery/LearnPicture'));
@@ -1517,7 +1517,13 @@ export function App({
     hasDataPack,
   );
   // The jar packages every layer, so every error blocks it.
-  const fabricJarReason = fabricJarExportDisabledReason(project !== null, snapshot.problems);
+  // A version without Fabric mods (an older one, ADR 0158 D9) says so on every Fabric route.
+  const fabricJarReason =
+    noFabricReason(
+      project === null ? null : target,
+      session.availableTargets.find((one) => one.fabric !== undefined && one.support !== 'older')
+        ?.mcVersion ?? null,
+    ) ?? fabricJarExportDisabledReason(project !== null, snapshot.problems);
   // Structure files come from the data pack layer, so its errors block them.
   const structureExportReason = exportDisabledReason(project !== null, dataProblems);
 
@@ -5789,47 +5795,53 @@ export function App({
                 />
               )}
               {dialog?.type === 'new-project' && (
-                <NewProjectDialog
-                  starters={session.library.starters}
-                  targets={session.availableTargets}
-                  defaultTargetId={session.defaultTargetId ?? ''}
-                  onCancel={() => setDialog(null)}
-                  {...(project === null
-                    ? {}
-                    : { onOpenCreator: () => setDialog({ type: 'creator' }) })}
-                  {...(dialog.startWith === undefined ? {} : { startWith: dialog.startWith })}
-                  {...(showcaseList.length === 0
-                    ? {}
-                    : {
-                        renderShowcase: (choose: (flowIds: readonly string[]) => void) =>
-                          showcaseGallery(
-                            showcaseList,
-                            true,
-                            (clip) => {
-                              const shown = showcaseTile(clip);
-                              if (shown !== null) choose(shown.flowIds);
-                            },
-                            seeShowcaseExample,
-                          ),
-                      })}
-                  onCreate={({ starterId, targetId, values }) => {
-                    // The dialog closes first; `newProject` then asks for the folder.
-                    setDialog(null);
-                    const starter =
-                      starterId === null
-                        ? undefined
-                        : session.library.starters.find((entry) => entry.id === starterId);
-                    void openWith(
-                      starter === undefined ? 'New project' : `New project from "${starter.title}"`,
-                      () =>
-                        session.newProject({
-                          starterId,
-                          values,
-                          ...(targetId === '' ? {} : { targetId }),
-                        }),
-                    );
-                  }}
-                />
+                <Suspense fallback={null}>
+                  <NewProjectDialog
+                    starters={session.library.starters}
+                    targets={session.availableTargets}
+                    choices={session.targetChoices}
+                    loadTarget={(id) => session.loadTarget(id)}
+                    defaultTargetId={session.defaultTargetId ?? ''}
+                    onCancel={() => setDialog(null)}
+                    {...(project === null
+                      ? {}
+                      : { onOpenCreator: () => setDialog({ type: 'creator' }) })}
+                    {...(dialog.startWith === undefined ? {} : { startWith: dialog.startWith })}
+                    {...(showcaseList.length === 0
+                      ? {}
+                      : {
+                          renderShowcase: (choose: (flowIds: readonly string[]) => void) =>
+                            showcaseGallery(
+                              showcaseList,
+                              true,
+                              (clip) => {
+                                const shown = showcaseTile(clip);
+                                if (shown !== null) choose(shown.flowIds);
+                              },
+                              seeShowcaseExample,
+                            ),
+                        })}
+                    onCreate={({ starterId, targetId, values }) => {
+                      // The dialog closes first; `newProject` then asks for the folder.
+                      setDialog(null);
+                      const starter =
+                        starterId === null
+                          ? undefined
+                          : session.library.starters.find((entry) => entry.id === starterId);
+                      void openWith(
+                        starter === undefined
+                          ? 'New project'
+                          : `New project from "${starter.title}"`,
+                        () =>
+                          session.newProject({
+                            starterId,
+                            values,
+                            ...(targetId === '' ? {} : { targetId }),
+                          }),
+                      );
+                    }}
+                  />
+                </Suspense>
               )}
               {dialog?.type === 'upgrade-target' && project !== null && target !== null && (
                 <Suspense fallback={null}>

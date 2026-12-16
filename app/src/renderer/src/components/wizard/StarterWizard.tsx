@@ -26,6 +26,7 @@ import {
   type RawValue,
   type RawValues,
   stepErrors,
+  type TargetChoice,
   targetLabel,
   targetsFor,
   toValue,
@@ -36,8 +37,15 @@ import {
 export interface TargetSelectProps {
   /** The targets to offer, already limited to the chosen starter's. */
   targets: readonly TargetFacts[];
+  /**
+   * Versions not loaded yet (an older one, ADR 0158 A2), listed after {@link targets}; choosing
+   * one asks the host to load it before its lines are said.
+   */
+  choices?: readonly TargetChoice[];
   targetId: string;
   onChange(targetId: string): void;
+  /** A line under the select while a version loads, or why it could not (`new-project-target-note`). */
+  note?: string | null;
 }
 
 /**
@@ -46,10 +54,11 @@ export interface TargetSelectProps {
  * version does not have yet (`new-project-target-not-yet`, ADR 0149 D5). Renders nothing without
  * targets.
  */
-export function TargetSelect({ targets, targetId, onChange }: TargetSelectProps) {
+export function TargetSelect({ targets, choices, targetId, onChange, note }: TargetSelectProps) {
   const id = useId();
   const hintId = useId();
-  if (targets.length === 0) return null;
+  const pending = (choices ?? []).filter((choice) => !targets.some((t) => t.id === choice.id));
+  if (targets.length + pending.length === 0) return null;
   const chosen = targets.find((target) => target.id === targetId);
   const notYet = chosen === undefined ? [] : notYetLines(chosen, (id) => targetById(id)?.target);
   return (
@@ -64,7 +73,7 @@ export function TargetSelect({ targets, targetId, onChange }: TargetSelectProps)
           value={targetId}
           onChange={(event) => onChange(event.target.value)}
         >
-          {targets.map((target) => (
+          {[...targets, ...pending].map((target) => (
             <option key={target.id} value={target.id}>
               {targetLabel(target)}
             </option>
@@ -84,6 +93,11 @@ export function TargetSelect({ targets, targetId, onChange }: TargetSelectProps)
           ? 'A snapshot target follows a Minecraft version that is not released yet; its facts may change when it is re-pinned.'
           : 'Your mod is made for this version. You can move it to another one later with File, Move to another Minecraft version….'}
       </p>
+      {note != null && (
+        <p className="text-xs" role="status" data-testid="new-project-target-note">
+          {note}
+        </p>
+      )}
       {notYet.length > 0 && (
         <ul className="text-xs text-muted" data-testid="new-project-target-not-yet">
           {notYet.map((line) => (
@@ -110,8 +124,14 @@ export interface StarterWizardProps {
   starter: ProjectStarter;
   /** Every target the host offers; the wizard offers those the starter supports. */
   targets: readonly TargetFacts[];
+  /** Versions not loaded yet ({@link TargetSelectProps.choices}). */
+  choices?: readonly TargetChoice[];
   targetId: string;
   onTargetChange(targetId: string): void;
+  /** {@link TargetSelectProps.note}. */
+  targetNote?: string | null;
+  /** While a chosen version loads, Create waits. */
+  busy?: boolean;
   values: RawValues;
   onValuesChange(values: RawValues): void;
   /** The number of the first parameter step in test ids and the progress text; default 2. */
@@ -160,6 +180,7 @@ export function StarterWizard(props: StarterWizardProps) {
   };
 
   const create = (): void => {
+    if (props.busy === true) return;
     // Every step was validated on Next; check all again in case values changed elsewhere.
     for (const [stepIndex, step] of steps.entries()) {
       const found = stepErrors(step.parameters, props.values);
@@ -244,8 +265,10 @@ export function StarterWizard(props: StarterWizardProps) {
             </dl>
             <TargetSelect
               targets={offered}
-              targetId={pickTargetId(offered, props.targetId)}
+              {...(props.choices === undefined ? {} : { choices: props.choices })}
+              targetId={pickTargetId([...offered, ...(props.choices ?? [])], props.targetId)}
               onChange={props.onTargetChange}
+              note={props.targetNote ?? null}
             />
             <p className="text-xs text-muted">
               Next you choose an empty folder; its name becomes the project's namespace.
@@ -260,7 +283,11 @@ export function StarterWizard(props: StarterWizardProps) {
           </Button>
         )}
         {isLast ? (
-          <Button type="submit" data-testid={props.createTestId ?? 'wizard-create'}>
+          <Button
+            type="submit"
+            data-testid={props.createTestId ?? 'wizard-create'}
+            disabled={props.busy === true}
+          >
             {CREATE_STEP_TITLE}
           </Button>
         ) : (

@@ -114,11 +114,14 @@ export interface TryItWorldReadFacts {
 }
 
 /**
- * The built-in target nearest a world's data version: the oldest that is not older than the
- * world, else the newest. Its building facts give the save's folder layouts and keys.
+ * The built-in target nearest a world's data version among those with building facts: the
+ * oldest that is not older than the world, else the newest. Its building facts give the save's
+ * folder layouts and keys. An older target without them (ADR 0158 D9) is never chosen.
  */
 async function defaultReadFacts(worldDataVersion: number | null): Promise<TryItWorldReadFacts> {
-  const sorted = [...builtInTargets].sort((a, b) => a.target.dataVersion - b.target.dataVersion);
+  const sorted = builtInTargets
+    .filter((candidate) => candidate.target.loadBuildingFacts !== undefined)
+    .sort((a, b) => a.target.dataVersion - b.target.dataVersion);
   const bundle =
     sorted.find(
       (candidate) => worldDataVersion !== null && candidate.target.dataVersion >= worldDataVersion,
