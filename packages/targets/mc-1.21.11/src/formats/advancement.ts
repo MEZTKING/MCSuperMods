@@ -8,7 +8,14 @@
 
 import type { Json, JsonObject } from '@msm/plugin-api';
 import { bare, isObject, type Notes } from './json';
-import { conditionDown, conditionUp, damageSourceDown, damageSourceUp } from './predicates';
+import {
+  conditionDown,
+  conditionUp,
+  damageSourceDown,
+  damageSourceUp,
+  entityPredicateDown,
+  entityPredicateUp,
+} from './predicates';
 
 /** Trigger fields that hold an entity test (26.3's `AdvancementEntityPredicate`). */
 const ENTITY_FIELDS = new Set([
@@ -54,6 +61,33 @@ function testUp(value: Json): Json {
   return list.length === 1 ? (list[0] as Json) : { type: 'minecraft:all_of', terms: list };
 }
 
+/** Fields of a trigger's damage test that hold an entity predicate (B1398's spike). */
+const DAMAGE_ENTITIES = ['source_entity', 'direct_entity'] as const;
+
+/**
+ * A trigger's damage test (`entity_hurt_player`, `player_hurt_entity`) in 1.21.11's form: its
+ * damage kind test and its entity predicates (`source_entity`, the hurt's attacker, with a
+ * team test there) in 1.21.11's fixed fields, which the game reads (B1398, B1377c).
+ */
+function damageDown(value: JsonObject, notes: Notes): JsonObject {
+  const out: JsonObject = { ...value };
+  if (out.type !== undefined) out.type = damageSourceDown(out.type, notes);
+  for (const key of DAMAGE_ENTITIES) {
+    if (out[key] !== undefined) out[key] = entityPredicateDown(out[key] as Json, notes);
+  }
+  return out;
+}
+
+/** A 1.21.11 trigger's damage test in the current form. */
+function damageUp(value: JsonObject): JsonObject {
+  const out: JsonObject = { ...value };
+  if (out.type !== undefined) out.type = damageSourceUp(out.type);
+  for (const key of DAMAGE_ENTITIES) {
+    if (out[key] !== undefined) out[key] = entityPredicateUp(out[key] as Json);
+  }
+  return out;
+}
+
 /** One trigger's `conditions` in 1.21.11's form. */
 function triggerConditionsDown(trigger: string, value: Json, notes: Notes): Json {
   if (!isObject(value)) return value;
@@ -63,9 +97,8 @@ function triggerConditionsDown(trigger: string, value: Json, notes: Notes): Json
     else if (key === 'victims' && Array.isArray(inner))
       out[key] = inner.map((item) => testDown(item, notes));
     else if (key === 'killing_blow') out[key] = damageSourceDown(inner, notes);
-    else if (key === 'damage' && isObject(inner) && inner.type !== undefined) {
-      out[key] = { ...inner, type: damageSourceDown(inner.type, notes) };
-    } else if (key === 'blocks')
+    else if (key === 'damage' && isObject(inner)) out[key] = damageDown(inner, notes);
+    else if (key === 'blocks')
       out.block = single(inner, notes, 'A block test on several blocks or a tag');
     else if (key === 'recipes' && RECIPE_FIELD[trigger] !== undefined) {
       out[RECIPE_FIELD[trigger] as string] = single(
@@ -94,9 +127,8 @@ function triggerConditionsUp(trigger: string, value: Json): Json {
     if (ENTITY_FIELDS.has(key) || key === 'location') out[key] = testUp(inner);
     else if (key === 'victims' && Array.isArray(inner)) out[key] = inner.map(testUp);
     else if (key === 'killing_blow') out[key] = damageSourceUp(inner);
-    else if (key === 'damage' && isObject(inner) && inner.type !== undefined) {
-      out[key] = { ...inner, type: damageSourceUp(inner.type) };
-    } else if (key === 'block') out.blocks = inner;
+    else if (key === 'damage' && isObject(inner)) out[key] = damageUp(inner);
+    else if (key === 'block') out.blocks = inner;
     else if (key === recipeField) out.recipes = inner;
     else if (key === 'loot_table') out.loot_tables = inner;
     else if (key === 'potion' && trigger === 'brewed_potion') out.potion = { potions: inner };

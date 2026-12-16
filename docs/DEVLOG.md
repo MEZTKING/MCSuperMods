@@ -23437,3 +23437,23 @@ Next
 - `convertLowered` converts a criterion's `damage.type` but not `damage.source_entity` or `damage.direct_entity` (`src/formats/advancement.ts`): a 26.x sub-predicate map there reaches a 1.21.11 game unconverted.
 - `exporters/test/library.test.ts` still maps "has no data form" to a reason no built-in target gives now.
 - Sizes not measured (target facts only, in the lazily loaded older target).
+## 2026-12-16 — executor — B1377c: the converters' and the app's leftovers on 1.21.11
+
+**What**
+- The 1.21.11 converters (`packages/targets/mc-1.21.11/src/formats/`) take the last gaps: noise settings without a `default_block` (26.4) get stone; `visual/has_sky_occluder` joins the attributes 1.21.11 lacks and is left out with its sentence; an enchantment's `replace_block` and `replace_disk` block state providers are converted; item stacks with components in `give` and `item replace` lines are rewritten in 1.21.11's form, a component 1.21.11 lacks dropped with its sentence and a list MSM cannot read refused in words; a trader's vanilla trade sets (`minecraft:...`) are left out of its definition, and the whole `msm:trader` when none is left (the data pack plugin's `datapack.not-in-this-version` already says the trades stay behind); an advancement's damage test converts its `source_entity` and `direct_entity` as B1398's spike measured.
+- The project's own `.png.mcmeta` sidecars go through the target's `convertLowered` in `run-export`: 1.21.11's converter reads a sidecar that comes as bytes with a schema as JSON (a kept file, which has none, stays byte for byte).
+- `games.test.ts` checks the games' own command shapes through `convertLowered`; `OLDER_SHAPES` is gone. A test covers every dimension attribute an older target lacks.
+- `worldgen.dimension-attribute-unknown` checks against the elements' registry on an older target.
+- The app: Where it goes, the upgrade report's lowered elements and the terrain preview's files show the files in the target's formats and folders; Bring in's element check and `tools/pack-census` use the older target's schema route (`olderContext`); the move views read the change sets the dry run loaded (`UpgradeDryRun.changeSets`), so a move up from 1.21.11 shows the 26.3 hop's vanilla files; a Showcase card names where its example lowers whole (`wholeOn`), and the crop card is not shown on an older target (the orchestrator's decision).
+- Tests moved to the driver's conversion: the rules overlay and player hooks (`packages/plugins/rules/test/on-target.ts`), the traders on targets without vanilla trade sets, the villagers' golden (with a 1.21.11 SHA-256). The library's outcomes and counts are re-pinned: every "waits for ... (B1377b)" reason is gone.
+- Sizes against a build of the base (4a446103), each from an empty `app/out`: first paint +292 bytes (5,704,042 to 5,704,334), renderer +3,979 bytes (23,626,569 to 23,630,548). A first try loaded the sidecar step lazily from `@msm/exporters`; the dynamic import and its chunk cost more than the code, so the converter itself reads a sidecar's bytes.
+- New sentences: `The item component "<name>" written in a way MSM cannot rewrite is not on this older version of Minecraft (1.21.11), so this part cannot come and is left out of the mod.`; `The setting "visual/has_sky_occluder" is not on this older version of Minecraft (1.21.11), so it is left out.`
+
+**Decisions**
+- A trader's vanilla trade sets are dropped without a second sentence; the plugin's warning already names them.
+- The move's dry run already checks a moved copy against the elements' schema; the Snow coat's `baby_asset_id` warning did not reproduce, so `dry-run.ts` only gains the change sets, with a test that a cat look keeps its problems.
+- Plugin live views stay in the current formats on purpose (they read element data, not files).
+
+**Next**
+- Surprise me's one seed with the crop flow still meets the `trapezoid` refusal on 1.21.11 (its row stays under "Moved by B1382"): leave the crop flow out on an older target, or convert `trapezoid` once measured.
+- `resourcepack` `bedrock-words-sounds.test.ts` and `entities` `bedrock-mobs.test.ts` failed on 1.21.11 for missing Bedrock facts at this brief's start and are in no list.

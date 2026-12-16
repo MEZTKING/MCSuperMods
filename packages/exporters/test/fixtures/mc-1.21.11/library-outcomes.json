@@ -13,8 +13,7 @@
   ],
   "library content (mc-1.21.11) > batch 2 flow wandering-merchant {} gives zero problems, warnings included, and exports to the jar (ADR 0101 D2)": [
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a trader's vanilla trade sets left out in words (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > dimension with {\"own_sky\":true,\"sky\":\"end\",\"time\":\"as_sky\",\"beds\":\"as_sky\"}: its own dimension type, no problems at all, kept in the vanilla data pack (ADR 0100 D2)": [
     "a part left out in words"
@@ -110,15 +109,14 @@
   "library content (mc-1.21.11) > example example_flow_fish_tale loads, validates and exports with zero problems": [
     "a part left out in words",
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a command naming a newer component converted (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_flow_frost_blade loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_flow_frost_giant loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_flow_frost_realm loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_flow_frost_skin loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_flow_frost_studs loads, validates and exports with zero problems": [
-    "waits for an asset's metadata converted (B1377b)"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > example example_flow_frost_wolf loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_flow_garden_tab loads, validates and exports with zero problems": [],
@@ -142,8 +140,7 @@
   "library content (mc-1.21.11) > example example_flow_snow_glitter loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_flow_spice_trader loads, validates and exports with zero problems": [
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a trader's vanilla trade sets left out in words (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > example example_flow_spyglass_trade loads, validates and exports with zero problems": [
     "refused in words: cannot come",
@@ -221,9 +218,7 @@
     "a part left out in words"
   ],
   "library content (mc-1.21.11) > example example_msm_flying_mount loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > example example_msm_frost_boots loads, validates and exports with zero problems": [
-    "waits for a block state provider inside an enchantment converted (B1377b)"
-  ],
+  "library content (mc-1.21.11) > example example_msm_frost_boots loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_msm_fuel_log loads, validates and exports with zero problems": [
     "a part left out in words"
   ],
@@ -461,7 +456,7 @@
   "library content (mc-1.21.11) > starter adventure-map loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter arena-game loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter armour-trim loads, validates and exports with zero problems": [
-    "waits for an asset's metadata converted (B1377b)"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > starter backpack loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter banner-pattern loads, validates and exports with zero problems": [],
@@ -528,8 +523,7 @@
   "library content (mc-1.21.11) > starter pot-pattern loads, validates and exports with zero problems": [
     "a part left out in words",
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a command naming a newer component converted (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > starter potion loads, validates and exports with zero problems": [
     "a part left out in words"
@@ -574,8 +568,7 @@
   ],
   "library content (mc-1.21.11) > starter wandering-merchant loads, validates and exports with zero problems": [
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a trader's vanilla trade sets left out in words (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > starter water-mob loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter weapon loads, validates and exports with zero problems": [],
@@ -639,13 +632,13 @@
   "library content (mc-1.21.11) > wizard arena-game alternative 2 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard arena-game minimums loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard armour-trim alternative 1 loads, validates and exports with zero problems": [
-    "waits for an asset's metadata converted (B1377b)"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > wizard armour-trim alternative 2 loads, validates and exports with zero problems": [
-    "waits for an asset's metadata converted (B1377b)"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > wizard armour-trim minimums loads, validates and exports with zero problems": [
-    "waits for an asset's metadata converted (B1377b)"
+    "a part left out in words"
   ],
   "library content (mc-1.21.11) > wizard backpack alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard backpack alternative 2 loads, validates and exports with zero problems": [],
@@ -758,9 +751,7 @@
   "library content (mc-1.21.11) > wizard dimension minimums loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard duels alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard duels minimums loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > wizard enchantment alternative 1 loads, validates and exports with zero problems": [
-    "waits for a block state provider inside an enchantment converted (B1377b)"
-  ],
+  "library content (mc-1.21.11) > wizard enchantment alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard enchantment alternative 2 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard enchantment alternative 3 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard enchantment alternative 4 loads, validates and exports with zero problems": [],
@@ -769,9 +760,7 @@
   "library content (mc-1.21.11) > wizard enchantment alternative 7 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard enchantment alternative 8 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard enchantment alternative 9 loads, validates and exports with zero problems": [],
-  "library content (mc-1.21.11) > wizard enchantment minimums loads, validates and exports with zero problems": [
-    "waits for a block state provider inside an enchantment converted (B1377b)"
-  ],
+  "library content (mc-1.21.11) > wizard enchantment minimums loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard extra-drop alternative 1 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard extra-drop alternative 2 loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > wizard extra-drop alternative 3 loads, validates and exports with zero problems": [],
@@ -916,20 +905,17 @@
   "library content (mc-1.21.11) > wizard pot-pattern alternative 1 loads, validates and exports with zero problems": [
     "a part left out in words",
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a command naming a newer component converted (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard pot-pattern alternative 2 loads, validates and exports with zero problems": [
     "a part left out in words",
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a command naming a newer component converted (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard pot-pattern minimums loads, validates and exports with zero problems": [
     "a part left out in words",
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a command naming a newer component converted (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard potion alternative 1 loads, validates and exports with zero problems": [
     "a part left out in words"
@@ -1081,23 +1067,19 @@
   ],
   "library content (mc-1.21.11) > wizard wandering-merchant alternative 2 loads, validates and exports with zero problems": [
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a trader's vanilla trade sets left out in words (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard wandering-merchant alternative 3 loads, validates and exports with zero problems": [
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a trader's vanilla trade sets left out in words (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard wandering-merchant alternative 4 loads, validates and exports with zero problems": [
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a trader's vanilla trade sets left out in words (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard wandering-merchant alternative 5 loads, validates and exports with zero problems": [
     "refused in words: cannot come",
-    "refused in words: not in this version",
-    "waits for a trader's vanilla trade sets left out in words (B1377b)"
+    "refused in words: not in this version"
   ],
   "library content (mc-1.21.11) > wizard wandering-merchant minimums loads, validates and exports with zero problems": [
     "refused in words: cannot come",

@@ -254,6 +254,70 @@ describe('TerrainFiles', () => {
   });
 });
 
+describe('TerrainFiles on an older target (B1377c)', () => {
+  /** A made-up older target: features under another folder name, a `type` read as `kind`. */
+  function older(): Target {
+    return {
+      id: 'mc-1.90.1',
+      mcVersion: '1.90.1',
+      support: 'older',
+      folders: {
+        data: {},
+        resource: {},
+        dataRenamed: { 'worldgen/feature': 'worldgen/old_feature' },
+      },
+      worldgen: {
+        terrainPreview: { dataFolders: [...FOLDERS, 'worldgen/old_feature'], approximate: [] },
+      },
+      convertLowered: (files: readonly OutputFile[]) => ({
+        files: files
+          .filter((file) => (file.contents as { refuse?: boolean }).refuse !== true)
+          .map((file) => {
+            const { type, ...rest } = file.contents as Record<string, unknown>;
+            return type === undefined ? file : { ...file, contents: { ...rest, kind: type } };
+          }),
+        problems: files
+          .filter((file) => (file.contents as { refuse?: boolean }).refuse === true)
+          .map((file) => ({
+            severity: 'error' as const,
+            code: 'older-target.refused',
+            file: file.path,
+            message: 'That is not on this older version.',
+          })),
+      }),
+    } as unknown as Target;
+  }
+
+  it("draws the target's files: its folder names, its formats, a refused file named", async () => {
+    const FEATURE = element('demo:rock', 'minecraft:worldgen/feature', { type: 'minecraft:ore' });
+    const BAD = element('demo:bad', 'minecraft:worldgen/feature', { refuse: true });
+    const { session } = fakeSession(project([DIM, FEATURE, BAD]), older());
+    const counter = { n: 0 };
+    const registry = session.registry;
+    const withFeatures = {
+      ...session,
+      registry: {
+        get: (id: string) =>
+          id === 'minecraft:worldgen/feature'
+            ? kind('worldgen/feature', counter)
+            : registry.get(id),
+      },
+    };
+    const files = new TerrainFiles(withFeatures, {
+      onFiles: () => undefined,
+      readVanilla: async () => VANILLA,
+    });
+    const state = await files.refresh();
+    expect(state?.project).toEqual({
+      dimension: { 'demo:land': { kind: 'demo:land_type' } },
+      'worldgen/old_feature': { 'demo:rock': { kind: 'minecraft:ore' } },
+    });
+    expect(state?.problems).toEqual([
+      { elementId: 'demo:bad', message: 'That is not on this older version.' },
+    ]);
+  });
+});
+
 describe('folderAndId', () => {
   it('takes the longest folder and makes a namespaced id', () => {
     const folders = ['worldgen/biome', 'tags/worldgen/biome', 'dimension'];

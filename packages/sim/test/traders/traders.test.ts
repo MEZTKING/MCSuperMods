@@ -19,9 +19,12 @@ import {
   TRADER_START_TIME,
   tradeSetWords,
 } from '../../src/index.js';
-import { builtInTargets, lowerProjectAt, REPO_ROOT } from '../lower-fixture.js';
+import { lowerProjectAt, REPO_ROOT } from '../lower-fixture.js';
+import { targetsWith, targetsWithout } from '../targets-with.js';
 
-const targets = await builtInTargets();
+/** A target's vanilla trade sets: trades as data (ADR 0158 A7), absent where trades are code. */
+const tradeSetsOf = (target: Target): unknown => target.entities?.vanillaTradeSets;
+const targets = await targetsWith(tradeSetsOf);
 const UP = { x: 0.5, y: 1, z: 0.5 };
 const floor = (x: number, z: number) => ({ x, y: -1, z });
 
@@ -80,6 +83,23 @@ describe.each(targets.map((target) => [target.id, target] as const))(
       for (let tick = 0; tick < HALF_DAY_TICKS; tick += 1) source.traders.tick();
       expect(merchant.offers[0]?.uses).toBe(0);
       expect(merchant.restocks).toBe(1);
+    });
+  },
+);
+
+describe.each((await targetsWithout(tradeSetsOf)).map((target) => [target.id, target] as const))(
+  "the Wandering merchant starter on %s, whose trades are the game's code (B1377c)",
+  (_id, target) => {
+    // The trades are data the version cannot read, left out of the mod in words by the data
+    // pack plugin's validator (`datapack.not-in-this-version`), so the merchant opens no screen.
+    it('hatches the merchant, which offers no trades', { timeout: 30_000 }, async () => {
+      const { files } = await lowerProjectAt(
+        join(REPO_ROOT, 'examples', 'starters', 'wandering-merchant'),
+        target,
+      );
+      const { source, mob } = withMob(files, target, 'msm_starter:travelling_merchant');
+      source.act({ type: 'interact', entity: mob });
+      expect(source.traders.open).toBeNull();
     });
   },
 );

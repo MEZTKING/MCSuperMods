@@ -656,6 +656,56 @@ describe('worldgen dimension type validators (ADR 0100 D3)', () => {
     expect(problem?.severity).toBe('error');
   });
 
+  it("worldgen.dimension-attribute-unknown on an older target: the elements' target's list (B1377c)", () => {
+    // Made-up lists: the older target knows one attribute, the target its elements are converted
+    // from (the host's registry index on an older target) knows two.
+    const older = {
+      ...target,
+      support: 'older',
+      worldgen: { ...target.worldgen, environmentAttributes: ['minecraft:visual/sky_color'] },
+    } as Target;
+    const elementsSide: ValidationInput['registry'] = {
+      has: () => true,
+      ids: (name) =>
+        name === 'environment_attribute'
+          ? ['minecraft:visual/ambient_light_color', 'minecraft:visual/sky_color']
+          : [],
+    };
+    const attributes = {
+      'minecraft:visual/sky_color': '#000000',
+      'minecraft:visual/ambient_light_color': '#101010',
+      'minecraft:visual/sky_colour': '#000000',
+    };
+    const paths = (on: Target, index: ValidationInput['registry']): string[] =>
+      worldgenValidators
+        .flatMap(
+          (validator) =>
+            validator.validate({
+              elements: [type({ attributes })],
+              target: on,
+              registry: index,
+            }) as Problem[],
+        )
+        .filter((problem) => problem.code === 'worldgen.dimension-attribute-unknown')
+        .map((problem) => problem.path ?? '');
+    // The converter leaves out the newer attribute in words; only the unknown one is an error.
+    expect(paths(older, elementsSide)).toEqual(['/attributes/minecraft:visual~1sky_colour']);
+    // With no such registry, the older target's own list, as before.
+    expect(paths(older, registry)).toEqual([
+      '/attributes/minecraft:visual~1ambient_light_color',
+      '/attributes/minecraft:visual~1sky_colour',
+    ]);
+    // A current target keeps its own list whatever the registry holds.
+    const current = {
+      ...target,
+      worldgen: { ...target.worldgen, environmentAttributes: ['minecraft:visual/sky_color'] },
+    } as Target;
+    expect(paths(current, elementsSide)).toEqual([
+      '/attributes/minecraft:visual~1ambient_light_color',
+      '/attributes/minecraft:visual~1sky_colour',
+    ]);
+  });
+
   it('worldgen.dimension-attribute-mod-particle: an info for a project particle', () => {
     const particle = element('msm:particle', 'demo:moon_dust', { format: 1 });
     const attributes = {

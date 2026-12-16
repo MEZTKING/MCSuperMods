@@ -376,11 +376,29 @@ export interface SessionContextSources {
 
 /**
  * Loads a version's schemas (the window's `loadSchemaContext` over its bridge and kinds, passed in
- * so this chunk shares no module of the first paint's with it).
+ * so this chunk shares no module of the first paint's with it), with the project's ids read
+ * through `idsFor` when given (an older target's lowered side, `older-schemas.ts`).
  */
 export type LoadSchemas = (
   target: Target,
-) => Promise<Pick<SchemaContext, 'schemaIndex' | 'registries'>>;
+  idsFor?: (ids: Record<string, string[]>) => Record<string, string[]>,
+) => Promise<SchemaContext>;
+
+/**
+ * The schemas D6 checks a version's elements with: a current version's own; an older version's
+ * elements with the version they are converted from (ADR 0158 A5, B1377b's `olderContext`, loaded
+ * only then), as the session checks them, since element data is in the current formats.
+ */
+function elementSchemas(
+  loadSchemas: LoadSchemas,
+  target: Target,
+  targets: () => readonly Target[],
+): Promise<Pick<SchemaContext, 'schemaIndex' | 'registries'>> {
+  if (target.support !== 'older') return loadSchemas(target);
+  return import('../../session/older-schemas').then((older) =>
+    older.olderContext(loadSchemas, target, targets()),
+  );
+}
 
 /** The mapping's context from the window's session: its kinds and versions, D6 over its schemas. */
 export function sessionContext(
@@ -411,7 +429,9 @@ export function sessionContext(
         held =
           target === undefined
             ? Promise.resolve(null)
-            : loadSchemas(target).then(
+            : elementSchemas(loadSchemas, target, () =>
+                targets.flatMap((one) => find(one.id) ?? []),
+              ).then(
                 (context) => schemaValidator(context),
                 () => null,
               );

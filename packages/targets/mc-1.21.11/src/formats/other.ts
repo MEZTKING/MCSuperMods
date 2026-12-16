@@ -33,6 +33,34 @@ const NEW_COMPONENTS: Readonly<Record<string, string>> = {
   waxed: 'Wax on an item',
 };
 
+/** Item components whose value 1.21.11 reads in another shape (converted by `componentsDown`). */
+const CHANGED_COMPONENTS: ReadonlySet<string> = new Set([
+  'attack_animation',
+  'blocks_attacks',
+  'bucket_entity_data',
+  'bundle_contents',
+  'charged_projectiles',
+  'damage_resistant',
+  'instrument',
+  'pot_decorations',
+  'provides_banner_patterns',
+  'use_remainder',
+]);
+
+/**
+ * What 1.21.11 makes of the item component `name` (with or without `minecraft:`): `new` when it
+ * has none (with the words for it), `changed` when it reads its value in another shape, and
+ * `same` otherwise.
+ */
+export function olderComponent(
+  name: string,
+): { readonly is: 'new'; readonly words: string } | { readonly is: 'changed' | 'same' } {
+  const plain = bare(name);
+  const words = NEW_COMPONENTS[plain];
+  if (words !== undefined) return { is: 'new', words };
+  return { is: CHANGED_COMPONENTS.has(plain) ? 'changed' : 'same' };
+}
+
 /** An item stack written as an id alone, as 1.21.11's `{id}`. */
 const stackDown = (value: Json): Json => (typeof value === 'string' ? { id: value } : value);
 

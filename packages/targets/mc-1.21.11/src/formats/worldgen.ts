@@ -744,6 +744,9 @@ export function noiseSettingsDown(value: Json, notes: Notes): Json {
     } else if (key === 'default_block' || key === 'default_fluid') out[key] = blockStateDown(inner);
     else out[key] = inner;
   }
+  // 26.4 dropped `default_block` (the surface rules choose the stone); 1.21.11 needs one, and
+  // stone is what the surface rules start from in Minecraft's own settings.
+  if (out.default_block === undefined) out.default_block = { Name: 'minecraft:stone' };
   out.aquifers_enabled = aquifers !== undefined;
   out.ore_veins_enabled = false;
   out.noise_router = router;
@@ -761,6 +764,7 @@ const NEW_ATTRIBUTES = new Set([
   'gameplay/straw_bed_rule',
   'visual/ambient_light_color',
   'visual/block_light_tint',
+  'visual/has_sky_occluder',
   'visual/night_vision_color',
 ]);
 

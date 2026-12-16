@@ -44,6 +44,9 @@ export const SHOWCASES: ShowcaseList = Object.freeze([
     sentence: 'A crop you plant, grow and eat.',
     exampleId: 'example_msm_crop',
     make: { type: 'flows', flowIds: ['crop'] },
+    // Its wild patch spreads with the int provider `trapezoid`, which an older version has not
+    // got and refuses in words (B1377), so the example does not lower whole there.
+    wholeOn: (target) => target.support !== 'older',
   },
   {
     id: 'machine',
@@ -130,7 +133,8 @@ export const SHOWCASES: ShowcaseList = Object.freeze([
 
 /**
  * The cards whose example is offered on `target`: among `examples` (the session library's) and
- * supported there. A card whose example is missing or unsupported is hidden (ADR 0118 D3, U11).
+ * supported there. A card whose example is missing or unsupported is hidden (ADR 0118 D3, U11),
+ * and so is one whose example does not lower whole there (`wholeOn`, B1377c).
  */
 export function showcasesFor(
   target: TargetFacts,
@@ -140,7 +144,11 @@ export function showcasesFor(
   const byId = new Map(examples.map((example) => [example.id, example]));
   return list.filter((clip) => {
     const example = byId.get(clip.exampleId);
-    return example !== undefined && (example.supports?.(target) ?? true);
+    return (
+      example !== undefined &&
+      (example.supports?.(target) ?? true) &&
+      (clip.wholeOn?.(target) ?? true)
+    );
   });
 }
 

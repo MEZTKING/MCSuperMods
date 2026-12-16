@@ -8,11 +8,10 @@ Run each package with `pnpm --filter <package> test -- --maxWorkers=2`. A test n
 
 | Brief | Open tests | By package |
 |---|---:|---|
-| B1377c | 1 | `@msm/app` 1 |
 | B1384 | 10 | `@msm/app` 10 |
-| All | 11 | |
+| All | 10 | |
 
-The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 49 more rows (a suite row counts once): B1377c 8, B1383 1, B1390 40.
+The sections "Added by B1375c (sim, interop)" and "Moved by B1382" at the end hold 40 more rows (a suite row counts once): B1383 1, B1390 39.
 
 ## B1377, the 1.21.11 formats and the lowered files
 
@@ -90,12 +89,6 @@ None left (B1398, 2026-12-16): the five community games data pack rows pass with
 
 Decision (orchestrator, 2026-12-16): a Showcase card whose example does not lower whole on the target is not shown there.
 
-### `@msm/app`, `app/test/components/showcase/showcases.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| every clip crop plays to its end on mc-1.21.11 | the clip's example spreads its wild patch with the int provider `trapezoid`, which 1.21.11 has not got: refused in words by B1377, and since B1396 listed under "What cannot come" when the example is made on 1.21.11 (made as on the newest version and moved down, ADR 0158 A6), so the example's lowering on 1.21.11 keeps that refusal. Two ways, each the orchestrator's: offer the card only where its example lowers whole (a field on the showcase card; `app/src/renderer/src/showcase/`, no brief's owner file), or convert `trapezoid` exactly into 1.21.11's `weighted_list` (a triangle of weights) once its spread is measured on a 26.x server (B1377's converters; it was refused because the mcdoc alone gives no 1.21.11 form) |
-
 ## Added by B1375c (sim, interop)
 
 B1375c, 2026-12-16, ran `@msm/sim` and `@msm/interop` against 1.21.11, which B1375b had not. The tests of a fact 1.21.11 leaves out by design (redstone, preview facts, data forms, game rule defaults) now run on the targets that have it, chosen with `packages/sim/test/targets-with.ts`. The cases below stay failing until the brief named lands. A "suite" row is a `describe` whose `beforeAll` fails: its tests are reported as skipped, and the suite fails.
@@ -144,40 +137,6 @@ B1382, 2026-12-16: the cases of B1382's lists (and of its rows in "Added by B137
 | B1377b | 8 | `@msm/app` 1, `@msm/exporters` 2, `@msm/plugin-rules` 5 |
 | Reserve B1390 | 32 | `@msm/sim` 32 |
 | All | 40 | |
-
-### B1377c, the lowering's leftovers and the app's element schemas
-
-#### `@msm/app`, `app/test/surprise.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| Surprise me: the mod validates with no errors and lowers to a content jar on mc-1.21.11 (50 seeds) | seeds that make a tree or an ore are checked with 1.21.11's schema while their elements are in the current formats (`schema.unknown-field` on the loot table and the tree feature, `schema.no-union-match` on its placed feature); the app's element schemas on an older target, as the Home tiles row above (moved from B1382: the content jar is there now) |
-
-#### `@msm/exporters`, `packages/exporters/test/sample-villagers-and-fluids.golden.test.ts` (2)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| sample villagers and fluids export (mc-1.21.11) content jar has the recorded SHA-256 in two time zones | the pedlar names vanilla trade sets (`minecraft:wandering_trader/common`) that 1.21.11 has not got (its trades are code, traders left out, ADR 0158 A7), so the trader's definition in the content jar warns `schema.unknown-id`; a trader's vanilla trade sets left out in words, the lowering's leftovers, as the row above under B1377b (moved from B1382, which gives 1.21.11 the content jar) |
-| sample villagers and fluids export (mc-1.21.11) holds the definitions (valid), the profession pictures, the liquid models and the fluid tags | the pedlar names vanilla trade sets (`minecraft:wandering_trader/common`) that 1.21.11 has not got (its trades are code, traders left out, ADR 0158 A7), so the trader's definition in the content jar warns `schema.unknown-id`; a trader's vanilla trade sets left out in words, the lowering's leftovers, as the row above under B1377b (moved from B1382, which gives 1.21.11 the content jar) |
-
-#### `@msm/plugin-rules`, `packages/plugins/rules/test/overlay.test.ts` (1)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the function route on mc-1.21.11 writes every function-table entry as text the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
-
-#### `@msm/plugin-rules`, `packages/plugins/rules/test/player-hooks.test.ts` (4)
-
-| Test | Why it fails on 1.21.11 today |
-|---|---|
-| the four player triggers on mc-1.21.11 writes player_died as functions the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
-| the four player triggers on mc-1.21.11 writes player_every as functions the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
-| the four player triggers on mc-1.21.11 writes player_joined as functions the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
-| the four player triggers on mc-1.21.11 writes player_respawned as functions the offline checker passes | the Paper rules overlay's functions (`msm/<ns>/paper/rules/datapack/`) write inline predicates in 26.x's shape (`{type:...}`), where 1.21.11 keys them by `condition`; a format of the lowered functions converted (moved from B1382: the script runtime is there now, so only this is left) |
-
-### B1398, the games' data forms measured on 1.21.11
-
-None left (B1398, 2026-12-16): the ten community games content jar and SHA-256 rows pass, with new 1.21.11 hashes.
 
 ### Reserve B1390, Try it on 1.21.11
 

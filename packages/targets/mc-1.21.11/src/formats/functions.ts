@@ -1,6 +1,6 @@
 /**
  * Inline data in a function's commands in 1.21.11's form (B1377b): the SNBT MSM writes inside a
- * command where 1.21.11 reads another shape. Three places, each converted by the JSON converter
+ * command where 1.21.11 reads another shape. Four places, each converted by the JSON converter
  * of its format, so a command says the same as the file would:
  *
  * - an inline predicate (`execute if|unless predicate {…}`): `conditionDown` (`type` to
@@ -8,7 +8,11 @@
  * - an inline item modifier (`item modify … {…}` or `[…]`): `itemModifierDown` (`type` to
  *   `function`);
  * - a block display's block state (`block_state:{…}` in entity data): `blockStateDown` (`id` and
- *   `properties` to `Name` and `Properties`).
+ *   `properties` to `Name` and `Properties`);
+ * - an item stack's components (`give <who> <item>[…]`, `item replace … with <item>[…]`, B1377c):
+ *   `componentsDown` (a component 1.21.11 lacks left out with its sentence, `attack_animation`
+ *   as `swing_animation`, the other shapes). A list the reader cannot read is left as it is when
+ *   it names no component 1.21.11 reads differently, and keeps the function out when it does.
  *
  * The SNBT is read by a small reader of what MSM's writers produce (compounds, lists, quoted and
  * plain strings, booleans, numbers); a number with a type letter and a typed array are kept as
@@ -22,6 +26,7 @@
 import type { Json, JsonObject } from '@msm/plugin-api';
 import { isObject, type Notes } from './json';
 import { itemModifierDown } from './loot';
+import { componentsDown, olderComponent } from './other';
 import { conditionDown } from './predicates';
 import { blockStateDown } from './worldgen';
 
@@ -61,7 +66,17 @@ class Unread extends Error {}
 
 /** Reads the SNBT `text` as JSON, typed numbers and arrays kept as {@link RAW} strings. */
 export function readSnbt(text: string): Json {
-  let at = 0;
+  const [out, end] = readSnbtAt(text, 0);
+  if (text.slice(end).trim() !== '') throw new Unread();
+  return out;
+}
+
+/**
+ * Reads one SNBT value of `text` from `start`: the value, and where the text after it starts.
+ * Throws {@link Unread} on text it does not read.
+ */
+function readSnbtAt(text: string, start: number): readonly [Json, number] {
+  let at = start;
   const space = (): void => {
     while (at < text.length && /\s/.test(text[at] as string)) at += 1;
   };
@@ -147,9 +162,7 @@ export function readSnbt(text: string): Json {
     return plain;
   };
   const out = value();
-  space();
-  if (at !== text.length) throw new Unread();
-  return out;
+  return [out, at];
 }
 
 const PLAIN_KEY = /^[A-Za-z0-9_\-.+]+$/;
@@ -185,9 +198,116 @@ function same(a: Json, b: Json): boolean {
   );
 }
 
+/** An item id as a command writes it, with or without its namespace. */
+const ITEM_ID = '(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+';
+
+/**
+ * Where a command gives an item stack with its components (`<item>[…]`): `give <who> <item>[…]`
+ * and `item replace … with <item>[…]`. Each match ends where the component list starts.
+ */
+const STACK_PLACES: readonly RegExp[] = [
+  new RegExp(`\\bgive (?:@[a-z](?:\\[[^\\]]*\\])?|[^\\s@[]\\S*) ${ITEM_ID}(?=\\[)`, 'g'),
+  new RegExp(`\\bitem replace (?:entity|block) [^\\n]*? with ${ITEM_ID}(?=\\[)`, 'g'),
+];
+
+/** A component removed from a stack (`!name`), as its entry in a component map. */
+const REMOVED: Json = {};
+
+/**
+ * The component list of an item stack in a command (`[name=value,!name,…]`) from `start` (its
+ * `[`): each entry's name with its value ({@link REMOVED} for a removal, the name then starting
+ * with `!`), and where the text after the list starts. Throws {@link Unread} on text it does not
+ * read.
+ */
+function readComponents(text: string, start: number): readonly [[string, Json][], number] {
+  const entries: [string, Json][] = [];
+  let at = start + 1;
+  const space = (): void => {
+    while (at < text.length && /\s/.test(text[at] as string)) at += 1;
+  };
+  space();
+  if (text[at] === ']') return [entries, at + 1];
+  for (;;) {
+    space();
+    const name = /^!?[a-z0-9_.:/-]+/.exec(text.slice(at))?.[0];
+    if (name === undefined) throw new Unread();
+    at += name.length;
+    space();
+    if (name.startsWith('!')) entries.push([name, REMOVED]);
+    else {
+      if (text[at] !== '=') throw new Unread();
+      const [value, end] = readSnbtAt(text, at + 1);
+      entries.push([name, value]);
+      at = end;
+    }
+    space();
+    if (text[at] === ',') at += 1;
+    else if (text[at] === ']') return [entries, at + 1];
+    else throw new Unread();
+  }
+}
+
+/** A component list as a command writes it. */
+function writeComponents(map: JsonObject): string {
+  return `[${Object.entries(map)
+    .map(([name, value]) => (name.startsWith('!') ? name : `${name}=${writeSnbt(value)}`))
+    .join(',')}]`;
+}
+
+/**
+ * The component list `text` (from its `[` to its `]`) that the reader cannot read (a macro's
+ * `$(name)`, say): as it is when it names no component 1.21.11 reads differently; refused, so the
+ * function does not come, when it names one (MSM cannot rewrite what it cannot read).
+ */
+function unreadComponents(text: string, notes: Notes): void {
+  for (const match of text.matchAll(/(?:^\[|,)\s*!?([a-z0-9_.:/-]+)/g)) {
+    const name = match[1] as string;
+    const older = olderComponent(name);
+    if (older.is === 'new') notes.refuse(older.words);
+    if (older.is === 'changed') {
+      notes.refuse(`The item component "${name}" written in a way MSM cannot rewrite`);
+    }
+  }
+}
+
+/** One command line's item stacks with their components in 1.21.11's form. */
+function stacksDown(line: string, notes: Notes): string {
+  let out = line;
+  for (const place of STACK_PLACES) {
+    let from = 0;
+    for (;;) {
+      place.lastIndex = from;
+      const match = place.exec(out);
+      if (match === null) break;
+      const start = match.index + match[0].length;
+      let next: string;
+      let end: number;
+      try {
+        const [entries, after] = readComponents(out, start);
+        end = after;
+        const read: JsonObject = Object.fromEntries(entries);
+        const converted = componentsDown(structuredClone(read), notes);
+        next =
+          isObject(converted) && !same(read, converted)
+            ? writeComponents(converted)
+            : out.slice(start, end);
+      } catch (error) {
+        if (!(error instanceof Unread)) throw error;
+        end = endOf(out, start);
+        if (end === -1) break;
+        next = out.slice(start, end);
+        unreadComponents(next, notes);
+      }
+      out = out.slice(0, start) + next + out.slice(end);
+      from = start + next.length;
+    }
+  }
+  return out;
+}
+
 /** One command line with its inline data in 1.21.11's form. */
 function lineDown(line: string, notes: Notes): string {
-  let out = line;
+  let out = stacksDown(line, notes);
   for (const [place, convert] of PLACES) {
     let from = 0;
     for (;;) {

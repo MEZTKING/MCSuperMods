@@ -2000,18 +2000,6 @@ function reasonOf(problem: { code: string; message: string }): string {
   if (code === 'lowering.failed' && message.includes('has no data form')) {
     return "waits for the games' data forms measured on this version";
   }
-  if (code === 'schema.unknown-id' && message.includes('Unknown trade_set id')) {
-    return "waits for a trader's vanilla trade sets left out in words (B1377b)";
-  }
-  if (code === 'schema.unknown-field' && message.includes('"palette"')) {
-    return "waits for an asset's metadata converted (B1377b)";
-  }
-  if (message.includes('block_state_provider')) {
-    return 'waits for a block state provider inside an enchantment converted (B1377b)';
-  }
-  if (message.includes('provides_pottery_pattern')) {
-    return 'waits for a command naming a newer component converted (B1377b)';
-  }
   return code;
 }
 

@@ -151,6 +151,12 @@ export interface UpgradeDryRun {
   /** The lowered files on each side. */
   filesBefore: OutputFile[];
   filesAfter: OutputFile[];
+  /**
+   * The change sets of the move's up hops, in order, as the move read them: loaded first for a
+   * target that keeps its set as vendored data (an older version's, ADR 0158 A6), a target's own
+   * `changes` otherwise; empty on a move down (B1377c).
+   */
+  changeSets: TargetChangeSet[];
   /** Milliseconds per phase, and `total`. */
   timings: Record<string, number>;
 }
@@ -557,6 +563,7 @@ export async function dryRunUpgrade(input: DryRunInput): Promise<UpgradeDryRun> 
     problemsAfter,
     filesBefore: before.files,
     filesAfter: after.files,
+    changeSets,
     timings,
   };
 }

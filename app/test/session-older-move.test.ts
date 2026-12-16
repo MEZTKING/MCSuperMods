@@ -11,7 +11,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMemoryFileSystem } from '@msm/core';
-import type { Project } from '@msm/plugin-api';
+import type { Json, Project } from '@msm/plugin-api';
 import { libraryStarters } from '@msm/plugin-library';
 import { builtInTargets, defaultTargetId, targetById } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
@@ -110,6 +110,30 @@ describe('moving to and from the older version in the session', () => {
     await session.upgradeTarget(NEWEST, up.migration);
     expect(session.snapshot.project?.targets).toEqual([NEWEST]);
     expect(session.snapshot.project?.namespaces).toEqual(original.namespaces);
+    session.dispose();
+  }, 120_000);
+
+  it("checks the moved copy's elements with the version they are converted from (B1377c)", async () => {
+    const { session } = await openOnNewest();
+    // A cat look with its baby look, as the Snow coat example writes it.
+    const element = session.snapshot.project?.namespaces
+      .flatMap((namespace) => namespace.elements)
+      .find((one) => one.id === CAT);
+    session.setElementData(CAT, {
+      ...(element?.data as Record<string, Json>),
+      asset_id: 'msm_sample_data:entity/cat/striped',
+      baby_asset_id: 'msm_sample_data:entity/cat/striped_baby',
+    });
+    await session.flushValidation();
+    const down = await session.upgradeReport(OLDER.id);
+    // The cat look keeps its baby look in the element (the current formats, ADR 0158 A5); the
+    // older version leaves it out of the lowered file in words, never as an unknown setting.
+    const schemaOf = (problems: readonly { elementId?: string; code: string; message: string }[]) =>
+      problems
+        .filter((problem) => problem.elementId === CAT && problem.code.startsWith('schema.'))
+        .map((problem) => `${problem.code} ${problem.message}`);
+    // The same schema problems as on the version it comes from (its pictures are not drawn).
+    expect(schemaOf(down.problemsAfter)).toEqual(schemaOf(down.problemsBefore));
     session.dispose();
   }, 120_000);
 

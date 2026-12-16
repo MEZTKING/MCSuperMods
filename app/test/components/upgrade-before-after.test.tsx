@@ -421,6 +421,39 @@ describe('before and after views (B819)', () => {
     expect(host.onShow).toHaveBeenCalledWith(igloo, 'minecraft:loot_table');
   });
 
+  it("reads the change sets the move read, not only the targets' own (B1377c)", async () => {
+    const { session } = await openSampleWorldgen();
+    const igloo = 'minecraft:chests/igloo_chest' as ResourceLocation;
+    session.addElement({ id: igloo, kind: 'minecraft:loot_table', data: LOOT_DATA });
+    await session.flushValidation();
+    const dry = await session.upgradeReport(next.id);
+    expect(dry.changeSets).toEqual([next.changes]);
+    // A version whose set is loaded, not a fact (an older one's, ADR 0158 A6): no `changes`.
+    const host = hostOf(session);
+    const withoutChanges = <T extends { id: string; changes?: unknown }>(target: T): T => {
+      if (target.id !== next.id) return target;
+      const { changes: _gone, ...rest } = target;
+      return rest as T;
+    };
+    const loadedOnly = {
+      ...host,
+      targets: host.targets.map(withoutChanges),
+      targetOf: (id: string) => {
+        const target = host.targetOf(id);
+        return target === undefined ? undefined : withoutChanges(target);
+      },
+    };
+    render(
+      <MovedVanillaFiles
+        host={loadedOnly}
+        project={session.snapshot.project as Project}
+        move={dry}
+      />,
+    );
+    const part = await screen.findByTestId('upgrade-vanilla-files');
+    expect(within(part).getByTestId('upgrade-vanilla-file-0').dataset.change).toBe('changed');
+  });
+
   it('wires If you exported a Java project for a move up, and not for moving back', async () => {
     const { session } = await openSampleWorldgen();
     const dry = await session.upgradeReport(next.id);

@@ -180,5 +180,55 @@ describe.each(older.map((bundle) => [bundle.target.id, bundle] as const))(
       );
       expect(left?.elementId).toBe('demo:rocks');
     });
+
+    it("shows the target's files in Where it goes and the move's views (B1377c)", async () => {
+      const { session } = sessionOver(builtInTargets);
+      await session.newProject({ targetId: bundle.target.id, folder: '/p/demo' });
+      session.addElement({
+        id: 'demo:rocks' as ResourceLocation,
+        kind: 'minecraft:worldgen/feature',
+        data: {
+          type: 'minecraft:simple_block',
+          to_place: { type: 'minecraft:simple', state: 'minecraft:stone' },
+        },
+      });
+      expect(await session.filesOf('demo:rocks' as ResourceLocation)).toEqual([
+        'datapack: data/demo/worldgen/configured_feature/rocks.json',
+      ]);
+      const project = session.snapshot.project;
+      if (project === null) throw new Error('No project.');
+      const lowered = await session.loweredElements(project, bundle.target.id);
+      const [file] = lowered.files.get('demo:rocks') ?? [];
+      expect(file?.path).toBe('data/demo/worldgen/configured_feature/rocks.json');
+      // In the target's format: the settings inside `config`.
+      expect(((file?.contents ?? {}) as JsonObject).config).toBeDefined();
+    });
+
+    it("checks a dimension type's attributes against the elements' target (B1377c)", async () => {
+      const own = new Set(bundle.target.worldgen.environmentAttributes ?? []);
+      const newer = from.worldgen.environmentAttributes?.find((id) => !own.has(id));
+      if (newer === undefined)
+        throw new Error(`${from.id} has no attribute ${bundle.target.id} lacks`);
+      const { session } = sessionOver(builtInTargets);
+      await session.newProject({ targetId: bundle.target.id, folder: '/p/demo' });
+      const sky = session.registry.get('minecraft:dimension_type')?.defaultData as JsonObject;
+      session.addElement({
+        id: 'demo:frost' as ResourceLocation,
+        kind: 'minecraft:dimension_type',
+        data: { ...sky, attributes: { [newer]: (sky.attributes as JsonObject)?.[newer] ?? 0 } },
+      });
+      await session.flushValidation();
+      expect(
+        session.snapshot.problems
+          .filter((problem) => problem.code === 'worldgen.dimension-attribute-unknown')
+          .map((problem) => problem.message),
+      ).toEqual([]);
+      const built = await session.buildPack('data');
+      expect(
+        built.report.problems
+          .filter((problem) => problem.code === 'older-target.dropped')
+          .map((problem) => problem.file),
+      ).toEqual(['data/demo/dimension_type/frost.json']);
+    });
   },
 );

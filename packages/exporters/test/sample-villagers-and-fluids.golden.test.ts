@@ -1090,8 +1090,12 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
         ),
       ) as { values: Json[] };
       expect(acquirable.values).toEqual([{ id: GLASSBLOWER, required: false }]);
+      // A version whose trades are the game's code (no trade sets, B1394) gets none (B1377c).
+      const tradeSets = target.entities?.vanillaTradeSets !== undefined;
       for (const set of defaultTradeSets(GLASSBLOWER)) {
-        expect(paths).toContain(`data/${NAMESPACE}/trade_set/${nameOf(set)}.json`);
+        const path = `data/${NAMESPACE}/trade_set/${nameOf(set)}.json`;
+        if (tradeSets) expect(paths).toContain(path);
+        else expect(paths).not.toContain(path);
       }
       const twoFluids = target.blocks?.fluidModel === 'two_fluids';
       const fluidTags = paths.filter((path) =>

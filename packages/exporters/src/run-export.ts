@@ -414,7 +414,8 @@ async function runStep(
  * 1. Lowers the project with `lowerProjectAsync` (unknown kinds, thrown or rejected lowering
  *    and lowering conflicts are errors), so kinds of sandboxed third-party plugins, whose
  *    `lower` resolves through a worker, export like built-ins (ADR 0036 D2).
- * 2. Adds the project's assets (`assetOutputFiles`).
+ * 2. Adds the project's assets (`assetOutputFiles`), an older target's texture sidecars in its
+ *    own formats (its `convertLowered`, B1377c).
  * 3. Keeps only files of the exporter's layers (an `export.layer-skipped` info per skipped
  *    layer), rejects unsafe paths (`export.unsafe-path`) and merges with core's
  *    `mergeOutputFiles`: an asset at a path a lowered file already uses is an
@@ -466,8 +467,14 @@ export async function runExport(request: ExportRequest): Promise<ExportReport> {
         },
   );
   problems.push(...lowered.problems);
-  const assets = await assetOutputFiles(project, request.readAsset);
-  problems.push(...assets.problems);
+  const read = await assetOutputFiles(project, request.readAsset);
+  problems.push(...read.problems);
+  // An older target's texture sidecars in its own formats, like the lowered files (B1377c).
+  let assets = read;
+  if (target.convertLowered !== undefined) {
+    assets = target.convertLowered(read.files);
+    problems.push(...assets.problems);
+  }
 
   const layers = new Set(exporter.layers);
   // ADR 0144 A2: the vanilla data pack takes the Rules' no-mod overlay, which lies on `msm`.

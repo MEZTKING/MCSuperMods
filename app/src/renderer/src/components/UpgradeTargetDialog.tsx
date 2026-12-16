@@ -25,7 +25,13 @@
  */
 
 import { openItems, type Problem, type Project, type UpgradeReport } from '@msm/core';
-import type { MigrationReport, OutputFile, ProblemSeverity, TargetFacts } from '@msm/plugin-api';
+import type {
+  MigrationReport,
+  OutputFile,
+  ProblemSeverity,
+  TargetChangeSet,
+  TargetFacts,
+} from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { type PlainFix, problemThingName } from '../session/plain-problems';
@@ -165,6 +171,12 @@ export interface MoveReport {
   filesAfter?: readonly OutputFile[];
   /** The hops of the move, in order (whose change sets the report's parts read). */
   hops?: readonly { from: string; to: string; direction: 'up' | 'down' }[];
+  /**
+   * The change sets of the up hops, in order, as the move read them (an older version's set is
+   * loaded, not a fact, ADR 0158 A6; B1377c); absent in a report made by hand: then each hop's
+   * target's `changes`.
+   */
+  changeSets?: readonly TargetChangeSet[];
   /** Moving back: what is and is not put back (B820). */
   inverted?: MoveBackResult;
 }

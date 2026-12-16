@@ -16,6 +16,7 @@
  * @packageDocumentation
  */
 
+import type { TargetFacts } from '@msm/plugin-api';
 import {
   AREA_SIZE_X,
   AREA_SIZE_Y,
@@ -190,6 +191,11 @@ export interface ShowcaseClip {
   readonly make: ShowcaseMake;
   /** Whether it plays on a `generated` ground (a world card, whose drawn still is its land). */
   readonly world?: boolean;
+  /**
+   * Whether its example lowers whole on `target`, when not on every target the library offers it
+   * on: a card whose example does not is not shown there (orchestrator, 2026-12-16; B1377c).
+   */
+  readonly wholeOn?: (target: TargetFacts) => boolean;
 }
 
 /** A clip's script: what plays (ADR 0118 D4). */

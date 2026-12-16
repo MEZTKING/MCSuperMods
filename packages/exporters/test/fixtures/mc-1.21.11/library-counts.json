@@ -2,17 +2,13 @@
   "cases": 814,
   "examples": {
     "offered": 311,
-    "passing": 264
+    "passing": 265
   },
-  "passing": 680,
+  "passing": 683,
   "reasons": {
-    "a part left out in words": 78,
+    "a part left out in words": 83,
     "refused in words: cannot come": 56,
-    "refused in words: not in this version": 50,
-    "waits for a block state provider inside an enchantment converted (B1377b)": 3,
-    "waits for a command naming a newer component converted (B1377b)": 5,
-    "waits for a trader's vanilla trade sets left out in words (B1377b)": 7,
-    "waits for an asset's metadata converted (B1377b)": 5
+    "refused in words: not in this version": 50
   },
   "starters": {
     "offered": 93,

@@ -27,14 +27,16 @@ export interface MovedJavaProjectProps {
 export function MovedJavaProject({ host, move, scanJavaProject, saveFile }: MovedJavaProjectProps) {
   const hops = move.hops ?? [];
   const up = hops.length > 0 && hops.every((hop) => hop.direction === 'up');
-  // The same as `changeSetsOf(chain.steps)`: the change set of each hop's target, in order.
+  // The sets the move read (`changeSetsOf(chain.steps)`, an older version's loaded, B1377c),
+  // else the change set of each up hop's target, in order.
   const changeSets = useMemo(
     () =>
+      move.changeSets ??
       hops.flatMap((hop): TargetChangeSet[] => {
         const changes = host.targetOf(hop.to)?.changes;
         return hop.direction === 'up' && changes !== undefined ? [changes] : [];
       }),
-    [hops, host],
+    [move.changeSets, hops, host],
   );
   const from = host.targetOf(move.report.from.targetId);
   const to = host.targetOf(move.report.to.targetId);

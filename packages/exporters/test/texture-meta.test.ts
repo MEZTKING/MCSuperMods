@@ -119,3 +119,41 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     });
   },
 );
+
+describe.each(
+  builtInTargets
+    .filter((bundle) => bundle.target.convertLowered !== undefined)
+    .map((bundle) => [bundle.target.id, bundle] as const),
+)("a project sidecar in an older target's export (%s, B1377c)", (_id, bundle) => {
+  it("is in the target's format: a palette is left out with its sentence", async () => {
+    const { schemaIndex, registries } = await indexesFor(bundle);
+    const { project: p, readAsset } = animated({
+      animation: { frametime: 2 },
+      palette: { colors: [] },
+    });
+    const sink = createMemorySink();
+    const report = await runExport({
+      project: p,
+      registry: testRegistry(),
+      target: bundle.target,
+      schemaIndex,
+      registries,
+      exporter: vanillaPacksExporter,
+      readAsset,
+      meta,
+      sink,
+    });
+    expect(errors(report.problems)).toEqual([]);
+    expect(report.ok).toBe(true);
+    expect(
+      report.problems
+        .filter((problem) => problem.code === 'older-target.dropped')
+        .map((problem) => problem.file),
+    ).toEqual(['assets/ruby/textures/block/glow.png.mcmeta']);
+    const written = [...sink.files()].find(([path]) => path.endsWith('glow.png.mcmeta'));
+    expect(written).toBeDefined();
+    expect(JSON.parse(utf8.decode(written?.[1] as Uint8Array))).toEqual({
+      animation: { frametime: 2 },
+    });
+  });
+});

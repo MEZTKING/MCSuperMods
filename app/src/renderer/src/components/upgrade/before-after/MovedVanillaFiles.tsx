@@ -71,14 +71,16 @@ export interface MovedVanillaFilesProps {
 /** The part; nothing while it works or when no thing is touched. */
 export function MovedVanillaFiles({ host, project, move }: MovedVanillaFilesProps) {
   const { from, to } = move.report;
+  // The sets the move read (an older version's loaded, B1377c), else each up hop's target's own.
   const lists = useMemo(
     () =>
       vanillaFileListsOf(
-        (move.hops ?? [])
-          .filter((hop) => hop.direction === 'up')
-          .map((hop) => host.targets.find((target) => target.id === hop.to)?.changes),
+        move.changeSets ??
+          (move.hops ?? [])
+            .filter((hop) => hop.direction === 'up')
+            .map((hop) => host.targets.find((target) => target.id === hop.to)?.changes),
       ),
-    [move.hops, host.targets],
+    [move.changeSets, move.hops, host.targets],
   );
   const [hits, setHits] = useState<readonly VanillaFileHit[]>([]);
   const [leftOut, setLeftOut] = useState(0);

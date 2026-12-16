@@ -13,7 +13,7 @@
 import type { Json, LoweredConversion, OutputFile, Problem } from '@msm/plugin-api';
 import { advancementDown, advancementUp } from './advancement';
 import { mcfunctionDown } from './functions';
-import { isObject, Notes, Refused } from './json';
+import { bare, isObject, Notes, Refused } from './json';
 import { itemModifierDown, itemModifierUp, lootTableDown, lootTableUp, poolDown } from './loot';
 import {
   componentMapsDown,
@@ -45,6 +45,7 @@ import {
   placedFeatureUp,
   processorListDown,
   processorListUp,
+  providerDown,
   templatePoolDown,
   templatePoolUp,
   worldPresetDown,
@@ -53,13 +54,25 @@ import {
 type Down = (value: Json, notes: Notes) => Json;
 type Up = (value: Json) => Json;
 
-/** An enchantment's effect requirements (loot conditions) in 1.21.11's form. */
+/** The enchantment effects that place a block chosen by a block state provider. */
+const PLACING_EFFECTS = new Set(['replace_block', 'replace_disk']);
+
+/**
+ * An enchantment in 1.21.11's form: its effect requirements (loot conditions), and the block
+ * state provider of an effect that places blocks (`replace_block`, `replace_disk`).
+ */
 function enchantmentDown(value: Json, notes: Notes): Json {
   if (Array.isArray(value)) return value.map((item) => enchantmentDown(item, notes));
   if (!isObject(value)) return value;
+  const placing = PLACING_EFFECTS.has(bare(value.type));
   const out: Record<string, Json> = {};
   for (const [key, inner] of Object.entries(value)) {
-    out[key] = key === 'requirements' ? conditionDown(inner, notes) : enchantmentDown(inner, notes);
+    out[key] =
+      key === 'requirements'
+        ? conditionDown(inner, notes)
+        : placing && key === 'block_state'
+          ? providerDown(inner, notes)
+          : enchantmentDown(inner, notes);
   }
   return out;
 }
@@ -96,9 +109,36 @@ const DATA: Readonly<Record<string, readonly [Down, Up?]>> = {
   test_environment: [testEnvironmentDown],
 };
 
+/**
+ * A trader's levels (`msm:trader`'s `trade_sets`) without Minecraft's own trade sets, which
+ * 1.21.11 has not got (its trades are code, ADR 0158 A7; B1377c). Left out with no sentence of
+ * its own: the data pack plugin's `datapack.not-in-this-version` already says, once for the mob,
+ * that its trades are left out of the mod on this version.
+ */
+function traderDown(value: Json): Json {
+  if (!isObject(value) || !isObject(value.components)) return value;
+  const trader = value.components['msm:trader'];
+  if (!isObject(trader) || !Array.isArray(trader.trade_sets)) return value;
+  const kept = trader.trade_sets.filter((level) => {
+    const set = isObject(level) ? level.trade_set : undefined;
+    const vanilla = typeof set === 'string' && (set.startsWith('minecraft:') || !set.includes(':'));
+    return !vanilla;
+  });
+  if (kept.length === trader.trade_sets.length) return value;
+  if (kept.length === 0) {
+    // A trader with no wares left trades nothing: the mob comes without `msm:trader`.
+    const { 'msm:trader': _gone, ...rest } = value.components;
+    return { ...value, components: rest };
+  }
+  return {
+    ...value,
+    components: { ...value.components, 'msm:trader': { ...trader, trade_sets: kept } },
+  };
+}
+
 /** An `msm` layer loot addition's pools in 1.21.11's form, and every file's item components. */
 function msmDown(value: Json, notes: Notes): Json {
-  const components = componentMapsDown(value, notes);
+  const components = componentMapsDown(traderDown(value), notes);
   if (isObject(components) && Array.isArray(components.pools)) {
     return { ...components, pools: components.pools.map((pool) => poolDown(pool, notes)) };
   }
@@ -145,6 +185,15 @@ export const FORMAT_PROBLEM_CODES = {
   refused: 'older-target.refused',
 } as const;
 
+/** Bytes read as JSON, if they are. */
+function jsonOf(bytes: Uint8Array): Json | undefined {
+  try {
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as Json;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Lowered files of the current formats as 1.21.11's game reads them (`Target.convertLowered`):
  * each file of a format 1.21.11 reads differently is converted; a part 1.21.11 lacks is left
@@ -160,7 +209,16 @@ export function convertLowered(files: readonly OutputFile[]): LoweredConversion 
   for (const file of files) {
     const down = convertersOf(file)?.[0];
     const text = file.language === 'mcfunction' && file.contents instanceof Uint8Array;
-    if (!text && (down === undefined || file.contents instanceof Uint8Array)) {
+    // A project's texture sidecar comes as bytes with a schema (B1377c); a kept file, which has
+    // none, and bytes that are not JSON stay as they are.
+    const read =
+      down !== undefined && file.schema !== undefined && file.contents instanceof Uint8Array
+        ? jsonOf(file.contents)
+        : undefined;
+    if (
+      !text &&
+      (down === undefined || (file.contents instanceof Uint8Array && read === undefined))
+    ) {
       out.push(file);
       continue;
     }
@@ -174,8 +232,9 @@ export function convertLowered(files: readonly OutputFile[]): LoweredConversion 
           converted === source ? file : { ...file, contents: new TextEncoder().encode(converted) },
         );
       } else {
-        const contents = (down as Down)(file.contents as Json, notes);
-        out.push(contents === file.contents ? file : { ...file, contents });
+        const given = read ?? (file.contents as Json);
+        const contents = (down as Down)(given, notes);
+        out.push(contents === given ? file : { ...file, contents });
       }
       for (const what of notes.dropped) {
         problems.push({

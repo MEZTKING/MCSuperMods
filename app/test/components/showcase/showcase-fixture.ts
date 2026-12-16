@@ -52,3 +52,14 @@ export function lessDroppedOnOlder(problems: readonly Problem[], target: Target)
 export function offeredOn(exampleId: string, target: Target): boolean {
   return exampleById(exampleId).supports?.(target) ?? true;
 }
+
+/**
+ * Whether a card shows on `target`: its example offered there and lowering whole there (the
+ * card's `wholeOn`, B1377c).
+ */
+export function shownOn(
+  clip: { readonly exampleId: string; readonly wholeOn?: (target: Target) => boolean },
+  target: Target,
+): boolean {
+  return offeredOn(clip.exampleId, target) && (clip.wholeOn?.(target) ?? true);
+}

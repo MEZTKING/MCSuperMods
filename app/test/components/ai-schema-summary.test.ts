@@ -20,7 +20,7 @@ import {
   kindSchemaSummary,
   kindSchemaSummaryOptions,
 } from '../../src/renderer/src/ai/schema-summary';
-import { schemaIndexFor } from './forms/schemas';
+import { ownSchemaIndexFor, schemaIndexFor } from './forms/schemas';
 
 describe('kind_schema for msm:rules', () => {
   for (const bundle of builtInTargets) {
@@ -241,7 +241,9 @@ describe('kind_schema for batch 2 (ADRs 0098 to 0100, B484)', () => {
     // the data pack plugin refuses them there in words (B1394).
     const hasTrades = bundle.target.folders.dataSince?.trade_set !== undefined;
     it.runIf(!hasTrades)(`has no trade data kinds on ${targetId}`, async () => {
-      const index = await schemaIndexFor(bundle);
+      // The target's own schema: its elements are read with the one they are converted from
+      // (B1377b), which has trades; the older target's game has none.
+      const index = await ownSchemaIndexFor(bundle);
       for (const ref of ['resource:trade_set']) {
         expect(() => index.resolveSchemaRef(ref), ref).toThrow();
       }

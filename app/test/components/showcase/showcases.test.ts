@@ -44,7 +44,7 @@ import type {
   TryItScripts,
 } from '../../../src/renderer/src/tryit/session-source';
 import { type LocalWorker, localWorker } from '../terrain/fake-engine';
-import { filesOf, lessDroppedOnOlder, offeredOn, TARGETS } from './showcase-fixture';
+import { filesOf, lessDroppedOnOlder, offeredOn, shownOn, TARGETS } from './showcase-fixture';
 
 /** The "Only in Minecraft" lines each clip may give (parts of the line), from B565's runs. */
 const ONLY_IN_MINECRAFT: Readonly<Record<string, readonly string[]>> = {
@@ -345,8 +345,12 @@ describe('the showcase list', () => {
       // Every card whose example the library offers there (ADR 0158 D9: on an older version
       // the examples needing Fabric or the World designer are not offered); all of them on a
       // version with both.
-      const offered = SHOWCASE_CLIPS.filter((clip) => offeredOn(clip.exampleId, target));
-      if (target.fabric !== undefined && target.worldgen.designer !== undefined) {
+      const offered = SHOWCASE_CLIPS.filter((clip) => shownOn(clip, target));
+      if (
+        target.fabric !== undefined &&
+        target.worldgen.designer !== undefined &&
+        target.support !== 'older'
+      ) {
         expect(offered).toEqual(SHOWCASE_CLIPS);
       }
       expect(showcasesFor(target, libraryExamples).map((clip) => clip.id)).toEqual(
@@ -370,7 +374,19 @@ describe('every clip', () => {
   const firstLines = new Map<string, readonly string[]>();
   for (const [index, target] of TARGETS.entries()) {
     // A card shows only where its example is offered (`showcasesFor`).
-    for (const clip of SHOWCASE_CLIPS.filter((one) => offeredOn(one.exampleId, target))) {
+    // A card hidden for its example (`wholeOn`, B1377c) is one whose example does not lower
+    // whole there: an error in words, never a card that would play.
+    for (const clip of SHOWCASE_CLIPS.filter(
+      (one) => offeredOn(one.exampleId, target) && !shownOn(one, target),
+    )) {
+      it(`${clip.id} is not shown on ${target.id}: its example does not lower whole there`, async () => {
+        const example = await filesOf(clip.exampleId, target);
+        expect(
+          example.problems.filter((problem) => problem.severity === 'error').length,
+        ).toBeGreaterThan(0);
+      });
+    }
+    for (const clip of SHOWCASE_CLIPS.filter((one) => shownOn(one, target))) {
       it(`${clip.id} plays to its end on ${target.id}`, async () => {
         const example = await filesOf(clip.exampleId, target);
         expect(lessDroppedOnOlder(example.problems, target)).toEqual([]);

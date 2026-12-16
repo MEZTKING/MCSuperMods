@@ -6296,7 +6296,9 @@ export function App({
                     session={session}
                     bridge={{ ...bridge, bringIn: bridge.bringIn }}
                     start={dialog.start}
-                    loadSchemas={(wanted) => loadSchemaContext(bridge, wanted, session.registry)}
+                    loadSchemas={(wanted, idsFor) =>
+                      loadSchemaContext(bridge, wanted, session.registry, undefined, idsFor)
+                    }
                     nameError={modNameError}
                     onClose={() => setDialog(null)}
                   />

@@ -36,7 +36,8 @@
  * Nothing here imports `@msm/terrain`; the engine runs in `worker.ts`.
  */
 
-import type { Element, MaybePromise, OutputFile, Project, Target } from '@msm/plugin-api';
+import { inTargetFormats } from '@msm/core';
+import type { Element, MaybePromise, OutputFile, Problem, Project, Target } from '@msm/plugin-api';
 import type { ResolvedBiomeListsView, VanillaWorldgenFiles } from '../../../shared/platform';
 import { bridge } from '../session/bridge-fs';
 import { hashText, stableKey, type TerrainFacts, type WorldgenFileMap } from './client';
@@ -375,7 +376,11 @@ export class TerrainFiles {
     facts: TerrainFacts,
   ): Promise<{ map: WorldgenFileMap; problems: TerrainFileProblem[] }> {
     if (this.#target !== null && this.#target !== target) this.#lowered.clear();
-    const folders = [...new Set([...facts.dataFolders, ...PROJECT_ONLY_FOLDERS])];
+    // An older target reads some folders under other names (`folders.dataRenamed`): the kinds'
+    // folders and the lowered paths are its names (B1377c).
+    const renamed = (target.support === 'older' && target.folders.dataRenamed) || {};
+    const named = (folder: string): string => renamed[folder] ?? folder;
+    const folders = [...new Set([...facts.dataFolders, ...PROJECT_ONLY_FOLDERS.map(named)])];
     const wanted = new Set(folders);
     const seen = new Set<string>();
     const map: Record<string, Record<string, unknown>> = {};
@@ -385,7 +390,7 @@ export class TerrainFiles {
         const kind = this.#session.registry.get(element.kind);
         if (kind === undefined) continue;
         if (
-          !wanted.has(kind.folder) &&
+          !wanted.has(named(kind.folder)) &&
           kind.folder !== ADDITION_KIND_FOLDER &&
           kind.folder !== WORLD_DESIGN_KIND_FOLDER
         ) {
@@ -425,12 +430,23 @@ export class TerrainFiles {
     let lowered: Lowered;
     try {
       const files: { folder: string; id: string; json: unknown }[] = [];
-      for (const file of await kind.lower(element, target)) {
+      // As the target's game reads them (B1377c): an older target's folder names and formats,
+      // which the engine reads too (B1378); a file the target refuses is not drawn, with its words.
+      const made = await kind.lower(element, target);
+      const converted: { files: readonly OutputFile[]; problems: readonly Problem[] } =
+        target.support === 'older' ? inTargetFormats(made, target) : { files: made, problems: [] };
+      for (const file of converted.files) {
         if (file.contents instanceof Uint8Array) continue;
         const where = folderAndId(file.path, folders) ?? additionAndId(file.path);
         if (where !== null) files.push({ ...where, json: file.contents });
       }
-      lowered = { element, signature, files, problem: null };
+      const refused = converted.problems.filter((problem) => problem.severity === 'error');
+      lowered = {
+        element,
+        signature,
+        files,
+        problem: refused.length === 0 ? null : refused.map((one) => one.message).join(' '),
+      };
     } catch (error) {
       lowered = {
         element,

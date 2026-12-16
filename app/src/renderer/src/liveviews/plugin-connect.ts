@@ -167,6 +167,9 @@ export function pluginLiveViewHost(
     language: 'en-GB',
   });
   return {
+    // In the current formats and folder names on every target, older ones too (B1377c): the
+    // view reads the files back into stand-in elements, which are in the current formats like
+    // every element (ADR 0158 A5), and finds their kinds by the kinds' own folders.
     async lower(element) {
       const kind = session.registry.get(element.kind);
       if (kind === undefined) throw new Error('This kind is not loaded.');

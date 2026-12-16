@@ -35,6 +35,7 @@ import {
   expandProject,
   findElement,
   type IdSpacesLookup,
+  inTargetFormats,
   isValidNamespace,
   type Json,
   loadProject,
@@ -1696,8 +1697,9 @@ export class ProjectSession {
   /**
    * The files `id` becomes when the project is exported (Where it goes, ADR 0130 D4): the paths
    * of the files its kind lowers it to (after the project's expanders), sorted, each after its
-   * pack or jar. `kind` names the element when another shares its id (ADR 0156 D4). Writes
-   * nothing.
+   * pack or jar. `kind` names the element when another shares its id (ADR 0156 D4). On an older
+   * target the paths and files are the target's (`inTargetFormats`, B1377c): a renamed folder by
+   * its name there, a file the target refuses left out. Writes nothing.
    *
    * @throws Error If no project is open or the schemas cannot be loaded.
    */
@@ -1708,7 +1710,11 @@ export class ProjectSession {
     const element = findElement(expansion.project, id, kind);
     const registered = element === undefined ? undefined : this.registry.get(element.kind);
     if (element === undefined || registered === undefined) return [];
-    const files = await registered.lower(element, context.target);
+    // As the export writes them: an older target's names and formats, a refused file left out.
+    const { files } = inTargetFormats(
+      await registered.lower(element, context.target),
+      context.target,
+    );
     return files.map((file) => `${file.layer}: ${file.path}`).sort();
   }
 
@@ -1717,8 +1723,10 @@ export class ProjectSession {
    * project's expanders (ADR 0082 D9), with the expanded project and the target: what the
    * upgrade report's before and after views and its **Minecraft changed these too** read
    * (ADR 0136 D11, D13; B819), for the open project on its target and for a dry run's moved
-   * copy on the target it moves to. A thing whose lowering fails is left out. Needs no schema
-   * context; one answer is kept per project state and target. Writes nothing.
+   * copy on the target it moves to. The files are as the target's game reads them (an older
+   * target's names and formats, `inTargetFormats`, B1377c). A thing whose lowering fails is left
+   * out. Needs no schema context; one answer is kept per project state and target. Writes
+   * nothing.
    *
    * @throws Error If `targetId` names no built-in target.
    */
@@ -1742,7 +1750,8 @@ export class ProjectSession {
         const kind = this.registry.get(element.kind);
         if (kind === undefined) continue;
         try {
-          const lowered = await kind.lower(element, target);
+          // As the game reads them: an older target's names and formats (B1377c).
+          const lowered = inTargetFormats(await kind.lower(element, target), target).files;
           files.set(element.id, lowered);
           filesByKey.set(elementKey(element), lowered);
         } catch {

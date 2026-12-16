@@ -31,11 +31,7 @@ const REASONS: readonly string[] = [
   'a part left out in words',
   // Waiting on a brief, named.
   'needs Fabric (B1382)',
-  "waits for a trader's vanilla trade sets left out in words (B1377b)",
   "waits for the games' data forms measured on this version",
-  "waits for an asset's metadata converted (B1377b)",
-  'waits for a block state provider inside an enchantment converted (B1377b)',
-  'waits for a command naming a newer component converted (B1377b)',
 ];
 
 const older = builtInTargets.filter((bundle) => bundle.target.support === 'older');

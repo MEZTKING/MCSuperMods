@@ -22,6 +22,7 @@ import {
   rulesKind,
   STEPS,
 } from '../src/node';
+import { onTarget } from './on-target';
 import { applyPatches, book, PROJECT } from './support';
 
 const nodeReadFile = async (url: URL): Promise<Uint8Array> => readFile(url);
@@ -38,7 +39,8 @@ function lowered(rules: Json[], facts = target, elements: readonly Element[] = P
   const result = expandRules({ elements: all, target: facts });
   const expanded = applyPatches(all, result.patches).find((e) => e.id === 'demo:rules');
   if (expanded === undefined) throw new Error('no book');
-  const files = lowerRuleBook(expanded, facts);
+  // As the target's game reads them: an older target's inline predicates in its shape (B1377c).
+  const files = onTarget(facts, lowerRuleBook(expanded, facts)).files;
   return {
     expanded,
     files,

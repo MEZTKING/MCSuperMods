@@ -32,6 +32,7 @@ const { minecraftPlaces } = await import('../../app/src/renderer/src/minecraft-f
 const { loadSchemaContext, kindLookupFor } = await import(
   '../../app/src/renderer/src/session/schema-context.ts'
 );
+const { olderContext } = await import('../../app/src/renderer/src/session/older-schemas.ts');
 const { openPackArchive, PACK_LIMITS } = await import('@msm/interop');
 const { openNodeRangeFile } = await import('@msm/interop/node');
 const classify = await import('./classify.ts');
@@ -308,11 +309,24 @@ async function loadTarget(id: string): Promise<Loaded> {
     const buffer = await readFile(fileURLToPath(url));
     return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
   };
-  const schema = await loadSchemaContext(
-    { targets: { readVendored } } as unknown as Parameters<typeof loadSchemaContext>[0],
-    target,
-    kindLookupFor(builtInPlugins),
-  );
+  const platform = { targets: { readVendored } } as unknown as Parameters<
+    typeof loadSchemaContext
+  >[0];
+  const lookup = kindLookupFor(builtInPlugins);
+  const load = (
+    one: typeof target,
+    idsFor?: (ids: Record<string, string[]>) => Record<string, string[]>,
+  ) => loadSchemaContext(platform, one, lookup, [], idsFor);
+  // An older target's elements are in the current formats: checked with the schemas of the
+  // target they are converted from, as the app checks them (ADR 0158 A5, B1377b; B1377c).
+  const schema =
+    target.support === 'older'
+      ? await olderContext(
+          load,
+          target,
+          builtInTargets.map((one) => one.target),
+        )
+      : await load(target);
   // MSM's own structure reader: the structures plugin's `.nbt` importer, as Import Structure uses.
   const importer = builtInPlugins
     .flatMap((plugin) => plugin.contributes.importers ?? [])

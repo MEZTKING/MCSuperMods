@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type { CommandFormName, Json, TargetFacts } from '@msm/plugin-api';
+import type { CommandFormName, Json, Target } from '@msm/plugin-api';
 import {
   createRegistryIndex,
   createSchemaIndex,
@@ -511,26 +511,24 @@ function fillJson(form: Json, values: Readonly<Record<string, Json>>): Json {
 }
 
 /**
- * The same lines in an older target's shapes (ADR 0158 A5), read from 1.21.11's gated
- * vanilla-mcdoc on 2026-12-16: an inline item modifier keyed by `function` and a predicate by
- * `condition` (26.x keys both by `type`), a time check with no world clock (26.x's
- * `world_clock` folder is not on 1.21.11), a block state by `Name` and `Properties`. The lines
- * the spikes ran on 26.x are checked on an older target in these shapes; not run on its server.
+ * The same lines as an older target's game reads them (ADR 0158 A5): written in the current
+ * formats and converted by the target's own `convertLowered`, as the lowering driver converts a
+ * function file (B1377c; until then a table of the 1.21.11 shapes, read from its gated
+ * vanilla-mcdoc). A line the conversion drops a part of or refuses fails here. Unchanged on a
+ * current target; the lines the spikes ran on 26.x are not run on an older target's server.
  */
-const OLDER_SHAPES: readonly (readonly [RegExp, string])[] = [
-  [/\{type:"minecraft:set_components"/g, '{function:"minecraft:set_components"'],
-  [
-    /\{type:"minecraft:(random_chance|weather_check|time_check|entity_properties)"/g,
-    '{condition:"minecraft:$1"',
-  ],
-  [/clock:"minecraft:overworld",/g, ''],
-  [/block_state:\{id:("[^"]*"),properties:/g, 'block_state:{Name:$1,Properties:'],
-];
-
-/** `line` as `target` writes it: unchanged on a current target, in its own shapes on an older one. */
-function ownShape(target: TargetFacts, line: string): string {
-  if (target.support !== 'older') return line;
-  return OLDER_SHAPES.reduce((text, [from, to]) => text.replace(from, to), line);
+function ownShape(target: Pick<Target, 'convertLowered'>, line: string): string {
+  if (target.convertLowered === undefined) return line;
+  const { files, problems } = target.convertLowered([
+    {
+      path: 'data/msm_check/function/line.mcfunction',
+      layer: 'datapack',
+      language: 'mcfunction',
+      contents: new TextEncoder().encode(line),
+    },
+  ]);
+  expect(problems, line).toEqual([]);
+  return new TextDecoder().decode(files[0]?.contents as Uint8Array);
 }
 
 /** Fills every placeholder of `form` with its sample, optional ones included. */

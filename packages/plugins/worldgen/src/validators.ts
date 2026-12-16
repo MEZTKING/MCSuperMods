@@ -42,7 +42,9 @@
  *   below one step, or the top (`min_y + height - 1`) above the target's highest block y.
  * - `worldgen.dimension-logical-height` (error): `logical_height` above `height`.
  * - `worldgen.dimension-attribute-unknown` (error): an `attributes` key the target's
- *   `worldgen.environmentAttributes` does not list; the game refuses the whole data pack.
+ *   `worldgen.environmentAttributes` does not list; the game refuses the whole data pack. On an
+ *   older target, the key is checked against the target its elements are converted from (the
+ *   host's `environment_attribute` registry), whose conversion leaves the rest out in words.
  * - `worldgen.dimension-attribute-mod-particle` (info): an attribute names a project particle
  *   type (`msm:particle`), so vanilla data packs leave the file out (ADR 0066, ADR 0080 D10).
  *
@@ -101,6 +103,7 @@ import type {
   ProjectValidator,
   ResourceLocation,
   TargetFacts,
+  ValidationInput,
 } from '@msm/plugin-api';
 import { WORLD_DESIGN_KIND_ID } from './design/types';
 
@@ -644,11 +647,32 @@ function namespacedStrings(value: Json, into: Set<string>): void {
   }
 }
 
-function dimensionAttributes(elements: readonly Element[], target: TargetFacts): Problem[] {
-  const known =
-    target.worldgen.environmentAttributes === undefined
-      ? undefined
-      : new Set(target.worldgen.environmentAttributes);
+/**
+ * The environment attributes a dimension type's element may hold. On a current target, the
+ * target's own list. An older target's elements are in the formats of the target they are
+ * converted from (ADR 0158 A5, B1377b) and its conversion leaves out, each with a sentence, the
+ * attributes it lacks (B1377c), so they are checked against that target: the host's registry
+ * index, which on an older target is that target's (`environment_attribute`), when it knows the
+ * registry; else the older target's own list.
+ */
+function knownAttributes(
+  target: TargetFacts,
+  registry: ValidationInput['registry'] | undefined,
+): Set<string> | undefined {
+  if (target.support === 'older') {
+    const ids = registry?.ids('environment_attribute') ?? [];
+    if (ids.length > 0) return new Set(ids);
+  }
+  const own = target.worldgen.environmentAttributes;
+  return own === undefined ? undefined : new Set(own);
+}
+
+function dimensionAttributes(
+  elements: readonly Element[],
+  target: TargetFacts,
+  registry?: ValidationInput['registry'],
+): Problem[] {
+  const known = knownAttributes(target, registry);
   const particles = new Set<string>(
     ofKind(elements, PARTICLE)
       .map((particle) => particle.id)
@@ -749,7 +773,7 @@ export const worldgenValidators: readonly ProjectValidator[] = Object.freeze([
   {
     id: 'msm.worldgen.dimension-attributes',
     kinds: [DIMENSION_TYPE, DIMENSION, PARTICLE],
-    validate: ({ elements, target }) => dimensionAttributes(elements, target),
+    validate: ({ elements, target, registry }) => dimensionAttributes(elements, target, registry),
   },
   {
     id: 'msm.worldgen.world-design',
