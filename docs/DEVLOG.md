@@ -24158,3 +24158,19 @@ Next
 **Next**
 - Wave P1: B1430 at once, B1429 once B1427 has merged (it takes `edition.ts`); then P2 (B1431 beside B1432), P2b (B1433) and P3.
 - Record the user's answer on Bedrock Dedicated Server's terms in HANDOFF item 67; B1445 runs only after a yes.
+
+## 2026-12-16 — executor — B1430: Bedrock development packs in @msm/interop
+
+**What**
+- `packages/interop/src/bedrock/locations.ts`: Bedrock's development pack folders beside the worlds folders (ADR 0160 D5 as found, B1426 BPQ6): `findBedrockDevFolders` (the game's and Preview's `Users/Shared/games/com.mojang`, both folder names matched without case, release first; the Store app's old `com.mojang` found with `writable: false`), `pickBedrockDevFolders` (the first writable; `update-bedrock` with a sentence when only the Store app's game is there; `none`), `bedrockDevFoldersIn` for a folder chosen in Settings, the `logs` folder for the check page; every name "(verify at implementation)" with Microsoft's pages and dates.
+- New `bedrock/dev-packs.ts`: `writeBedrockDevPacks` writes an add-on's packs as folders named from their manifests (made safe on Windows), replaces only MSM's earlier folders found by the manifest header's UUID (also under an old name), passes over another add-on's name for `<name> (2)`, builds each pack in a stamped `.msm-staging/<id>/` and moves it in with one rename (an earlier folder moved aside and put back if the move fails), refuses paths leaving the pack and an earlier folder whose real path leaves the development folder; `bedrockDevPacksFromFolders` groups the export's `folders` output by pack.
+- New `bedrock/world-packs.ts`: `writeBedrockWorldPacks` adds or updates an entry by UUID and version in a closed world's `world_behavior_packs.json` and `world_resource_packs.json`, never removes or reorders another, keeps each file's layout (indent, `:` spacing, number lists, line ends, byte order mark, final line end; a Bedrock-style file round-trips byte for byte), copies both files (or notes them missing) into a backup folder first, refuses a world whose `db/LOCK` read is refused on Windows and says in words when the lock cannot tell; `readBedrockWorldPacks`.
+- Tests on made-up folders: `test/bedrock/dev-folders.test.ts`, `dev-packs.test.ts`, `world-packs.test.ts`; `boundaries.test.ts` lists the two new files and `launchers/paths.ts` in the reader's closure.
+
+**Decisions**
+- No version number in interop: the Store app's refusal says "cannot load these add-ons" (check-deps' conversion-fact rule); the app may add the paired version from the facts.
+- The lock check is interop's own (`bedrockWorldOpenState`, the same rule as main's `isBedrockWorldOpen` in `convert-world/node.ts`), so the writer cannot skip it; not on Windows it answers `unknown` and the write goes ahead with the notice.
+- New list entries go at the list's end with sorted keys (`pack_id`, `version`).
+
+**Next**
+- B1434 uses these from main (Test in Bedrock, Put it in a Bedrock world…, Reload). `packages/interop/CLAUDE.md`'s `bedrock/` row should name `dev-packs.ts` and `world-packs.ts` (not in this brief's files).

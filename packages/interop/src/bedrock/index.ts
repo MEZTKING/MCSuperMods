@@ -3,7 +3,9 @@
  * our own, `level.dat`, the key layout, chunks with both block layers and numeric biomes, a
  * world's counts in one pass, `.mcworld` in and out, `.mcstructure` in and out with the block
  * states between the editions (ADR 0146 A8), and where Bedrock keeps worlds on Windows.
- * Read-only on every world; files and inflate are injected, and the Node adapters are under
+ * Since ADR 0160 D5: Bedrock's development pack folders, an add-on's packs written there as
+ * folders (`dev-packs.ts`) and a closed world's two pack lists (`world-packs.ts`), the only
+ * writes into Bedrock's folders. Read-only on every other world file; files and inflate are injected, and the Node adapters are under
  * `@msm/interop/node`. The layout numbers come in as a {@link BedrockLayoutFacts} argument.
  */
 export {
@@ -46,6 +48,21 @@ export {
   type CountBedrockWorldOptions,
   countBedrockWorld,
 } from './count';
+export {
+  BEDROCK_DEV_NAME_MAX,
+  BEDROCK_DEV_STAGING_FOLDER,
+  BEDROCK_DEV_STAGING_STAMP,
+  BEDROCK_MANIFEST_FILE,
+  type BedrockDevPack,
+  type BedrockDevPackErrorCode,
+  type BedrockDevPackRole,
+  type BedrockDevPacksResult,
+  type BedrockDevPackWritten,
+  bedrockDevPacksFromFolders,
+  readBedrockManifestHeader,
+  safeBedrockPackFolderName,
+  writeBedrockDevPacks,
+} from './dev-packs';
 export {
   BedrockReadError,
   type BedrockReadErrorCode,
@@ -101,15 +118,27 @@ export {
 } from './leveldb';
 export {
   BEDROCK_APPDATA_FOLDER,
+  BEDROCK_COM_MOJANG_PATH,
   BEDROCK_DB_CURRENT,
+  BEDROCK_DEV_BEHAVIOUR_PACKS,
+  BEDROCK_DEV_RESOURCE_PACKS,
+  BEDROCK_LOGS_FOLDER,
+  BEDROCK_NOT_FOUND_SENTENCE,
   BEDROCK_PREVIEW_APPDATA_FOLDER,
+  BEDROCK_SHARED_USER,
   BEDROCK_STORE_APP_PATH,
+  BEDROCK_UPDATE_SENTENCE,
   BEDROCK_USERS_FOLDER,
   BEDROCK_WORLDS_PATH,
+  type BedrockDevFolders,
+  type BedrockDevFoldersChoice,
   type BedrockEnv,
   type BedrockInstallKind,
   type BedrockWorldFolder,
+  bedrockDevFoldersIn,
+  findBedrockDevFolders,
   findBedrockWorldFolders,
+  pickBedrockDevFolders,
 } from './locations';
 export {
   MCSTRUCTURE_MAX_POSITIONS,
@@ -180,3 +209,25 @@ export {
   mcstructureToJava,
   shortJavaState,
 } from './states';
+export {
+  BEDROCK_DB_LOCK_FILE,
+  BEDROCK_WORLD_BEHAVIOUR_PACKS,
+  BEDROCK_WORLD_MAYBE_OPEN_SENTENCE,
+  BEDROCK_WORLD_OPEN_SENTENCE,
+  BEDROCK_WORLD_PACKS_BACKUP_NOTE,
+  BEDROCK_WORLD_RESOURCE_PACKS,
+  type BedrockJsonLayout,
+  type BedrockWorldLock,
+  type BedrockWorldOpenState,
+  type BedrockWorldPackEntry,
+  type BedrockWorldPackRef,
+  bedrockWorldOpenState,
+  DEFAULT_WORLD_PACKS_LAYOUT,
+  readBedrockWorldPacks,
+  readJsonLayout,
+  type WriteBedrockWorldPacksOptions,
+  type WriteBedrockWorldPacksResult,
+  withBedrockWorldPacks,
+  writeBedrockWorldPacks,
+  writeJsonInLayout,
+} from './world-packs';

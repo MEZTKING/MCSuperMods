@@ -79,13 +79,14 @@ describe('bedrock/: what it may import', () => {
     }
   });
 
-  it('reaches nothing from its index but its own files, the install paths and fflate', () => {
+  it('reaches nothing from its index but its own files, the install paths, the path checks and fflate', () => {
     const { files, packages } = closure(join(BEDROCK, 'index.ts'));
     expect([...packages].sort()).toEqual(['fflate']);
     const reached = [...files].map((file) => relative(SRC, file).split('\\').join('/')).sort();
     expect(reached).toEqual([
       'bedrock/chunk.ts',
       'bedrock/count.ts',
+      'bedrock/dev-packs.ts',
       'bedrock/errors.ts',
       'bedrock/index.ts',
       'bedrock/keys.ts',
@@ -96,6 +97,8 @@ describe('bedrock/: what it may import', () => {
       'bedrock/mcworld.ts',
       'bedrock/nbt.ts',
       'bedrock/states.ts',
+      'bedrock/world-packs.ts',
+      'launchers/paths.ts',
       'minecraft-install/fs.ts',
     ]);
   });
