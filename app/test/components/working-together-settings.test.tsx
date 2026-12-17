@@ -7,6 +7,7 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TOGETHER_STUN_DEFAULT } from '../../src/main/platform/together-facts';
 import WorkingTogetherPage, {
   type WorkingTogetherSettingsPlatform,
 } from '../../src/renderer/src/components/settings/WorkingTogetherPage';
@@ -30,7 +31,9 @@ import {
 } from '../../src/shared/together';
 
 /** The default as main gives it (`together-facts.ts`), never contacted here. */
-const STUN = 'stun:stun.cloudflare.com:3478';
+// The default is read from main's facts, so no test file holds the address (ADR 0162 E11).
+const STUN = TOGETHER_STUN_DEFAULT;
+const STUN_HOST = STUN.split(':')[1] as string;
 
 /** A secret the fake keeps, never handed back to the page. */
 const SECRET = 'correct horse battery staple';
@@ -101,33 +104,38 @@ describe('the model', () => {
   });
 
   it('names Cloudflare and what it learns from the default address', () => {
-    expect(stunHost(STUN)).toBe('stun.cloudflare.com');
+    expect(stunHost(STUN)).toBe(STUN_HOST);
     expect(stunSentence(STUN)).toBe(
       'A free address check run by Cloudflare tells each computer its public address and port; it sees nothing of your mod.',
     );
   });
 
   it('names the host for a provider it does not know, so a changed default needs one place', () => {
-    expect(stunSentence('stun:stun.example.org:3478')).toBe(
-      'A free address check at stun.example.org tells each computer its public address and port; it sees nothing of your mod.',
+    expect(stunSentence('stun:stun.example.invalid:3478')).toBe(
+      'A free address check at stun.example.invalid tells each computer its public address and port; it sees nothing of your mod.',
     );
-    expect(stunSentence('stun:notcloudflare.com:3478')).toContain('at notcloudflare.com');
+    expect(stunSentence('stun:notcloudflare.invalid:3478')).toContain('at notcloudflare.invalid');
   });
 
   it('cleans and checks relay addresses as main keeps them', () => {
-    expect(cleanRelayAddress('  turn:relay.example.org:3478?transport=udp ')).toBe(
-      'relay.example.org:3478',
+    expect(cleanRelayAddress('  turn:relay.example.invalid:3478?transport=udp ')).toBe(
+      'relay.example.invalid:3478',
     );
-    expect(isRelayAddress('relay.example.org')).toBe(true);
+    expect(isRelayAddress('relay.example.invalid')).toBe(true);
     expect(isRelayAddress('192.0.2.4:5349')).toBe(true);
     expect(isRelayAddress('[2001:db8::1]:3478')).toBe(true);
-    expect(isRelayAddress('relay.example.org:70000')).toBe(false);
+    expect(isRelayAddress('relay.example.invalid:70000')).toBe(false);
     expect(isRelayAddress('relay example')).toBe(false);
     expect(isRelayAddress('')).toBe(false);
   });
 
   it('refuses a relay without an address, a user name or a password, in words', () => {
-    const fields = { address: 'relay.example.org', username: 'ann', password: 'pw', only: false };
+    const fields = {
+      address: 'relay.example.invalid',
+      username: 'ann',
+      password: 'pw',
+      only: false,
+    };
     expect(checkRelay({ ...fields, address: ' ' }, false)).toEqual({
       ok: false,
       message: 'A relay needs an address.',
@@ -143,7 +151,7 @@ describe('the model', () => {
     // A saved password stands when none is typed.
     expect(checkRelay({ ...fields, password: '' }, true)).toEqual({
       ok: true,
-      relay: { address: 'relay.example.org', username: 'ann', only: false },
+      relay: { address: 'relay.example.invalid', username: 'ann', only: false },
       password: null,
     });
   });
@@ -157,7 +165,7 @@ describe('Settings > Working together', () => {
     expect(screen.getByTestId('settings-together-stun-sentence').textContent).toBe(
       stunSentence(STUN),
     );
-    expect(screen.getByText('(stun.cloudflare.com)', { exact: false })).toBeTruthy();
+    expect(screen.getByText(`(${STUN_HOST})`, { exact: false })).toBeTruthy();
     expect(screen.getByText(W.noneSentence)).toBeTruthy();
     expect(screen.getByTestId('settings-together-relay-status').textContent).toBe(
       'No relay · No password saved',
@@ -186,7 +194,7 @@ describe('Settings > Working together', () => {
   it('saves a relay with its password, and never shows the password back', async () => {
     const main = await renderPage();
     const user = userEvent.setup();
-    await user.type(input('settings-together-relay-address'), 'relay.example.org:3478');
+    await user.type(input('settings-together-relay-address'), 'relay.example.invalid:3478');
     await user.type(input('settings-together-relay-username'), 'ann');
     await user.type(input('settings-together-relay-password'), SECRET);
     await user.click(screen.getByTestId('settings-together-relay-save'));
@@ -195,7 +203,7 @@ describe('Settings > Working together', () => {
     );
     expect(main.kept.password).toBe(SECRET);
     expect(main.current().relay).toEqual({
-      address: 'relay.example.org:3478',
+      address: 'relay.example.invalid:3478',
       username: 'ann',
       only: false,
     });
@@ -205,7 +213,7 @@ describe('Settings > Working together', () => {
     expect(field.placeholder).toBe(W.passwordReplace);
     expect(document.body.innerHTML).not.toContain(SECRET);
     expect(screen.getByTestId('settings-together-relay-status').textContent).toBe(
-      'Relay saved: relay.example.org:3478 · Password saved',
+      'Relay saved: relay.example.invalid:3478 · Password saved',
     );
     // Shown again later, the page still never holds it.
     cleanup();
@@ -217,7 +225,7 @@ describe('Settings > Working together', () => {
   it('refuses a relay without a user name or a password in words and sends nothing', async () => {
     const main = await renderPage();
     const user = userEvent.setup();
-    await user.type(input('settings-together-relay-address'), 'relay.example.org');
+    await user.type(input('settings-together-relay-address'), 'relay.example.invalid');
     await user.type(input('settings-together-relay-password'), SECRET);
     await user.click(screen.getByTestId('settings-together-relay-save'));
     expect(screen.getByTestId('settings-together-relay-said').textContent).toBe(
@@ -236,12 +244,12 @@ describe('Settings > Working together', () => {
   it('turns Only through my relay on for a saved relay, and removes the relay with its password', async () => {
     const main = await renderPage(
       fakeMain({
-        relay: { address: 'relay.example.org', username: 'ann', only: false },
+        relay: { address: 'relay.example.invalid', username: 'ann', only: false },
         relayPassword: { set: true, encryptionAvailable: true },
       }),
     );
     const user = userEvent.setup();
-    expect(input('settings-together-relay-address').value).toBe('relay.example.org');
+    expect(input('settings-together-relay-address').value).toBe('relay.example.invalid');
     await user.click(input('settings-together-relay-only'));
     await waitFor(() => expect(main.current().relay?.only).toBe(true));
     await user.click(screen.getByTestId('settings-together-relay-remove'));
@@ -274,7 +282,7 @@ describe('Settings > Working together', () => {
     } as never);
     await renderPage(main);
     const user = userEvent.setup();
-    await user.type(input('settings-together-relay-address'), 'relay.example.org');
+    await user.type(input('settings-together-relay-address'), 'relay.example.invalid');
     await user.type(input('settings-together-relay-username'), 'ann');
     await user.type(input('settings-together-relay-password'), SECRET);
     await user.click(screen.getByTestId('settings-together-relay-save'));

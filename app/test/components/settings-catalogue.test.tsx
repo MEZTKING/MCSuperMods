@@ -2,6 +2,7 @@
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { TOGETHER_STUN_DEFAULT } from '../../src/main/platform/together-facts';
 import {
   BUILT_IN_COMMAND_IDS,
   BUILT_IN_COMMANDS,
@@ -152,7 +153,7 @@ const together = {
   settings: vi.fn(async () => ({
     name: 'Ann',
     stun: 'default' as const,
-    stunDefault: 'stun:stun.cloudflare.com:3478',
+    stunDefault: TOGETHER_STUN_DEFAULT,
     relay: null,
     relayPassword: { set: false, encryptionAvailable: true },
   })),
