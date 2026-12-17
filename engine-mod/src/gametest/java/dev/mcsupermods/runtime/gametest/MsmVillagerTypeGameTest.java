@@ -70,7 +70,7 @@ public class MsmVillagerTypeGameTest {
                 + b.getX() + " " + b.getY() + " " + b.getZ() + " " + biome);
     }
 
-    @GameTest(manualOnly = LeftOut.NEOFORGE_VILLAGER_TYPE_MAP)
+    @GameTest
     public void projectTypesRegisterWithTheirBiomes(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         helper.assertValueEqual(MsmRuntime.report().villagerTypes(), List.of(id("vt_blossom"), id("vt_lost"), id("vt_marsh"), id("vt_zdupe")),
@@ -106,7 +106,7 @@ public class MsmVillagerTypeGameTest {
         helper.succeed();
     }
 
-    @GameTest(structure = ARENA, maxTicks = 100, manualOnly = LeftOut.NEOFORGE_VILLAGER_TYPE_MAP)
+    @GameTest(structure = ARENA, maxTicks = 100)
     public void villagersSpawnAndAreBornWithTheirBiomesType(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         fillBiome(helper, "minecraft:cherry_grove");

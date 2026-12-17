@@ -25360,3 +25360,16 @@ Next
 **Next**
 - B1505: no spec words moved (one search word, guide text only).
 - The close: whether the picker names F9's gaps too; "changed a score" finds Compare with a point first (no golden query).
+## 2026-12-17 — executor — FX13: NeoForge's villager types tests back
+
+**What**
+- B1493's Next, done: the two villager type tests of `MsmVillagerTypeGameTest` and parity's `SampleMobsAndCommandsParityTest.villagersOfSwampsAreFenVillagers` run on NeoForge again (no `manualOnly`); the reason `NEOFORGE_VILLAGER_TYPE_MAP` and its lines are gone from `engine-mod/src/loader/neoforge/gametest-left-out.properties` and `engine-mod/parity/src/loader/neoforge/gametest-left-out.properties` (both lists now hold no tests, so the generated `LeftOut` constant goes with them); `NeoForgeLeftOutTest.MOST` is 0.
+- `engine-mod/CLAUDE.md`: NeoForge leaves out nothing by name, NeoForge GameTests 974, 974 and 783, parity on NeoForge equal to Fabric's, and the run folders a folder a version (`build/run/gametest-<mc>`, `parity/neoforge/build/run/parity-<mc>`).
+- Checked: `./gradlew -p neoforge build -Pmc=<mc>` on 26.3, 26.4 and 1.21.11, every required GameTest passing (974, 974, 783; left out on NeoForge: 0, 0, and 1.21.11's own 191); NeoForge parity, sample mobs and commands on the content jar, 31 of 31 on 26.3 and on 26.4 (parity left out on NeoForge: 0); Fabric `./gradlew build -Pmc=26.3` green, 974 GameTests and `NeoForgeLeftOutTest` passing.
+
+**Decisions**
+- None beyond the brief.
+
+**Next**
+- CI's NeoForge log uploads (`.github/workflows/ci.yml`, job `engine-mod-neoforge`) still name `build/run/gametest/` and `build/run/parity/`; they become `build/run/gametest-${{ matrix.mc }}/` and `build/run/parity-${{ matrix.mc }}/` (B1493's Next, outside this fix).
+- The root `CLAUDE.md` and ADR 0159's text still say NeoForge GameTests 972, 972 and 781 with two villager type tests left out (orchestrator files).

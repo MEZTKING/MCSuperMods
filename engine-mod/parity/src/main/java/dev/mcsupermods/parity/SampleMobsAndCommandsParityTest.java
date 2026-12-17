@@ -535,7 +535,7 @@ public class SampleMobsAndCommandsParityTest {
         helper.succeed();
     }
 
-    @GameTest(manualOnly = LeftOut.NEOFORGE_VILLAGER_TYPE_MAP)
+    @GameTest
     public void villagersOfSwampsAreFenVillagers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);

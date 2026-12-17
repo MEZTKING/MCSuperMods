@@ -24,10 +24,11 @@ class NeoForgeLeftOutTest {
     private static final Path VERSIONS = Path.of("src/loader/neoforge/mc");
 
     /**
-     * The most entries the lists may hold: 2, the villager types (10 at B1410: the 6 screen tests and 26.3's 2 GeckoLib mob
-     * tests came back on 2026-12-16, when the GameTest mod gave its mock players a NeoForge network).
+     * The most entries the lists may hold: none (10 at B1410: the 6 screen tests and 26.3's 2 GeckoLib mob tests came back
+     * on 2026-12-16, when the GameTest mod gave its mock players a NeoForge network; the 2 villager type tests on
+     * 2026-12-17, FX13, once B1493 wrote NeoForge's villager types data map with the project's types).
      */
-    private static final int MOST = 2;
+    private static final int MOST = 0;
 
     @Test
     void theListOnlyShrinksAndEveryKeyHasItsReason() throws IOException {
