@@ -202,10 +202,20 @@ describe('the time caps', () => {
   it('make no code when nothing can be gathered, and no connection for a relay without its login', async () => {
     const net = new FakeNet(new ManualClock());
     net.gatherAt = 60_000;
-    const made = createInvite(options(net, 'Ann'));
+    const made = createInvite({ ...options(net, 'Ann'), online: () => false });
     await net.clock.advance(LINK_TIMES.cap);
     expect(await made).toEqual({ ok: false, failure: 'no-addresses' });
+    // Online, nothing gathered by the link's connect cap is no address either (B1505).
+    const online = createInvite({ ...options(net, 'Ann'), online: () => true });
+    await net.clock.advance(LINK_TIMES.cap);
+    await net.clock.advance(LINK_TIMES.firstWhileOnline - LINK_TIMES.cap);
+    expect(await online).toEqual({ ok: false, failure: 'no-addresses' });
     expect(net.peers[0]?.closed).toBe(true);
+    // Online, a first address named late by a busy computer still makes a code.
+    net.gatherAt = 2_900;
+    const late = createInvite({ ...options(net, 'Ann'), online: () => true });
+    await net.clock.advance(2_900 + LINK_TIMES.afterFirst);
+    expect((await late).ok).toBe(true);
     const before = net.peers.length;
     const refused = await createInvite({
       ...options(net, 'Ann'),

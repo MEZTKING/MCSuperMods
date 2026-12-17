@@ -71,13 +71,24 @@ export const CODE_CANDIDATES = 16;
 /** The longest name a code carries, in characters. */
 export const NAME_LIMIT = 40;
 
-/** The code's timing (B1471's TQ3, TQ2): after the first candidate, capped. */
+/**
+ * The code's timing (B1471's TQ3, TQ2): after the first candidate, capped. The caps bound the
+ * wait for more candidates; with none at all on a computer that is online, the first is waited
+ * for up to `firstWhileOnline`, the link's own connect cap (B1505: a starved Chromium took up to
+ * 2.9 s for its first `.local` address, which unloaded comes in 5 to 12 ms).
+ */
 export const CODE_TIMES = {
   afterFirst: 300,
   cap: 1500,
   capWithStun: 2000,
   capWithRelay: 20_000,
+  firstWhileOnline: 30_000,
 } as const;
+
+/** Whether Chromium sees a network to gather on (`true` where there is no window). */
+export function isOnline(): boolean {
+  return (globalThis as { navigator?: { onLine?: boolean } }).navigator?.onLine !== false;
+}
 
 const enc = new TextEncoder();
 const dec = new TextDecoder('utf-8', { fatal: true });
@@ -422,17 +433,22 @@ export async function answers(answer: AnswerCode, secret: Uint8Array): Promise<b
 /**
  * Resolves when a code can be made: the first candidate (with a relay configured, the first
  * relay candidate) plus 300 ms, capped at 1.5 s (2 s with STUN, 20 s with a relay). Gathering's
- * `complete` is ignored (it never comes with no ICE servers). Resolves with the number of
+ * `complete` is ignored (it never comes with no ICE servers). When the cap comes with nothing
+ * gathered and no relay, a computer that is offline gets no code at once; one that is online
+ * waits for its first candidate (plus 300 ms) up to 30 s from the start, since a busy computer's
+ * browser can take seconds to name its first address (B1505). Resolves with the number of
  * candidates gathered by then.
  *
  * @param peer - The connection, after its local description was set.
  * @param ice - What the configuration holds.
  * @param clock - The link's timers.
+ * @param online - Whether the computer has a network ({@link isOnline} by default).
  */
 export function waitForCodeTime(
   peer: PeerLike,
   ice: { readonly stun: boolean; readonly relay: boolean },
   clock: LinkClock,
+  online: () => boolean = isOnline,
 ): Promise<number> {
   return new Promise((resolve) => {
     let gathered = 0;
@@ -454,10 +470,19 @@ export function waitForCodeTime(
         soon = clock.set(finish, CODE_TIMES.afterFirst);
       }
     };
-    const cap = clock.set(
-      finish,
-      ice.relay ? CODE_TIMES.capWithRelay : ice.stun ? CODE_TIMES.capWithStun : CODE_TIMES.cap,
-    );
+    const capMs = ice.relay
+      ? CODE_TIMES.capWithRelay
+      : ice.stun
+        ? CODE_TIMES.capWithStun
+        : CODE_TIMES.cap;
+    let cap = clock.set(() => {
+      // Nothing yet, but a network to gather on: the first candidate ends the wait as usual.
+      if (gathered === 0 && !ice.relay && online()) {
+        cap = clock.set(finish, CODE_TIMES.firstWhileOnline - capMs);
+      } else {
+        finish();
+      }
+    }, capMs);
     peer.addEventListener('icecandidate', onCandidate);
   });
 }

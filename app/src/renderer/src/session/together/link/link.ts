@@ -142,6 +142,8 @@ export interface LinkOptions {
   /** Makes the connection; the window's `RTCPeerConnection` by default. */
   readonly createPeer?: (config: RTCConfiguration) => PeerLike;
   readonly clock?: LinkClock;
+  /** Whether the computer has a network to gather on; Chromium's `navigator.onLine` by default. */
+  readonly online?: () => boolean;
 }
 
 /** A result or the reason it failed. */
@@ -175,7 +177,7 @@ export async function createInvite(
   const peer = makePeer(options, plan.config);
   const channel = peer.createDataChannel('msm', { ordered: true });
   const offer = await peer.createOffer();
-  const ready = waitForCodeTime(peer, plan, clock);
+  const ready = waitForCodeTime(peer, plan, clock, options.online);
   await peer.setLocalDescription(offer);
   const gathered = await ready;
   const reduced = reduceSdp(peer.localDescription?.sdp ?? '');
@@ -256,7 +258,7 @@ export async function joinInvite(
   try {
     await peer.setRemoteDescription(rebuildSdp(invite, 'offer'));
     const answer = await peer.createAnswer();
-    ready = waitForCodeTime(peer, plan, clock);
+    ready = waitForCodeTime(peer, plan, clock, options.online);
     await peer.setLocalDescription(answer);
   } catch {
     link.fail(undefined);

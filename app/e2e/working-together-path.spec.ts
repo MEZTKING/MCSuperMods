@@ -600,9 +600,16 @@ test('Ben joins Ann’s mod through the runners: the files, a change each way an
           ).msmTogetherE2e.side.port?.edit(element as string, words as string),
         [id, text],
       )) as number;
-      await expect
-        .poll(() => read(to, `side.port.text(${JSON.stringify(id)})`), { intervals: [5] })
-        .toBe(text);
+      // Waited for inside the window: polling it over the driver every 5 ms queued work ahead
+      // of the very message being timed (B1505, 402 ms at load 18 to 30).
+      await to.waitForFunction(
+        ([element, words]) =>
+          (
+            globalThis as unknown as { msmTogetherE2e: { side: Side } }
+          ).msmTogetherE2e.side.port?.text(element as string) === words,
+        [id, text],
+        { polling: 10, timeout: 15_000 },
+      );
       return ((await read(to, `side.port.seen.get(${JSON.stringify(id)})`)) as number) - edited;
     };
     const annToBen = await timed(ann.window, ben.window, 'demo:one', 'say from Ann');
@@ -852,8 +859,10 @@ function filesHolding(root: string, words: string): string[] {
 
 /**
  * Types `text` into the texture field of `from` and returns how long, in milliseconds, it took
- * to show in the field of `to`: both read on this machine's one clock, from just before the
- * typing to the other window seeing it (its own watcher, so Playwright's polling adds nothing).
+ * to show in the field of `to`: both read on this machine's one clock, from the change being
+ * made (the field's input event, on which the form makes the change) to the other window seeing
+ * it (its own watcher, so Playwright's polling adds nothing). B1505: the clock started before the
+ * driver's fill, whose round trips took up to 280 ms of the 300 under load.
  */
 async function seenAcross(from: Page, to: Page, text: string): Promise<number> {
   await to.evaluate(
@@ -873,15 +882,41 @@ async function seenAcross(from: Page, to: Page, text: string): Promise<number> {
     },
     [TEXTURE_FIELD, text],
   );
+  await from.evaluate(
+    ([selector, words]) => {
+      const g = globalThis as unknown as { msmE2eMadeAt?: number | undefined };
+      g.msmE2eMadeAt = undefined;
+      const doc = (
+        globalThis as unknown as {
+          document: {
+            addEventListener(type: string, listener: (e: Event) => void, capture: boolean): void;
+            removeEventListener(type: string, listener: (e: Event) => void, capture: boolean): void;
+          };
+        }
+      ).document;
+      // Before the form's own handler: the moment the field holds the new words.
+      const made = (event: Event) => {
+        const target = event.target as { matches?(s: string): boolean; value?: string } | null;
+        if (target?.matches?.(selector as string) !== true || target.value !== words) return;
+        g.msmE2eMadeAt = Date.now();
+        doc.removeEventListener('input', made, true);
+      };
+      doc.addEventListener('input', made, true);
+    },
+    [TEXTURE_FIELD, text],
+  );
   const field = from.locator(TEXTURE_FIELD).first();
-  const typed = await from.evaluate(() => Date.now());
   await field.fill(text);
   await field.press('Tab');
   await expect(to.locator(TEXTURE_FIELD).first()).toHaveValue(text);
+  const madeAt = (await from.evaluate(
+    () => (globalThis as unknown as { msmE2eMadeAt?: number }).msmE2eMadeAt,
+  )) as number;
   const seenAt = (await to.evaluate(
     () => (globalThis as unknown as { msmE2eSeenAt?: number }).msmE2eSeenAt,
   )) as number;
-  return seenAt - typed;
+  expect(madeAt).toBeGreaterThan(0);
+  return seenAt - madeAt;
 }
 
 test('the whole path: share, join, change together, clash, hold, undo, a picture, save, look, keep, stop', async () => {

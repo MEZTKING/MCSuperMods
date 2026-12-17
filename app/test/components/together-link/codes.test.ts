@@ -166,18 +166,19 @@ class Gathering extends EventTarget {
 async function timeOfCode(
   setUp: (peer: Gathering, clock: ManualClock) => void,
   ice: { stun: boolean; relay: boolean },
+  online = false,
 ): Promise<{ at: number; gathered: number }> {
   const clock = new ManualClock();
   const peer = new Gathering();
   const start = clock.now();
   let at = -1;
   let gathered = -1;
-  void waitForCodeTime(peer as unknown as PeerLike, ice, clock).then((n) => {
+  void waitForCodeTime(peer as unknown as PeerLike, ice, clock, () => online).then((n) => {
     at = clock.now() - start;
     gathered = n;
   });
   setUp(peer, clock);
-  await clock.advance(25_000);
+  await clock.advance(35_000);
   return { at, gathered };
 }
 
@@ -206,6 +207,41 @@ describe('when a code is made', () => {
     expect(
       await timeOfCode((peer, clock) => peer.candidate(1800, clock), { stun: true, relay: false }),
     ).toEqual({ at: 2000, gathered: 1 });
+  });
+
+  it('waits for the first candidate past the cap while online, up to 30 s (B1505)', async () => {
+    // A busy computer: the browser names its first address after 2.9 s.
+    expect(
+      await timeOfCode(
+        (peer, clock) => peer.candidate(2900, clock),
+        { stun: false, relay: false },
+        true,
+      ),
+    ).toEqual({ at: 3200, gathered: 1 });
+    expect(
+      await timeOfCode(
+        (peer, clock) => peer.candidate(2900, clock),
+        { stun: true, relay: false },
+        true,
+      ),
+    ).toEqual({ at: 3200, gathered: 1 });
+    // Offline, the cap still ends it with nothing.
+    expect(
+      await timeOfCode((peer, clock) => peer.candidate(2900, clock), { stun: false, relay: false }),
+    ).toEqual({ at: 1500, gathered: 0 });
+    // Online with nothing at all: no code after 30 s.
+    expect(await timeOfCode(() => undefined, { stun: false, relay: false }, true)).toEqual({
+      at: 30_000,
+      gathered: 0,
+    });
+    // A candidate before the cap keeps the usual 300 ms whether online or not.
+    expect(
+      await timeOfCode(
+        (peer, clock) => peer.candidate(40, clock),
+        { stun: false, relay: false },
+        true,
+      ),
+    ).toEqual({ at: 340, gathered: 1 });
   });
 
   it('waits for a relay candidate up to 20 s when a relay is set', async () => {
