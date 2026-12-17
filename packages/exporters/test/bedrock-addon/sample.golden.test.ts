@@ -719,6 +719,55 @@ describe("MSM's Bedrock sample (fixtures/sample-bedrock-addon, ADR 0155 D14)", (
     },
   );
 
+  it('names its Bedrock only things under Bedrock only in a Java export of the sample made for Both', async () => {
+    const bundle = defaultTarget();
+    const { project, assets } = await buildSample();
+    const kept = 'kept/bedrock/behaviour/structures/msm_sample_bedrock/hut.mcstructure';
+    const both: Project = {
+      ...project,
+      settings: { ...project.settings, 'msm.edition': 'both' },
+      namespaces: project.namespaces.map((namespace) =>
+        namespace.name === NS
+          ? {
+              ...namespace,
+              assets: [...namespace.assets, { path: kept, mediaType: 'application/octet-stream' }],
+            }
+          : namespace,
+      ),
+    };
+    const { schemaIndex, registries } = await indexesFor(bundle);
+    const report = await runExport({
+      project: both,
+      registry,
+      target: bundle.target,
+      schemaIndex,
+      registries,
+      exporter: dataPackExporter,
+      sink: createZipSink(),
+      readAsset: async (namespace, path) => {
+        const found = assets.find((one) => one.path === `assets/${namespace}/${path}`);
+        if (found === undefined) throw new Error(`no asset ${namespace}/${path}`);
+        return found.bytes;
+      },
+      meta: { msmVersion: MSM_VERSION, plugins: project.plugins },
+    });
+    expect(report.ok).toBe(true);
+    expect(report.problems.filter((problem) => problem.code === 'export.bedrock-only')).toEqual([
+      {
+        severity: 'info',
+        code: 'export.bedrock-only',
+        message:
+          'Bedrock only, so not in this export (Export for Bedrock takes them): 1 Bedrock only setting (msm_sample_bedrock:ruby_block_extras), 1 Bedrock file of your own (msm_sample_bedrock:ruby_trades), 1 kept Bedrock file.',
+      },
+    ]);
+    expect(
+      report.problems.filter(
+        (problem) =>
+          problem.code === 'export.asset-skipped' && problem.file?.startsWith('kept/bedrock/'),
+      ),
+    ).toEqual([]);
+  });
+
   it.each(bedrockTargets().map((bundle) => bundle.target.id))(
     'exports the sample on %s as the goldens hold it, the same bytes twice',
     async (targetId) => {

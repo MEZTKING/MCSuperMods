@@ -25135,3 +25135,16 @@ Next
 **Next**
 - E1's -60,000 of first paint is not met (-5,368): the keyword data in the first paint is about 15 KB, not 89 KB. A larger first-paint trim needs other data than the brief named (for example the library's examples and starters, or both targets' facts); a finding for the close.
 - Time the start on Windows (the user's), and again here on a quiet machine.
+## 2026-12-17 — executor — B1495: The Bedrock export's back end
+
+**What**
+- ADR 0160 F6: main's `isBedrockWorldOpen` (`app/src/main/convert-world/node.ts`) now calls `@msm/interop`'s `bedrockWorldOpenState`, the rule the development packs' writer reads, over the game's lock adapter; the writer's check is unchanged. Test `app/test/main/bedrock-world-lock.test.ts` (same answer for the same folder on Windows, Linux and macOS with the lock held, free, missing or unreadable; failed before on Linux, where main read `/proc/locks`).
+- ADR 0160 F12: `runExport` (`packages/exporters/src/run-export.ts`) names a project's Bedrock only settings (`msm:bedrock_extras`), Bedrock files of your own (`msm:bedrock_file`) and kept Bedrock files (`kept/bedrock/`) in one info, `export.bedrock-only`: "Bedrock only, so not in this export (Export for Bedrock takes them): 1 Bedrock only setting (…), 1 Bedrock file of your own (…), 1 kept Bedrock file."; kept Bedrock files are no longer `export.asset-skipped`. A project with none of them gets the same report as before. Tests in `run-export.test.ts` (every target) and `bedrock-addon/sample.golden.test.ts` (the sample as a Both mod with a kept Bedrock file).
+
+**Decisions**
+- One rule means the interop's: a Bedrock world on Linux or macOS is now "cannot tell" in Convert a world (it was read through `/proc/locks` on Linux), which refuses nothing and shows the existing "MSM cannot tell…" words. Bedrock runs on Windows only.
+- The kept Bedrock files are counted in the same Bedrock only line rather than dropped silently. No golden or `examples/` file moved.
+- The line's words are a lazy module (`packages/exporters/src/bedrock-only.ts`, types-only imports) loaded only for a project with something for Bedrock; `runExport` sits in the first paint, so it keeps only the check. Sizes from an empty `app/out` against the same base: first paint 5,123,417 to 5,123,768 (+351, the check and the lazy import; the share was 0), renderer +1,106, main +6,072 (world-packs moved into a chunk index.js shares with the development packs; within 6 KB).
+
+**Next**
+- B1496 (the window) and B1506 (the new sentence's search words).

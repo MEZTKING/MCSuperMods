@@ -415,7 +415,9 @@ async function runStep(
  *    and lowering conflicts are errors), so kinds of sandboxed third-party plugins, whose
  *    `lower` resolves through a worker, export like built-ins (ADR 0036 D2).
  * 2. Adds the project's assets (`assetOutputFiles`), an older target's texture sidecars in its
- *    own formats (its `convertLowered`, B1377c).
+ *    own formats (its `convertLowered`, B1377c). What goes only to Bedrock (the two Bedrock
+ *    kinds, kept `kept/bedrock/` files) is named in one `export.bedrock-only` info instead of
+ *    an `export.asset-skipped` each (ADR 0163 D7); a project without any gets no such line.
  * 3. Keeps only files of the exporter's layers (an `export.layer-skipped` info per skipped
  *    layer), rejects unsafe paths (`export.unsafe-path`) and merges with core's
  *    `mergeOutputFiles`: an asset at a path a lowered file already uses is an
@@ -468,7 +470,17 @@ export async function runExport(request: ExportRequest): Promise<ExportReport> {
   );
   problems.push(...lowered.problems);
   const read = await assetOutputFiles(project, request.readAsset);
-  problems.push(...read.problems);
+  // What goes only to Bedrock is named in one line, its code loaded only then (ADR 0163 D7).
+  const bedrockOnly =
+    read.problems.some((problem) => problem.file?.startsWith('kept/bedrock/')) ||
+    project.namespaces.some((namespace) =>
+      namespace.elements.some((element) => element.kind.startsWith('msm:bedrock_')),
+    );
+  problems.push(
+    ...(bedrockOnly
+      ? (await import('./bedrock-only')).withBedrockOnly(project, read.problems)
+      : read.problems),
+  );
   // An older target's texture sidecars in its own formats, like the lowered files (B1377c).
   let assets = read;
   if (target.convertLowered !== undefined) {

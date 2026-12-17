@@ -10,10 +10,9 @@ import { spawn } from 'node:child_process';
 import { copyFile, lstat, readdir, readFile, stat, statfs } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import {
+  bedrockWorldOpenState,
   type ConvertFileSystem,
   type ConvertProcess,
-  isWorldOpen,
-  SESSION_LOCK_FILE,
   type StartProcess,
   type WorldLockFileSystem,
   type WorldOpenState,
@@ -156,27 +155,13 @@ export const nodeWorldLock: WorldLockFileSystem = {
   },
 };
 
-/** The database's lock file a running Bedrock game holds, inside `db/`. */
-export const BEDROCK_DB_LOCK = 'LOCK';
-
-/**
- * Whether Bedrock has the world open: its database's `db/LOCK` held, told the way the Java
- * check tells `session.lock` (a held read on Windows, `/proc/locks` on Linux).
- */
+/** Whether Bedrock has the world open: the development packs' one rule (ADR 0163 D7). */
 export function isBedrockWorldOpen(
   lock: WorldLockFileSystem,
   worldDir: string,
 ): Promise<WorldOpenState> {
-  const rename = (path: string): string =>
-    path.endsWith(SESSION_LOCK_FILE)
-      ? `${path.slice(0, -SESSION_LOCK_FILE.length)}${BEDROCK_DB_LOCK}`
-      : path;
-  return isWorldOpen(
-    {
-      platform: lock.platform,
-      inode: (path) => lock.inode(rename(path)),
-      readFile: (path) => lock.readFile(rename(path)),
-    },
-    join(worldDir, 'db'),
+  return bedrockWorldOpenState(
+    { platform: lock.platform, readFile: (path) => lock.readFile(path) },
+    worldDir,
   );
 }

@@ -1,8 +1,10 @@
 import { utf8 } from '@msm/core';
 import type { Exporter, ExporterInput, Json, Problem } from '@msm/plugin-api';
+import bedrockPlugin from '@msm/plugin-bedrock';
 import { validateJson } from '@msm/schemas';
 import { builtInTargets } from '@msm/targets';
 import { describe, expect, it } from 'vitest';
+import { BEDROCK_ONLY_CODE } from '../src/bedrock-only';
 import {
   createMemorySink,
   defaultResourcePackMcmeta,
@@ -497,6 +499,74 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     it('names the archive after the project and target', () => {
       expect(packFileName('Ruby Pack!', target)).toBe(`ruby-pack-${target.id}.zip`);
       expect(packFileName('  ', target)).toBe(`pack-${target.id}.zip`);
+    });
+
+    it("names a project's Bedrock only things in one line and skips no kept Bedrock file", async () => {
+      const registry = testRegistry();
+      for (const kind of bedrockPlugin.contributes.elementKinds ?? []) registry.register(kind);
+      const req = await request({
+        registry,
+        project: project(
+          [
+            rubyModel,
+            element('msm:bedrock_extras', 'ruby:glow', {
+              file: 'block',
+              for: 'ruby:ruby',
+              merge: {},
+            }),
+            element('msm:bedrock_extras', 'ruby:colour', {
+              file: 'item',
+              for: 'ruby:ruby',
+              merge: {},
+            }),
+            element('msm:bedrock_file', 'ruby:trades', {
+              pack: 'behaviour',
+              path: 'trading/ruby.json',
+              text: '{}',
+            }),
+          ],
+          [
+            { path: 'kept/bedrock/behaviour/structures/hut.mcstructure', mediaType: 'x' },
+            { path: 'kept/bedrock/resources/textures/a.tga', mediaType: 'x' },
+            { path: 'kept/elsewhere/a.txt', mediaType: 'text/plain' },
+          ],
+        ),
+      });
+      const report = await runExport(req);
+      expect(report.ok).toBe(true);
+      expect(report.problems.filter((problem) => problem.code === BEDROCK_ONLY_CODE)).toEqual([
+        {
+          severity: 'info',
+          code: 'export.bedrock-only',
+          message:
+            'Bedrock only, so not in this export (Export for Bedrock takes them): 2 Bedrock only settings (ruby:colour, ruby:glow), 1 Bedrock file of your own (ruby:trades), 2 kept Bedrock files.',
+        },
+      ]);
+      expect(
+        report.problems
+          .filter((problem) => problem.code === 'export.asset-skipped')
+          .map((problem) => problem.file),
+      ).toEqual(['kept/elsewhere/a.txt']);
+    });
+
+    it("leaves a Java mod's report as it was", async () => {
+      const req = await request({
+        project: project(
+          [rubyModel],
+          [
+            { path: 'textures/block/ruby.png', mediaType: 'image/png' },
+            { path: 'readme.txt', mediaType: 'text/plain' },
+            { path: 'kept/elsewhere/a.txt', mediaType: 'text/plain' },
+          ],
+        ),
+      });
+      const report = await runExport(req);
+      expect(
+        report.problems.map((problem) => [problem.severity, problem.code, problem.file]),
+      ).toEqual([
+        ['info', 'export.asset-skipped', 'kept/elsewhere/a.txt'],
+        ['info', 'export.asset-skipped', 'assets/ruby/readme.txt'],
+      ]);
     });
   },
 );
