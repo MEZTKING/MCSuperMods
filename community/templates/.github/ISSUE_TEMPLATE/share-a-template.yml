@@ -1,0 +1,55 @@
+# Share a template (MCSuperMods ADR 0161 D5). MCSuperMods' Share it... saves the template as
+# <id>-<version>.zip and opens this form with the title, the sentence and the licence filled in
+# through the address (?template=share-a-template.yml&title=...&description=...&licence=...);
+# only text fields fill from the address, so the sentence and the licence are inputs. The maker
+# drags the file in and presses Submit; "Template intake" checks it and answers here.
+#
+# The ids and labels are read by tools/community-repo/templates/intake.ts (FORM_IDS,
+# FORM_LABELS): change them together.
+name: Share a template
+description: Share a template you saved in MCSuperMods with everyone who uses it.
+title: "Template: "
+labels: ["share-a-template"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Drag the file MCSuperMods just saved into the form and press Submit.
+
+        A check reads the template, adds it to an empty mod on each Minecraft version it names
+        and answers in this issue within a few minutes. Nothing in it is run. A first template,
+        and any template with scripts, waits for a maintainer.
+  - type: input
+    id: description
+    attributes:
+      label: In one sentence
+      description: What the template adds, in plain words.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      description: CC-BY-4.0 (the default), CC0-1.0 or MIT. The licence inside the template file is the one that counts; MCSuperMods fills this in from it.
+    validations:
+      required: true
+  - type: upload
+    id: template
+    attributes:
+      label: The template file
+      description: The .zip MCSuperMods saved, at most 5 MB.
+    validations:
+      required: true
+      accept: ".zip"
+  - type: textarea
+    id: changes
+    attributes:
+      label: What changed
+      description: For a new version of a template you shared before. Leave it empty for a first version.
+  - type: checkboxes
+    id: own
+    attributes:
+      label: Your pictures and sounds
+      options:
+        - label: The pictures and sounds are my own, not Minecraft's
+          required: true

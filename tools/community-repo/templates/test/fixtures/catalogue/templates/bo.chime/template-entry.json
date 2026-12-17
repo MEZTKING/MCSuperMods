@@ -1,0 +1,34 @@
+{
+  "author": "Bo",
+  "category": "Functions",
+  "description": "A function that says hello to everyone.",
+  "formatVersion": 1,
+  "id": "bo.chime",
+  "owner": "bo",
+  "title": "Chime",
+  "versions": [
+    {
+      "changelog": "First version.",
+      "date": "2026-12-05",
+      "editions": [
+        "java"
+      ],
+      "elements": {
+        "minecraft:function": 1
+      },
+      "file": "bo.chime/1.0.0.msmtemplate",
+      "hasScripts": true,
+      "licence": "CC0-1.0",
+      "madeWith": "9.9.0",
+      "picture": "bec9cb695ed6dbd8eaa063de7d81bcc989836d70d8a07b31e878ddb2f4ca9f4c",
+      "plugins": {},
+      "sha256": "836cabb77a8822535d1b78811be1304c317bc4ddd05ad621805c21391ac9e231",
+      "size": 864,
+      "targets": [
+        "mc-26.3",
+        "mc-26.4"
+      ],
+      "version": "1.0.0"
+    }
+  ]
+}

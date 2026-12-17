@@ -32,6 +32,14 @@ Like `check-project`, `sync.ts` registers `tools/shared/workspace-hooks.ts` firs
 
 `plugins/` holds the catalogue's tools (ADR 0137 D9, B857): the format of `plugins/<id>/plugin.json`, the signed index the app reads, and the review of a pull request that adds or changes a plugin. See [`plugins/README.md`](plugins/README.md); the community repository's own files for it are in [`community/plugins/`](../../community/plugins/).
 
+## The template catalogue
+
+`templates/` holds the template catalogue's tools (ADR 0161 D5, D6, D9; B1457): the files of `templates/<id>/`, the signed index the app reads (signed with the plugins' one key), the check of a template, the intake of one shared through the issue form **Share a template**, recalls and the re-check. See [`templates/README.md`](templates/README.md); the community repository's own files for it are in [`community/templates/`](../../community/templates/).
+
+## Test keys
+
+`test-keys.json` lists the public half of every key committed for a test or a spike (its base64 and the files that hold it). No catalogue key is ever committed: tests make theirs at run time. The app's guard test (`app/test/catalogue-key.test.ts`) refuses any listed key as `CATALOGUE_PUBLIC_KEY`, and `templates/templates.test.ts` fails when a PEM public key under `app/test/fixtures/`, `app/e2e/assets/`, `tools/community-repo/` or `docs/reference/spikes/` is not listed.
+
 ## Files
 
 | File | What it holds |
@@ -43,3 +51,5 @@ Like `check-project`, `sync.ts` registers `tools/shared/workspace-hooks.ts` firs
 | `sharing.ts` | Refusing a project with brought-in files whose licence does not let them be shared freely. |
 | `community-repo.test.ts` | Tests (`pnpm --filter @msm/tools test`). |
 | `plugins/` | The plugin catalogue (its own README). |
+| `templates/` | The template catalogue (its own README). |
+| `test-keys.json` | The committed test keys' public halves, never a catalogue key. |

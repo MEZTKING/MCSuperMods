@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "recalled": [
+    {
+      "date": "2026-12-09",
+      "id": "ann.ruby-block",
+      "note": "https://github.com/MEZTKING/MCSuperMods-Community/issues/2",
+      "reason": "Its block dropped nothing when mined by hand.",
+      "version": "1.0.0"
+    }
+  ]
+}

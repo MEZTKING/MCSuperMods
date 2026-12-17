@@ -1,0 +1,61 @@
+{
+  "author": "Ann",
+  "category": "Blocks",
+  "description": "A red block that drops itself when mined with a pickaxe.",
+  "formatVersion": 1,
+  "id": "ann.ruby-block",
+  "owner": "ann",
+  "talk": "https://github.com/MEZTKING/MCSuperMods-Community/issues/1",
+  "title": "Block of ruby",
+  "versions": [
+    {
+      "changelog": "First version.",
+      "date": "2026-12-01",
+      "editions": [
+        "java"
+      ],
+      "elements": {
+        "minecraft:model": 1,
+        "msm:block": 1
+      },
+      "file": "ann.ruby-block/1.0.0.msmtemplate",
+      "hasScripts": false,
+      "licence": "CC-BY-4.0",
+      "madeWith": "9.9.0",
+      "picture": "7ac1a4343e6be088287ef81aba21e7a4e4d279167ef99c5d5ac6547bfb725630",
+      "plugins": {},
+      "sha256": "d547a84ab62cb57ce5763e952a856b31372122d22721e39020f5415131cc70c2",
+      "size": 1564,
+      "targets": [
+        "mc-26.3",
+        "mc-26.4"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "changelog": "Four redstone make a block.",
+      "date": "2026-12-08",
+      "editions": [
+        "java"
+      ],
+      "elements": {
+        "minecraft:model": 1,
+        "minecraft:recipe": 1,
+        "msm:block": 1
+      },
+      "file": "ann.ruby-block/1.1.0.msmtemplate",
+      "hasScripts": false,
+      "licence": "CC-BY-4.0",
+      "madeWith": "9.9.0",
+      "picture": "7ac1a4343e6be088287ef81aba21e7a4e4d279167ef99c5d5ac6547bfb725630",
+      "plugins": {},
+      "sha256": "0ce88ab167cb2989faa2304643fe57ededdfffd3131a4ae0130bad89ce8f5dc9",
+      "size": 1933,
+      "targets": [
+        "mc-26.3",
+        "mc-26.4"
+      ],
+      "version": "1.1.0"
+    }
+  ]
+}

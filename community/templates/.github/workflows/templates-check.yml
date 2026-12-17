@@ -1,0 +1,93 @@
+# The template catalogue's check (MCSuperMods ADR 0161 D6).
+#
+# Reads each new version's package under the template's limits, compares it with its entry, and
+# adds it to an empty mod on each Minecraft version it names with MCSuperMods' own check (the
+# app's session, every validator, both packs and the mod jar), then writes what it found to the
+# run's summary. A template is data: nothing in it is run. The tools come from MCSuperMods
+# `main`, never from the pull request.
+#
+# Runs on a pull request that touches templates/ (a maker's own), and by hand or when "Template
+# intake" asks (workflow_dispatch with the branch and the pull request's number), since a pull
+# request opened by the workflow's token runs no check until a maintainer approves it. It holds
+# no secret and cannot write. Merging is decided by templates-merge.yml.
+#
+# Action versions as MCSuperMods' own CI uses them (verify at implementation).
+name: Template check
+
+on:
+  pull_request:
+    paths:
+      - "templates/**"
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: The pull request's number
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-check-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number || inputs.pr }}
+    steps:
+      - name: The change (a pull request merged with its base, or the dispatched branch)
+        uses: actions/checkout@v7
+        with:
+          path: head
+          persist-credentials: false
+      - name: Its base
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.repository.default_branch }}
+          path: base
+          persist-credentials: false
+      - name: MCSuperMods, for the tools
+        uses: actions/checkout@v7
+        with:
+          repository: MEZTKING/MCSuperMods
+          path: msm
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: msm/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: msm/.nvmrc
+      - name: Install MCSuperMods' packages
+        working-directory: msm
+        run: pnpm install --frozen-lockfile
+      - name: The pull request, as data (from the event, or GitHub's public address without a token)
+        run: |
+          case "$PR" in ''|*[!0-9]*) echo "Not a pull request number."; exit 1;; esac
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            jq .pull_request "$GITHUB_EVENT_PATH" > pr.json
+          else
+            curl -fsSL -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPO/pulls/$PR" > pr.json
+          fi
+      - name: Check the templates
+        run: >-
+          node msm/tools/community-repo/templates/cli.ts check
+          --base base --head head --pr pr.json
+          --summary summary.md --json check.json
+      - name: Summary
+        if: always()
+        run: if [ -f summary.md ]; then cat summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Hand the pull request's number to the merge job
+        if: always()
+        run: mkdir -p out && echo "$PR" > out/number
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: template-check
+          path: out
+          retention-days: 7

@@ -6,3 +6,10 @@
 /plugins/recalled.json @MEZTKING
 /plugins/catalogue-key.pub @MEZTKING
 /plugins/*.schema.json @MEZTKING
+# The template catalogue (MCSuperMods ADR 0161 D6). A template's own folder (templates/<id>/) has
+# no code owner, so a later template from a known maker without scripts can merge by itself once
+# "Template check" passes; these files always need a maintainer. templates/checked.json and the
+# index are written by the workflows only.
+/templates/recalled.json @MEZTKING
+/templates/checked.json @MEZTKING
+/templates/*.schema.json @MEZTKING

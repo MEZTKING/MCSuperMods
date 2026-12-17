@@ -1,0 +1,15 @@
+{
+  "formatVersion": 1,
+  "keys": [
+    {
+      "files": [
+        "app/test/fixtures/plugin-signature/signing.pub.pem",
+        "docs/reference/spikes/b840/results/s8.json",
+        "docs/reference/spikes/b840/spike-src/sign/signing.pub.pem"
+      ],
+      "name": "The B840 spike's test key",
+      "note": "A throwaway key made for the plugin signature spike (B840) and its fixture; never a catalogue key. The app's guard test (app/test/catalogue-key.test.ts) refuses every key listed here.",
+      "publicKey": "Uz2ye7LzQX4R1RCFdx0aBnVnMIe4qtwQ4WVzpHLLdkw="
+    }
+  ]
+}

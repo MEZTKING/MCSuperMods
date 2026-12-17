@@ -1,0 +1,174 @@
+# The intake of a template shared through the issue form "Share a template" (MCSuperMods ADR
+# 0161 D5 and D6 as found).
+#
+# A pull request opened with the workflow's token runs no check until a maintainer approves it,
+# so the intake runs the whole check itself, on the issue:
+# 1. "check" (read only, no secret, no saved credentials): reads the single link under "The
+#    template file" in the issue (a .zip attached on GitHub, nothing else), downloads it with
+#    curl under the 5 MB cap, refuses a licence on the form that differs from the file's, writes
+#    the files a pull request adds and checks them as "Template check" does (each template added
+#    to an empty mod on each Minecraft version it names; nothing in it is run).
+# 2. "answer" (writes; runs no MCSuperMods tool and nothing from the issue): posts the verdict on
+#    the issue in plain words and, for `review` and `auto`, pushes the branch
+#    template/<id>-<version> and opens its pull request: `review` labelled needs-maintainer,
+#    `auto` with "Template check" started on the branch (workflow_dispatch always starts a run;
+#    "Template merge" then merges it). Whether that run counts as the required check is verified
+#    when the catalogue opens (verify at implementation); if not, an `auto` template waits for one
+#    maintainer's press.
+#
+# Runs only on issues with the form's label, opened or edited (a new file in the same issue).
+# Action versions as MCSuperMods' own CI uses them (verify at implementation).
+name: Template intake
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-intake-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'share-a-template') && github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      verdict: ${{ steps.intake.outputs.verdict }}
+      id: ${{ steps.intake.outputs.id }}
+      version: ${{ steps.intake.outputs.version }}
+      branch: ${{ steps.intake.outputs.branch }}
+      title: ${{ steps.intake.outputs.title }}
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: The catalogue's default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch || 'main' }}
+          path: community
+          persist-credentials: false
+      - name: MCSuperMods, for the tools
+        uses: actions/checkout@v7
+        with:
+          repository: MEZTKING/MCSuperMods
+          path: msm
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: msm/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: msm/.nvmrc
+      - name: Install MCSuperMods' packages
+        working-directory: msm
+        run: pnpm install --frozen-lockfile
+      - name: The attached file's address
+        id: link
+        run: >-
+          node msm/tools/community-repo/templates/cli.ts intake-link
+          --event "$GITHUB_EVENT_PATH" --github-output "$GITHUB_OUTPUT"
+      - name: Download it (5 MB at most, https only)
+        if: steps.link.outputs.url != ''
+        continue-on-error: true
+        env:
+          URL: ${{ steps.link.outputs.url }}
+        run: |
+          curl -fsSL --proto '=https' --proto-redir '=https' --max-redirs 5 \
+            --max-filesize 5242880 --max-time 120 \
+            -w '%{url_effective}' -o template.zip "$URL" > final-url.txt
+      - name: Check it
+        id: intake
+        run: >-
+          node msm/tools/community-repo/templates/cli.ts intake
+          --event "$GITHUB_EVENT_PATH" --repo community --out out
+          --package template.zip --final-url "$(cat final-url.txt 2>/dev/null)"
+          --github-output "$GITHUB_OUTPUT" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: template-intake
+          path: out
+          retention-days: 7
+
+  answer:
+    needs: check
+    if: always() && needs.check.result != 'skipped' && needs.check.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      VERDICT: ${{ needs.check.outputs.verdict }}
+      ID: ${{ needs.check.outputs.id }}
+      BRANCH: ${{ needs.check.outputs.branch }}
+      TITLE: ${{ needs.check.outputs.title }}
+      BASE: ${{ github.event.repository.default_branch || 'main' }}
+    steps:
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: template-intake
+          path: out
+      - name: Say what was found
+        run: |
+          if [ ! -f out/comment.md ]; then
+            mkdir -p out
+            echo 'The check could not run on this file. A maintainer can see why in the log of "Template intake".' > out/comment.md
+          fi
+          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/comment.md > /dev/null
+      - name: The catalogue's default branch
+        if: env.VERDICT == 'review' || env.VERDICT == 'auto'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch || 'main' }}
+          path: community
+      - name: Push the branch and open the pull request
+        if: env.VERDICT == 'review' || env.VERDICT == 'auto'
+        id: pr
+        run: |
+          case "$ID" in *[!a-z0-9._-]*|'') echo "Not a template id."; exit 1;; esac
+          case "$BRANCH" in "template/$ID-"*) ;; *) echo "Not the template's branch."; exit 1;; esac
+          # Only the template's own folder comes from the check.
+          extra="$(cd out/files && find . -type f ! -path "./templates/$ID/*" | head -n 1)"
+          if [ -n "$extra" ]; then echo "The check wrote $extra, outside the template's folder."; exit 1; fi
+          mkdir -p "community/templates/$ID"
+          cp -R "out/files/templates/$ID/." "community/templates/$ID/"
+          cd community
+          git checkout -q -b "$BRANCH"
+          git add "templates/$ID"
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "$TITLE"
+          git push -q -f origin "$BRANCH"
+          owner="${REPO%%/*}"
+          number="$(gh api "repos/$REPO/pulls?head=$owner:$BRANCH&state=open" --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            number="$(gh api "repos/$REPO/pulls" -f title="$TITLE" -f head="$BRANCH" -f base="$BASE" -F body=@../out/pr.md --jq .number)"
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "Pull request: #$number" > ../pr-line.md
+          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@../pr-line.md > /dev/null
+      - name: Ask a maintainer
+        if: env.VERDICT == 'review'
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: gh api "repos/$REPO/issues/$NUMBER/labels" -f "labels[]=needs-maintainer" > /dev/null
+      - name: Start "Template check" on the branch
+        if: env.VERDICT == 'auto'
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          gh api -X POST "repos/$REPO/actions/workflows/templates-check.yml/dispatches" \
+            -f ref="$BRANCH" -f "inputs[pr]=$NUMBER" > /dev/null

@@ -1,0 +1,114 @@
+{
+  "indexVersion": 1,
+  "recalled": [
+    {
+      "date": "2026-12-09",
+      "id": "ann.ruby-block",
+      "note": "https://github.com/MEZTKING/MCSuperMods-Community/issues/2",
+      "reason": "Its block dropped nothing when mined by hand.",
+      "version": "1.0.0"
+    }
+  ],
+  "templates": [
+    {
+      "author": "Ann",
+      "category": "Blocks",
+      "description": "A red block that drops itself when mined with a pickaxe.",
+      "id": "ann.ruby-block",
+      "talk": "https://github.com/MEZTKING/MCSuperMods-Community/issues/1",
+      "title": "Block of ruby",
+      "versions": [
+        {
+          "changelog": "Four redstone make a block.",
+          "checked": {
+            "msm": "9.9.0",
+            "works": true
+          },
+          "date": "2026-12-08",
+          "editions": [
+            "java"
+          ],
+          "elements": {
+            "minecraft:model": 1,
+            "minecraft:recipe": 1,
+            "msm:block": 1
+          },
+          "file": "ann.ruby-block/1.1.0.msmtemplate",
+          "hasScripts": false,
+          "licence": "CC-BY-4.0",
+          "madeWith": "9.9.0",
+          "picture": "7ac1a4343e6be088287ef81aba21e7a4e4d279167ef99c5d5ac6547bfb725630",
+          "plugins": {},
+          "sha256": "0ce88ab167cb2989faa2304643fe57ededdfffd3131a4ae0130bad89ce8f5dc9",
+          "size": 1933,
+          "targets": [
+            "mc-26.3",
+            "mc-26.4"
+          ],
+          "version": "1.1.0"
+        },
+        {
+          "changelog": "First version.",
+          "date": "2026-12-01",
+          "editions": [
+            "java"
+          ],
+          "elements": {
+            "minecraft:model": 1,
+            "msm:block": 1
+          },
+          "file": "ann.ruby-block/1.0.0.msmtemplate",
+          "hasScripts": false,
+          "licence": "CC-BY-4.0",
+          "madeWith": "9.9.0",
+          "picture": "7ac1a4343e6be088287ef81aba21e7a4e4d279167ef99c5d5ac6547bfb725630",
+          "plugins": {},
+          "sha256": "d547a84ab62cb57ce5763e952a856b31372122d22721e39020f5415131cc70c2",
+          "size": 1564,
+          "targets": [
+            "mc-26.3",
+            "mc-26.4"
+          ],
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "author": "Bo",
+      "category": "Functions",
+      "description": "A function that says hello to everyone.",
+      "id": "bo.chime",
+      "title": "Chime",
+      "versions": [
+        {
+          "changelog": "First version.",
+          "checked": {
+            "msm": "9.9.0",
+            "works": false
+          },
+          "date": "2026-12-05",
+          "editions": [
+            "java"
+          ],
+          "elements": {
+            "minecraft:function": 1
+          },
+          "file": "bo.chime/1.0.0.msmtemplate",
+          "hasScripts": true,
+          "licence": "CC0-1.0",
+          "madeWith": "9.9.0",
+          "picture": "bec9cb695ed6dbd8eaa063de7d81bcc989836d70d8a07b31e878ddb2f4ca9f4c",
+          "plugins": {},
+          "sha256": "836cabb77a8822535d1b78811be1304c317bc4ddd05ad621805c21391ac9e231",
+          "size": 864,
+          "targets": [
+            "mc-26.3",
+            "mc-26.4"
+          ],
+          "version": "1.0.0"
+        }
+      ]
+    }
+  ],
+  "updated": "2026-12-09"
+}

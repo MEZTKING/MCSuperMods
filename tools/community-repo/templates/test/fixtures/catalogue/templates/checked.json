@@ -1,0 +1,17 @@
+{
+  "checked": [
+    {
+      "id": "ann.ruby-block",
+      "msm": "9.9.0",
+      "version": "1.1.0",
+      "works": true
+    },
+    {
+      "id": "bo.chime",
+      "msm": "9.9.0",
+      "version": "1.0.0",
+      "works": false
+    }
+  ],
+  "formatVersion": 1
+}

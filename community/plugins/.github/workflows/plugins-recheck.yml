@@ -1,10 +1,16 @@
-# The re-check of listed plugins (MCSuperMods ADR 0137 D13, ADR 0161 D9).
+# The re-check of listed plugins and templates (MCSuperMods ADR 0137 D13, ADR 0161 D9).
 #
 # Runs every listed plugin's newest version against the plugin kit of MCSuperMods' newest
 # published release, as "Plugin check" runs a pull request's (the app's package reader,
 # `msm-plugin check`, the kit's test host), and keeps the outcome in plugins/checked.json, one
 # line a plugin. "Plugin index" folds that file into the signed index, so Get more says "Does not
 # work with MCSuperMods <version> yet" and offers no install for such a version.
+#
+# Templates join (B1457): the "templates" job checks MCSuperMods out at that release's tag and
+# adds every listed template's newest version to an empty mod on the Minecraft versions it names
+# with that release's own check, keeping the outcome in templates/checked.json for "Template
+# index". A release from before the templates' tools keeps the file as it is. A template is
+# data; nothing in it is run.
 #
 # The release's tarballs are read from GitHub's public release page, never with a token. The job
 # that runs the plugins holds no secret and cannot write; the second job checks checked.json
@@ -32,6 +38,8 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+    outputs:
+      msm: ${{ steps.release.outputs.msm }}
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
@@ -82,8 +90,58 @@ jobs:
           path: community/plugins/checked.json
           retention-days: 1
 
-  commit:
+  templates:
     needs: recheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      MSM: ${{ needs.recheck.outputs.msm }}
+    steps:
+      - name: The catalogue
+        uses: actions/checkout@v7
+        with:
+          path: community
+          persist-credentials: false
+      - name: MCSuperMods at the release's tag
+        uses: actions/checkout@v7
+        with:
+          repository: MEZTKING/MCSuperMods
+          ref: v${{ needs.recheck.outputs.msm }}
+          path: msm
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: msm/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: msm/.nvmrc
+      - name: Install MCSuperMods' packages
+        working-directory: msm
+        run: pnpm install --frozen-lockfile
+      - name: Re-check the templates
+        run: |
+          if [ ! -f msm/tools/community-repo/templates/cli.ts ]; then
+            echo "MCSuperMods $MSM has no template tools; templates/checked.json stays as it is." > summary.md
+            exit 0
+          fi
+          node msm/tools/community-repo/templates/cli.ts recheck \
+            --repo community --msm "$MSM" --summary summary.md
+      - name: Summary
+        if: always()
+        run: if [ -f summary.md ]; then cat summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: templates-checked
+          path: community/templates/checked.json
+          retention-days: 1
+
+  commit:
+    needs: [recheck, templates]
+    # The plugins' marks are committed even when the templates' job failed.
+    if: always() && needs.recheck.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -119,21 +177,39 @@ jobs:
         with:
           name: plugins-checked
           path: checked
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: templates-checked
+          path: templates-checked
       - name: Check the marks
         run: |
           cp checked/checked.json community/plugins/checked.json
           node msm/tools/community-repo/plugins/cli.ts checked --repo community
-      - name: Commit them and build the index
+          if [ -f templates-checked/checked.json ] && [ -d community/templates ]; then
+            cp templates-checked/checked.json community/templates/checked.json
+            node msm/tools/community-repo/templates/cli.ts checked --repo community
+          fi
+      - name: Commit them and build the indexes
         working-directory: community
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.event.repository.default_branch || 'main' }}
         run: |
           git add plugins/checked.json
+          if [ -f templates/checked.json ]; then git add templates/checked.json; fi
           if git diff --cached --quiet; then echo "The marks are unchanged."; exit 0; fi
+          plugins="$(git diff --cached --name-only -- plugins/checked.json)"
+          templates="$(git diff --cached --name-only -- templates/checked.json)"
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -q -m 'Plugin re-check: marks'
+            commit -q -m 'Plugin and template re-check: marks'
           git push -q
-          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/plugins-index.yml/dispatches" \
-            -f ref="$BRANCH" > /dev/null
+          if [ -n "$plugins" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/plugins-index.yml/dispatches" \
+              -f ref="$BRANCH" > /dev/null
+          fi
+          if [ -n "$templates" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/templates-index.yml/dispatches" \
+              -f ref="$BRANCH" > /dev/null
+          fi

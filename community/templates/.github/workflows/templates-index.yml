@@ -1,0 +1,82 @@
+# The template catalogue's index (MCSuperMods ADR 0161 D2, D6, D9).
+#
+# Builds templates/index.json from every templates/<id>/template-entry.json (each listed
+# version's package and picture checked against the SHA-256 its entry names),
+# templates/recalled.json and the re-check's marks in templates/checked.json, signs it with the
+# catalogue's one Ed25519 key (the secret MSM_CATALOGUE_SIGNING_KEY, the plugins' index's too)
+# into templates/index.json.sig, checks the signature as the app will against
+# plugins/catalogue-key.pub, and commits both when they changed. It runs nothing a template holds.
+#
+# Runs on a push to the default branch that touches templates/ (a maintainer's merge), when
+# templates-merge.yml, template-intake.yml or plugins-recheck.yml asks, by hand (Run workflow),
+# and once a day to catch an index that is out of date or unsigned. GitHub turns a public
+# repository's schedules off after 60 days without activity; the next merge or Run workflow
+# turns it back on.
+#
+# The default branch must let github-actions[bot] push. It shares the concurrency group
+# catalogue-index with "Plugin index" and the re-check's commit, so one writer pushes at a time;
+# it checks out the default branch by name, so a run that waited in the group signs what is there
+# now, and pushes without a rebase: a run whose base moved fails and the next one signs.
+# Action versions as MCSuperMods' own CI uses them (verify at implementation).
+name: Template index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "templates/**"
+  workflow_dispatch:
+  schedule:
+    - cron: "29 4 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogue-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: The catalogue's default branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch || 'main' }}
+          path: community
+      - name: MCSuperMods, for the tools
+        uses: actions/checkout@v7
+        with:
+          repository: MEZTKING/MCSuperMods
+          path: msm
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: msm/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: msm/.nvmrc
+      - name: Install MCSuperMods' packages
+        working-directory: msm
+        run: pnpm install --frozen-lockfile
+      - name: Build the index
+        run: node msm/tools/community-repo/templates/cli.ts index --repo community
+      - name: Sign it
+        env:
+          MSM_CATALOGUE_SIGNING_KEY: ${{ secrets.MSM_CATALOGUE_SIGNING_KEY }}
+        run: node msm/tools/community-repo/templates/cli.ts sign --repo community
+      - name: Verify it as the app will
+        run: node msm/tools/community-repo/templates/cli.ts verify --repo community
+      - name: Commit the index and its signature
+        working-directory: community
+        run: |
+          git add templates/index.json templates/index.json.sig
+          if git diff --cached --quiet; then echo "The index is up to date."; exit 0; fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m 'Template index: built and signed'
+          git push -q

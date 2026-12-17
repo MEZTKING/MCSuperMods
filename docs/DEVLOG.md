@@ -24634,3 +24634,20 @@ Next
 
 **Next**
 - B1459 and B1460 wire the ports: `references` from `buildSessionReferenceIndex(project, session.registry, await session.schemas())`, `lower` from `lowerProjectAsync` with the built-in plugins on the loaded target, the fit's `versionedFoldersOf` over the built-in targets and `kindSupportsFrom(session.library.templates)`.
+
+## 2026-12-17 — executor — B1457: the community side: templates in the community repo
+
+**What**
+- `tools/community-repo/templates/`: the template catalogue's tools over `@msm/core/template` and the plugins' tools (format, index, signing and verifying, unchanged): `format.ts` (package reading inside the limits before and after inflating, `checked.json`, licence words), `index.ts` (catalogue read with every file's size and SHA-256 checked, the index built and written), `sign.ts` (`templates/index.json.sig` with the plugins' signing code; a stale index or a key that is not `plugins/catalogue-key.pub` refused), `check.ts` (a change checked file by file with plain-worded findings and a verdict of refused, review or auto; each template lowered by `tools/check-project` on every target it names, as mod `community_check`), `recheck.ts` (the newest version of each template re-lowered against an MCSuperMods release into `checked.json`), `intake.ts` (a Share a template issue turned into a branch and a pull request, or a comment saying why not: the link, its host, the licence in the form against the file, then the whole check), `commands.ts` and `cli.ts`, `README.md`, 41 tests and fixtures (a two-template catalogue with a recall and a golden index, a made-up issue event; 14 files, 84 KB).
+- `tools/community-repo/test-keys.json`: the one committed test key (the B840 spike's) and the files that hold it, for B1456's guard.
+- `community/templates/`: the issue form, the pull request template, `CONTRIBUTING-templates.md`, the empty index, `recalled.json`, `checked.json`, the two schemas and four workflows (`templates-check`, `templates-merge`, `templates-index`, `template-intake`). `community/plugins/.github/CODEOWNERS` gained the templates' maintainer files; `plugins-recheck.yml` re-checks templates in a read-only job and commits `templates/checked.json` with the plugins' marks.
+- Checked: the tool tests (41) with the plugins' (85 in `community-repo`), every `templates` call in the workflows run on the fixtures, no workflow but the two index workflows naming the signing secret, none using `pull_request_target`, no `catalogue-key.pub` under `community/`; lint and check-deps green; no app change, so sizes unchanged.
+
+**Decisions**
+- No YAML dependency: the tests read the workflows with a small strict reader of the subset they use (`test/yaml.ts`).
+- Intake runs in two jobs: the check job reads the issue and runs the tool with read-only permissions and no kept credentials; the answer job, with write permissions, runs no tool and only posts the comment, pushes the template's own folder and opens the pull request.
+- A template that needs a plugin kind MCSuperMods does not ship goes to review (it is not lowered); a needed plugin is checked as listed in the plugin catalogue, not against its version range.
+- Every catalogue version needs a picture beside its package (`<id>/<version>.png`).
+
+**Next**
+- B1465: the labels `share-a-template` and `needs-maintainer` in the community repo, the real public key, and the attachment hosts checked against a real upload (marked verify at implementation in `intake.ts`).
