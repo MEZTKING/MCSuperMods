@@ -2,7 +2,10 @@
  * The catalogue's plugins in the search (ADR 0161 D9; ADR 0137 reserve B869; B1453): one row for
  * each plugin the kept catalogue index lists ("Get: Ruby tools, a plugin"), sent to the search
  * worker as a layer of its own. Choosing one opens Settings > Plugins at **Get more** on that
- * plugin's page (`requestGetMore`).
+ * plugin's page (`requestGetMore`). The templates join the same layer (B1461): one row for each
+ * template the kept templates index lists ("Get: Ruby tiles, a template"), opening Get more's
+ * **Templates** at its page (`requestGetMoreTemplates`); one in My templates already, or recalled
+ * whole, is not listed.
  *
  * The rows come only from the index main already keeps: the feed asks main with `refresh: 'never'`
  * (a read of the kept file, never a request to the catalogue) each time search is opened, so a
@@ -13,8 +16,10 @@
  * @packageDocumentation
  */
 
+import type { TemplateIndex } from '@msm/core/template';
 import type { SearchEntry } from '@msm/search';
 import type { CatalogueIndex, CatalogueView } from '../../../../shared/platform';
+import type { TemplateCatalogueView } from '../../../../shared/templates';
 import {
   asAction,
   asPreview,
@@ -23,7 +28,7 @@ import {
   wordsField,
 } from './shared';
 
-/** The layer the rows go to (template rows join it with B1461). */
+/** The layer the rows go to (template rows join it, B1461). */
 export const CATALOGUE_LAYER = 'catalogue';
 
 /** The Settings line Get more sits on (`components/settings-catalogue.ts`). */
@@ -73,12 +78,63 @@ export function cataloguePluginEntries(
   return [...out.values()];
 }
 
-/** What the layer reads: main's kept index and the plugins installed. */
+/** The entry id of a listed template. */
+export function catalogueTemplateEntryId(templateId: string): string {
+  return `catalogue-template:${templateId}`;
+}
+
+/** What choosing a listed template does: Get more's Templates opened at its page. */
+export type GetTemplateAction = Extract<SearchActionDescriptor, { type: 'get-template' }>;
+
+/** Words every listed template is found by. */
+const TEMPLATE_WORDS = ['template', 'get', 'download', 'catalogue', 'get more', 'community'];
+
+/**
+ * The rows of a kept templates index: one per listed template with a version, less those in My
+ * templates (`kept`, by id) and those recalled whole.
+ */
+export function catalogueTemplateEntries(
+  index: TemplateIndex | null,
+  kept: ReadonlySet<string> = new Set(),
+): SearchEntry[] {
+  if (index === null) return [];
+  const recalledWhole = new Set(
+    index.recalled.filter((recall) => recall.version === '*').map((recall) => recall.id),
+  );
+  const out = new Map<string, SearchEntry>();
+  for (const template of index.templates) {
+    if (template.versions.length === 0) continue;
+    if (kept.has(template.id) || recalledWhole.has(template.id)) continue;
+    const id = catalogueTemplateEntryId(template.id);
+    if (out.has(id)) continue;
+    const action: GetTemplateAction = { type: 'get-template', template: template.id };
+    out.set(id, {
+      id,
+      source: 'setting',
+      title: `Get: ${template.title}, a template`,
+      ...sentenceField(template.description),
+      ...wordsField([template.title, template.category, ...TEMPLATE_WORDS]),
+      available: true,
+      action: asAction(action),
+      preview: asPreview({ type: 'text' }),
+    });
+  }
+  return [...out.values()];
+}
+
+/** What the layer reads: main's kept indexes, the plugins installed and My templates. */
 export interface CatalogueReader {
   /** The kept index, read with `refresh: 'never'` (no request), or `null` with no bridge. */
   keptIndex(): Promise<CatalogueView | null>;
   /** The ids of every installed plugin, on or off. */
   installed(): Promise<readonly string[]>;
+  /**
+   * The kept templates index, read with `refresh: 'never'` (no request), or `null` with no
+   * bridge (B1461).
+   */
+  keptTemplates?(): Promise<TemplateCatalogueView | null>;
+  /** The ids in My templates (B1461). */
+  myTemplates?(): Promise<readonly string[]>;
 }
 
 type Bridge = {
@@ -86,16 +142,32 @@ type Bridge = {
     catalogue?(refresh: 'never'): Promise<CatalogueView>;
     list?(): Promise<readonly { readonly id: string }[]>;
   };
+  templates?: {
+    catalogue?(request: { refresh: 'never' }): Promise<TemplateCatalogueView>;
+    list?(): Promise<readonly { readonly id: string }[]>;
+  };
 };
 
 /** The reader through the window's bridge, or `null` when it has no catalogue. */
 export function bridgeCatalogue(): CatalogueReader | null {
-  const plugins = (globalThis as { msm?: Bridge }).msm?.plugins;
+  const msm = (globalThis as { msm?: Bridge }).msm;
+  const plugins = msm?.plugins;
+  const templates = msm?.templates;
   const { catalogue, list } = plugins ?? {};
   if (catalogue === undefined) return null;
+  const keptTemplates = templates?.catalogue;
+  const myTemplates = templates?.list;
   return {
     keptIndex: () => catalogue.call(plugins, 'never'),
     installed: async () => ((await list?.call(plugins)) ?? []).map((entry) => entry.id),
+    ...(keptTemplates === undefined
+      ? {}
+      : { keptTemplates: () => keptTemplates.call(templates, { refresh: 'never' }) }),
+    ...(myTemplates === undefined
+      ? {}
+      : {
+          myTemplates: async () => (await myTemplates.call(templates)).map((entry) => entry.id),
+        }),
   };
 }
 
@@ -105,8 +177,16 @@ export async function catalogueLayer(
   registered: readonly string[] = [],
 ): Promise<SearchEntry[]> {
   const view = await reader.keptIndex();
-  if (view === null || !view.open || view.index === null) return [];
-  const listed = await reader.installed().catch((): readonly string[] => []);
-  const installed = new Set([...registered, ...listed]);
-  return cataloguePluginEntries(view.index, installed);
+  const plugins: SearchEntry[] = [];
+  if (view?.open && view.index !== null) {
+    const listed = await reader.installed().catch((): readonly string[] => []);
+    const installed = new Set([...registered, ...listed]);
+    plugins.push(...cataloguePluginEntries(view.index, installed));
+  }
+  const templates = await reader.keptTemplates?.().catch(() => null);
+  if (templates == null || !templates.open || templates.index === null) return plugins;
+  const mine = await (reader.myTemplates?.() ?? Promise.resolve([])).catch(
+    (): readonly string[] => [],
+  );
+  return [...plugins, ...catalogueTemplateEntries(templates.index, new Set(mine))];
 }

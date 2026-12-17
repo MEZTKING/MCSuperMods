@@ -24725,3 +24725,25 @@ Next
 
 **Next**
 - B1462: the drop in `templates-path` needs a file with a path on disk (a page-made `File` has none).
+
+## 2026-12-17 — executor — B1461: Get more with Plugins and Templates, See it
+
+**What**
+- Get more is one page with **Plugins** and **Templates** tabs (`components/plugins/GetMore.tsx`), reached from Settings > Plugins, the Add dialog's **Get more templates…** (`NewElementDialog.tsx`, through `GetMoreTemplatesDoor.tsx` and `GetMoreTemplatesDialog.tsx`, Templates only) and search (`get-template` rows from the kept index only, `search/sources/catalogue.ts`).
+- A template's card (`TemplateCard.tsx` over B1460's `TemplateCardBody`): picture asked for when near the view, title, sentence, What it adds, Works on, Needs with **Get it** (switches to Plugins on that plugin), maker and date, licence in words, Has scripts; its page (`TemplatePage.tsx`) with **See it**, **Add to my mod** (the name question, B1460's `addMyTemplate`), **Keep it**, **Update ready** with what changed, a recalled version off with its reason, "Does not work with MCSuperMods <version> yet", Versions and what changed, Talk about it and a report link to the community repository's issues.
+- **See it** (`TemplateSeeIt.tsx` over `templates/see-it/preview.ts`): the downloaded entries through `fromPlaceholders` with the namespace `my_mod` and a name from the title, planned as a Create plan and drawn by `CreatorPreview`, lazy.
+- The model in `template-catalogue.ts` (cards, order newest first or by name, the app's one matcher in the filter, words), the version maths in `catalogue-versions.ts` (shared with `catalogue-model.ts`); `get-more-request.ts` takes a Templates request.
+- No key: "The catalogue is not open yet" on both tabs and no request; `updating` shows its sentence over the kept list.
+- Tests: `test/components/get-more-templates.test.tsx` (19), `test/search/catalogue-templates.test.ts` (5), 20 related files 227 green; e2e `templates-path` (its new second test over an HTTPS stand-in with a key made at run time) green three runs in a row, `plugins-catalogue-path` and `plugins-path` green and unchanged; lint and typecheck green.
+- Sizes (base first paint 5,110,096, renderer 22,730,081): first paint 5,110,591 (+495 of 500), renderer 22,760,857 (+30,776, over the 24 KB share by about 6 KB: the lazy chunks' dependency lists, See it's reaching the window's entry through `CreatorPreview`), main unchanged, `app.asar` 34,900,888 (+32,416 on B1460's).
+
+**Decisions**
+- See it's component sits in `components/plugins/` because `tsconfig.node.json` takes `templates/` as non-TSX; its pure half is `templates/see-it/preview.ts`.
+- The template model is split from `catalogue-model.ts`, whose imports reach the window's entry and cost 4 KB in every chunk that loads it.
+- From the Add dialog, **Add to my mod** hands the kept template to the dialog's own My templates name question; no `App.tsx` change.
+- The name question is not a form: Get more sits inside Settings' form, and the inner submit navigated.
+- Works on says Java or Java and Bedrock only: the index has no left-out count for Bedrock.
+
+**Next**
+- The catalogue index could carry a Bedrock left-out count for "On Bedrock, n of its m things are left out."
+- Settings > Plugins still hides Get more without a key (B754); the no-key words show through the Add dialog.

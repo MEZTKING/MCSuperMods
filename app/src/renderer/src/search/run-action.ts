@@ -48,7 +48,7 @@ import {
   THING_PLACEHOLDER,
 } from '../changeset/make-flow';
 import { openMinecraftFiles } from '../components/minecraft-files/open';
-import { requestGetMore } from '../components/plugins/get-more-request';
+import { requestGetMore, requestGetMoreTemplates } from '../components/plugins/get-more-request';
 import { toValues } from '../components/wizard/wizard-model';
 import {
   displayNameOf,
@@ -860,6 +860,11 @@ async function run(
     case 'get-plugin':
       // B1453: Settings > Plugins opens Get more at the plugin's page.
       requestGetMore(descriptor.plugin);
+      host.openSettings(GET_MORE_SETTING);
+      return opened;
+    case 'get-template':
+      // B1461: Settings > Plugins opens Get more's Templates at the template's page.
+      requestGetMoreTemplates(descriptor.template);
       host.openSettings(GET_MORE_SETTING);
       return opened;
     case 'minecraft-file':

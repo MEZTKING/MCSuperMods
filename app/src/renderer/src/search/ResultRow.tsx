@@ -55,6 +55,9 @@ const SOURCE_SHAPES: Readonly<Record<SourcePicture, ReactNode>> = {
 /** The word and picture of a plugin to get from the catalogue (B1453). */
 const PLUGIN_SOURCE = { word: 'Plugin', picture: 'make' } as const;
 
+/** The word and picture of a template to get from the catalogue (B1461). */
+const TEMPLATE_SOURCE = { word: 'Template', picture: 'make' } as const;
+
 export interface ResultRowProps {
   readonly hit: SearchHit;
   readonly understood: Understood;
@@ -84,8 +87,10 @@ export function ResultRow({
   onHover,
 }: ResultRowProps) {
   const text = rowText(hit, understood, mode);
-  // B1453: a plugin the catalogue lists says so, beside its Get more (Settings) action.
-  const source = hit.entry.action.type === 'get-plugin' ? PLUGIN_SOURCE : text.source;
+  // B1453, B1461: a plugin or template the catalogue lists says so, beside its Get more action.
+  const kind = hit.entry.action.type;
+  const source =
+    kind === 'get-plugin' ? PLUGIN_SOURCE : kind === 'get-template' ? TEMPLATE_SOURCE : text.source;
   const unavailable = hit.entry.available === false;
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: keys reach rows through the field (combobox, aria-activedescendant).

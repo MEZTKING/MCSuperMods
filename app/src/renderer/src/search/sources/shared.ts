@@ -70,6 +70,8 @@ export type SearchActionDescriptor =
   | { readonly type: 'command'; readonly command: string }
   /** A plugin the kept catalogue index lists: Get more opened at its page (B1453). */
   | { readonly type: 'get-plugin'; readonly plugin: string }
+  /** A template the kept catalogue index lists: Get more's Templates at its page (B1461). */
+  | { readonly type: 'get-template'; readonly template: string }
   /**
    * One of Minecraft's own files: **Change something in Minecraft** opened on it (ADR 0150 D12), by
    * its pack path, or with a search (a sound event, which shares its file with the others).

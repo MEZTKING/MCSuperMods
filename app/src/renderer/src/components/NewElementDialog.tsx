@@ -16,6 +16,8 @@ export const fieldClass = 'rounded border border-border bg-bg px-2 py-1';
 
 /** The Add dialog's **My templates** group (ADR 0161 D4; B1460), a lazy chunk. */
 const MyTemplatesGroup = lazy(() => import('./templates/MyTemplatesGroup'));
+/** **Get more templates…** (ADR 0161 D8; B1461): Get more's Templates, a lazy chunk. */
+const GetMoreTemplates = lazy(() => import('./plugins/GetMoreTemplatesDoor'));
 
 export function Modal(props: {
   title: string;
@@ -319,6 +321,8 @@ export function NewElementDialog(props: {
   const [filter, setFilter] = useState('');
   // One of My templates chosen (B1460): Create adds it under the name typed.
   const [mine, setMine] = useState<TemplateListItem | null>(null);
+  // Get more templates… open (B1461); My templates is read again as it opens and closes.
+  const [getMore, setGetMore] = useState(false);
   const [adding, setAdding] = useState(false);
   // Re-reads the filter once the plugins' word groups are loaded.
   useLocalWords();
@@ -503,7 +507,17 @@ export function NewElementDialog(props: {
             </p>
           )}
           <Suspense fallback={null}>
+            {getMore && (
+              <GetMoreTemplates
+                onClose={() => setGetMore(false)}
+                onAddToMod={(record) => {
+                  setMine({ ...record, recall: null });
+                  setGetMore(false);
+                }}
+              />
+            )}
             <MyTemplatesGroup
+              key={String(getMore)}
               filter={filter}
               fuzzy={matchesLocally}
               rowClass={choiceRowClass}
@@ -526,6 +540,11 @@ export function NewElementDialog(props: {
           )}
         </div>
       </fieldset>
+      <div>
+        <Button data-testid="new-element-get-more-templates" onClick={() => setGetMore(true)}>
+          Get more templates…
+        </Button>
+      </div>
       <label htmlFor={nameId}>Name</label>
       <input
         id={nameId}

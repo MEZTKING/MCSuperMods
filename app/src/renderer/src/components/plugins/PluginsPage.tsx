@@ -44,7 +44,7 @@ import { usePluginHomeNotes } from '../home/plugin-rows-store';
 import { Button } from '../ui/Button';
 import { MoreOptions } from '../ui/MoreOptions';
 import { type UpdateReady, updatesReady } from './catalogue-model';
-import { takeGetMoreRequest } from './get-more-request';
+import { takeGetMoreRequest, takeGetMoreTemplatesRequest } from './get-more-request';
 import { InstallQuestion } from './InstallQuestion';
 import { PluginCard } from './PluginCard';
 import { PluginSettingsPage } from './PluginSettingsPage';
@@ -110,10 +110,16 @@ export function PluginsPage(props: PluginsPageProps) {
   const lookId = useId();
   const linkId = useId();
   const [catalogue, setCatalogue] = useState<CatalogueView | null>(null);
-  // A mod's **Get it** opens Get more at that plugin's page (B858).
-  const [getMore, setGetMore] = useState<{ focusId: string | null } | null>(() => {
+  // A mod's **Get it** opens Get more at that plugin's page (B858); search's row of a listed
+  // template at the Templates tab (B1461).
+  const [getMore, setGetMore] = useState<{
+    focusId: string | null;
+    templateId?: string | null;
+  } | null>(() => {
     const id = takeGetMoreRequest();
-    return id === null ? null : { focusId: id };
+    if (id !== null) return { focusId: id };
+    const templates = takeGetMoreTemplatesRequest();
+    return templates === null ? null : { focusId: null, templateId: templates.id };
   });
   const [linking, setLinking] = useState(false);
   const [link, setLink] = useState('');
@@ -494,7 +500,7 @@ export function PluginsPage(props: PluginsPageProps) {
               Get more
             </Button>
             <span className="text-xs text-muted">
-              Plugins from MCSuperMods' catalogue, checked before they are listed.
+              Plugins and templates from MCSuperMods' catalogue, checked before they are listed.
             </span>
           </div>
           {getMore !== null && platform !== undefined && (
@@ -517,6 +523,9 @@ export function PluginsPage(props: PluginsPageProps) {
                 }}
                 overview={full === null ? null : overview}
                 focusId={getMore.focusId}
+                {...(getMore.templateId === undefined
+                  ? {}
+                  : { tab: 'templates' as const, templateId: getMore.templateId })}
                 onStaged={(answer) => {
                   setStaged(answer);
                   void platform.catalogue?.('never').then(setCatalogue, () => undefined);

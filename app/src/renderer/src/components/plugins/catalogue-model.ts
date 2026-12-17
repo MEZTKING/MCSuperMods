@@ -4,7 +4,8 @@
  * plugin with the version offered, the updates ready, the changes since the installed version,
  * and the plugins a mod names that are missing. A version that is recalled, needs a newer
  * MCSuperMods, or that the catalogue's re-check found not working with the newest release (its
- * `checked` mark, ADR 0161 D9; main refuses it too) is never offered.
+ * `checked` mark, ADR 0161 D9; main refuses it too) is never offered. The templates' model is
+ * `template-catalogue.ts` (B1461), kept apart so the Templates tab needs none of this.
  *
  * Pure; imported only by lazy chunks.
  *
@@ -20,6 +21,9 @@ import type {
 } from '../../../../shared/platform';
 import { apiVersionProblem } from '../../plugins/manifest';
 import { projectPlugins } from '../../session/project-plugins';
+import { compareVersions } from './catalogue-versions';
+
+export { compareVersions, doesNotWorkWords } from './catalogue-versions';
 
 /** Whether this MCSuperMods' plugin API satisfies a range. */
 export type ApiCheck = (range: string) => boolean;
@@ -28,34 +32,12 @@ export type ApiCheck = (range: string) => boolean;
 export const appApiCheck: ApiCheck = (range) =>
   apiVersionProblem({ id: 'catalogue.version', apiVersion: range }) === null;
 
-const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
-
-/** Compares two versions: negative when `a` is older (a pre-release is older than its release). */
-export function compareVersions(a: string, b: string): number {
-  const ma = SEMVER.exec(a);
-  const mb = SEMVER.exec(b);
-  if (ma === null || mb === null) return a < b ? -1 : a > b ? 1 : 0;
-  for (let part = 1; part <= 3; part += 1) {
-    const diff = Number(ma[part]) - Number(mb[part]);
-    if (diff !== 0) return diff;
-  }
-  const pa = ma[4];
-  const pb = mb[4];
-  if (pa === undefined || pb === undefined) return pa === pb ? 0 : pa === undefined ? 1 : -1;
-  return pa < pb ? -1 : pa > pb ? 1 : 0;
-}
-
 /**
  * The MCSuperMods version a listed version does not work with, by the catalogue's re-check, or
  * `null`. The mark holds for every MCSuperMods: the re-check runs against the newest release.
  */
 export function notWorkingWith(version: CatalogueVersion): string | null {
   return version.checked?.works === false ? version.checked.msm : null;
-}
-
-/** The words of such a version (main's `doesNotWorkWords` says the same). */
-export function doesNotWorkWords(msm: string): string {
-  return `Does not work with MCSuperMods ${msm} yet.`;
 }
 
 /** The recall of a version, if the index lists one. */

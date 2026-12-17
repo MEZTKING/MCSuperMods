@@ -19,17 +19,42 @@
  *
  * 2b. **File > Open a template…** opens the same file's card, kept already (B1460b).
  *
+ * Without the catalogue's key (the first test), the Add dialog's **Get more templates…** says
+ * the catalogue is not open yet and nothing is asked of it (B1461).
+ *
+ * The second test (B1461) is Get more's **Templates** against a local stand-in of the community
+ * repository, as `plugins-catalogue-path` does for plugins: the spec serves `templates/index.json`,
+ * its signature, the card's picture and the packages over HTTPS on 127.0.0.1 with the test-only
+ * certificate for `plugin.test` (`e2e/assets/catalogue/`), signs the index with an Ed25519 key
+ * pair made for this run, and points the app at it with `MSM_E2E_CATALOGUE`'s `templatesBaseUrl`.
+ *
+ * 6. Settings > Plugins > **Get more** > **Templates**: the card (picture, what it adds, works
+ *    on, the maker); its page downloads the package and **See it** draws it within 2 s.
+ * 7. **Add to my mod**: kept in My templates, the name asked, added to the mod.
+ * 8. The catalogue lists 1.1.0: **Update ready** and what changed.
+ * 9. The catalogue recalls it: "Turned off by MCSuperMods" with the reason.
+ *
  * Still to come (B1462): made here by Save as a template… (B1459) and a `.msmtemplate` dropped on
  * the window (a dropped file needs a path on disk, which a page-made `File` has not).
  */
 
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:https';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { elementCounts, type TemplateManifest, templateEntries } from '@msm/core/template';
+import {
+  elementCounts,
+  type TemplateCatalogueVersion,
+  type TemplateManifest,
+  templateEntries,
+} from '@msm/core/template';
 import { createZipBytes } from '@msm/exporters';
 import { expect, type Page, test } from 'playwright/test';
 import { appDir, type LaunchedApp, launchApp, openAddDialog, toolbarMenu } from './fixtures';
+import { openPluginSettings } from './plugins-helpers';
+import { checkerPng } from './png';
 import { watchNetwork } from './search-helpers';
 
 const NS = 'msm_starter';
@@ -40,7 +65,7 @@ const TITLE = 'Ruby tiles';
 const SENTENCE = 'A block of ruby tiles with its model and picture.';
 
 /** The template's `.zip`: the starter's block, model and picture with placeholders. */
-function templateZip(): Uint8Array {
+function templateZip(version = VERSION): Uint8Array {
   const picture = new Uint8Array(
     readFileSync(join(SIMPLE_BLOCK, 'assets', NS, 'textures', 'block', 'ruby_tiles.png')),
   );
@@ -72,7 +97,7 @@ function templateZip(): Uint8Array {
     title: TITLE,
     description: SENTENCE,
     category: 'Blocks',
-    version: VERSION,
+    version,
     author: 'MSM tests',
     licence: 'CC-BY-4.0',
     madeWith: '1.5.41',
@@ -195,6 +220,15 @@ test('My templates: opened from a file and kept, through Bring in, added, shared
   await openAddDialog(window);
   const add = window.getByTestId('new-element-dialog');
   await expect(add).toBeVisible();
+  // Without the catalogue's key, Get more templates… says so and asks nothing (B1461).
+  await add.getByTestId('new-element-get-more-templates').click();
+  const getMoreDialog = window.getByTestId('get-more-templates-dialog');
+  await expect(getMoreDialog.getByTestId('get-more-templates-not-open')).toContainText(
+    'The catalogue is not open yet.',
+  );
+  await getMoreDialog.getByTestId('get-more-templates-dialog-submit').click();
+  await expect(getMoreDialog).toBeHidden();
+  await expect(add).toBeVisible();
   const group = add.getByTestId('template-group-my-templates');
   await expect(group).toBeVisible();
   await group.getByTestId(`my-template-${ID}`).check();
@@ -233,4 +267,222 @@ test('My templates: opened from a file and kept, through Bring in, added, shared
 
   expect((await network()).filter((url) => /github|githubusercontent/.test(url))).toEqual([]);
   expect(pageErrors).toEqual([]);
+});
+
+// --- Get more's Templates against a stand-in catalogue (B1461) -------------------------------
+
+const certFile = join(appDir, 'e2e', 'assets', 'catalogue', 'cert.pem');
+const keyFile = join(appDir, 'e2e', 'assets', 'catalogue', 'key.pem');
+
+/** Serves `files` over HTTPS for `plugin.test` on 127.0.0.1; records each path asked. */
+async function standIn(files: Map<string, Uint8Array>, asked: string[]) {
+  const server: Server = createServer(
+    { key: readFileSync(keyFile), cert: readFileSync(certFile) },
+    (request, response) => {
+      const path = new URL(request.url ?? '/', 'https://plugin.test').pathname;
+      asked.push(path);
+      const body = files.get(path);
+      if (body === undefined) {
+        response.writeHead(404);
+        response.end();
+        return;
+      }
+      response.writeHead(200, { 'content-type': 'application/octet-stream' });
+      response.end(Buffer.from(body));
+    },
+  );
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  return { server, port: (server.address() as AddressInfo).port };
+}
+
+const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+
+test('Get more’s Templates: the card, See it, Add to my mod, an update, a recall', async () => {
+  test.setTimeout(240_000);
+  base = mkdtempSync(join(tmpdir(), 'msm-templates-catalogue-'));
+  const folders = {
+    projectDir: join(base, NS),
+    outDir: join(base, 'out'),
+    msmHome: join(base, 'msm-home'),
+  };
+  for (const dir of [folders.outDir, folders.msmHome]) mkdirSync(dir, { recursive: true });
+  cpSync(SIMPLE_BLOCK, folders.projectDir, { recursive: true });
+
+  // The stand-in catalogue, signed with a key pair made for this run.
+  const pair = generateKeyPairSync('ed25519');
+  const publicKey = pair.publicKey
+    .export({ format: 'der', type: 'spki' })
+    .subarray(12)
+    .toString('base64');
+  const files = new Map<string, Uint8Array>();
+  const asked: string[] = [];
+  const signed = (path: string, value: unknown): void => {
+    const bytes = new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
+    files.set(path, bytes);
+    files.set(
+      `${path}.sig`,
+      new TextEncoder().encode(
+        `${Buffer.from(sign(null, bytes, pair.privateKey)).toString('base64')}\n`,
+      ),
+    );
+  };
+  signed('/plugins/index.json', { indexVersion: 1, plugins: [], recalled: [], updated: null });
+  const picture = new Uint8Array(checkerPng(16, [200, 30, 60, 255], [40, 40, 40, 255]));
+  const listed = (version: string, date: string, changelog: string): TemplateCatalogueVersion => {
+    const bytes = templateZip(version);
+    files.set(`/templates/${ID}/${version}.msmtemplate`, bytes);
+    files.set(`/templates/${ID}/${version}.png`, picture);
+    return {
+      version,
+      file: `${ID}/${version}.msmtemplate`,
+      sha256: sha256(bytes),
+      size: bytes.byteLength,
+      date,
+      madeWith: '1.5.41',
+      targets: ['mc-26.4'],
+      editions: ['java'],
+      plugins: {},
+      elements: { 'minecraft:model': 1, 'msm:block': 1 },
+      hasScripts: false,
+      licence: 'CC-BY-4.0',
+      changelog,
+      picture: sha256(picture),
+    };
+  };
+  const publishTemplates = (
+    versions: TemplateCatalogueVersion[],
+    updated: string,
+    recalled: unknown[] = [],
+  ): void =>
+    signed('/templates/index.json', {
+      indexVersion: 1,
+      templates: [
+        {
+          id: ID,
+          title: TITLE,
+          description: SENTENCE,
+          category: 'Blocks',
+          author: 'MSM tests',
+          versions,
+        },
+      ],
+      recalled,
+      updated,
+    });
+  const first = listed('1.0.0', '2026-12-01', 'The first one.');
+  publishTemplates([first], '2026-12-01');
+  const { server, port } = await standIn(files, asked);
+  const seam = join(base, 'catalogue.json');
+  writeFileSync(
+    seam,
+    JSON.stringify({
+      baseUrl: `https://plugin.test:${port}/plugins/`,
+      templatesBaseUrl: `https://plugin.test:${port}/templates/`,
+      hosts: ['plugin.test'],
+      publicKey,
+      caFile: certFile,
+    }),
+  );
+  process.env.MSM_E2E_CATALOGUE = seam;
+  try {
+    launched = await launchApp({ reuse: folders });
+    const { window } = launched;
+    const network = await watchNetwork(launched.app);
+    const pageErrors: string[] = [];
+    window.on('pageerror', (error) => pageErrors.push(error.message));
+    await window.waitForLoadState('domcontentloaded');
+    await toolbarMenu(window, 'toolbar-open-project');
+    await expect(window.getByTestId(`element-row-${NS}:ruby_tiles`)).toBeVisible({
+      timeout: 30_000,
+    });
+
+    /** Settings > Plugins > Get more > Templates, read again from the stand-in. */
+    const openTemplates = async () => {
+      // As if the last read was long ago, so opening Get more reads the catalogue again.
+      mkdirSync(join(folders.msmHome, 'template-catalogue'), { recursive: true });
+      writeFileSync(
+        join(folders.msmHome, 'template-catalogue', 'state.json'),
+        `${JSON.stringify({ checkedAt: null, triedAt: '2026-01-01T00:00:00.000Z' })}\n`,
+      );
+      const section = await openPluginSettings(window);
+      await section.getByTestId('plugins-get-more').click();
+      await section.getByTestId('get-more-tab-templates').click();
+      const tab = section.getByTestId('get-more-templates');
+      await expect(tab).toHaveAttribute('data-state', 'ok', { timeout: 20_000 });
+      return tab;
+    };
+    const closeSettings = async () => {
+      await window.keyboard.press('Escape');
+      await expect(window.getByTestId('settings-dialog')).toBeHidden();
+    };
+
+    // 6. The card and See it. ------------------------------------------------------------------
+    let tab = await openTemplates();
+    let card = tab.getByTestId(`get-more-template-${ID}`);
+    await expect(card.getByTestId(`get-more-template-${ID}-card-title`)).toHaveText(TITLE);
+    await expect(card.getByTestId(`get-more-template-${ID}-card-adds`)).toContainText('1 block');
+    await expect(card.getByTestId(`get-more-template-${ID}-card-works-on`)).toContainText('Java');
+    await expect(card.getByTestId(`get-more-template-${ID}-card-by`)).toHaveText(
+      'Made by MSM tests',
+    );
+    await expect(card.getByTestId(`get-more-template-${ID}-card-picture`)).toBeVisible({
+      timeout: 20_000,
+    });
+    await card.getByTestId(`get-more-template-${ID}-open`).click();
+    const page = tab.getByTestId(`get-more-template-page-${ID}`);
+    const seeIt = page.getByTestId('get-more-template-see-it');
+    await expect(seeIt.getByTestId('see-it')).toBeVisible({ timeout: 20_000 });
+    const drawn = seeIt.locator('[data-ms]');
+    await expect(drawn).toHaveAttribute('data-ms', /^\d+$/);
+    expect(Number(await drawn.getAttribute('data-ms'))).toBeLessThan(2000);
+
+    // 7. Add to my mod: kept, the name asked, added. -------------------------------------------
+    await page.getByTestId('get-more-template-add').click();
+    await page.getByTestId('get-more-template-name').fill('Topaz tiles');
+    await page.getByTestId('get-more-template-name-add').click();
+    await expect(page.getByTestId('get-more-template-added')).toContainText(
+      'Added Ruby tiles: 2 things.',
+      { timeout: 30_000 },
+    );
+    await closeSettings();
+    await expect(window.getByTestId(`element-row-${NS}:topaz_tiles`)).toBeVisible();
+
+    // 8. An update: Update ready and what changed. ---------------------------------------------
+    const second = listed('1.1.0', '2026-12-02', 'Smoother tiles.');
+    publishTemplates([second, first], '2026-12-02');
+    tab = await openTemplates();
+    card = tab.getByTestId(`get-more-template-${ID}`);
+    await expect(card.getByTestId(`get-more-template-${ID}-badge`)).toHaveText('Update ready');
+    await card.getByTestId(`get-more-template-${ID}-open`).click();
+    await expect(tab.getByTestId('get-more-template-changes')).toContainText(
+      'What changed since version 1.0.0',
+    );
+    await expect(tab.getByTestId('get-more-template-changes')).toContainText('Smoother tiles.');
+    await closeSettings();
+
+    // 9. A recall: turned off, with the reason. -------------------------------------------------
+    publishTemplates([second, first], '2026-12-03', [
+      { id: ID, version: '*', reason: 'Its picture was not the maker’s.', date: '2026-12-03' },
+    ]);
+    tab = await openTemplates();
+    card = tab.getByTestId(`get-more-template-${ID}`);
+    await expect(card.getByTestId(`get-more-template-${ID}-recalled`)).toHaveText(
+      'Turned off by MCSuperMods: Its picture was not the maker’s.',
+    );
+    await closeSettings();
+
+    expect(asked).toEqual(
+      expect.arrayContaining([
+        '/templates/index.json',
+        '/templates/index.json.sig',
+        `/templates/${ID}/1.0.0.msmtemplate`,
+        `/templates/${ID}/1.0.0.png`,
+      ]),
+    );
+    expect((await network()).filter((url) => /github|githubusercontent/.test(url))).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  } finally {
+    delete process.env.MSM_E2E_CATALOGUE;
+    await new Promise<void>((done) => server.close(() => done()));
+  }
 });

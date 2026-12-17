@@ -1,6 +1,11 @@
 /**
- * Get more (ADR 0137 D9, D14; B858): the plugins of MCSuperMods' catalogue, read by main from
- * its signed index. A card per plugin, the filter box with the app's one matcher, and a plugin's
+ * Get more (ADR 0137 D9, D14; B858; ADR 0161 D8, B1461): one page with two tabs, **Plugins** and
+ * **Templates**. The Templates tab (`TemplateCard.tsx`, in this chunk: a chunk of its own would
+ * cost a list of every chunk it needs, about 4 KB) lists the catalogue's templates, asking main
+ * nothing until it is first chosen; without main's templates (a test, an older bridge)
+ * the page is the Plugins tab alone, as before.
+ *
+ * **Plugins**: the plugins of MCSuperMods' catalogue, read by main from its signed index. A card per plugin, the filter box with the app's one matcher, and a plugin's
  * page with its pictures, **What it adds**, **What it may do**, its versions and what changed,
  * and **Add it** (or **Update**), which downloads the version, checks it against the index and
  * opens the question before install. A version that is recalled or needs a newer MCSuperMods is
@@ -14,15 +19,16 @@
  * @packageDocumentation
  */
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { type KeyboardEvent, useEffect, useId, useMemo, useState } from 'react';
 import type {
   CatalogueView,
   PluginsOverview,
   PluginsPlatform,
   StagedPluginPackage,
 } from '../../../../shared/platform';
+import type { TemplateRecord } from '../../../../shared/templates';
 import { exactFirst } from '../../search/local-match';
-import { Button } from '../ui/Button';
+import { Button, tabTriggerClass } from '../ui/Button';
 import { MoreOptions } from '../ui/MoreOptions';
 import {
   type ApiCheck,
@@ -34,6 +40,7 @@ import {
   recallOf,
 } from './catalogue-model';
 import { capabilityLines, NOTHING_MORE, permissionLines } from './permission-words';
+import TemplatesTab, { type TemplatesTabPlatform } from './TemplateCard';
 
 /** What Get more needs of main. */
 export type GetMorePlatform = Required<
@@ -51,6 +58,134 @@ export interface GetMoreProps {
   onStaged(staged: StagedPluginPackage): void;
   /** Whether this MCSuperMods' plugin API satisfies a range (tests). */
   apiOk?: ApiCheck;
+  /**
+   * Main's templates (default the window's `msm.templates`); `null` or none: no Templates tab,
+   * the page is Plugins alone (B1461).
+   */
+  templates?: TemplatesTabPlatform | null;
+  /** The tab shown first (default Plugins). */
+  tab?: GetMoreTab;
+  /** A template whose page opens first (search's row). */
+  templateId?: string | null;
+  /** Opened from the Add dialog: **Add to my mod** hands the kept template to it. */
+  onAddTemplate?: (record: TemplateRecord) => void;
+  /** See it's drawing time (the e2e reads it from the page; tests). */
+  onSeeItDrawn?: (ms: number) => void;
+}
+
+/** Get more's two tabs. */
+export type GetMoreTab = 'plugins' | 'templates';
+
+/** The window's templates bridge, or `null`. */
+function windowTemplates(): TemplatesTabPlatform | null {
+  return (globalThis as { msm?: { templates?: TemplatesTabPlatform } }).msm?.templates ?? null;
+}
+
+const TABS: readonly { id: GetMoreTab; label: string }[] = [
+  { id: 'plugins', label: 'Plugins' },
+  { id: 'templates', label: 'Templates' },
+];
+
+/** Get more: Plugins and Templates. */
+export function GetMore(props: GetMoreProps) {
+  const templates = props.templates === undefined ? windowTemplates() : props.templates;
+  const [tab, setTab] = useState<GetMoreTab>(props.tab ?? 'plugins');
+  // Both tabs stay drawn once seen, so going back and forth asks main nothing again.
+  const [seen, setSeen] = useState<ReadonlySet<GetMoreTab>>(
+    () => new Set([props.tab ?? 'plugins']),
+  );
+  // Needs' Get it: the Plugins tab opened again at that plugin's page.
+  const [pluginFocus, setPluginFocus] = useState({ id: props.focusId ?? null, count: 0 });
+  const [pluginIndex, setPluginIndex] = useState<CatalogueView['index']>(null);
+  const tabsId = useId();
+  const { platform } = props;
+  useEffect(() => {
+    if (templates === null || !seen.has('templates')) return;
+    let live = true;
+    // The plugins' kept index for Needs (no request).
+    platform.catalogue('never').then(
+      (view) => {
+        if (live) setPluginIndex(view.index);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [platform, templates, seen]);
+  if (templates === null) return <PluginsTab {...props} />;
+  const templatesTab = (onGetPlugin?: (id: string) => void) => (
+    <TemplatesTab
+      platform={templates}
+      focusId={props.templateId ?? null}
+      pluginIndex={pluginIndex}
+      installedPlugins={new Set((props.overview?.plugins ?? []).map((plugin) => plugin.id))}
+      {...(onGetPlugin === undefined ? {} : { onGetPlugin })}
+      {...(props.onAddTemplate === undefined ? {} : { onAddToMod: props.onAddTemplate })}
+      {...(props.onSeeItDrawn === undefined ? {} : { onSeeItDrawn: props.onSeeItDrawn })}
+    />
+  );
+  const choose = (next: GetMoreTab): void => {
+    setTab(next);
+    setSeen((before) => (before.has(next) ? before : new Set([...before, next])));
+  };
+  const keys = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const next = tab === 'plugins' ? 'templates' : 'plugins';
+    choose(next);
+    document.getElementById(`${tabsId}-${next}`)?.focus();
+  };
+  return (
+    <div className="flex min-w-0 flex-col gap-2" data-testid="get-more-tabs" data-tab={tab}>
+      <div
+        role="tablist"
+        aria-label="Get more"
+        className="flex gap-1 border-border border-b"
+        onKeyDown={keys}
+      >
+        {TABS.map((entry) => (
+          <button
+            key={entry.id}
+            id={`${tabsId}-${entry.id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === entry.id}
+            aria-controls={`${tabsId}-${entry.id}-panel`}
+            tabIndex={tab === entry.id ? 0 : -1}
+            data-state={tab === entry.id ? 'active' : 'inactive'}
+            data-testid={`get-more-tab-${entry.id}`}
+            className={tabTriggerClass}
+            onClick={() => choose(entry.id)}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+      <div
+        role="tabpanel"
+        id={`${tabsId}-plugins-panel`}
+        aria-labelledby={`${tabsId}-plugins`}
+        hidden={tab !== 'plugins'}
+      >
+        {seen.has('plugins') && (
+          <PluginsTab key={pluginFocus.count} {...props} focusId={pluginFocus.id} />
+        )}
+      </div>
+      <div
+        role="tabpanel"
+        id={`${tabsId}-templates-panel`}
+        aria-labelledby={`${tabsId}-templates`}
+        hidden={tab !== 'templates'}
+      >
+        {seen.has('templates') &&
+          templatesTab((id) => {
+            setPluginFocus((before) => ({ id, count: before.count + 1 }));
+            choose('plugins');
+          })}
+      </div>
+    </div>
+  );
 }
 
 /** The words of a card's badge. */
@@ -69,8 +204,8 @@ const badgeClass =
 const errorText = (problem: unknown): string =>
   problem instanceof Error ? problem.message : String(problem);
 
-/** Get more. */
-export function GetMore(props: GetMoreProps) {
+/** Get more's Plugins tab (the whole page before B1461). */
+function PluginsTab(props: GetMoreProps) {
   const { platform } = props;
   const apiOk = props.apiOk ?? appApiCheck;
   const filterId = useId();
