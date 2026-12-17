@@ -5271,6 +5271,170 @@
       "mode": "easy",
       "expect": "catalogue-plugin:sample.welcome",
       "notes": "B1453 (ADR 0161 D9): a plugin the kept catalogue index lists is found by its name; the runner's index lists MSM's sample plugin."
+    },
+    {
+      "q": "template",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:myTemplates",
+      "same": ["setting:templates"],
+      "reason": "B1463 (ADR 0161 D13): the palette's My templates (Settings > Templates) answers a bare \"template\"; the Settings line is the same page."
+    },
+    {
+      "q": "template",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:myTemplates",
+      "same": ["setting:templates"],
+      "reason": "B1463 (ADR 0161 D13): as on Home's bar; the toolbar's search puts the Settings line of the same page a hair above, so it counts as the same result."
+    },
+    {
+      "q": "share a template",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "command:myTemplates",
+      "same": ["setting:templates", "guide:templates#share-it"],
+      "reason": "B1463 (ADR 0161 D13): Share it… sits on each template in Settings > Templates, which My templates opens; the guide's Share it explains it."
+    },
+    {
+      "q": "get templates",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:getMoreTemplates",
+      "notes": "B1463 (ADR 0161 D13): Get more templates…, the catalogue's Templates tab."
+    },
+    {
+      "q": "my templates",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "command:myTemplates",
+      "same": ["setting:templates"],
+      "reason": "B1463 (ADR 0161 D13): My templates, the palette's door to Settings > Templates."
+    },
+    {
+      "q": "community",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "command:getMoreTemplates",
+      "same": ["setting:plugins-get-more"],
+      "reason": "B1463 (ADR 0161 D13): the community's templates and plugins are in Get more."
+    },
+    {
+      "q": "catalogue",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:getMoreTemplates",
+      "same": [
+        "setting:plugins-get-more",
+        "guide:templates#get-templates-from-the-catalogue",
+        "guide:catalogue-check#checking-the-catalogue"
+      ],
+      "reason": "B1463 (ADR 0161 D13): the catalogue is Get more: its Templates door, Settings > Plugins' Get more line, and the guide's pages on the catalogue count as the same result (the page Checking the catalogue is titled with the word)."
+    },
+    {
+      "q": "catalog",
+      "class": "american",
+      "mode": "easy",
+      "expect": "command:getMoreTemplates",
+      "same": [
+        "setting:plugins-get-more",
+        "guide:templates#get-templates-from-the-catalogue",
+        "guide:catalogue-check#checking-the-catalogue"
+      ],
+      "reason": "B1463 (ADR 0161 D13): the American spelling finds what \"catalogue\" finds."
+    },
+    {
+      "q": "download a plugin",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:plugins-add-link",
+      "same": ["setting:plugins-get-more", "catalogue-plugin:sample.welcome"],
+      "reason": "B1463 (ADR 0161 D13): a plugin is downloaded from a link (Add from a link…) or from the catalogue (Get more, or a listed plugin's own row); each is the same result."
+    },
+    {
+      "q": "add-ons for mcsupermods",
+      "class": "slang",
+      "mode": "easy",
+      "expect": "setting:plugins-get-more",
+      "notes": "B1463 (ADR 0161 D13): add-ons for the app itself are plugins and templates, in Get more."
+    },
+    {
+      "q": "save as a template",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:saveAsTemplate",
+      "notes": "B1463 (ADR 0161 D13): the palette's Save as a template… on the open thing."
+    },
+    {
+      "q": "reuse in another mod",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "command:saveAsTemplate",
+      "notes": "B1463 (ADR 0161 D13): a template is how a thing is used again in another mod."
+    },
+    {
+      "q": "open a template",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:openTemplate",
+      "notes": "B1463 (ADR 0161 D13): File > Open a template…, as the palette has it."
+    },
+    {
+      "q": "msmtemplate",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:openTemplate",
+      "notes": "B1463 (ADR 0161 D13): a template file's extension opens it."
+    },
+    {
+      "q": "templates from other people",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:getMoreTemplates",
+      "same": ["guide:templates#get-templates-from-the-catalogue"],
+      "reason": "B1463 (ADR 0161 D13): the catalogue's templates."
+    },
+    {
+      "q": "get the ruby tiles template",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "catalogue-template:ann.ruby-tiles",
+      "notes": "B1463 (ADR 0161 D13): B1461's row: a template the kept templates index lists is found by its name; the runner's index lists the made-up Ruby tiles."
+    },
+    {
+      "q": "catalogue being updated",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:templates#being-updated",
+      "notes": "B1463 (ADR 0161 D13): \"The catalogue is being updated; try again in a few minutes.\" is explained by the guide's section."
+    },
+    {
+      "q": "recalled template",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:templates#recalled-templates",
+      "notes": "B1463 (ADR 0161 D13): \"Turned off by MCSuperMods: <reason>\" on a template."
+    },
+    {
+      "q": "has scripts",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:templates#has-scripts",
+      "notes": "B1463 (ADR 0161 D13): the card's \"Has scripts\"."
+    },
+    {
+      "q": "template licence",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:templates#licences-and-credit",
+      "notes": "B1463 (ADR 0161 D13): CC BY 4.0, CC0 and MIT in words, and Credit."
+    },
+    {
+      "q": "right click menu",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:templates#the-element-list-s-menu",
+      "notes": "B1463 (ADR 0161 D13): the element list's menu: Open, Rename…, Duplicate, Save as a template… and Remove."
     }
   ]
 }

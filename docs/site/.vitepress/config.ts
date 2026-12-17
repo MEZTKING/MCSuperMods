@@ -108,6 +108,8 @@ export default defineConfig({
           { text: 'Moving to a newer Minecraft', link: '/targets' },
           { text: 'Older versions of Minecraft', link: '/older-versions' },
           { text: 'Plugins', link: '/plugins' },
+          { text: 'Templates', link: '/templates' },
+          { text: 'Checking the catalogue', link: '/catalogue-check' },
           { text: 'Looks', link: '/looks' },
           { text: 'Modpacks', link: '/modpacks' },
         ],

@@ -12,7 +12,7 @@ There are four ways to add a plugin. Each one asks you first (see [The question 
 
 - **From a file.** A plugin comes as one file ending in `.msmplugin`. Choose **Add a plugin from a file…** under **Yours**, or drop the file on the MCSuperMods window.
 - **From a link.** Choose **Add from a link…**, paste the plugin's link (it must start with `https://`) into **The plugin's link** and choose **Get it**. MCSuperMods downloads the file and asks you as for a file.
-- **From the catalogue.** Choose **Get more** to see the plugins of MCSuperMods' catalogue, checked before they are listed: a card for each, **Find a plugin** to filter them and **See it** for a plugin's page, with its pictures, **What it adds**, **What it may do**, **Versions and what changed** and **Add it**. **Get more** appears once the catalogue opens. Until then it is not shown, nothing is read from the internet, and you add plugins from a file or a link.
+- **From the catalogue.** Choose **Get more** to see the plugins of MCSuperMods' catalogue, checked before they are listed: a card for each, **Find a plugin** to filter them and **See it** for a plugin's page, with its pictures, **What it adds**, **What it may do**, **Versions and what changed** and **Add it**. Get more has two tabs, **Plugins** and **Templates** (templates other people shared; see [Templates](templates.md)). **Get more** appears once the catalogue opens. Until then it is not shown, nothing is read from the internet, and you add plugins from a file or a link. A version the catalogue's weekly check found broken says "Does not work with MCSuperMods <version> yet" and is not offered.
 - **By hand.** Copy a plugin's folder (with its `msm-plugin.json` directly inside) into the plugins folder (**Open plugins folder** opens it) and start MCSuperMods again. Such a plugin is marked **Copied into the plugins folder by hand** under More options, and it gets nothing beyond adding things to your mods: "It asks for more, but a plugin copied into the plugins folder by hand gets nothing more. Add it from its file to agree to what it asks."
 
 The plugins folder is `%USERPROFILE%\.msm\plugins\` on Windows and `~/.msm/plugins/` on macOS and Linux.
@@ -156,6 +156,10 @@ A plugin can give [search](search.md) words of its own: groups of words that mea
 The words are checked before search uses them. They may name only the plugin's own things, cannot add words search skips or reads as a wish ("how", "make", "open"), and have limits (500 lines, 50 behaviours, 50 doors, 64 words in a list, 64 characters in a word, 200 in a sentence). **All or nothing:** if one line fails the check, all of the plugin's search words are left out; the plugin still works, and search finds its things by their titles.
 
 The plugin's card says "Search finds it by its own words (N lines)." or "Started without its search words: they did not pass the check." A row that comes from a plugin's door ends "From <plugin name>."
+
+## Plugins and templates
+
+A plugin can change the app and runs code of its own, apart from the app. A **template** is only data: things of a mod with their pictures and sounds, made with **Save as a template…** and added to any mod in one step. Anything that needs code is a plugin. Templates are kept in **Settings → Templates** and shared through the same catalogue: see [Templates](templates.md), and [Checking the catalogue](catalogue-check.md) for the day it opens.
 
 ## Make a plugin
 

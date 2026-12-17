@@ -19,7 +19,7 @@ import { MOBS_AND_COMMANDS } from './mobs-commands';
 import { HOW_TO_WORK } from './modes';
 import { PARTICLES, SCRIPT_API_13 } from './particles';
 import { PLANTS_AND_STORAGE } from './plants-storage';
-import { PLUGINS } from './plugins';
+import { PLUGINS, TEMPLATES } from './plugins';
 import { PORTALS } from './portals';
 import { RULES } from './rules';
 import {
@@ -131,6 +131,7 @@ const PARAGRAPHS = [
   APP_MAP,
   UPGRADE,
   PLUGINS,
+  TEMPLATES,
   CORE_TAIL,
 ].join('\n');
 

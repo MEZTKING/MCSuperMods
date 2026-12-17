@@ -6,7 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.41.
+Templates of your own: save something you made as a template and add it to any mod in one step, keep templates on this computer, send them as files and share them in the catalogue. Get more gains a **Templates** tab, ready for the day the catalogue opens: until its owner gives the key it is signed with, Get more says "The catalogue is not open yet", reads nothing from the internet and lists nothing, and your own templates and template files work without it.
+
+### Added
+
+- **Save as a template…** on any thing, or several picked with Ctrl and a click: in the element list's new menu (right-click, the context menu key, Shift+F10 or **More** on the open thing's row, with **Open**, **Rename…**, **Duplicate**, **Save as a template…**, plugins' commands and **Remove**), in the Studio's header and in the palette. The dialog asks for a title, one sentence, a category, who made it, the licence in words and the tick "The pictures and sounds are my own, not Minecraft's", offers what the things use with a tick each, shows what goes in with each thing's live view, and checks the template on each of the mod's Minecraft versions before it is kept.
+- **My templates**: your templates on this computer, at the top of the Add dialog with their pictures, and in **Settings → Templates** with **Save as a file…**, **Share it…** and **Remove**. Adding one asks for a name, gives its things your mod's names, renames a thing your mod already has, leaves out and names what does not work on your mod's version, and is one step Undo takes back; a CC BY 4.0 template writes its maker into **Pack settings → Credit**.
+- **Open a template…** (File menu, Settings → Templates, or a `.msmtemplate` dropped on the window; a template `.zip` given to Bring in opens the same way): the card says "Not checked by MCSuperMods", **What it adds**, **Works on**, **Needs**, the maker, the licence and "Has scripts", and **Keep it** keeps it.
+- **Share it…**: saves the template as a `.zip` and opens the community repository's form **Share a template** in your browser, filled in; "Drag the file MCSuperMods just saved into the form and press Submit." MCSuperMods holds no GitHub token and sends nothing for you; the repository checks the template and answers on the issue.
+- **Get more** has **Plugins** and **Templates** tabs, also opened by the Add dialog's **Get more templates…**, the palette and search ("Get: <name>, a template"): each template's card, **See it** (what it adds drawn with each thing's live view before anything is added), **Add to my mod**, **Keep it**, **Update ready**, recalls with their reasons and "Does not work with MCSuperMods <version> yet" from the catalogue's weekly check, which also marks plugins. A catalogue being changed on GitHub shows the last list with "The catalogue is being updated; try again in a few minutes."
+- **Search** finds a listed plugin by its name ("Get: <name>, a plugin") from the list the app keeps, never asking the internet while you type; "template", "share a template", "get templates", "my templates" and "community" find the new doors.
+- **The guide** has two pages, Templates and Checking the catalogue, with a line in Plugins.
+- **The AI helper** can name a template from the catalogue's list when one fits what you ask, pointing to its **See it**; it never adds, keeps or downloads one.
 
 ## [1.5.41] - 2026-12-17
 

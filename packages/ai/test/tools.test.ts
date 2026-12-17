@@ -26,6 +26,7 @@ const EXAMPLES: { [N in AiToolName]: AiToolInputs[N] } = {
   bedrock_check: { id: 'ruby_tools:ruby_block', kind: 'msm:block' },
   whats_in_mod: { part: 'adds' },
   performance_check: { function: 'perf_demo:tick' },
+  find_template: { words: 'ruby tools' },
   script_api_typings: {},
   pending_changes: {},
   create_elements: {
@@ -112,6 +113,7 @@ describe('tool catalogue', () => {
       'bedrock_check',
       'whats_in_mod',
       'performance_check',
+      'find_template',
       'script_api_typings',
       'pending_changes',
       'create_elements',
@@ -236,6 +238,17 @@ describe('tool catalogue', () => {
     expect(read?.description).toContain('never the original copy of a brought-in file');
   });
 
+  it('find_template takes words and an optional cursor and never adds a template (ADR 0161 D10)', () => {
+    expect(parseToolInput('find_template', { words: 'ruby tools' }).ok).toBe(true);
+    expect(parseToolInput('find_template', { words: 'house', cursor: '20' }).ok).toBe(true);
+    expect(parseToolInput('find_template', {}).ok).toBe(false);
+    expect(parseToolInput('find_template', { words: '' }).ok).toBe(false);
+    const read = TOOL_CATALOGUE.find((t) => t.name === 'find_template');
+    expect(read?.group).toBe('read');
+    expect(read?.description).toContain('Nothing while the catalogue is not open');
+    expect(read?.description).toContain('Never adds one');
+  });
+
   it('performance_check takes an optional function and cursor and never runs the game (ADR 0154 D12)', () => {
     expect(parseToolInput('performance_check', {}).ok).toBe(true);
     expect(parseToolInput('performance_check', { function: 'a:b/c', cursor: '50' }).ok).toBe(true);
@@ -302,7 +315,10 @@ function order(group: string): number {
 }
 
 describe('tool catalogue is frozen (ADR 0055 D11)', () => {
-  // The hash last changed with B1295: the read-only performance_check after whats_in_mod (ADR
+  // The hash last changed with B1463: the read-only find_template after performance_check (ADR
+  // 0161 D10: templates other people shared, from the catalogue's list the app keeps, never a
+  // download; nothing while the catalogue is not open; it never adds one).
+  // Before that with B1295: the read-only performance_check after whats_in_mod (ADR
   // 0154 D12: Will it slow the game?'s levels and findings with their lines, for the mod or one
   // function; it never runs the game and never gives milliseconds).
   // Before that with B1255: the read-only whats_in_mod after bedrock_check (ADR 0151
@@ -335,11 +351,11 @@ describe('tool catalogue is frozen (ADR 0055 D11)', () => {
   // add_starter's and list_starters' no longer call the pictures placeholders (ADR 0092 D15).
   // B950 changed create_texture's and propose's descriptions for core 1.17.0 (every recipe but the
   // lucky block drawn).
-  it('has 28 tools in the documented order with unchanged schemas', () => {
+  it('has 29 tools in the documented order with unchanged schemas', () => {
     expect(TOOL_CATALOGUE.map((tool) => tool.name)).toEqual([...AI_TOOL_NAMES]);
-    expect(TOOL_CATALOGUE).toHaveLength(28);
+    expect(TOOL_CATALOGUE).toHaveLength(29);
     expect(createHash('sha256').update(JSON.stringify(TOOL_CATALOGUE)).digest('hex')).toBe(
-      '4487c88ff422f61a467898d7f071722ef21c8b9077d0cd8087c8dc6e52b1b5c2',
+      'e7a6ea9e00d80ce520142e15e7cc512127cd40cdf52a379ee6c442fca1c7519a',
     );
   });
 });

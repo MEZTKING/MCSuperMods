@@ -6,6 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 import type { Problem, Project } from '@msm/core';
+import type { TemplateIndex } from '@msm/core/template';
 import type { TargetFacts } from '@msm/plugin-api';
 import { builtInTargets, targetFacts } from '@msm/targets';
 import { builtInPlugins } from '../../src/renderer/src/plugins/built-in';
@@ -216,5 +217,44 @@ export function projectWith(
     targets: [TARGET_IDS[TARGET_IDS.length - 1] as string],
     plugins: [],
     settings: {},
+  };
+}
+
+/**
+ * A kept templates index of one listed template, made up for the tests (B1463), as main hands it
+ * to search (B1461's rows): Ruby tiles by Ann, a block with its recipe.
+ */
+export function keptTemplatesIndex(): TemplateIndex {
+  return {
+    indexVersion: 1,
+    templates: [
+      {
+        id: 'ann.ruby-tiles',
+        title: 'Ruby tiles',
+        description: 'A block of ruby tiles with its recipe and picture.',
+        category: 'Blocks',
+        author: 'Ann',
+        versions: [
+          {
+            version: '1.0.0',
+            file: 'ann.ruby-tiles/1.0.0.msmtemplate',
+            sha256: 'ab'.repeat(32),
+            size: 2000,
+            date: '2026-12-12',
+            madeWith: '9.9.0',
+            targets: ['mc-26.4'],
+            editions: ['java'],
+            plugins: {},
+            elements: { 'msm:block': 1, 'minecraft:recipe': 1 },
+            hasScripts: false,
+            licence: 'CC-BY-4.0',
+            changelog: 'The first one.',
+            picture: 'cd'.repeat(32),
+          },
+        ],
+      },
+    ],
+    recalled: [],
+    updated: '2026-12-12',
   };
 }

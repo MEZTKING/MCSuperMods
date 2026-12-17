@@ -3763,6 +3763,21 @@ export function App({
     convertWorld: bridge.convertWorld ? handlers.convertWorld : null,
     bringIn: bridge.bringIn ? handlers.bringIn : null,
     bringInFile: bridge.bringIn ? () => openBringIn({ type: 'pick', what: 'file' }) : null,
+    // Templates (ADR 0161 D13; B1463).
+    saveAsTemplate: selected && bridge.templates ? () => setTemplateOf([selected]) : null,
+    openTemplate: bridge.templates ? handlers.openTemplate : null,
+    myTemplates: bridge.templates ? () => openSettings(undefined, 'templates') : null,
+    // Get more shows only once the catalogue is open (B754); a lazy chunk says so until then.
+    getMoreTemplates: bridge.templates
+      ? () =>
+          void import('./commands/get-more-templates').then((door) =>
+            door.openGetMoreTemplates(
+              bridge.templates as NonNullable<typeof bridge.templates>,
+              openSettings,
+              setMessage,
+            ),
+          )
+      : null,
     exportResourcePack: exportReason === null ? exportResourceZip : null,
     exportDataPack: dataExportReason === null ? exportDataZip : null,
     exportCombined: combinedReason === null ? exportCombined : null,

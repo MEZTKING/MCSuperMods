@@ -280,6 +280,7 @@ export {
 } from './tools/propose';
 export type {
   BedrockCheckInput,
+  FindTemplateInput,
   KindSchemaInput,
   ListElementsInput,
   ListKindsInput,

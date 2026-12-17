@@ -76,6 +76,7 @@ import {
 } from '@msm/plugin-library';
 import type { SearchHit } from '@msm/search';
 import type { BedrockExportPlatform } from '../../../shared/bedrock-export';
+import type { TemplateCatalogueView } from '../../../shared/templates';
 import {
   bundleToNewItems,
   type ChangeItem,
@@ -501,6 +502,17 @@ export interface ToolExecutorOptions {
    * the page reads it); without it the part says it cannot be read.
    */
   whatsInModRuns?: (project: Project) => Promise<WhatsInModRuns>;
+  /**
+   * The kept templates index and My templates that `find_template` reads (ADR 0161 D10); default
+   * the preload's `window.msm.templates`, none without it.
+   */
+  templates?: TemplateToolReader | null;
+}
+
+/** What `find_template` reads (ADR 0161 D10): main's kept templates index and My templates. */
+export interface TemplateToolReader {
+  catalogue(request: { refresh: 'never' }): Promise<TemplateCatalogueView>;
+  list?(): Promise<readonly { readonly id: string; readonly version: string }[]>;
 }
 
 /** The sentence the model reads after a plugin tool's change became cards. */
@@ -1043,6 +1055,13 @@ export function createToolExecutor(
         signal,
       );
     },
+
+    // Loaded when first asked: the catalogue's card words stay out of the first paint.
+    find_template: (input, signal) =>
+      withSignal(
+        async () => (await import('./template-tool')).findTemplate(input, options.templates, page),
+        signal,
+      ),
 
     script_api_typings: async () => ({ value: { typings: session.scriptTypings } }),
 

@@ -111,6 +111,10 @@ export const performanceCheckInput = z.object({
   function: resourceIdSchema.optional().describe('Omit for the whole mod.'),
   cursor: cursorSchema.optional(),
 });
+export const findTemplateInput = z.object({
+  words: z.string().min(1).max(200).describe('What the user wants.'),
+  cursor: cursorSchema.optional(),
+});
 export const scriptApiTypingsInput = z.object({});
 export const pendingChangesInput = z.object({});
 
@@ -129,6 +133,7 @@ export type UpgradeReportInput = z.infer<typeof upgradeReportInput>;
 export type BedrockCheckInput = z.infer<typeof bedrockCheckInput>;
 export type WhatsInModInput = z.infer<typeof whatsInModInput>;
 export type PerformanceCheckInput = z.infer<typeof performanceCheckInput>;
+export type FindTemplateInput = z.infer<typeof findTemplateInput>;
 export type ScriptApiTypingsInput = z.infer<typeof scriptApiTypingsInput>;
 export type PendingChangesInput = z.infer<typeof pendingChangesInput>;
 
@@ -237,6 +242,13 @@ export const READ_TOOLS = [
     input: performanceCheckInput,
     description:
       "Will it slow the game?'s levels and findings with lines, for the mod or a function. It never runs the game and never gives milliseconds.",
+  },
+  {
+    name: 'find_template',
+    group: 'read',
+    input: findTemplateInput,
+    description:
+      "Templates others shared, from the app's kept catalogue list. Nothing while the catalogue is not open. Never adds one.",
   },
   {
     name: 'script_api_typings',

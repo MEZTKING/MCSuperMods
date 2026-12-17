@@ -26,6 +26,7 @@ import { type AppLists, collectStatic } from '../../src/renderer/src/search/sour
 import {
   CATALOGUE_LAYER,
   cataloguePluginEntries,
+  catalogueTemplateEntries,
 } from '../../src/renderer/src/search/sources/catalogue';
 import { guideEntries } from '../../src/renderer/src/search/sources/guide';
 import {
@@ -40,6 +41,7 @@ import {
   builtInPlugins,
   factsOf,
   keptCatalogueIndex,
+  keptTemplatesIndex,
   madeUpNames,
   projectWith,
   registriesOf,
@@ -235,8 +237,12 @@ export function buildSearch(shared: Shared, config: RunConfig): GoldenSearch {
     things: vanilla.things,
     protect: vanilla.protect,
   });
-  // B1453: the catalogue's plugins from a kept index of one listed plugin.
-  const catalogue = cataloguePluginEntries(keptCatalogueIndex());
+  // B1453: the catalogue's plugins from a kept index of one listed plugin; B1463: and its
+  // templates from a kept index of one listed template (B1461's rows).
+  const catalogue = [
+    ...cataloguePluginEntries(keptCatalogueIndex()),
+    ...catalogueTemplateEntries(keptTemplatesIndex()),
+  ];
   run.send({ type: 'layer', layer: CATALOGUE_LAYER, entries: catalogue });
   const project = config.project === 'sample-mod' ? shared.sampleMod : emptyMod();
   const own = projectEntries({ project, problems: [] });

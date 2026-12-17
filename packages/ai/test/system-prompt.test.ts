@@ -1112,7 +1112,11 @@ describe('the prompt in topic files (B681)', () => {
   // for?" with the project context's Made for line, the ids Bedrock takes, "Bedrock only" and
   // "Test in Bedrock" as the user's (108,768 to 108,916 characters; short, as the prompt is in the
   // window's first paint); the budget unchanged.
-  const PINNED = 'ec49e9262ef51b84eea35488253ea75fae327b2d43f403d40d6d917ec6e36c68';
+  // B1463 (the catalogue's templates, ADR 0161 D10) moved it: one line after the plugins topic
+  // says templates others share are found with find_template over Get more's "Templates", named
+  // with "See it", and only the user adds one (108,916 to 109,034 characters); the budget
+  // unchanged.
+  const PINNED = '9beb50547246348d2f0c3e4f7fca23a64940fdcadf287ad25c190b84120f59f3';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

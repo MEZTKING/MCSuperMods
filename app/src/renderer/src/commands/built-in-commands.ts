@@ -41,6 +41,11 @@ export const BUILT_IN_COMMAND_IDS = [
   // Bring in a pack or mod (ADR 0151 D1; B1244): the dialog, and the dialog on its file picker.
   'bringIn',
   'bringInFile',
+  // Templates of your own and the catalogue's (ADR 0161 D4, D8, D13; B1463).
+  'saveAsTemplate',
+  'openTemplate',
+  'myTemplates',
+  'getMoreTemplates',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',
@@ -264,6 +269,27 @@ export const BUILT_IN_COMMANDS: Readonly<
       'upgrade world',
       'old world',
     ],
+  },
+  // Templates (ADR 0161 D13; B1463); the golden queries are in `app/test/search/golden-queries.json`.
+  saveAsTemplate: {
+    title: 'Save as a template…',
+    sentence: 'Keep the open thing as a template for any mod.',
+    words: ['make a template', 'reuse in another mod'],
+  },
+  openTemplate: {
+    title: 'Open a template…',
+    sentence: 'Open a template file.',
+    words: ['msmtemplate'],
+  },
+  myTemplates: {
+    title: 'My templates',
+    sentence: 'Save, share or remove your templates.',
+    words: ['share a template'],
+  },
+  getMoreTemplates: {
+    title: 'Get more templates…',
+    sentence: 'Find templates other people shared.',
+    words: ['get templates', 'community', 'catalogue'],
   },
   bringIn: {
     title: 'Bring in a pack or mod…',
