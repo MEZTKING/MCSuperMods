@@ -1,5 +1,6 @@
 import {
   createEmptyProject,
+  type ElementRef,
   type Json,
   type Problem,
   type Project,
@@ -264,6 +265,7 @@ import {
   type PackKind,
   type ProjectSession,
 } from './session/project-session';
+import { buildSessionReferenceIndex } from './session/references';
 import { createRenderLowering } from './session/render-lowering';
 import { kindRegistry, loadSchemaContext } from './session/schema-context';
 import type { SharedBar, ShareWords } from './session/share-mod';
@@ -363,6 +365,8 @@ export function joinProjectPath(root: string, relative: string): string {
 
 /** The bar that says plugins are off (ADR 0137 D8; B845), loaded only when they are. */
 const SafeModeBar = lazy(() => import('./components/plugins/SafeModeBar'));
+/** Save as a template… (ADR 0161 D4; B1459), loaded when first opened. */
+const SaveTemplateDialog = lazy(() => import('./components/templates/SaveTemplateDialog'));
 /** New project from a starter, with its version picker (B1379: loaded on first use). */
 const NewProjectDialog = lazy(() =>
   import('./components/NewProjectDialog').then((module) => ({ default: module.NewProjectDialog })),
@@ -1006,6 +1010,8 @@ export function App({
   } = useUiStore.getState();
   const clearPointer = useCallback(() => useUiStore.getState().selectPointer(null), []);
   const [dialog, setDialog] = useState<DialogState | null>(null);
+  // The things Save as a template… was opened on (B1459); the palette's command opens it too.
+  const [templateOf, setTemplateOf] = useState<readonly ElementRef[] | null>(null);
   /** Settings, over the dialog (ADR 0131 D5); `null` while closed. */
   const [settings, setSettings] = useState<SettingsState | null>(null);
   /** Safe mode (ADR 0137 D8): the bar shows while plugins are off for this start. */
@@ -3422,7 +3428,7 @@ export function App({
     setRecentPickerOpen(true);
   };
 
-  const renameThing = (card: ThingCard): void => {
+  const renameThing = (card: Pick<ThingCard, 'main'>): void => {
     if (card.main.kind === RULES_KIND) {
       // A rule book has no shown name of its own: the id rename.
       const references = session.references.to(card.main.id).length;
@@ -3436,7 +3442,7 @@ export function App({
       kind: card.main.kind,
     });
   };
-  const duplicateThing = (card: ThingCard): void => {
+  const duplicateThing = (card: Pick<ThingCard, 'main' | 'name'>): void => {
     if (project === null) return;
     const id = copyId(project, card.main.id);
     session
@@ -5311,6 +5317,7 @@ export function App({
       }
       {...(aiController === null ? {} : { onAskAi: askAiAbout })}
       onEditInCreator={editInCreator}
+      onSaveAsTemplate={(element) => setTemplateOf([{ id: element.id, kind: element.kind }])}
       {...(preview === undefined ? {} : { preview })}
       previewShown={centrePreview}
       onTogglePreview={() => usePreferences.getState().toggleCentrePreview()}
@@ -5648,6 +5655,13 @@ export function App({
                     <ElementSidebar
                       project={project}
                       javaOnly={javaOnly}
+                      menuActions={{
+                        onRename: (main) => renameThing({ main }),
+                        onDuplicate: (main) => duplicateThing({ main, name: displayNameOf(main) }),
+                        onSaveAsTemplate: setTemplateOf,
+                        plugins: pluginCommandList.commands,
+                        onPlugin: runPluginCommand,
+                      }}
                       selectedId={selectedId}
                       selectedKind={selectedKindId}
                       onSelect={(id, kind) => {
@@ -6339,6 +6353,27 @@ export function App({
                     copyBuilding={bridge.copyBuilding}
                     session={session}
                     onClose={() => setDialog(null)}
+                  />
+                </Suspense>
+              )}
+              {templateOf !== null && project !== null && (
+                <Suspense fallback={null}>
+                  <SaveTemplateDialog
+                    project={project}
+                    chosen={templateOf}
+                    session={session}
+                    bridge={bridge}
+                    plugins={searchPlugins}
+                    references={async (inMemory) =>
+                      buildSessionReferenceIndex(
+                        inMemory,
+                        session.registry,
+                        await session.schemas(),
+                      ).all()
+                    }
+                    vanillaAssets={vanilla}
+                    onSetup={openSetUp}
+                    onClose={() => setTemplateOf(null)}
                   />
                 </Suspense>
               )}

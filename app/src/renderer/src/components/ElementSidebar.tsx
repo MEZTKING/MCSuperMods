@@ -1,7 +1,7 @@
 import type { Element, Namespace, Project, ResourceLocation } from '@msm/core';
 import { ChevronDown, ChevronRight, Search, Trash2 } from 'lucide-react';
 import { ScrollArea } from 'radix-ui';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { RecentProjectView } from '../../../shared/platform';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
 import type { MinecraftChangeRecord } from '../session/minecraft-changes';
@@ -10,6 +10,7 @@ import { useUiStore } from '../store/ui-store';
 import { useTextureDrop } from '../textures/texture-drop';
 import { WhatsInModLink } from '../whats-in-mod/open';
 import { type AssetActions, AssetList } from './AssetList';
+import type { ElementMenuActions, MenuAt } from './element-menu/ElementMenu';
 import { repeatedIds, sharedRowLabel } from './kind-words';
 import { buttonClass, iconButtonClass } from './ui/Button';
 
@@ -56,7 +57,15 @@ export interface ElementSidebarProps {
    * in words: each such row has a small **Java only** badge (ADR 0160 D3; B1437).
    */
   javaOnly?: ReadonlyMap<string, string> | undefined;
+  /**
+   * The row menu's **Rename…**, **Duplicate**, **Save as a template…** and plugin commands
+   * (ADR 0161 D4; B1459); **Open** and **Remove** are always there.
+   */
+  menuActions?: ElementMenuActions | undefined;
 }
+
+/** The row menu, loaded when first opened (B1450 KQ12: without Radix). */
+const ElementMenu = lazy(() => import('./element-menu/ElementMenu'));
 
 /** A row's callbacks: the id, and the kind when another thing shares the id (ADR 0156 D7). */
 type RowCallback = (id: ResourceLocation, kind?: string) => void;
@@ -465,6 +474,8 @@ function ElementRow(props: {
       className={`group flex min-w-0 items-center gap-1 rounded ${over ? 'outline-2 outline-accent' : ''}`}
       data-texture-over={over ? 'true' : undefined}
       data-rk-row=""
+      data-element-id={element.id}
+      data-element-kind={element.kind}
       {...dropProps}
     >
       <button
@@ -485,6 +496,17 @@ function ElementRow(props: {
       >
         {label}
       </button>
+      {props.selected && (
+        <button
+          type="button"
+          className="rounded px-1 text-muted hover:bg-panel"
+          aria-label={`More for ${label}`}
+          aria-haspopup="menu"
+          data-more=""
+        >
+          …
+        </button>
+      )}
       {props.javaOnly !== undefined && (
         <span
           className="shrink-0 rounded border border-border px-1 text-xs text-muted"
@@ -899,15 +921,23 @@ export function ElementSidebar({
   flowTitles = {},
   onOpenGame,
   javaOnly = NO_JAVA_ONLY,
+  menuActions,
 }: ElementSidebarProps) {
   const [query, setQuery] = useState('');
+  // The row menu (B1459): `contextmenu` (the mouse, the menu key, Shift+F10) or a row's More.
+  const [menu, setMenu] = useState<MenuAt | null>(null);
   // The list's keyboard and the skip link, after first paint (ADR 0143 D24; `list-keys.ts`).
   const nav = useRef<HTMLElement>(null);
+  // The row menu's trigger and Ctrl-click picking, after first paint too (B1459).
   useEffect(() => {
-    const off = import('./list-keys').then(
-      (keys) => nav.current && keys.attachListKeys(nav.current),
+    const off = Promise.all([import('./list-keys'), import('./element-menu/attach')]).then(
+      ([keys, menu]) =>
+        nav.current && [
+          keys.attachListKeys(nav.current),
+          menu.attachElementMenu(nav.current, setMenu),
+        ],
     );
-    return () => void off.then((detach) => detach?.());
+    return () => void off.then((detach) => detach?.forEach((each) => void each()));
   }, []);
   // A game's row opens the Game and map Studio (B735).
   const choose = (id: ResourceLocation, kind?: string): void => {
@@ -971,6 +1001,18 @@ export function ElementSidebar({
           )}
         </nav>
       </ScrollArea.Viewport>
+      {menu !== null && (
+        <Suspense fallback={null}>
+          <ElementMenu
+            at={menu}
+            project={project}
+            onClose={() => setMenu(null)}
+            onOpen={choose}
+            onRemove={onRemove}
+            actions={menuActions}
+          />
+        </Suspense>
+      )}
       <ScrollArea.Scrollbar
         orientation="vertical"
         className="flex w-2 touch-none p-0.5 select-none"

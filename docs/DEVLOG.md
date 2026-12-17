@@ -24693,3 +24693,23 @@ Next
 **Next**
 - The `App.tsx` step, after B1459 merges: the `.msmtemplate` drop before Bring in's files, **File > Open a template…** (`menu.ts` and `MENU_COMMANDS`' `openTemplate` with its handler, which must land together), the card mounted beside the other dialogs; then the spec's drop and menu steps.
 - B1461: **Get more templates…** in the Add dialog, the catalogue's card over `TemplateCardBody`.
+## 2026-12-17 — executor — B1459: Save as a template
+
+**What**
+- The element list's menu (ADR 0161 D4 as found, ADR 0137 F2): `components/element-menu/ElementMenu.tsx`, a lazy chunk without Radix (`role="menu"`, Up, Down, Home, End, Escape and Tab, a press outside closes it, the focus goes back to the row) with **Open**, **Rename…**, **Duplicate**, **Save as a template…**, the plugins' `element-menu` commands and **Remove**. Its trigger is `element-menu/attach.ts`, attached after first paint beside `list-keys.ts`: one `contextmenu` on the list (the mouse, the context menu key and Shift+F10; with no pointer position it opens under the row), the open thing's row's **More** button (`…`, shown only on the selected row, so a list with no selection looks as before), and Ctrl or Cmd and a click picking rows (`data-picked`, a dashed outline) for one template of several things. **Rename…** and **Duplicate** call `App.tsx`'s `renameThing` and `duplicateThing` (Home's My things), whose parameters are narrowed to what they read.
+- **Save as a template…** in the Studio's header (`EditorArea.tsx`, a quiet button).
+- `components/templates/SaveTemplateDialog.tsx` (lazy): title, one sentence, category, **Made by** (the mod's first maker by default), the licence in words (CC BY 4.0 by default, CC0, MIT), the tick "The pictures and sounds are my own, not Minecraft's", the things it uses with their ticks and B1458's sentences, what goes in with each thing's live view (`BundleLiveView`) and its pictures and sounds, then **Save**: refused in words, or "<title> <version> is in My templates." with **Works on**.
+- `templates/save/`: `model.ts` (the fields, their words and checks, the id `<maker>.<title>`, the next version after My templates' newest, the first ticks), `run.ts` (the save: gather, the files' bytes, **Works on** from Export for Bedrock's plan, B1458's `makeTemplate` on each of the mod's versions, `templates:save`; loaded on **Save**), `ports.ts` (the window's ports; the reference index is handed in by `App.tsx`, since importing it from the lazy chunk listed the whole first-paint graph as preloads, 4.4 KB).
+- Tests: `element-menu.test.tsx` 5, `save-template-dialog.test.tsx` 3, `save-model.test.ts` 9; all 899 app test files green (10,047 tests); typecheck and lint green.
+- Time: Save as a template for 20 things with their pictures through the window's ports, 23 ms warm (`save-model.test.ts`).
+- Sizes from an empty `app/out` (base `e5e8a946` plus nothing): first paint 5,109,080 to 5,110,814 (+1,734, share 1,900: `ElementSidebar` +835, `index` +850, CSS +47); renderer 22,695,039 to 22,734,880 (+39,841); main unchanged; `app.asar` 34,873,255 after.
+
+**Decisions**
+- The More button shows only on the open thing's row (the brief's "focused row"); the mouse and the keys reach every row through `contextmenu`.
+- Picking several things is Ctrl or Cmd and a click, kept in the DOM (`data-picked`), not in React state, so the list's first-paint code stays small.
+- A second version of a mod with two versions is lowered with the loaded target's hooks when it loads, else by its facts.
+
+**Next**
+- Renderer: B1458's model and `@msm/core/template` are first counted here (the `gather` chunk +17,690 and the check in `run`, about 20.7 KB against B1458's 18 KB); B1459's own part is about 19 KB against its 16 KB (the dialog 10,484, the menu 2,964, `ports` 2,224, `attach` 642, the save's part of `run`, first-paint code 1,685). For the close.
+- B1463: the palette's **Save as a template…** opens the dialog through `App.tsx`'s `setTemplateOf([{ id, kind }])` of the selected thing; the words to index are `ELEMENT_MENU_WORDS`, `SAVE_TEMPLATE_WORDS`, `LICENCE_WORDS` and `TEMPLATE_CATEGORIES`.
+- B1462: the e2e path can open the menu with `Shift+F10` on a focused row and pick with Ctrl and a click.

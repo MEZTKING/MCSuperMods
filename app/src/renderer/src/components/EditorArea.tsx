@@ -53,6 +53,8 @@ export interface EditorAreaProps {
    * button (`editor-edit-in-creator`) for elements with `meta.creator`. Hidden when absent.
    */
   onEditInCreator?(element: Element): void;
+  /** **Save as a template…** in the header (ADR 0161 D4 as found; B1459); hidden when absent. */
+  onSaveAsTemplate?(element: Element): void;
   /** The live preview of the selected element, shown beside the form (ADR 0047 D4). */
   preview?: ReactNode;
   /** Whether the preview pane is shown (default true when a preview is given). */
@@ -142,6 +144,7 @@ export function EditorArea({
   onTabChange,
   onAskAi,
   onEditInCreator,
+  onSaveAsTemplate,
   preview: previewOffered,
   previewShown = true,
   onTogglePreview,
@@ -214,6 +217,16 @@ export function EditorArea({
           >
             <WandSparkles size={14} aria-hidden />
             Edit in Creator
+          </button>
+        )}
+        {onSaveAsTemplate !== undefined && (
+          <button
+            type="button"
+            className={quietButtonClass}
+            data-testid="editor-save-template"
+            onClick={() => onSaveAsTemplate(element)}
+          >
+            Save as a template…
           </button>
         )}
         {preview !== undefined && onTogglePreview !== undefined && (
