@@ -10,6 +10,7 @@ import {
   collectTextReferences,
   type Element,
   type ElementKindRegistry,
+  normaliseReferenceId,
   type Project,
   type Reference,
   type ReferenceIndex,
@@ -33,6 +34,29 @@ export function projectElementIds(project: Project): Set<string> {
   return ids;
 }
 
+const BEDROCK_EXTRAS = 'msm:bedrock_extras';
+
+/**
+ * The block, item or mob a Bedrock extras element adds to (ADR 0160 D4, B1438), as a typed
+ * reference at `/for` in the registry of the kind its `file` belongs to, so renaming the thing
+ * renames what its Bedrock only settings name, in the same undo step.
+ */
+function extrasReference(element: Element): Reference[] {
+  const data = element.data as { for?: unknown; file?: unknown } | null;
+  const to = data?.for;
+  if (typeof to !== 'string' || to === '') return [];
+  const file = data?.file;
+  return [
+    {
+      from: element.id,
+      fromKind: element.kind,
+      path: '/for',
+      registry: file === 'block' || file === 'item' ? file : 'entity_type',
+      to: normaliseReferenceId(to),
+    },
+  ];
+}
+
 /**
  * Builds the reference index of `project`. Without a loaded schema context only text
  * references are found.
@@ -53,6 +77,7 @@ export function buildSessionReferenceIndex(
     return kind === undefined ? undefined : context.schemaIndex.resolveSchemaRef(kind.schema);
   };
   const textReferences = (element: Element): Reference[] => {
+    if (element.kind === BEDROCK_EXTRAS) return extrasReference(element);
     if (element.kind !== FUNCTION_KIND) return [];
     const lines = functionLines(element);
     return lines === undefined ? [] : collectTextReferences(element, lines, knownIds);

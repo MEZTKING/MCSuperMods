@@ -49,6 +49,7 @@ import { buttonClass } from '../../components/ui/Button';
 import { InMore } from '../../components/ui/MoreOptions';
 import { typingKey } from '../../forms/context';
 import { plainProblemWords } from '../../session/plain-problems';
+import { BedrockOnly } from '../bedrock/studios';
 import { projectHudIds } from '../controls/controls-model';
 import { RulesSlot } from '../RulesSlot';
 import { projectHandlers } from '../scripting/script-model';
@@ -1025,6 +1026,7 @@ export function BlockStudio(props: StudioProps) {
       {dropsSection}
       {itemSection}
       {behaviour}
+      <BedrockOnly {...props} />
       <RulesSlot>
         <Suspense
           fallback={

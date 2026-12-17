@@ -19,6 +19,7 @@ import type { JsonObject } from '@msm/plugin-api';
 import { lazy, Suspense, useMemo } from 'react';
 import { ModelPicturesAi } from '../../components/ai-pictures/StudioAiPictures';
 import { typingKey } from '../../forms/context';
+import { BedrockOnly } from '../bedrock/studios';
 import { projectHudIds } from '../controls/controls-model';
 import { RulesSlot } from '../RulesSlot';
 import { projectHandlers } from '../scripting/script-model';
@@ -524,6 +525,7 @@ export function ItemStudio(props: StudioProps) {
         set={set}
         testId="item"
       />
+      <BedrockOnly {...props} />
       <RulesSlot>
         <Suspense
           fallback={

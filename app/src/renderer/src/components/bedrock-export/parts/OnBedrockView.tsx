@@ -18,9 +18,11 @@ import type {
   BedrockExportPreviewAnswer,
 } from '../../../../../shared/bedrock-export';
 import type { ResourceFolders } from '../../../preview/model-chain';
+import { EXTRAS_KIND, extrasSubject, FILE_KIND } from '../../../studios/bedrock/extras-model';
 import { type BedrockGatherSource, gatherRequest } from '../gather';
 import type { OnBedrockSession } from '../OnBedrockTab';
 import {
+  definition,
   lineWords,
   ON_BEDROCK_WORDS,
   type OnBedrockPart,
@@ -35,6 +37,7 @@ import FilesPart from './FilesPart';
 import FunctionPart from './FunctionPart';
 import ItemPart from './ItemPart';
 import LootPart from './LootPart';
+import MergedFilePart from './MergedFilePart';
 import MobPart from './MobPart';
 import RecipePart from './RecipePart';
 import StructurePart from './StructurePart';
@@ -171,9 +174,34 @@ export function StatusLine(props: { status: OnBedrockStatus }) {
   );
 }
 
-/** The element on Bedrock: the status line and the kind's part view. */
+/**
+ * The part view of an element: by kind, but a Bedrock file of your own by what it holds (a block
+ * or an item file drawn as one, any other file as its text).
+ */
+function partFor(element: Element, answer: PartProps['answer']): ComponentType<PartProps> {
+  if (element.kind !== FILE_KIND) return PARTS[partOf(element.kind)];
+  if (definition(answer.files, 'minecraft:block') !== undefined) return BlockPart;
+  if (definition(answer.files, 'minecraft:item') !== undefined) return ItemPart;
+  return FilesPart;
+}
+
+/**
+ * The element on Bedrock: the status line and the kind's part view. Bedrock extras show the
+ * thing they add to, with them merged (ADR 0160 D8, B1438).
+ */
 export default function OnBedrockView(props: OnBedrockViewProps) {
-  const state = useOnBedrock(props);
+  const subject =
+    props.element.kind === EXTRAS_KIND
+      ? extrasSubject(props.project, props.element)
+      : props.element;
+  const state = useOnBedrock(subject === undefined ? props : { ...props, element: subject });
+  if (subject === undefined) {
+    return (
+      <p role="status" className="text-sm text-muted" data-testid="on-bedrock-extras-none">
+        They add to no block, item or mob of this mod yet, so nothing on Bedrock changes.
+      </p>
+    );
+  }
   if (state.kind === 'checking') {
     return (
       <p role="status" className="text-sm text-muted" data-testid="on-bedrock-checking">
@@ -190,7 +218,17 @@ export default function OnBedrockView(props: OnBedrockViewProps) {
     );
   }
   const status = statusOf(state.answer);
-  const Part = PARTS[partOf(props.element.kind)];
+  const Part = partFor(subject, state.answer);
+  const parts = {
+    project: props.project,
+    element: subject,
+    answer: state.answer,
+    lowering: state.lowering,
+    readProjectAsset: props.readProjectAsset,
+    folders: props.folders,
+    webgl: props.webgl,
+    java: props.java,
+  };
   return (
     <section
       aria-label={ON_BEDROCK_WORDS.bedrock}
@@ -199,18 +237,11 @@ export default function OnBedrockView(props: OnBedrockViewProps) {
       data-answer-ms={Math.round(state.ms)}
     >
       <StatusLine status={status} />
-      {status.kind !== 'missing' && (
-        <Part
-          project={props.project}
-          element={props.element}
-          answer={state.answer}
-          lowering={state.lowering}
-          readProjectAsset={props.readProjectAsset}
-          folders={props.folders}
-          webgl={props.webgl}
-          java={props.java}
-        />
+      {status.kind !== 'missing' && <Part {...parts} />}
+      {status.kind !== 'missing' && subject.kind === FILE_KIND && Part !== FilesPart && (
+        <FilesPart {...parts} />
       )}
+      {status.kind !== 'missing' && <MergedFilePart {...parts} />}
     </section>
   );
 }

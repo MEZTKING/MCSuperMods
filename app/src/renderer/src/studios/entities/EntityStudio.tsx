@@ -37,6 +37,7 @@ import { Button, iconButtonClass } from '../../components/ui/Button';
 import { InMore } from '../../components/ui/MoreOptions';
 import { type FormProblem, inputClass, isWithin, ProblemList } from '../../forms';
 import { typingKey } from '../../forms/context';
+import { BedrockOnly } from '../bedrock/studios';
 import {
   asObject,
   choicesAt,
@@ -1000,6 +1001,7 @@ export function EntityStudio(props: StudioProps) {
       <BossBarSection {...mobProps} />
       {spawning}
       {eggSection}
+      <BedrockOnly {...props} />
       <RulesSlot>
         <Suspense
           fallback={
