@@ -60,6 +60,12 @@ export interface ModsTomlInput {
   authors?: readonly unknown[];
   /** The required dependencies, each a mod id and its Maven version range, in the order written. */
   dependencies: readonly (readonly [modId: string, versionRange: string])[];
+  /**
+   * The dependencies this mod loads after (`ordering = "AFTER"`), so its data pack comes after
+   * theirs; every other dependency has no ordering. NeoForge's own, where the jar holds NeoForge's
+   * villager types data map (ADR 0159 F7; B1493).
+   */
+  after?: readonly string[];
 }
 
 /**
@@ -73,7 +79,7 @@ export function tomlString(value: string): string {
 /**
  * The `META-INF/neoforge.mods.toml` of a content jar: `modLoader = "lowcodefml"`, the loader's
  * range, the licence, one `[[mods]]` table and a `[[dependencies.<mod id>]]` table a dependency,
- * each on both sides with no ordering. Deterministic: the same input gives the same text.
+ * each on both sides with no ordering but for the ones in `after`. Deterministic: the same input gives the same text.
  *
  * @param input - The mod's metadata and its dependencies.
  */
@@ -99,7 +105,7 @@ export function neoforgeModsToml(input: ModsTomlInput): string {
       pair('modId', modId),
       'type = "required"',
       pair('versionRange', range),
-      'ordering = "NONE"',
+      input.after?.includes(modId) ? 'ordering = "AFTER"' : 'ordering = "NONE"',
       'side = "BOTH"',
     );
   }

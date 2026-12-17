@@ -1,0 +1,19 @@
+{
+  "values": {
+    "#msm_test:vt_marsh": {
+      "villager_type": "msm_test:vt_marsh"
+    },
+    "#msm_test:no_such_tag": {
+      "villager_type": "msm_test:vt_lost"
+    },
+    "minecraft:cherry_grove": {
+      "villager_type": "msm_test:vt_blossom"
+    },
+    "msm_test:no_such_biome": {
+      "villager_type": "msm_test:vt_lost"
+    },
+    "minecraft:bamboo_jungle": {
+      "villager_type": "msm_test:vt_zdupe"
+    }
+  }
+}

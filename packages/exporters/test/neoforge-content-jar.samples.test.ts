@@ -68,13 +68,17 @@ const stubFabricRuntimeJar = utf8.encode('PK stub Fabric msm_runtime jar for the
 const stubGeckolibJar = utf8.encode('PK stub GeckoLib jar for the NeoForge goldens');
 const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
-/** The folders both loaders' jars share byte for byte (ADR 0159 D5). */
-const SHARED = /^(?:assets|data|msm)\//;
+/**
+ * The folders both loaders' jars share byte for byte (ADR 0159 D5), less NeoForge's villager types
+ * data map, the one data file only the NeoForge jar holds (ADR 0159 F7; B1493).
+ */
+const SHARED =
+  /^(?!data\/neoforge\/data_maps\/worldgen\/biome\/villager_types\.json$)(?:assets|data|msm)\//;
 /** Each loader's own files: its metadata, its nested jars and the export manifest. */
 const FABRIC_OWN =
   /^(?:fabric\.mod\.json|META-INF\/jars\/[^/]+\.jar|msm\.export\.json|pack\.mcmeta)$/;
 const NEOFORGE_OWN =
-  /^(?:META-INF\/neoforge\.mods\.toml|META-INF\/jarjar\/(?:metadata\.json|[^/]+\.jar)|msm\.export\.json|pack\.mcmeta)$/;
+  /^(?:data\/neoforge\/data_maps\/worldgen\/biome\/villager_types\.json|META-INF\/neoforge\.mods\.toml|META-INF\/jarjar\/(?:metadata\.json|[^/]+\.jar)|msm\.export\.json|pack\.mcmeta)$/;
 
 /** Every committed sample project: `fixtures/sample-*` folders with a project file, one level in. */
 async function sampleProjects(): Promise<string[]> {
@@ -232,6 +236,13 @@ describe.each(NEOFORGE_TARGETS.map((bundle) => [bundle.target.id, bundle] as con
           Object.keys(jar).filter((path) => !SHARED.test(path));
         expect(own(fabricJar).every((path) => FABRIC_OWN.test(path))).toBe(true);
         expect(own(neoforgeJar).every((path) => NEOFORGE_OWN.test(path))).toBe(true);
+        // A sample with villager types (sample mobs and commands' fen) carries NeoForge's data map.
+        const hasTypes = Object.keys(fabricShared).some((path) =>
+          /^msm\/[^/]+\/villager_type\//.test(path),
+        );
+        expect('data/neoforge/data_maps/worldgen/biome/villager_types.json' in neoforgeJar).toBe(
+          hasTypes,
+        );
       });
     });
   },

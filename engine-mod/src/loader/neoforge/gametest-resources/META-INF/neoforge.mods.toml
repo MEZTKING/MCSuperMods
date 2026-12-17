@@ -17,3 +17,14 @@ type = "required"
 versionRange = "[0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+# Loaded after NeoForge (ADR 0159 F7; B1493), so this mod's data pack comes after NeoForge's in the mod data and its
+# villager types data map (data/neoforge/data_maps/worldgen/biome/villager_types.json, as a content jar with villager
+# types writes it) replaces NeoForge's own entries for the biomes it names; with no ordering the mods sort by id and
+# NeoForge's entries, applied last, would win.
+[[dependencies.msm_runtime_gametest]]
+modId = "neoforge"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

@@ -289,14 +289,14 @@ java {
 // build/parity/report.xml). The run fails when a required test fails (the GameTest server's exit status), when it logs
 // "Failed to start FML" or a crash report, when it logs a -PparityForbid text (`|`-separated), when it never logs a
 // -PparityExpect text (`|`-separated, each needed), or when its report holds no test (a filter that matched nothing).
-// Each run starts from a new test world in build/run/parity.
+// Each run starts from a new test world in build/run/parity-<mc>, a folder a version (ADR 0159 F9; B1493).
 val parityMods: List<String> = providers.gradleProperty("parityMods").orNull?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 val parityTests: String? = providers.gradleProperty("parityTests").orNull?.trim()?.ifBlank { null }
 val parityReport: File = providers.gradleProperty("parityReport").orNull?.let { file(it) }
     ?: layout.buildDirectory.file("parity/report.xml").get().asFile
 val parityForbid: List<String> = providers.gradleProperty("parityForbid").orNull?.split('|')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
 val parityExpect: List<String> = providers.gradleProperty("parityExpect").orNull?.split('|')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
-val parityGameDir: File = layout.buildDirectory.dir("run/parity").get().asFile
+val parityGameDir: File = layout.buildDirectory.dir("run/parity-$mc").get().asFile
 
 neoForge {
     runs {

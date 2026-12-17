@@ -6,6 +6,8 @@
  * filter and a made-up kind left out with its sentence. The runtime and GeckoLib jars are stand-ins.
  */
 import { createHash } from 'node:crypto';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ElementKindRegistry, utf8 } from '@msm/core';
 import type {
   Element,
@@ -14,6 +16,7 @@ import type {
   ExporterInput,
   Json,
   NeoForgeFacts,
+  OutputFile,
   Problem,
   Target,
 } from '@msm/plugin-api';
@@ -41,6 +44,11 @@ import {
   tomlString,
 } from '../src/neoforge-content-jar/mods-toml';
 import {
+  NEOFORGE_VILLAGER_TYPES_FILE,
+  villagerTypeDataMapEntries,
+  villagerTypesDataMap,
+} from '../src/neoforge-content-jar/villager-types';
+import {
   element,
   fakeAsset,
   indexesFor,
@@ -52,7 +60,7 @@ import {
   rawKind,
   testRegistry,
 } from './helpers';
-import { typescriptTranspile } from './sample-java';
+import { repoRoot, typescriptTranspile } from './sample-java';
 import { targetsWith, targetsWithout } from './targets-with';
 
 const codes = (problems: Problem[]): string[] => problems.map((problem) => problem.code);
@@ -565,6 +573,39 @@ describe.each(targetsWith((target) => target.neoforge).map((b) => [b.target.id, 
       );
     });
 
+    it("writes NeoForge's villager types data map for the project's types, the NeoForge jar's one own data file", async () => {
+      const marsh = raw('ruby:vt_marsh', {
+        path: 'msm/ruby/villager_type/marsh.json',
+        layer: 'msm',
+        json: { biomes: ['#ruby:wet', 'minecraft:mangrove_swamp'], format: 1 },
+      });
+      const { fabric, neoforge } = await exportBoth([definition, marsh]);
+      expect(fabric[NEOFORGE_VILLAGER_TYPES_FILE]).toBeUndefined();
+      expect(JSON.parse(text(neoforge, NEOFORGE_VILLAGER_TYPES_FILE))).toEqual({
+        values: {
+          '#ruby:wet': { villager_type: 'ruby:marsh' },
+          'minecraft:mangrove_swamp': { villager_type: 'ruby:marsh' },
+        },
+      });
+      const { [NEOFORGE_VILLAGER_TYPES_FILE]: _own, ...rest } = shared(neoforge);
+      expect(rest).toEqual(shared(fabric));
+      // Loaded after NeoForge, so its entries replace NeoForge's own for the same biomes.
+      const toml = text(neoforge, NEOFORGE_MODS_TOML_FILE);
+      expect(toml).toContain(
+        [
+          'modId = "neoforge"',
+          'type = "required"',
+          `versionRange = ${JSON.stringify(facts.modsToml.neoforge)}`,
+          'ordering = "AFTER"',
+        ].join('\n'),
+      );
+      expect(toml.match(/ordering = "AFTER"/g)).toHaveLength(1);
+      // A project without villager types gets no data map.
+      const plain = await exportBoth([definition]);
+      expect(plain.neoforge[NEOFORGE_VILLAGER_TYPES_FILE]).toBeUndefined();
+      expect(text(plain.neoforge, NEOFORGE_MODS_TOML_FILE)).not.toContain('ordering = "AFTER"');
+    });
+
     it('finds nothing to leave out of a project of built-in-like kinds', async () => {
       expect(
         await neoforgeLeftOut({
@@ -632,6 +673,102 @@ describe('neoforge.mods.toml', () => {
         'displayName = "Made up"',
         '',
       ].join('\n'),
+    );
+  });
+
+  it('orders only the dependencies named in after', () => {
+    const toml = neoforgeModsToml({
+      loaderVersion: '[1,)',
+      licence: 'MIT',
+      modId: 'made_up',
+      version: '99.0',
+      displayName: 'Made up',
+      dependencies: [
+        ['neoforge', '[1,)'],
+        ['minecraft', '[99.0,)'],
+      ],
+      after: ['neoforge'],
+    });
+    expect(toml.match(/ordering = "[A-Z]+"/g)).toEqual(['ordering = "AFTER"', 'ordering = "NONE"']);
+  });
+});
+
+describe("NeoForge's villager types data map (ADR 0159 F7)", () => {
+  const type = (path: string, biomes: unknown): OutputFile => ({
+    path,
+    contents: { biomes: biomes as Json, format: 1 },
+    layer: 'msm',
+  });
+
+  it('follows the runtime: tags first with the earlier type last, then ids, the first type keeping an id', () => {
+    const files: OutputFile[] = [
+      type('msm/a/villager_type/zdupe.json', ['cherry_grove', 'minecraft:bamboo_jungle']),
+      type('msm/a/villager_type/blossom.json', ['minecraft:cherry_grove', '#a:shared']),
+      type('msm/a/villager_type/marsh.json', ['#a:marsh', '#a:shared']),
+      type('msm/a/villager_type/lost.json', ['a:no_such_biome', '#a:no_such_tag']),
+    ];
+    expect(villagerTypeDataMapEntries(files)).toEqual([
+      ['#a:marsh', 'a:marsh'],
+      ['#a:no_such_tag', 'a:lost'],
+      ['#a:shared', 'a:blossom'],
+      ['minecraft:cherry_grove', 'a:blossom'],
+      ['a:no_such_biome', 'a:lost'],
+      ['minecraft:bamboo_jungle', 'a:zdupe'],
+    ]);
+  });
+
+  it("leaves out minecraft's types, names that are not ids, other files and a project's own data map", () => {
+    const bytes = new TextEncoder().encode('{"biomes":["Bad Name","a:ok",3],"format":1}');
+    const files: OutputFile[] = [
+      type('msm/minecraft/villager_type/plains.json', ['minecraft:desert']),
+      { path: 'msm/a/villager_type/bytes.json', contents: bytes, layer: 'msm' },
+      type('msm/a/villager_profession/smith.json', ['minecraft:desert']),
+      type('data/a/villager_type/x.json', ['minecraft:desert']),
+    ];
+    expect(villagerTypeDataMapEntries(files)).toEqual([['a:ok', 'a:bytes']]);
+    expect(villagerTypesDataMap([])).toBeUndefined();
+    const own: OutputFile = { path: NEOFORGE_VILLAGER_TYPES_FILE, contents: {}, layer: 'datapack' };
+    expect(villagerTypesDataMap([...files, own])).toBeUndefined();
+  });
+
+  it('writes the entries in their order, as JSON NeoForge reads', () => {
+    const file = villagerTypesDataMap([
+      type('msm/a/villager_type/marsh.json', ['minecraft:swamp', '#a:marsh']),
+    ]) as OutputFile;
+    expect(file.layer).toBe('datapack');
+    expect(utf8.decode(file.contents as Uint8Array)).toBe(
+      [
+        '{',
+        '  "values": {',
+        '    "#a:marsh": {',
+        '      "villager_type": "a:marsh"',
+        '    },',
+        '    "minecraft:swamp": {',
+        '      "villager_type": "a:marsh"',
+        '    }',
+        '  }',
+        '}',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it("matches the GameTest mod's committed data map for its villager types", async () => {
+    const root = join(repoRoot, 'engine-mod', 'src');
+    const folder = join(root, 'gametest', 'resources', 'msm', 'msm_test', 'villager_type');
+    const files: OutputFile[] = [];
+    for (const name of (await readdir(folder)).sort()) {
+      files.push({
+        path: `msm/msm_test/villager_type/${name}`,
+        contents: new Uint8Array(await readFile(join(folder, name))),
+        layer: 'msm',
+      });
+    }
+    const committed = await readFile(
+      join(root, 'loader', 'neoforge', 'gametest-resources', NEOFORGE_VILLAGER_TYPES_FILE),
+    );
+    expect(utf8.decode((villagerTypesDataMap(files) as OutputFile).contents as Uint8Array)).toBe(
+      utf8.decode(new Uint8Array(committed)),
     );
   });
 });

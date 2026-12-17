@@ -51,6 +51,7 @@ import {
   neoforgeModsToml,
   UNNAMED_LICENCE,
 } from './mods-toml';
+import { villagerTypesDataMap } from './villager-types';
 
 /** The exporter's id. */
 export const NEOFORGE_CONTENT_JAR_EXPORTER_ID = 'neoforge-content-jar';
@@ -176,7 +177,8 @@ type Geckolib = NonNullable<NeoForgeFacts['geckolib']> & { fileName: string };
  * Builds the `neoforge-content-jar` exporter (layers `resourcepack`, `datapack`, `msm`).
  *
  * It writes what the Fabric content jar writes under `assets/`, `data/` and `msm/` (and its
- * `pack.mcmeta` when the pack settings take something out), with
+ * `pack.mcmeta` when the pack settings take something out), plus NeoForge's villager types data
+ * map where the project has villager types (`./villager-types`), with
  * `META-INF/neoforge.mods.toml` in place of `fabric.mod.json`: the content mod `lowcodefml`, the
  * licence (`All Rights Reserved` when the mod names none), the mod's id, version, name,
  * description and authors, and dependencies on `neoforge`, `minecraft` and `msm_runtime` (and
@@ -227,7 +229,11 @@ export function createNeoForgeContentJarExporter(
           message: entry.sentence,
         });
       }
-      const files = input.files.filter((file) => !leftOut.has(`${file.layer}\0${file.path}`));
+      const kept = input.files.filter((file) => !leftOut.has(`${file.layer}\0${file.path}`));
+      // NeoForge's villager types data map for the project's types (ADR 0159 F7; B1493): the one
+      // data file the NeoForge jar holds that the Fabric jar does not.
+      const dataMap = villagerTypesDataMap(kept);
+      const files = dataMap === undefined ? kept : [...kept, dataMap];
       const provided = files.some(
         (file) => file.layer === 'msm' && file.path === 'fabric.mod.json',
       );
@@ -270,6 +276,8 @@ export function createNeoForgeContentJarExporter(
             description: stringOf(modJson.description),
             authors: Array.isArray(modJson.authors) ? modJson.authors : [],
             dependencies,
+            // NeoForge's data pack first, so the villager types data map's entries replace its own.
+            ...(dataMap === undefined ? {} : { after: ['neoforge'] }),
           });
           const out: OutputFile[] = [
             { path: NEOFORGE_MODS_TOML_FILE, contents: utf8.encode(toml), layer: 'msm' },

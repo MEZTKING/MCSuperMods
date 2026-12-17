@@ -379,11 +379,12 @@ neoForge {
         }
     }
     runs {
-        // Every required GameTest on NeoForge's GameTest server, in build/run/gametest, with a JUnit-like report.
+        // Every required GameTest on NeoForge's GameTest server, in build/run/gametest-<mc> (a folder a version, so one
+        // version's world, config and caches never reach another's run; ADR 0159 F9, B1493), with a JUnit-like report.
         register("gameTestServer") {
             type = "gameTestServer"
             sourceSet = gametest
-            gameDirectory = layout.buildDirectory.dir("run/gametest").get().asFile
+            gameDirectory = layout.buildDirectory.dir("run/gametest-$mc").get().asFile
             loadedMods.set(listOfNotNull(mods.getByName("msm_runtime"), mods.getByName("msm_runtime_gametest"), mods.findByName("sim_parity")))
             programArguments.addAll("--report", gameTestReport.get().asFile.absolutePath)
             systemProperty("msm.sim.parity.scenarios", simParity.file("scenarios.json").asFile.absolutePath)
@@ -470,7 +471,7 @@ tasks.named<JavaExec>("runClientStart") {
 // The report's count, as Fabric's run says it: every required GameTest that ran, and how many failed.
 tasks.named<JavaExec>("runGameTestServer") {
     val report = gameTestReport
-    val world = layout.buildDirectory.dir("run/gametest/world")
+    val world = layout.buildDirectory.dir("run/gametest-$mc/world")
     outputs.file(report)
     doFirst {
         world.get().asFile.deleteRecursively()
