@@ -44,6 +44,12 @@ export const WORKER_STRIPPED_GLOBALS = [
   'Notification',
   'StorageBucketManager',
   'LockManager',
+  // WebRTC (ADR 0162 D2 as found, B1476): a plugin's worker has no `RTCPeerConnection` today
+  // (B1471's TQ12), and these stay out should Chromium ever add them to workers.
+  'RTCPeerConnection',
+  'RTCSessionDescription',
+  'RTCIceCandidate',
+  'RTCDataChannel',
 ] as const;
 
 /** The `navigator` members removed before outside code runs (storage, locks, devices, GPU). */

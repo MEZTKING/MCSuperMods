@@ -24860,3 +24860,19 @@ Next
 
 **Next**
 - Wave T1: B1474, B1475 and B1476 at once (B1474 on a base with B1472 merged). Then T2 (B1477, B1478), T3 (B1479, B1480), T4 (B1481, B1482), G (B1483, B1484), the close B1485.
+
+## 2026-12-17 — executor — B1476: the link
+
+**What**
+- New `app/src/renderer/src/session/together/link/` (ADR 0162 D2 and D3 as found; nothing imports it yet, so it is in no chunk of the app until B1479): `link.ts` (`TogetherLink`, `createInvite` with `HostInvite.answer` and `close`, `joinInvite`, `LinkEvent` `open` with the three words, `message`, `bytes`, `drop`, `restart`, `close` with a `LinkFailure`; `PeerLike`, `ChannelLike` and `LinkClock` seams for tests; `LINK_TIMES`), `codes.ts` (the invite and answer as a compact binary form in standard base64 after `MSM-INVITE-1:` and `MSM-ANSWER-1:`, no compression; the answer's HMAC under the invite's 16-byte secret; four bytes of SHA-256 so a damaged copy is told from another invite's answer; candidates checked before they are rebuilt into SDP; made at the first candidate plus 300 ms, capped at 1.5 s, 2 s with STUN, 20 s with a relay, never on `complete`), `words.ts` (1,024 plain British English words, front-coded; the commitment, value and reveal; three words from both fingerprints and both values), `frames.ts` (64 KiB frames with a kind, sequence and part; anything out of order ends the link; sending pauses above 8 MiB queued and resumes at the 1 MiB mark; over 2 MiB refused before sending), `restart.ts` (credentials derived by HMAC from the secret per five-second slot of the host's clock; the guest offers, the host answers, on the same connections with no message; every 5 s for five minutes), `ice-config.ts` (None, the STUN address main hands over, a relay as `turn:` and `turns:` with its login, **Only through my relay**; a relay without both refused), `failure-words.ts`.
+- `plugins/sandbox/worker-lockdown.ts`: `WORKER_STRIPPED_GLOBALS` gains `RTCPeerConnection`, `RTCSessionDescription`, `RTCIceCandidate` and `RTCDataChannel`.
+- Tests: `app/test/components/together-link/` (40 cases over a fake connection and network, `fake-rtc.ts`), and the new e2e `working-together-path` (two app instances linked through the codes with no ICE server, the same words, a message each way, Ben leaving; a relay's configuration as Chromium reports it with nothing gathered). Green three runs in a row twice; codes 172 to 181 (invite) and 176 (answer) characters.
+- Sizes from an empty `app/out`: first paint 5,115,255 before and after; renderer 22,795,394 to 22,795,473 (+79, the lazy plugin host). The link measured as a lazy chunk of the app by a temporary import (not committed): 23,797 bytes against the 18 KB share.
+
+**Decisions**
+- The e2e builds the link from source with Vite and evaluates it in each real window, since no screen reaches it before B1479 and B1481; it touches no app file to do so.
+- Restart attempts are named by a five-second slot of the host's clock (the guest learns the offset in the reveal), so the two sides land on the same credentials without a message even when one noticed the drop a few seconds later.
+- The STUN address is not in the renderer: the link takes whatever main hands over (`together-facts.ts`, B1475).
+
+**Next**
+- B1479 builds the runners on `TogetherLink` (named for it: `createInvite`, `HostInvite.answer`, `joinInvite`, `send`, `sendBytes`, `tryAgain`, `on`, `close`, `linkFailureWords`, `iceConfig`). Notes for the plan: the link's chunk is 23,797 bytes, 5,365 over its 18 KB share, with 8 KB of the renderer total unassigned.
