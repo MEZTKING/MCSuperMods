@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.41.
+
+## [1.5.41] - 2026-12-17
+
 Bedrock projects: make a mod for Bedrock from the start, see what Bedrock takes while you build it, and test it in Minecraft Bedrock on Windows.
 
 ### Added
