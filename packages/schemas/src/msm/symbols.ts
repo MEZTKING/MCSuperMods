@@ -84,6 +84,10 @@ import { applyVanillaCorrections } from './vanilla-corrections';
  *   of structure template pieces, ADR 0145 D2, B1121; `building.mcdoc`, kept bare because the
  *   export is in the app's first paint). Editor-only: the structures plugin lowers it to the
  *   functions that place the pieces, so the conformance corpus has none.
+ * - `bedrockExtras`, `bedrockFile`: element data of `@msm/plugin-bedrock`'s `msm:bedrock_extras`
+ *   (Bedrock components added to one element's Bedrock file) and `msm:bedrock_file` (a pack file
+ *   of the user's own), ADR 0160 D4, B1433 (`bedrock.mcdoc`, bare like `building.mcdoc`).
+ *   Editor-only: Java lowers both to nothing, so the conformance corpus has none.
  * - `machineRecipe`: a machine recipe file `data/<ns>/recipe/<path>.json` whose `type` is a
  *   machine block's id (ADR 0075 D2, D8); vanilla's recipe dispatch does not know such types.
  */
@@ -145,6 +149,8 @@ export const MSM_SCHEMA_REFS = {
   mainLobby: 'msm:main_lobby',
   worldDesign: 'msm:world_design',
   building: 'msm:building',
+  bedrockExtras: 'msm:bedrock_extras',
+  bedrockFile: 'msm:bedrock_file',
 } as const;
 
 /** The mcdoc type path behind each MSM schema reference. */
@@ -206,6 +212,8 @@ export const MSM_TYPE_PATHS = {
   mainLobby: '::msm::games::MainLobby',
   worldDesign: '::msm::world_design::WorldDesign',
   building: '::msm::building::Building',
+  bedrockExtras: '::msm::bedrock::Extras',
+  bedrockFile: '::msm::bedrock::File',
   action: '::msm::action::Action',
 } as const;
 
@@ -268,6 +276,8 @@ export const MSM_SCHEMA_ALIASES: Readonly<Record<string, string>> = Object.freez
   [MSM_SCHEMA_REFS.mainLobby]: MSM_TYPE_PATHS.mainLobby,
   [MSM_SCHEMA_REFS.worldDesign]: MSM_TYPE_PATHS.worldDesign,
   [MSM_SCHEMA_REFS.building]: MSM_TYPE_PATHS.building,
+  [MSM_SCHEMA_REFS.bedrockExtras]: MSM_TYPE_PATHS.bedrockExtras,
+  [MSM_SCHEMA_REFS.bedrockFile]: MSM_TYPE_PATHS.bedrockFile,
 });
 
 let parsed: VanillaMcdocSymbols | undefined;

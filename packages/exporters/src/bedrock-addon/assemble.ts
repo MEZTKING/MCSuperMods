@@ -13,9 +13,14 @@
  *    the file holding it (the element is left out when that file defines it, or when no file is
  *    left), and an element left out takes the references to it with it.
  * 4. The parts (`parts/`): structures, pictures, words and sounds, each given only what goes.
- * 5. `blocks.json`, the manifests (D9, A7), the icons, the report and the layout (A7).
+ * 5. `tick.json`'s list, then Bedrock's own things (ADR 0160 D4, B1433): each Bedrock extras
+ *    element merged into its element's file (`extras.ts`), and each shared list given as a file
+ *    of your own merged with the add-on's (`lists.ts`). A Bedrock file of your own is checked in
+ *    step 1 (`own-files.ts`) and written as written; a kept structure (`kept/bedrock/`) is
+ *    written byte for byte.
+ * 6. `blocks.json`, the manifests (D9, A7), the icons, the report and the layout (A7).
  *
- * Owner: B1303.
+ * Owner: B1303; Bedrock's own things B1433.
  */
 
 import type {
@@ -31,6 +36,13 @@ import type {
 } from '@msm/plugin-api';
 import { ExportProblemCodes } from '../problem-codes';
 import { comparePaths, createZipBytes } from '../zip';
+import {
+  BEDROCK_EXTRAS_KIND,
+  EXTRAS_FILE_WORDS,
+  extrasFolder,
+  mergeExtras,
+  readExtras,
+} from './extras';
 import { packIcon } from './icon';
 import { bedrockIdentifier } from './identifiers';
 import type {
@@ -48,8 +60,24 @@ import type {
   BedrockPartResult,
   BedrockStructureFile,
 } from './index';
-import { blocksJson, entriesByPart, jsonBytes, langText, languagesJson, textBytes } from './lists';
+import {
+  blocksJson,
+  entriesByPart,
+  jsonBytes,
+  langText,
+  languagesJson,
+  mergeSharedList,
+  textBytes,
+} from './lists';
 import { packManifest } from './manifest';
+import {
+  BEDROCK_FILE_KIND,
+  checkOwnFile,
+  type KeptBedrockFile,
+  keptBedrockFiles,
+  type OwnFileCheck,
+  parseBedrockJson,
+} from './own-files';
 import { translateFunction } from './parts/commands/index';
 import { buildPictures } from './parts/pictures';
 import { buildSounds } from './parts/sounds';
@@ -127,6 +155,13 @@ interface Working {
 
 const keyOf = (ref: BedrockElementRef): string => `${ref.kind}|${ref.id}`;
 
+/** Bedrock's own kinds (ADR 0160 D4): they write nothing at their own id, so no name rules. */
+const isOwnKind = (kind: string): boolean =>
+  kind === BEDROCK_FILE_KIND || kind === BEDROCK_EXTRAS_KIND;
+
+const isObject = (value: Json | undefined): value is { [key: string]: Json } =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -172,6 +207,10 @@ class Run {
     words: '',
   });
   wordsWritten = false;
+  /** The shared lists given as files of your own, `<element key>|<pack>|<path>` (B1433). */
+  readonly ownLists = new Set<string>();
+  /** The structures kept as project assets (`kept/bedrock/`), and those that do not go. */
+  kept: { files: KeptBedrockFile[]; notes: string[] } = { files: [], notes: [] };
 
   constructor(input: BedrockAddonInput, mode: 'plan' | 'build', options: BedrockAssembleOptions) {
     this.input = input;
@@ -295,6 +334,10 @@ class Run {
         continue;
       }
       for (const line of lowering.leftOut) element.base.push({ ...line, element: ref });
+      if (isOwnKind(ref.kind)) {
+        this.startOwn(element, lowering);
+        continue;
+      }
       if (element.part === 'other') {
         const own = lowering.files.find((file) => this.defines(file)) ?? lowering.files[0];
         const folder = own === undefined ? undefined : this.folderOf(own);
@@ -378,6 +421,39 @@ class Run {
     }
   }
 
+  /**
+   * Step 1 for Bedrock's own kinds (B1433): Bedrock extras wait for step 5; each file of your own
+   * is checked against the facts, and a shared list is marked to be merged.
+   */
+  startOwn(element: Working, lowering: BedrockLowering): void {
+    if (lowering.leftOut.some((line) => line.part === undefined)) {
+      element.status = 'left-out';
+      return;
+    }
+    if (lowering.files.length === 0) {
+      element.status = 'left-out';
+      element.base.push({
+        element: element.ref,
+        reason: 'not-yet',
+        words: 'Nothing of it goes to Bedrock.',
+      });
+      return;
+    }
+    if (element.ref.kind === BEDROCK_EXTRAS_KIND) return;
+    for (const file of lowering.files) {
+      const check: OwnFileCheck =
+        'text' in file.contents
+          ? checkOwnFile({ pack: file.pack, path: file.path, text: file.contents.text }, this.facts)
+          : { ok: false, line: { reason: 'not-checked', words: 'It holds no text.' } };
+      if (!check.ok) {
+        element.status = 'left-out';
+        element.base.push({ element: element.ref, ...check.line });
+        return;
+      }
+      if (check.list) this.ownLists.add(`${element.key}|${file.pack}|${file.path}`);
+    }
+  }
+
   candidates(): Working[] {
     return this.working.filter((element) => element.status === 'candidate');
   }
@@ -386,6 +462,7 @@ class Run {
   clashes(): void {
     const byId = new Map<string, Working[]>();
     for (const element of this.candidates()) {
+      if (isOwnKind(element.ref.kind)) continue;
       const key = `${element.ref.kind}|${element.bedrockId}`;
       byId.set(key, [...(byId.get(key) ?? []), element]);
     }
@@ -404,8 +481,11 @@ class Run {
     }
     const byPath = new Map<string, Working[]>();
     for (const element of this.candidates()) {
+      // Extras write no file of their own; a file of your own was checked in step 1.
+      if (element.ref.kind === BEDROCK_EXTRAS_KIND) continue;
       const paths = new Set(element.lowering?.files.map((file) => `${file.pack}|${file.path}`));
       for (const path of paths) byPath.set(path, [...(byPath.get(path) ?? []), element]);
+      if (element.ref.kind === BEDROCK_FILE_KIND) continue;
       const own = element.lowering?.files.find((file) => this.reserved(file));
       if (own !== undefined) {
         element.status = 'left-out';
@@ -575,10 +655,13 @@ class Run {
     return changed;
   }
 
-  context(entries: readonly BedrockElementEntry[]): BedrockPartContext {
+  context(
+    entries: readonly BedrockElementEntry[],
+    mode: 'plan' | 'build' = this.mode,
+  ): BedrockPartContext {
     const going = this.candidates();
     return {
-      mode: this.mode,
+      mode,
       elements: going.map((element) => ({ element: element.ref, bedrockId: element.bedrockId })),
       entries,
       structures: going.flatMap((element) => element.structures),
@@ -592,8 +675,11 @@ class Run {
     name: keyof Omit<BedrockAddonParts, 'translate'>,
     entries: readonly BedrockElementEntry[],
   ): BedrockPartResult | undefined {
+    // A shared list given as a file of your own is merged with the add-on's, which needs the
+    // list's bytes even for the card (B1433).
+    const mode = name !== 'structures' && this.ownLists.size > 0 ? 'build' : this.mode;
     try {
-      return this.parts[name](this.input, this.context(entries));
+      return this.parts[name](this.input, this.context(entries, mode));
     } catch (error) {
       this.problems.push({
         severity: 'warning',
@@ -808,6 +894,116 @@ class Run {
     }
   }
 
+  /**
+   * Step 5a (ADR 0160 D4, B1433): each Bedrock extras element merged into its element's file, in
+   * id order; one whose element does not go, or has no such file, is left out with the field.
+   */
+  extras(): void {
+    for (const element of this.candidates()) {
+      if (element.ref.kind !== BEDROCK_EXTRAS_KIND) continue;
+      const extras = readExtras(element.files[0]?.json);
+      element.files = [];
+      if (extras === undefined || extras.for === '') {
+        this.leave(element, {
+          reason: 'missing-name',
+          words: 'It names no block, item or mob to add to.',
+          at: '/for',
+        });
+        continue;
+      }
+      const place = extrasFolder(extras.file, this.facts);
+      if (place === undefined) {
+        this.leave(element, {
+          reason: 'not-checked',
+          words: 'It names no Bedrock file that a block, item or mob has.',
+          at: '/file',
+        });
+        continue;
+      }
+      if (!isObject(extras.merge)) {
+        this.leave(element, {
+          reason: 'not-checked',
+          words: 'What it adds is not a set of fields.',
+          at: '/merge',
+        });
+        continue;
+      }
+      const holders = this.working.filter(
+        (other) => other.ref.id === extras.for && !isOwnKind(other.ref.kind),
+      );
+      const going = holders.filter((other) => other.status === 'candidate');
+      const file = going
+        .flatMap((other) => other.files)
+        .find(
+          (one) =>
+            one.pack === place.pack &&
+            one.path.startsWith(`${place.folder}/`) &&
+            one.json !== undefined,
+        );
+      if (file === undefined) {
+        const words =
+          holders.length === 0
+            ? `The project has nothing called ${extras.for}.`
+            : going.length === 0
+              ? 'What it adds to does not go to Bedrock.'
+              : `${extras.for} has no Bedrock ${EXTRAS_FILE_WORDS[extras.file] ?? 'file'}.`;
+        this.leave(element, {
+          reason: 'missing-name',
+          words,
+          at: holders.length > 0 && going.length > 0 ? '/file' : '/for',
+        });
+        continue;
+      }
+      const merged = mergeExtras(file.json as Json, extras.merge, this.facts);
+      file.json = merged.json;
+      for (const line of merged.lines) element.round.push({ element: element.ref, ...line });
+    }
+  }
+
+  /**
+   * Step 5b (BPQ5): a shared list given as a file of your own merged with the list the add-on
+   * writes, by key, the add-on's entries first; a place where both differ keeps the add-on's and
+   * is a warning. With no list of the add-on's at that path the file is written as written.
+   */
+  lists(): void {
+    if (this.ownLists.size === 0) return;
+    const decoder = new TextDecoder();
+    const flipbooks = this.facts.paths.resources.flipbookList;
+    for (const element of this.candidates()) {
+      element.files = element.files.filter((file) => {
+        if (!this.ownLists.has(`${element.key}|${file.pack}|${file.path}`)) return true;
+        const list = this.partFiles.find((one) => one.pack === file.pack && one.path === file.path);
+        const own = parseBedrockJson(file.text ?? '');
+        if (list?.bytes === undefined || own === undefined) return true;
+        const merged = mergeSharedList(
+          JSON.parse(decoder.decode(list.bytes)) as Json,
+          own,
+          file.path === flipbooks ? this.facts.textures.flipbook.texture : undefined,
+        );
+        list.bytes = jsonBytes(merged.json);
+        for (const at of merged.clashes) {
+          element.round.push({
+            element: element.ref,
+            part: `the entry ${at === '' ? '/' : at} of ${file.path}`,
+            reason: 'identifier-clash',
+            words:
+              "MCSuperMods writes this entry for the add-on's own things, so yours is not used.",
+            at: '/text',
+          });
+          this.problems.push({
+            severity: 'warning',
+            code: ExportProblemCodes.bedrockPathConflict,
+            message: `${element.name} and the add-on both write ${at === '' ? 'the whole of' : at} ${file.path}; the add-on's is kept.`,
+            elementId: element.ref.id as ResourceLocation,
+            elementKind: element.ref.kind,
+            file: file.path,
+          });
+        }
+        return false;
+      });
+    }
+  }
+
   /** Steps 3 and 4 until nothing more is left out. */
   settle(): void {
     for (let rounds = 0; rounds <= this.working.length + 1; rounds++) {
@@ -890,6 +1086,9 @@ function run(
   state.clashes();
   state.settle();
   state.tickList();
+  state.extras();
+  state.lists();
+  state.kept = keptBedrockFiles(input.assets, input.facts);
   const record = nextRecord({
     ...(input.record !== undefined ? { previous: input.record } : {}),
     ...(input.newUuids === true ? { renew: true } : {}),
@@ -897,7 +1096,7 @@ function run(
     ...(input.version !== undefined ? { version: input.version } : {}),
   });
   const icon = packIcon(input.packPicture);
-  const notes: string[] = [];
+  const notes: string[] = [...state.kept.notes];
   if (icon.unreadable) {
     notes.push("The pack picture could not be read, so both packs show MSM's own icon.");
     state.problems.push({
@@ -992,6 +1191,7 @@ export function build(
   for (const file of state.partFiles) {
     if (file.bytes !== undefined) put(file.pack, file.path, file.bytes, file.from);
   }
+  for (const file of state.kept.files) put(file.pack, file.path, file.bytes, { asset: file.asset });
   const blockSounds: Extract<BedrockSharedEntry, { kind: 'block_sound' }>[] = [];
   for (const element of state.candidates()) {
     for (const entry of element.entries) if (entry.kind === 'block_sound') blockSounds.push(entry);

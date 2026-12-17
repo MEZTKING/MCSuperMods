@@ -8,6 +8,7 @@
     "@msm/schemas",
     "@msm/core",
     "@msm/targets",
+    "@msm/plugin-bedrock",
     "@msm/plugin-blocks-items",
     "@msm/plugin-controls",
     "@msm/plugin-datapack",

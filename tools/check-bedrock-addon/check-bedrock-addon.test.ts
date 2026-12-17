@@ -281,9 +281,13 @@ describe.each(TARGETS)(
       ]);
     });
 
-    it("keeps the earlier rule for facts without them, the sample's result unchanged", async () => {
-      expect(await folderFindings([], false)).toEqual([]);
+    it('keeps the earlier rule for facts without them', async () => {
+      // The sample's file of its own (B1433) is in a folder only the facts name.
+      expect(await folderFindings([], false)).toEqual([
+        `trading/${NS}/ruby_trades.json: is in a folder the behaviour pack does not take`,
+      ]);
       expect(await folderFindings(['biomes/demo_marsh.json'], false)).toEqual([
+        `trading/${NS}/ruby_trades.json: is in a folder the behaviour pack does not take`,
         'biomes/demo_marsh.json: is in a folder the behaviour pack does not take',
       ]);
     });

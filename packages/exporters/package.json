@@ -32,6 +32,7 @@
     "fflate": "catalog:"
   },
   "devDependencies": {
+    "@msm/plugin-bedrock": "workspace:*",
     "@msm/plugin-blocks-items": "workspace:*",
     "@msm/plugin-controls": "workspace:*",
     "@msm/plugin-datapack": "workspace:*",

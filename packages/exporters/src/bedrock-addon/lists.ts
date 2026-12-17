@@ -100,3 +100,69 @@ export function entriesByPart<T extends { entry: BedrockSharedEntry }>(
   for (const item of entries) out[partOfEntry(item.entry)].push(item);
   return out;
 }
+
+/** What {@link mergeSharedList} gives. @experimental */
+export interface SharedListMerge {
+  /** The merged list: the add-on's own entries, then the project's that do not meet one. */
+  json: Json;
+  /** The places (JSON pointers into the add-on's list) where the project's file differs. */
+  clashes: string[];
+}
+
+const isListObject = (value: Json | undefined): value is { [key: string]: Json } =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const sameJson = (a: Json, b: Json): boolean =>
+  JSON.stringify(sortKeys(a)) === JSON.stringify(sortKeys(b));
+
+function mergeListValue(
+  msm: Json,
+  own: Json,
+  pointer: string,
+  identity: string | undefined,
+  clashes: string[],
+): Json {
+  if (isListObject(msm) && isListObject(own)) {
+    const out: { [key: string]: Json } = { ...msm };
+    for (const [key, value] of Object.entries(own)) {
+      const at = `${pointer}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+      out[key] = Object.hasOwn(msm, key)
+        ? mergeListValue(msm[key] as Json, value, at, identity, clashes)
+        : value;
+    }
+    return out;
+  }
+  if (pointer === '' && Array.isArray(msm) && Array.isArray(own)) {
+    const keyOf = (item: Json): string =>
+      identity !== undefined && isListObject(item) && typeof item[identity] === 'string'
+        ? `${identity}:${item[identity]}`
+        : JSON.stringify(sortKeys(item));
+    const out = [...msm];
+    for (const item of own) {
+      const index = out.findIndex((other) => keyOf(other) === keyOf(item));
+      if (index === -1) out.push(item);
+      else if (!sameJson(out[index] as Json, item)) clashes.push(`/${index}`);
+    }
+    return out;
+  }
+  if (!sameJson(msm, own)) clashes.push(pointer);
+  return msm;
+}
+
+/**
+ * Merges a shared list the project gives as a file of its own (ADR 0160 D4 as found, BPQ5) with
+ * the list the add-on writes from its elements: by key, the add-on's entries first. Objects merge
+ * field by field; a list at the top (the flipbooks) takes the project's entries the add-on's do
+ * not hold, matched by `identity`; wherever both give a different value, the add-on's is kept
+ * and the place is named, so the assembler can warn.
+ *
+ * @param msm - The list the add-on writes.
+ * @param own - The project's file, read as JSON.
+ * @param identity - For a list at the top, the field that names an entry (`flipbook_texture`).
+ * @experimental
+ */
+export function mergeSharedList(msm: Json, own: Json, identity?: string): SharedListMerge {
+  const clashes: string[] = [];
+  const json = mergeListValue(msm, own, '', identity, clashes);
+  return { json, clashes };
+}

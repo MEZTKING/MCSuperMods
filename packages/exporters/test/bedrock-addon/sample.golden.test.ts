@@ -14,6 +14,9 @@
  * - **Functions**: one that carries to Bedrock (run each tick by `#minecraft:tick`), and one that
  *   does not (an NBT line), left out whole.
  * - **A structure** of Minecraft's blocks.
+ * - **Bedrock only settings** (`msm:bedrock_extras`, B1433): a map colour added to the ruby
+ *   block's Bedrock file, and **a Bedrock file of its own** (`msm:bedrock_file`), a trade table
+ *   exported as written; Java ignores both.
  *
  * Checked here:
  *
@@ -26,6 +29,8 @@
  *   `addon/<target id>/structure-jobs.json` pins each job. `tools/check-bedrock-addon` exports the
  *   fixture with the real writer, checks it, and compares every other file with these goldens.
  * - The same project gives the same bytes twice.
+ * - Its Bedrock only things (B1433) change no byte of a Java export: the Fabric content jar and
+ *   both vanilla packs are the same with and without them.
  */
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -48,6 +53,7 @@ import type {
   Plugin,
   Project,
 } from '@msm/plugin-api';
+import bedrockPlugin from '@msm/plugin-bedrock';
 import blocksItemsPlugin from '@msm/plugin-blocks-items';
 import controlsPlugin from '@msm/plugin-controls';
 import dataPackPlugin from '@msm/plugin-datapack';
@@ -71,6 +77,15 @@ import {
   bedrockPictureName,
   picturePath,
 } from '../../src/bedrock-addon/index';
+import {
+  createFabricContentJarExporter,
+  createZipSink,
+  dataPackExporter,
+  resourcePackExporter,
+  runExport,
+} from '../../src/index';
+import { indexesFor } from '../helpers';
+import { typescriptTranspile } from '../sample-java';
 import { defaultTarget } from '../selected-target';
 import { bedrockTargets } from '../targets-with';
 import { type TargetAddon, UUIDS } from './helpers';
@@ -99,6 +114,7 @@ const PLUGINS: readonly Plugin[] = [
   rulesPlugin,
   controlsPlugin,
   gamesPlugin,
+  bedrockPlugin,
   libraryPlugin,
 ];
 const registry = new ElementKindRegistry();
@@ -395,6 +411,32 @@ async function sampleElements(): Promise<ContentBundleElement[]> {
       kind: 'minecraft:tag/function',
       data: { replace: false, values: [id('tick')] },
     },
+    // Bedrock only settings and a Bedrock file of the mod's own (B1433).
+    el('msm:bedrock_extras', 'ruby_block_extras', {
+      file: 'block',
+      for: id('ruby_block'),
+      merge: { 'minecraft:block': { components: { 'minecraft:map_color': '#9b111e' } } },
+    }),
+    el('msm:bedrock_file', 'ruby_trades', {
+      pack: 'behaviour',
+      path: `trading/${NS}/ruby_trades.json`,
+      text: `${JSON.stringify(
+        {
+          tiers: [
+            {
+              trades: [
+                {
+                  wants: [{ item: 'minecraft:emerald', quantity: 2 }],
+                  gives: [{ item: id('ruby'), quantity: 1 }],
+                },
+              ],
+            },
+          ],
+        },
+        null,
+        2,
+      )}\n`,
+    }),
     // A structure of Minecraft's blocks.
     el('minecraft:structure_template', 'ruby_hut', {
       size: [3, 3, 3],
@@ -575,6 +617,8 @@ async function inputOf(
 
 /** Each element's id and how it fares, `kind id status`. */
 const EXPECTED_STATUS = [
+  'msm:bedrock_extras msm_sample_bedrock:ruby_block_extras goes',
+  'msm:bedrock_file msm_sample_bedrock:ruby_trades goes',
   'minecraft:function msm_sample_bedrock:greet goes',
   'minecraft:function msm_sample_bedrock:java_only left-out',
   'minecraft:function msm_sample_bedrock:tick goes',
@@ -611,6 +655,69 @@ describe("MSM's Bedrock sample (fixtures/sample-bedrock-addon, ADR 0155 D14)", (
       expect(Buffer.compare(on, bytes), path).toBe(0);
     }
   });
+
+  it.each(builtInTargets.map((bundle) => bundle.target.id))(
+    'gives the same Java files on %s with and without its Bedrock only things',
+    async (targetId) => {
+      const bundle = builtInTargets.find((one) => one.target.id === targetId);
+      if (bundle === undefined) throw new Error(`no target ${targetId}`);
+      const { project, assets } = await buildSample();
+      const bedrockKinds = new Set(['msm:bedrock_extras', 'msm:bedrock_file']);
+      const without: Project = {
+        ...project,
+        namespaces: project.namespaces.map((namespace) => ({
+          ...namespace,
+          elements: namespace.elements.filter((element) => !bedrockKinds.has(element.kind)),
+        })),
+      };
+      expect(
+        project.namespaces
+          .flatMap((one) => one.elements)
+          .filter((one) => bedrockKinds.has(one.kind)),
+      ).toHaveLength(2);
+      const { schemaIndex, registries } = await indexesFor(bundle);
+      const meta = { msmVersion: MSM_VERSION, plugins: project.plugins };
+      const exportWith = async (from: Project) => {
+        const out: Uint8Array[] = [];
+        const exporters = [
+          createFabricContentJarExporter({
+            loadRuntimeJar: async () => new TextEncoder().encode('PK stub runtime jar'),
+            loadGeckolibJar: async () => new TextEncoder().encode('PK stub GeckoLib jar'),
+            transpileScript: typescriptTranspile,
+          }),
+          resourcePackExporter,
+          dataPackExporter,
+        ];
+        for (const exporter of exporters) {
+          const sink = createZipSink();
+          await runExport({
+            project: from,
+            registry,
+            target: bundle.target,
+            schemaIndex,
+            registries,
+            exporter,
+            sink,
+            readAsset: async (namespace, path) => {
+              const found = assets.find((one) => one.path === `assets/${namespace}/${path}`);
+              if (found === undefined) throw new Error(`no asset ${namespace}/${path}`);
+              return found.bytes;
+            },
+            meta,
+          });
+          out.push(sink.finish());
+        }
+        return out;
+      };
+      const withThem = await exportWith(project);
+      const withoutThem = await exportWith(without);
+      expect(withThem.every((bytes) => bytes.length > 1000)).toBe(true);
+      expect(withThem.map((bytes) => bytes.length)).toEqual(withoutThem.map((one) => one.length));
+      withThem.forEach((bytes, index) => {
+        expect(Buffer.compare(bytes, withoutThem[index] as Uint8Array)).toBe(0);
+      });
+    },
+  );
 
   it.each(bedrockTargets().map((bundle) => bundle.target.id))(
     'exports the sample on %s as the goldens hold it, the same bytes twice',

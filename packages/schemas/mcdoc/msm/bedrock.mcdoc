@@ -1,0 +1,28 @@
+// MSM's Bedrock things, the element data of `@msm/plugin-bedrock`'s kinds (ADR 0160 D4; plan
+// `docs/PLAN-bedrock-projects.md`, B1433). Editor-only: Java lowers both to nothing, and the
+// Bedrock add-on's assembler checks the rest against the paired Bedrock version's facts (paths,
+// identifiers, components), so the runtime never reads this format and the conformance corpus has
+// none.
+//
+// This file is deliberately bare. The compiled export is part of the app's first paint, byte for
+// byte, so the types carry no doc comments. What each field means:
+//
+// - `Extras` (`msm:bedrock_extras`): Bedrock components and values added to one element's
+//   Bedrock file. `for` is the id of the block, item or mob; `file` which of its Bedrock files
+//   (`block`, `item`, `entity`, `spawn_rules`, or `client_entity`, its look in the resource
+//   pack); `merge` the JSON merged into that file, objects field by field, anything else in place
+//   of what MSM writes.
+// - `File` (`msm:bedrock_file`): a behaviour or resource pack file of the user's own, written as
+//   it stands: `pack`, its `path` inside the pack, and its whole `text`.
+
+struct Extras {
+	for: string,
+	file: ("block" | "item" | "entity" | "spawn_rules" | "client_entity"),
+	merge: struct { [string]: any },
+}
+
+struct File {
+	pack: ("behaviour" | "resources"),
+	path: string,
+	text: string,
+}

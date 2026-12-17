@@ -15,6 +15,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { ElementKindRegistry, expandProject, loadProject, registerPlugin, utf8 } from '@msm/core';
 import type { Exporter, ExporterInput, Plugin } from '@msm/plugin-api';
+import bedrockPlugin from '@msm/plugin-bedrock';
 import blocksItemsPlugin from '@msm/plugin-blocks-items';
 import controlsPlugin from '@msm/plugin-controls';
 import dataPackPlugin from '@msm/plugin-datapack';
@@ -57,7 +58,9 @@ const PLUGINS: Plugin[] = [
   gamesPlugin,
 ];
 const registry = new ElementKindRegistry();
-for (const plugin of PLUGINS) registerPlugin(registry, plugin);
+// The Bedrock kinds are read (the Bedrock sample holds them, B1433) but write nothing for Java,
+// so the export's plugin list below stays as the goldens recorded it.
+for (const plugin of [...PLUGINS, bedrockPlugin]) registerPlugin(registry, plugin);
 const meta = { msmVersion: '1.5.40', plugins: PLUGINS.map((plugin) => plugin.id) };
 
 const stubRuntimeJar = utf8.encode('PK stub NeoForge msm_runtime jar for the NeoForge goldens');

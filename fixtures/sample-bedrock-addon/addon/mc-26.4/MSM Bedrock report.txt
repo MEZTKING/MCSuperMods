@@ -1,9 +1,9 @@
 MSM Bedrock report
 
 MSM Sample Bedrock Addon: add-on version 1.0.0 for Bedrock 26.60 or newer.
-17 go to Bedrock, 8 go with changes, 1 is left out.
+19 go to Bedrock, 8 go with changes, 1 is left out.
 
-Goes (17)
+Goes (19)
   Blocks (6)
     msm_sample_bedrock:ruby_block
     msm_sample_bedrock:ruby_flower
@@ -27,6 +27,9 @@ Goes (17)
     msm_sample_bedrock:tick
   Structures (1)
     msm_sample_bedrock:ruby_hut
+  Other things (2)
+    msm_sample_bedrock:ruby_block_extras
+    msm_sample_bedrock:ruby_trades
 
 Goes with changes (8)
   Blocks (1)

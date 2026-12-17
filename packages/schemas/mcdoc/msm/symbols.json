@@ -1478,6 +1478,136 @@
         }
       ]
     },
+    "::msm::bedrock::<anonymous 0>": {
+      "fields": [
+        {
+          "key": {
+            "kind": "string"
+          },
+          "kind": "pair",
+          "type": {
+            "kind": "any"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::bedrock::Extras": {
+      "fields": [
+        {
+          "key": "for",
+          "kind": "pair",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "key": "file",
+          "kind": "pair",
+          "type": {
+            "kind": "union",
+            "members": [
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "block"
+                }
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "item"
+                }
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "entity"
+                }
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "spawn_rules"
+                }
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "client_entity"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "merge",
+          "kind": "pair",
+          "type": {
+            "fields": [
+              {
+                "key": {
+                  "kind": "string"
+                },
+                "kind": "pair",
+                "type": {
+                  "kind": "any"
+                }
+              }
+            ],
+            "kind": "struct"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
+    "::msm::bedrock::File": {
+      "fields": [
+        {
+          "key": "pack",
+          "kind": "pair",
+          "type": {
+            "kind": "union",
+            "members": [
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "behaviour"
+                }
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "resources"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "key": "path",
+          "kind": "pair",
+          "type": {
+            "kind": "string"
+          }
+        },
+        {
+          "key": "text",
+          "kind": "pair",
+          "type": {
+            "kind": "string"
+          }
+        }
+      ],
+      "kind": "struct"
+    },
     "::msm::building::Building": {
       "fields": [
         {
@@ -41034,5 +41164,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:b5c96f9871e09d4635d520cf43b6b0ee73186a982b4777f820434bf978b59325"
+  "ref": "msm-mcdoc:sha256:9eabf679074357436b0a07ab7f44e086b97c1c5fd7c6671ea82f0123479c068a"
 }

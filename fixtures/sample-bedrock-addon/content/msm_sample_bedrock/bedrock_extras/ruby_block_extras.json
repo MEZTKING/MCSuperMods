@@ -1,0 +1,19 @@
+{
+  "data": {
+    "file": "block",
+    "for": "msm_sample_bedrock:ruby_block",
+    "merge": {
+      "minecraft:block": {
+        "components": {
+          "minecraft:map_color": "#9b111e"
+        }
+      }
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_block_extras",
+  "kind": "msm:bedrock_extras",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

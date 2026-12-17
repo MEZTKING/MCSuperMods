@@ -16,7 +16,8 @@
     "msm.scripting",
     "msm.rules",
     "msm.controls",
-    "msm.games"
+    "msm.games",
+    "msm.bedrock"
   ],
   "settings": {},
   "targets": [

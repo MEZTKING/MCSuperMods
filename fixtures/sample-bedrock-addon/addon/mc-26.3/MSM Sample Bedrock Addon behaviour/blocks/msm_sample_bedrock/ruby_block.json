@@ -9,6 +9,7 @@
         "seconds_to_destroy": 5
       },
       "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:map_color": "#9b111e",
       "minecraft:material_instances": {
         "*": {
           "render_method": "opaque",

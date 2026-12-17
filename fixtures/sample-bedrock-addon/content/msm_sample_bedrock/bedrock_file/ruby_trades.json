@@ -1,0 +1,13 @@
+{
+  "data": {
+    "pack": "behaviour",
+    "path": "trading/msm_sample_bedrock/ruby_trades.json",
+    "text": "{\n  \"tiers\": [\n    {\n      \"trades\": [\n        {\n          \"wants\": [\n            {\n              \"item\": \"minecraft:emerald\",\n              \"quantity\": 2\n            }\n          ],\n          \"gives\": [\n            {\n              \"item\": \"msm_sample_bedrock:ruby\",\n              \"quantity\": 1\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_trades",
+  "kind": "msm:bedrock_file",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

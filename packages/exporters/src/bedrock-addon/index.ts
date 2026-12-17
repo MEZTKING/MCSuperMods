@@ -19,6 +19,12 @@
  * briefs' modules under `parts/`, called through {@link BedrockAddonParts}; a part that answers
  * nothing (`undefined`) leaves what it writes out, named with the reason `not-yet`.
  *
+ * Bedrock's own things (ADR 0160 D4, B1433): an `msm:bedrock_extras` element's lowering passes
+ * `{ for, file, merge }`, merged into its element's file (`extras.ts`); an `msm:bedrock_file`
+ * element's file is checked (`own-files.ts`) and written as written, a shared list merged with the
+ * add-on's (`lists.ts`); a structure kept as `kept/bedrock/<pack>/<path>` among the assets is
+ * written byte for byte.
+ *
  * Every member is `@experimental` until the plan closes.
  *
  * @packageDocumentation
@@ -44,13 +50,42 @@ import type { BedrockRefAnswer } from './resolve';
 
 export { assemble, build, plan } from './assemble';
 export {
+  BEDROCK_EXTRAS_KIND,
+  type BedrockExtras,
+  type BedrockExtrasFile,
+  EXTRAS_FILE_WORDS,
+  extrasFolder,
+  mergeExtras,
+  readExtras,
+} from './extras';
+export {
   type BedrockIdentifier,
   bedrockIdentifier,
   bedrockPictureName,
   picturePath,
 } from './identifiers';
-export { blocksJson, jsonBytes, type LangLine, langText, languagesJson, sortKeys } from './lists';
+export {
+  blocksJson,
+  jsonBytes,
+  type LangLine,
+  langText,
+  languagesJson,
+  mergeSharedList,
+  type SharedListMerge,
+  sortKeys,
+} from './lists';
 export { packManifest } from './manifest';
+export {
+  BEDROCK_FILE_KIND,
+  checkOwnFile,
+  type KeptBedrockFile,
+  keptBedrockFiles,
+  OWN_FILE_MAX_BYTES,
+  type OwnFileCheck,
+  parseBedrockJson,
+  plainPackPath,
+  sharedListPaths,
+} from './own-files';
 export { BEDROCK_RECORD_SETTING, nextRecord, readRecord, recordJson } from './record';
 export { type BedrockReportPart, partOfKind, REPORT_FILE, reportText } from './report';
 export { type BedrockRefAnswer, createResolver } from './resolve';

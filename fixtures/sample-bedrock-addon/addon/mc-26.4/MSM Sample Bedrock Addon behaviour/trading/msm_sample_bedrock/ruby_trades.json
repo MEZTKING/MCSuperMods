@@ -1,0 +1,22 @@
+{
+  "tiers": [
+    {
+      "trades": [
+        {
+          "wants": [
+            {
+              "item": "minecraft:emerald",
+              "quantity": 2
+            }
+          ],
+          "gives": [
+            {
+              "item": "msm_sample_bedrock:ruby",
+              "quantity": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

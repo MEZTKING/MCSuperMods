@@ -52,6 +52,7 @@ describe('ProjectSession: projects', () => {
       'msm.rules',
       'msm.controls',
       'msm.games',
+      'msm.bedrock',
     ]);
     expect(project?.plugins).not.toContain('msm.library');
     expect(project?.namespaces.map((namespace) => namespace.name)).toEqual(['demo']);

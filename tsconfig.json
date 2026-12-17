@@ -13,6 +13,7 @@
     { "path": "packages/interop" },
     { "path": "packages/plugin-api" },
     { "path": "packages/plugin-kit" },
+    { "path": "packages/plugins/bedrock" },
     { "path": "packages/plugins/blocks-items" },
     { "path": "packages/plugins/controls" },
     { "path": "packages/plugins/datapack" },
@@ -28,13 +29,13 @@
     { "path": "packages/schemas" },
     { "path": "packages/search" },
     { "path": "packages/sim" },
-    { "path": "packages/terrain" },
     { "path": "packages/targets/all" },
     { "path": "packages/targets/java-project" },
     { "path": "packages/targets/mc-1.21.11" },
     { "path": "packages/targets/mc-26.3" },
     { "path": "packages/targets/mc-26.4" },
     { "path": "packages/targets/migrate" },
+    { "path": "packages/terrain" },
     { "path": "tools" }
   ]
 }
