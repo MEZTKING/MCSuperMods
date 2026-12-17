@@ -115,8 +115,14 @@ describe('the catalogue key guard (ADR 0161 D-e)', () => {
     const files = [...pem.values()].flat();
     expect(files).toContain('app/test/fixtures/plugin-signature/signing.pub.pem');
     expect(files).toContain('docs/reference/spikes/b840/spike-src/sign/signing.pub.pem');
+    // A key that B1457's `test-keys.json` also lists is named by the list first.
+    const listed = listedTestKeys();
     for (const [key, where] of pem) {
-      expect(keyProblem(key)).toBe(`the test key in ${where.join(', ')}`);
+      expect(keyProblem(key)).toBe(
+        listed.includes(key)
+          ? 'a test key listed in test-keys.json'
+          : `the test key in ${where.join(', ')}`,
+      );
     }
     for (const key of listedTestKeys()) expect(keyProblem(key)).not.toBeNull();
     // The TLS keys of the fixtures' servers are not Ed25519 and are not counted.

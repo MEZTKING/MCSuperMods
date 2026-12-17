@@ -107,13 +107,13 @@ export const TEMPLATE_PICTURE_MAX_BYTES = 512 * 1024;
 
 /**
  * The community repository's issue form **Share a template** (ADR 0161 D5 as found, KQ3):
- * `issues/new?template=share-a-template.yml&title=…&sentence=…&licence=…`. Only the title and
+ * `issues/new?template=share-a-template.yml&title=…&description=…&licence=…`. Only the title and
  * the form's text fields fill from the address; the label comes from the form itself.
  * (verify at implementation): the field ids are the form's (B1457).
  */
 export const TEMPLATE_SHARE_FORM_URL = `https://github.com/${CATALOGUE_REPOSITORY}/issues/new`;
 export const TEMPLATE_SHARE_FORM = 'share-a-template.yml';
-export const TEMPLATE_SHARE_FIELDS = Object.freeze({ sentence: 'sentence', licence: 'licence' });
+export const TEMPLATE_SHARE_FIELDS = Object.freeze({ sentence: 'description', licence: 'licence' });
 
 /**
  * The address of **Share a template** filled with a template's title, sentence and licence.

@@ -297,7 +297,7 @@ describe('the facts', () => {
     expect(`${address.origin}${address.pathname}`).toBe(TEMPLATE_SHARE_FORM_URL);
     expect(address.searchParams.get('template')).toBe('share-a-template.yml');
     expect(address.searchParams.get('title')).toBe('R'.repeat(80));
-    expect(address.searchParams.get('sentence')).toMatch(/^A sentence & more, with “quotes”\./);
+    expect(address.searchParams.get('description')).toMatch(/^A sentence & more, with “quotes”\./);
     expect(address.searchParams.get('licence')).toBe('CC-BY-4.0');
     expect(address.searchParams.has('labels')).toBe(false);
     expect(address.href.length).toBeLessThan(1000);
