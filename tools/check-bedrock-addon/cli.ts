@@ -8,6 +8,8 @@
 
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import type { BedrockMarks } from '@msm/plugin-library/bedrock-marks';
 import { builtInTargets, defaultTargetId } from '@msm/targets';
 import { readAddon } from './addon.ts';
 import type { Finding } from './checks.ts';
@@ -18,7 +20,10 @@ import {
   checkLibrary,
   type Floor,
   type LibraryCheck,
+  marksOf,
   readFloor,
+  readMarks,
+  writeMarks,
 } from './run.ts';
 import { checkSample } from './sample.ts';
 
@@ -38,10 +43,12 @@ export interface CliArgs {
   targets: string[];
   json: boolean;
   writeFloor: boolean;
+  /** Writes the **Works on Bedrock** marks measured (`--write-marks`, ADR 0160 D2). */
+  writeMarks: boolean;
 }
 
 const USAGE =
-  'Usage: node tools/check-bedrock-addon/index.ts [add-on files or folders...] [--sample] [--library] [--target <target id>|all] [--json] [--write-floor]';
+  'Usage: node tools/check-bedrock-addon/index.ts [add-on files or folders...] [--sample] [--library] [--target <target id>|all] [--json] [--write-floor] [--write-marks]';
 
 /**
  * Parses the arguments. With add-on paths and no `--target`, the add-on is checked against the
@@ -57,12 +64,14 @@ export function parseArgs(argv: readonly string[]): CliArgs {
   let library = false;
   let json = false;
   let writeFloor = false;
+  let writeMarks = false;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] as string;
     if (arg === '--sample') sample = true;
     else if (arg === '--library') library = true;
     else if (arg === '--json') json = true;
     else if (arg === '--write-floor') writeFloor = true;
+    else if (arg === '--write-marks') writeMarks = true;
     else if (arg === '--target' || arg.startsWith('--target=')) {
       if (arg === '--target') index += 1;
       const value = arg === '--target' ? argv[index] : arg.slice('--target='.length);
@@ -80,6 +89,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
     throw new Error(`Name an add-on, or give --sample or --library.\n${USAGE}`);
   }
   if (writeFloor && !library) throw new Error(`--write-floor needs --library.\n${USAGE}`);
+  if (writeMarks && !library) throw new Error(`--write-marks needs --library.\n${USAGE}`);
   const chosen = [...new Set(targets)];
   return {
     paths,
@@ -93,6 +103,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
           : [...ALL_TARGETS],
     json,
     writeFloor,
+    writeMarks,
   };
 }
 
@@ -142,6 +153,8 @@ export async function main(argv: readonly string[]): Promise<number> {
   if (args.library) {
     const floor = await readFloor();
     const next: Floor = { ...floor };
+    const marks = await readMarks();
+    const nextMarks: Record<string, BedrockMarks[string]> = { ...marks };
     for (const targetId of args.targets) {
       const library: LibraryCheck = await checkLibrary(targetId);
       const pinned = floor[targetId];
@@ -150,13 +163,23 @@ export async function main(argv: readonly string[]): Promise<number> {
         pinned === undefined ||
         library.nothingLeftOut < pinned.nothingLeftOut ||
         library.whole < pinned.whole;
-      const passed = failed.length === 0 && (args.writeFloor || !below);
+      const measured = marksOf(library);
+      const marksDrift = !isDeepStrictEqual(measured, marks[targetId]);
+      const passed =
+        failed.length === 0 && (args.writeFloor || !below) && (args.writeMarks || !marksDrift);
       ok = passed && ok;
       lines.push(
         `${passed ? 'PASS' : 'FAIL'} the library on ${targetId}: ${library.entries.length} entries, ` +
           `${library.nothingLeftOut} with nothing left out (floor ${pinned?.nothingLeftOut ?? 'none'}), ` +
-          `${library.whole} whole (floor ${pinned?.whole ?? 'none'})`,
+          `${library.whole} whole (floor ${pinned?.whole ?? 'none'}), ` +
+          `${measured.withChanges.length} with changes beyond a name`,
       );
+      if (marksDrift && !args.writeMarks) {
+        lines.push(
+          '  the Works on Bedrock marks differ from the library; write them with --library --write-marks',
+        );
+      }
+      nextMarks[targetId] = measured;
       for (const entry of failed) {
         for (const finding of entry.findings)
           lines.push(`  ${entry.key}: ${formatFinding(finding)}`);
@@ -166,6 +189,8 @@ export async function main(argv: readonly string[]): Promise<number> {
         nothingLeftOut: library.nothingLeftOut,
         whole: library.whole,
         floor: pinned ?? null,
+        marks: measured,
+        marksDrift,
         failed: failed.map((entry) => ({ key: entry.key, findings: entry.findings })),
       };
     }
@@ -176,6 +201,10 @@ export async function main(argv: readonly string[]): Promise<number> {
         `${JSON.stringify(sorted, null, 2)}\n`,
       );
       lines.push('floor.json written');
+    }
+    if (args.writeMarks) {
+      await writeMarks(nextMarks);
+      lines.push('packages/plugins/library/src/bedrock-marks.json written');
     }
   }
   if (args.json) console.log(JSON.stringify({ ok, ...out }, null, 2));

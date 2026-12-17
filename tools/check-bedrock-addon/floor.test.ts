@@ -14,10 +14,20 @@
  * It lives with the tool, not in `@msm/plugin-library`'s tests as the plan's owner row named:
  * the library's package may depend only on the plugin API, the schemas and the targets
  * (`tools/check-deps/layers.json`), and the floor needs the exporter and every plugin's kinds.
+ *
+ * The same run checks the **Works on Bedrock** marks (ADR 0160 D2, B1435): the library reads
+ * `packages/plugins/library/src/bedrock-marks.json` as data, and a mark that no longer matches the
+ * measured set fails here (written by `--library --write-marks`).
  */
+
+import {
+  bedrockMarkOf,
+  bedrockMarks,
+  nothingLeftOutCount,
+} from '@msm/plugin-library/bedrock-marks';
 import { describe, expect, it, vi } from 'vitest';
-import { ALL_TARGETS } from './cli.ts';
-import { checkLibrary, readFloor } from './run.ts';
+import { ALL_TARGETS, parseArgs } from './cli.ts';
+import { checkLibrary, marksOf, readFloor, readMarks } from './run.ts';
 
 vi.setConfig({ testTimeout: 300_000 });
 
@@ -36,5 +46,37 @@ describe.each(ALL_TARGETS)('the library on %s', (id) => {
       floor?.nothingLeftOut ?? Number.POSITIVE_INFINITY,
     );
     expect(library.whole).toBeGreaterThanOrEqual(floor?.whole ?? Number.POSITIVE_INFINITY);
+    // The marks the library reads are the measured set.
+    const measured = marksOf(library);
+    expect(measured).toEqual((await readMarks())[id]);
+    expect(bedrockMarks[id]).toEqual(measured);
+    expect(nothingLeftOutCount(id)).toBe(library.nothingLeftOut);
+    for (const key of measured.withChanges) expect(measured.works).not.toContain(key);
+    // An entry whose only change is a name works on Bedrock without a mark of changes.
+    for (const entry of library.entries) {
+      const mark = bedrockMarkOf(entry.key, id);
+      if (entry.fit === 'whole' || (entry.fit === 'changes' && entry.namesOnly))
+        expect(mark).toBe('works');
+      else if (entry.fit === 'changes') expect(mark).toBe('changes');
+      else expect(mark).toBe('none');
+    }
+  });
+});
+
+describe('the marks (B1435)', () => {
+  it('hold at least the floor a target (73, 40 of them with changes beyond a name, at B1435)', async () => {
+    const floor = await readFloor();
+    for (const id of ALL_TARGETS) {
+      expect(nothingLeftOutCount(id)).toBeGreaterThanOrEqual(
+        floor[id]?.nothingLeftOut ?? Number.POSITIVE_INFINITY,
+      );
+      expect(bedrockMarks[id]?.withChanges.length).toBeGreaterThanOrEqual(40);
+    }
+  });
+
+  it('are written only with --library', () => {
+    expect(parseArgs(['--library', '--write-marks']).writeMarks).toBe(true);
+    expect(parseArgs(['--library']).writeMarks).toBe(false);
+    expect(() => parseArgs(['--write-marks', '--sample'])).toThrow(/needs --library/);
   });
 });

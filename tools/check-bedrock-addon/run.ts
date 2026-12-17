@@ -6,9 +6,10 @@
  * @packageDocumentation
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { type BedrockAddonResult, build } from '@msm/exporters/bedrock-addon';
 import type { BedrockAddonFacts } from '@msm/plugin-api';
+import type { BedrockMarks, TargetBedrockMarks } from '@msm/plugin-library/bedrock-marks';
 import { type Addon, addonFromFiles } from './addon.ts';
 import { type CheckContext, type Finding, structuralChecks } from './checks.ts';
 import { type GatheredProject, gather, type ProjectContent, targetAddon } from './gather.ts';
@@ -113,6 +114,12 @@ export async function exportAndCheck(
 export interface LibraryEntryCheck {
   key: string;
   fit: EntryFit;
+  /**
+   * For an entry that goes with changes: whether every change is a name (Bedrock's identifier
+   * rule on `/`, `-` and `.`, the parts with `section: 'name'`), which a Bedrock project's names
+   * avoid (ADR 0160 D2 as found).
+   */
+  namesOnly: boolean;
   findings: Finding[];
 }
 
@@ -132,7 +139,13 @@ export async function checkLibrary(targetId: string): Promise<LibraryCheck> {
   const entries: LibraryEntryCheck[] = [];
   for (const entry of await libraryEntries(addon)) {
     const check = await exportAndCheck(entry.project, targetId);
-    entries.push({ key: entry.key, fit: fitOf(check.result), findings: check.findings });
+    const fit = fitOf(check.result);
+    entries.push({
+      key: entry.key,
+      fit,
+      namesOnly: fit === 'changes' && namesOnly(check.result),
+      findings: check.findings,
+    });
   }
   return {
     targetId,
@@ -141,6 +154,51 @@ export async function checkLibrary(targetId: string): Promise<LibraryCheck> {
       .length,
     whole: entries.filter((entry) => entry.fit === 'whole').length,
   };
+}
+
+/**
+ * Whether every change an export names is the element's name: each left-out line carries
+ * `section: 'name'` and no element is left out.
+ */
+export function namesOnly(result: BedrockAddonResult): boolean {
+  return (
+    result.plan.elements.every((element) => element.status !== 'left-out') &&
+    result.plan.leftOut.every((line) => line.section === 'name')
+  );
+}
+
+/**
+ * The **Works on Bedrock** marks of one target (ADR 0160 D2, B1435): the entries with nothing left
+ * out, split into those with no change beyond a name and those with changes beyond a name. Keys
+ * sorted.
+ */
+export function marksOf(library: LibraryCheck): TargetBedrockMarks {
+  const keys = (keep: (entry: LibraryEntryCheck) => boolean): string[] =>
+    library.entries
+      .filter(keep)
+      .map((entry) => entry.key)
+      .sort();
+  return {
+    works: keys((entry) => entry.fit === 'whole' || (entry.fit === 'changes' && entry.namesOnly)),
+    withChanges: keys((entry) => entry.fit === 'changes' && !entry.namesOnly),
+  };
+}
+
+/** Where the marks live: the library reads them as data. */
+export const MARKS_FILE = new URL(
+  '../../packages/plugins/library/src/bedrock-marks.json',
+  import.meta.url,
+);
+
+/** The marks as the library has them. */
+export async function readMarks(): Promise<BedrockMarks> {
+  return JSON.parse(await readFile(MARKS_FILE, 'utf8')) as BedrockMarks;
+}
+
+/** Writes the marks, targets sorted, two-space JSON. */
+export async function writeMarks(marks: BedrockMarks): Promise<void> {
+  const sorted = Object.fromEntries(Object.entries(marks).sort(([a], [b]) => (a < b ? -1 : 1)));
+  await writeFile(MARKS_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
 }
 
 /** The floor pinned a target (`floor.json`): a drop below it fails. */

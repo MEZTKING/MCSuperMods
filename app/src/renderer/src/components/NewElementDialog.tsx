@@ -1,10 +1,11 @@
 import { type Element, type Json, type ResourceLocation, spacesMeet } from '@msm/core';
 import type { JsonObject, MaybePromise, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
-import { type FormEvent, type ReactNode, useId, useState } from 'react';
+import { type FormEvent, type ReactNode, Suspense, useId, useState } from 'react';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
 import { useUiStore } from '../store/ui-store';
 import { type ElementTemplate, templateContext, templateElementId } from '../studios/templates';
+import { AddMarks, forBedrock } from './bedrock-marks/lazy';
 import { Button } from './ui/Button';
 import { DialogContent, DialogRoot } from './ui/DialogContent';
 import { MoreOptions } from './ui/MoreOptions';
@@ -272,6 +273,8 @@ function useOpenElements(): readonly Element[] {
  * tags). A namespace the project does not have yet is offered too; More options says that
  * creating the element adds it (the session adds it in the same undo step). Without a template
  * default the namespace is {@link fallbackNamespace}, remembered in the UI store across opens.
+ * In a mod made for Bedrock each template says what Bedrock makes of it, and the Java-only ones
+ * sit under **Java only** at the bottom (ADR 0160 D3, the lazy `bedrock-marks/` chunk).
  */
 export function NewElementDialog(props: {
   namespaces: readonly string[];
@@ -313,6 +316,7 @@ export function NewElementDialog(props: {
   // Re-reads the filter once the plugins' word groups are loaded.
   useLocalWords();
   const visible = filterTemplates(props.templates, filter);
+  const bedrock = forBedrock(useUiStore((state) => state.snapshot?.project?.settings));
 
   const fixed = template?.fixedName === true;
   const typed = (fixed ? (template?.defaultName ?? '') : name).trim();
@@ -352,6 +356,45 @@ export function NewElementDialog(props: {
   };
 
   const preview = idOf(path) ?? '';
+  const view = (
+    groups: [string, ElementTemplate[]][],
+    badge?: (id: string) => ReactNode,
+  ): ReactNode =>
+    groups.map(([category, entries]) => {
+      return (
+        <fieldset
+          key={category}
+          data-testid={`template-group-${categorySlug(category)}`}
+          className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
+        >
+          <legend className="mb-1 p-0 font-semibold text-base">{category}</legend>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
+            {entries.map((entry) => (
+              <label key={entry.id} className={choiceRowClass}>
+                <input
+                  type="radio"
+                  name="template"
+                  value={entry.id}
+                  className={coverInputClass}
+                  data-testid={`template-${entry.id}`}
+                  checked={entry.id === templateId}
+                  onChange={() => choose(entry)}
+                />
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-medium [overflow-wrap:anywhere]">
+                    {templateTitle(entry)}
+                  </span>
+                  <span className="text-muted text-sm [overflow-wrap:anywhere]">
+                    {entry.description}
+                  </span>
+                  {badge?.(entry.id)}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      );
+    });
 
   return (
     <Modal
@@ -436,40 +479,18 @@ export function NewElementDialog(props: {
               No template matches "{filter.trim()}".
             </p>
           )}
-          {templateGroups(visible).map(([category, entries]) => {
-            return (
-              <fieldset
-                key={category}
-                data-testid={`template-group-${categorySlug(category)}`}
-                className="m-0 flex min-w-0 flex-col gap-1 border-0 p-0"
-              >
-                <legend className="mb-1 p-0 font-semibold text-base">{category}</legend>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-2">
-                  {entries.map((entry) => (
-                    <label key={entry.id} className={choiceRowClass}>
-                      <input
-                        type="radio"
-                        name="template"
-                        value={entry.id}
-                        className={coverInputClass}
-                        data-testid={`template-${entry.id}`}
-                        checked={entry.id === templateId}
-                        onChange={() => choose(entry)}
-                      />
-                      <span className="flex min-w-0 flex-col">
-                        <span className="font-medium [overflow-wrap:anywhere]">
-                          {templateTitle(entry)}
-                        </span>
-                        <span className="text-muted text-sm [overflow-wrap:anywhere]">
-                          {entry.description}
-                        </span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            );
-          })}
+          {bedrock ? (
+            <Suspense fallback={view(templateGroups(visible))}>
+              <AddMarks
+                templates={props.templates}
+                target={props.target}
+                visible={visible}
+                view={view}
+              />
+            </Suspense>
+          ) : (
+            view(templateGroups(visible))
+          )}
         </div>
       </fieldset>
       <label htmlFor={nameId}>Name</label>

@@ -271,6 +271,30 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
   };
   const hintId = useId();
   const total = 1 + wizardSteps(starter?.parameters).length + (wizard ? 1 : 0);
+  // For Bedrock or both, the starters that work on Bedrock come first (ADR 0160 D2; lazy marks).
+  const [bedrock, setBedrock] = useState<typeof import('./bedrock-marks/marks') | null>(null);
+  const forBedrock = editionChoice !== 'java';
+  useEffect(() => {
+    if (forBedrock) void import('./bedrock-marks/marks').then(setBedrock);
+  }, [forBedrock]);
+  const split = forBedrock
+    ? bedrock?.bedrockFirst(options, pickTargetId(offered, targetId))
+    : undefined;
+  const listed = [
+    ...(split === undefined || split.works.length === 0
+      ? []
+      : [
+          {
+            category: 'bedrock',
+            title: bedrock?.WORKS_ON_BEDROCK ?? '',
+            entries: split.works,
+          },
+        ]),
+    ...STARTER_GROUPS.map((group) => ({
+      ...group,
+      entries: (split?.rest ?? options).filter((option) => option.category === group.category),
+    })),
+  ];
 
   /** Selects the first offered starter of `flowIds`; one with questions goes on to the wizard. */
   const choose = (flowIds: readonly string[]): void => {
@@ -433,10 +457,8 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                     data-testid="starter-picker"
                   >
                     <div className="flex flex-col gap-4" data-testid="wizard-step-1">
-                      {STARTER_GROUPS.map((group) => {
-                        const entries = options.filter(
-                          (option) => option.category === group.category,
-                        );
+                      {listed.map((group) => {
+                        const entries = group.entries;
                         if (entries.length === 0) return null;
                         return (
                           <fieldset

@@ -9,6 +9,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./bedrock-marks": {
+      "types": "./src/bedrock-marks.ts",
+      "default": "./src/bedrock-marks.ts"
+    },
     "./world-recognise": {
       "types": "./src/starters/world-recognise.ts",
       "default": "./src/starters/world-recognise.ts"

@@ -3,12 +3,12 @@
 Checks Bedrock add-ons that **Export for Bedrock** makes, without Bedrock (ADR 0155 D14 and A11). CI runs it on MSM's sample and on every library example (`.github/workflows/ci.yml`).
 
 ```sh
-node tools/check-bedrock-addon/index.ts [add-on files or folders...] [--sample] [--library] [--target <target id>|all] [--json] [--write-floor]
+node tools/check-bedrock-addon/index.ts [add-on files or folders...] [--sample] [--library] [--target <target id>|all] [--json] [--write-floor] [--write-marks]
 ```
 
 - **An add-on**: a `.mcaddon`, two `.mcpack` files, two pack folders, or a folder holding any of these (an export's folder). Each pack is known by its manifest's module type. Without `--target` it is checked against the default target's facts (both built-in targets pair with the same Bedrock version).
 - `--sample` exports `fixtures/sample-bedrock-addon` on each target with the real exporter and the real `.mcstructure` writer, checks it, and compares every file but the structures with the goldens `@msm/exporters` keeps in `fixtures/sample-bedrock-addon/addon/<target id>/` (`packages/exporters/test/bedrock-addon/sample.golden.test.ts`; the structures are pinned there as jobs).
-- `--library` builds every starter (each question at its default) and every example the target offers, exports each with the real exporter twice (the bytes must match), checks each, and counts the entries that export with **nothing left out** (whole, or with changes) and those that go **whole**. Both counts must stay at or above `floor.json`; `--write-floor` writes the counts measured.
+- `--library` builds every starter (each question at its default) and every example the target offers, exports each with the real exporter twice (the bytes must match), checks each, and counts the entries that export with **nothing left out** (whole, or with changes) and those that go **whole**. Both counts must stay at or above `floor.json`; `--write-floor` writes the counts measured. It also compares the **Works on Bedrock** marks (below) with what it measured and fails when they differ; `--write-marks` writes them.
 - `--json` prints one JSON report. The exit code is 0 when everything passed, 1 when something failed or the library fell below its floor, 2 for bad arguments.
 
 ## What it checks
@@ -42,3 +42,7 @@ The structural checks (`checks.ts`), every rule's names from the paired version'
 ## The floor
 
 `floor.json` pins, a target, the library entries that export with nothing left out (`nothingLeftOut`) and those that go whole (`whole`). B1300's classifier counted 86 and 33 under ADR 0155 D6 as first written; the real exporter measured 73 and 5 on both targets at B1314 (`floor.test.ts` says why). The pack's own metadata (`msm:mod`, `pack.mcmeta`) is not given to the exporter, as the manifests are the add-on's metadata.
+
+## The marks
+
+`packages/plugins/library/src/bedrock-marks.json` holds, a target, the library entries Bedrock takes with nothing left out (**Works on Bedrock**) in two lists: those with no change beyond a name (`works`) and those whose changes are more than a name (`withChanges`, **Goes with changes**; ADR 0160 D2 as found). An entry whose only change is a name (every left-out line with `section: 'name'`: Bedrock's rule on `/`, `-` and `.`) is not marked with changes, as a Bedrock project's names keep to the rule. The library reads the file as data through `@msm/plugin-library/bedrock-marks` (never its index, which is in the window's first paint), and the app's lazy `components/bedrock-marks/` chunk puts **Works on Bedrock** starters first in New project and folds the Creator's other flows under **Java only** in a Bedrock or Both project. `floor.test.ts` fails when the marks differ from the measured set; `--library --write-marks` writes them. B1435 measured 73 a target: 33 with no change beyond a name, 40 with changes beyond it.

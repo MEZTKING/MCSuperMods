@@ -31,6 +31,7 @@ import {
   type FocusEvent,
   Fragment,
   lazy,
+  type ReactNode,
   Suspense,
   useCallback,
   useEffect,
@@ -55,6 +56,7 @@ import type { ResourceFolders, VanillaAssetReader } from '../../preview/model-ch
 import { type VeryEasyPick, veryEasyPickOf } from '../../studios/plain';
 import { newSeed, pickForMe } from '../../surprise/surprise';
 import { AiPicturesSwitch, useAiBatch } from '../ai-pictures/AiPicturesSwitch';
+import { CreatorMarks, forBedrock } from '../bedrock-marks/lazy';
 import { storeCardClass, storePictureClass, storeSentenceClass } from '../home/gallery/card-style';
 import { fieldClass } from '../NewElementDialog';
 import { Button } from '../ui/Button';
@@ -228,6 +230,8 @@ function FlowPicker(props: {
   flows: readonly CreatorFlow[];
   onPick(flow: CreatorFlow): void;
   picks?: readonly VeryEasyPick[] | undefined;
+  /** In a mod made for Bedrock, the session: the flows sorted by the lazy marks. */
+  bedrock?: CreatorSession | undefined;
 }) {
   const available = props.flows.filter((flow) => flow.unavailable === null);
   const pickOf = (flow: CreatorFlow) =>
@@ -245,73 +249,101 @@ function FlowPicker(props: {
     const bottom = card.getBoundingClientRect().bottom - list.getBoundingClientRect().top;
     if (bottom + list.scrollTop <= list.clientHeight) list.scrollTop = 0;
   };
-  const firstGroup = CREATOR_GROUPS.find(({ group }) =>
-    available.some((flow) => flow.group === group),
-  )?.group;
+  const card = (flow: CreatorFlow, first: boolean, sentence?: string) => (
+    <button
+      type="button"
+      data-testid={`creator-flow-${flow.starter.id}`}
+      onClick={() => props.onPick(flow)}
+      {...(first ? { onFocus: toTop } : {})}
+      className={`${storeCardClass} w-full cursor-pointer text-left`}
+    >
+      {/* The words come first (a card's first span is its title); the picture is drawn on top. */}
+      <span className="order-2 line-clamp-2 px-3 pt-2.5 font-semibold text-lg">
+        {pickOf(flow)?.label ?? flow.starter.title}
+      </span>
+      <span className={`${storeSentenceClass} order-3 mx-3 mt-1 mb-3`}>
+        {sentence ?? pickOf(flow)?.sentence ?? flow.blurb}
+      </span>
+      <span className={`${storePictureClass} order-1`}>
+        <LookPicture flowId={flow.starter.id} />
+      </span>
+    </button>
+  );
+  const body = (shown: readonly CreatorFlow[], extra?: ReactNode) => {
+    const firstGroup = CREATOR_GROUPS.find(({ group }) =>
+      shown.some((flow) => flow.group === group),
+    )?.group;
+    return (
+      <div
+        ref={scroller}
+        className="flex min-h-0 flex-col overflow-auto"
+        data-testid="creator-flows"
+      >
+        <div
+          className="mx-auto flex max-w-full flex-col gap-6"
+          style={{ width: cardsWidth(perRow) }}
+        >
+          <p className="max-w-[72ch] text-muted">
+            Choose what to make. You see it change as you fill in the fields, and nothing is added
+            to the project until you press Create.
+          </p>
+          {CREATOR_GROUPS.map(({ group, title }) => {
+            const flows = shown.filter((flow) => flow.group === group);
+            if (flows.length === 0) return null;
+            return (
+              <section
+                key={group}
+                aria-labelledby={`creator-group-${group}-heading`}
+                data-testid={`creator-group-${group}`}
+                className="flex flex-col gap-3"
+              >
+                <h3 id={`creator-group-${group}-heading`} className="font-semibold text-xl">
+                  {title}
+                </h3>
+                <CardGrid rows="all" cards={perRow} label={title}>
+                  {flows.map((flow) => (
+                    <li key={flow.starter.id} className="flex">
+                      {card(flow, group === firstGroup)}
+                    </li>
+                  ))}
+                </CardGrid>
+              </section>
+            );
+          })}
+          {extra}
+          {unavailable.length > 0 && (
+            <section aria-label="Not available" className="flex flex-col gap-1 text-muted text-sm">
+              <h3 className="font-semibold">Not available</h3>
+              <ul className="m-0 list-none p-0">
+                {unavailable.map((flow) => (
+                  <li key={flow.starter.id} data-testid={`creator-unavailable-${flow.starter.id}`}>
+                    {flow.starter.title}: {flow.unavailable}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+    );
+  };
   if (props.flows.length === 0) {
     return <p className="text-sm text-muted">No Creator flows are available.</p>;
   }
-  return (
-    <div ref={scroller} className="flex min-h-0 flex-col overflow-auto" data-testid="creator-flows">
-      <div className="mx-auto flex max-w-full flex-col gap-6" style={{ width: cardsWidth(perRow) }}>
-        <p className="max-w-[72ch] text-muted">
-          Choose what to make. You see it change as you fill in the fields, and nothing is added to
-          the project until you press Create.
-        </p>
-        {CREATOR_GROUPS.map(({ group, title }) => {
-          const flows = available.filter((flow) => flow.group === group);
-          if (flows.length === 0) return null;
-          return (
-            <section
-              key={group}
-              aria-labelledby={`creator-group-${group}-heading`}
-              data-testid={`creator-group-${group}`}
-              className="flex flex-col gap-3"
-            >
-              <h3 id={`creator-group-${group}-heading`} className="font-semibold text-xl">
-                {title}
-              </h3>
-              <CardGrid rows="all" cards={perRow} label={title}>
-                {flows.map((flow) => (
-                  <li key={flow.starter.id} className="flex">
-                    <button
-                      type="button"
-                      data-testid={`creator-flow-${flow.starter.id}`}
-                      onClick={() => props.onPick(flow)}
-                      {...(group === firstGroup ? { onFocus: toTop } : {})}
-                      className={`${storeCardClass} w-full cursor-pointer text-left`}
-                    >
-                      {/* The words come first (a card's first span is its title); the picture is drawn on top. */}
-                      <span className="order-2 line-clamp-2 px-3 pt-2.5 font-semibold text-lg">
-                        {pickOf(flow)?.label ?? flow.starter.title}
-                      </span>
-                      <span className={`${storeSentenceClass} order-3 mx-3 mt-1 mb-3`}>
-                        {pickOf(flow)?.sentence ?? flow.blurb}
-                      </span>
-                      <span className={`${storePictureClass} order-1`}>
-                        <LookPicture flowId={flow.starter.id} />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </CardGrid>
-            </section>
-          );
-        })}
-        {unavailable.length > 0 && (
-          <section aria-label="Not available" className="flex flex-col gap-1 text-muted text-sm">
-            <h3 className="font-semibold">Not available</h3>
-            <ul className="m-0 list-none p-0">
-              {unavailable.map((flow) => (
-                <li key={flow.starter.id} data-testid={`creator-unavailable-${flow.starter.id}`}>
-                  {flow.starter.title}: {flow.unavailable}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-    </div>
+  // In a mod made for Bedrock, the flows Bedrock takes whole first (ADR 0160 D2; lazy).
+  return props.bedrock === undefined ? (
+    body(available)
+  ) : (
+    <Suspense fallback={null}>
+      <CreatorMarks
+        flows={available}
+        session={props.bedrock}
+        Grid={CardGrid}
+        cards={perRow}
+        card={card}
+        render={body}
+      />
+    </Suspense>
   );
 }
 
@@ -560,7 +592,12 @@ export function CreatorDialog(props: CreatorDialogProps) {
                 The flow {edit.flowId} is not available, so this set cannot be reopened.
               </p>
             ) : (
-              <FlowPicker flows={offered} onPick={pick} picks={props.picks} />
+              <FlowPicker
+                flows={offered}
+                onPick={pick}
+                picks={props.picks}
+                bedrock={forBedrock(project.settings) ? session : undefined}
+              />
             )
           ) : (
             <div className="grid min-h-0 flex-1 grid-cols-[clamp(480px,45%,880px)_minmax(0,1fr)] gap-4">

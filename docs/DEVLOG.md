@@ -24287,3 +24287,26 @@ Next
 - `App.tsx`: pass `bedrock={session}` to `EditorArea` and `ThingsToFix`; count Bedrock's lines in the status bar (B1437).
 - The block, item and mob Studios (B1438): `data-pointer` on their fields or `FieldNote` where a note should sit.
 - e2e in B1442.
+
+## 2026-12-17 — executor — B1435: Works on Bedrock
+
+**What**
+- `tools/check-bedrock-addon --library --write-marks` writes `packages/plugins/library/src/bedrock-marks.json`: by target id, the library entries Bedrock takes with nothing left out, in two lists, `works` (no change beyond a name: every left-out line has `section: 'name'`) and `withChanges` (changes beyond a name). Measured on both targets: 73 a target, 33 and 40. The command line fails when the marks differ from what it measured; `floor.test.ts` checks them against the measured set and the floor, and `--write-marks` without `--library`.
+- `@msm/plugin-library/bedrock-marks` (a subpath, never the index, which is first paint): the marks as data, `bedrockMarkOf`, `worksOnBedrock`, `nothingLeftOutCount`.
+- In a mod made for Bedrock or both (the edition read from the open project's settings; no `App.tsx` change), the lazy `components/bedrock-marks/` chunk (first paint holds only `lazy.ts`: the edition check and one lazy entry each for the Add dialog and the Creator; the dialog's and the picker's own group rendering is handed to the chunk as a function):
+  - The Add dialog marks each template **Goes to Bedrock**, **Goes with changes** (its changes in the tooltip) or **Java only: <the kind's sentence>** by the kind's `bedrockSupport`; a `partial` kind's template is built and put through its kind's Bedrock lowering once a target and kept (`window-deps.ts`: the session's kinds, main's facts, the exporter's identifier rule). Java-only templates sit in a last group **Java only**, still addable.
+  - The Creator shows the flows that leave nothing out in their groups (11) and the rest (61) in **Java only**, "Bedrock leaves these out. You can still make them for the Java edition.", each card's sentence the reason: "Bedrock add-ons have nothing like it." (none of its kinds goes) or "Bedrock leaves out some of what it makes."
+  - New project, with Bedrock or Both chosen, lists **Works on Bedrock** first (12 starters), the other groups after.
+- A Java mod loads nothing and its Add dialog, Creator and New project are unchanged (a test each).
+- Tests: new `app/test/components/bedrock-marks.test.tsx` (12: kind and lowering marks, a `partial` template checked once, the fold, the built-in templates in a Bedrock mod through the real lowerings, the Creator's split 11 and 61 with the reasons, New project's 12 first, Java unchanged); the tool's floor test (4).
+
+**Decisions**
+- A template whose whole element is left out only for `not-checked` (it starts from Minecraft's own model, picture or sound, which the user's own replaces) is **Goes with changes**, not Java only: otherwise every block and item template read Java only.
+- The marks file holds `works` and `withChanges` (disjoint) rather than a nothing-left-out list with a subset, to keep the chunk small (5,737 bytes on disk).
+- The order and the Creator's split live in the lazy chunk, not `wizard-model.ts` (which is first paint); the Creator's flow picker is in `CreatorDialog.tsx` (the row named `CreatorCards.tsx`, the Card tab). The chunk imports no runtime helper from the plugin API (its documented `bedrockSupportOf` default is written in the chunk) so the lazy entries' preload lists stay short.
+- Outside the row, named: `packages/plugins/library/package.json` (the subpath) and `tsconfig.json` (the JSON in its file list).
+
+**Next**
+- Sizes from an empty `app/out`, base `d57f9847` against this: first paint 5,711,358 to 5,712,368 (+1,010; share 500): what remains is the two lazy entries with Vite's preload list of the chunk's six files (about 450), the edition check (about 80), and the Add dialog's and the Creator's Suspense and handed-over group rendering (about 480); the trimmed first version was +1,645. Renderer 23,708,867 to 23,720,873 (+12,006: the marks chunk 9,542 with 2.4 KB of marks, `window-deps` 677, New project 643; share 10 KB).
+- Tests: the app 868 files (9,763 passed, 25 skipped); `@msm/plugin-library` 1,228; `tools/check-bedrock-addon` 47; lint, check-deps and typecheck clean.
+- Notes for the plan: the Add dialog still preselects the first template, which may be a Java-only one at the bottom; B1440 rewrites the marks with `--library --write-marks` (the test asks at least 40 with changes); the first-paint overrun (+510) comes from the plan's room.
