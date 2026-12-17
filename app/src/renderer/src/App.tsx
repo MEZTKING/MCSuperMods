@@ -6661,9 +6661,18 @@ export function App({
                     }
                     select(dialog.kind === undefined ? newId : { id: newId, kind: dialog.kind });
                     const count = result.references;
-                    setMessage({
-                      kind: 'info',
-                      text: `Renamed ${dialog.id} to ${newId}; ${count} reference${count === 1 ? '' : 's'} rewritten.`,
+                    const text = `Renamed ${dialog.id} to ${newId}; ${count} reference${count === 1 ? '' : 's'} rewritten.`;
+                    setMessage({ kind: 'info', text });
+                    // The places inside scripts and NBT text it left (ADR 0163 D10), after first paint.
+                    void import('./components/rename-not-changed').then(({ renamedText }) => {
+                      const more = renamedText(
+                        text,
+                        session.snapshot.project,
+                        session.references.from,
+                        dialog.id,
+                        displayNameOf,
+                      );
+                      if (more !== undefined) setMessage({ kind: 'info', text: more });
                     });
                   }}
                 />
