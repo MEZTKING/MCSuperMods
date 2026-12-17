@@ -106,9 +106,11 @@ export const BONUS = {
  * in another order, and only among the places they already hold, so every other result keeps its
  * place. 0.88: the guide's Rules page (level 1) scores 12.1 for "how do rules work" and the
  * Templates page's level-4 list heading Rules 17.2, which needs a step below 0.89; the golden set
- * moved no other query between 0.95 and 0.88.
+ * moved no other query between 0.95 and 0.88. 0.87 (B1485, 2026-12-17): at 0.88 the two stood
+ * 0.00006 apart on 1.21.11, so any new guide section flipped them (B1484); 0.87 gives a 3 %
+ * margin, and the golden set's report moves only that query, back to first.
  */
-export const DEPTH_STEP = 0.88;
+export const DEPTH_STEP = 0.87;
 
 /** Coverage: the text score times `floor + (1 - floor) * coverage²`. */
 export const COVERAGE_FLOOR = 0.35;
