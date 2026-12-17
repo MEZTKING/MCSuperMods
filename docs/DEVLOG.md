@@ -24840,3 +24840,23 @@ Next
 
 **Next**
 - B1473 folds the README's recommendations and the moved briefs into ADR 0162 and the plan. Notes for the plan: the spikes' index (`docs/reference/spikes/README.md`) gains a B1471 line; `RTCDataChannel` could join `WORKER_STRIPPED_GLOBALS`.
+
+## 2026-12-17 — orchestrator — B1473: the working together spike folded in
+
+**What**
+- [ADR 0162](adr/0162-working-together.md) (still Proposed): "as found" lines from B1471's `docs/reference/spikes/b1471/` under D1 to D8 and D13 and under each of TQ1 to TQ13; vetoable default 10 (the default STUN server); a consequence line on the stack; the header and status say the spike is folded in and B1472 merged (`ba83f7e5`).
+- `docs/PLAN-working-together.md`: "As found (B1473)" lines in D-a, D-c, D-d, D-f, D-h, D-i and D-j, new D-n (bytes follow every write under `assets/`); E1 to E4, E7 and E11 reworded; B1471 to B1473 marked done; briefs B1474 to B1484 reworded with their own "As found (B1473)" lines (B1474, B1475, B1476, B1477 and B1482 in their work and exit criteria); question 10; the words list; the shares rebalanced; owners added (`command-stack.ts` and core's `index.ts` to B1474 in T1, `node-platform.ts` and `history/service.ts` to B1475, `worker-lockdown.ts` to B1476, `modpacks/upgrade.ts` to B1477, the read-only line in `EditorArea.tsx` to B1480, the editors' files to B1482; `drawing.ts` dropped); section 7's notes on B1472, B1471 and this fold.
+- `docs/reference/spikes/README.md`: the `b1471/` line the spike left for the orchestrator.
+
+**Decisions**
+- Undo while together is translated at the moment of undo, not by re-pathing stored steps: a re-pathed add step lost another person's edit. B1472's `applyRemote`, `touches` and `isMarked` stay as merged; **`repath` is removed by B1474**, which takes `command-stack.ts` in wave T1 and adds a step id in the stack's events, `steps()` (for steps made before sharing began) and `undo(recipe?)` and `redo(recipe?)`, so a translated undo still moves its step between the lists; first paint 300 for that change, net of `repath`'s removal.
+- Changes are addressed from the previous and the new state, never from the stack's patches (Immer's patches of an insert replace every later index); the bridge keeps the previous state.
+- Codes about 300 characters, uncompressed compact text, made after the first candidate plus 300 ms (capped at 1.5 s, 2 s with STUN); the host checks one use and 30 minutes with the answer's HMAC under the invite's secret.
+- Three check words, shown after the link opens, from both fingerprints and two values exchanged with a commitment: words from the codes alone fall to a certificate search inside 30 minutes even at four words.
+- Limits: 64 KiB frames (Chromium's `maxMessageSize` is 262,144), 2 MiB a message, 16 MiB an asset, 256 MiB a join, the send queue paused above 8 MiB and resumed below 1 MiB, 500 unsent changes or 4 MiB, presence 1 KiB and 10 a second, the clash log 2,000 entries or five minutes, 2,000 characters a code; addressing, re-addressing and the clash check within 2 ms for 300 elements; the reference index never rebuilt per remote change.
+- Try again restarts ICE with derived credentials on the kept connections; a quit or a reload needs new codes. No Chromium switch, no listing on the network (reserve B1487 stays). Plugin workers have no `RTCPeerConnection`; the four WebRTC globals join `WORKER_STRIPPED_GLOBALS` anyway (B1476).
+- Shares moved inside the totals: first paint B1474 300, B1477 1,500 (from 1,800), B1478 900 (from 700), 7,600 of 8,000; renderer B1476 18 KB, B1477 10 KB, 132 of 140 KB; `app.asar` and the AI prompt unchanged.
+- Question 10 is the user's: which company learns each computer's public address. Vetoable default Cloudflare's free STUN server (`stun.cloudflare.com:3478`, once its terms page is read and dated); on "no", **None** or a provider they name. Built on "yes" and asked with HANDOFF item 69 at the close, like the other nine.
+
+**Next**
+- Wave T1: B1474, B1475 and B1476 at once (B1474 on a base with B1472 merged). Then T2 (B1477, B1478), T3 (B1479, B1480), T4 (B1481, B1482), G (B1483, B1484), the close B1485.
