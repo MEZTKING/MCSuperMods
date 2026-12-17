@@ -157,6 +157,39 @@ describe('bedrock_check from a plan', () => {
     ]);
   });
 
+  it('gives each line the field or section it is said at (B1443, ADR 0160 D9)', () => {
+    const plan = fakePlan();
+    const placed: BedrockAddonPlan = {
+      ...plan,
+      leftOut: [
+        ...plan.leftOut.map((line) =>
+          line.part === 'its sound' ? { ...line, at: '/sound', section: 'sounds' } : line,
+        ),
+        {
+          element: lamp,
+          part: 'its name',
+          reason: 'identifier-changed',
+          words: 'Its name changes.',
+          section: 'name',
+        },
+      ],
+    };
+    const one = bedrockCheckOne(placed, lamp.id, lamp.kind);
+    expect(one.lines).toEqual([
+      {
+        part: 'its sound',
+        reason: 'not-checked',
+        sentence: 'Its sound is not checked.',
+        at: '/sound',
+        section: 'sounds',
+      },
+      expect.objectContaining({ part: 'its name', section: 'name' }),
+    ]);
+    expect(one.lines[1]).not.toHaveProperty('at');
+    // A line without a place says none, as before.
+    expect(bedrockCheckWhole(plan).things[0]?.lines[0]).not.toHaveProperty('at');
+  });
+
   it('answers one thing by id, by its kind when two share the id', () => {
     expect(bedrockCheckOne(fakePlan(), ruby.id, undefined)).toMatchObject({
       name: 'Ruby',

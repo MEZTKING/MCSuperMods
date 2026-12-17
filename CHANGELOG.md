@@ -6,7 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.40.
+Bedrock projects: make a mod for Bedrock from the start, see what Bedrock takes while you build it, and test it in Minecraft Bedrock on Windows.
+
+### Added
+
+- **Which Minecraft is it for?** in New project and Pack settings (under **Made for**): **Java** ("Java: Windows, Mac and Linux computers, with mods"), **Bedrock** ("Bedrock: phones, tablets, consoles and Windows") or **Both** ("Both: a mod for Java and an add-on for Bedrock"). Java is chosen unless you choose otherwise, and every mod made before stays a Java mod exactly as it was. Bedrock and Both offer the versions that can make Bedrock add-ons and say the Bedrock version first ("For Bedrock 26.60, made with Minecraft Java 26.4"). **New project for Bedrock…** in the palette and Home's search starts one. Turning a Java mod into a Bedrock one lists first what Bedrock will leave out, and changes nothing in the mod. Home's cards say "Made for Bedrock" or "Made for Java and Bedrock".
+- **Works on Bedrock**: in a mod made for Bedrock or both, New project lists the starters whose add-on leaves nothing out first; the Add dialog marks each template **Goes to Bedrock**, **Goes with changes** or **Java only** with the reason, Java-only ones in a last group and still addable; the Creator folds the flows Bedrock leaves out under **Java only** with why.
+- **What Bedrock takes, as you build**: the status bar's count ("Bedrock: 41 things go, 3 with changes, 2 left out", opening Export for Bedrock), the **On Bedrock** tab first, notes at each field Bedrock leaves out or changes ("Bedrock leaves this out: …"), a **Java only** badge in the element list, Try it's line "Try it shows Java's behaviour; Bedrock can look and act a little differently.", and **Things to fix** with one warning a part left out and **Fix it: Give it a name Bedrock takes** for names Bedrock does not take. **Id on Bedrock** under the Name section's More options keeps an id to Bedrock's letters as you type.
+- **Bedrock only**: under More options in the block, item and mob Studios, Bedrock's own components added to the thing's Bedrock file, by name from the Bedrock version's list (an unknown name a warning), with the mob's spawn rules and look; kept as **Bedrock only settings**, renamed with their thing and shown merged in the On Bedrock tab. Java ignores them.
+- **A Bedrock file of your own**: any behaviour or resource pack file (trades, feature rules, animation controllers and more), exported exactly as you write it after the export's own checks; lists of pictures and sounds of your own merge with the add-on's.
+- **Test in Bedrock** (Windows): puts your mod's packs into Bedrock's development pack folders and opens Minecraft Bedrock; **Reload** writes them again ("Leave the world and open it again in Bedrock."); **Put it in a Bedrock world…** switches them on in a closed world after keeping a copy of its pack lists; Settings > **Bedrock** chooses the folder. In a mod made for both, Play stays for Java beside it; on a Mac or Linux the toolbar has **Export for Bedrock…** instead.
+- **Five starters made for Bedrock** with their examples in the gallery's group **Made for Bedrock**: Bedrock blocks, Bedrock tools, Bedrock creature, Bedrock crafting and Bedrock structure.
+- **Bring in a Bedrock pack** makes a mod made for Bedrock: every behaviour pack file and the resource pack's own files come in whole as Bedrock files of your own and go back out with your add-on, and the pack's UUIDs and version are kept so the next export replaces it.
+- **The guide** has two pages, Bedrock projects and Checking Bedrock projects, with lines in Export for Bedrock and Bring in a pack or mod; search finds them by "bedrock project", "works on bedrock", "bedrock only", "test in bedrock", "development packs" and the starters' words ("tools for bedrock", "bedrock house"), and "phone mod", "console mod" and "pocket edition add-on" find Export for Bedrock with New project for Bedrock… beside it.
+- **The AI helper** knows which Minecraft a mod is made for, keeps new names to Bedrock's rule there, and its Bedrock check says the field of each line.
 
 ## [1.5.40] - 2026-12-16
 

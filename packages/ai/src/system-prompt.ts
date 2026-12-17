@@ -34,6 +34,11 @@ export interface AiProjectContext {
   modName?: string;
   /** The element open in the editor, when there is one. */
   open?: { id: string; kind: string; name: string };
+  /**
+   * Which Minecraft the mod is made for (ADR 0160 D1, D9), when not Java: `bedrock` or `both`.
+   * Absent (or `java`) for a Java mod, whose context is unchanged.
+   */
+  edition?: 'java' | 'bedrock' | 'both';
 }
 
 /** Renders the project context as the text block that opens a run's user message. */
@@ -44,6 +49,7 @@ export function projectContextBlock(context: AiProjectContext): string {
   const lines = [
     '<project_context>',
     `Target: ${context.targetId} (Minecraft ${context.mcVersion})`,
+    ...(context.edition && context.edition !== 'java' ? [`Made for: ${context.edition}`] : []),
     ...(context.modName === undefined ? [] : [`Mod: ${context.modName}`]),
     ...(context.open === undefined
       ? []

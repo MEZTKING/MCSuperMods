@@ -2,6 +2,8 @@
 
 Export for Bedrock makes an add-on of your mod for Minecraft Bedrock Edition, the Minecraft that runs on phones and tablets, Xbox, PlayStation, Switch and Windows (once called Pocket Edition and Windows 10 Edition). Your mod stays a Java mod: MCSuperMods translates the part of it that the two editions share and tells you, thing by thing, what stays on Java and why. Nothing is left out, renamed or changed without a line saying so.
 
+To make a mod for Bedrock from the start, and see what Bedrock takes while you build it, choose **Bedrock** or **Both** under **Which Minecraft is it for?** in New project: see [Bedrock projects](bedrock-projects.md). This page is the export itself, the same for every mod.
+
 An add-on is two packs that go together: a **behaviour pack** (what things do: blocks, items, recipes, drops, mobs, functions, buildings) and a **resource pack** (how they look and sound: pictures, models, animations, sounds and words). Turning the behaviour pack on in a world brings the resource pack with it.
 
 ## Open it
@@ -129,6 +131,7 @@ Then, in Minecraft: **Create New World**, and under **Behaviour Packs** turn on 
 ## Where next
 
 - [Checking Export for Bedrock](export-for-bedrock-check.md): the steps to try the sample add-on in Bedrock yourself.
+- [Bedrock projects](bedrock-projects.md): a mod made for Bedrock, with Works on Bedrock, notes at each field, Bedrock only settings and Test in Bedrock.
 - [Convert a world](convert-a-world.md): a whole world for Bedrock, or from it.
 - [Bring in a pack or mod](bring-in-a-pack-or-mod.md#bedrock-packs): a Bedrock resource pack's pictures, sounds and words into a Java mod.
 - [Copy a building](copy-a-building.md): one building as a Bedrock structure file.

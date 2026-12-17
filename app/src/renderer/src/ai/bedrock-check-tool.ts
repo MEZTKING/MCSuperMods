@@ -4,7 +4,8 @@
  * line, summary and counts, `export-bedrock-model.ts`), the dialog's limits sentence, and each
  * thing that goes with changes or is left out with its lines, each line's sentence the lowering's
  * own or its reason's (`plain-problems-bedrock.ts`, B1317); with an id, that one thing with the
- * On Bedrock tab's status words. Read-only: it gathers the mod as the dialog does (`gather.ts`)
+ * On Bedrock tab's status words; each line with the field (`at`) or section it is said at in a mod
+ * made for Bedrock (ADR 0160 D9; B1443). Read-only: it gathers the mod as the dialog does (`gather.ts`)
  * and asks main for the plan (`bedrockExport:plan`), which writes nothing. Never a file, never an
  * export: the helper never exports (ADR 0155 D15, vetoable default 8).
  *
@@ -62,11 +63,18 @@ const STATUS_WORDS: Readonly<Record<BedrockElementStatus, string>> = {
   carried: ON_BEDROCK_WORDS.carried,
 };
 
-/** One line of a thing: the part (absent for all of it), the reason and the sentence why. */
+/**
+ * One line of a thing: the part (absent for all of it), the reason and the sentence why, and where
+ * it is said in the thing's Studio (ADR 0160 D3, D9; B1443): `at`, the JSON pointer of the field
+ * in the thing's data, or `section`, its Studio section (`name`: the Name field), as the field
+ * notes show it; neither for a line said at the Studio's head.
+ */
 export interface BedrockCheckLine {
   readonly part?: string;
   readonly reason: BedrockLeftOutReason;
   readonly sentence: string;
+  readonly at?: string;
+  readonly section?: string;
 }
 
 /** One thing of the mod as the add-on takes it. */
@@ -125,6 +133,8 @@ function linesByElement(plan: BedrockAddonPlan): Map<string, BedrockCheckLine[]>
       ...(line.part === undefined ? {} : { part: line.part }),
       reason: line.reason,
       sentence: bedrockLeftOutWords(line),
+      ...(line.at === undefined ? {} : { at: line.at }),
+      ...(line.section === undefined ? {} : { section: line.section }),
     });
     lines.set(key, list);
   }

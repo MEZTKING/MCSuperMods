@@ -8,6 +8,7 @@
  */
 
 import type { PluginSearchData } from '@msm/plugin-api';
+import { BEDROCK_STARTER_KEYWORDS } from './search/bedrock';
 import { BEHAVIOURS } from './search/behaviours';
 import { COLOURS } from './search/colours';
 import { ENTRIES } from './search/entries';
@@ -20,6 +21,6 @@ export const SEARCH: PluginSearchData = {
   vocabulary: { words: [...THINGS, ...MATERIALS], colours: COLOURS },
   behaviours: BEHAVIOURS,
   entries: ENTRIES,
-  keywords: KEYWORDS,
+  keywords: { ...KEYWORDS, ...BEDROCK_STARTER_KEYWORDS },
   questions: QUESTIONS,
 };

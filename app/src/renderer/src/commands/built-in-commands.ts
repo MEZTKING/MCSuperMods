@@ -376,6 +376,7 @@ export const BUILT_IN_COMMANDS: Readonly<
       'behaviour pack',
       'behavior pack',
       'resource pack for bedrock',
+      'bedrock resource pack',
       'pocket edition',
       'phone',
       'tablet',

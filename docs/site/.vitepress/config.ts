@@ -59,6 +59,8 @@ export default defineConfig({
           { text: 'Checking Convert a world', link: '/convert-a-world-check' },
           { text: 'Export for Bedrock', link: '/export-for-bedrock' },
           { text: 'Checking Export for Bedrock', link: '/export-for-bedrock-check' },
+          { text: 'Bedrock projects', link: '/bedrock-projects' },
+          { text: 'Checking Bedrock projects', link: '/bedrock-projects-check' },
           { text: 'Worldgen', link: '/worldgen' },
           { text: 'The World designer', link: '/world-designer' },
           { text: 'The live world map', link: '/live-world' },

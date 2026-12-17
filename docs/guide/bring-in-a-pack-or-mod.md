@@ -1,6 +1,6 @@
 # Bring in a pack or mod
 
-MCSuperMods can open any data pack, resource pack or Fabric mod, and the pictures, sounds and words of a Bedrock pack, from a file on your computer, from your own game or from Modrinth, show you in plain words everything it adds and changes, and make it a mod of your own that you change in the Studios like anything you made yourself. The original file is never changed, and nothing in it is ever run.
+MCSuperMods can open any data pack, resource pack or Fabric mod, and a Bedrock pack (its pictures, sounds and words, and in a mod made for Bedrock all of it), from a file on your computer, from your own game or from Modrinth, show you in plain words everything it adds and changes, and make it a mod of your own that you change in the Studios like anything you made yourself. The original file is never changed, and nothing in it is ever run.
 
 Three things come out of it:
 
@@ -73,11 +73,11 @@ A Bedrock resource pack (`.mcpack`), an add-on of several packs (`.mcaddon`) or 
 - **Sounds**: each sound with its Ogg files. Java plays Ogg Vorbis only, so WAV and FSB sounds are named under **Left out**.
 - **Words**: each language Java has, by its name; the pack's own name and description become your mod's pack settings, and its icon the pack picture (a TGA icon as a PNG; **Add to my open mod** keeps your mod's own picture).
 - **Left out**, each with its reason, such as "Java plays Ogg Vorbis only." or "Java has no language paired with this one."
-- **A behaviour pack**, named by its parts with counts: "A behaviour pack’s blocks, items, mobs, functions and scripts are Bedrock’s own, so they are not brought in. The original stays with your mod."
+- **Bedrock files of your own**: a new mod brought in from a Bedrock pack is a mod made for Bedrock ([Bedrock projects](bedrock-projects.md#bring-in-a-bedrock-pack)), so every behaviour pack file and the resource pack's own models, looks, animations and lists come in whole: "They come in exactly as they are, as Bedrock files of your own, and go back out with your add-on. Added to a Java mod, they are listed and not brought in." A file the add-on would refuse (a script, for one) is named under **Left out**. The mod keeps the pack's UUIDs and version, so its next export replaces the pack in Bedrock.
 
 The review shows the pack's version and authors from its manifest, and no **Where did this come from?** (Modrinth has no Bedrock packs). A Bedrock pack comes in on the newest Minecraft MCSuperMods knows, with your mod's namespace made from its name. Pictures open in the picture Studio, sounds in the Sounds Studio with Play, and words in the words view, like your own. Your mod's credit names it as a Bedrock pack, with its UUID and version.
 
-A pack MCSuperMods exported itself ([Export for Bedrock](export-for-bedrock.md)) comes back to the mod's own names: its pictures at their own places, its sounds under their own names and every line of its words.
+A pack MCSuperMods exported itself ([Export for Bedrock](export-for-bedrock.md)) comes back to the mod's own names: its pictures at their own places, its sounds under their own names and every line of its words. Its behaviour pack's files come back as Bedrock files of your own, and exported again they give the same files.
 
 ## What becomes what
 
@@ -205,7 +205,7 @@ The AI helper reads **What this mod does** for the open mod when you ask it abou
 - **No copy of a folder.** A pack brought in from a folder has no single original to keep.
 - **The copy of the original** is kept in your mod's `original/` folder, but nothing on the page compares a file with it or puts it back yet.
 - **Names with `/`.** A Bedrock name cannot hold `/`, so a pack MCSuperMods exported for Bedrock comes back with `_` in a word's key (`block.ns.gems.ruby` as `block.ns.gems_ruby`) and `.` in a sound's name (`ns:a/b` as `ns:a.b`), the same files under a name that differs.
-- **Bedrock packs.** Only a resource pack's pictures, sounds and words come in, with its name, description and icon; a behaviour pack is named, never brought in. WAV and FSB sounds are left out. A TGA pack icon becomes your mod's pack picture as a PNG. Words that name Bedrock's own blocks and items are left out until MCSuperMods knows Bedrock's own names.
+- **Bedrock packs.** Into a Java mod, only a resource pack's pictures, sounds and words come in, with its name, description and icon; a behaviour pack is named, not brought in. A mod made for Bedrock takes the rest whole, as Bedrock files of your own (never into a Java mod). WAV and FSB sounds are left out. A TGA pack icon becomes your mod's pack picture as a PNG. Words that name Bedrock's own blocks and items are left out until MCSuperMods knows Bedrock's own names.
 - **Add to my open mod** keeps your mod's own pack settings: the pack's own are not added.
 - **Code.** What a mod's code does (hardness, behaviour, drops set in code) is not shown until a Play reads what the game registered; MCSuperMods never decompiles a mod.
 - **A mod's language file** may open empty in the add-on, and the add-on's changes have no group of their own in the element list yet (use its page).

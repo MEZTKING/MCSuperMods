@@ -1108,7 +1108,11 @@ describe('the prompt in topic files (B681)', () => {
   // "Export as a mod…" makes one per loader, that Play runs the first and "Play on NeoForge" the
   // other, and that the Java project is Fabric only (108,493 to 108,768 characters); the budget
   // unchanged.
-  const PINNED = 'f81d89488f45b264df8cffd75db7dc48de4fb74925af1741b028aa9652a64c18';
+  // B1443 (Bedrock projects, ADR 0160 D9) moved it: the app map names "Which Minecraft is it
+  // for?" with the project context's Made for line, the ids Bedrock takes, "Bedrock only" and
+  // "Test in Bedrock" as the user's (108,768 to 108,916 characters; short, as the prompt is in the
+  // window's first paint); the budget unchanged.
+  const PINNED = 'ec49e9262ef51b84eea35488253ea75fae327b2d43f403d40d6d917ec6e36c68';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');
@@ -1134,6 +1138,27 @@ describe('the prompt in topic files (B681)', () => {
     expect(full).toContain('Mod: My Mod');
     expect(full).toContain('Open: Ruby (a:ruby, msm:item)');
     expect(full.filter((l) => !/^(Mod|Open): /.test(l))).toEqual(plain);
+  });
+
+  it('says which Minecraft the mod is made for only when not Java (ADR 0160 D9, B1443)', () => {
+    const base = {
+      targetId: 'mc-test',
+      mcVersion: '1.0',
+      namespaces: ['a'],
+      kindCounts: {},
+      hasModElement: true,
+      pendingSummary: '',
+    };
+    const plain = projectContextBlock(base).split('\n');
+    expect(projectContextBlock({ ...base, edition: 'java' }).split('\n')).toEqual(plain);
+    const bedrock = projectContextBlock({ ...base, edition: 'bedrock' }).split('\n');
+    expect(bedrock).toContain('Made for: bedrock');
+    expect(bedrock.filter((l) => !l.startsWith('Made for: '))).toEqual(plain);
+    expect(projectContextBlock({ ...base, edition: 'both' }).split('\n')).toContain(
+      'Made for: both',
+    );
+    // The prompt's line names the context's Made for.
+    expect(systemPrompt()).toContain("(context's Made for)");
   });
 });
 

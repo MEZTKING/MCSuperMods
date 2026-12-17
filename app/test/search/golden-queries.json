@@ -1907,7 +1907,111 @@
       "class": "plain",
       "mode": "easy",
       "expect": "setting:bedrock-dev-folder",
-      "reason": "B1434 (ADR 0160 D5): Test in Bedrock is the toolbar's door in a Bedrock project on Windows; the words find Settings > Bedrock's Folder for Test in Bedrock, where its development folder is found or chosen."
+      "reason": "B1434 (ADR 0160 D5): Test in Bedrock is the toolbar's door in a Bedrock project on Windows; the words find Settings > Bedrock's Folder for Test in Bedrock, where its development folder is found or chosen. B1443 (ADR 0160 D9): the guide section Test in Bedrock, which says what the door does and where Settings > Bedrock's folder is, counts as the same answer.",
+      "same": ["guide:bedrock-projects#test-in-bedrock"]
+    },
+    {
+      "q": "bedrock project",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:newBedrockProject",
+      "same": ["guide:bedrock-projects#bedrock-projects-a-mod-made-for-bedrock"],
+      "reason": "B1443 (ADR 0160 D9, Bedrock projects): a mod made for Bedrock is found by the words people use for it and the words the app says, its door New project for Bedrock… and the guide page Bedrock projects answering them."
+    },
+    {
+      "q": "make a bedrock add-on",
+      "class": "how-to",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "top3": ["command:newBedrockProject"],
+      "reason": "B1443 (ADR 0160 D9; B1427's decision): a Bedrock add-on stays Export for Bedrock's, which makes the add-on of a mod; New project for Bedrock…, which starts a mod made for Bedrock, is in the top three."
+    },
+    {
+      "q": "bedrock only",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_bedrock_extras",
+      "same": ["guide:bedrock-projects#bedrock-only", "kind:msm:bedrock_extras"],
+      "reason": "B1443 (ADR 0160 D4, D9): More options, Bedrock only keeps a thing's Bedrock components as Bedrock only settings, the template of the Add dialog; the guide section explains it."
+    },
+    {
+      "q": "works on bedrock",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:bedrock-projects#works-on-bedrock",
+      "reason": "B1443 (ADR 0160 D2, D3, D9): the marks Works on Bedrock, Goes to Bedrock, Goes with changes and Java only are said in New project, the Add dialog and the Creator of a mod made for Bedrock; the guide section says what each means."
+    },
+    {
+      "q": "development packs",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:bedrock-projects#development-packs",
+      "same": ["setting:bedrock-dev-folder"],
+      "reason": "B1443 (ADR 0160 D5, D9): Test in Bedrock writes Bedrock's development packs; the guide section says where, and Settings > Bedrock's folder is where they go."
+    },
+    {
+      "q": "phone mod",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1443 (ADR 0160 D9): a phone plays Bedrock, so a phone mod is a Bedrock add-on: Export for Bedrock… makes one of any mod (its words name phones and consoles), and New project for Bedrock…, which starts a mod made for Bedrock, is in the top three.",
+      "top3": ["command:newBedrockProject"]
+    },
+    {
+      "q": "console mod",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "reason": "B1443 (ADR 0160 D9): a console plays Bedrock, so a console mod is a Bedrock add-on: Export for Bedrock… makes one of any mod (its words name phones and consoles), and New project for Bedrock…, which starts a mod made for Bedrock, is in the top three.",
+      "top3": ["command:newBedrockProject"]
+    },
+    {
+      "q": "pocket edition add-on",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:exportForBedrock",
+      "same": ["guide:export-for-bedrock#export-for-bedrock"],
+      "top3": ["guide:bedrock-projects#bedrock-projects-a-mod-made-for-bedrock"],
+      "reason": "B1443 (ADR 0160 D9): Pocket Edition is Bedrock's old name and its add-on is Export for Bedrock's (the words 'pocket edition' and 'add-on' are its); the guide page Bedrock projects is in the top three."
+    },
+    {
+      "q": "bring a bedrock add-on into my bedrock mod",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "command:bringIn",
+      "same": [
+        "command:bringInFile",
+        "guide:bedrock-projects#bring-in-a-bedrock-pack",
+        "guide:bring-in-a-pack-or-mod#bedrock-packs"
+      ],
+      "reason": "B1439's query (ADR 0160 D4, D9; B1443): a Bedrock pack or add-on comes into a mod made for Bedrock whole, through Bring in a pack or mod…; its guide sections say so."
+    },
+    {
+      "q": "tools for bedrock",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "starter:bedrock-tools",
+      "same": ["example:example_bedrock_tools"],
+      "reason": "B1443 (ADR 0160 D2, D9; B1440's starters): the starters made for Bedrock are found by the words of what they make with Bedrock."
+    },
+    {
+      "q": "bedrock house",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "starter:bedrock-structure",
+      "same": ["example:example_bedrock_structure"],
+      "reason": "B1443 (ADR 0160 D2, D9; B1440's starters): the starters made for Bedrock are found by the words of what they make with Bedrock."
+    },
+    {
+      "q": "bedrock files of your own",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "template:msm_bedrock_file",
+      "same": ["kind:msm:bedrock_file", "guide:bedrock-projects#bedrock-files-of-your-own"],
+      "reason": "B1443 (ADR 0160 D4, D9): A Bedrock file of your own is the Add dialog's template and kind, and the guide section that says what a mod made for Bedrock may hold."
     },
     {
       "q": "make it work on neoforge",
@@ -4567,8 +4671,11 @@
       "class": "how-to",
       "mode": "very-easy",
       "expect": "command:exportForBedrock",
-      "same": ["guide:export-for-bedrock#export-for-bedrock"],
-      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on."
+      "same": [
+        "guide:export-for-bedrock#export-for-bedrock",
+        "guide:bedrock-projects#works-on-bedrock"
+      ],
+      "reason": "B1315 (ADR 0155 D15, Export for Bedrock): the palette's Export for Bedrock… and its guide page are found by the words players use for Bedrock, its add-on files and the devices it runs on. B1443 (ADR 0160 D9): the guide section Works on Bedrock, which says how a mod made for Bedrock shows what works there, answers it as well."
     },
     {
       "q": "will my mod work on bedrock",

@@ -3,13 +3,14 @@
  * (ADR 0041 D3): target, namespaces, element counts per kind, whether an `msm:mod` element
  * exists and the pending changeset's summary. Counts describe the project as it is; the
  * pending changes are summarised separately. When the caller knows them, also the mod's name and
- * the thing that is open (ADR 0125 D6).
+ * the thing that is open (ADR 0125 D6), and which Minecraft it is made for when not Java (ADR 0160
+ * D9).
  *
  * @packageDocumentation
  */
 
 import type { AiProjectContext } from '@msm/ai';
-import type { ResourceLocation } from '@msm/core';
+import { EDITION_SETTING, type ResourceLocation } from '@msm/core';
 import type { PendingChangeset } from '../changeset/changeset';
 import { displayNameOf, findProjectElement } from '../session/plain-problems';
 import type { ProjectSession } from '../session/project-session';
@@ -55,6 +56,7 @@ export function projectContextOf(
     extras.openId === undefined || extras.openId === null
       ? undefined
       : findProjectElement(project ?? null, extras.openId);
+  const edition = project?.settings[EDITION_SETTING];
   return {
     targetId,
     mcVersion,
@@ -63,6 +65,9 @@ export function projectContextOf(
     hasModElement,
     pendingSummary: changeset.summary().text,
     ...(modName === undefined ? {} : { modName }),
+    // Read in place, as `projectEdition` reads it, so the edition's module stays out of the first
+    // paint; an unknown value is Java's (ADR 0160 D1).
+    ...(edition === 'bedrock' || edition === 'both' ? { edition } : {}),
     ...(open === undefined
       ? {}
       : { open: { id: open.id, kind: open.kind, name: displayNameOf(open) } }),
