@@ -24,6 +24,7 @@ import {
   refsClash,
 } from '../model/element-ref';
 import { isValidNamespace, parseResourceLocation } from '../model/resource-location';
+import { rewriteDotted } from '../refs/dotted';
 import { normaliseReferenceId, type Reference } from '../refs/reference-index';
 import type { ProjectCommand } from './command-stack';
 import { parseJsonPointer } from './json-pointer';
@@ -304,7 +305,8 @@ function renameKey(object: JsonObject, oldKey: string, newKey: string, where: st
 /**
  * Rewrites the references of one element in place. Value references go first (their paths
  * may pass through a renamed key), then key references deepest first, and text references
- * from the end of each line backwards so earlier ranges stay valid. A reference whose
+ * from the end of each line backwards so earlier ranges stay valid. A dotted reference (ADR
+ * 0163 D10) takes the new id's dotted form at its range, in a value or a key. A reference whose
  * current text no longer names `oldId` is skipped.
  */
 function rewriteReferences(
@@ -314,7 +316,7 @@ function rewriteReferences(
   newId: string,
 ): number {
   const order = (reference: Reference): number =>
-    reference.range !== undefined ? 0 : reference.key === true ? 2 : 1;
+    reference.key === true ? 2 : reference.range !== undefined ? 0 : 1;
   const sorted = [...references].sort(
     (a, b) =>
       order(a) - order(b) ||
@@ -324,7 +326,30 @@ function rewriteReferences(
   let rewritten = 0;
   for (const reference of sorted) {
     const segments = parseJsonPointer(reference.path);
-    if (reference.range !== undefined) {
+    if (reference.dotted === true && reference.range !== undefined) {
+      // A dotted key or string (ADR 0163 D10): the new id's dotted form at the range.
+      const parent = getAt(element.data as Json, segments.slice(0, -1));
+      const name = segments[segments.length - 1] as string;
+      const keyed = reference.key === true;
+      const text = keyed ? name : getAt(element.data as Json, segments);
+      if (typeof text !== 'string' || segments.length === 0) continue;
+      if (
+        keyed &&
+        (!isContainer(parent) || Array.isArray(parent) || !Object.hasOwn(parent, name))
+      ) {
+        continue;
+      }
+      const next = rewriteDotted(text, reference.range, oldId, newId);
+      if (next === undefined) continue;
+      if (keyed)
+        renameKey(
+          parent as JsonObject,
+          name,
+          next,
+          `${element.id} ${describe(segments, segments.length - 1)}`,
+        );
+      else element.data = setAt(element.data as Json, segments, next) as Draft<Json>;
+    } else if (reference.range !== undefined) {
       const line = getAt(element.data as Json, segments);
       if (typeof line !== 'string') continue;
       const { start, end } = reference.range;

@@ -59,7 +59,8 @@ function extrasReference(element: Element): Reference[] {
 
 /**
  * Builds the reference index of `project`. Without a loaded schema context only text
- * references are found.
+ * references are found; with one, also the structured forms the schemas leave untyped (a
+ * model's texture ids, dotted keys, a mob's model, animation set and event ids).
  *
  * @param project - The project state.
  * @param registry - The element kinds (for each kind's schema ref).
@@ -76,11 +77,15 @@ export function buildSessionReferenceIndex(
     const kind = registry.get(kindId);
     return kind === undefined ? undefined : context.schemaIndex.resolveSchemaRef(kind.schema);
   };
+  // The structured forms (ADR 0163 D10) come with the schemas, as typed references do.
+  const structured = context?.structuredReferences?.(knownIds);
   const textReferences = (element: Element): Reference[] => {
     if (element.kind === BEDROCK_EXTRAS) return extrasReference(element);
-    if (element.kind !== FUNCTION_KIND) return [];
-    const lines = functionLines(element);
-    return lines === undefined ? [] : collectTextReferences(element, lines, knownIds);
+    if (element.kind === FUNCTION_KIND) {
+      const lines = functionLines(element);
+      return lines === undefined ? [] : collectTextReferences(element, lines, knownIds);
+    }
+    return structured?.(element) ?? [];
   };
   return buildReferenceIndex(project, resolveSchema, textReferences);
 }

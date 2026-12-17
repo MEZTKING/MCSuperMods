@@ -5,7 +5,7 @@
  * @packageDocumentation
  */
 
-import { defaultKindRegistry, type Project, parseJsonPointer } from '@msm/core';
+import { defaultKindRegistry, type Project, parseJsonPointer, type Reference } from '@msm/core';
 import type { Element, Json, OutputFile, Plugin, Target, TargetFacts } from '@msm/plugin-api';
 import {
   blockGeneratedBlockIds,
@@ -83,6 +83,12 @@ export interface SchemaContext {
    * context made by hand: then this context.
    */
   lowered?: SchemaContext;
+  /**
+   * The finder of the structured forms the schemas leave untyped (ADR 0163 D10), for the
+   * reference index over a project with these element ids (`structuredFinder`, a lazy chunk
+   * loaded with the schemas). Absent in a context made by hand: then the index has none.
+   */
+  structuredReferences?: (knownIds: ReadonlySet<string>) => (element: Element) => Reference[];
 }
 
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -946,11 +952,13 @@ export async function loadSchemaContext(
   extraSymbols: readonly VanillaMcdocSymbols[] = [],
   idsFor?: (ids: Record<string, string[]>) => Record<string, string[]>,
 ): Promise<SchemaContext> {
-  const [symbolBytes, registryBytes] = await Promise.all([
+  const [symbolBytes, registryBytes, , structured] = await Promise.all([
     platform.targets.readVendored(target.id, 'vanillaMcdocSymbols'),
     platform.targets.readVendored(target.id, 'mcmetaRegistries'),
     // The world design lowering, for a design's registry ids (B1034b: a lazy chunk).
     loadWorldDesignLowering(),
+    // The reference index's structured forms (ADR 0163 D10: a lazy chunk).
+    import('./structured-references'),
   ]);
   const symbols = mergeExternalSymbols(
     parseVanillaMcdocSymbols(parseJsonBytes(symbolBytes, 'vanilla-mcdoc symbols')),
@@ -975,6 +983,7 @@ export async function loadSchemaContext(
     target,
     schemaIndex,
     vanillaRegistries,
+    structuredReferences: structured.structuredFinder,
     registries(project, kindId) {
       if (project !== cachedProject || cachedIds === null) {
         cachedIds = projectRegistryIds(project, kinds, target);

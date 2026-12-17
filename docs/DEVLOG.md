@@ -25303,3 +25303,23 @@ Next
 **Next**
 - B1506: a guide line for the keys if the guide names Tab walks (search words for "Enter to change it" are not needed).
 - Other long lists (the Rules book, the loot pools) can take `RovingList` later; out of this brief's scope.
+## 2026-12-17 — executor — B1504: Rename with references, the structured half
+
+**What**
+- ADR 0163 D10 (ADR 0161 F12's first half): the reference index sees the structured forms the schemas leave untyped. A model's texture ids (`/textures/<slot>`, registry `texture`); ids written in their dotted form inside language keys and other dotted strings (`block.ns.ruby`, `painting.ns.dawn.title`; untyped like function lines, with `Reference.dotted` and the form's `range`, in keys and values, the longest known id at each part boundary, `minecraft` ids left out, function and script lines skipped); and a mob's model and animation set in `msm:animated_model` and its variants (`geo_model`, `animation`), its picture (`texture`) and its event ids (`event`: each `events` key and every string naming one).
+- **Rename with references** rewrites a dotted reference with the new id's dotted form in the same undo step (`commands.renameElement`'s rewrite, key order kept, a taken key refused as before). Renaming a geo model or an animation set now changes the mob that names it. Texture and event ids are seen (Find usages, Where it goes, the template check) but no element rename names them: a picture or an event is not a thing Rename renames.
+- Where they live: `packages/core/src/refs/dotted.ts` (the dotted form and its rewrite, in the first paint for the rename) and `dotted-references.ts` (the finder, the new subpath `@msm/core/dotted-references`); the app's `session/structured-references.ts` (a lazy chunk loaded with the schemas by `loadSchemaContext`, as `SchemaContext.structuredReferences`; `references.ts` calls it); `components/rename-not-changed.ts` (lazy: the places a rename left, and the sentence "Ids inside scripts and NBT text were not changed: <places>." with "and N more" past five); `shared-name-lines.ts` shows a dotted key's own text for a shared name (ADR 0156 D5).
+- KQ6's count (the spike B1450's harness, rerun here on `mc-26.4`'s 324 library entries): not seen **630 to 334** of 1,940 (model 124, `msm:entity` 109 and dotted keys 63 now seen; the 22 dotted keys left name ids the entry does not hold; scripts, SNBT, function lines' dotted names and the other kinds' event ids unchanged).
+- The index's rebuild on a mod of 300 library elements, three runs of 201 builds each interleaved with the old index: medians 13.3, 12.9 and 12.0 ms before, 14.0, 13.8 and 12.8 ms after (+5 to +7 %).
+- Sizes from an empty `app/out` on this base: first paint 5,118,810 to 5,119,528 (+718); renderer 22,392,731 to 22,396,074 (+3,343); main unchanged. With the `App.tsx` wiring below applied in a scratch build: first paint +964, renderer +4,445.
+- Tests: `packages/core/test/dotted-references.test.ts` (7), `app/test/session/rename-structured.test.ts` (8: the index's forms, a block with a model and language keys renamed in one undo step, a new namespace in the keys, a mob's model, animation set, variant model and name line, the places not changed, the sentence, a shared name's dotted key); with `references.ts` and `commands.ts` as before, 8 of them fail.
+
+**Decisions**
+- Dotted references are untyped, as function lines are, so `item.ns.ruby_block` follows a block's rename (the block item shares the id); for a shared name they are set apart and listed with their own text.
+- The finders come with the schemas rather than in the first paint: the index already waits for the schemas for typed references, and the cache keyed on the schema context rebuilds once they arrive.
+- The places not changed are read after the rename: whatever still names the old id with no reference at that place.
+- Outside the row: `packages/core/src/commands/commands.ts` (the dotted branch of the rewrite; key references now ordered by `key` first), `packages/core/package.json` (the subpath), `session/schema-context.ts` (the lazy load) and `app/tsconfig.node.json` (two file lines).
+
+**Next**
+- `App.tsx` is held by B1502: the rename's message must load `renamedText` after the rename (the patch is in the report); until then the sentence is not shown.
+- Follow-ups outside D10: `msm:vehicle`'s geometry, other kinds' event ids (`msm:block`, `msm:item`, `msm:effect`, `msm:key_bind`, `msm:fluid`), a font's file id, a trim pattern's `asset_id`; renaming a picture or an event with its references; ids inside scripts and SNBT (reserve B1512).

@@ -9,6 +9,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./dotted-references": {
+      "types": "./src/refs/dotted-references.ts",
+      "default": "./src/refs/dotted-references.ts"
+    },
     "./edition": {
       "types": "./src/project/edition.ts",
       "default": "./src/project/edition.ts"

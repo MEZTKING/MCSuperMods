@@ -7,7 +7,13 @@
  * @packageDocumentation
  */
 
-import { type Element, findElement, type Project, type Reference } from '@msm/core';
+import {
+  type Element,
+  findElement,
+  type Project,
+  parseJsonPointer,
+  type Reference,
+} from '@msm/core';
 import { displayNameOf } from '../session/plain-problems';
 import { sharedThingName } from './kind-words';
 
@@ -44,8 +50,14 @@ export function sharedNameLines(
     lines: textApart.map((reference) => {
       const from = findElement(project, reference.from, reference.fromKind);
       const line = Number(/^\/lines\/(\d+)$/.exec(reference.path)?.[1] ?? Number.NaN);
-      const lines = (from?.data as { lines?: unknown } | undefined)?.lines;
-      const text = Array.isArray(lines) && typeof lines[line] === 'string' ? lines[line] : '';
+      // The line, or for a dotted key or string (ADR 0163 D10) the key or the string itself.
+      const segments = parseJsonPointer(reference.path);
+      const value = segments.reduce<unknown>(
+        (data, name) => (data as Record<string, unknown> | undefined)?.[name],
+        from?.data,
+      );
+      const text =
+        reference.key === true ? (segments.at(-1) ?? '') : typeof value === 'string' ? value : '';
       const name = from === undefined ? reference.from : displayNameOf(from);
       return {
         reference,

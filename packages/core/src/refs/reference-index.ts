@@ -31,10 +31,18 @@ export interface Reference {
   registry: string;
   /** The referenced id, normalised to `namespace:path` (`minecraft:` default, no `#`). */
   to: string;
-  /** For a text reference, the UTF-16 range of the `namespace:path` token within the line. */
+  /**
+   * For a text reference, the UTF-16 range of the `namespace:path` token within the line; for
+   * a dotted one, of the dotted form within the string or key.
+   */
   range?: { start: number; end: number };
   /** Set when the reference is an object key at `path` rather than a string value. */
   key?: true;
+  /**
+   * Set when the id is written in its dotted form (`ns.path`, `/` as `.`) at `range` inside a
+   * language or other dotted key (ADR 0163 D10); a rename writes the new id's dotted form.
+   */
+  dotted?: true;
 }
 
 /** Lookups over the references of one project state. */
