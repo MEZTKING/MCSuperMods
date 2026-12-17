@@ -60,6 +60,9 @@
  *   host check still runs on each file's own address, and the stub is asked for
  *   `<base>/<host><path>` ({@link e2eMrpackFileUrl}). Production paths never read it.
  *
+ * - `MSM_E2E_BEDROCK_DEV_DIR` (B1434): Test in Bedrock's made-up `%APPDATA%`; see
+ *   `platform/bedrock-dev-lazy.ts`.
+ *
  * Combine with `MSM_HOME` (see `platform/settings.ts`) so settings and the asset cache live
  * in a temporary folder. The hooks are inert unless `MSM_E2E_PROJECT_DIR` is set.
  *
