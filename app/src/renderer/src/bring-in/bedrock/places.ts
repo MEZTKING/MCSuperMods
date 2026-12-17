@@ -20,6 +20,13 @@
  *   to the pack settings.
  * - **Behaviour packs** are listed by part and not brought in; Bedrock's own files of a resource
  *   pack (models, mob looks, screens, particles) are left out with a reason.
+ * - **In a Bedrock project** (ADR 0160 D4, amending R-h for Bedrock projects only; B1439): a
+ *   behaviour pack's files and a resource pack's own files (models, mob looks, animations, the
+ *   picture and sound lists) are Bedrock files of your own, whole: text as an element
+ *   (`msm:bedrock_file`), a structure by the kept route (`kept/bedrock/<pack>/<path>`), each
+ *   place checked by the add-on's own rule (`checkOwnFile`, `keptBedrockFiles`) so a file the
+ *   export would refuse is left out here with the export's words; the record (the manifests'
+ *   UUIDs and version) is read from the manifests. Pictures, sounds and words come in as above.
  *
  * Pure: the window reads the lists and words (`bedrockFilesToRead`) and passes them in.
  *
@@ -27,17 +34,20 @@
  */
 
 import { isResourceLocation } from '@msm/core';
+import { checkOwnFile, keptBedrockFiles } from '@msm/exporters/bedrock-addon';
 import {
   type BedrockFlipbook,
   type BedrockLang,
   type BedrockPackFile,
+  type BedrockPackManifest,
   type BedrockPictureFolder,
   type BedrockSoundDefinitions,
   type BedrockTextureList,
   bedrockPackFile,
   bedrockShortNames,
+  isBedrockBinaryFile,
 } from '@msm/interop';
-import type { BedrockAddonFacts, Json } from '@msm/plugin-api';
+import type { BedrockAddonFacts, BedrockPack, Json, ProjectEdition } from '@msm/plugin-api';
 import type { BringInBedrock, BringInBedrockPack } from '../../../../shared/bring-in';
 import { MINECRAFT_NAMESPACE, type MinecraftListing } from '../../minecraft-files/catalogue';
 import {
@@ -76,7 +86,11 @@ export type BedrockLeftOutReason =
   /** A file of the add-on outside its packs. */
   | 'outside'
   /** A `.mcpack` main could not open (its own sentence). */
-  | 'refused';
+  | 'refused'
+  /** In a Bedrock project: a file the add-on does not take as a file of your own (its words). */
+  | 'own-file'
+  /** In a Bedrock project: a file that is not text MCSuperMods can give back byte for byte. */
+  | 'not-text';
 
 /** A picture's group in the review. */
 export type BedrockPictureGroup = 'blocks' | 'items' | 'mobs';
@@ -152,6 +166,28 @@ export interface BedrockBehaviourFile {
   part: string;
 }
 
+/** A file a Bedrock project takes whole as a Bedrock file of your own (ADR 0160 D4). */
+export interface BedrockOwnPlace {
+  /** Its path in what was opened. */
+  from: string;
+  pack: BedrockPack;
+  /** Its path in its pack, where the add-on writes it again. */
+  path: string;
+  /** Not text (a structure): kept as is at `kept/bedrock/<pack>/<path>`, else an element. */
+  kept: boolean;
+  /** The review's line: a behaviour pack's part (`blocks`, `other`), or `resources`. */
+  part: string;
+}
+
+/**
+ * The add-on record (ADR 0155 D9) read from the manifests: the four UUIDs and the version, as
+ * the project's `settings['msm.bedrock']` holds it (the exporter's `recordJson`).
+ */
+export interface BedrockRecordRead {
+  uuids: { behaviour: string; behaviourData: string; resources: string; resourcesModule: string };
+  version: [number, number, number];
+}
+
 /** Where everything of the Bedrock packs goes. */
 export interface BedrockPlan {
   pictures: BedrockPicturePlace[];
@@ -170,6 +206,12 @@ export interface BedrockPlan {
   behaviour: BedrockBehaviourFile[];
   /** No jar listing: pictures went into the mod without being matched to Minecraft's. */
   unmatched: boolean;
+  /** The edition the plan is for: a Bedrock project takes {@link own}; a Java one never. */
+  edition: 'java' | 'bedrock';
+  /** In a Bedrock project, the files taken whole, sorted by `from`; empty in a Java one. */
+  own: BedrockOwnPlace[];
+  /** In a Bedrock project, the add-on record read from the manifests, when they give one. */
+  record: BedrockRecordRead | null;
 }
 
 /** What the window read of one pack: its lists and words, parsed by `@msm/interop`. */
@@ -180,6 +222,8 @@ export interface BedrockPackRead {
   sounds?: BedrockSoundDefinitions;
   /** Each language file by its path in the pack. */
   languages?: Readonly<Record<string, BedrockLang>>;
+  /** Its manifest, read by `@msm/interop` (for the record in a Bedrock project). */
+  manifest?: BedrockPackManifest;
 }
 
 /** What {@link placeBedrockPacks} is given. */
@@ -194,6 +238,14 @@ export interface BedrockPlaceInput {
   namespace: string;
   /** Minecraft's files of the target's version (ADR 0150), or `null` when it is not set up. */
   listing: MinecraftListing | null;
+  /**
+   * The project the pack goes into (ADR 0160 D4): a Bedrock or Both project takes its files
+   * whole; a Java project lists a behaviour pack and leaves Bedrock's own files out (R-h).
+   * Absent: Java.
+   */
+  edition?: ProjectEdition;
+  /** Makes a UUID for a pack the record lacks (tests pass their own). */
+  newUuid?: () => string;
 }
 
 /** What kind of pack a pack's modules make it. */
@@ -280,6 +332,92 @@ function minecraftPictures(listing: MinecraftListing | null): Set<string> {
 
 const compare = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+/** The words for a picture of the resource pack outside its block, item and mob folders. */
+export const BEDROCK_OTHER_PICTURE_WORDS =
+  'MCSuperMods does not put a picture of this folder into an add-on yet.';
+
+/**
+ * Why the add-on would not take a file at `path` of `pack` as a Bedrock file of your own, in its
+ * own words, or `null` when it would: the export's checks of a place (`checkOwnFile` for text,
+ * `keptBedrockFiles` for a structure), so a file brought in is one the export writes again.
+ * The text's own checks (JSON, identifiers, size) wait for its bytes.
+ */
+export function ownPlaceRefused(
+  pack: BedrockPack,
+  path: string,
+  kept: boolean,
+  facts: BedrockAddonFacts,
+): string | null {
+  if (kept) {
+    const check = keptBedrockFiles(
+      [{ path: `assets/msm/kept/bedrock/${pack}/${path}`, bytes: new Uint8Array() }],
+      facts,
+    );
+    return check.files.length > 0 ? null : (check.notes[0] ?? null);
+  }
+  const check = checkOwnFile({ pack, path, text: path.endsWith('.json') ? '{}' : '' }, facts);
+  return check.ok ? null : check.line.words;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** A manifest's header and module UUIDs (the module of `moduleType`), lower case, when well formed. */
+function uuidsOf(
+  manifest: BedrockPackManifest | undefined,
+  moduleType: string,
+): { header: string; module: string } | null {
+  const header = manifest?.uuid?.toLowerCase();
+  const module = manifest?.modules.find((one) => one.type === moduleType)?.uuid?.toLowerCase();
+  if (header === undefined || module === undefined || !UUID.test(header) || !UUID.test(module)) {
+    return null;
+  }
+  return { header, module };
+}
+
+/** A version's first three numbers, or `null`. */
+function versionOf(text: string | null | undefined): [number, number, number] | null {
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(text ?? '');
+  return match === null ? null : [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+/**
+ * The add-on record of a Bedrock project from the packs' manifests (ADR 0160 D4 as found, BPQ5):
+ * the behaviour pack's header and data module UUIDs, the resource pack's header and module
+ * UUIDs, and the higher of their versions, so the next export replaces the packs in Bedrock. A
+ * pack the add-on lacks takes new UUIDs; `null` when neither pack gives its UUIDs, or two are
+ * the same (the first export then makes new ones).
+ */
+export function recordOfPacks(
+  packs: readonly BringInBedrockPack[],
+  read: Readonly<Record<string, BedrockPackRead>>,
+  facts: BedrockAddonFacts,
+  newUuid: () => string = () => globalThis.crypto.randomUUID(),
+): BedrockRecordRead | null {
+  const modules = facts.manifest.modules;
+  const first = (role: 'behaviour' | 'resources') =>
+    packs.find((pack) => roleOf(pack, facts) === role && read[pack.folder]?.manifest !== undefined);
+  const behaviour = first('behaviour');
+  const resources = first('resources');
+  const b = uuidsOf(read[behaviour?.folder ?? '']?.manifest, modules.behaviour);
+  const r = uuidsOf(read[resources?.folder ?? '']?.manifest, modules.resources);
+  if (b === null && r === null) return null;
+  const made = (): { header: string; module: string } => ({ header: newUuid(), module: newUuid() });
+  const own = b ?? made();
+  const other = r ?? made();
+  const uuids = {
+    behaviour: own.header,
+    behaviourData: own.module,
+    resources: other.header,
+    resourcesModule: other.module,
+  };
+  if (new Set(Object.values(uuids)).size !== 4) return null;
+  const versions = [behaviour, resources]
+    .map((pack) => versionOf(read[pack?.folder ?? '']?.manifest?.version))
+    .filter((version): version is [number, number, number] => version !== null)
+    .sort((x, y) => x[0] - y[0] || x[1] - y[1] || x[2] - y[2]);
+  return { uuids, version: versions.at(-1) ?? [1, 0, 0] };
+}
+
 /** Places every file of the Bedrock packs of what was opened. */
 export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
   const { facts, bedrock, namespace } = input;
@@ -298,7 +436,11 @@ export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
     leftOut: [],
     behaviour: [],
     unmatched: false,
+    edition: input.edition === undefined || input.edition === 'java' ? 'java' : 'bedrock',
+    own: [],
+    record: null,
   };
+  const bedrockProject = plan.edition === 'bedrock';
   const minecraft = minecraftPictures(input.listing);
   const taken = new Set<string>();
   const claim = (ns: string, assetPath: string): boolean => {
@@ -311,6 +453,13 @@ export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
     plan.leftOut.push({ from, reason, ...(detail === undefined ? {} : { detail }) });
   };
   const validPath = (ns: string, path: string): boolean => isResourceLocation(`${ns}:${path}`);
+  /** In a Bedrock project, takes a file whole, or leaves it out with the export's words. */
+  const takeOwn = (from: string, pack: BedrockPack, path: string, part: string): void => {
+    const kept = isBedrockBinaryFile(path, facts);
+    const refused = ownPlaceRefused(pack, path, kept, facts);
+    if (refused !== null) leave(from, 'own-file', refused);
+    else plan.own.push({ from, pack, path, kept, part });
+  };
 
   for (const refused of bedrock.refused) leave(refused.path, 'refused', refused.reason);
   const lists = new Map<BedrockTextureList, Map<string, string[]>>();
@@ -430,19 +579,36 @@ export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
       }
       case 'behaviour':
         plan.behaviour.push({ from: entry, part: file.part });
+        if (bedrockProject) takeOwn(entry, 'behaviour', entry.slice(pack.folder.length), file.part);
         break;
       case 'other-picture':
+        if (bedrockProject) leave(entry, 'own-file', BEDROCK_OTHER_PICTURE_WORDS);
+        else leave(entry, 'bedrock-only');
+        break;
       case 'sounds-list':
       case 'blocks-list':
-        leave(entry, 'bedrock-only');
+        if (bedrockProject)
+          takeOwn(entry, 'resources', entry.slice(pack.folder.length), 'resources');
+        else leave(entry, 'bedrock-only');
         break;
       case 'other':
-        if (roleOf(pack, facts) === 'behaviour')
+        if (roleOf(pack, facts) === 'behaviour') {
           plan.behaviour.push({ from: entry, part: 'other' });
-        else leave(entry, 'bedrock-only', file.folder);
+          if (bedrockProject) takeOwn(entry, 'behaviour', entry.slice(pack.folder.length), 'other');
+        } else if (bedrockProject) {
+          takeOwn(entry, 'resources', entry.slice(pack.folder.length), 'resources');
+        } else leave(entry, 'bedrock-only', file.folder);
+        break;
+      case 'texture-list':
+      case 'flipbook-list':
+      case 'sound-definitions':
+        // Read below to place pictures and sounds; in a Bedrock project also kept whole, so the
+        // add-on merges its own lists with them (ADR 0160 D4 as found).
+        if (bedrockProject)
+          takeOwn(entry, 'resources', entry.slice(pack.folder.length), 'resources');
         break;
       default:
-        // The manifest, icon, lists and words: read below or above.
+        // The manifest, icon and words: read below or above.
         break;
     }
   }
@@ -560,5 +726,6 @@ export function placeBedrockPacks(input: BedrockPlaceInput): BedrockPlan {
     }
   }
   plan.soundEvents.sort((a, b) => compare(`${a.namespace}:${a.path}`, `${b.namespace}:${b.path}`));
+  if (bedrockProject) plan.record = recordOfPacks(bedrock.packs, input.read, facts, input.newUuid);
   return plan;
 }

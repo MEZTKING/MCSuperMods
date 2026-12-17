@@ -13,6 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AddClash } from '../../../src/renderer/src/bring-in/add-to-mod';
+import { BEDROCK_OWN_WORDS } from '../../../src/renderer/src/bring-in/bedrock/report';
 import { bedrockHeading } from '../../../src/renderer/src/components/bring-in/BedrockReview';
 import {
   BringInDialog,
@@ -739,15 +740,16 @@ describe('a modpack and a Bedrock pack (B1344; ADR 0151 R3, R4)', () => {
     const card = within(review).getByTestId('bring-in-bedrock');
     expect(within(card).getByText(bedrockHeading(true))).toBeTruthy();
     expect(screen.getByTestId('bring-in-bedrock-summary').textContent).toMatch(/^2 pictures/);
-    for (const id of ['own-pictures', 'sounds', 'words', 'behaviour']) {
+    // A new mod from a Bedrock pack is a Bedrock project (ADR 0160 D4): the behaviour pack's
+    // files come in whole, and the note says what a Java mod does with them (R-h).
+    for (const id of ['own-pictures', 'sounds', 'words', 'own']) {
       expect(screen.getByTestId(`bring-in-bedrock-group-${id}`)).toBeTruthy();
     }
+    expect(screen.queryByTestId('bring-in-bedrock-group-behaviour')).toBeNull();
     expect(screen.getByTestId('bring-in-bedrock-note-own-pictures').textContent).toContain(
       'Set up Minecraft',
     );
-    expect(screen.getByTestId('bring-in-bedrock-note-behaviour').textContent).toContain(
-      'are not brought in',
-    );
+    expect(screen.getByTestId('bring-in-bedrock-note-own').textContent).toBe(BEDROCK_OWN_WORDS);
     // Modrinth has no Bedrock packs, so it is not asked; no path shows.
     expect(screen.queryByTestId('bring-in-where-from')).toBeNull();
     expect(review.textContent).not.toContain(facts.paths.resources.blockTextures);

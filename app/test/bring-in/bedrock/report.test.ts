@@ -74,11 +74,18 @@ describe('bedrockReport (ADR 0151 R4)', () => {
       leftOut: [],
       behaviour: [],
       unmatched: false,
+      edition: 'java' as const,
+      own: [],
+      record: null,
     };
     expect(bedrockReport(empty)).toEqual({
       summary: 'Nothing of this pack comes into a Java mod.',
       groups: [],
     });
+    // A Bedrock project (ADR 0160 D4) says it without Java.
+    expect(bedrockReport({ ...empty, edition: 'bedrock' }).summary).toBe(
+      'Nothing of this pack comes in.',
+    );
     const one = bedrockReport({
       ...empty,
       pictures: [
@@ -115,6 +122,9 @@ describe('bedrockReport (ADR 0151 R4)', () => {
       ],
       behaviour: [],
       unmatched: false,
+      edition: 'java' as const,
+      own: [],
+      record: null,
     });
     expect(report.groups[0]?.lines).toEqual([
       { name: 'Canadian French', detail: `3 lines: ${BEDROCK_LEFT_OUT_WORDS['own-name']}` },

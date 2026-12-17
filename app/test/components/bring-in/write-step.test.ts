@@ -9,8 +9,10 @@ import {
   createElement,
   createEmptyProject,
   ElementKindRegistry,
+  type Json,
   type ResourceLocation,
 } from '@msm/core';
+import { EDITION_SETTING } from '@msm/core/edition';
 import { describe, expect, it, vi } from 'vitest';
 import type { BringInSessionHost } from '../../../src/renderer/src/bring-in/add-to-mod';
 import { readSourceRecord, SOURCE_SETTING } from '../../../src/renderer/src/bring-in/source-record';
@@ -55,11 +57,12 @@ function registry(): ElementKindRegistry {
 }
 
 /** An open mod holding a recipe called `msm_test:twigs`, as the made-up data pack has one. */
-function openMod(): {
+function openMod(settings: Record<string, Json> = {}): {
   host: BringInSessionHost;
-  applied: { label?: string | undefined; settings?: unknown }[];
+  applied: { label?: string | undefined; settings?: unknown; kinds?: string[] }[];
 } {
   const project = createEmptyProject('Ruby');
+  project.settings = settings;
   project.namespaces.push({
     name: 'msm_test',
     assets: [],
@@ -73,7 +76,7 @@ function openMod(): {
     ],
   });
   const kinds = registry();
-  const applied: { label?: string | undefined; settings?: unknown }[] = [];
+  const applied: { label?: string | undefined; settings?: unknown; kinds?: string[] }[] = [];
   const host: BringInSessionHost = {
     snapshot: { project, root: '/made-up/Ruby' },
     registry: { idSpacesFor: (kind) => kinds.idSpacesFor(kind) },
@@ -82,7 +85,11 @@ function openMod(): {
       throw new Error('Not in these tests.');
     },
     applyChangeset: async (items, label, options): Promise<ApplyChangesetResult> => {
-      applied.push({ label, settings: options?.settings });
+      applied.push({
+        label,
+        settings: options?.settings,
+        kinds: items.flatMap((item) => ('kind' in item ? [String(item.kind)] : [])),
+      });
       return { applied: items.map((item) => item.itemId), skipped: [], written: [] };
     },
   };
@@ -291,6 +298,51 @@ describe('a Bedrock pack (B1344, ADR 0151 R4)', () => {
     );
     return { facts, made, review };
   }
+
+  it('makes the new mod from a Bedrock pack a Bedrock project (ADR 0160 D4)', async () => {
+    const { made, review } = await bedrockReview();
+    const platform = stubBringIn(made);
+    platform.writeProject = vi.fn(async (request: BringInWriteRequest) => ({
+      ok: true as const,
+      root: `${request.parent}/${request.folderName}`,
+      files: request.files.length,
+      copied: request.copies.length,
+      bytes: 0,
+      original: 'kept' as const,
+    })) as unknown as typeof platform.writeProject;
+    const said = await bringItInWith(depsOf(platform), review, {
+      name: 'Made-up add-on',
+      parent: '/made-up/mods',
+      folderName: 'Made-up add-on',
+      keepOriginal: true,
+    });
+    expect(said).toBeNull();
+    const request = vi.mocked(platform.writeProject).mock.calls[0]?.[0] as BringInWriteRequest;
+    const projectFile = request.files.find((file) => file.path === 'msm.project.json');
+    expect(JSON.parse(projectFile?.text ?? '{}').settings[EDITION_SETTING]).toBe('bedrock');
+    // The behaviour pack's two files and the sound list are Bedrock files of your own.
+    expect(request.files.filter((file) => file.path.includes('/bedrock_file/'))).toHaveLength(3);
+  });
+
+  it('adds a Bedrock pack’s files of your own to a Bedrock mod, and leaves them out of a Java one', async () => {
+    const { made, review } = await bedrockReview();
+    const own = review.plan.files.filter(
+      (file) => file.outcome === 'element' && file.kindId === 'msm:bedrock_file',
+    );
+    expect(own).toHaveLength(3);
+    const java = openMod();
+    expect(
+      await addToModWith(depsOf(stubBringIn(made), java.host), review, new Map(), undefined),
+    ).toBeNull();
+    expect(java.applied[0]?.kinds).not.toContain('msm:bedrock_file');
+    for (const edition of ['bedrock', 'both']) {
+      const mod = openMod({ [EDITION_SETTING]: edition });
+      expect(
+        await addToModWith(depsOf(stubBringIn(made), mod.host), review, new Map(), undefined),
+      ).toBeNull();
+      expect(mod.applied[0]?.kinds?.filter((kind) => kind === 'msm:bedrock_file')).toHaveLength(3);
+    }
+  });
 
   it('names Bedrock in the record, with the manifest’s UUID, version and authors', async () => {
     const { review } = await bedrockReview();

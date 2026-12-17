@@ -159,7 +159,16 @@ describe('the gatherer', () => {
             element('ruby_mod:gadget', 'other_mod:widget'),
             element('ruby_mod:odd', 'msm:unknown'),
           ],
-          assets: [{ path: 'textures/block/ruby.png', mediaType: 'image/png' }],
+          assets: [
+            { path: 'textures/block/ruby.png', mediaType: 'image/png' },
+            // A structure brought in with a Bedrock pack goes as it is (ADR 0160 D4).
+            {
+              path: 'kept/bedrock/behaviour/structures/ruby_mod/hut.mcstructure',
+              mediaType: 'application/octet-stream',
+            },
+            // A file kept for a Java pack is not the add-on's.
+            { path: 'kept/datapack/data/ruby_mod/odd.json', mediaType: 'application/json' },
+          ],
         },
       ],
       targets: ['mc-26.3'],
@@ -198,7 +207,10 @@ describe('the gatherer', () => {
     expect(request.record).toEqual(record);
     expect(request).toMatchObject({ output: 'folders', newUuids: true, version: [2, 0, 0] });
     expect(request.packPicture).toBeUndefined();
-    expect(request.assets).toEqual(['assets/ruby_mod/textures/block/ruby.png']);
+    expect(request.assets).toEqual([
+      'assets/ruby_mod/kept/bedrock/behaviour/structures/ruby_mod/hut.mcstructure',
+      'assets/ruby_mod/textures/block/ruby.png',
+    ]);
   });
 
   it('asks main for a target’s facts once, and again after a refusal', async () => {

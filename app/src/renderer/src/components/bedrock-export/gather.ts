@@ -67,8 +67,12 @@ export interface BedrockExportChoices {
 /** The default choices: one `.mcaddon`, the record's UUIDs, the next version. */
 export const DEFAULT_CHOICES: BedrockExportChoices = { output: 'mcaddon', newUuids: false };
 
-/** The project files the add-on may carry: pictures and sounds. */
-const CARRIED = /\.(png|ogg)$/;
+/**
+ * The project files the add-on may carry: pictures and sounds, and the Bedrock files kept as
+ * they are (`kept/bedrock/<pack>/<path>`, a structure brought in with a Bedrock pack, ADR 0160
+ * D4), which the assembler writes byte for byte.
+ */
+const CARRIED = /\.(png|ogg)$|^kept\/bedrock\//;
 
 /** The pack picture's place, `pack.png` at the root of a namespace's assets. */
 const PACK_PICTURE = 'pack.png';

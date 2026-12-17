@@ -10,7 +10,8 @@
  * @packageDocumentation
  */
 
-import type { ElementKindRegistry, ProjectLoader } from '@msm/core';
+import type { ElementKindRegistry, Json, ProjectLoader } from '@msm/core';
+import { projectEdition } from '@msm/core/edition';
 import { LOADERS_SETTING, projectLoaders } from '@msm/core/loaders';
 import { readTga, TgaError } from '@msm/interop';
 import type { TargetFacts } from '@msm/plugin-api';
@@ -23,7 +24,11 @@ import {
   type BringInSessionHost,
   type PackFilesRead,
 } from '../../bring-in/add-to-mod';
-import { readPlanFiles } from '../../bring-in/bedrock/bring-in-plan';
+import {
+  bedrockProjectSettings,
+  planForEdition,
+  readPlanFiles,
+} from '../../bring-in/bedrock/bring-in-plan';
 import {
   readSourceRecord,
   SOURCE_KINDS,
@@ -195,12 +200,19 @@ export async function bringItInWith(
       plugins: deps.plugins,
       source: sourceRecordOf(review, choice.credit),
       ...loadersOf(deps, review),
+      ...settingsOf(review),
       handle: review.opened.handle,
       parent: choice.parent,
       keepOriginal: choice.keepOriginal,
     },
   );
   return outcome.ok ? null : outcome.reason;
+}
+
+/** A Bedrock pack's new mod is a Bedrock project with the pack's record (ADR 0160 D4). */
+function settingsOf(review: Pick<BringInReview, 'bedrock'>): { settings?: Record<string, Json> } {
+  const settings = bedrockProjectSettings(review.bedrock);
+  return settings === undefined ? {} : { settings };
 }
 
 /** A NeoForge mod's loaders for the new mod (ADR 0159 D7), as `writeNewMod`'s input takes them. */
@@ -254,8 +266,10 @@ export async function addToModWith(
 ): Promise<string | null> {
   if (deps.host.snapshot.project === null) return 'Open a mod first.';
   const loaders = addNeoForge ? neoforgeOffer(deps, review) : null;
+  const edition = projectEdition(deps.host.snapshot.project.settings);
   await addToMod(deps.host, {
-    plan: review.plan,
+    // A Java mod keeps R-h: a Bedrock pack's files taken whole are listed, not brought in.
+    plan: review.bedrock === undefined ? review.plan : planForEdition(review.plan, edition),
     packName: reviewNameOf(review),
     read: (paths) => readReviewFiles(deps.bringIn, review, paths),
     choices,

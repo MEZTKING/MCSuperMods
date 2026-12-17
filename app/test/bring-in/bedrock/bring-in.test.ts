@@ -77,8 +77,15 @@ function listing(facts: BedrockAddonFacts): MinecraftListing {
   };
 }
 
-/** What the dialog gives the review: every kind and version, the facts and, when given, a listing. */
-async function source(withListing: MinecraftListing | null): Promise<BedrockReviewSource> {
+/**
+ * What the dialog gives the review: every kind and version, the facts and, when given, a listing.
+ * A Java mod's route (R4 with R-h) unless `edition` says otherwise: the dialog's own default is a
+ * Bedrock project (ADR 0160 D4), tested in `bedrock-project.test.ts`.
+ */
+async function source(
+  withListing: MinecraftListing | null,
+  edition: BedrockReviewSource['edition'] = 'java',
+): Promise<BedrockReviewSource> {
   const facts = await addonFacts();
   return {
     kinds: KINDS,
@@ -86,6 +93,7 @@ async function source(withListing: MinecraftListing | null): Promise<BedrockRevi
     defaultTargetId,
     loadBedrockFacts: async () => facts,
     loadListing: async () => withListing,
+    edition,
   };
 }
 

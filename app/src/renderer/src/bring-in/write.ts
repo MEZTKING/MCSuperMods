@@ -22,6 +22,7 @@ import {
   createEmptyProject,
   type Element,
   type ElementKindRegistry,
+  type Json,
   LOADERS_SETTING,
   type Project,
   type ProjectLoader,
@@ -224,6 +225,11 @@ export interface NewModInput {
    * D7, `broughtInLoaders`); absent: Fabric's, with nothing written.
    */
   readonly loaders?: readonly ProjectLoader[];
+  /**
+   * More project settings for the new mod: a Bedrock pack's edition and add-on record (ADR 0160
+   * D4, `bedrockProjectSettings`).
+   */
+  readonly settings?: Readonly<Record<string, Json>>;
   /** Clock for the elements' timestamps. */
   readonly now?: () => string;
 }
@@ -290,6 +296,7 @@ export function newModFiles(input: NewModInput): NewModFiles {
   if (input.loaders !== undefined) {
     project.settings = { ...project.settings, [LOADERS_SETTING]: [...input.loaders] };
   }
+  if (input.settings !== undefined) project.settings = { ...project.settings, ...input.settings };
 
   const notWritten: NotWritten[] = [];
   const copies: BringInPlanCopy[] = [];

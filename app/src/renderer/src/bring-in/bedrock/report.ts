@@ -2,7 +2,9 @@
  * The review's words for a Bedrock pack (ADR 0151 R4, B1260): what comes in, in groups (pictures
  * matched to Minecraft's, pictures for the mod, sounds, words by language), what is left out with
  * its reason, and a behaviour pack's parts listed. Names in words, never a path or an id: a
- * picture by its short name, a language by its name in English. Pure.
+ * picture by its short name, a language by its name in English. In a Bedrock project (ADR 0160
+ * D4, B1439) the files taken whole are one group, **Bedrock files of your own**, by part, in
+ * place of the behaviour pack's list. Pure.
  *
  * @packageDocumentation
  */
@@ -16,7 +18,8 @@ export type BedrockReportGroupId =
   | 'sounds'
   | 'words'
   | 'left-out'
-  | 'behaviour';
+  | 'behaviour'
+  | 'own';
 
 /** One line of a group. */
 export interface BedrockReportLine {
@@ -53,6 +56,8 @@ export const BEDROCK_LEFT_OUT_WORDS: Readonly<Record<BedrockLeftOutReason, strin
   'other-pack': 'It is not a resource pack, so nothing of it comes in.',
   outside: 'It is in none of the add-on’s packs.',
   refused: 'MSM could not open this pack.',
+  'own-file': 'The add-on does not take this file.',
+  'not-text': 'It is not text MCSuperMods can give back exactly as it is.',
 };
 
 /** The sentence under the pictures when Minecraft is not set up (ADR 0151 R4). */
@@ -69,6 +74,13 @@ const PICTURE_WORDS: Readonly<Record<BedrockPictureGroup, string>> = {
   mobs: 'Mob picture',
 };
 
+/** The sentence under a Bedrock project's files of your own (ADR 0160 D4, amending R-h). */
+export const BEDROCK_OWN_WORDS =
+  'They come in exactly as they are, as Bedrock files of your own, and go back out with your add-on. Added to a Java mod, they are listed and not brought in.';
+
+/** The title of a Bedrock project's files of your own. */
+export const BEDROCK_OWN_TITLE = 'Bedrock files of your own';
+
 /** A behaviour pack's parts in words, by the facts' folder keys. */
 const PART_WORDS: Readonly<Record<string, string>> = {
   blocks: 'Blocks',
@@ -81,6 +93,7 @@ const PART_WORDS: Readonly<Record<string, string>> = {
   structures: 'Structures',
   scripts: 'Scripts',
   other: 'Other files',
+  resources: 'Resource pack files',
 };
 
 /** A name's last part in words: `textures/blocks/soft_stone` to `soft stone`. */
@@ -176,7 +189,7 @@ export function bedrockReport(plan: BedrockPlan): BedrockReport {
   const notCarried = [...new Set(plan.animations.flatMap((animation) => animation.notCarried))];
   const leftOut: BedrockReportLine[] = plan.leftOut.map((line) => {
     const sentence =
-      line.reason === 'refused' && line.detail !== undefined
+      (line.reason === 'refused' || line.reason === 'own-file') && line.detail !== undefined
         ? line.detail
         : line.reason === 'own-name' && line.detail !== undefined
           ? `${count(Number(line.detail), 'line', 'lines')}: ${BEDROCK_LEFT_OUT_WORDS['own-name']}`
@@ -200,7 +213,21 @@ export function bedrockReport(plan: BedrockPlan): BedrockReport {
           : null,
     });
   }
-  if (plan.behaviour.length > 0) {
+  const bedrockProject = plan.edition === 'bedrock';
+  if (bedrockProject && plan.own.length > 0) {
+    const parts = new Map<string, number>();
+    for (const file of plan.own) parts.set(file.part, (parts.get(file.part) ?? 0) + 1);
+    groups.push({
+      id: 'own',
+      title: BEDROCK_OWN_TITLE,
+      lines: [...parts.entries()].map(([part, n]) => ({
+        name: PART_WORDS[part] ?? PART_WORDS.other ?? part,
+        detail: count(n, 'file', 'files'),
+      })),
+      note: BEDROCK_OWN_WORDS,
+    });
+  }
+  if (!bedrockProject && plan.behaviour.length > 0) {
     const parts = new Map<string, number>();
     for (const file of plan.behaviour) parts.set(file.part, (parts.get(file.part) ?? 0) + 1);
     groups.push({
@@ -220,10 +247,15 @@ export function bedrockReport(plan: BedrockPlan): BedrockReport {
   if (plan.words.length > 0) {
     coming.push(`words in ${count(plan.words.length, 'language', 'languages')}`);
   }
-  const out = plan.leftOut.length + (plan.behaviour.length > 0 ? 1 : 0);
+  if (bedrockProject && plan.own.length > 0) {
+    coming.push(count(plan.own.length, 'Bedrock file of your own', 'Bedrock files of your own'));
+  }
+  const out = plan.leftOut.length + (!bedrockProject && plan.behaviour.length > 0 ? 1 : 0);
   const summary =
     coming.length === 0
-      ? 'Nothing of this pack comes into a Java mod.'
+      ? bedrockProject
+        ? 'Nothing of this pack comes in.'
+        : 'Nothing of this pack comes into a Java mod.'
       : `${capital(listWords(coming))} ${coming.length === 1 && coming[0]?.startsWith('1 ') ? 'comes' : 'come'} in${out > 0 ? `; ${count(out, 'thing is', 'things are')} left out` : ''}.`;
   return { summary, groups };
 }

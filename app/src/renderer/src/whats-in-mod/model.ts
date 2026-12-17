@@ -439,6 +439,8 @@ const HEADINGS: Readonly<Record<string, string>> = {
   'minecraft:worldgen/template_pool': 'Building pools',
   'minecraft:worldgen/processor_list': 'Block changers',
   'minecraft:worldgen/world_preset': 'World types',
+  'msm:bedrock_file': 'Bedrock files of your own',
+  'msm:bedrock_extras': 'Bedrock extras',
 };
 
 /**
@@ -686,6 +688,9 @@ function keptWords(packPath: string, isMod: boolean): string {
   return keptReason('not-read').words;
 }
 
+/** Words for a Bedrock file kept as it is (`kept/bedrock/<pack>/<path>`, ADR 0160 D4). */
+export const KEPT_BEDROCK_WORDS = 'A Bedrock file: it goes into your add-on exactly as it is.';
+
 /** Words for a kept file MSM could make an element of (D6, or a template read when opened). */
 export const KEPT_EDITABLE_WORDS =
   'Kept as it was brought in: MCSuperMods thinks something in it is wrong, or reads it only when you make it editable.';
@@ -910,7 +915,11 @@ export function whatsInModModel(input: WhatsInModInput): WhatsInModModel {
           what: 'Kept file',
           open: [],
           asset: ref,
-          sentence: editable ? KEPT_EDITABLE_WORDS : keptWords(packPath, isMod),
+          sentence: editable
+            ? KEPT_EDITABLE_WORDS
+            : layer === 'bedrock'
+              ? KEPT_BEDROCK_WORDS
+              : keptWords(packPath, isMod),
           ...(editable ? { editable } : {}),
         });
         continue;

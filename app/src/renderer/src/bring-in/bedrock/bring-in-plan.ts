@@ -10,7 +10,13 @@
  *   with the names Bedrock gave them (B1318: `ns:a.b` for an event once `ns:a/b`);
  * - each language's words are one element of the language kind in the mod's main namespace;
  * - the pack's name and description are the pack settings, its icon the pack picture (a TGA icon
- *   turned into a PNG like the other pictures, B1353).
+ *   turned into a PNG like the other pictures, B1353);
+ * - in a Bedrock project (ADR 0160 D4, B1439; the review's default, since a new mod from a
+ *   Bedrock pack is a Bedrock project) every file taken whole is a Bedrock file of your own: its
+ *   text read here and given as an `msm:bedrock_file` element, a structure copied by the kept
+ *   route; the record read from the manifests goes into the new mod's settings
+ *   ({@link bedrockProjectSettings}), and **Add to my open mod** into a Java mod lists them and
+ *   leaves them out ({@link planForEdition}).
  *
  * Every Java place comes from the target's folders through `placePackFile`, never typed here.
  * Pure but for the injected reader.
@@ -18,22 +24,35 @@
  * @packageDocumentation
  */
 
-import type { Json, ResourceLocation } from '@msm/core';
+import { isResourceLocation, type Json, type ResourceLocation } from '@msm/core';
+import { EDITION_SETTING } from '@msm/core/edition';
+import { checkOwnFile } from '@msm/exporters/bedrock-addon';
 import {
   type BedrockLang,
+  bedrockFileText,
   bedrockPackFile,
   readBedrockFlipbooks,
   readBedrockLangBytes,
+  readBedrockManifest,
   readBedrockSoundDefinitions,
   readBedrockTextureList,
 } from '@msm/interop';
-import type { BedrockAddonFacts, ElementKind, TargetFacts } from '@msm/plugin-api';
+import type { BedrockAddonFacts, ElementKind, ProjectEdition, TargetFacts } from '@msm/plugin-api';
+import { BEDROCK_EXPORT_RECORD_SETTING } from '../../../../shared/bedrock-export';
 import type { BringInBedrock, BringInOpened, BringInPlatform } from '../../../../shared/bring-in';
 import { MINECRAFT_NAMESPACE, type MinecraftListing } from '../../minecraft-files/catalogue';
 import { namespaceFromFolderName } from '../../session/element-defaults';
 import { type PackFilesRead, readPackFiles } from '../add-to-mod';
+import { groupOfElement } from '../groups';
 import { readJsonFile } from '../lenient-json';
-import type { AssetOutcome, BringInPlan, ElementOutcome, FileOutcome, ReadPackFile } from '../map';
+import type {
+  AssetOutcome,
+  BringInPlan,
+  ElementOutcome,
+  FileOutcome,
+  LeftOutOutcome,
+  ReadPackFile,
+} from '../map';
 import {
   type BringInPlaces,
   bringInPlaces,
@@ -45,6 +64,7 @@ import type { TargetChoice } from '../versions';
 import {
   type BedrockPackRead,
   type BedrockPlan,
+  type BedrockRecordRead,
   bedrockFilesToRead,
   placeBedrockPacks,
 } from './places';
@@ -72,6 +92,7 @@ export async function readBedrockPacks(
   facts: BedrockAddonFacts,
   read: ReadPackFile,
   onRead?: () => void,
+  manifests = false,
 ): Promise<Record<string, BedrockPackRead>> {
   const out: Record<string, BedrockPackRead> = {};
   const comment = facts.reading?.langComment ?? '';
@@ -79,6 +100,30 @@ export async function readBedrockPacks(
     const parsed = readJsonFile(bytes);
     return parsed.ok ? parsed.value : null;
   };
+  // A Bedrock project's record comes from each pack's manifest (ADR 0160 D4, B1439).
+  const listed = new Set(entries.map((entry) => entry.path));
+  const manifestPaths = manifests
+    ? bedrock.packs
+        .map((pack) => `${pack.folder}${facts.paths.manifest}`)
+        .filter((path) => listed.has(path))
+    : [];
+  await Promise.all(
+    manifestPaths.map(async (path) => {
+      const folder = path.slice(0, path.length - facts.paths.manifest.length);
+      try {
+        const answer = readBedrockManifest(await read(path));
+        if (answer.ok) {
+          const into = out[folder] ?? {};
+          into.manifest = answer.manifest;
+          out[folder] = into;
+        }
+      } catch {
+        // A manifest MSM cannot read: the first export makes a new record.
+      } finally {
+        onRead?.();
+      }
+    }),
+  );
   await Promise.all(
     bedrockFilesToRead(entries, bedrock, facts).map(async (path) => {
       const folder = packFolderOf(path, bedrock);
@@ -132,6 +177,38 @@ export interface BedrockBringInInput {
   readonly target: TargetChoice;
   /** The namespace the plan placed the mod's own things in. */
   readonly namespace: string;
+  /**
+   * In a Bedrock project, the whole text of each file the plan takes as an element, by its path
+   * in what was opened ({@link readOwnTexts}); a file without one is not brought in.
+   */
+  readonly texts?: ReadonlyMap<string, string>;
+}
+
+/** The kind of a Bedrock file of your own (`@msm/plugin-bedrock`'s, ADR 0160 D4). */
+export const BEDROCK_FILE_KIND = 'msm:bedrock_file';
+
+/** The folder below a namespace's assets that the add-on's kept route reads (`kept/bedrock/`). */
+const KEPT_BEDROCK = 'kept/bedrock';
+
+/**
+ * The id of a Bedrock file of your own made from its path in its pack: lower case, its last
+ * ending off, characters a name does not take as `_`, `_2` on when another file has it.
+ */
+export function ownFileId(namespace: string, path: string, taken: Set<string>): ResourceLocation {
+  const slash = path.lastIndexOf('/');
+  const dot = path.lastIndexOf('.');
+  const bare = dot > slash + 1 ? path.slice(0, dot) : path;
+  const clean = bare
+    .toLowerCase()
+    .split('/')
+    .map((part) => part.replace(/[^a-z0-9_.-]/g, '_'))
+    .filter((part) => part !== '' && part !== '.' && part !== '..')
+    .join('/');
+  const base = clean !== '' && isResourceLocation(`${namespace}:${clean}`) ? clean : 'file';
+  let id = `${namespace}:${base}`;
+  for (let n = 2; taken.has(id); n += 1) id = `${namespace}:${base}_${n}`;
+  taken.add(id);
+  return id as ResourceLocation;
 }
 
 /** The version a Bedrock pack comes in on: the default one (a Bedrock pack names no Java version). */
@@ -335,6 +412,30 @@ export function bedrockBringInPlan(input: BedrockBringInInput): BringInPlan {
     });
   }
 
+  // In a Bedrock project, the files taken whole (ADR 0160 D4): text an element, a structure kept.
+  const ids = new Set<string>();
+  for (const own of plan.own) {
+    if (own.kept) {
+      files.push({
+        ...asset(own.from, main, `${KEPT_BEDROCK}/${own.pack}/${own.path}`, 'file', 'other'),
+        packPath: own.path,
+      });
+      continue;
+    }
+    const text = input.texts?.get(own.from);
+    if (text === undefined) continue;
+    files.push({
+      path: own.from,
+      size: sizeOf(own.from),
+      outcome: 'element',
+      kindId: BEDROCK_FILE_KIND,
+      id: ownFileId(main, own.path, ids),
+      data: { pack: own.pack, path: own.path, text },
+      packPath: own.path,
+      group: groupOfElement(BEDROCK_FILE_KIND),
+    });
+  }
+
   files.sort((a, b) => compare(a.path, b.path));
   const namespaces = new Set<string>();
   for (const outcome of files) {
@@ -356,6 +457,124 @@ export function bedrockBringInPlan(input: BedrockBringInInput): BringInPlan {
   };
 }
 
+/** The words of a file the window could not read for a Bedrock project. */
+export const BEDROCK_NOT_READ_WORDS = 'MCSuperMods could not read this file.';
+
+/**
+ * In a Bedrock project, reads the whole text of each file the plan takes as an element (ADR 0160
+ * D4): text that is UTF-8 and encodes back to the same bytes, which the add-on's own check of a
+ * file of your own passes (JSON Bedrock reads, its identifiers, its size). A file that is not
+ * such text, or that the check refuses, leaves the plan's files taken whole for its left-out
+ * lines, with the check's words. `onRead` counts the files read.
+ */
+export async function readOwnTexts(
+  plan: BedrockPlan,
+  read: ReadPackFile,
+  facts: BedrockAddonFacts,
+  onRead?: () => void,
+): Promise<Map<string, string>> {
+  const answers = await Promise.all(
+    plan.own.map(
+      async (
+        own,
+      ): Promise<
+        { text: string } | { reason: 'own-file' | 'not-text'; detail?: string } | null
+      > => {
+        if (own.kept) return null;
+        let bytes: Uint8Array;
+        try {
+          bytes = await read(own.from);
+        } catch {
+          return { reason: 'own-file', detail: BEDROCK_NOT_READ_WORDS };
+        } finally {
+          onRead?.();
+        }
+        const text = bedrockFileText(bytes);
+        if (text === null) return { reason: 'not-text' };
+        const check = checkOwnFile({ pack: own.pack, path: own.path, text }, facts);
+        return check.ok ? { text } : { reason: 'own-file', detail: check.line.words };
+      },
+    ),
+  );
+  const texts = new Map<string, string>();
+  const kept: BedrockPlan['own'] = [];
+  plan.own.forEach((own, index) => {
+    const answer = answers[index];
+    if (answer === null || answer === undefined) kept.push(own);
+    else if ('text' in answer) {
+      texts.set(own.from, answer.text);
+      kept.push(own);
+    } else {
+      plan.leftOut.push({
+        from: own.from,
+        reason: answer.reason,
+        ...(answer.detail === undefined ? {} : { detail: answer.detail }),
+      });
+    }
+  });
+  plan.own = kept;
+  return texts;
+}
+
+/** The add-on record as the project's settings value keeps it (the exporter's `recordJson`). */
+function recordJson(record: BedrockRecordRead): Json {
+  return {
+    uuids: {
+      behaviour: record.uuids.behaviour,
+      behaviourData: record.uuids.behaviourData,
+      resources: record.uuids.resources,
+      resourcesModule: record.uuids.resourcesModule,
+    },
+    version: [...record.version],
+  };
+}
+
+/**
+ * The settings of a new mod made from a Bedrock pack (ADR 0160 D4): a Bedrock project
+ * (`msm.edition`), with the add-on record read from the pack's manifests (`msm.bedrock`), so its
+ * next export replaces the packs in Bedrock; `undefined` for a pack placed for a Java mod.
+ */
+export function bedrockProjectSettings(
+  card: Pick<BedrockReviewCard, 'plan'> | undefined,
+): Record<string, Json> | undefined {
+  if (card === undefined || card.plan.edition !== 'bedrock') return undefined;
+  const record = card.plan.record;
+  return {
+    [EDITION_SETTING]: 'bedrock',
+    ...(record === null ? {} : { [BEDROCK_EXPORT_RECORD_SETTING]: recordJson(record) }),
+  };
+}
+
+/** The words of a Bedrock file of your own that a Java mod does not take (R-h). */
+export const BEDROCK_JAVA_MOD_WORDS =
+  'Bedrock’s own, so a Java mod lists it and does not bring it in. The original stays with your mod.';
+
+/**
+ * The plan for the mod it goes into (ADR 0160 D4): a Bedrock or Both mod takes every file; a
+ * Java mod keeps vetoable default R-h, each file taken whole (a Bedrock file of your own, a kept
+ * structure) left out with {@link BEDROCK_JAVA_MOD_WORDS}.
+ */
+export function planForEdition(plan: BringInPlan, edition: ProjectEdition): BringInPlan {
+  if (edition !== 'java') return plan;
+  const prefix = `${KEPT_BEDROCK}/`;
+  let changed = false;
+  const files = plan.files.map((outcome): FileOutcome => {
+    const own =
+      (outcome.outcome === 'element' && outcome.kindId === BEDROCK_FILE_KIND) ||
+      (outcome.outcome === 'asset' && outcome.assetPath.startsWith(prefix));
+    if (!own) return outcome;
+    changed = true;
+    const left: LeftOutOutcome = {
+      path: outcome.path,
+      size: outcome.size,
+      outcome: 'left-out',
+      reason: { id: 'with-the-mod', words: BEDROCK_JAVA_MOD_WORDS },
+    };
+    return left;
+  });
+  return changed ? { ...plan, files } : plan;
+}
+
 /** The sentence when a Bedrock pack cannot be read for want of the version's facts. */
 export const BEDROCK_NO_FACTS = 'This is a Bedrock pack, but MSM could not read it.';
 
@@ -372,6 +591,14 @@ export interface BedrockReviewSource {
   readonly defaultTargetId: string;
   loadBedrockFacts?(targetId: string): Promise<BedrockAddonFacts | null>;
   loadListing?(mcVersion: string): Promise<MinecraftListing | null>;
+  /**
+   * The edition of the mod it goes into (ADR 0160 D4). Absent: Bedrock, since a new mod from a
+   * Bedrock pack is a Bedrock project; **Add to my open mod** into a Java mod then leaves the
+   * files taken whole out ({@link planForEdition}).
+   */
+  readonly edition?: ProjectEdition;
+  /** Makes a UUID for a pack the record lacks (tests pass their own). */
+  readonly newUuid?: () => string;
 }
 
 /** The first pack's own name in its manifest when it is words, not a language key (`pack.name`). */
@@ -395,6 +622,8 @@ export function bedrockNameOf(opened: Pick<BringInOpened, 'bedrock' | 'name'>): 
  * A Bedrock pack's plan and card (ADR 0151 R4): it comes in on the default version; its lists and
  * words are read (`onRead` counts them), its files placed with B1260's `placeBedrockPacks` (Java's
  * pictures matched from the user's own Minecraft when it is set up) and made the dialog's plan.
+ * For a Bedrock project (the default, ADR 0160 D4) its manifests and the files taken whole are
+ * read too.
  *
  * @throws Error With {@link BEDROCK_NO_FACTS} when the version has no Bedrock facts.
  */
@@ -414,7 +643,16 @@ export async function bedrockReviewParts(
   if (bedrock === undefined || target === undefined || facts === null) {
     throw new Error(BEDROCK_NO_FACTS);
   }
-  const reads = await readBedrockPacks(opened.entries, bedrock, facts, read, onRead);
+  const edition = source.edition ?? 'bedrock';
+  const bedrockProject = edition !== 'java';
+  const reads = await readBedrockPacks(
+    opened.entries,
+    bedrock,
+    facts,
+    read,
+    onRead,
+    bedrockProject,
+  );
   const listing = await (source.loadListing?.(target.mcVersion) ?? Promise.resolve(null)).catch(
     () => null,
   );
@@ -426,7 +664,10 @@ export async function bedrockReviewParts(
     read: reads,
     namespace,
     listing,
+    edition,
+    ...(source.newUuid === undefined ? {} : { newUuid: source.newUuid }),
   });
+  const texts = bedrockProject ? await readOwnTexts(placed, read, facts, onRead) : undefined;
   const plan = bedrockBringInPlan({
     entries: opened.entries,
     bedrock,
@@ -435,6 +676,7 @@ export async function bedrockReviewParts(
     places: await bringInPlaces(source.kinds, target),
     target: bedrockTargetChoice(target.id, target.mcVersion),
     namespace,
+    ...(texts === undefined ? {} : { texts }),
   });
   return { plan, bedrock: { plan: placed, report: bedrockReport(placed) } };
 }

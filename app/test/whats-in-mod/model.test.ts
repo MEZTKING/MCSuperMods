@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BLOCK_STATE_NOTE,
   dropSentence,
+  KEPT_BEDROCK_WORDS,
   KEPT_EDITABLE_WORDS,
   type ModLine,
   recipeSentence,
@@ -198,6 +199,29 @@ describe('What this mod does: a made-up brought-in mod', () => {
       namespace: 'amber',
       path: 'kept/datapack/data/amber/recipe/odd_planks.json',
     });
+  });
+
+  it('lists a Bedrock pack’s files of your own and its kept structure (ADR 0160 D4)', () => {
+    const project = madeUpMod(defaultTarget.id);
+    const amber = project.namespaces.find((namespace) => namespace.name === 'amber');
+    amber?.elements.push(
+      el('amber:blocks/amber/amber_glass', 'msm:bedrock_file', {
+        pack: 'behaviour',
+        path: 'blocks/amber/amber_glass.json',
+        text: '{}\n',
+      }),
+    );
+    amber?.assets.push({
+      path: 'kept/bedrock/behaviour/structures/amber/hut.mcstructure',
+      mediaType: 'application/octet-stream',
+    });
+    const built = whatsInModModel({ project });
+    const own = built.adds.find((group) => group.key === 'msm:bedrock_file');
+    expect(own?.label).toBe('Bedrock files of your own');
+    expect(own?.lines.map((each) => each.name)).toEqual(['Amber glass']);
+    const hut = line(built.kept, 'hut.mcstructure');
+    expect(hut.sentence).toBe(KEPT_BEDROCK_WORDS);
+    expect(hut.editable).toBeUndefined();
   });
 
   it('credits where it came from, and sums it up in one sentence', () => {
