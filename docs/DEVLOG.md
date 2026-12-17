@@ -24472,3 +24472,23 @@ Next
 **Next**
 - Cut **1.5.41** with everything since 1.5.40 once CI is green (F20: every commit `[skip ci]`), then ask the user HANDOFF item 67 (questions, Windows checks, the server's terms).
 - Then plan ADR 0161 (the plugin and template catalogue; it needs the user's catalogue key, item 36), from 47,606 bytes of first paint, 96,439 of renderer and about 797,000 of `app.asar`. F4, F5, F6, F12 and F14 to a follow-up brief on the user's or the main session's word; reserves B1445 to B1449 on the user's word, B1445 only after the user agrees to Mojang's terms.
+
+## 2026-12-17 — orchestrator — The catalogue planned (ADR 0161)
+
+**What**
+- `docs/PLAN-catalogue.md`: the plan for [ADR 0161](adr/0161-plugin-and-template-catalogue.md), the fourth item of the user's "do all of them" list of 2026-12-15, written at the 1.5.41 release commit `726ac324`. Section 1 the goal, what was checked (C1 to C9: the plugin catalogue's app side, the e2e seam and run-time test keys, the community side, templates as code today, references and renames, the element list without a menu, archives, search, versions), the room and how the last plans spent their shares (H); 2 exit criteria E1 to E14, decisions D-a to D-l and the user's seven questions; 3 the rules and budgets; 4 waves and owners; 5 the briefs; 6 reserves; 7 notes.
+- Waves: P0 B1450 the spike (KQ1 to KQ8, with KQ9 the key in tests, KQ10 a template's editions and fit, KQ11 the index's mark, KQ12 the element list's menu, KQ13 sizes), B1451 the renderer trim (at least 120 KB), B1453 search rows for listed plugins (ADR 0137's reserve B869); P0b B1452 the fold; P1 B1454 `@msm/core/template` and B1455 the re-check of listed plugins; P2 B1456 main's My templates and the templates index, B1457 `tools/community-repo/templates/` and `community/templates/`, B1458 the renderer's template model; P3 B1459 **Save as a template…** with the element list's menu and B1460 **My templates**, Settings > **Templates**, **Open a template…** and **Share it…**; P3b B1461 **Get more** with **Plugins** and **Templates** and **See it**; G B1462 e2e `templates-path` and B1463 guide, search, palette and the AI helper; C B1464 close; K B1465 open the catalogue, only with the user's public key. Reserves B1466 to B1470.
+- ADR 0161 stays Proposed, with "as planned" lines in D1, D2, D3, D4, D5, D6, D8, D9, D10, D12 and D14, and KQ9 to KQ13 added. ROADMAP's section lists the waves; HANDOFF gains a state line, "Next" item 0 and a line in item 36 (the templates index on the same key, the pull request setting, "Template check").
+
+**Decisions**
+- The catalogue's key is the user's: everything is built and tested with `CATALOGUE_PUBLIC_KEY = ''` and keys made at run time; no agent makes the key pair or calls a test key the user's; a guard test refuses any test key in the app. Once given, the public key goes only into `CATALOGUE_PUBLIC_KEY` (`app/src/main/platform/plugin-catalogue-facts.ts`, for both indexes) and `plugins/catalogue-key.pub` (the community repository and `community/plugins/plugins/`), by B1465 after both first signatures verify. The secret is read only by the two index workflows on pushes to the default branch.
+- The opening moves from the plan's first brief (ADR 0161 D2) to its last, B1465, so nothing else waits for the key; the close records "built, not open" until then.
+- The template format, placeholders and the template index's shapes live once in `@msm/core/template`, read by main, the renderer and the community tools; core makes entries, main zips them.
+- The element list gains a menu (it has none, ADR 0137 F2), which also carries plugin `element-menu` commands.
+- Plugin API stays at 1.56.0 (plugins giving templates as data is reserve B1466); plugin index format 1 is kept, the re-check's mark an optional field or a separate signed list as the spike finds.
+- Budgets from the last plans' overruns rather than ADR 0161 D14's guesses: first paint +5,000 (D14 said +1,000), renderer +80 KB after a trim of at least 120 KB run first (D14 said +50 KB; 96,439 bytes are left and ADR 0162 still needs room), `app.asar` +120 KB (D14 said +20 KB, without the renderer's chunks), the AI prompt +250. No build was run: the room is ADR 0160's close's.
+- No runtime change, no Gradle brief, and nothing created or requested on GitHub before B1465.
+
+**Next**
+- Run wave P0 (B1450, B1451, B1453), then fold the spike and the trim (B1452) before wave P1.
+- Ask the user HANDOFF item 36 (the key pair, the secret, the public key, the two repository settings) with item 67's questions; no other question blocks the plan.
