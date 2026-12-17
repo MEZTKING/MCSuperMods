@@ -22,15 +22,36 @@
  * through the panels' fields as text, both panels show the same words, Ann lets Ben in and both
  * status bars say who they work with; Ben's Publish is refused in words, he leaves and keeps a
  * copy credited to Ann, and Ann stops sharing. The app's own link reads main's configuration,
- * which the seam `MSM_E2E_TOGETHER=1` keeps free of ICE servers. B1483 adds the whole path.
+ * which the seam `MSM_E2E_TOGETHER=1` keeps free of ICE servers.
+ *
+ * B1483 makes it the whole path (ADR 0162 D13, E12): the fixture's `together` option sets the
+ * seam, and the runners' harness takes its configuration from main too (checked to hold no ICE
+ * server). On the screens, after Ann lets Ben in: a change each way in a block model's field seen
+ * within 300 ms; a clash (Ben's incoming messages held back a moment by a gate over his data
+ * channel's listeners) with the words at Ben's field and **Put mine back**; a text hold on a new
+ * function with "Ann is writing here", let go after ten seconds; Ben's undo of his own change,
+ * then refused in words once Ann has changed the same thing; a picture Ben brings in reaching
+ * Ann's folder byte for byte; Ben's Save said as done on Ann's computer; Ann's own save by itself
+ * within a minute; **Can only look** with Ben's undo refused; Publish refused; **Keep a copy…**
+ * credited to Ann with Ben's working folder gone; **Stop sharing**.
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, type Page, test } from 'playwright/test';
 import { build, type Rolldown } from 'vite';
-import { appDir, type LaunchedApp, launchApp, newProjectInFolder, toast } from './fixtures';
+import {
+  appDir,
+  type LaunchedApp,
+  launchApp,
+  newProjectInFolder,
+  openAddDialog,
+  toast,
+  toolbarMenu,
+} from './fixtures';
+import { checkerPng } from './png';
 
 /** The link's module, built for a window as one script that sets `msmTogetherLink`. */
 async function linkScript(): Promise<string> {
@@ -191,7 +212,8 @@ globalThis.msmTogetherE2e = {
     });
     const port = new StackPort(project, 'host', new Map([['assets/demo/textures/item/ruby.png', new Uint8Array(picture)]]));
     const events = [];
-    const runner = new HostRunner({ port, name: 'Ann', hello: await hello(), save: async () => {}, ice: { stun: null } });
+    // Main's configuration for each invite: the seam MSM_E2E_TOGETHER=1 makes it one with no ICE server.
+    const runner = new HostRunner({ port, name: 'Ann', hello: await hello(), save: async () => {}, platform: window.msm.together });
     runner.on((event) => events.push(event));
     const made = await runner.invite();
     if (!made.ok) throw new Error(made.failure);
@@ -210,7 +232,6 @@ globalThis.msmTogetherE2e = {
       name: 'Ben',
       hello: await hello(),
       platform: window.msm.together,
-      ice: { stun: null },
       joinInvite: async (text, options) => {
         const joined = await joinInvite(text, options);
         if (joined.ok) side.link = pausable(joined.link);
@@ -438,11 +459,33 @@ function generatedPicture(size: number): number[] {
 test('Ben joins Ann’s mod through the runners: the files, a change each way and a clash', async () => {
   const instances: LaunchedApp[] = [];
   try {
-    const ann = await launchApp();
+    // The runners take each link's configuration from main, which the seam keeps free of ICE
+    // servers (ADR 0162 D-h, E11).
+    const ann = await launchApp({ together: true });
     instances.push(ann);
-    const ben = await launchApp();
+    const ben = await launchApp({ together: true });
     instances.push(ben);
     for (const { window } of instances) await window.evaluate(harness);
+    for (const { window } of instances) {
+      const config = await window.evaluate(async () => {
+        const platform = (
+          window as unknown as {
+            msm: {
+              together: {
+                begin(r: { role: 'host' }): Promise<{ sessionId: string }>;
+                link(r: { sessionId: string }): Promise<unknown>;
+                end(r: { sessionId: string }): Promise<void>;
+              };
+            };
+          }
+        ).msm.together;
+        const { sessionId } = await platform.begin({ role: 'host' });
+        const linked = await platform.link({ sessionId });
+        await platform.end({ sessionId });
+        return linked;
+      });
+      expect(config).toEqual({ ok: true, config: { iceServers: [], iceTransportPolicy: 'all' } });
+    }
     const picture = generatedPicture(200_000);
 
     // Ann invites, Ben joins with the code, Ann pastes the answer.
@@ -667,23 +710,131 @@ async function menu(instance: LaunchedApp, command: string): Promise<void> {
   }, command);
 }
 
-test('the screens: share, join with the codes, the words, let in, leave with a copy, stop', async () => {
+/**
+ * Ben's incoming messages, held back on demand: every data channel's message listeners in his
+ * window go through one gate, so two changes to one field meet at a known moment (a clash).
+ * Installed before he joins; nothing else of the link changes.
+ */
+const GATE = `
+  (() => {
+    const gate = { paused: false, held: [] };
+    const add = RTCDataChannel.prototype.addEventListener;
+    RTCDataChannel.prototype.addEventListener = function (type, listener, options) {
+      if (type !== 'message') return add.call(this, type, listener, options);
+      const channel = this;
+      return add.call(
+        this,
+        type,
+        (event) => {
+          if (gate.paused) gate.held.push(() => listener.call(channel, event));
+          else listener.call(channel, event);
+        },
+        options,
+      );
+    };
+    gate.resume = () => {
+      gate.paused = false;
+      for (const run of gate.held.splice(0)) run();
+    };
+    globalThis.msmE2eGate = gate;
+    return true;
+  })()
+`;
+
+const gate = (window: Page, paused: boolean) =>
+  window.evaluate((pause) => {
+    const g = (globalThis as unknown as { msmE2eGate: { paused: boolean; resume(): void } })
+      .msmE2eGate;
+    if (pause) g.paused = true;
+    else g.resume();
+  }, paused);
+
+/** The block model's texture field in the open Studio's form (a plain text field). */
+const TEXTURE_FIELD =
+  '[data-testid="schema-form"] [data-pointer="/textures/all"] input[type="text"]:not([aria-label^="Key "])';
+
+/** Every file under a folder whose text holds `words` (the mod's saved files). */
+function filesHolding(root: string, words: string): string[] {
+  const found: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== '.msm') walk(path);
+      } else if (entry.name.endsWith('.json') && readFileSync(path, 'utf8').includes(words)) {
+        found.push(path);
+      }
+    }
+  };
+  if (existsSync(root)) walk(root);
+  return found;
+}
+
+/**
+ * Types `text` into the texture field of `from` and returns how long, in milliseconds, it took
+ * to show in the field of `to`: both read on this machine's one clock, from just before the
+ * typing to the other window seeing it (its own watcher, so Playwright's polling adds nothing).
+ */
+async function seenAcross(from: Page, to: Page, text: string): Promise<number> {
+  await to.evaluate(
+    ([selector, words]) => {
+      const g = globalThis as unknown as { msmE2eSeenAt?: number | undefined };
+      g.msmE2eSeenAt = undefined;
+      const doc = (
+        globalThis as unknown as {
+          document: { querySelector(s: string): { value: string } | null };
+        }
+      ).document;
+      const tick = () => {
+        if (doc.querySelector(selector as string)?.value === words) g.msmE2eSeenAt = Date.now();
+        else setTimeout(tick, 1);
+      };
+      tick();
+    },
+    [TEXTURE_FIELD, text],
+  );
+  const field = from.locator(TEXTURE_FIELD).first();
+  const typed = await from.evaluate(() => Date.now());
+  await field.fill(text);
+  await field.press('Tab');
+  await expect(to.locator(TEXTURE_FIELD).first()).toHaveValue(text);
+  const seenAt = (await to.evaluate(
+    () => (globalThis as unknown as { msmE2eSeenAt?: number }).msmE2eSeenAt,
+  )) as number;
+  return seenAt - typed;
+}
+
+test('the whole path: share, join, change together, clash, hold, undo, a picture, save, look, keep, stop', async () => {
+  // The host's own save runs a minute after a change while together (ADR 0162 D-m), waited for here.
+  test.setTimeout(240_000);
   const instances: LaunchedApp[] = [];
-  // Main links with no ICE server at all (ADR 0162 D-h, E11).
-  const seam = process.env.MSM_E2E_TOGETHER;
-  process.env.MSM_E2E_TOGETHER = '1';
+  const temp = mkdtempSync(join(tmpdir(), 'msm-together-'));
   try {
-    const ann = await launchApp();
+    const picture = join(temp, 'ruby_ore.png');
+    writeFileSync(picture, checkerPng(16, [200, 30, 60, 255], [90, 10, 30, 255]));
+    // Main links with no ICE server at all (ADR 0162 D-h, E11): the fixture's seam.
+    const ann = await launchApp({ together: true });
     instances.push(ann);
-    const ben = await launchApp();
+    const ben = await launchApp({ together: true, pickFiles: [picture] });
     instances.push(ben);
     const a = ann.window;
     const b = ben.window;
+    await b.evaluate(GATE);
 
-    // Ann makes a mod and shares it from the toolbar's button.
+    // Ann makes a mod with a block model in it and shares it from the toolbar's button.
     await newProjectInFolder(a);
     await expect(a.getByTestId('status-mod-name')).not.toHaveText('No mod is open');
     const modName = (await a.getByTestId('status-mod-name').textContent()) ?? '';
+    await openAddDialog(a);
+    const add = a.getByTestId('new-element-dialog');
+    await add.getByTestId('template-block_model').check();
+    const ns = await add.getByTestId('new-element-namespace').inputValue();
+    await add.getByTestId('new-element-name').fill('ruby_ore');
+    await add.getByTestId('new-element-dialog-submit').click();
+    await expect(add).toBeHidden();
+    const model = `${ns}:block/ruby_ore`;
+    await expect(a.getByTestId(`element-row-${model}`)).toBeVisible();
+
     await a.getByTestId('toolbar-together').click();
     const annPanel = a.getByTestId('together-panel');
     await annPanel.getByTestId('together-name').fill('Ann');
@@ -724,6 +875,137 @@ test('the screens: share, join with the codes, the words, let in, leave with a c
     await expect(a.getByTestId('status-together')).toHaveText('Working together with Ben');
     await expect(row.getByTestId('together-guest-g1-change')).toBeChecked();
     await expect(benPanel.getByTestId('who-is-here')).toContainText('Ann');
+    await benPanel.getByTestId('together-close').click();
+    await annPanel.getByTestId('together-close').click();
+
+    // A change each way, each seen on the other screen within 300 ms (E5).
+    for (const window of [a, b]) {
+      await window.getByTestId(`element-row-${model}`).click();
+      await expect(window.locator(TEXTURE_FIELD).first()).toBeVisible({ timeout: 30_000 });
+    }
+    const annToBen = await seenAcross(a, b, `${ns}:block/from_ann`);
+    const benToAnn = await seenAcross(b, a, `${ns}:block/from_ben`);
+    console.log(
+      `B1483 changes on the screens: Ann to Ben ${annToBen} ms, Ben to Ann ${benToAnn} ms`,
+    );
+    expect(annToBen).toBeLessThan(300);
+    expect(benToAnn).toBeLessThan(300);
+
+    // A clash: Ben changes the field before Ann's change of it reaches him. Ann's is kept, Ben
+    // reads why at the field, and Put mine back sends his again on the newest version.
+    const annField = a.locator(TEXTURE_FIELD).first();
+    const benField = b.locator(TEXTURE_FIELD).first();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await gate(b, true);
+    await annField.fill(`${ns}:block/ann_at_once`);
+    await annField.press('Tab');
+    await benField.fill(`${ns}:block/ben_at_once`);
+    await benField.press('Tab');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(annField).toHaveValue(`${ns}:block/ann_at_once`);
+    await gate(b, false);
+    const benNote = b.locator('[data-pointer="/textures/all"]').getByTestId('field-note');
+    await expect(benNote).toHaveText(
+      'Ann changed this at the same moment; your change was not kept',
+    );
+    await expect(benField).toHaveValue(`${ns}:block/ann_at_once`);
+    await b
+      .locator('[data-pointer="/textures/all"]')
+      .getByRole('button', { name: 'Put mine back' })
+      .click();
+    await expect(annField).toHaveValue(`${ns}:block/ben_at_once`);
+    await expect(benField).toHaveValue(`${ns}:block/ben_at_once`);
+    await expect(benNote).toHaveCount(0);
+
+    // A text hold: Ann writes a new function; Ben reads it live with "Ann is writing here".
+    await openAddDialog(a);
+    await add.getByTestId('template-function').check();
+    await add.getByTestId('new-element-name').fill('ring');
+    await add.getByTestId('new-element-dialog-submit').click();
+    await expect(add).toBeHidden();
+    const ring = `${ns}:ring`;
+    await expect(b.getByTestId(`element-row-${ring}`)).toBeVisible();
+    await b.getByTestId(`element-row-${ring}`).click();
+    const lines = a.getByTestId('function-editor').locator('.monaco-editor .view-lines');
+    await expect(lines).toBeVisible({ timeout: 30_000 });
+    await lines.click({ position: { x: 4, y: 4 } });
+    await a.keyboard.press('ControlOrMeta+A');
+    await a.keyboard.type('say Ann rings the bell');
+    await expect(b.getByTestId('hold-banner')).toHaveText('Ann is writing here');
+    await expect(b.getByTestId('function-editor')).toContainText('say Ann rings the bell');
+    // Let go ten seconds after the last keystroke.
+    await expect(b.getByTestId('hold-banner')).toHaveCount(0, { timeout: 20_000 });
+
+    // Undo: Ben's own change undone on both copies; then refused in words once Ann has changed
+    // the same thing since.
+    for (const window of [a, b]) await window.getByTestId(`element-row-${model}`).click();
+    await benField.fill(`${ns}:block/ben_undo_me`);
+    await benField.press('Tab');
+    await expect(annField).toHaveValue(`${ns}:block/ben_undo_me`);
+    await b.getByTestId('toolbar-undo').click();
+    await expect(annField).toHaveValue(`${ns}:block/ben_at_once`);
+    await expect(benField).toHaveValue(`${ns}:block/ben_at_once`);
+    await benField.fill(`${ns}:block/ben_again`);
+    await benField.press('Tab');
+    await expect(annField).toHaveValue(`${ns}:block/ben_again`);
+    await annField.fill(`${ns}:block/ann_since`);
+    await annField.press('Tab');
+    await expect(benField).toHaveValue(`${ns}:block/ann_since`);
+    await b.getByTestId('toolbar-undo').click();
+    await b.getByTestId('toolbar-together').click();
+    await expect(benPanel.getByTestId('together-lines')).toContainText(
+      'Ann has changed this since; undo would lose their change',
+    );
+    await expect(benField).toHaveValue(`${ns}:block/ann_since`);
+    await benPanel.getByTestId('together-close').click();
+
+    // A picture Ben brings in reaches Ann's folder, byte for byte.
+    await toolbarMenu(b, 'toolbar-import-assets');
+    const importDialog = b.getByTestId('import-assets-dialog');
+    await importDialog.getByTestId('import-assets-folder-block').check();
+    await importDialog.getByTestId('import-assets-dialog-submit').click();
+    await expect(importDialog).toBeHidden();
+    const arrived = join(ann.projectDir, 'assets', ns, 'textures', 'block', 'ruby_ore.png');
+    await expect(a.getByTestId(`asset-row-${ns}:textures/block/ruby_ore.png`)).toBeVisible();
+    const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+    await expect.poll(() => existsSync(arrived)).toBe(true);
+    expect(digest(readFileSync(arrived))).toBe(digest(readFileSync(picture)));
+
+    // Ben's Save is done on Ann's computer and said so.
+    await b.getByTestId('toolbar-save').click();
+    await b.getByTestId('toolbar-together').click();
+    await expect(benPanel.getByTestId('together-saved')).toHaveText(
+      /^Saved on Ann's computer at \d\d:\d\d$/,
+    );
+    await benPanel.getByTestId('together-close').click();
+    expect(filesHolding(ann.projectDir, `${ns}:block/ann_since`)).not.toHaveLength(0);
+
+    // Ann's own save comes by itself within a minute of a change while together (D-m).
+    await annField.fill(`${ns}:block/saved_by_itself`);
+    await annField.press('Tab');
+    await expect(benField).toHaveValue(`${ns}:block/saved_by_itself`);
+    await expect
+      .poll(() => filesHolding(ann.projectDir, `${ns}:block/saved_by_itself`).length, {
+        timeout: 75_000,
+        intervals: [1_000],
+      })
+      .toBeGreaterThan(0);
+
+    // Can only look: Ann changes what Ben may do; Ben is told, and his undo is refused in words.
+    await a.getByTestId('toolbar-together').click();
+    await row.getByTestId('together-guest-g1-look').check();
+    await annPanel.getByTestId('together-close').click();
+    await b.getByTestId('toolbar-together').click();
+    await expect(benPanel.getByTestId('together-look-only')).toHaveText(
+      'You can only look at this mod.',
+    );
+    await benPanel.getByTestId('together-close').click();
+    await b.getByTestId('toolbar-undo').click();
+    await b.getByTestId('toolbar-together').click();
+    await expect(benPanel.getByTestId('together-lines')).toContainText(
+      'You can only look at this mod.',
+    );
+    await expect(annField).toHaveValue(`${ns}:block/saved_by_itself`);
 
     // Publish is the host's.
     await benPanel.getByTestId('together-close').click();
@@ -734,7 +1016,6 @@ test('the screens: share, join with the codes, the words, let in, leave with a c
     await b.getByTestId('toolbar-together').click();
     await benPanel.getByTestId('together-leave').click();
     await expect(b.getByTestId('together-ended-words')).toHaveText("You have left Ann's mod.");
-    await expect(annPanel.getByTestId('together-lines')).toContainText('Ben has left.');
     await b.getByTestId('together-keep-copy').click();
     await expect(b.getByTestId('together-ended')).toHaveCount(0, { timeout: 30_000 });
     await expect(b.getByTestId('status-mod-name')).toHaveText(modName);
@@ -743,6 +1024,10 @@ test('the screens: share, join with the codes, the words, let in, leave with a c
       settings: Record<string, unknown>;
     };
     expect(JSON.stringify(kept.settings['msm.source'])).toContain('"authors":["Ann"]');
+    expect(filesHolding(ben.projectDir, `${ns}:block/saved_by_itself`)).not.toHaveLength(0);
+    expect(
+      existsSync(join(ben.projectDir, 'assets', ns, 'textures', 'block', 'ruby_ore.png')),
+    ).toBe(true);
     const folders = () => {
       const together = join(ben.msmHome, 'together');
       return existsSync(together) ? readdirSync(together).length : 0;
@@ -750,12 +1035,13 @@ test('the screens: share, join with the codes, the words, let in, leave with a c
     await expect.poll(folders, { timeout: 10_000 }).toBe(0);
 
     // Ann stops sharing: her mod stays open, the line goes.
+    await a.getByTestId('toolbar-together').click();
+    await expect(annPanel.getByTestId('together-lines')).toContainText('Ben has left.');
     await annPanel.getByTestId('together-stop').click();
     await expect(a.getByTestId('status-together')).toHaveCount(0);
     await expect(a.getByTestId('status-mod-name')).toHaveText(modName);
   } finally {
-    if (seam === undefined) delete process.env.MSM_E2E_TOGETHER;
-    else process.env.MSM_E2E_TOGETHER = seam;
     for (const instance of instances.reverse()) await instance.close();
+    rmSync(temp, { recursive: true, force: true });
   }
 });

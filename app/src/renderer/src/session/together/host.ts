@@ -218,6 +218,8 @@ export class HostRunner {
   #next = 1;
   #own = 0;
   #stopped = false;
+  /** Whether {@link #bytes} is asking the guests' transfers (they ask it back). */
+  #lookingInGuests = false;
   #sessionId: string | null = null;
 
   constructor(options: HostOptions) {
@@ -442,10 +444,17 @@ export class HostRunner {
 
   #bytes(sha256: string): Uint8Array | undefined {
     const own = this.#port.bytes(sha256);
-    if (own !== undefined) return own;
-    for (const guest of this.#guests.values()) {
-      const held = guest.transfer.get(sha256);
-      if (held !== undefined) return held;
+    // A guest's transfer asks this lookup first: inside that ask, only the host's own bytes
+    // (B1483: else bytes nobody holds yet, a guest's new picture, asked round without end).
+    if (own !== undefined || this.#lookingInGuests) return own;
+    this.#lookingInGuests = true;
+    try {
+      for (const guest of this.#guests.values()) {
+        const held = guest.transfer.get(sha256);
+        if (held !== undefined) return held;
+      }
+    } finally {
+      this.#lookingInGuests = false;
     }
     return undefined;
   }

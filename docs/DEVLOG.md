@@ -25028,3 +25028,18 @@ Next
 - B1483: the spec's "the screens" sets `MSM_E2E_TOGETHER=1` in `process.env` around its launches; `fixtures.ts` can take it as an option. The runners can be reached from a window through the panel's controller (`hostRunner`, `guestRunner`, `holds`) if the whole path needs them.
 - B1484: the words above for the search; the palette's **Work together…**, **Join a mod…**, **Who is here** and **Stop sharing** can open the panel through `App.tsx`'s `handlers.workTogether` and `handlers.joinMod` (Stop sharing is the panel's controller's `stopSharing`).
 - Follow-ups (outside this brief): a guest who joins does not hear other guests' presence until they move (the host relays only on a change; a runner seam to send the people it knows to a new guest); a source kind for a shared mod's credit; first paint over the share by the two slot chunks (`presence/active.ts`, `holds/active.ts`).
+
+## 2026-12-17 — executor — B1483: e2e working-together-path whole
+
+**What**
+- `app/e2e/fixtures.ts`: `launchApp({ together: true })` sets the seam `MSM_E2E_TOGETHER=1` (main's `readE2eTogether` already read it); the variable is never passed on from the runner's own environment otherwise. The screens' test no longer sets it in `process.env`.
+- `app/e2e/working-together-path.spec.ts`: the runners' harness takes each link's configuration from main (no `ice: { stun: null }`), and checks on both windows that main's configuration holds no ICE server (E11). B1481's screens test becomes the whole path (E12), with two instances: the codes, the same words, **Let them in**; a change each way in a block model's field (screens: 57 to 156 ms over four runs, from before the typing to the other window's own watcher, under 300); a clash at a known moment (a gate over Ben's data channel's message listeners holds his incoming messages back) with "Ann changed this at the same moment; your change was not kept" at his field and **Put mine back**; a text hold on a new function with "Ann is writing here", let go after ten seconds; Ben's undo of his own change, then "Ann has changed this since; undo would lose their change"; a picture Ben brings in reaching Ann's folder byte for byte; Ben's Save as "Saved on Ann's computer at hh:mm"; Ann's own save by itself within the minute (D-m); **Can only look** with Ben's undo refused in words; Publish refused; **Keep a copy…** credited to Ann with his things and his working folder gone; **Stop sharing**. 102 spec files.
+- Found and fixed: a guest's new picture never reached the host. `HostRunner`'s byte lookup asked each guest's transfer, whose `get` asks that lookup first, so bytes nobody held yet went round until the stack overflowed; the host refused the change as `invalid` and the guest's rollback removed his own file. `host.ts` now asks the guests' transfers only once per lookup; a new case in `together-runners.test.ts` (red before the fix).
+
+**Decisions**
+- No new e2e hook in main: the seam was there; `e2e-hooks.ts` unchanged.
+- The host's autosave is waited for in real time (its minute is not configurable from the app), so the whole path takes about 75 s; the test's timeout is 240 s.
+- B1481's screens test is extended in place, not duplicated.
+
+**Next**
+- The close (B1485): `host.ts` and `together-runners.test.ts` were touched outside B1483's owner files for the fix above (a deviation in the report). Sizes: first paint 5,122,324 (+0), renderer +50 bytes; main and preload unchanged.

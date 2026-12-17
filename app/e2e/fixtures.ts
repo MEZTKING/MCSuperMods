@@ -98,6 +98,13 @@ export interface LaunchOptions {
    * specs written before one mode find each field; `'closed'` is what people see.
    */
   moreOptions?: 'open' | 'closed';
+  /**
+   * Working together's seam (`MSM_E2E_TOGETHER=1`, ADR 0162 D-h, E11; B1483): main gives every
+   * link a configuration with no ICE server at all, whatever Settings say, and keeps a relay's
+   * password in memory. Without it the variable is never passed on, even when the runner's
+   * environment has it.
+   */
+  together?: boolean;
 }
 
 const CLOSE_TIMEOUT_MS = 10_000;
@@ -256,7 +263,12 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
 
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined && key !== 'MSM_SMOKE' && key !== 'ELECTRON_RENDERER_URL') {
+    if (
+      value !== undefined &&
+      key !== 'MSM_SMOKE' &&
+      key !== 'ELECTRON_RENDERER_URL' &&
+      key !== 'MSM_E2E_TOGETHER'
+    ) {
       env[key] = value;
     }
   }
@@ -272,6 +284,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
   if (options.modrinth !== undefined) env.MSM_E2E_MODRINTH = options.modrinth;
   if (options.mrpackFiles !== undefined) env.MSM_E2E_MRPACK_FILES = options.mrpackFiles;
   if ((options.moreOptions ?? 'open') === 'open') env.MSM_E2E_MORE_OPTIONS = 'open';
+  if (options.together === true) env.MSM_E2E_TOGETHER = '1';
 
   const app = await _electron.launch({
     args: [appDir, '--no-sandbox', `--user-data-dir=${userData}`, ...(options.args ?? [])],

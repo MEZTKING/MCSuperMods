@@ -436,6 +436,25 @@ describe('the host and guest runners (ADR 0162, B1479)', () => {
     sameMod(host.session, guest.session);
   });
 
+  it("brings a guest's new picture to the host's folder, byte for byte (B1483)", async () => {
+    const { host, guest } = await joined();
+    const bytes = picture(99, 2048);
+    const imported = await guest.session.importAssets(
+      'demo',
+      [{ name: 'ruby.png', data: bytes }],
+      'textures/item',
+    );
+    expect(imported.rejected).toEqual([]);
+    const path = 'assets/demo/textures/item/ruby.png';
+    await until(() => guest.runner.unanswered === 0);
+    // The host writes it as the remote change's effect, a moment after ordering it.
+    for (let tries = 0; tries < 500 && !(await host.fs.exists(path)); tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 2));
+    }
+    expect(sha(await host.fs.readFile(path))).toBe(sha(bytes));
+    expect(sha(await guest.fs.readFile(path))).toBe(sha(bytes));
+  });
+
   it('refuses a guest who only looks, in their session and on the host', async () => {
     const { host, guest, guestLink } = await joined({}, 'look');
     guest.session.setElementData('demo:fn_4' as ResourceLocation, { lines: ['say ben'] });
