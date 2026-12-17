@@ -24545,3 +24545,18 @@ Next
 
 **Next**
 - B1461 adds template rows to the same layer.
+## 2026-12-17 — executor — B1451: the renderer trim
+
+**What**
+- Measured the renderer from an empty `app/out` at `491f1896` (chunk modules recorded by a throwaway build plugin, not committed): 23,816,101 bytes in 666 files, first paint 5,719,859 in 145. Modules bundled into more than one output are Monaco's and deepslate's shared between the window and their workers (each worker is its own build), and `@msm/sim` between Try it and the live views worker: none removable without changing how the workers load. The large removable bytes were data: `@msm/schemas`' MSM mcdoc symbols (574 KB as rendered, first paint), the Script API's description (74 KB, first paint), 26.4's change set (94 KB, first paint), the runtime's Java sources in the Java project generator (520 KB, lazy) and What's new's `CHANGELOG.md` (210 KB, lazy).
+- New `app/packed-data.ts` (the list, `packText`, `packedModuleSource`) and the renderer-only plugin `packLargeData` in `app/electron.vite.config.ts`: an import that resolves to a listed module is pointed at a module of the same exports holding the data deflated and in base64, unpacked synchronously when it is evaluated by new `app/src/renderer/src/packed-data.ts` (over fflate, already in the first paint). A listed module the build never meets fails the build. `app/tsconfig.node.json` lists both files.
+- Measured, from an empty `app/out` each time (renderer / first paint): none packed 23,816,101 / 5,719,859; symbols alone -462,404 / -462,802; the Script API and 26.4's change set -146,511 / -148,174; the runtime sources and the changelog -514,578 / +163 (the unpacking helper); all five 22,692,493 / 5,109,040, so **-1,123,608 bytes of renderer** (1,215,039 under the stop line) and **-610,819 of first paint** (658,128 under). `app.asar` (`dist:dir`) 35,903,595 to 34,780,255 (-1,123,340). The lazy chunks stay lazy; the first paint gains one 221-byte file (`packed-data-*.js`).
+- Tests: new `app/test/packed-data.test.ts` (6 cases: the round trip, the module's exports, refusals, the `?raw` rule, every listed file exists and packs to the same value, the import specifiers pass the first test); `pnpm --filter @msm/app test`, typecheck, lint and check-deps; e2e green on the packed build: `smoke` (What's new from the changelog), `eject-path`, `scripting-path`, `minecraft-26-4-path`, `upgrade-path`, `blocks-items-path`, `datapack-path`, `games-path`, `game-story-path`, `main-lobby-path`, `modpack-studio-path`, `vehicles-path`, `search-path`, `tryit-path` and `ui-shots` (55 shots at 1366x768, dark).
+
+**Decisions**
+- Packing rather than moving the data to main: the values and the time each module is evaluated stay as they were, so no caller changes and no screen changes; the Java project export, which runs in the window, keeps its generator. Raw deflate over base64 because fflate's synchronous inflate is already in the first paint, so no top-level await and no extra library.
+- Not done, as candidates for the fold: Monaco's TypeScript lib texts in `ts.worker` (about 300 KB, packable the same way at about 8 KB of inflate in the worker), the search keywords (89 KB, first paint) and the library's search questions (63 KB, lazy).
+- `games-path` failed twice in a row on the packed build under load and passed seven times after (four on the same packed bytes, three with only some lines packed): its check that Try it's last log line is the first-join function races the round's start ("Sky Survival: the round has started."), so a slower or faster run reads the next line. Not in this brief's files; a finding for the fold.
+
+**Next**
+- The fold (B1452) sets the shares by these numbers (D-l: more than 120 KB taken out).

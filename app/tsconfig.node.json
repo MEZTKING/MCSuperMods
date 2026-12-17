@@ -138,6 +138,8 @@
     "electron.vite.config.ts",
     "monaco-trims.ts",
     "vendored-assets.ts",
+    "packed-data.ts",
+    "src/renderer/src/packed-data.ts",
     "vitest.config.ts",
     "e2e",
     "test"

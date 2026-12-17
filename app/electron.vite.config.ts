@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
@@ -10,6 +11,14 @@ import {
   MONACO_TS_LIB_MODULE,
   MONACO_WORKERS_MODULE,
 } from './monaco-trims';
+import {
+  PACKED_DATA_MODULES,
+  PACKED_ID_PREFIX,
+  PACKED_SOURCE_HINT,
+  type PackedDataForm,
+  packedDataModule,
+  packedModuleSource,
+} from './packed-data';
 import { sharedVendoredFolder, vendoredAsset } from './vendored-assets';
 
 // The renderer CSP keeps style-src 'unsafe-inline' in production: Monaco and Radix inject
@@ -87,6 +96,61 @@ function dropVendoredDataFromRenderer(): Plugin {
         (_whole, _quote, file: string) =>
           `new URL(${JSON.stringify(`msm-vendored:${folder}/${file}`)})`,
       );
+    },
+  };
+}
+
+/**
+ * Renderer-only: packs the large data modules `packed-data.ts` lists (B1451, the renderer trim
+ * of ADR 0161's plan). An import that resolves to one of them is pointed at a module of the same
+ * exports whose data is deflated and in base64 and is unpacked when the module is evaluated
+ * (`src/renderer/src/packed-data.ts`); lazy modules stay lazy, and nothing a user sees changes.
+ * A listed module the build never meets fails it, so a renamed or moved file is noticed.
+ */
+function packLargeData(): Plugin {
+  let unpackPath = '';
+  const packed = new Set<(typeof PACKED_DATA_MODULES)[number]>();
+  return {
+    name: 'msm:pack-large-data',
+    apply: 'build',
+    enforce: 'pre',
+    configResolved(config) {
+      unpackPath = join(config.root, 'src', 'packed-data.ts');
+    },
+    async resolveId(source, importer, options) {
+      if (!PACKED_SOURCE_HINT.test(source)) return null;
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+      if (resolved === null || resolved.external) return null;
+      const at = resolved.id.indexOf('?');
+      const path = at === -1 ? resolved.id : resolved.id.slice(0, at);
+      const entry = packedDataModule(path, at === -1 ? '' : resolved.id.slice(at + 1));
+      if (entry === undefined) return null;
+      packed.add(entry);
+      return `${PACKED_ID_PREFIX}${entry.form}:${path}.js`;
+    },
+    async load(id) {
+      if (!id.startsWith(PACKED_ID_PREFIX)) return null;
+      const rest = id.slice(PACKED_ID_PREFIX.length, -'.js'.length);
+      const colon = rest.indexOf(':');
+      const form = rest.slice(0, colon) as PackedDataForm;
+      const path = rest.slice(colon + 1);
+      let exports: Record<string, unknown>;
+      if (form === 'module') {
+        exports = { ...((await import(pathToFileURL(path).href)) as Record<string, unknown>) };
+      } else {
+        const text = readFileSync(path, 'utf8');
+        exports = { default: form === 'json' ? JSON.parse(text) : text };
+      }
+      return packedModuleSource(exports, unpackPath);
+    },
+    buildEnd(error) {
+      if (error !== undefined) return;
+      const missing = PACKED_DATA_MODULES.filter((entry) => !packed.has(entry));
+      if (missing.length > 0) {
+        throw new Error(
+          `The renderer build no longer imports the packed data modules ${missing.map((entry) => entry.test.source).join(', ')}`,
+        );
+      }
     },
   };
 }
@@ -427,6 +491,7 @@ export default defineConfig({
       rolldownOptions: { treeshake: { moduleSideEffects: RENDERER_SIDE_EFFECTS } },
     },
     plugins: [
+      packLargeData(),
       dropVendoredDataFromRenderer(),
       dropUnusedMonacoContributions(),
       react(),
