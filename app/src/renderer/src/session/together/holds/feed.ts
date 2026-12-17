@@ -9,7 +9,7 @@
  * @packageDocumentation
  */
 
-import { holdsChanged, setActiveHolds } from './active';
+import { holdsChanged, setActiveHolds } from '../active';
 import { TogetherHolds, type TogetherHoldsOptions } from './store';
 
 /** What the runners and the panel call. */

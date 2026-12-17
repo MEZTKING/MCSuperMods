@@ -25043,3 +25043,26 @@ Next
 
 **Next**
 - The close (B1485): `host.ts` and `together-runners.test.ts` were touched outside B1483's owner files for the fix above (a deviation in the report). Sizes: first paint 5,122,324 (+0), renderer +50 bytes; main and preload unchanged.
+## 2026-12-17 — executor — B1484: Guide, search words, palette, changelog and the AI helper
+
+**What**
+- First paint won back first: B1480's `session/together/presence/active.ts` and B1482's `session/together/holds/active.ts` folded into one module, `session/together/active.ts` (one listener set; the importers ElementSidebar, EditorArea, RawJsonPanel, ScriptStudio, FunctionEditor, NodeEditor and both feeds updated): one chunk instead of two, −377 bytes.
+- The palette's **Work together…**, **Join a mod…**, **Who is here** and **Stop sharing** (`commands/built-in-commands.ts`, 96 commands) with their handlers in `App.tsx`: Work together while main has the service, Join a mod while not working together, Who is here while working together (opens the panel), Stop sharing on the host only. The panel now loads through a small lazy door (`components/together/door.tsx`) that makes the window's one controller and keeps it in `App.tsx`'s `togetherControl`, so the palette's Stop sharing reaches the same controller as the panel's button.
+- Guide pages `working-together.md` (open it, invite, join, the three words, who can change what, two people on one field, text one person writes, big changes, undo, saving and history, Keep a copy, what stays each person's own, finding each other: the same network, a VPN, the free address check and what it learns, a relay of your own; a dropped link, the messages, limits, the AI helper) and `working-together-check.md` (nine steps on two computers on two networks, a relay if needed, what to send); lines in the guide's README, `project-history.md` (a section, Working together) and `publish-to-modrinth.md`; the docs site's sidebar.
+- Search: the commands' words; Settings > Working together's three lines lose "co-op", "collaborate" and "multiplayer editing", which now find Work together…; 19 golden queries, all first on every configuration (work together, share my mod with a friend, edit together, collaborate, multiplayer editing, invite, join a mod, collab, work togther, stop sharing, who is here, three words, keep a copy, and B1478's six Settings queries).
+- `CHANGELOG.md` `[Unreleased]`: Working together.
+- The AI helper: the context block's "Working together: <whose> mod; others here: <names>" line while the mod is shared (`AiProjectContext.together`, filled by `ai/project-context.ts` from the session's role and the presence's people, which `ai-controller.ts` passes as `people`); the prompt's line (+213 characters, 109,247 of 110,400) quoting **Work together…** and **Join a mod…** and saying only the user invites; `TOGETHER_LABELS`; truth test `ai-prompt-truth.together.test.ts`; the pinned prompt hash in `packages/ai/test/system-prompt.test.ts` moved with a line.
+- Units: `together-door.test.tsx` (the four commands, what the palette offers, App's wiring, the door's one controller); `settings-catalogue.test.tsx`'s command count 96.
+
+**Sizes**
+- First paint 5,123,417 (from 5,122,324 after B1481: +1,093 of the 1,400 share; the plan's 5,122,592 passed by 825, under the 5,123,592 ceiling by 175). Renderer 22,930,517 (+1,701). `app.asar` 35,108,199 (+2,090).
+
+**Decisions**
+- "co-op" alone stays Play with friends' (playing together in the game, its existing words), with Work together… second; no golden query for it. The other seven of ADR 0162 D12's phrases are found first.
+- Who is here opens the panel, where the list is; Stop sharing is the controller's `stopSharing`, as the panel's button.
+
+**Findings**
+- `how do rules work` on mc-1.21.11 with an empty mod now shows Templates, starters and examples' Rules section before the Rules page: a near tie at HEAD (the page's score 0.68153 of the section's against the depth step's 0.68147) that any new guide section tips (one added section alone does). The how-to class there is 86 of 87; every other class and configuration is as before or better. A search tuning question for the close, not this brief's.
+
+**Next**
+- B1483: nothing in the spec's words moved; the palette's four commands are new doors (`command-workTogether` and the others).

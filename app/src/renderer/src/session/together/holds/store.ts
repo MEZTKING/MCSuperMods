@@ -13,7 +13,7 @@
  *   since it clashes with the whole list (D5 as planned).
  * - **Undo's words where undo was asked** ({@link TogetherHolds.sayHere}): at the focused field.
  *
- * Loaded only while the mod is shared (`feed.ts`); the editors read it through `active.ts`.
+ * Loaded only while the mod is shared (`feed.ts`); the editors read it through `../active.ts`.
  *
  * @packageDocumentation
  */

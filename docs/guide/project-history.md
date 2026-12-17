@@ -39,6 +39,10 @@ A point that fails to be made never stops a save: the status bar says once "Hist
 
 Named and published points stay until you delete them. **Delete this point**, under More options of a named point, removes it from the history; your mod does not change. Points made by themselves are never deleted by hand: they go only by the keeping rules below.
 
+## Working together
+
+While friends work on your mod with you ([Working together](working-together.md)), history is kept on your computer, the host's, as always: points made then name who changed what, for example "Ruby block changed by Ben", and the mod saves itself a minute after a change so everyone's work is in a point. A guest has no history of the shared mod; **Go back to this point** by the host is a big change everyone sees.
+
 ## The timeline
 
 Points are listed newest first, under **Today**, **Yesterday** or the date, each with its time in your computer's format, its words (a named point's name over its words), its mark and what the mod held:
@@ -151,4 +155,5 @@ The AI helper knows the timeline and can point you to **History…** and **Save 
 - [Moving to a newer Minecraft](targets.md): moving your mod between versions, with its own kept copy.
 - [The AI helper](ai-helper.md): its changes, Undo and Put back.
 - [Publish to Modrinth](publish-to-modrinth.md): **Fill it in for me** drafts the changelog from this history.
+- [Working together](working-together.md): points that name who changed what.
 - [Live views of your data](live-views.md): what each thing's preview shows.

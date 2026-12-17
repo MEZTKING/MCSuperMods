@@ -261,6 +261,17 @@ export const LOADER_LABELS = Object.freeze({
   playOn: 'Play on NeoForge',
 } as const);
 
+/**
+ * Working together (ADR 0162 D1, D12; B1484): the File menu's doors (`main/menu.ts`) and the
+ * palette's titles (`commands/built-in-commands.ts`). The context's "Working together:" line says
+ * whether the mod is shared and with whom; the helper has no tool that invites, lets in or sends
+ * out anyone, and points to the panel.
+ */
+export const TOGETHER_LABELS = Object.freeze({
+  door: 'Work together…',
+  join: 'Join a mod…',
+} as const);
+
 const M = APP_MAP_LABELS;
 const C = COPY_A_BUILDING_LABELS;
 const W = CHANGE_MINECRAFT_LABELS;
@@ -271,6 +282,7 @@ const P = PUBLISH_LABELS;
 const H = HISTORY_LABELS;
 const F = PERFORMANCE_LABELS;
 const L = LOADER_LABELS;
+const T = TOGETHER_LABELS;
 
 export const APP_MAP = `- The app, by its labels. The toolbar: ${quoted(M.toolbar)}; "More" holds ${quoted(M.toolbarMore)}, and the menu bar the same ("${M.exportJar}" makes the jar). A thing's last part, "${M.whereItGoes}", holds what uses it and, under "${M.moreOptions}", "${M.editAsRawText}". Home's "${M.makeSomething}" tiles open the Creator or a maker: ${quoted(APP_MAP_TILES)}; then "${M.myThings}", a card per thing with ${quoted(M.thingMenu)} (the first for Creator sets). An empty mod shows "${M.showcase}", clips with ${quoted(M.showcaseButtons)}, then under "${M.showShowcase}". Problems: "${M.thingsToFix}" ("${M.nothingToFix}" when none) with ${quoted(M.thingsToFixButtons)}; the right-hand tabs ${quoted(M.dockTabs)}, and an open thing's header has ${quoted(M.elementHeader)}. "Play" saves, builds and starts Minecraft in a test world (its menu: ${quoted(M.playMenu)}); "Reload" sends changes to the running game, saying when a restart is needed. "Share my mod" saves one file for friends' mods folders, with Fabric API. Picture fields have "${M.draw}", Blockloom's drawing, and "${M.makeWithAi}", using Settings' "${M.aiPictures}" (${M.aiPictureService} by default, own key and cost; until then "${M.setUpAiPictures}"); you cannot make AI pictures. note_missing_feature's notes are in Help, "${M.wishlist}".
 - "${L.question}" (New project, Pack settings): Fabric, NeoForge or both. A NeoForge jar carries all a Fabric mod jar does; "${M.exportJar}" makes one per loader, Play runs the first, "${L.playOn}" (Play menu) the other. The Java project is Fabric only.
@@ -283,7 +295,8 @@ export const APP_MAP = `- The app, by its labels. The toolbar: ${quoted(M.toolba
 - "${J.modpack}" (File or the Modpack Studio) reads a Modrinth .mrpack: "${J.review}" shows its mods, files and packs first; Find online's "${J.chip}" opens one there. On "${I.page}", "${J.copy}" writes the mod's jar with its add-on, "${J.putIn}" swaps it into a game, "${J.putBack}" undoes that. Only the user brings in or moves a jar: point there.
 - "${P.door}" (File, Export) puts the mod on Modrinth with the token in Settings, "${P.settings}", asks "${P.aiQuestion}" and sends on "${P.publish}". Only the user publishes: point there; never ask for or read the token.
 - "${H.door}" (File) shows the mod's past points: "${H.save}", "${H.compare}", "${H.goBack}"; "${H.before}" is a point made before your changes go in. Only the user goes back: point there; never go back yourself.
-- "${F.door}" finds heavy functions; performance_check reads it. Levels are estimates, never milliseconds; "${F.run}", "${F.fix}" and "${F.measure}" are the user's.`;
+- "${F.door}" finds heavy functions; performance_check reads it. Levels are estimates, never milliseconds; "${F.run}", "${F.fix}" and "${F.measure}" are the user's.
+- "${T.door}" (File) shares the mod live with friends who use "${T.join}" (context's Working together line); everyone's changes reach everyone. Only the user invites or lets people in: never invite anyone.`;
 
 /** The Copy a building paragraph of {@link APP_MAP} (ADR 0145 A12: at most 450 characters). */
 export const APP_MAP_COPY_A_BUILDING_MAX = 450;

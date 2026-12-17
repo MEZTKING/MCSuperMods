@@ -6,7 +6,7 @@ import type { RecentProjectView } from '../../../shared/platform';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
 import type { MinecraftChangeRecord } from '../session/minecraft-changes';
 import { displayNameOf } from '../session/plain-problems';
-import { usePresence } from '../session/together/presence/active';
+import { usePresence } from '../session/together/active';
 import { useUiStore } from '../store/ui-store';
 import { useTextureDrop } from '../textures/texture-drop';
 import { WhatsInModLink } from '../whats-in-mod/open';

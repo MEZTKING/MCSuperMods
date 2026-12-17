@@ -6,7 +6,7 @@ import {
   stableStringify,
 } from '@msm/core';
 import { lazy, Suspense, useId, useState } from 'react';
-import { HoldLine, useTextHold } from '../session/together/holds/active';
+import { HoldLine, useTextHold } from '../session/together/active';
 import { type JsonErrorLocation, locateJsonError } from './json-editor/json-error';
 import { TextareaJsonEditor } from './json-editor/TextareaJsonEditor';
 import type { JsonEditorProps } from './json-editor/types';

@@ -62,6 +62,11 @@ export const BUILT_IN_COMMAND_IDS = [
   // Publish to Modrinth (ADR 0152 D1, D2, D16; B1265): the dialog and Settings > Modrinth.
   'publishToModrinth',
   'modrinthToken',
+  // Working together (ADR 0162 D1, D12; B1481 built the panel, B1484 put it in the palette).
+  'workTogether',
+  'joinMod',
+  'whoIsHere',
+  'stopSharing',
   'exportMap',
   'testInMinecraft',
   'renameElement',
@@ -450,6 +455,28 @@ export const BUILT_IN_COMMANDS: Readonly<
       'modrinth login',
       'modrinth account',
     ],
+  },
+  // Working together (B1484; ADR 0162 D12's words); the golden queries are in
+  // `app/test/search/golden-queries.json`.
+  workTogether: {
+    title: 'Work together…',
+    sentence: 'Make it with friends, each changing it on their own computer.',
+    words: ['share with a friend', 'edit together', 'collaborate', 'multiplayer', 'invite'],
+  },
+  joinMod: {
+    title: 'Join a mod…',
+    sentence: "Join a friend's mod with the code they sent you.",
+    words: ['invite code', 'join a friend'],
+  },
+  whoIsHere: {
+    title: 'Who is here',
+    sentence: 'Everyone working on the mod with you and what each has open.',
+    words: ['people here'],
+  },
+  stopSharing: {
+    title: 'Stop sharing',
+    sentence: 'Stop working together; the mod stays on this computer.',
+    words: ['stop working together'],
   },
   exportMap: {
     title: 'Export as a map…',

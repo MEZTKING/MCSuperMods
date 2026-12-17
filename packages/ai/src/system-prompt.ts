@@ -39,6 +39,18 @@ export interface AiProjectContext {
    * Absent (or `java`) for a Java mod, whose context is unchanged.
    */
   edition?: 'java' | 'bedrock' | 'both';
+  /**
+   * Working together (ADR 0162 D12; B1484), while the mod is shared: whether the user shares it
+   * (`host`) or joined someone's (`guest`), the host's shown name for a guest, and the others' names.
+   * Absent while the mod is not shared, whose context is unchanged.
+   */
+  together?: { role: 'host' | 'guest'; host?: string | undefined; others: string[] };
+}
+
+/** The context's line while the mod is shared: "Working together: …" (ADR 0162 D12). */
+function togetherLine({ role, host, others }: NonNullable<AiProjectContext['together']>): string {
+  const whose = role === 'host' ? "the user's" : `${host ?? 'the host'}'s`;
+  return `Working together: ${whose} mod; others here: ${others.join(', ') || 'none'}`;
 }
 
 /** Renders the project context as the text block that opens a run's user message. */
@@ -51,6 +63,7 @@ export function projectContextBlock(context: AiProjectContext): string {
     `Target: ${context.targetId} (Minecraft ${context.mcVersion})`,
     ...(context.edition && context.edition !== 'java' ? [`Made for: ${context.edition}`] : []),
     ...(context.modName === undefined ? [] : [`Mod: ${context.modName}`]),
+    ...(context.together === undefined ? [] : [togetherLine(context.together)]),
     ...(context.open === undefined
       ? []
       : [`Open: ${context.open.name} (${context.open.id}, ${context.open.kind})`]),

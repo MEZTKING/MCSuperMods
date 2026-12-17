@@ -1116,7 +1116,10 @@ describe('the prompt in topic files (B681)', () => {
   // says templates others share are found with find_template over Get more's "Templates", named
   // with "See it", and only the user adds one (108,916 to 109,034 characters); the budget
   // unchanged.
-  const PINNED = '9beb50547246348d2f0c3e4f7fca23a64940fdcadf287ad25c190b84120f59f3';
+  // B1484 (working together, ADR 0162 D12) moved it: the app map's last line names "Work
+  // together…" and "Join a mod…" with the context's Working together line and says only the user
+  // invites (109,034 to 109,247 characters); the budget unchanged.
+  const PINNED = '861a3b8f2d4053f34a64a5394b538973467b704bd4780862dcb952db2d73ec9c';
 
   it.each(['chat', 'build'] as const)('the %s run gets the pinned text', (mode) => {
     const hash = createHash('sha256').update(systemPrompt(mode)).digest('hex');

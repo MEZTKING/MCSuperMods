@@ -199,6 +199,7 @@ import { modKey, SearchDoorField, Toolbar, type ToolbarPluginExport } from './co
 import type { OpenTemplateStart } from './components/templates/open';
 import { NewTextureDialog } from './components/texture-editor/NewTextureDialog';
 import { TextureEditorDialog } from './components/texture-editor/TextureEditorDialog';
+import type { TogetherController } from './components/together/controller';
 import { UpdateBanner, updateCheckMessage } from './components/UpdateBanner';
 import { UsagesDialog } from './components/UsagesDialog';
 import { DialogContent, DialogRoot } from './components/ui/DialogContent';
@@ -417,8 +418,9 @@ const loadPerf = () => import('./session/perf-doors');
 const PerfPage = lazy(() => loadPerf().then((module) => ({ default: module.PerfPageDoor })));
 // Project history's timeline (ADR 0153 D5; B1278), a lazy view over the editor area.
 const HistoryView = lazy(() => import('./components/history/HistoryView'));
-// Working together's panel (ADR 0162 D1, D3; B1481): kept mounted while sharing or joined.
-const TogetherPanel = lazy(() => import('./components/together/TogetherPanel'));
+// Working together's panel (ADR 0162 D1, D3; B1481): kept mounted while sharing or joined; its
+// controller is kept in `togetherControl` for the palette's Stop sharing (B1484).
+const TogetherPanel = lazy(() => import('./components/together/door'));
 /** A game type's name when the open mod has no game yet (B735). */
 const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
@@ -1036,6 +1038,7 @@ export function App({
   const [recentPickerOpen, setRecentPickerOpen] = useState(false);
   const [together, setTogether] = useState<{ open: boolean; start: 'share' | 'join' } | null>(null);
   const [togetherLine, setTogetherLine] = useState<string | null>(null);
+  const togetherControl = useRef<TogetherController>(undefined);
   const deduper = useRef(createCommandDeduper()).current;
 
   useEffect(() => {
@@ -3805,6 +3808,12 @@ export function App({
     publishToModrinth: publishToModrinth === undefined ? null : () => publishToModrinth(),
     modrinthToken:
       bridge.publish === undefined ? null : () => openSettings(undefined, 'modrinth-token'),
+    // Working together (ADR 0162 D1, D12; B1484): the File menu's doors, then the open panel.
+    workTogether: bridge.together ? handlers.workTogether : null,
+    joinMod: bridge.together && togetherLine === null ? handlers.joinMod : null,
+    whoIsHere: togetherLine === null ? null : () => setTogether({ open: true, start: 'share' }),
+    stopSharing:
+      session.together?.role === 'host' ? () => void togetherControl.current?.stopSharing() : null,
     exportMap: project === null || bridge.maps === undefined ? null : handlers.exportMap,
     testInMinecraft: fabricJarReason === null ? testInMinecraft : null,
     renameElement: selected === null ? null : renameSelected,
@@ -5884,6 +5893,7 @@ export function App({
               {together && bridge.together && (
                 <Suspense fallback={null}>
                   <TogetherPanel
+                    made={togetherControl}
                     session={session}
                     bridge={bridge}
                     open={together.open}

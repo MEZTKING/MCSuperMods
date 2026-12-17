@@ -50,6 +50,7 @@ import {
   type ApplyChangesetResult,
   type ProjectSession,
 } from '../../session/project-session';
+import { activePresence } from '../../session/together/active';
 import {
   type AiAppliedStep,
   type AiConversation,
@@ -493,9 +494,12 @@ export class AiController {
     const plugins = new Map(pluginTools.map((tool) => [tool.name, tool.pluginName]));
     // Registered before `start`, whose first events may arrive before it resolves.
     this.#runs.set(runId, { root, abort: new AbortController(), execute, plugins });
+    // Working together's others (ADR 0162 D12; B1484), while the mod is shared.
+    const people = activePresence()?.people();
     const projectBlock = projectContextBlock(
       projectContextOf(this.#session, started.changeset, {
         openId: useUiStore.getState().selectedId,
+        ...(people && { people }),
       }),
     );
     try {

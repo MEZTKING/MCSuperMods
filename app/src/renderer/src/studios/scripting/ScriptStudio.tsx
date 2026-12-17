@@ -27,7 +27,7 @@ import type {
 } from '../../components/script-editor/types';
 import { InMore } from '../../components/ui/MoreOptions';
 import { displayNameOf, wordsOfId } from '../../session/plain-problems';
-import { HoldLine, useTextHold } from '../../session/together/holds/active';
+import { HoldLine, useTextHold } from '../../session/together/active';
 import type { StudioProps } from '../types';
 import { useScriptStudioHost } from './host';
 import { scriptLinesOf, summariseScript } from './script-model';

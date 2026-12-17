@@ -496,8 +496,8 @@ describe('built-in command words (B662)', () => {
     // 85 with History, Save a point and Compare with a point (B1278); 86 with Make a changed
     // copy for my game (B1258); 87 with Bring in a modpack… (B1343); 88 with New project for
     // Bedrock… (B1427); 92 with Save as a template…, Open a template…, My templates and Get more
-    // templates… (B1463).
-    expect(BUILT_IN_COMMAND_IDS).toHaveLength(92);
+    // templates… (B1463); 96 with Work together…, Join a mod…, Who is here and Stop sharing (B1484).
+    expect(BUILT_IN_COMMAND_IDS).toHaveLength(96);
     for (const id of BUILT_IN_COMMAND_IDS) {
       const command = BUILT_IN_COMMANDS[id];
       expect(command.sentence, id).toMatch(/^[A-Z].*\.$/);

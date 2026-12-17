@@ -6,7 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.42.
+Working together: work on one mod with friends, each on their own computer, and see each other's changes as they are made. The mod stays on the computer of the person who shares it; the two computers talk to each other directly, with no account and no server of MCSuperMods' own.
+
+### Added
+
+- **Work together…** (File, the toolbar's **Work together** button, the palette and search): **Invite someone** makes an invite code to send to a friend however you already talk; it works once and for 30 minutes. Your friend's answer code goes into **Their answer code**, and once the two computers have connected both screens show the same three words, so you can check that nobody changed a code on the way, before **Let them in** or **No**.
+- **Join a mod…** (File, the palette and search): paste the invite code, send back your answer code, check the three words and the mod opens as your friend has it. Your copy is deleted when you leave, unless you choose **Keep a copy…**, which saves it as a new mod of your own with the host credited in Pack settings.
+- While you work together: each person's coloured initial beside what they have open, at the head of the Studio and at the field they are editing, and the **Who is here** list; the status bar's "Working together with Ann and Ben"; **Can change things** or **Can only look** and **Send them out** for each guest; **Stop sharing** and **Leave**.
+- Two people on one field at the same moment: the first change is kept and the other sees "Ann changed this at the same moment; your change was not kept" with **Put mine back**. Functions, scripts and the raw text view are written by one person at a time, with "Ann is writing here" for the others. A guest's big change (a rename with references, a version move, going back in history, the AI helper's changes) waits for the host's **Allow**.
+- Undo takes back your own last change, and says so when someone has changed the same thing since. The host saves (and, while anyone is joined, a minute after a change); a guest's Save says "Saved on Ann's computer at 14:02"; history points name who changed what. Pictures and sounds a guest makes reach the host's mod folder.
+- A dropped link is tried again by itself for five minutes, with **Try again**, without new codes.
+- **Settings → Working together**: your name for others, **Finding each other** (a free address check run by Cloudflare, which sees each computer's public address and nothing of your mod, or **None**) and **A relay of your own** for networks that cannot reach each other, its password kept encrypted on your computer.
+- **Search** finds the new doors by "work together", "share my mod with a friend", "edit together", "collaborate", "multiplayer editing", "invite", "join a mod" and "co-op".
+- **The guide** has two pages, Working together and Checking working together, with lines in Project history and Publish to Modrinth.
+- **The AI helper** knows whether your mod is shared and with whom; it never invites anyone.
+
+### Changed
+
+- **Publish to Modrinth…** is the host's while a mod is shared: a guest sees "Only the person who shares the mod can publish it."
 
 ## [1.5.42] - 2026-12-17
 

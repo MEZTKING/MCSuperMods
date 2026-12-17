@@ -458,7 +458,7 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     title: 'Your name for others',
     sentence: 'Choose the name the people you work on a mod with see beside your changes.',
     section: 'Working together',
-    words: ['working together', 'my name', 'display name', 'nickname', 'co-op', 'collaborate'],
+    words: ['working together', 'my name', 'display name', 'nickname'],
   },
   {
     id: 'together-finding',
@@ -474,7 +474,6 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
       'cloudflare',
       'connection',
       'internet',
-      'collaborate',
     ],
   },
   {
@@ -491,8 +490,6 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
       'only through my relay',
       'relay password',
       'cannot connect',
-      'collaborate',
-      'multiplayer editing',
     ],
   },
 ];

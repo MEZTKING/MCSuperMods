@@ -5,12 +5,12 @@
  * only this file's types; the panel (B1481) makes the feed with {@link createPresenceFeed} when
  * the mod is shared and closes it when sharing stops.
  *
- * Dependency-light: the store (`store.ts`) and the slot the marks read (`active.ts`).
+ * Dependency-light: the store (`store.ts`) and the slot the marks read (`../active.ts`).
  *
  * @packageDocumentation
  */
 
-import { setActivePresence } from './active';
+import { setActivePresence } from '../active';
 import { PresenceStore, type PresenceStoreOptions } from './store';
 
 /** What the runners call: the presence of other people in, this person's presence out. */

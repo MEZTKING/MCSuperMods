@@ -10,7 +10,7 @@ import { ScrollArea } from 'radix-ui';
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import type { BedrockNotesSession } from '../bedrock-project/notes';
 import { displayNameOf } from '../session/plain-problems';
-import { usePresence } from '../session/together/presence/active';
+import { usePresence } from '../session/together/active';
 import { useUiStore } from '../store/ui-store';
 import { plainNotes } from '../studios/plain-things';
 import { Section } from '../studios/worldgen/parts';

@@ -10,6 +10,8 @@ Nothing is sent to Modrinth until you press a button that says what it sends. Be
 - **Save the mod as a file** (the Fabric mod jar's dialog): "Or put it on Modrinth for players to find." with **Publish to Modrinth…**
 - The palette or search (Ctrl+K): type "publish my mod", "upload to modrinth", "share my mod online" or "new version on modrinth".
 
+While you work on a mod together ([Working together](working-together.md)), only the person who shares it publishes it: a guest's **Publish to Modrinth…** says "Only the person who shares the mod can publish it."
+
 A mod must be open. The dialog has seven steps, **Where**, **What**, **Page**, **Pictures**, **Version**, **Check** and **What will be sent**, shown as tabs you can go back and forth between; **Done** follows a publish.
 
 ## Your Modrinth token

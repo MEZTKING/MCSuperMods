@@ -34,7 +34,7 @@ import { useDebouncedLines } from '../components/function-editor/use-debounced-l
 import { useLineMarks } from '../components/function-editor/use-line-marks';
 import { monacoDisabled } from '../components/RawJsonPanel';
 import type { ChangeOptions } from '../forms';
-import { HoldLine, useTextHold } from '../session/together/holds/active';
+import { HoldLine, useTextHold } from '../session/together/active';
 
 export type {
   CompleteFunction,

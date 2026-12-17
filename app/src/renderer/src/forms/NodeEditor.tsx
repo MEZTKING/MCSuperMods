@@ -9,7 +9,7 @@ import { type ReactNode, useId, useState } from 'react';
 import { iconButtonClass } from '../components/ui/Button';
 import { MoreOptions, usePlain } from '../components/ui/MoreOptions';
 import { Tip } from '../components/ui/Tip';
-import { NoteLine, useFieldNote } from '../session/together/holds/active';
+import { NoteLine, useFieldNote } from '../session/together/active';
 import { type FormProblem, useForm, useProblems } from './context';
 import { plainHelp, plainTypeLabel, valueWords } from './field-words';
 import { JsonFallback } from './JsonFallback';

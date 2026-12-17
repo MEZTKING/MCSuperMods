@@ -5435,6 +5435,153 @@
       "mode": "easy",
       "expect": "guide:templates#the-element-list-s-menu",
       "notes": "B1463 (ADR 0161 D13): the element list's menu: Open, Rename…, Duplicate, Save as a template… and Remove."
+    },
+    {
+      "q": "work together",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:workTogether",
+      "same": ["guide:working-together#working-together"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "share my mod with a friend",
+      "class": "plain",
+      "mode": "very-easy",
+      "expect": "command:workTogether",
+      "same": ["guide:working-together#working-together"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "edit together",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:workTogether",
+      "same": ["guide:working-together#working-together"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "collaborate",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:workTogether",
+      "same": ["guide:working-together#working-together"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "multiplayer editing",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:workTogether",
+      "same": ["guide:working-together#working-together"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "invite",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:working-together#invite-someone",
+      "same": ["command:workTogether"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "join a mod",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:joinMod",
+      "same": ["guide:working-together#join-a-mod"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "collab",
+      "class": "slang",
+      "mode": "very-easy",
+      "expect": "command:workTogether",
+      "same": ["guide:working-together#working-together"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "work togther",
+      "class": "misspelt",
+      "mode": "easy",
+      "expect": "command:workTogether",
+      "same": ["guide:working-together#working-together"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "stop sharing",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:stopSharing",
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "who is here",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:whoIsHere",
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "three words",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:working-together#the-three-words",
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "keep a copy",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:working-together#keep-a-copy",
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "your name for others",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:together-name",
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "stun server",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:together-finding",
+      "same": ["guide:working-together#over-the-internet"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "finding each other",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:together-finding",
+      "same": ["guide:working-together#finding-each-other"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "turn server",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:together-relay",
+      "same": ["guide:working-together#a-relay-of-your-own"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "relay password",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:together-relay",
+      "same": ["guide:working-together#a-relay-of-your-own"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "only through my relay",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "setting:together-relay",
+      "same": ["guide:working-together#a-relay-of-your-own"],
+      "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
     }
   ]
 }
