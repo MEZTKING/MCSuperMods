@@ -68,7 +68,9 @@
  *   `platform/bedrock-dev-lazy.ts`.
  *
  * - `MSM_E2E_TOGETHER=1` (B1475, only in e2e mode): working together links with no ICE servers
- *   and keeps the relay's password in memory ({@link readE2eTogether}).
+ *   and keeps the relay's password in memory ({@link readE2eTogether}). With it,
+ *   `MSM_E2E_TOGETHER_AUTOSAVE_MS` (B1497) shortens the host's autosave after a change from a
+ *   minute to that many milliseconds, 1,000 to 60,000 ({@link readE2eTogetherAutosaveMs}).
  *
  * Combine with `MSM_HOME` (see `platform/settings.ts`) so settings and the asset cache live
  * in a temporary folder. The hooks are inert unless `MSM_E2E_PROJECT_DIR` is set.
@@ -407,4 +409,19 @@ export function e2eOpenExternal(
  */
 export function readE2eTogether(env: Readonly<Record<string, string | undefined>>): boolean {
   return env.MSM_E2E_TOGETHER === '1' && readE2eHooks(env) !== null;
+}
+
+/**
+ * The e2e seam's autosave time for working together (ADR 0163 D8, ADR 0162 F8; B1497): the whole
+ * milliseconds of `MSM_E2E_TOGETHER_AUTOSAVE_MS`, 1,000 to 60,000, when {@link readE2eTogether}
+ * holds; `undefined` otherwise, so people's sessions keep the minute (`AUTOSAVE_MS`).
+ */
+export function readE2eTogetherAutosaveMs(
+  env: Readonly<Record<string, string | undefined>>,
+): number | undefined {
+  if (!readE2eTogether(env)) return undefined;
+  const text = env.MSM_E2E_TOGETHER_AUTOSAVE_MS;
+  if (text === undefined || !/^\d{1,5}$/.test(text)) return undefined;
+  const ms = Number(text);
+  return ms >= 1_000 && ms <= 60_000 ? ms : undefined;
 }

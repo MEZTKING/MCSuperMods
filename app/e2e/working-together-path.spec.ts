@@ -200,6 +200,18 @@ function pausable(link) {
 
 const hello = async () => ({ app: (await window.msm.app.info()).version, targets: ['mc-26.4'], plugins: [] });
 
+/** Presence as the runners hand it over: what arrived, and this window's own to send (B1497). */
+const presenceOf = (side) => {
+  side.presence = [];
+  return {
+    presence: { receive: (from, message) => side.presence.push([from, message]), left() {} },
+    onLocalPresence: (send) => {
+      side.sendPresence = send;
+      return () => {};
+    },
+  };
+};
+
 globalThis.msmTogetherE2e = {
   async host(picture) {
     const project = createEmptyProject('Together', { targets: ['mc-26.4'] });
@@ -212,12 +224,19 @@ globalThis.msmTogetherE2e = {
     });
     const port = new StackPort(project, 'host', new Map([['assets/demo/textures/item/ruby.png', new Uint8Array(picture)]]));
     const events = [];
+    const side = { port, events };
     // Main's configuration for each invite: the seam MSM_E2E_TOGETHER=1 makes it one with no ICE server.
-    const runner = new HostRunner({ port, name: 'Ann', hello: await hello(), save: async () => {}, platform: window.msm.together });
+    const runner = new HostRunner({ port, name: 'Ann', hello: await hello(), save: async () => {}, platform: window.msm.together, ...presenceOf(side) });
     runner.on((event) => events.push(event));
-    const made = await runner.invite();
+    side.runner = runner;
+    this.side = side;
+    return this.again();
+  },
+  /** Another invite from the same host (B1497: a third person joins). */
+  async again() {
+    const made = await this.side.runner.invite();
     if (!made.ok) throw new Error(made.failure);
-    this.side = { port, runner, events, invite: made.invite };
+    this.side.invite = made.invite;
     return made.invite.code;
   },
   async answer(code) {
@@ -225,11 +244,12 @@ globalThis.msmTogetherE2e = {
     if (!answered.ok) throw new Error(answered.failure);
     return answered.guest.id;
   },
-  async guest(code) {
+  async guest(code, name = 'Ben') {
     const events = [];
     const side = { events, port: null, link: null };
     const runner = new GuestRunner({
-      name: 'Ben',
+      name,
+      ...presenceOf(side),
       hello: await hello(),
       platform: window.msm.together,
       joinInvite: async (text, options) => {
@@ -326,6 +346,8 @@ async function seen(window: Page): Promise<Seen> {
 
 let script = '';
 let harness = '';
+/** The host's autosave through the e2e seam `MSM_E2E_TOGETHER_AUTOSAVE_MS` (B1497). */
+const AUTOSAVE_SEAM_MS = 5_000;
 
 test.beforeAll(async () => {
   script = await linkScript();
@@ -522,6 +544,8 @@ test('Ben joins Ann’s mod through the runners: the files, a change each way an
       };
       port: { edit(id: string, text: string): number; text(id: string): string } | null;
       link?: { pause(): void; resume(): void };
+      presence: [string, unknown][];
+      sendPresence?: (message: unknown) => void;
     };
     const read = (window: Page, what: string) =>
       window.evaluate((expression) => {
@@ -621,13 +645,69 @@ test('Ben joins Ann’s mod through the runners: the files, a change each way an
     await expect.poll(() => read(ben.window, "side.port.text('demo:one')")).toBe('say Ann again');
     await expect.poll(() => read(ben.window, 'side.runner.unanswered')).toBe(0);
 
+    // A third person (B1497, ADR 0162 F4): Ben has a function open and stays still; Cleo, let in
+    // after him, sees where he is at once, with nobody moving.
+    const open = { ns: 'demo', id: 'demo:two', kind: 'minecraft:function' };
+    await ben.window.evaluate((element) => {
+      (
+        globalThis as unknown as { msmTogetherE2e: { side: Side } }
+      ).msmTogetherE2e.side.sendPresence?.({ name: 'Ben', colour: '#336699', element });
+    }, open);
+    await expect.poll(() => read(ann.window, 'side.presence.length')).toBe(1);
+    const cleo = await launchApp({ together: true });
+    instances.push(cleo);
+    await cleo.window.evaluate(harness);
+    const again = (await read(ann.window, 'globalThis.msmTogetherE2e.again()')) as string;
+    const cleoAnswer = await cleo.window.evaluate(
+      (code) =>
+        (
+          globalThis as unknown as {
+            msmTogetherE2e: { guest(c: string, n: string): Promise<string> };
+          }
+        ).msmTogetherE2e.guest(code, 'Cleo'),
+      again,
+    );
+    const cleoId = await ann.window.evaluate(
+      (code) =>
+        (
+          globalThis as unknown as { msmTogetherE2e: { answer(c: string): Promise<string> } }
+        ).msmTogetherE2e.answer(code),
+      cleoAnswer,
+    );
+    await expect
+      .poll(
+        () =>
+          read(
+            ann.window,
+            `side.events.some((e) => e.type === 'asking' && e.guest.id === ${JSON.stringify(cleoId)})`,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    // Before Let them in, nothing about Ben reaches her.
+    expect(await read(cleo.window, 'side.presence.length')).toBe(0);
+    await ann.window.evaluate((id) => {
+      (
+        globalThis as unknown as { msmTogetherE2e: { side: Side } }
+      ).msmTogetherE2e.side.runner.letIn(id);
+    }, cleoId);
+    await expect
+      .poll(() => read(cleo.window, 'side.runner.stage'), { timeout: 30_000 })
+      .toBe('joined');
+    await expect
+      .poll(() => read(cleo.window, 'side.presence'), { timeout: 2_000 })
+      .toEqual([
+        ['g1', { type: 'presence', who: 'g1', name: 'Ben', colour: '#336699', element: open }],
+      ]);
+    await read(cleo.window, 'side.runner.leave()');
+
     // Ben leaves: Ann hears it, and Ben's working folder is gone.
     await read(ben.window, 'side.runner.leave()');
     await expect
       .poll(() =>
         read(ann.window, "side.events.filter((e) => e.type === 'gone').map((e) => e.reason)"),
       )
-      .toEqual(['left']);
+      .toEqual(['left', 'left']);
     await expect.poll(() => existsSync(join(ben.msmHome, 'together', sessionId))).toBe(false);
   } finally {
     for (const instance of instances.reverse()) await instance.close();
@@ -805,15 +885,23 @@ async function seenAcross(from: Page, to: Page, text: string): Promise<number> {
 }
 
 test('the whole path: share, join, change together, clash, hold, undo, a picture, save, look, keep, stop', async () => {
-  // The host's own save runs a minute after a change while together (ADR 0162 D-m), waited for here.
-  test.setTimeout(240_000);
+  // The host's own save runs a minute after a change while together (ADR 0162 D-m); the e2e seam
+  // makes it five seconds for Ann here (B1497, ADR 0162 F8), so the path no longer waits a minute.
+  test.setTimeout(180_000);
   const instances: LaunchedApp[] = [];
   const temp = mkdtempSync(join(tmpdir(), 'msm-together-'));
   try {
     const picture = join(temp, 'ruby_ore.png');
     writeFileSync(picture, checkerPng(16, [200, 30, 60, 255], [90, 10, 30, 255]));
-    // Main links with no ICE server at all (ADR 0162 D-h, E11): the fixture's seam.
-    const ann = await launchApp({ together: true });
+    // Main links with no ICE server at all (ADR 0162 D-h, E11): the fixture's seam. The fixture
+    // passes the runner's environment on, so Ann's autosave time is set around her start only.
+    process.env.MSM_E2E_TOGETHER_AUTOSAVE_MS = String(AUTOSAVE_SEAM_MS);
+    let ann: LaunchedApp;
+    try {
+      ann = await launchApp({ together: true });
+    } finally {
+      delete process.env.MSM_E2E_TOGETHER_AUTOSAVE_MS;
+    }
     instances.push(ann);
     const ben = await launchApp({ together: true, pickFiles: [picture] });
     instances.push(ben);
@@ -980,16 +1068,21 @@ test('the whole path: share, join, change together, clash, hold, undo, a picture
     await benPanel.getByTestId('together-close').click();
     expect(filesHolding(ann.projectDir, `${ns}:block/ann_since`)).not.toHaveLength(0);
 
-    // Ann's own save comes by itself within a minute of a change while together (D-m).
+    // Ann's own save comes by itself after a change while together (D-m): within a minute for
+    // people, within the seam's five seconds here (a timer an earlier change began may come first).
     await annField.fill(`${ns}:block/saved_by_itself`);
+    const changed = Date.now();
     await annField.press('Tab');
     await expect(benField).toHaveValue(`${ns}:block/saved_by_itself`);
     await expect
       .poll(() => filesHolding(ann.projectDir, `${ns}:block/saved_by_itself`).length, {
-        timeout: 75_000,
-        intervals: [1_000],
+        timeout: 20_000,
+        intervals: [250],
       })
       .toBeGreaterThan(0);
+    const savedAfter = Date.now() - changed;
+    console.log(`B1497 Ann's own save after ${savedAfter} ms (seam ${AUTOSAVE_SEAM_MS} ms)`);
+    expect(savedAfter).toBeLessThan(AUTOSAVE_SEAM_MS + 5_000);
 
     // Can only look: Ann changes what Ben may do; Ben is told, and his undo is refused in words.
     await a.getByTestId('toolbar-together').click();

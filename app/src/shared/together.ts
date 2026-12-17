@@ -55,7 +55,10 @@ export interface TogetherRelay {
 
 /** Settings > **Working together** as the window sees it; never the relay's password. */
 export interface TogetherSettingsView {
-  /** The name shown to others; `''` until the user gives one. */
+  /**
+   * The name shown to others: the saved one, else the computer's user name (B1497), else `''`;
+   * the window fills its name field with it and it is sent only in the codes and to people let in.
+   */
   name: string;
   stun: TogetherStunChoice;
   /** The default STUN address (`together-facts.ts`), for Settings to name. */
@@ -63,6 +66,12 @@ export interface TogetherSettingsView {
   relay: TogetherRelay | null;
   /** Whether a relay password is saved, and whether this computer can keep one encrypted. */
   relayPassword: { set: boolean; encryptionAvailable: boolean };
+  /**
+   * The host's autosave after a change while someone is joined, in milliseconds: only in an e2e
+   * run with `MSM_E2E_TOGETHER=1` and `MSM_E2E_TOGETHER_AUTOSAVE_MS` (B1497); otherwise left out
+   * and the session's minute holds (`AUTOSAVE_MS`).
+   */
+  autosaveMs?: number;
 }
 
 /** A change to the settings; a field left out keeps its value, `relay: null` removes the relay. */

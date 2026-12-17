@@ -229,6 +229,7 @@ interface Setup {
   guestHello?: HelloFacts;
   hostHello?: HelloFacts;
   knownKind?: (kind: string) => boolean;
+  guestName?: string;
   beforeShare?: (session: ProjectSession, fs: MemoryFileSystem) => Promise<void>;
 }
 
@@ -282,9 +283,10 @@ async function guestWith(setup: Setup) {
   const together = fakeTogether(fs);
   const events: GuestEvent[] = [];
   const presence: [string, unknown][] = [];
+  const holds: [string, unknown][] = [];
   const local: { send?: (message: unknown) => void } = {};
   const runner = new GuestRunner({
-    name: 'Ben',
+    name: setup.guestName ?? 'Ben',
     hello: setup.guestHello ?? HELLO,
     platform: together.platform,
     openCopy: async (_sessionId, options) => {
@@ -294,6 +296,7 @@ async function guestWith(setup: Setup) {
     },
     ...(setup.knownKind === undefined ? {} : { knownKind: setup.knownKind }),
     presence: { receive: (from, message) => presence.push([from, message]), left: () => {} },
+    holds: { receive: (from, message) => holds.push([from, message]), left: () => {} },
     onLocalPresence: (send) => {
       local.send = send;
       return () => {
@@ -302,7 +305,7 @@ async function guestWith(setup: Setup) {
     },
   });
   runner.on((event) => events.push(event));
-  return { fs, session, runner, events, together, presence, local };
+  return { fs, session, runner, events, together, presence, holds, local };
 }
 
 /** Waits (real time) until `done()` holds. */
@@ -623,6 +626,55 @@ describe('the host and guest runners (ADR 0162, B1479)', () => {
     guest.local.send?.({ name: 'Ben', colour: '#336699', path: 'C:/Users/ben' });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(host.presence).toHaveLength(1);
+  });
+
+  it('shows a guest who joins later the others at once, and nothing before Let them in', async () => {
+    const { host, guest } = await joined();
+    // Ben holds a text and has a function open, then stays still.
+    const open = { ns: 'demo', id: 'demo:fn_1', kind: FN };
+    guest.runner.sendHold({ type: 'hold', element: open, path: ['data', 'lines'] });
+    guest.local.send?.({ name: 'Ben', colour: '#336699', element: open, section: 'Lines' });
+    await until(() => host.presence.length > 0);
+
+    // Cleo joins third (B1497, ADR 0162 F4): before Let them in she hears only the hello.
+    const third = await guestWith({ guestName: 'Cleo' });
+    const [hostLink, guestLink] = linked('Ann', 'Cleo');
+    third.runner.attach(guestLink, 'Ann');
+    const view = host.runner.addGuest(hostLink);
+    await until(() =>
+      host.events.some((event) => event.type === 'asking' && event.guest.id === view.id),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(guestLink.received.map((message) => (message as { type: string }).type)).toEqual([
+      'hello',
+    ]);
+    expect(third.presence).toEqual([]);
+
+    // Let in: Ben's presence and his hold reach her at once, with nobody moving.
+    host.runner.letIn(view.id);
+    await until(() => third.runner.stage === 'joined');
+    await until(() => third.presence.length > 0 && third.holds.length > 0, 2_000);
+    expect(third.presence).toEqual([
+      [
+        'g1',
+        {
+          type: 'presence',
+          who: 'g1',
+          name: 'Ben',
+          colour: '#336699',
+          element: open,
+          section: 'Lines',
+        },
+      ],
+    ]);
+    expect(third.holds).toEqual([
+      ['g1', { type: 'hold', who: 'g1', element: open, path: ['data', 'lines'] }],
+    ]);
+    // A text let go is not sent to the next one in; Cleo's own state never comes back to her.
+    guest.runner.sendHold({ type: 'release', element: open, path: ['data', 'lines'] });
+    await until(() => third.holds.length > 1);
+    expect(guestLink.received.filter((m) => (m as { who?: string }).who === view.id)).toEqual([]);
+    await third.runner.leave();
   });
 
   it('ends the guest with words when the host stops, and deletes the folder on leaving', async () => {

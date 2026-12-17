@@ -45,6 +45,7 @@ import {
   readE2eNewInstall,
   readE2eRuntimeDir,
   readE2eTogether,
+  readE2eTogetherAutosaveMs,
 } from './e2e-hooks';
 import {
   registerConvertWorldEvents,
@@ -508,11 +509,13 @@ const history = createLazyHistoryService({
 
 // ADR 0162 (B1475): working together, a lazy chunk; `MSM_E2E_TOGETHER=1` links with no ICE servers.
 const e2eTogether = readE2eTogether(process.env);
+const e2eTogetherAutosave = readE2eTogetherAutosaveMs(process.env);
 const togetherDialogs = applyE2eHooks(electronDialogs, readE2eHooks(process.env));
 const together = createLazyTogetherService({
   msmHome,
   password: e2eTogether ? { kind: 'memory' } : { kind: 'file', msmHome, safeStorage },
   e2e: e2eTogether,
+  ...(e2eTogetherAutosave === undefined ? {} : { e2eAutosaveMs: e2eTogetherAutosave }),
   project: platform.project,
   pickDirectory: (options) => togetherDialogs.pickDirectory(options),
 });

@@ -25167,3 +25167,20 @@ Next
 - After B1492: remove `manualOnly = LeftOut.NEOFORGE_VILLAGER_TYPE_MAP` from the two tests of `MsmVillagerTypeGameTest` and from `SampleMobsAndCommandsParityTest.villagersOfSwampsAreFenVillagers`, the `NEOFORGE_VILLAGER_TYPE_MAP` reason and lines from `src/loader/neoforge/gametest-left-out.properties` and `parity/src/loader/neoforge/gametest-left-out.properties`, and set `NeoForgeLeftOutTest.MOST` to 0.
 - CI's upload paths (`.github/workflows/ci.yml`, the `engine-mod-neoforge` job's log artefacts) name `build/run/gametest/` and `build/run/parity/`: they become `build/run/gametest-${{ matrix.mc }}/` and `build/run/parity-${{ matrix.mc }}/`. `engine-mod/CLAUDE.md` says the run folder is shared by every `-Pmc`.
 - F13 needs a decision: either a client-only wrapper over NeoForge's water and lava client extensions that answers by the fluid (reflection into NeoForge's extension map; checked only by a client start), or a plugin API member for a NeoForge note that leaves nothing out.
+## 2026-12-17 — executor — B1497: Working together's follow-ups
+
+**What**
+- ADR 0162 F4 (ADR 0163 D8): the host's runner (`session/together/host.ts`) keeps each person's last presence and open text holds (released ones dropped, a guest's gone when they go) and sends a guest just let in, after the mod's files, the presence and holds of every other joined guest and the host's own holds; the host's own presence stays the panel's resend. No new message type. Runner test: Cleo joins third and sees Ben's presence and hold at once, hears only the hello before **Let them in**, and never her own state; it times out without the change. The spec's runners test adds a third instance (Cleo) that sees Ben within 2 s of joining.
+- ADR 0162 F8: `MSM_E2E_TOGETHER_AUTOSAVE_MS` (1,000 to 60,000, read only with `MSM_E2E_TOGETHER=1` in e2e mode, `readE2eTogetherAutosaveMs` in `main/e2e-hooks.ts`) reaches the window as the settings view's optional `autosaveMs`, which the panel passes to `shareTogether` (the bridge's existing `autosaveMs`); `AUTOSAVE_MS` is unchanged for people. The whole path sets 5 s for Ann: 84 s at the base, 36 to 60 s after (Ann's own save 1.6 to 3.1 s after her change).
+- ADR 0162 F12: source kind `shared-mod` in `bring-in/source-record.ts`; **Keep a copy…** records under it (the mod's name, the host's shown name, the time, the mod's licence and version; no address). Credit, the licence lines and Publish's licence check read it (a test of each).
+- ADR 0162 F13: main's settings view answers the computer's user name (`os.userInfo()`, cleaned as a saved name) when none is saved; nothing is written until the person changes it, and the link configuration never carries it. The panel fills its name field with it.
+- Sizes from an empty `app/out` (base files swapped in for the before build): first paint 5,118,400 both (0), renderer +716 (22,384,550), main +1,101, preload 0; `app.asar` not rebuilt (the sum, about +1.8 KB).
+
+**Decisions**
+- The autosave time is its own variable beside `MSM_E2E_TOGETHER`, because the e2e fixture strips and sets that one to `1` and `fixtures.ts` is not this brief's file; it travels through `TogetherSettingsView` (`shared/together.ts`, one optional member) since the IPC files are B1500's.
+- The shown name still travels in the codes and the hello, as ADR 0162 D3 has it (the host must see who asks); "never before Let them in" is held for presence and holds.
+
+**Next**
+- E6's "at least 50 s shorter" is not met: the whole path went from 84 s to 36 to 60 s (the base's wait for the minute was about 40 s, as an earlier change had started the timer).
+- Load flakes in tests this brief did not touch, at load average 18 to 30: the link test's `no-addresses` (two of six runs; `CODE_TIMES.cap` 1.5 s with no STUN) and the runners test's 300 ms check (402 ms once). For B1505.
+- Pack settings' Credit says "Brought in on …" for a shared mod too; words of its own need `PackSettings.tsx`.

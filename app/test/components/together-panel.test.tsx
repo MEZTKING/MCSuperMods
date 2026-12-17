@@ -11,14 +11,19 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Project } from '@msm/core';
+import type { Json, Project } from '@msm/core';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tooltip } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KEEP_COPY_CREDIT_LABEL } from '../../src/renderer/src/bring-in/credit';
-import { readSourceRecord, SOURCE_SETTING } from '../../src/renderer/src/bring-in/source-record';
+import { licenceShareLines, sourceRecordsIn } from '../../src/renderer/src/bring-in/licences';
+import {
+  readSourceRecord,
+  SOURCE_SETTING,
+  sourceRecordJson,
+} from '../../src/renderer/src/bring-in/source-record';
 import { StatusBar } from '../../src/renderer/src/components/StatusBar';
 import { Toolbar } from '../../src/renderer/src/components/Toolbar';
 import {
@@ -36,6 +41,7 @@ import {
   wantsToJoinWords,
   workingWithWords,
 } from '../../src/renderer/src/components/together/words';
+import { licenceChecks } from '../../src/renderer/src/publish/checks-licence';
 import type { SessionSnapshot } from '../../src/renderer/src/session/project-session';
 import type { GuestEvent, GuestRunner } from '../../src/renderer/src/session/together/guest';
 import { PUBLISH_HOST_ONLY, savedWords } from '../../src/renderer/src/session/together/guest-mode';
@@ -213,8 +219,9 @@ function fakeSession(project: Project | null = sampleProject()) {
       { id: 'other.plugin', version: '0.1.0', state: 'loaded' },
     ],
     targetChoices: [{ id: 'mc-99.0' }, { id: 'mc-98.0' }],
-    shareTogether: async (options: { role: string }) => {
+    shareTogether: async (options: { role: string; autosaveMs?: number }) => {
       calls.push(`share ${options.role}`);
+      if (options.autosaveMs !== undefined) calls.push(`autosave ${options.autosaveMs}`);
       return port;
     },
     stopTogether: () => calls.push('stop-together'),
@@ -311,6 +318,20 @@ describe('the host', () => {
     expect(made.platform.calls).toEqual(['name Ann']);
     expect(made.controller.view()).toMatchObject({ role: 'host', invite: INVITE, error: null });
     expect(made.controller.view().status).toBe('Working together: nobody has joined yet');
+  });
+
+  it('fills the name from main’s default without saving it, and takes the e2e autosave', async () => {
+    // B1497 (ADR 0162 F13, F8): main answers the computer's user name when none is saved.
+    const platform = fakePlatform('rakib');
+    const answered = platform.settings;
+    platform.settings = async () => ({ ...(await answered()), autosaveMs: 3_000 });
+    const made = controllerWith(fakeSession(), platform);
+    await made.controller.loadName();
+    expect(made.controller.view().name).toBe('rakib');
+    await made.controller.invite();
+    // The default is the name already answered: nothing is saved, and the seam reaches the port.
+    expect(made.platform.calls).toEqual([]);
+    expect(made.session.calls).toEqual(['share host', 'autosave 3000']);
   });
 
   it('refuses to share without a mod open', async () => {
@@ -606,6 +627,35 @@ describe('Keep a copy’s credit', () => {
       broughtIn: '2026-12-17T14:02:00.000Z',
     });
     expect(record.sha512).toMatch(/^[0-9a-f]{128}$/);
+  });
+
+  it('is kept under the shared-mod kind, read by Credit, the licence lines and Publish', async () => {
+    // ADR 0163 D8, ADR 0162 F12 (B1497): no licence named, so every reader has something to say.
+    const project = sampleProject();
+    project.name = 'Ruby Tools';
+    const record = await keptCopyRecord(project, 'Ann', '2026-12-17T14:02:00.000Z');
+    expect(record.kind).toBe('shared-mod');
+    // The host's shown name, the mod's name and the time; no address of any kind.
+    expect(Object.keys(record).sort()).toEqual(
+      ['authors', 'broughtIn', 'fileName', 'kind', 'licence', 'name', 'sha512'].sort(),
+    );
+    expect(record.link).toBeUndefined();
+    const settings = { [SOURCE_SETTING]: [sourceRecordJson(record)] } as Record<string, Json>;
+    expect(readSourceRecord({ [SOURCE_SETTING]: sourceRecordJson(record) })).toEqual({
+      state: 'ok',
+      record,
+    });
+    // Credit lists it; the licence lines and Publish's check name it with Ann.
+    expect(sourceRecordsIn(settings)).toEqual([record]);
+    expect(licenceShareLines({ settings })).toEqual([
+      expect.stringContaining('This mod holds files from Ruby Tools by Ann'),
+    ]);
+    const checks = licenceChecks({ settings });
+    expect(checks).toHaveLength(1);
+    expect(checks[0]).toMatchObject({
+      level: 'blocks',
+      confirm: 'I have Ann’s permission to share this',
+    });
   });
 });
 

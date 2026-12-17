@@ -12,7 +12,9 @@
  *   numbered in the order they were made. A guest who only looks is refused; a big change waits
  *   for the host's **Allow** (D-l); a change that cannot be read sends its guest out with a line.
  * - **Saving:** a guest's Save is the host's save, answered with when (D6).
- * - **Presence and holds** are relayed to everyone else and handed to the window's stores.
+ * - **Presence and holds** are relayed to everyone else and handed to the window's stores; a
+ *   guest let in is sent, after the mod's files, the last presence and the open holds of everyone
+ *   else the host knows, so they see the other guests at once (ADR 0163 D8, ADR 0162 F4; B1497).
  *
  * Nothing here is in first paint: the runners are loaded when sharing starts.
  *
@@ -185,6 +187,16 @@ interface Waiting {
   readonly staged: StagedBytes | undefined;
 }
 
+/** What the host knows of one person: their last presence and the texts they hold, by place. */
+interface Known {
+  presence: TogetherMessage | undefined;
+  readonly holds: Map<string, TogetherMessage>;
+}
+
+/** A hold's place, as one key: the element and the path to its text. */
+const holdKey = (message: { element: unknown; path: unknown }): string =>
+  JSON.stringify([message.element, message.path]);
+
 /** Whether a guest has gone (read afresh after a wait). */
 const isGone = (guest: { stage: GuestStage }): boolean => guest.stage === 'gone';
 
@@ -213,6 +225,8 @@ export class HostRunner {
   readonly #listeners = new Set<(event: HostEvent) => void>();
   readonly #waiting = new Map<string, Waiting>();
   readonly #offs: (() => void)[] = [];
+  /** Each person's last presence and open holds, for a guest who joins later (B1497). */
+  readonly #known = new Map<PersonId, Known>();
   /** Guests' changes and the files snapshots, one after another. */
   #chain: Promise<void> = Promise.resolve();
   #next = 1;
@@ -371,6 +385,7 @@ export class HostRunner {
     } catch {
       return;
     }
+    this.#remember(HOST, checked);
     this.#everyone(checked);
   }
 
@@ -600,12 +615,44 @@ export class HostRunner {
 
   /** The guest relays a presence or hold to the store and everyone else. */
   #relay(guest: GuestEntry, message: TogetherMessage, feed: PresenceFeedLike | undefined): void {
+    this.#remember(guest.id, message);
     try {
       feed?.receive(guest.id, message);
     } catch {
       // The store's fault is its own.
     }
     this.#everyone(message, guest);
+  }
+
+  /** Keeps `who`'s last presence and open holds for a guest who joins later. */
+  #remember(who: PersonId, message: TogetherMessage): void {
+    if (message.type !== 'presence' && message.type !== 'hold' && message.type !== 'release') {
+      return;
+    }
+    let known = this.#known.get(who);
+    if (known === undefined) {
+      known = { presence: undefined, holds: new Map() };
+      this.#known.set(who, known);
+    }
+    if (message.type === 'presence') known.presence = message;
+    else if (message.type === 'hold') known.holds.set(holdKey(message), message);
+    else known.holds.delete(holdKey(message));
+  }
+
+  /**
+   * Tells a guest just let in everyone else the host knows: each other guest's last presence and
+   * open holds, and the host's own holds (the host's presence is sent again by the panel, F4).
+   */
+  #sendKnown(guest: GuestEntry): void {
+    for (const [who, known] of this.#known) {
+      if (who === guest.id) continue;
+      if (who !== HOST) {
+        const other = this.#guests.get(who);
+        if (other === undefined || !other.sent || other.stage === 'gone') continue;
+        if (known.presence !== undefined) this.#send(guest, known.presence);
+      }
+      for (const hold of known.holds.values()) this.#send(guest, hold);
+    }
   }
 
   #ownPresence(message: unknown): void {
@@ -657,6 +704,7 @@ export class HostRunner {
       // At once, so every change numbered from now on goes to them after the files.
       guest.sent = true;
       sent.catch(() => undefined);
+      this.#sendKnown(guest);
       this.#joinedCount();
       this.#emit({ type: 'joined', guest: this.#view(guest) });
       return;
@@ -809,6 +857,7 @@ export class HostRunner {
       guest.link.close();
     }
     this.#guests.delete(guest.id);
+    this.#known.delete(guest.id);
     this.#order.forget(guest.id);
     for (const key of [...this.#waiting.keys()]) {
       if (key.startsWith(`${guest.id} `)) this.#waiting.delete(key);

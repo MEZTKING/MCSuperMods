@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { SafeStorageLike } from '../src/main/ai/ai-key-store';
-import { readE2eTogether } from '../src/main/e2e-hooks';
+import { readE2eTogether, readE2eTogetherAutosaveMs } from '../src/main/e2e-hooks';
 import { appOrigins, permissionAllowed } from '../src/main/permissions';
 import {
   TOGETHER_RELAY_PASSWORD_FILE,
@@ -45,7 +45,14 @@ function fakeSafeStorage(available = true): SafeStorageLike {
   };
 }
 
-function service(options: { e2e?: boolean; available?: boolean } = {}): TogetherService {
+function service(
+  options: {
+    e2e?: boolean;
+    available?: boolean;
+    userName?: () => string;
+    e2eAutosaveMs?: number;
+  } = {},
+): TogetherService {
   return createTogetherService({
     msmHome: temp,
     password: {
@@ -55,6 +62,9 @@ function service(options: { e2e?: boolean; available?: boolean } = {}): Together
       log: (line) => logs.push(line),
     },
     ...(options.e2e === undefined ? {} : { e2e: options.e2e }),
+    // The computer's user name: none here unless a test gives one (B1497).
+    userName: options.userName ?? (() => ''),
+    ...(options.e2eAutosaveMs === undefined ? {} : { e2eAutosaveMs: options.e2eAutosaveMs }),
     project: {
       currentRoot: async () => null,
       openGuestRoot: async () => ({ ok: true }),
@@ -107,6 +117,43 @@ describe('Settings > Working together (ADR 0162 D2, E10)', () => {
     expect(await together.setSettings({ stun: 'default', relay: null })).toMatchObject({
       settings: { name: 'Ann', stun: 'default', relay: null },
     });
+  });
+
+  it('answers the computer’s user name when no name is saved, and saves none (B1497)', async () => {
+    // ADR 0163 D8, ADR 0162 F13: vetoable default 4.
+    const together = service({ userName: () => '  rakib  ' });
+    expect((await together.settings()).name).toBe('rakib');
+    // A change of something else answers the default again and writes no name.
+    expect(await together.setSettings({ stun: 'none' })).toMatchObject({
+      settings: { name: 'rakib', stun: 'none' },
+    });
+    expect(JSON.parse(await readFile(join(temp, TOGETHER_SETTINGS_FILE), 'utf8'))).toEqual({
+      stun: 'none',
+    });
+    // A user name that cannot be shown, or cannot be read, leaves the field empty.
+    expect((await service({ userName: () => 'x'.repeat(200) }).settings()).name).toBe('');
+    const unreadable = service({
+      userName: () => {
+        throw new Error('no such user');
+      },
+    });
+    expect((await unreadable.settings()).name).toBe('');
+    // A saved name wins, and it is editable.
+    expect(await together.setSettings({ name: 'Ann' })).toMatchObject({
+      settings: { name: 'Ann' },
+    });
+    expect((await together.settings()).name).toBe('Ann');
+    // The main answer that leaves this computer (each link's configuration) never holds it.
+    const linked = service({ e2e: true, userName: () => 'rakib' });
+    const { sessionId } = await linked.begin({ role: 'host' });
+    expect(JSON.stringify(await linked.link({ sessionId }))).not.toContain('rakib');
+    await linked.end({ sessionId });
+  });
+
+  it('answers the e2e autosave only with the e2e seam (B1497)', async () => {
+    expect((await service({ e2eAutosaveMs: 3_000 }).settings()).autosaveMs).toBeUndefined();
+    expect((await service({ e2e: true }).settings()).autosaveMs).toBeUndefined();
+    expect((await service({ e2e: true, e2eAutosaveMs: 3_000 }).settings()).autosaveMs).toBe(3_000);
   });
 
   it('refuses a relay without a user name or with an address that is not one, in words', async () => {
@@ -257,6 +304,21 @@ describe('nothing online (ADR 0162 D-h, E11)', () => {
     expect(readE2eTogether({ MSM_E2E_PROJECT_DIR: '/tmp/p' })).toBe(false);
     expect(readE2eTogether({ MSM_E2E_PROJECT_DIR: '/tmp/p', MSM_E2E_TOGETHER: '0' })).toBe(false);
     expect(readE2eTogether({ MSM_E2E_PROJECT_DIR: '/tmp/p', MSM_E2E_TOGETHER: '1' })).toBe(true);
+    // B1497: the autosave seam only with the together seam, and only a whole time it can use.
+    const on = { MSM_E2E_PROJECT_DIR: '/tmp/p', MSM_E2E_TOGETHER: '1' };
+    expect(readE2eTogetherAutosaveMs({ ...on, MSM_E2E_TOGETHER_AUTOSAVE_MS: '3000' })).toBe(3_000);
+    expect(readE2eTogetherAutosaveMs(on)).toBeUndefined();
+    for (const bad of ['999', '60001', '3e3', '-3000', '', '3000.5']) {
+      expect(readE2eTogetherAutosaveMs({ ...on, MSM_E2E_TOGETHER_AUTOSAVE_MS: bad }), bad).toBe(
+        undefined,
+      );
+    }
+    expect(
+      readE2eTogetherAutosaveMs({
+        MSM_E2E_PROJECT_DIR: '/tmp/p',
+        MSM_E2E_TOGETHER_AUTOSAVE_MS: '3000',
+      }),
+    ).toBeUndefined();
   });
 
   it('links with no ICE servers at all under the seam, whatever the settings say', async () => {

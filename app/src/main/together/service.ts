@@ -8,6 +8,7 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import { type FileHandle, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
+import { userInfo } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { RootResult } from '../../shared/platform';
 import {
@@ -50,6 +51,7 @@ import {
 import { type RelayPasswordSource, relayPasswordStoreOf } from './password';
 import {
   applyTogetherPatch,
+  cleanTogetherName,
   createTogetherSettingsStore,
   type TogetherStoredSettings,
   togetherLinkConfig,
@@ -78,6 +80,10 @@ export interface TogetherDeps {
   owner?: TogetherOwner;
   /** Whether a process runs (tests). */
   alive?: IsAlive;
+  /** The computer's user name, the shown name's default (tests; `os.userInfo()` by default). */
+  userName?: () => string;
+  /** The e2e seam's autosave time in milliseconds (`MSM_E2E_TOGETHER_AUTOSAVE_MS`); e2e only. */
+  e2eAutosaveMs?: number;
   /** Where a failure's cause is written for a developer; never a password. */
   log?: (message: string) => void;
 }
@@ -136,14 +142,31 @@ export function createTogetherService(deps: TogetherDeps): TogetherService {
   const sessions = new Map<string, Session>();
   const receives = new Map<string, Receive>();
 
+  /**
+   * The shown name when none is saved (ADR 0163 D8, ADR 0162 F13; B1497): the computer's user
+   * name, cleaned as a saved one is, or `''` when it cannot be read or shown. It is only answered
+   * to the window, which fills the name field with it; nothing is saved until the person changes
+   * it, and it travels only as the name they invite with.
+   */
+  const defaultName = (): string => {
+    try {
+      return cleanTogetherName((deps.userName ?? (() => userInfo().username))()) ?? '';
+    } catch {
+      return '';
+    }
+  };
+
   const view = async (stored?: TogetherStoredSettings): Promise<TogetherSettingsView> => {
     const settings = stored ?? (await settingsStore.read());
     return {
-      name: settings.name,
+      name: settings.name === '' ? defaultName() : settings.name,
       stun: settings.stun,
       stunDefault: TOGETHER_STUN_DEFAULT,
       relay: settings.relay === null ? null : { ...settings.relay },
       relayPassword: await passwords.status(),
+      ...(deps.e2e === true && deps.e2eAutosaveMs !== undefined
+        ? { autosaveMs: deps.e2eAutosaveMs }
+        : {}),
     };
   };
 

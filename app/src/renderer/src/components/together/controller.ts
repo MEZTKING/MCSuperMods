@@ -187,7 +187,7 @@ export async function keptCopyRecord(
     licence: licence === null ? {} : { id: licence },
     sha512: await sha512(`${name}\n${hostName}\n${at}`),
     fileName: 'msm.project.json',
-    kind: 'datapack-and-resourcepack',
+    kind: 'shared-mod',
     broughtIn: at,
   };
 }
@@ -343,7 +343,12 @@ export class TogetherController {
 
   async #startHost(name: string): Promise<HostRunner> {
     const { session, platform } = this.#deps;
-    const port = await session.shareTogether({ role: 'host', you: 'host', name });
+    const port = await session.shareTogether({
+      role: 'host',
+      you: 'host',
+      name,
+      ...(await this.#autosave()),
+    });
     const presence = createPresenceFeed({ you: 'host', name });
     this.#presence = presence;
     const holds = createHolds({ you: 'host', presence: presence.store });
@@ -649,6 +654,16 @@ export class TogetherController {
       targets: session.targetChoices.map((choice: SessionTargetChoice) => choice.id),
       plugins: loaded.map(({ id, version }) => ({ id, version })),
     };
+  }
+
+  /** The e2e seam's autosave time when main gives one (B1497); the session's minute otherwise. */
+  async #autosave(): Promise<{ autosaveMs?: number }> {
+    try {
+      const { autosaveMs } = await this.#deps.platform.settings();
+      return autosaveMs === undefined ? {} : { autosaveMs };
+    } catch {
+      return {};
+    }
   }
 
   async #keepName(name: string): Promise<void> {

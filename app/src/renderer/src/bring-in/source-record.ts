@@ -23,7 +23,11 @@ export const ORIGINAL_DIR = 'original';
  * What the brought-in thing was, as B1238's reader names it (`PackKind` of `@msm/interop`),
  * less the kinds that are refused before anything is brought in (a modpack, a world, something
  * unknown). A Bedrock pack or add-on is `bedrock-pack` (ADR 0151 R4, B1344); a template added to
- * the mod is `template` (ADR 0161 D7, B1458), credited when its licence is CC BY 4.0.
+ * the mod is `template` (ADR 0161 D7, B1458), credited when its licence is CC BY 4.0. A mod kept
+ * from working together's **Keep a copy…** is `shared-mod` (ADR 0163 D8, ADR 0162 F12; B1497):
+ * its record names the mod, the person who shared it (the shown name, as `authors`), the time
+ * and the mod's own licence and version, never an address; its `sha512` is of those words and its
+ * `fileName` is `msm.project.json`, as no file was brought in.
  */
 export type SourceKind =
   | 'datapack'
@@ -34,7 +38,8 @@ export type SourceKind =
   | 'forge-mod'
   | 'neoforge-mod'
   | 'bedrock-pack'
-  | 'template';
+  | 'template'
+  | 'shared-mod';
 
 /** Every {@link SourceKind}, in a fixed order. */
 export const SOURCE_KINDS: readonly SourceKind[] = Object.freeze([
@@ -47,6 +52,7 @@ export const SOURCE_KINDS: readonly SourceKind[] = Object.freeze([
   'neoforge-mod',
   'bedrock-pack',
   'template',
+  'shared-mod',
 ]);
 
 /**
