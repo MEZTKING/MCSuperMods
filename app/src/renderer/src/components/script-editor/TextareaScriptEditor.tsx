@@ -15,6 +15,7 @@ export function TextareaScriptEditor({
   problems,
   focus,
   onFocused,
+  readOnly,
 }: ScriptSourceEditorProps) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const hasError = problems.some((problem) => problem.severity === 'error');
@@ -36,6 +37,7 @@ export function TextareaScriptEditor({
       aria-invalid={hasError}
       data-testid="script-textarea"
       spellCheck={false}
+      readOnly={readOnly}
       className="min-h-[240px] w-full flex-1 resize-none rounded border border-border bg-bg p-2 font-mono text-sm"
       value={value}
       onChange={(event) => onChange(event.target.value)}

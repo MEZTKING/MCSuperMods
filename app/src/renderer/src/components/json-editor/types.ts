@@ -12,4 +12,6 @@ export interface JsonEditorProps {
   errorId?: string;
   /** Accessible label of the editor. */
   label: string;
+  /** Someone else is writing it while working together (ADR 0162 D5): read live, not typed in. */
+  readOnly?: boolean | undefined;
 }

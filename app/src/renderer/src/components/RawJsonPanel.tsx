@@ -6,6 +6,7 @@ import {
   stableStringify,
 } from '@msm/core';
 import { lazy, Suspense, useId, useState } from 'react';
+import { HoldLine, useTextHold } from '../session/together/holds/active';
 import { type JsonErrorLocation, locateJsonError } from './json-editor/json-error';
 import { TextareaJsonEditor } from './json-editor/TextareaJsonEditor';
 import type { JsonEditorProps } from './json-editor/types';
@@ -45,6 +46,8 @@ export function RawJsonPanel({ element, onApply }: RawJsonPanelProps) {
   const [error, setError] = useState<JsonErrorLocation | null>(null);
   const editorId = useId();
   const errorId = useId();
+  // Working together (ADR 0162 D5): one person writes the raw text at a time.
+  const hold = useTextHold(element?.id, element?.kind ?? '', 'data');
 
   if (source !== shownSource) {
     setShownSource(source);
@@ -74,11 +77,14 @@ export function RawJsonPanel({ element, onApply }: RawJsonPanelProps) {
       <label htmlFor={editorId}>
         Data of <code className="font-mono">{element.id}</code>
       </label>
+      <HoldLine hold={hold} />
       <div className="min-h-0 flex-1">
         <JsonEditor
           id={editorId}
           value={draft}
+          readOnly={hold.by !== null}
           onChange={(value) => {
+            if (!hold.typing()) return;
             setDraft(value);
             if (error !== null) setError(null);
           }}

@@ -21,7 +21,14 @@ jsonDefaults.setDiagnosticsOptions({
  * (see `controlled-model`). The theme follows the
  * system colour scheme; `error` becomes a model marker.
  */
-export default function MonacoJsonEditor({ id, value, onChange, error, label }: JsonEditorProps) {
+export default function MonacoJsonEditor({
+  id,
+  value,
+  onChange,
+  error,
+  label,
+  readOnly,
+}: JsonEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const onChangeRef = useRef(onChange);
@@ -64,6 +71,11 @@ export default function MonacoJsonEditor({ id, value, onChange, error, label }: 
       editorRef.current = null;
     };
   }, [id, label]);
+
+  // Working together: read-only while someone else holds the text (ADR 0162 D5).
+  useEffect(() => {
+    editorRef.current?.updateOptions({ readOnly: readOnly === true });
+  }, [readOnly, id, label]);
 
   // Echoes of the editor's own edits are ignored; external changes keep the selection.
   useEffect(() => {

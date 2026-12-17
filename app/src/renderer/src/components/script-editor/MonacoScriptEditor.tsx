@@ -39,6 +39,7 @@ export default function MonacoScriptEditor({
   problems,
   focus,
   onFocused,
+  readOnly,
 }: ScriptSourceEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
@@ -89,6 +90,11 @@ export default function MonacoScriptEditor({
       editorRef.current = null;
     };
   }, [id, label, modelUri]);
+
+  // Working together: read-only while someone else holds the text (ADR 0162 D5).
+  useEffect(() => {
+    editorRef.current?.updateOptions({ readOnly: readOnly === true });
+  }, [readOnly, id, label, modelUri]);
 
   // Echoes of the editor's own edits are ignored; external changes keep the selection.
   useEffect(() => {

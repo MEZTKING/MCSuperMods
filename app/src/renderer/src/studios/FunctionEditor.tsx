@@ -34,6 +34,7 @@ import { useDebouncedLines } from '../components/function-editor/use-debounced-l
 import { useLineMarks } from '../components/function-editor/use-line-marks';
 import { monacoDisabled } from '../components/RawJsonPanel';
 import type { ChangeOptions } from '../forms';
+import { HoldLine, useTextHold } from '../session/together/holds/active';
 
 export type {
   CompleteFunction,
@@ -105,6 +106,8 @@ export function FunctionEditor({
     FUNCTION_EDIT_DEBOUNCE_MS,
   );
 
+  // Working together (ADR 0162 D5): one person writes a function at a time.
+  const hold = useTextHold(functionId, 'minecraft:function', 'data/lines');
   const marks = useLineMarks(draft);
   const other = problems.filter((problem) => problemLine(problem) === undefined);
 
@@ -116,10 +119,14 @@ export function FunctionEditor({
       // to here, so the window's height less the shell's rows around it stands in.
       className="flex min-h-[max(16rem,calc(100vh-44rem))] flex-1 flex-col gap-1 px-2"
     >
+      <HoldLine hold={hold} />
       <SourceEditor
         id={editorId}
         value={draft}
-        onChange={edit}
+        onChange={(text) => {
+          if (hold.typing()) edit(text);
+        }}
+        readOnly={hold.by !== null}
         problems={problems}
         complete={complete}
         label={label}

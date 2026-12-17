@@ -55,4 +55,6 @@ export interface FunctionSourceEditorProps {
   onFocused?: (() => void) | undefined;
   /** The gutter's marks of what Try it runs (B613), or `null` while they are worked out. */
   marks?: readonly LineMark[] | null | undefined;
+  /** Someone else is writing it while working together (ADR 0162 D5): read live, not typed in. */
+  readOnly?: boolean | undefined;
 }

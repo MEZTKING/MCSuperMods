@@ -32,4 +32,6 @@ export interface ScriptSourceEditorProps {
   focus?: ScriptFocus | null | undefined;
   /** Called once {@link focus} has been handled. */
   onFocused?: (() => void) | undefined;
+  /** Someone else is writing it while working together (ADR 0162 D5): read live, not typed in. */
+  readOnly?: boolean | undefined;
 }

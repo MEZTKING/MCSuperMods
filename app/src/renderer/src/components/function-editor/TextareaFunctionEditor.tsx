@@ -23,6 +23,7 @@ export function TextareaFunctionEditor({
   focus,
   onFocused,
   marks = null,
+  readOnly,
 }: FunctionSourceEditorProps) {
   const [scrollTop, setScrollTop] = useState(0);
   const areaRef = useRef<HTMLTextAreaElement>(null);
@@ -99,6 +100,7 @@ export function TextareaFunctionEditor({
           aria-controls={shown ? listId : undefined}
           data-testid="function-editor-fallback"
           spellCheck={false}
+          readOnly={readOnly}
           wrap="off"
           className="min-h-[200px] w-full flex-1 resize-y rounded border border-border bg-bg p-1.5 font-mono text-sm"
           value={value}

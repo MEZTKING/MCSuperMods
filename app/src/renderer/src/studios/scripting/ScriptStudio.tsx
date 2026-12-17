@@ -27,6 +27,7 @@ import type {
 } from '../../components/script-editor/types';
 import { InMore } from '../../components/ui/MoreOptions';
 import { displayNameOf, wordsOfId } from '../../session/plain-problems';
+import { HoldLine, useTextHold } from '../../session/together/holds/active';
 import type { StudioProps } from '../types';
 import { useScriptStudioHost } from './host';
 import { scriptLinesOf, summariseScript } from './script-model';
@@ -140,6 +141,8 @@ function ScriptEditorView(props: ScriptEditorViewProps) {
     [sessionProblems],
   );
   const summary = useMemo(() => summariseScript(splitLines(draft)), [draft]);
+  // Working together (ADR 0162 D5): one person writes a script at a time.
+  const hold = useTextHold(element.id, element.kind, 'data/lines');
 
   return (
     <section
@@ -153,11 +156,15 @@ function ScriptEditorView(props: ScriptEditorViewProps) {
         </h2>
         <p className="text-muted text-xs">{SCRIPT_HELP}</p>
       </header>
+      <HoldLine hold={hold} />
       <div data-testid="script-editor" className="flex min-h-0 flex-1 flex-col">
         <SourceEditor
           id={editorId}
           value={draft}
-          onChange={edit}
+          onChange={(text) => {
+            if (hold.typing()) edit(text);
+          }}
+          readOnly={hold.by !== null}
           label={SCRIPT_SOURCE_LABEL}
           modelUri={scriptModelUri(element.id)}
           typings={typings}

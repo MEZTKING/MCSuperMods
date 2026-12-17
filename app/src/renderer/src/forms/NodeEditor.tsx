@@ -9,6 +9,7 @@ import { type ReactNode, useId, useState } from 'react';
 import { iconButtonClass } from '../components/ui/Button';
 import { MoreOptions, usePlain } from '../components/ui/MoreOptions';
 import { Tip } from '../components/ui/Tip';
+import { NoteLine, useFieldNote } from '../session/together/holds/active';
 import { type FormProblem, useForm, useProblems } from './context';
 import { plainHelp, plainTypeLabel, valueWords } from './field-words';
 import { JsonFallback } from './JsonFallback';
@@ -154,6 +155,8 @@ export function Field({
   const { hidden } = useForm();
   const plain = usePlain();
   const problems = useProblems(editor.pointer);
+  // Working together (ADR 0162 D5, D6): a change not kept here, or undo's words; none unshared.
+  const note = useFieldNote(editor.pointer);
   const composite = isComposite(editor.node, editor.value, {
     siblings: editor.siblings,
     parentKey: editor.parentKey,
@@ -169,6 +172,7 @@ export function Field({
     more === undefined ? null : (
       <MoreOptions storageKey={`field${editor.pointer}`}>{more}</MoreOptions>
     );
+  const together = <NoteLine note={note} />;
   const header = (
     <div className="flex min-w-0 items-center gap-1" data-field-header>
       {composite ? (
@@ -212,6 +216,7 @@ export function Field({
       >
         {header}
         {help !== undefined && <p className="text-muted text-xs">{help}</p>}
+        {together}
         <ProblemList problems={problems} id={problemId} />
         {open && (
           <div className="flex flex-col gap-1.5 pl-2">
@@ -227,6 +232,7 @@ export function Field({
       {header}
       {help !== undefined && <p className="text-muted text-xs">{help}</p>}
       {editorOverride ?? <NodeEditor label={label} {...editor} />}
+      {together}
       <ProblemList problems={problems} id={problemId} />
       {ownMore}
     </div>

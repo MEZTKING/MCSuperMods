@@ -24986,3 +24986,21 @@ Next
 - B1480: the seam is `PresenceFeedLike` (`receive(from, message)`, `left(person)`) and `LocalPresence` in `transfer.ts`, passed as `presence` and `onLocalPresence`; the runners set `type: 'presence'` and `who`, so the local message carries `name`, `colour` and optionally `element`, `section`, `field`.
 - B1481: `ProjectSession` has no guest open yet (main's `folderOpen`, then the session's load, never Recent); `GuestRunner` takes it as `openCopy`. Keep a copy: `leave({ keepFolder: true })`, then `together.keepCopy`, then `end()`.
 - B1482: `sendHold` on both runners and the `holds` option. B1483: `fixtures.ts` does not set `MSM_E2E_TOGETHER=1`, so the spec passes `ice: { stun: null }`.
+## 2026-12-17 — executor — B1482: Text holds and the field's words
+
+**What**
+- New `app/src/renderer/src/session/together/holds/` (ADR 0162 D5, D6):
+  - `store.ts` (lazy): `TogetherHolds` over core's `TextHolds`. The first to type in a long text holds it while typing and 10 s after; a hold is sent at the first keystroke and then at most once a second, and a `release` is sent when it runs out; holds from others are taken from the host, or from a guest about itself only; a person leaving lets theirs go; two people starting at once settle the same way on every copy (the host, else the first id). The field's words: a guest's `not-kept` event shows at its field by the change's clash keys (a change inside a list at the list, D5 as planned) with **Put mine back** calling `GuestRunner.putBack`, and "Your change no longer fits, so it was not sent again." when it cannot; `sayHere(words)` puts undo's refusal at the focused field and says `false` when no field has the focus. Each answer is kept while unchanged, so only the editor or field whose hold or note changed draws again.
+  - `feed.ts`: `createHolds(options)` for B1481: `receive`, `left` (the runners' `holds` option), `onLocalHolds(send)` (to the runner's `sendHold`), `notKept`, `sayHere`, `close`.
+  - `active.ts` (first paint): the slot, `useTextHold`, `useFieldNote`, and `HoldLine` and `NoteLine`, which load `components/together/HoldBanner.tsx` ("Ann is writing here") and `FieldNote.tsx` (the words, **Put mine back**, **Close**) on demand.
+- The Function editor, the Script Studio and the raw text view take the hold: read-only (`readOnly` on their Monaco and textarea editors) with "Ann is writing here" while someone else holds the text, and every keystroke goes through the hold; the schema form's `Field` shows the note. A mod not shared draws all of them as before.
+- Tests: `app/test/components/together-holds.test.tsx` (16 cases: a hold taken, kept, resent and let go; typing blocked with the banner and read live in the Function editor and the raw text view; the note at a field with **Put mine back** resending; a list's note; undo's words at the focused field; the editors unchanged unshared). Forms, editors, Studios and together tests: 203 files, 2,517 passed. typecheck and lint (with check-deps) green.
+- Sizes: first paint 5,118,352 to 5,119,513 (+1,161; share 500), renderer 22,824,931 to 22,827,355 (+2,424); no main or preload change, so `app.asar` as before. With `feed.ts` imported lazily (a temporary probe, reverted) the feed chunk is 4,296 bytes, and the slot moves into a chunk of its own in first paint.
+
+**Decisions**
+- Undo's words show only at a field: in a long text Ctrl+Z is the text's own undo (`App.tsx` sends it to `execCommand`), so the mod's undo is never asked there.
+- `ListEditor.tsx` is unchanged: the list's `Field` wraps it and shows the list's note, and a field inside a list's item shows none.
+- The banner and the note have no icon, so their chunks need nothing more than the button classes.
+
+**Next**
+- B1481: make the holds with `createHolds({ you, presence: presenceStore, putBack: (change) => guest.putBack(change) })` when sharing starts; pass it as the runners' `holds`, `onLocalHolds(runner.sendHold.bind(runner))`, guest `not-kept` events to `notKept`, port words to `sayHere(words)` first and to the panel when it returns `false`; `close()` it when sharing stops.
