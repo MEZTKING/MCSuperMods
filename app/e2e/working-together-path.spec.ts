@@ -1,5 +1,5 @@
 /**
- * Working on a mod together (ADR 0162; plan `docs/PLAN-working-together.md`), started by B1476:
+ * Working on a mod together (ADR 0162, its plan folded into it at B1485), started by B1476:
  * the link between two app instances on this machine, linked through the codes as two people
  * would, with **no ICE server at all** (ADR 0162 D-h, E11: nothing beyond this machine is
  * contacted; Chromium's `.local` names carry the link, B1471's TQ4).

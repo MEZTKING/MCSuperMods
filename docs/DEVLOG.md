@@ -25066,3 +25066,21 @@ Next
 
 **Next**
 - B1483: nothing in the spec's words moved; the palette's four commands are new doors (`command-workTogether` and the others).
+
+## 2026-12-17 — orchestrator — B1485: close of working together
+
+**What**
+- [ADR 0162](adr/0162-working-together.md) accepted with findings: "Close (B1485)" with what shipped by brief and commit (B1471 to B1484 and the orchestrator's fixes `e1fa7edb`, `e835941b`, `203ca78e` and `3ce1feb6`), each decision D1 to D14 as built, the spike's answers as they held, counts (the limits; core 604 tests with 2,000 seeded convergence runs; the app's together tests by brief; e2e `working-together-path` four tests green three runs, 102 spec files; 19 golden queries first), times (a change across in 57 to 156 ms in the e2e and 2.8 to 6.7 ms in units; a 300-element mod with 20 MB joined in 420 to 522 ms in units; addressing, re-addressing and the clash check about 0.4 ms together on 300 elements), budgets as measured, findings F1 to F22, the ten vetoable defaults with question 10 and the reserves; "From the plan" with the goal, what was checked, the exit criteria as they ended (E15: built, the internet path not yet checked by the user), D-a to D-n, the rules and notes. `docs/PLAN-working-together.md` deleted; its mentions marked as folded (HANDOFF, ROADMAP, the ADR's header, the spec's header comment).
+- Sizes from the briefs' reports (each from an empty `app/out` on its own base): first paint 5,114,592 to **5,123,417** (+8,825 against +8,000: B1481 +1,801 of 1,300, B1482 +1,161 of 500 and +1,010 more when merged with B1481, B1484 +1,093 of 1,400 after folding the two slots, -377), renderer 22,794,711 to **22,930,517** (+135,806 within +140 KB, the link, core's subpath and the runners each over their own shares), `app.asar` 34,938,722 to **35,108,199** (+169,477 within +200 KB; 1,591,961 under the 35 MiB stop line), AI prompt 109,034 to **109,247** (+213 of +250).
+- DESIGN section 31 "Working together" (the codes and the link, what travels, order, clashes and holds, undo, saving and history, each person's own, where it shows and lives) and a line in section 28; ADR 0153 a paragraph on points with authors. ROADMAP's section ticked with commits, the user's check, follow-ups, reserves and questions; a Milestone Log row. HANDOFF: a state line, "Next" item 0 (closed) and item 69 rewritten (the two-computer check by `working-together-check.md`'s nine steps, the ten questions, question 10 the STUN provider with what yes and no change).
+- Root `CLAUDE.md`: a **Working together** sentence after the catalogue's; 102 e2e spec files with `working-together-path`; plugin API sentence unchanged (1.56.0). Scoped: `app/CLAUDE.md` (a line for `session/together/`, `components/together/` and main's `together/` with the 15 channels and `MSM_E2E_TOGETHER`; 102 spec files), `packages/core/CLAUDE.md` (`src/together/` and the stack's `applyRemote`, `isMarked`, `steps()`, `undo(recipe?)` and `redo(recipe?)`), `docs/CLAUDE.md` (status and the guide list).
+- Checked against the code: 102 files in `app/e2e`, four tests in `working-together-path.spec.ts`; 15 `msm:v1:together:*` channels; `@msm/core`'s `./together` subpath and its nine modules; `TOGETHER_STUN_DEFAULT` with its "(verify at implementation)" comment.
+
+**Decisions**
+- First paint's 825 bytes past the plan's +8,000 are recorded, not undone: under the +1,000 cap the main session allowed by the user's standing "raise it to what you need", and 643,751 bytes stay under the stop line.
+- Cloudflare's STUN terms stay "(verify at implementation)" (F18): no session of the plan could read a public page. Question 10 goes to the user with item 69; on "yes" the next session that can read the page dates it in `together-facts.ts`, on "no" the default becomes **None** or the user's provider.
+- F4's other half (a new guest seeing the other guests before they move), F8, F12 and F13 are follow-ups on the user's or the main session's word, not new briefs.
+- Next version **1.5.43**: working together and the search depth step.
+
+**Next**
+- Cut the release **1.5.43** once CI is green (F21: every commit `[skip ci]`; a docs-only head needs `workflow_dispatch`), ask the user HANDOFF item 69 (the two-computer check and the ten questions), then plan and run the polish batch. Reserves B1486 to B1490 on the user's word.
