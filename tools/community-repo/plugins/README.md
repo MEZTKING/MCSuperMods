@@ -11,6 +11,9 @@ node tools/community-repo/plugins/cli.ts verify --repo <community checkout> [--p
 node tools/community-repo/plugins/cli.ts check --base <dir> --head <dir> --author <login> [--download] [--summary <file>] [--json <file>] [--github-output <file>]
 node tools/community-repo/plugins/cli.ts describe <package> --url <url> --date <YYYY-MM-DD> --changelog <text>
 node tools/community-repo/plugins/cli.ts public-key                               # key in MSM_CATALOGUE_SIGNING_KEY
+node tools/community-repo/plugins/cli.ts recheck-release --out <dir> [--github-output <file>]
+node tools/community-repo/plugins/cli.ts recheck --repo <community checkout> --kit <installed kit folder> --msm <version> [--summary <file>]
+node tools/community-repo/plugins/cli.ts checked --repo <community checkout>
 ```
 
 Exit codes: 0 done, 1 refused (or out of date, or not signed), 2 a wrong command line.
@@ -46,6 +49,19 @@ Add a line to `plugins/recalled.json` in a pull request of your own and merge it
 
 `"version": "*"` recalls every version. The merge starts "Plugin index", which rebuilds and signs the index; at its next check the app turns the version off, shows the reason and links the note (B858). Nothing is removed from anyone's disk. A recall stays in the list; a plugin can also leave the catalogue (its folder removed by its owner or a maintainer), which does not recall it.
 
+## The re-check (ADR 0161 D9, B1455)
+
+"Plugin re-check" (`plugins-recheck.yml`, weekly on Mondays and by hand after a release) runs every listed plugin's newest version that is not recalled against MCSuperMods' newest published release:
+
+1. `recheck-release` reads the release from GitHub's public address (`api.github.com/repos/MEZTKING/MCSuperMods/releases/latest`, no token; an unauthenticated runner may make 60 such requests an hour) and downloads its `msm-plugin-api-<v>.tgz` and `msm-plugin-kit-<v>.tgz`; a missing release or tarball stops the run and changes nothing.
+2. The workflow installs both with `npm install --ignore-scripts` in a folder of their own.
+3. `recheck` downloads each package (size and SHA-256 checked), reads it with main's package reader, runs the release's `msm-plugin check` and starts it in the release's test host, exactly as `check` does, and writes `plugins/checked.json`: one line a plugin (`id`, `version`, `msm`, `works`), by id, rewritten only when it changes. A package that cannot be downloaded keeps the line it had. This job runs plugins, so it holds no secret and cannot write.
+4. A second job checks the file again (`checked`: its format, and every line names a listed version), commits it straight to the default branch (a pull request opened by the workflow's token would wait for a maintainer to approve its checks) and starts "Plugin index", since its own push starts no run. It needs `contents: write` and `actions: write`, and shares the concurrency group `catalogue-index` with the index workflows.
+
+The index folds each line into the version it names as `"checked": { "msm": "1.5.41", "works": false }`, so the mark is signed with the index; the app says "Does not work with MCSuperMods 1.5.41 yet." and offers no install for that version. A mark that names a version no longer listed is left out. `checked.json` is written only by the workflow; a pull request that changes it is refused (`catalogue.maintainers-only`), or waits for a maintainer when a maintainer opens it.
+
+GitHub turns a public repository's schedules off after 60 days without activity; run "Plugin re-check" by hand to turn it back on.
+
 ## Setting up the signing key (once, for the maintainer)
 
 The index is signed with Ed25519; the app checks it with the 32-byte public key it ships.
@@ -80,9 +96,9 @@ Every file names its version; a reader refuses one it does not know. JSON schema
 | `versions` | each: `version`, `url` (`https:`), `sha256`, `size` (at most 20 MB), `api` (the manifest's `apiVersion`), `permissions`, `capabilities`, `experimental`, `livePreview`, `changelog`, `date` (`YYYY-MM-DD`) |
 | `$schema` | optional, ignored |
 
-`plugins/recalled.json` (`formatVersion`, `recalled`: `id`, `version` or `*`, `reason`, `date`, optional `note`) and `plugins/maintainers.json` (`formatVersion`, `maintainers`: GitHub accounts) are changed by maintainers only.
+`plugins/recalled.json` (`formatVersion`, `recalled`: `id`, `version` or `*`, `reason`, `date`, optional `note`) and `plugins/maintainers.json` (`formatVersion`, `maintainers`: GitHub accounts) are changed by maintainers only; `plugins/checked.json` (`formatVersion`, `checked`: `id`, `version`, `msm`, `works`) by the re-check only.
 
-`plugins/index.json`, written only by the workflow: `indexVersion` 1; `plugins` by id, each with `id`, `name`, `sentence`, `author`, `source`, `licence`, `pictures` (paths beside the index, `<id>/pictures/<name>.png`) and `versions` newest first (permissions in the order of `PLUGIN_PERMISSION_CODES`, network hosts sorted); `recalled` by id then version; `updated`, the newest date of a version or recall (`null` when empty; never the clock). Keys sorted, two spaces, a final newline: the same files always give the same bytes. `plugins/index.json.sig` is the base64 of the raw 64-byte Ed25519 signature over those exact bytes (88 characters, no line ending).
+`plugins/index.json`, written only by the workflow: `indexVersion` 1; `plugins` by id, each with `id`, `name`, `sentence`, `author`, `source`, `licence`, `pictures` (paths beside the index, `<id>/pictures/<name>.png`) and `versions` newest first (permissions in the order of `PLUGIN_PERMISSION_CODES`, network hosts sorted; the re-check's optional `checked` mark on the version it ran); `recalled` by id then version; `updated`, the newest date of a version or recall (`null` when empty; never the clock). Keys sorted, two spaces, a final newline: the same files always give the same bytes. `plugins/index.json.sig` is the base64 of the raw 64-byte Ed25519 signature over those exact bytes (88 characters, no line ending).
 
 ## What the check decides
 
@@ -131,6 +147,7 @@ The verdict is `refused` with any error, `review` with anything for a maintainer
 | `index.ts` | Reading a repository's catalogue and building the byte-stable index. |
 | `sign.ts` | The key, the signature and checking an index as the app will. |
 | `check.ts` | The pull request's review: the data stage, the download (a function taking a fetcher), the package stage and the summary. |
+| `recheck.ts` | The re-check: the newest release's kit found and loaded, each listed plugin's newest version run in it, `checked.json` written and checked. |
 | `commands.ts`, `cli.ts` | The command line (`cli.ts` registers the workspace hooks first). |
 | `plugins.test.ts` | Tests against fixture repositories, without the network. |
 | `test/fixtures/` | `sources/` (five fixture plugins), `packages/` (them packed by the kit), `catalogue/` (a community repository with two plugins and its golden `index.json`). `UPDATE_GOLDENS=1` packs and writes them again. |

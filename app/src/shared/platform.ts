@@ -2248,6 +2248,11 @@ export interface CatalogueVersion {
   changelog: string;
   /** When it was listed, `YYYY-MM-DD`. */
   date: string;
+  /**
+   * The re-check's mark (ADR 0161 D9): the newest MCSuperMods release it was run against and
+   * whether it worked there; absent until the re-check has run on this version.
+   */
+  checked?: { msm: string; works: boolean };
 }
 
 /** One plugin of the catalogue's index. */

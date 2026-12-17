@@ -14,7 +14,8 @@
  * - **Packages** of listed versions are downloaded, their size and SHA-256 compared with the
  *   signed index before anything else, and handed to the plugin service as staged packages that
  *   remember they came from the catalogue; nothing is installed without the user's click. A
- *   version recalled or needing a newer MCSuperMods is not offered.
+ *   version recalled, needing a newer MCSuperMods or marked by the catalogue's re-check as not
+ *   working with the newest release (its optional `checked`, ADR 0161 D9) is not offered.
  * - **Links**: a package from an `https:` address the user gave, staged as "Not checked by
  *   MCSuperMods".
  * - **Recall**: the plugin service reads {@link PluginCatalogue.recalls} from the kept index, so
@@ -83,6 +84,14 @@ export const CATALOGUE_WORDS = Object.freeze({
   wrongFile: 'The downloaded file is not the one the catalogue checked, so it was not added.',
   notChecked: 'MCSuperMods has not read the catalogue yet. Open Get more to read it.',
 });
+
+/**
+ * The words of a version the catalogue's re-check found not working with the MCSuperMods release
+ * it ran against (ADR 0161 D9); the renderer's card says the same.
+ */
+export function doesNotWorkWords(msm: string): string {
+  return `Does not work with MCSuperMods ${msm} yet.`;
+}
 
 /** What the catalogue needs of the plugin service. */
 export interface CatalogueInstaller {
@@ -417,6 +426,9 @@ export function createPluginCatalogue(deps: PluginCatalogueDeps): PluginCatalogu
     }
     if (!apiSupported(listed.api)) {
       return refuse(CATALOGUE_WORDS.needsNewer, PluginProblemCodes.apiIncompatible);
+    }
+    if (listed.checked?.works === false) {
+      return refuse(doesNotWorkWords(listed.checked.msm));
     }
     if (!network) return refuse(CATALOGUE_WORDS.offline, PluginProblemCodes.unavailable);
     const answer = await download(listed.url, {

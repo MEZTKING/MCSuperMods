@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { encodePng } from '@msm/plugin-library';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { verifyIndexSignature } from '../../../app/src/main/platform/plugin-packages.ts';
+import * as workspaceKit from '../../../packages/plugin-kit/src/index.ts';
 import { packPlugin } from '../../../packages/plugin-kit/src/index.ts';
 import {
   type CheckResult,
@@ -21,6 +22,7 @@ import {
   type Fetcher,
   PackageDownloadError,
 } from './check.ts';
+import { main } from './commands.ts';
 import {
   CatalogueFormatError,
   type CatalogueVersion,
@@ -29,9 +31,22 @@ import {
   FORMAT_KEYS,
   normalisePermissions,
   permissionsAdded,
+  readChecked,
   readEntry,
+  readIndex,
 } from './format.ts';
 import { buildIndex, indexBytes, readCatalogue, readRepository, writeIndex } from './index.ts';
+import {
+  checkCheckedFile,
+  findRelease,
+  type Kit,
+  loadKit,
+  RecheckError,
+  type ReleaseFetcher,
+  recheckCatalogue,
+  runPackage,
+  writeChecked,
+} from './recheck.ts';
 import {
   generateSigningKeys,
   PUBLIC_KEY_PATH,
@@ -48,6 +63,7 @@ const SOURCES = join(FIXTURES, 'sources');
 const PACKAGES = join(FIXTURES, 'packages');
 const CATALOGUE = join(FIXTURES, 'catalogue');
 const COMMUNITY = join(HERE, '..', '..', '..', 'community', 'plugins');
+const CHECKED = join('plugins', 'checked.json');
 const UPDATE = process.env.UPDATE_GOLDENS === '1';
 const URL_BASE = 'https://example.org/releases/';
 const encoder = new TextEncoder();
@@ -203,6 +219,14 @@ beforeAll(async () => {
             },
           ],
         }),
+        // The re-check's marks (B1455): folded into the index's versions.
+        'plugins/checked.json': canonicalJson({
+          formatVersion: 1,
+          checked: [
+            { id: 'bo.tidy', msm: '9.9.0', version: '1.0.0', works: false },
+            { id: 'demo.glow', msm: '9.9.0', version: '1.1.0', works: true },
+          ],
+        }),
       },
     );
     await rm(CATALOGUE, { recursive: true, force: true });
@@ -306,7 +330,12 @@ describe('the format', () => {
     expect(keys(index)).toEqual([...FORMAT_KEYS.index].sort());
     expect(keys(index.$defs.plugin)).toEqual([...FORMAT_KEYS.indexPlugin].sort());
     expect(keys(index.$defs.recalled)).toEqual([...FORMAT_KEYS.recall].sort());
-    expect(index.$defs.version).toEqual(plugin.$defs.version);
+    expect(keys(index.$defs.version)).toEqual([...FORMAT_KEYS.indexVersion].sort());
+    expect(keys(index.$defs.checked)).toEqual([...FORMAT_KEYS.mark].sort());
+    // The index's version is plugin.json's with the re-check's optional mark.
+    const { checked: _mark, ...fields } = index.$defs.version.properties;
+    expect({ ...index.$defs.version, properties: fields }).toEqual(plugin.$defs.version);
+    expect(index.$defs.version.required).not.toContain('checked');
   });
 });
 
@@ -331,6 +360,80 @@ describe('the index', () => {
     ]);
     expect(index.updated).toBe('2026-12-02');
     expect(index.plugins[0].owner).toBeUndefined();
+    // The re-check's marks sit on the versions checked.json names, and nowhere else.
+    expect(index.plugins[0].versions[0].checked).toEqual({ msm: '9.9.0', works: false });
+    expect(index.plugins[1].versions[0].checked).toEqual({ msm: '9.9.0', works: true });
+    expect(index.plugins[1].versions[1].checked).toBeUndefined();
+  });
+
+  it('is read back by the strict reader, which refuses a field it does not know at any level', async () => {
+    const text = await readFile(join(CATALOGUE, 'plugins', 'index.json'), 'utf8');
+    const index = readIndex('index.json', text);
+    expect(indexBytes(index)).toEqual(encoder.encode(text));
+    const json = JSON.parse(text);
+    const refused = (change: (value: typeof json) => void): void => {
+      const copy = structuredClone(json);
+      change(copy);
+      expect(() => readIndex('index.json', JSON.stringify(copy))).toThrow(CatalogueFormatError);
+    };
+    refused((value) => {
+      value.more = 1;
+    });
+    refused((value) => {
+      value.plugins[0].owner = 'bo';
+    });
+    refused((value) => {
+      value.plugins[0].versions[0].note = 'x';
+    });
+    refused((value) => {
+      value.plugins[0].versions[0].checked.when = '2026-12-17';
+    });
+    refused((value) => {
+      value.plugins[0].versions[0].checked = { msm: 'soon', works: false };
+    });
+    refused((value) => {
+      value.indexVersion = 2;
+    });
+  });
+
+  it('leaves out a mark for a version or plugin no longer listed', () => {
+    const catalogue = readCatalogue(repo(BASE_ENTRIES()));
+    const index = buildIndex({
+      ...catalogue,
+      checked: {
+        formatVersion: 1,
+        checked: [
+          { id: 'demo.glow', version: '1.1.0', msm: '9.9.0', works: false },
+          { id: 'gone.away', version: '1.0.0', msm: '9.9.0', works: false },
+        ],
+      },
+    });
+    expect(index.plugins.flatMap((plugin) => plugin.versions.map((v) => v.checked))).toEqual([
+      undefined,
+      undefined,
+    ]);
+    expect(
+      checkCheckedFile(
+        repo(BASE_ENTRIES(), {
+          'plugins/checked.json': canonicalJson({
+            formatVersion: 1,
+            checked: [{ id: 'gone.away', msm: '9.9.0', version: '1.0.0', works: false }],
+          }),
+        }),
+      ),
+    ).toEqual(['plugins/checked.json marks gone.away 1.0.0, which is not listed.']);
+    expect(() =>
+      readChecked(
+        'checked.json',
+        canonicalJson({
+          formatVersion: 1,
+          checked: [
+            { id: 'bo.tidy', msm: '9.9.0', version: '1.0.0', works: false },
+            { id: 'bo.tidy', msm: '9.9.0', version: '1.0.0', works: true },
+          ],
+        }),
+      ),
+    ).toThrow('marks bo.tidy twice');
   });
 
   it('is written, then up to date, by the index command', async () => {
@@ -706,7 +809,9 @@ describe('the community repository files', () => {
       '.github/workflows/plugins-check.yml',
       '.github/workflows/plugins-index.yml',
       '.github/workflows/plugins-merge.yml',
+      '.github/workflows/plugins-recheck.yml',
       'CONTRIBUTING-plugins.md',
+      'plugins/checked.json',
       'plugins/index.json',
       'plugins/index.schema.json',
       'plugins/maintainers.json',
@@ -715,6 +820,7 @@ describe('the community repository files', () => {
     ]);
     const catalogue = readCatalogue(await readRepository(COMMUNITY));
     expect(catalogue.entries).toEqual([]);
+    expect(catalogue.checked.checked).toEqual([]);
     expect(catalogue.maintainers?.maintainers).toEqual(['MEZTKING']);
     const workflows = await Promise.all(
       ['plugins-check.yml', 'plugins-index.yml', 'plugins-merge.yml'].map((name) =>
@@ -725,5 +831,235 @@ describe('the community repository files', () => {
     // The check that runs plugins has no secret and cannot write.
     expect(workflows[0]).not.toContain('secrets.');
     expect(workflows[0]).toMatch(/permissions:\s*\n\s*contents: read/);
+  });
+});
+
+describe('the re-check (B1455)', () => {
+  const MSM = '9.9.0';
+  const kit: Kit = {
+    checkPlugin: workspaceKit.checkPlugin,
+    createTestHost: workspaceKit.createTestHost,
+  };
+  const RELEASE = {
+    tag_name: `v${MSM}`,
+    assets: [
+      {
+        name: 'msm-plugin-api-1.56.0.tgz',
+        browser_download_url: 'https://example.org/r/msm-plugin-api-1.56.0.tgz',
+      },
+      {
+        name: 'msm-plugin-kit-0.1.0.tgz',
+        browser_download_url: 'https://example.org/r/msm-plugin-kit-0.1.0.tgz',
+      },
+      { name: 'latest.yml', browser_download_url: 'https://example.org/r/latest.yml' },
+    ],
+  };
+  /** Answers the release's address with `release` and records what was asked and with what. */
+  const releaseFetcher = (
+    release: unknown,
+    status = 200,
+  ): ReleaseFetcher & { asked: { url: string; headers: Record<string, string> }[] } => {
+    const asked: { url: string; headers: Record<string, string> }[] = [];
+    const fetcher: ReleaseFetcher = async (url, init) => {
+      asked.push({ url, headers: init.headers });
+      if (url.endsWith('/releases/latest')) {
+        return new Response(JSON.stringify(release), { status });
+      }
+      return new Response(new Uint8Array([1, 2, 3]));
+    };
+    return Object.assign(fetcher, { asked });
+  };
+
+  it("finds the newest release's kit without a token, and names a missing one", async () => {
+    const fetcher = releaseFetcher(RELEASE);
+    await expect(findRelease(fetcher)).resolves.toEqual({
+      msm: MSM,
+      kit: {
+        name: 'msm-plugin-kit-0.1.0.tgz',
+        url: 'https://example.org/r/msm-plugin-kit-0.1.0.tgz',
+      },
+      api: {
+        name: 'msm-plugin-api-1.56.0.tgz',
+        url: 'https://example.org/r/msm-plugin-api-1.56.0.tgz',
+      },
+    });
+    expect(fetcher.asked[0]?.url).toBe(
+      'https://api.github.com/repos/MEZTKING/MCSuperMods/releases/latest',
+    );
+    expect(Object.keys(fetcher.asked[0]?.headers ?? {}).map((h) => h.toLowerCase())).not.toContain(
+      'authorization',
+    );
+    await expect(findRelease(releaseFetcher({ message: 'Not Found' }, 404))).rejects.toMatchObject({
+      code: 'release.missing',
+    });
+    await expect(
+      findRelease(releaseFetcher({ ...RELEASE, assets: RELEASE.assets.slice(0, 1) })),
+    ).rejects.toMatchObject({ code: 'release.no-kit' });
+    await expect(
+      findRelease(async () => {
+        throw new Error('offline');
+      }),
+    ).rejects.toBeInstanceOf(RecheckError);
+  });
+
+  it('a missing release changes nothing: the command stops before any mark', async () => {
+    const root = await temp();
+    await cp(CATALOGUE, root, { recursive: true });
+    const before = await readFile(join(root, 'plugins', 'checked.json'));
+    const out = join(root, 'tarballs');
+    expect(
+      await main(['recheck-release', '--out', out], {
+        releaseFetcher: releaseFetcher({ message: 'Not Found' }, 404),
+      }),
+    ).toBe(1);
+    expect(await readFile(join(root, 'plugins', 'checked.json'))).toEqual(before);
+    await expect(readdir(out)).rejects.toThrow();
+  });
+
+  it('runs a passing plugin and a failing one in the kit', async () => {
+    const good = await runPackage(packages.get('demo.glow-1.1.0') as Uint8Array, kit);
+    expect(good).toEqual({ works: true, problems: [] });
+    const sneaky = await runPackage(packages.get('demo.sneaky-1.0.0') as Uint8Array, kit);
+    expect(sneaky.works).toBe(false);
+    expect(sneaky.problems.join(' ')).toContain('kit.permission-undeclared');
+    const broken = await runPackage(new Uint8Array([1, 2, 3]), kit);
+    expect(broken.works).toBe(false);
+    expect(broken.problems[0]).toMatch(/^The app refuses it/);
+  });
+
+  it('marks each newest offered version once, keeps a mark it could not renew, and writes the file only when it changes', async () => {
+    const root = await temp();
+    await cp(CATALOGUE, root, { recursive: true });
+    await mkdir(join(root, 'plugins', 'demo.sneaky'), { recursive: true });
+    await writeFile(
+      join(root, 'plugins', 'demo.sneaky', 'plugin.json'),
+      canonicalJson(entry('demo.sneaky', 'ann', ['demo.sneaky-1.0.0'])),
+    );
+    const fetcher = fixtureFetcher();
+    const first = await recheckCatalogue({
+      files: await readRepository(root, 'plugins'),
+      kit,
+      msm: MSM,
+      fetcher,
+    });
+    expect(first.checked.checked).toEqual([
+      { id: 'bo.tidy', msm: MSM, version: '1.0.0', works: true },
+      { id: 'demo.glow', msm: MSM, version: '1.1.0', works: true },
+      { id: 'demo.sneaky', msm: MSM, version: '1.0.0', works: false },
+    ]);
+    // Only the newest offered version of each plugin is run (1.0.0 of demo.glow is recalled).
+    expect(fetcher.calls.map((url) => url.slice(URL_BASE.length)).sort()).toEqual([
+      'bo.tidy-1.0.0.msmplugin',
+      'demo.glow-1.1.0.msmplugin',
+      'demo.sneaky-1.0.0.msmplugin',
+    ]);
+    expect(await writeChecked(root, first.checked)).toBe(true);
+    expect(await writeChecked(root, first.checked)).toBe(false);
+    expect(checkCheckedFile(await readRepository(root, 'plugins'))).toEqual([]);
+    // The index carries the marks; sneaky's newest says it does not work.
+    await writeIndex(root);
+    const index = readIndex(
+      'index.json',
+      await readFile(join(root, 'plugins', 'index.json'), 'utf8'),
+    );
+    expect(index.plugins.find((p) => p.id === 'demo.sneaky')?.versions[0]?.checked).toEqual({
+      msm: MSM,
+      works: false,
+    });
+    // A package that cannot be downloaded keeps the mark it had.
+    const offline = await recheckCatalogue({
+      files: await readRepository(root, 'plugins'),
+      kit,
+      msm: '9.9.1',
+      fetcher: fixtureFetcher({ 'bo.tidy-1.0.0': new Uint8Array([9]) }),
+    });
+    expect(offline.results.find((r) => r.id === 'bo.tidy')?.outcome).toBe('unread');
+    expect(offline.checked.checked).toEqual([
+      { id: 'bo.tidy', msm: MSM, version: '1.0.0', works: true },
+      { id: 'demo.glow', msm: '9.9.1', version: '1.1.0', works: true },
+      { id: 'demo.sneaky', msm: '9.9.1', version: '1.0.0', works: false },
+    ]);
+  }, 60_000);
+
+  it("runs the workflow's commands on the fixtures, with the kit loaded from an installed folder", async () => {
+    const root = await temp();
+    await cp(CATALOGUE, root, { recursive: true });
+    // An installed kit: a package folder whose entry is the workspace kit's.
+    const folder = join(await temp(), 'node_modules', '@msm', 'plugin-kit');
+    await mkdir(join(folder, 'dist'), { recursive: true });
+    await writeFile(
+      join(folder, 'package.json'),
+      JSON.stringify({ name: '@msm/plugin-kit', exports: { '.': { default: './dist/index.js' } } }),
+    );
+    const source = join(HERE, '..', '..', '..', 'packages', 'plugin-kit', 'src', 'index.ts');
+    await writeFile(
+      join(folder, 'dist', 'index.js'),
+      `export { checkPlugin, createTestHost } from ${JSON.stringify(source)};\n`,
+    );
+    expect(Object.keys(await loadKit(folder)).sort()).toEqual(['checkPlugin', 'createTestHost']);
+    await expect(loadKit(join(folder, 'missing'))).rejects.toMatchObject({
+      code: 'kit.unreadable',
+    });
+    const tarballs = join(await temp(), 'tarballs');
+    const output = join(await temp(), 'github-output');
+    expect(
+      await main(['recheck-release', '--out', tarballs, '--github-output', output], {
+        releaseFetcher: releaseFetcher(RELEASE),
+      }),
+    ).toBe(0);
+    expect((await readdir(tarballs)).sort()).toEqual([
+      'msm-plugin-api-1.56.0.tgz',
+      'msm-plugin-kit-0.1.0.tgz',
+    ]);
+    expect(await readFile(output, 'utf8')).toBe(`msm=${MSM}\n`);
+    const summary = join(await temp(), 'summary.md');
+    const args = ['recheck', '--repo', root, '--kit', folder, '--msm', MSM, '--summary', summary];
+    expect(await main(args, { fetcher: fixtureFetcher() })).toBe(0);
+    expect(readChecked('checked.json', await readFile(join(root, CHECKED), 'utf8'))).toEqual({
+      formatVersion: 1,
+      checked: [
+        { id: 'bo.tidy', msm: MSM, version: '1.0.0', works: true },
+        { id: 'demo.glow', msm: MSM, version: '1.1.0', works: true },
+      ],
+    });
+    expect(await readFile(summary, 'utf8')).toContain('**demo.glow 1.1.0**: works.');
+    expect(await main(['checked', '--repo', root])).toBe(0);
+    expect(await main(['index', '--repo', root])).toBe(0);
+    expect(await main(['index', '--repo', root, '--check'])).toBe(0);
+    await writeFile(join(root, CHECKED), '{"checked":[],"formatVersion":1,"extra":true}');
+    expect(await main(['checked', '--repo', root])).toBe(1);
+  }, 60_000);
+
+  it('the two index workflows and the re-check share one concurrency group, and the re-check runs plugins without write access', async () => {
+    const workflows = join(COMMUNITY, '.github', 'workflows');
+    const index = await readFile(join(workflows, 'plugins-index.yml'), 'utf8');
+    const recheck = await readFile(join(workflows, 'plugins-recheck.yml'), 'utf8');
+    // Every catalogue's index workflow (the templates' joins in B1457) and the re-check's commit.
+    const roots = await readdir(join(COMMUNITY, '..'));
+    for (const name of roots) {
+      const dir = join(COMMUNITY, '..', name, '.github', 'workflows');
+      const files = await readdir(dir).catch(() => [] as string[]);
+      for (const file of files.filter((f) => f.endsWith('-index.yml'))) {
+        const yaml = await readFile(join(dir, file), 'utf8');
+        expect(yaml, `${name}/${file}`).toMatch(/concurrency:\s*\n\s*group: catalogue-index\n/);
+        expect(yaml, `${name}/${file}`).toMatch(
+          /ref: \$\{\{ github\.event\.repository\.default_branch \|\| 'main' \}\}/,
+        );
+        expect(yaml, `${name}/${file}`).not.toMatch(/git pull|--rebase/);
+      }
+    }
+    expect(index).toContain('group: catalogue-index');
+    expect(recheck).toMatch(/concurrency:\s*\n\s*group: catalogue-index\n/);
+    expect(recheck).toMatch(/schedule:\s*\n\s*- cron:/);
+    expect(recheck).toContain('workflow_dispatch:');
+    expect(recheck).not.toContain('secrets.');
+    // The job that runs plugins reads only; the commit job writes and starts the index.
+    const [runJob, commitJob] = recheck.split(/\n {2}commit:\n/);
+    expect(runJob).toMatch(/recheck:[\s\S]*permissions:\s*\n\s*contents: read\n/);
+    expect(runJob).not.toContain('contents: write');
+    expect(runJob).toContain('persist-credentials: false');
+    expect(commitJob).toMatch(/permissions:\s*\n\s*contents: write\n\s*actions: write\n/);
+    expect(commitJob).toContain('plugins-index.yml/dispatches');
+    expect(commitJob).not.toMatch(/cli\.ts recheck /);
   });
 });

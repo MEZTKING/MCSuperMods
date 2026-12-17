@@ -2,8 +2,9 @@
  * What Get more and Settings > Plugins work out from the catalogue's checked index (main's
  * `plugin-catalogue.ts`, B858) and the plugins installed (ADR 0137 D9): a card per listed
  * plugin with the version offered, the updates ready, the changes since the installed version,
- * and the plugins a mod names that are missing. A version that is recalled or needs a newer
- * MCSuperMods is never offered.
+ * and the plugins a mod names that are missing. A version that is recalled, needs a newer
+ * MCSuperMods, or that the catalogue's re-check found not working with the newest release (its
+ * `checked` mark, ADR 0161 D9; main refuses it too) is never offered.
  *
  * Pure; imported only by lazy chunks.
  *
@@ -44,6 +45,19 @@ export function compareVersions(a: string, b: string): number {
   return pa < pb ? -1 : pa > pb ? 1 : 0;
 }
 
+/**
+ * The MCSuperMods version a listed version does not work with, by the catalogue's re-check, or
+ * `null`. The mark holds for every MCSuperMods: the re-check runs against the newest release.
+ */
+export function notWorkingWith(version: CatalogueVersion): string | null {
+  return version.checked?.works === false ? version.checked.msm : null;
+}
+
+/** The words of such a version (main's `doesNotWorkWords` says the same). */
+export function doesNotWorkWords(msm: string): string {
+  return `Does not work with MCSuperMods ${msm} yet.`;
+}
+
 /** The recall of a version, if the index lists one. */
 export function recallOf(index: CatalogueIndex, id: string, version: string) {
   return index.recalled.find(
@@ -54,9 +68,16 @@ export function recallOf(index: CatalogueIndex, id: string, version: string) {
 /**
  * Where a listed plugin stands: `add` (offered), `added` (the newest offered is installed),
  * `update` (an installed older version), `needs-newer` (no version works with this MCSuperMods),
- * `recalled` (every version is recalled).
+ * `does-not-work` (the newest is marked by the re-check and no other is offered), `recalled`
+ * (every version is recalled).
  */
-export type CatalogueCardState = 'add' | 'added' | 'update' | 'needs-newer' | 'recalled';
+export type CatalogueCardState =
+  | 'add'
+  | 'added'
+  | 'update'
+  | 'needs-newer'
+  | 'does-not-work'
+  | 'recalled';
 
 /** One plugin of Get more. */
 export interface CatalogueCard {
@@ -68,6 +89,8 @@ export interface CatalogueCard {
   /** The plugin as installed, or `null`. */
   installed: InstalledPlugin | null;
   state: CatalogueCardState;
+  /** The MCSuperMods version the newest version does not work with, or `null`. */
+  notWorking: string | null;
 }
 
 /** The installed version of a plugin, `null` when it has no usable manifest. */
@@ -84,7 +107,10 @@ export function offeredVersion(
   const sorted = [...plugin.versions].sort((a, b) => compareVersions(b.version, a.version));
   return (
     sorted.find(
-      (version) => recallOf(index, plugin.id, version.version) === undefined && apiOk(version.api),
+      (version) =>
+        recallOf(index, plugin.id, version.version) === undefined &&
+        apiOk(version.api) &&
+        notWorkingWith(version) === null,
     ) ?? null
   );
 }
@@ -102,13 +128,15 @@ export function catalogueCards(
     const offered = offeredVersion(index, plugin, apiOk);
     const installed = overview?.plugins.find((entry) => entry.id === plugin.id) ?? null;
     const have = installedVersion(installed);
+    const notWorking = newest === null ? null : notWorkingWith(newest);
     let state: CatalogueCardState;
     if (newest === null) state = 'recalled';
-    else if (offered === null) state = have === null ? 'needs-newer' : 'added';
-    else if (installed === null) state = 'add';
+    else if (offered === null) {
+      state = have !== null ? 'added' : notWorking !== null ? 'does-not-work' : 'needs-newer';
+    } else if (installed === null) state = 'add';
     else if (have !== null && compareVersions(offered.version, have) > 0) state = 'update';
     else state = 'added';
-    return { plugin, offered, newest, installed, state };
+    return { plugin, offered, newest, installed, state, notWorking };
   });
 }
 

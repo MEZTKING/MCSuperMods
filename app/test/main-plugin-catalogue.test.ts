@@ -20,6 +20,7 @@ import {
   CATALOGUE_WORDS,
   checkIndex,
   createPluginCatalogue,
+  doesNotWorkWords,
   type PluginCatalogueDeps,
 } from '../src/main/platform/plugin-catalogue';
 import {
@@ -442,6 +443,52 @@ describe('adding and updating from the catalogue', () => {
       code: 'plugin.api-incompatible',
       message: CATALOGUE_WORDS.needsNewer,
     });
+  });
+
+  it("does not offer a version the catalogue's re-check marked, and offers one marked as working (B1455)", async () => {
+    publish(
+      indexOf([
+        listed('1.1.0', packageOf('1.1.0'), { checked: { msm: '9.9.0', works: false } }),
+        listed('1.0.0', packageOf('1.0.0'), { checked: { msm: '9.9.0', works: true } }),
+      ]),
+    );
+    const { catalogue } = services();
+    expect((await catalogue.view('open')).state).toBe('ok');
+    await expect(catalogue.stage('demo.glow', '1.1.0')).resolves.toMatchObject({
+      ok: false,
+      message: 'Does not work with MCSuperMods 9.9.0 yet.',
+    });
+    expect(asked).not.toContain('/packages/demo.glow-1.1.0.msmplugin');
+    await expect(catalogue.stage('demo.glow', '1.0.0')).resolves.toMatchObject({ ok: true });
+    // Get more's card says the same words (plugins-recheck-mark.test.tsx pins its copy).
+    expect(doesNotWorkWords('9.9.0')).toBe('Does not work with MCSuperMods 9.9.0 yet.');
+  });
+
+  it("reads the re-check's mark and still refuses a field it does not know (B1455)", () => {
+    const check = (index: unknown) => {
+      const bytes = text(JSON.stringify(index));
+      return checkIndex(bytes, signed(bytes), publicKey);
+    };
+    const marked = indexOf([
+      listed('1.0.0', packageOf('1.0.0'), { checked: { msm: '9.9.0', works: false } }),
+    ]);
+    const answer = check(marked);
+    expect(answer.ok && answer.index.plugins[0]?.versions[0]?.checked).toEqual({
+      msm: '9.9.0',
+      works: false,
+    });
+    const first = (index: CatalogueIndex) =>
+      index.plugins[0]?.versions[0] as unknown as Record<string, unknown>;
+    const extra = structuredClone(marked);
+    (first(extra).checked as Record<string, unknown>).when = '2026-12-17';
+    expect(check(extra)).toEqual({ ok: false, reason: 'shape' });
+    const unknown = structuredClone(marked);
+    first(unknown).note = 'x';
+    expect(check(unknown)).toEqual({ ok: false, reason: 'shape' });
+    const notSemver = structuredClone(marked);
+    first(notSemver).checked = { msm: 'soon', works: false };
+    expect(check(notSemver)).toEqual({ ok: false, reason: 'shape' });
+    expect(check({ ...marked, more: 1 })).toEqual({ ok: false, reason: 'shape' });
   });
 
   it('keeps an update that asks for more uninstalled until the user agrees', async () => {

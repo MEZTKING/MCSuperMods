@@ -1,15 +1,18 @@
 # The plugin catalogue's index (MCSuperMods ADR 0137 D8, D9).
 #
-# Builds plugins/index.json from every plugins/<id>/plugin.json and plugins/recalled.json,
-# signs it with the catalogue's Ed25519 key (the secret MSM_CATALOGUE_SIGNING_KEY) into
-# plugins/index.json.sig, checks the signature as the app will against
-# plugins/catalogue-key.pub, and commits both when they changed. It runs no plugin.
+# Builds plugins/index.json from every plugins/<id>/plugin.json, plugins/recalled.json and the
+# re-check's marks in plugins/checked.json, signs it with the catalogue's Ed25519 key (the secret
+# MSM_CATALOGUE_SIGNING_KEY) into plugins/index.json.sig, checks the signature as the app will
+# against plugins/catalogue-key.pub, and commits both when they changed. It runs no plugin.
 #
 # Runs on a push to the default branch that touches plugins/ (a maintainer's merge), when
-# plugins-merge.yml asks after merging, by hand (Run workflow: the first signature after the
-# key is set up), and once a day to catch an index that is out of date or unsigned.
+# plugins-merge.yml or plugins-recheck.yml asks, by hand (Run workflow: the first signature after
+# the key is set up), and once a day to catch an index that is out of date or unsigned.
 #
-# The default branch must let github-actions[bot] push (no rule that blocks it).
+# The default branch must let github-actions[bot] push (no rule that blocks it). It shares the
+# concurrency group catalogue-index with the other index and the re-check's commit, so one writer
+# pushes at a time; it checks out the default branch by name, so a run that waited in the group
+# signs what is there now, and pushes without a rebase.
 # Action versions as MCSuperMods' own CI uses them (verify at implementation).
 name: Plugin index
 
@@ -26,7 +29,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: plugin-index
+  group: catalogue-index
   cancel-in-progress: false
 
 jobs:
@@ -36,9 +39,10 @@ jobs:
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
-      - name: The catalogue
+      - name: The catalogue's default branch
         uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.repository.default_branch || 'main' }}
           path: community
       - name: MCSuperMods, for the tools
         uses: actions/checkout@v7

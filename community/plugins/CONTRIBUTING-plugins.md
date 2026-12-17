@@ -79,6 +79,15 @@ the calls it makes with its permissions. It writes a summary for the maintainer:
 adds, what it may do, what changed since the version before, and whether it asks for more. The
 check runs your plugin's code with no secrets and no write access.
 
+## The weekly re-check
+
+"Plugin re-check" runs every listed plugin's newest version against the newest MCSuperMods
+release each week (and by hand after a release). A version that no longer passes is marked in
+the index, and the app says "Does not work with MCSuperMods <version> yet." and offers no
+install for it until you list a version that works. The mark lives in `plugins/checked.json`,
+which only the workflow writes. GitHub turns a public repository's schedules off after 60 days
+without activity; a maintainer runs it by hand to turn it back on.
+
 ## Recalls
 
 If a version turns out to be harmful or broken, a maintainer adds it to `plugins/recalled.json`

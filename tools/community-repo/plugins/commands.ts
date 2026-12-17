@@ -10,15 +10,30 @@
  * - `describe <package> --url <url> --date <YYYY-MM-DD> --changelog <text>`: prints a package's
  *   version entry for `plugin.json`.
  * - `public-key`: prints the public key of the key in `MSM_CATALOGUE_SIGNING_KEY`.
+ * - `recheck-release --out <dir> [--github-output <file>]`: downloads the newest MCSuperMods
+ *   release's plugin kit and plugin API tarballs into `<dir>` (no token).
+ * - `recheck --repo <dir> --kit <folder> --msm <version> [--summary <file>]`: runs every listed
+ *   plugin's newest version in the installed kit and writes `plugins/checked.json`.
+ * - `checked --repo <dir>`: checks `plugins/checked.json` before it is committed.
  *
  * @packageDocumentation
  */
 
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { checkPullRequest, describePackage } from './check.ts';
+import { checkPullRequest, describePackage, type Fetcher } from './check.ts';
 import { canonicalJson } from './format.ts';
 import { readRepository, writeIndex } from './index.ts';
+import {
+  checkCheckedFile,
+  downloadRelease,
+  findRelease,
+  loadKit,
+  type ReleaseFetcher,
+  recheckCatalogue,
+  recheckSummary,
+  writeChecked,
+} from './recheck.ts';
 import { publicKeyOf, SIGNING_KEY_SECRET, signRepository, verifyRepository } from './sign.ts';
 
 const USAGE = `Usage: node tools/community-repo/plugins/cli.ts <command>
@@ -27,7 +42,10 @@ const USAGE = `Usage: node tools/community-repo/plugins/cli.ts <command>
   verify --repo <dir> [--public-key <base64>]
   check --base <dir> --head <dir> --author <login> [--download] [--summary <file>] [--json <file>] [--github-output <file>]
   describe <package> --url <url> --date <YYYY-MM-DD> --changelog <text>
-  public-key                        (key in ${SIGNING_KEY_SECRET})`;
+  public-key                        (key in ${SIGNING_KEY_SECRET})
+  recheck-release --out <dir> [--github-output <file>]
+  recheck --repo <dir> --kit <folder> --msm <version> [--summary <file>]
+  checked --repo <dir>`;
 
 /** Options and plain arguments; a flag without a value is `true`. */
 function parse(args: readonly string[]): { flags: Map<string, string | true>; rest: string[] } {
@@ -62,12 +80,20 @@ function signingKey(): string {
   return key;
 }
 
+/** What the commands fetch with; tests answer from fixtures. */
+export interface CommandSeams {
+  /** Downloads packages (default the global `fetch`). */
+  fetcher?: Fetcher;
+  /** Reads the release and its tarballs (default the global `fetch`). */
+  releaseFetcher?: ReleaseFetcher;
+}
+
 /**
  * Runs one command.
  *
  * @returns The exit code: 0 done, 1 refused or out of date, 2 a wrong command line.
  */
-export async function main(args: readonly string[]): Promise<number> {
+export async function main(args: readonly string[], seams: CommandSeams = {}): Promise<number> {
   const [command, ...restArgs] = args;
   const { flags, rest } = parse(restArgs);
   const repo = text(flags, 'repo');
@@ -140,6 +166,43 @@ export async function main(args: readonly string[]): Promise<number> {
         if (output !== undefined) await appendFile(output, `verdict=${result.verdict}\n`);
         console.error(`Verdict: ${result.verdict}.`);
         return result.verdict === 'refused' ? 1 : 0;
+      }
+      case 'recheck-release': {
+        const out = text(flags, 'out');
+        if (out === undefined) break;
+        const fetcher = seams.releaseFetcher ?? ((url, init) => fetch(url, init));
+        const release = await findRelease(fetcher);
+        const files = await downloadRelease(release, fetcher, resolve(out));
+        const output = text(flags, 'github-output');
+        if (output !== undefined) await appendFile(output, `msm=${release.msm}\n`);
+        console.log(`MCSuperMods ${release.msm}: ${files.api}, ${files.kit}.`);
+        return 0;
+      }
+      case 'recheck': {
+        const kit = text(flags, 'kit');
+        const msm = text(flags, 'msm');
+        if (repo === undefined || kit === undefined || msm === undefined) break;
+        const root = resolve(repo);
+        const { checked, results } = await recheckCatalogue({
+          files: await readRepository(root, 'plugins'),
+          kit: await loadKit(resolve(kit)),
+          msm,
+          fetcher: seams.fetcher ?? ((url, init) => fetch(url, init)),
+        });
+        const changed = await writeChecked(root, checked);
+        const summary = recheckSummary(msm, results);
+        const file = text(flags, 'summary');
+        if (file !== undefined) await writeFile(file, summary);
+        else process.stdout.write(summary);
+        console.log(`${changed ? 'Written' : 'Up to date'}: plugins/checked.json.`);
+        return 0;
+      }
+      case 'checked': {
+        if (repo === undefined) break;
+        const problems = checkCheckedFile(await readRepository(resolve(repo), 'plugins'));
+        for (const problem of problems) console.error(problem);
+        if (problems.length === 0) console.log('plugins/checked.json may be committed.');
+        return problems.length === 0 ? 0 : 1;
       }
       default:
         break;

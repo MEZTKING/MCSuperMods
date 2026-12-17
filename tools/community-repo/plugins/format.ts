@@ -1,8 +1,9 @@
 /**
  * The catalogue's files (ADR 0137 D9), version 1: `plugins/<id>/plugin.json` (one plugin and
  * its versions, written by its maker), `plugins/recalled.json` (the versions turned off, written
- * by a maintainer), `plugins/maintainers.json` (who may approve) and `plugins/index.json` (all
- * of them in one file, written and signed by the catalogue's workflow only). Each file names its
+ * by a maintainer), `plugins/maintainers.json` (who may approve), `plugins/checked.json` (the
+ * re-check's marks, written by the re-check workflow only, ADR 0161 D9) and `plugins/index.json`
+ * (all of them in one file, written and signed by the catalogue's workflow only). Each file names its
  * own version (`formatVersion`, `indexVersion`); a reader refuses a version it does not know.
  *
  * Everything here reads and checks data; nothing downloads or runs a plugin.
@@ -34,6 +35,7 @@ export const SIGNATURE_FILE = 'index.json.sig';
 export const PUBLIC_KEY_FILE = 'catalogue-key.pub';
 export const RECALLED_FILE = 'recalled.json';
 export const MAINTAINERS_FILE = 'maintainers.json';
+export const CHECKED_FILE = 'checked.json';
 export const ENTRY_FILE = 'plugin.json';
 export const PICTURES_DIR = 'pictures';
 
@@ -119,6 +121,39 @@ export interface CatalogueVersion {
   date: string;
 }
 
+/**
+ * The re-check's mark on a listed version (ADR 0161 D9 as found): the newest MCSuperMods release
+ * it was run against and whether it worked there. Only the index carries it, folded in from
+ * `plugins/checked.json`; a maker's `plugin.json` never does.
+ */
+export interface CheckedMark {
+  /** The MCSuperMods version of the release the re-check used, such as `1.5.41`. */
+  msm: string;
+  /** Whether it passed the kit's check and started in the kit's host there. */
+  works: boolean;
+}
+
+/** One version as the index lists it: the entry's fields and the re-check's mark, if any. */
+export interface IndexVersion extends CatalogueVersion {
+  /** The re-check's mark; absent until the re-check has run on this version. */
+  checked?: CheckedMark;
+}
+
+/** One line of `plugins/checked.json`: the mark of one plugin's newest version. */
+export interface CheckedLine extends CheckedMark {
+  /** The plugin's id. */
+  id: string;
+  /** The version that was run. */
+  version: string;
+}
+
+/** `plugins/checked.json`, written by the re-check (`recheck.ts`) only. */
+export interface CheckedFile {
+  formatVersion: 1;
+  /** By id; one line a plugin. */
+  checked: CheckedLine[];
+}
+
 /** One plugin's `plugin.json`. */
 export interface CatalogueEntry {
   /** Always {@link CATALOGUE_FORMAT_VERSION}. */
@@ -180,7 +215,7 @@ export interface IndexPlugin {
   /** Paths relative to the index's folder: `<id>/pictures/<name>.png`. */
   pictures: string[];
   /** Newest first. */
-  versions: CatalogueVersion[];
+  versions: IndexVersion[];
 }
 
 /** `plugins/index.json`. */
@@ -486,22 +521,33 @@ const ENTRY_KEYS = [
 
 const RECALL_KEYS = ['date', 'id', 'note', 'reason', 'version'] as const;
 
+const MARK_KEYS = ['msm', 'works'] as const;
+
+const CHECKED_KEYS = ['id', 'msm', 'version', 'works'] as const;
+
+const INDEX_VERSION_KEYS = [...VERSION_KEYS, 'checked'] as const;
+
+const INDEX_PLUGIN_KEYS = [
+  'author',
+  'id',
+  'licence',
+  'name',
+  'pictures',
+  'sentence',
+  'source',
+  'versions',
+] as const;
+
 /** The fields each file holds, for the schemas' test. */
 export const FORMAT_KEYS = Object.freeze({
   entry: ENTRY_KEYS,
   version: VERSION_KEYS,
   recall: RECALL_KEYS,
   index: ['indexVersion', 'plugins', 'recalled', 'updated'] as const,
-  indexPlugin: [
-    'author',
-    'id',
-    'licence',
-    'name',
-    'pictures',
-    'sentence',
-    'source',
-    'versions',
-  ] as const,
+  indexPlugin: INDEX_PLUGIN_KEYS,
+  indexVersion: INDEX_VERSION_KEYS,
+  mark: MARK_KEYS,
+  checked: CHECKED_KEYS,
 });
 
 /**
@@ -549,7 +595,15 @@ function checkManifestFields(
 
 function readVersion(where: string, id: string, value: unknown): CatalogueVersion {
   if (!isRecord(value)) throw new CatalogueFormatError(`${where} must be an object.`);
-  const read = new Reader(where, value, VERSION_KEYS);
+  return readVersionFields(where, id, value, new Reader(where, value, VERSION_KEYS));
+}
+
+function readVersionFields(
+  where: string,
+  id: string,
+  value: Record<string, unknown>,
+  read: Reader,
+): CatalogueVersion {
   const version = read.text('version', { max: 64, pattern: SEMVER });
   const at = `${where} (${version})`;
   const url = read.text('url', { max: ENTRY_LIMITS.url });
@@ -667,6 +721,92 @@ export function readMaintainers(where: string, text: string): MaintainersFile {
   const read = new Reader(where, json, ['formatVersion', 'maintainers']);
   read.version('formatVersion');
   return { formatVersion: 1, maintainers: read.texts('maintainers', 100, GITHUB_LOGIN) };
+}
+
+/** The MCSuperMods version a mark names: a release's version, `1.5.41`. */
+const MSM_VERSION = SEMVER;
+
+/** Reads a mark's two fields from an object whose other fields were read already. */
+function readMark(read: Reader): CheckedMark {
+  return { msm: read.text('msm', { max: 64, pattern: MSM_VERSION }), works: read.boolean('works') };
+}
+
+/** Reads and checks `plugins/checked.json`: one line a plugin, by id. */
+export function readChecked(where: string, text: string): CheckedFile {
+  const json = parseJson(where, text);
+  if (!isRecord(json)) throw new CatalogueFormatError(`${where} must hold one object.`);
+  const read = new Reader(where, json, ['checked', 'formatVersion']);
+  read.version('formatVersion');
+  const checked = read.list('checked', 10_000).map((item, index) => {
+    const at = `${where} checked[${index}]`;
+    if (!isRecord(item)) throw new CatalogueFormatError(`${at} must be an object.`);
+    const line = new Reader(at, item, CHECKED_KEYS);
+    return {
+      id: line.text('id', { max: 64, pattern: PLUGIN_ID }),
+      version: line.text('version', { max: 64, pattern: SEMVER }),
+      ...readMark(line),
+    };
+  });
+  const seen = new Set<string>();
+  for (const line of checked) {
+    if (seen.has(line.id)) throw new CatalogueFormatError(`${where} marks ${line.id} twice.`);
+    seen.add(line.id);
+  }
+  return { formatVersion: 1, checked };
+}
+
+/**
+ * Reads and checks `plugins/index.json` as the app's `catalogueIndexSchema` does: version 1, no
+ * field it does not know at any level (a new field needs a new `indexVersion` once an app reads
+ * the index), each version as `plugin.json` holds it with the re-check's optional mark.
+ */
+export function readIndex(where: string, text: string): CatalogueIndex {
+  const json = parseJson(where, text);
+  if (!isRecord(json)) throw new CatalogueFormatError(`${where} must hold one object.`);
+  const read = new Reader(where, json, FORMAT_KEYS.index);
+  if (json.indexVersion !== INDEX_VERSION) {
+    throw read.fail('indexVersion', 'must be 1; this tool reads version 1 of the index');
+  }
+  const plugins = read.list('plugins', 2000).map((item, index): IndexPlugin => {
+    const at = `${where} plugins[${index}]`;
+    if (!isRecord(item)) throw new CatalogueFormatError(`${at} must be an object.`);
+    const plugin = new Reader(at, item, INDEX_PLUGIN_KEYS);
+    const id = plugin.text('id', { max: 64, pattern: PLUGIN_ID });
+    const versions = plugin
+      .list('versions', ENTRY_LIMITS.versions)
+      .map((value, number): IndexVersion => {
+        const vat = `${at} versions[${number}]`;
+        if (!isRecord(value)) throw new CatalogueFormatError(`${vat} must be an object.`);
+        const fields = new Reader(vat, value, INDEX_VERSION_KEYS);
+        const version: IndexVersion = readVersionFields(vat, id, value, fields);
+        const mark = value.checked;
+        if (mark !== undefined) {
+          if (!isRecord(mark)) throw fields.fail('checked', 'must be an object');
+          version.checked = readMark(new Reader(`${vat} checked`, mark, MARK_KEYS));
+        }
+        return version;
+      });
+    if (versions.length === 0) throw plugin.fail('versions', 'must list at least one version');
+    return {
+      id,
+      name: plugin.text('name', { max: ENTRY_LIMITS.name }),
+      sentence: plugin.text('sentence', { max: ENTRY_LIMITS.sentence }),
+      author: plugin.text('author', { max: ENTRY_LIMITS.author }),
+      source: plugin.text('source', { max: ENTRY_LIMITS.url }),
+      licence: plugin.text('licence', { max: ENTRY_LIMITS.licence }),
+      pictures: plugin.texts('pictures', ENTRY_LIMITS.pictures),
+      versions,
+    };
+  });
+  const recalled = readRecalled(
+    `${where} recalled`,
+    JSON.stringify({ formatVersion: 1, recalled: read.list('recalled', 10_000) }),
+  ).recalled;
+  const updated = json.updated;
+  if (updated !== null && (typeof updated !== 'string' || !isDate(updated))) {
+    throw read.fail('updated', 'must be a date, YYYY-MM-DD, or null');
+  }
+  return { indexVersion: INDEX_VERSION, plugins, recalled, updated };
 }
 
 /** A size in bytes as megabytes, for messages. */

@@ -29,6 +29,8 @@ import {
   appApiCheck,
   type CatalogueCard,
   catalogueCards,
+  doesNotWorkWords,
+  notWorkingWith,
   recallOf,
 } from './catalogue-model';
 import { capabilityLines, NOTHING_MORE, permissionLines } from './permission-words';
@@ -57,6 +59,7 @@ const STATE_WORDS = {
   added: 'Added',
   update: 'Update ready',
   'needs-newer': 'Needs a newer MCSuperMods',
+  'does-not-work': null,
   recalled: 'Turned off by MCSuperMods',
 } as const;
 
@@ -207,6 +210,14 @@ export function GetMore(props: GetMoreProps) {
                     </span>
                     <p className="text-sm">{card.plugin.sentence}</p>
                     <p className="text-xs text-muted">Made by {card.plugin.author}.</p>
+                    {card.notWorking !== null && (
+                      <p
+                        className="text-xs text-error"
+                        data-testid={`get-more-${card.plugin.id}-not-working`}
+                      >
+                        {doesNotWorkWords(card.notWorking)}
+                      </p>
+                    )}
                     <div>
                       <Button
                         data-testid={`get-more-${card.plugin.id}-open`}
@@ -338,6 +349,11 @@ function PluginPage(props: PluginPageProps) {
           This plugin needs a newer MCSuperMods, so it is not offered. Update MCSuperMods to add it.
         </p>
       )}
+      {card.notWorking !== null && (
+        <p className="text-sm text-error" data-testid="get-more-not-working">
+          {doesNotWorkWords(card.notWorking)}
+        </p>
+      )}
       {card.state === 'recalled' && (
         <p className="text-sm text-error" data-testid="get-more-recalled">
           MCSuperMods turned this plugin off, so it is not offered.
@@ -369,6 +385,7 @@ function PluginPage(props: PluginPageProps) {
           {plugin.versions.map((version) => {
             const recalled = props.recalledWhy(version.version);
             const newer = !props.apiOk(version.api);
+            const broken = notWorkingWith(version);
             return (
               <li key={version.version} className="text-sm" data-version={version.version}>
                 <span className="font-medium">{version.version}</span>
@@ -378,6 +395,9 @@ function PluginPage(props: PluginPageProps) {
                 )}
                 {recalled === null && newer && (
                   <span className="text-xs text-muted"> Needs a newer MCSuperMods.</span>
+                )}
+                {recalled === null && !newer && broken !== null && (
+                  <span className="text-xs text-muted"> {doesNotWorkWords(broken)}</span>
                 )}
                 <p className="m-0 whitespace-pre-line text-xs">{version.changelog}</p>
               </li>

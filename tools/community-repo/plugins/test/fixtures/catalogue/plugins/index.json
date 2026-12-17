@@ -18,6 +18,10 @@
             "commands"
           ],
           "changelog": "First version.",
+          "checked": {
+            "msm": "9.9.0",
+            "works": false
+          },
           "date": "2026-11-30",
           "experimental": [
             "commands"
@@ -48,6 +52,10 @@
             "commands"
           ],
           "changelog": "Start counting again.",
+          "checked": {
+            "msm": "9.9.0",
+            "works": true
+          },
           "date": "2026-12-01",
           "experimental": [
             "commands"

@@ -1196,6 +1196,12 @@ const catalogueVersionSchema = z
     livePreview: z.boolean(),
     changelog: z.string().min(1).max(CATALOGUE_TEXT_MAX),
     date: z.string().regex(CATALOGUE_DATE),
+    // The re-check's mark (ADR 0161 D9, B1455): added before any app read an index; a new
+    // field after the catalogue opens needs a new `indexVersion`, so every level stays strict.
+    checked: z
+      .object({ msm: z.string().max(64).regex(CATALOGUE_SEMVER), works: z.boolean() })
+      .strict()
+      .optional(),
   })
   .strict();
 

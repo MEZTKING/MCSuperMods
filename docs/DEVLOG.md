@@ -24594,3 +24594,20 @@ Next
 
 **Next**
 - Other specs reading `data-last-log` after a games ground may race the same way; none was seen failing.
+## 2026-12-17 — executor — B1455: the re-check of listed plugins
+
+**What**
+- `tools/community-repo/plugins/recheck.ts` (new): the newest MCSuperMods release read from GitHub's public release address without a token, its plugin kit and plugin API tarballs downloaded, the installed kit loaded by its `package.json` entry, and each listed plugin's newest version that is not recalled run as the pull request's check runs it (main's package reader, the release's `msm-plugin check`, a start in the release's test host); the outcome written to `plugins/checked.json`, one line a plugin (`id`, `version`, `msm`, `works`), by id, rewritten only when it changes; a package that cannot be downloaded keeps its line; a missing release or tarball stops the run before any mark.
+- `format.ts`: `checked.json`'s reader, the mark's types, and a strict reader of `index.json` (`readIndex`) that refuses a field it does not know at every level; `index.ts` folds each mark into the version it names as the optional `checked: { msm, works }` (a mark naming a version no longer listed is left out); the index stays format 1. `commands.ts`: `recheck-release`, `recheck` and `checked` (with fetch seams for the tests).
+- `community/plugins/`: `.github/workflows/plugins-recheck.yml` (weekly and by hand; the job that runs plugins reads only and holds no secret, a second job with `contents: write` and `actions: write` checks the file again, commits it straight to the default branch and dispatches "Plugin index"), `plugins-index.yml` in the concurrency group `catalogue-index` checking out the default branch by name, an empty `plugins/checked.json`, the mark in `index.schema.json`, a section in `CONTRIBUTING-plugins.md` (with the 60 quiet days); the tools' README says the same.
+- The app: `catalogueIndexSchema` reads the optional mark and stays `.strict()`; main refuses to stage a marked version with "Does not work with MCSuperMods <version> yet."; the catalogue model never offers a marked version (an older unmarked one is offered), gives a card the state `does-not-work` when nothing else is offered, and Get more's card, page and version list say the sentence.
+- Tests: `plugins.test.ts` 30, 8 of them new (a passing and a failing plugin in the kit, a missing release, the mark written once, the workflow's commands run on the fixtures with a kit loaded from an installed folder, the shared group in the YAML, the strict reader), main 2 more, `app/test/components/plugins-recheck-mark.test.tsx` 3; the 112 app test files that touch the catalogue or the IPC contract, lint, typecheck and e2e `plugins-catalogue-path` green unchanged.
+- Sizes (built from an empty `app/out` before and after): main 11,821,473 to 11,822,058 bytes (+585, share 4 KB), renderer 23,818,015 to 23,818,636 (+621, all lazy: `GetMore`, `catalogue-model`, `NeededPlugins`), first paint unchanged, `app.asar` 35,906,983 (+1,206 from B1453's 35,905,777). The fixture catalogue gained a `checked.json`, so its golden index gained two marks. The real packed tarballs (`pnpm pack` of the plugin API and the kit) installed with `npm install --ignore-scripts` and run through `loadKit` and `recheckCatalogue` locally gave the same marks.
+
+**Decisions**
+- The mark holds for every MCSuperMods version (the re-check runs against the newest release, which nearly everyone runs), so neither main nor the renderer needs the app's version.
+- The re-check's two jobs keep plugin code away from the write token, as "Plugin check" does.
+- Get more's card is drawn in `GetMore.tsx`, not `PluginCard.tsx` (the installed plugin's card in Settings > Plugins), so the words went into `GetMore.tsx` with the fewest lines; `PluginCard.tsx` is unchanged (an update to a marked version is simply not ready). `app/src/shared/platform.ts` gained the optional field on `CatalogueVersion`.
+
+**Next**
+- B1457 adds templates to the re-check and its `templates-index.yml` joins `catalogue-index` (the YAML test reads every `*-index.yml` under `community/`).

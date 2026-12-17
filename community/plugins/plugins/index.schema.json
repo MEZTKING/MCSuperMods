@@ -29,6 +29,22 @@
     }
   },
   "$defs": {
+    "checked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["msm", "works"],
+      "description": "The re-check's mark (ADR 0161 D9): the newest MCSuperMods release it was run against and whether it worked there. Folded in from plugins/checked.json; absent until the re-check has run on this version.",
+      "properties": {
+        "msm": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+          "description": "The MCSuperMods version, such as 1.5.41."
+        },
+        "works": {
+          "type": "boolean"
+        }
+      }
+    },
     "permission": {
       "description": "A permission code, or network with the exact hosts it may reach (ADR 0137 D4, D6).",
       "oneOf": [
@@ -171,6 +187,9 @@
           "minLength": 1,
           "maxLength": 4000,
           "description": "What changed, in plain words."
+        },
+        "checked": {
+          "$ref": "#/$defs/checked"
         },
         "date": {
           "type": "string",
