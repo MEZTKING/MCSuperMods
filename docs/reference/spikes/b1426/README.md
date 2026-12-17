@@ -1,7 +1,7 @@
 # B1426: Bedrock projects, the spike
 
 The spike of [ADR 0160](../../../adr/0160-bedrock-projects.md) (Bedrock projects), wave P0 of
-`docs/PLAN-bedrock-projects.md`. It answers BPQ1 to BPQ13 before any brief past B1427 is written in code. Run on
+`docs/PLAN-bedrock-projects.md` (deleted at the close B1444 and folded into the ADR's "From the plan"). It answers BPQ1 to BPQ13 before any brief past B1427 is written in code. Run on
 2026-12-16 in a worktree at `2ca2e91f` on the cloud machine (Ubuntu 24.04, x86_64, Node 22), offline from MSM's own
 code and exports, the targets' Bedrock facts, the MIT package `@minecraft/bedrock-schemas` 1.26.60 the repository
 already pins for `@msm/tools`, and public pages read on the day. No Bedrock software was downloaded or run: Bedrock

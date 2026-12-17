@@ -18,7 +18,7 @@ Phase 2 code complete: `runExport` (collect, lower, merge assets, validate JSON 
 
 `vanilla-packs/mod-only.ts`: vanilla pack safety (ADR 0066), pure; `vanillaSafeExporter` wraps the data pack exporter over host-computed mod-only ids (`modOnlyIdsOf`), leaving out files naming them (`export.mod-only-reference`), making tag entries optional and warning on functions (`export.mod-only-function`); the app session and the library test's vanilla server packs use it.
 
-Shared modules in `src/`: `run-export.ts`, `zip.ts`, `sinks.ts`, `assets.ts` (asset allow-list: `textures/`, `sounds/`, `font/`, `texts/`; `.png.mcmeta` sidecars get schema `resource:texture_meta`), `manifest.ts`, `problem-codes.ts` (`export.*`).
+Shared modules in `src/`: `run-export.ts`, `zip.ts`, `sinks.ts`, `assets.ts` (asset allow-list: `textures/`, `sounds/`, `font/`, `texts/`; `.png.mcmeta` sidecars get schema `resource:texture_meta`), `manifest.ts`, `problem-codes.ts` (`export.*`). `bedrock-addon/` (ADR 0155, run in main; its own entry): since ADR 0160 every left-out part carries the place a lowering or a reference gives (`at`, `section: 'name'`; B1431), `extras.ts` merges `msm:bedrock_extras` into its thing's file, `own-files.ts` checks and writes Bedrock files of your own (`isSharedList`: the texture, flipbook and sound lists and `functions/tick.json` merged by key, the add-on's entry kept), `lists.ts`' `mergeSharedList`, and `BedrockPartContext.declared` lets things a file of your own declares answer references and words (B1433, FX11).
 
 ## Conventions
 
