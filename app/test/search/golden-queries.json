@@ -1903,6 +1903,13 @@
       "reason": "B1427 (ADR 0160 D2): Home's What do you want to make? starts a mod for Bedrock from the words new Bedrock project (a Bedrock add-on stays Export for Bedrock's): New project for Bedrock… opens New project with Which Minecraft is it for? on Bedrock."
     },
     {
+      "q": "test in bedrock",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "setting:bedrock-dev-folder",
+      "reason": "B1434 (ADR 0160 D5): Test in Bedrock is the toolbar's door in a Bedrock project on Windows; the words find Settings > Bedrock's Folder for Test in Bedrock, where its development folder is found or chosen."
+    },
+    {
       "q": "make it work on neoforge",
       "class": "plain",
       "mode": "easy",

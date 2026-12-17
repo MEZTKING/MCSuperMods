@@ -132,6 +132,18 @@ export interface SettingsStore {
   softwareDrawing(): Promise<boolean>;
   /** Stores **Draw without the graphics card**; it takes effect at the next start. */
   setSoftwareDrawing(on: boolean): Promise<void>;
+  /**
+   * The development folder chosen in Settings > **Bedrock** for Test in Bedrock (ADR 0160 D5;
+   * B1434: the `com.mojang` folder that holds `development_behavior_packs`), or `null` to use
+   * the one found. Main only.
+   */
+  bedrockDevFolder(): Promise<string | null>;
+  /** Stores (or with `null` forgets) the chosen development folder. Must be absolute. */
+  setBedrockDevFolder(path: string | null): Promise<void>;
+  /** Whether Test in Bedrock has said how to switch the packs on in a world (once). Main only. */
+  bedrockDevHelpShown(): Promise<boolean>;
+  /** Remembers that it has. */
+  setBedrockDevHelpShown(): Promise<void>;
 }
 
 /** Launcher programs chosen by hand (absolute paths), stored as `launcherPrograms`. */
@@ -164,6 +176,10 @@ type StoredSettings = Required<AppSettings> & {
   modpacks: string[];
   /** B1159: **Draw without the graphics card**, stored only when on. */
   softwareDrawing: boolean;
+  /** B1434: Test in Bedrock's chosen development folder, stored only when chosen. */
+  bedrockDevFolder: string | null;
+  /** B1434: the words on switching the packs on were said, stored only when true. */
+  bedrockDevHelpShown: boolean;
 };
 
 /** The most modpacks the app remembers. */
@@ -344,6 +360,8 @@ const defaults = (): StoredSettings => ({
   lastSeenVersion: null,
   modpacks: [],
   softwareDrawing: false,
+  bedrockDevFolder: null,
+  bedrockDevHelpShown: false,
 });
 
 /**
@@ -548,6 +566,8 @@ export function createSettingsStore(deps: {
       lastSeenVersion: cleanVersion(record.lastSeenVersion),
       modpacks: cleanModpackRoots(record.modpacks, caseInsensitive),
       softwareDrawing: record.softwareDrawing === true,
+      bedrockDevFolder: cleanProgram(record.bedrockDevFolder),
+      bedrockDevHelpShown: record.bedrockDevHelpShown === true,
     };
   };
 
@@ -564,6 +584,8 @@ export function createSettingsStore(deps: {
       lastSeenVersion: nextSeen,
       modpacks: nextModpacks,
       softwareDrawing: nextSoftwareDrawing,
+      bedrockDevFolder: nextBedrockFolder,
+      bedrockDevHelpShown: nextBedrockHelp,
       ai: nextAi,
       backups: nextBackups,
       instances: nextInstances,
@@ -581,6 +603,8 @@ export function createSettingsStore(deps: {
       lastSeenVersion?: string;
       modpacks?: string[];
       softwareDrawing?: true;
+      bedrockDevFolder?: string;
+      bedrockDevHelpShown?: true;
     } = {
       ...base,
       ...(hasManualRoots(nextLaunchers) ? { launchers: nextLaunchers } : {}),
@@ -602,6 +626,8 @@ export function createSettingsStore(deps: {
       ...(nextSeen === null ? {} : { lastSeenVersion: nextSeen }),
       ...(nextModpacks.length === 0 ? {} : { modpacks: nextModpacks }),
       ...(nextSoftwareDrawing ? { softwareDrawing: true as const } : {}),
+      ...(nextBedrockFolder === null ? {} : { bedrockDevFolder: nextBedrockFolder }),
+      ...(nextBedrockHelp ? { bedrockDevHelpShown: true as const } : {}),
     };
     // Sorted keys, 2-space indent; written to a temporary file and renamed into place.
     const text = sortedJson(stored);
@@ -635,6 +661,8 @@ export function createSettingsStore(deps: {
         lastSeenVersion: _seen,
         modpacks: _modpacks,
         softwareDrawing: _softwareDrawing,
+        bedrockDevFolder: _bedrockFolder,
+        bedrockDevHelpShown: _bedrockHelp,
         ...settings
       } = await read();
       return { ...settings, detectedMinecraftDir: await detected() };
@@ -683,6 +711,8 @@ export function createSettingsStore(deps: {
         lastSeenVersion: current.lastSeenVersion,
         modpacks: current.modpacks,
         softwareDrawing: current.softwareDrawing,
+        bedrockDevFolder: current.bedrockDevFolder,
+        bedrockDevHelpShown: current.bedrockDevHelpShown,
       };
       await write(next);
       if (next.looks.size !== current.looks.size) looksChanged(next.looks);
@@ -822,6 +852,25 @@ export function createSettingsStore(deps: {
     async setSoftwareDrawing(on) {
       const current = await read();
       if (current.softwareDrawing !== on) await write({ ...current, softwareDrawing: on });
+    },
+    async bedrockDevFolder() {
+      return (await read()).bedrockDevFolder;
+    },
+    async setBedrockDevFolder(path) {
+      const folder = path === null ? null : cleanProgram(path);
+      if (path !== null && folder === null) {
+        throw new Error('The Bedrock folder must be an absolute path.');
+      }
+      const current = await read();
+      if (current.bedrockDevFolder !== folder)
+        await write({ ...current, bedrockDevFolder: folder });
+    },
+    async bedrockDevHelpShown() {
+      return (await read()).bedrockDevHelpShown;
+    },
+    async setBedrockDevHelpShown() {
+      const current = await read();
+      if (!current.bedrockDevHelpShown) await write({ ...current, bedrockDevHelpShown: true });
     },
   };
 }

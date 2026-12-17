@@ -9,7 +9,7 @@
 
 import { join } from 'node:path';
 import { type ModelClient, ScriptedModelClient } from '@msm/ai';
-import { nodeEnv } from '@msm/interop/node';
+import { createNodeInstallFileSystem, nodeBedrockEnv, nodeEnv } from '@msm/interop/node';
 import {
   app,
   BrowserWindow,
@@ -52,6 +52,7 @@ import {
 } from './ipc';
 import { installMenu, registerMenuIpc } from './menu';
 import { appOrigins, installPermissionHandlers } from './permissions';
+import { bedrockDevE2eDeps, createLazyBedrockDevService } from './platform/bedrock-dev-lazy';
 import { createLazyBedrockExportService } from './platform/bedrock-export-lazy';
 import { CONVERT_JOBS_HEAP_MB } from './platform/convert-world';
 import { processJavaEnv } from './platform/local-server';
@@ -480,6 +481,21 @@ const bedrockExport = createLazyBedrockExportService({
   showItemInFolder: (path) => shell.showItemInFolder(path),
 });
 
+// ADR 0160 D5 (B1434): Test in Bedrock, a lazy chunk loaded on the first call. Main opens Bedrock
+// by its registered link; an e2e run (`MSM_E2E_BEDROCK_DEV_DIR`) writes the links to a file.
+const bedrockDev = createLazyBedrockDevService({
+  currentRoot: () => platform.project.currentRoot(),
+  msmVersion: app.getVersion(),
+  msmHome,
+  settings: platform.settings,
+  dialogs: applyE2eHooks(electronDialogs, readE2eHooks(process.env)),
+  fs: createNodeInstallFileSystem({ rename: true }),
+  ...(bedrockDevE2eDeps(process.env) ?? {
+    env: nodeBedrockEnv(),
+    openExternal: (url: string) => shell.openExternal(url),
+  }),
+});
+
 // `<userData>/logs/updater.log`, created on the first logged error.
 let updateLog: { path: string; write: ReturnType<typeof createUpdateLog> } | null = null;
 const updateLogFile = () => {
@@ -617,6 +633,7 @@ void app.whenReady().then(() => {
     publish,
     history,
     bedrockExport,
+    bedrockDev,
   );
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);

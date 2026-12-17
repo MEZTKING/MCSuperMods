@@ -5566,6 +5566,11 @@ export function App({
                     {...(exportForBedrock === undefined
                       ? {}
                       : { onExportForBedrock: exportForBedrock })}
+                    bedrockDoor={bedrock.surfaces?.bedrockDoor(
+                      bedrock.state,
+                      session,
+                      exportForBedrock,
+                    )}
                     onTestInMinecraft={testInMinecraft}
                     onInstall={installResource}
                     onInstallData={installData}

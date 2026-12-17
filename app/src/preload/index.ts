@@ -820,6 +820,21 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
     projectPlan: (request) =>
       ipcRenderer.invoke(InvokeChannels.bedrockExportProjectPlan, bedrockRequest(request)),
   },
+  // ADR 0160 D5 (B1434): Test in Bedrock; the export's request goes in, no path comes back.
+  bedrockDev: {
+    status: () => ipcRenderer.invoke(InvokeChannels.bedrockDevStatus),
+    test: (request) => ipcRenderer.invoke(InvokeChannels.bedrockDevTest, bedrockRequest(request)),
+    reload: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockDevReload, bedrockRequest(request)),
+    worlds: () => ipcRenderer.invoke(InvokeChannels.bedrockDevWorlds),
+    putInWorld: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockDevPutInWorld, {
+        ...bedrockRequest(request),
+        worldId: request.worldId,
+      }),
+    chooseFolder: () => ipcRenderer.invoke(InvokeChannels.bedrockDevChooseFolder),
+    useFoundFolder: () => ipcRenderer.invoke(InvokeChannels.bedrockDevUseFoundFolder),
+  },
   // ADR 0153 (B1276): no folder path crosses; main keeps the open mod's history.
   history: {
     record: (request) =>

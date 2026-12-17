@@ -25,6 +25,7 @@ import type {
   BedrockPlanStore,
 } from '../../../src/renderer/src/bedrock-project/plan-store';
 import {
+  bedrockDoor,
   javaOnlyBadges,
   StatusCount,
   statusCountWords,
@@ -231,6 +232,7 @@ describe("the plan's start", () => {
     bedrockPlanStore,
     StatusCount,
     javaOnlyBadges,
+    bedrockDoor,
   });
 
   it('reads the edition in place', () => {

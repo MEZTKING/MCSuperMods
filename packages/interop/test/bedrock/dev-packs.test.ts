@@ -72,6 +72,19 @@ function machine(): StagingMemoryFs & { halfMade: string[]; before: Set<string> 
 }
 
 describe('bedrock/dev-packs: writing an add-on as development packs', () => {
+  it('names a pack’s folder by the name given, made safe, over its manifest’s (B1434)', async () => {
+    const fs = machine();
+    const named = [
+      { ...pack('behaviour', 'pack.name', BP_UUID), name: 'Ruby: Tools behaviour' },
+      { ...pack('resources', 'pack.name', RP_UUID), name: 'Ruby: Tools resources' },
+    ];
+    const result = await writeBedrockDevPacks(fs, FOLDERS, named, ['a', 'b']);
+    expect(result.ok && result.written.map((one) => one.folder)).toEqual([
+      `${BP}/Ruby Tools behaviour`,
+      `${RP}/Ruby Tools resources`,
+    ]);
+  });
+
   it('writes both packs as folders named from their manifests', async () => {
     const fs = machine();
     const result = await writeBedrockDevPacks(fs, FOLDERS, ADDON, ['a', 'b']);
@@ -257,9 +270,9 @@ describe('bedrock/dev-packs: writing an add-on as development packs', () => {
       ],
       (bytes) => (decode(bytes).includes(BP_UUID) ? 'behaviour' : 'resources'),
     );
-    expect(packs.map((one) => [one.role, one.files.map((file) => file.path)])).toEqual([
-      ['behaviour', ['manifest.json', 'items/a.json']],
-      ['resources', ['manifest.json']],
+    expect(packs.map((one) => [one.role, one.name, one.files.map((file) => file.path)])).toEqual([
+      ['behaviour', 'Ruby behaviour', ['manifest.json', 'items/a.json']],
+      ['resources', 'Ruby resources', ['manifest.json']],
     ]);
   });
 });

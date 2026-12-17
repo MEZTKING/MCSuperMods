@@ -14,6 +14,7 @@
 
 import type { BedrockPlanState } from './plan-store';
 
+export { bedrockDoor } from '../components/bedrock-test/door';
 export { bedrockPlanStore } from './plan-store';
 
 /** The count's words, or `null` when there is nothing to say (a Java project). */

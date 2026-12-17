@@ -12,6 +12,14 @@
 
 import { z } from 'zod';
 import {
+  BEDROCK_DEV_WORLDS_MAX,
+  type BedrockDevFolderAnswer,
+  type BedrockDevPutAnswer,
+  type BedrockDevStatus,
+  type BedrockDevWorldsAnswer,
+  type BedrockDevWriteAnswer,
+} from './bedrock-dev';
+import {
   BEDROCK_EXPORT_ASSETS_MAX,
   BEDROCK_EXPORT_ELEMENTS_MAX,
   BEDROCK_EXPORT_JSON_NODES_MAX,
@@ -495,6 +503,135 @@ export const bedrockExportContract = {
     request: typed<{ exportId: string }>(z.object({ exportId }).strict()),
     response: typed<BedrockExportOpenAnswer>(
       z.union([z.object({ ok: z.literal(true) }).strict(), failure]),
+    ),
+  },
+} as const;
+
+// ---------------------------------------------------------------------------------------------
+// Test in Bedrock (ADR 0160 D5; B1434): the same request as the export's, answers without paths
+// but the development folder Settings shows.
+// ---------------------------------------------------------------------------------------------
+
+const devFailure = z
+  .object({
+    ok: z.literal(false),
+    code: z.enum([
+      'not-windows',
+      'update-bedrock',
+      'no-folder',
+      'no-facts',
+      'no-project',
+      'too-large',
+      'failed',
+      'write-failed',
+      'open',
+      'bad-list',
+      'unknown-world',
+      'cancelled',
+    ]),
+    message: z.string().max(1000),
+  })
+  .strict();
+
+const devStatusFields = {
+  windows: z.boolean(),
+  folder: z
+    .object({
+      kind: z.enum(['found', 'chosen', 'update-bedrock', 'none', 'not-windows']),
+      game: z.enum(['release', 'preview', 'store-app', 'chosen']).nullable(),
+      folder: z.string().max(4096).nullable(),
+      message: z.string().max(1000),
+    })
+    .strict(),
+};
+
+const devWrittenFields = {
+  ok: z.literal(true),
+  packs: z
+    .array(
+      z
+        .object({ role: z.enum(['behaviour', 'resources']), name: z.string().min(1).max(256) })
+        .strict(),
+    )
+    .max(2),
+  recordJson: jsonAnswer(64),
+  firstTime: z.boolean(),
+  opened: z.boolean(),
+  problems,
+};
+
+const worldId = z.string().regex(/^world-[0-9]{1,9}$/);
+
+/** The `bedrockDev:*` contract, by operation. */
+export const bedrockDevContract = {
+  status: {
+    request: z.undefined(),
+    response: typed<BedrockDevStatus>(z.object(devStatusFields).strict()),
+  },
+  test: {
+    request: typed<BedrockExportRequest>(request),
+    response: typed<BedrockDevWriteAnswer>(
+      z.union([z.object(devWrittenFields).strict(), devFailure]),
+    ),
+  },
+  reload: {
+    request: typed<BedrockExportRequest>(request),
+    response: typed<BedrockDevWriteAnswer>(
+      z.union([z.object(devWrittenFields).strict(), devFailure]),
+    ),
+  },
+  worlds: {
+    request: z.undefined(),
+    response: typed<BedrockDevWorldsAnswer>(
+      z.union([
+        z
+          .object({
+            ok: z.literal(true),
+            worlds: z
+              .array(
+                z
+                  .object({
+                    id: worldId,
+                    name: z.string().max(512),
+                    game: z.enum(['release', 'preview']),
+                  })
+                  .strict(),
+              )
+              .max(BEDROCK_DEV_WORLDS_MAX),
+          })
+          .strict(),
+        devFailure,
+      ]),
+    ),
+  },
+  putInWorld: {
+    request: typed<BedrockExportRequest & { worldId: string }>(
+      z.object({ ...requestFields, worldId }).strict(),
+    ),
+    response: typed<BedrockDevPutAnswer>(
+      z.union([
+        z
+          .object({
+            ...devWrittenFields,
+            world: z.string().max(512),
+            lists: z.array(z.string().max(64)).max(2),
+            notice: z.string().max(1000).optional(),
+          })
+          .strict(),
+        devFailure,
+      ]),
+    ),
+  },
+  chooseFolder: {
+    request: z.undefined(),
+    response: typed<BedrockDevFolderAnswer>(
+      z.union([z.object({ ok: z.literal(true), ...devStatusFields }).strict(), devFailure]),
+    ),
+  },
+  useFoundFolder: {
+    request: z.undefined(),
+    response: typed<BedrockDevFolderAnswer>(
+      z.union([z.object({ ok: z.literal(true), ...devStatusFields }).strict(), devFailure]),
     ),
   },
 } as const;

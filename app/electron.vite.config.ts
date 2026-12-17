@@ -103,7 +103,9 @@ function dropVendoredDataFromRenderer(): Plugin {
  * history and `@msm/interop`'s Git reader, loaded on first use (`platform/project-history.ts`).
  * `bedrock-export-*.js` (B1311) is Export for Bedrock's service with the add-on assembler and its
  * command translator (`@msm/exporters/bedrock-addon`), loaded on first use
- * (`platform/bedrock-export-lazy.ts`).
+ * (`platform/bedrock-export-lazy.ts`). `bedrock-dev-*.js` (B1434) is Test in Bedrock's service
+ * with `@msm/interop`'s development pack and world list writers, loaded on first use
+ * (`platform/bedrock-dev-lazy.ts`).
  *
  * B1401 (ADR 0158 F3) added four lazy chunks, each kept for saving at least 20 KB of `app.asar`
  * (measured from an empty `app/out`, the chunk's bytes before and after):
@@ -137,6 +139,7 @@ const MINIFIED_CHUNK_PREFIXES = [
   'modrinth-client',
   'history',
   'bedrock-export',
+  'bedrock-dev',
   'bedrock-states',
   'mcfunction',
   'java-project',

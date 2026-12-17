@@ -43,7 +43,7 @@ import {
   AI_PICTURES_PROMPT_MAX,
   AI_PICTURES_REFERENCE_MAX_EDGE,
 } from './ai-pictures';
-import { bedrockExportContract } from './bedrock-export-contract';
+import { bedrockDevContract, bedrockExportContract } from './bedrock-export-contract';
 import { bringInContract } from './bring-in-contract';
 import { changedJarContract } from './changed-jar';
 import { convertWorldContract } from './convert-world-contract';
@@ -3219,6 +3219,13 @@ export const ipcContract = {
   [InvokeChannels.bedrockExportOpenInMinecraft]: bedrockExportContract.openInMinecraft,
   [InvokeChannels.bedrockExportShowInFolder]: bedrockExportContract.showInFolder,
   [InvokeChannels.bedrockExportProjectPlan]: bedrockExportContract.projectPlan,
+  [InvokeChannels.bedrockDevStatus]: bedrockDevContract.status,
+  [InvokeChannels.bedrockDevTest]: bedrockDevContract.test,
+  [InvokeChannels.bedrockDevReload]: bedrockDevContract.reload,
+  [InvokeChannels.bedrockDevWorlds]: bedrockDevContract.worlds,
+  [InvokeChannels.bedrockDevPutInWorld]: bedrockDevContract.putInWorld,
+  [InvokeChannels.bedrockDevChooseFolder]: bedrockDevContract.chooseFolder,
+  [InvokeChannels.bedrockDevUseFoundFolder]: bedrockDevContract.useFoundFolder,
   [InvokeChannels.worldBackupsList]: { request: noRequest, response: worldBackupList },
   [InvokeChannels.worldBackupsRestore]: {
     request: z

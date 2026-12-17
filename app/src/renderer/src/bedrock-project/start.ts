@@ -20,7 +20,7 @@ import type * as Surfaces from './StatusCount';
 /** The Bedrock surfaces' chunk. */
 export type BedrockSurfaces = Pick<
   typeof Surfaces,
-  'bedrockPlanStore' | 'StatusCount' | 'javaOnlyBadges'
+  'bedrockPlanStore' | 'StatusCount' | 'javaOnlyBadges' | 'bedrockDoor'
 >;
 
 const OFF: BedrockPlanState = Object.freeze({ kind: 'off' });

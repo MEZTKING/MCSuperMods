@@ -18,6 +18,7 @@ import { SETTINGS_CATALOGUE } from '../../src/renderer/src/components/settings-c
 import { EMPTY_HISTORY } from '../../src/renderer/src/search/history';
 import { usePreferences } from '../../src/renderer/src/store/preferences';
 import { useUiStore } from '../../src/renderer/src/store/ui-store';
+import type { BedrockDevPlatform } from '../../src/shared/bedrock-dev';
 import type { HistoryPlatform } from '../../src/shared/history';
 import type {
   AppSettingsView,
@@ -112,6 +113,20 @@ const history = {
   onChanged: vi.fn(() => () => {}),
 } as unknown as HistoryPlatform;
 
+/** Settings > Bedrock's channels (ADR 0160 D5, B1434): a Bedrock found on Windows. */
+const bedrockDev = {
+  status: vi.fn(async () => ({
+    windows: true,
+    folder: {
+      kind: 'found' as const,
+      game: 'release' as const,
+      folder: 'C:/Users/me/AppData/Roaming/Minecraft Bedrock/Users/Shared/games/com.mojang',
+      message:
+        'Test in Bedrock writes into the development folders of the Minecraft Bedrock on this computer.',
+    },
+  })),
+} as unknown as BedrockDevPlatform;
+
 /** A mod open, so Settings > History shows every line. */
 const OPEN_MOD = { project: { settings: {} } } as never;
 
@@ -141,6 +156,7 @@ function renderFull(extra: Partial<SettingsDialogProps> = {}) {
       instances={instances}
       publish={publish}
       history={history}
+      bedrockDev={bedrockDev}
       historySession={{ setHistoryEnabled: vi.fn() }}
       myStyle={createMyStyleStore({
         platform: {

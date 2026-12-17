@@ -2,6 +2,7 @@
  * One valid and one invalid request and response for every `bedrockExport:*` channel (B1311),
  * for `ipc-contract.test.ts`'s table. A made-up mod only.
  */
+import type { BedrockDevPlatform } from '../../src/shared/bedrock-dev';
 import type { BedrockExportPlatform } from '../../src/shared/bedrock-export';
 
 const uuids = {
@@ -252,6 +253,82 @@ export const bedrockExportSamples: Record<keyof BedrockExportPlatform, Sample> =
         },
       },
       { ok: true, plan: () => 1 },
+    ],
+  },
+};
+
+const devStatus = {
+  windows: true,
+  folder: {
+    kind: 'found',
+    game: 'release',
+    folder: 'C:/Users/me/AppData/Roaming/Minecraft Bedrock/Users/Shared/games/com.mojang',
+    message:
+      'Test in Bedrock writes into the development folders of the Minecraft Bedrock on this computer.',
+  },
+};
+const devWritten = {
+  ok: true,
+  packs: [
+    { role: 'behaviour', name: 'Ruby Mod behaviour' },
+    { role: 'resources', name: 'Ruby Mod resources' },
+  ],
+  recordJson: { uuids, version: [1, 0, 0] },
+  firstTime: true,
+  opened: true,
+  problems: [],
+};
+const devFailure = {
+  ok: false,
+  code: 'update-bedrock',
+  message: 'This computer has an older Bedrock that cannot load these add-ons.',
+};
+
+/** One valid and one invalid request and response for every `bedrockDev:*` channel (B1434). */
+export const bedrockDevSamples: Record<keyof BedrockDevPlatform, Sample> = {
+  status: {
+    request: [undefined, { folder: 'C:/elsewhere' }],
+    response: [devStatus, { ...devStatus, folder: { ...devStatus.folder, kind: 'mine' } }],
+  },
+  test: {
+    request: [bedrockExportRequest, { ...bedrockExportRequest, folder: 'C:/elsewhere' }],
+    response: [devWritten, { ...devWritten, path: 'C:/Users/me/development_behavior_packs' }],
+  },
+  reload: {
+    request: [bedrockExportRequest, { ...bedrockExportRequest, output: 'zip' }],
+    response: [devFailure, { ...devFailure, code: 'gone' }],
+  },
+  worlds: {
+    request: [undefined, { path: 'C:/worlds' }],
+    response: [
+      { ok: true, worlds: [{ id: 'world-1', name: 'Ruby world', game: 'release' }] },
+      { ok: true, worlds: [{ id: 'C:/worlds/AbC=', name: 'Ruby world', game: 'release' }] },
+    ],
+  },
+  putInWorld: {
+    request: [
+      { ...bedrockExportRequest, worldId: 'world-1' },
+      { ...bedrockExportRequest, worldId: '../AbC=' },
+    ],
+    response: [
+      {
+        ...devWritten,
+        world: 'Ruby world',
+        lists: ['world_behavior_packs.json', 'world_resource_packs.json'],
+        notice: 'MSM could not tell whether Bedrock has this world open.',
+      },
+      { ...devWritten, world: 'Ruby world', lists: 'all' },
+    ],
+  },
+  chooseFolder: {
+    request: [undefined, { path: 'C:/elsewhere' }],
+    response: [{ ok: true, ...devStatus }, { ok: true }],
+  },
+  useFoundFolder: {
+    request: [undefined, { path: 'C:/elsewhere' }],
+    response: [
+      { ok: false, code: 'not-windows', message: 'Test in Bedrock works on Windows.' },
+      { ok: false, code: 'not-windows' },
     ],
   },
 };

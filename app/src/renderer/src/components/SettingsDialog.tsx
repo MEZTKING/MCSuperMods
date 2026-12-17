@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import type { AiPicturesPlatform } from '../../../shared/ai-pictures';
+import type { BedrockDevPlatform } from '../../../shared/bedrock-dev';
 import type { HistoryPlatform } from '../../../shared/history';
 import type { MinecraftProgress } from '../../../shared/ipc-channels';
 import type {
@@ -29,6 +30,7 @@ import { useUiStore } from '../store/ui-store';
 import { AiSettingsSection } from './ai/AiSettingsSection';
 import { AiPicturesSettingsSection } from './ai-pictures/AiPicturesSettingsSection';
 import type { MyStyleStore } from './art/use-my-style';
+import { BedrockSettingsSection } from './bedrock-test/BedrockSettingsSection';
 import {
   type InstallTargetOption,
   installTargetName,
@@ -121,6 +123,11 @@ export interface SettingsDialogProps {
    */
   publish?: PublishPlatform | undefined;
   /**
+   * Test in Bedrock's channels (ADR 0160 D5; B1434); the page "Bedrock" is shown only with them.
+   * Defaults to the preload's `window.msm.bedrockDev` when the host passes none.
+   */
+  bedrockDev?: BedrockDevPlatform | undefined;
+  /**
    * Main's project history (ADR 0153 D9); the page "History" is shown only with it. Defaults to
    * the preload's `window.msm.history` when the host passes none.
    */
@@ -211,6 +218,7 @@ export const SETTINGS_PAGES = [
   { slug: 'ai-helper', label: 'AI helper' },
   { slug: 'ai-pictures', label: 'AI pictures' },
   { slug: 'modrinth', label: 'Modrinth' },
+  { slug: 'bedrock', label: 'Bedrock' },
   { slug: 'plugins', label: 'Plugins' },
 ] as const;
 
@@ -688,6 +696,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
     props.publish ?? (globalThis as { msm?: { publish?: PublishPlatform } }).msm?.publish;
   const history =
     props.history ?? (globalThis as { msm?: { history?: HistoryPlatform } }).msm?.history;
+  const bedrockDev =
+    props.bedrockDev ??
+    (globalThis as { msm?: { bedrockDev?: BedrockDevPlatform } }).msm?.bedrockDev;
   const openMod = useUiStore((state) => state.snapshot?.project ?? null);
   const shownPages = SETTINGS_PAGES.filter(
     (entry) =>
@@ -696,7 +707,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
       (entry.slug !== 'history' || history !== undefined) &&
       (entry.slug !== 'ai-helper' || props.ai !== undefined) &&
       (entry.slug !== 'ai-pictures' || props.aiPictures !== undefined) &&
-      (entry.slug !== 'modrinth' || publish !== undefined),
+      (entry.slug !== 'modrinth' || publish !== undefined) &&
+      (entry.slug !== 'bedrock' || bedrockDev !== undefined),
   );
   const current = shownPages.some((entry) => entry.slug === page) ? page : 'game-locations';
   const pageBox = useRef<HTMLDivElement>(null);
@@ -1217,6 +1229,12 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 {publish !== undefined && (
                   <div {...pageProps('modrinth')}>
                     <ModrinthTokenSection publish={publish} />
+                  </div>
+                )}
+
+                {bedrockDev !== undefined && (
+                  <div {...pageProps('bedrock')}>
+                    <BedrockSettingsSection platform={bedrockDev} />
                   </div>
                 )}
 

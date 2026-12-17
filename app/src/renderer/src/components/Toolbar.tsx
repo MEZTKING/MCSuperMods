@@ -86,6 +86,11 @@ export interface ToolbarProps {
   onGuide?(): void;
   /** Shows the Play controls (ADR 0084 D1); default true. */
   showPlay?: boolean;
+  /**
+   * In a Bedrock or Both project, the door in Play's place (ADR 0160 D5; B1434): Export for
+   * Bedrock… first, then Test in Bedrock on Windows. `null` or absent: Play.
+   */
+  bedrockDoor?: ReactNode;
   /** Opens Try it, the test area in the app (ADR 0085 D13), before Play. Hidden when absent. */
   onTryIt?(): void;
   /** Whether Try it is the open view (the button then shows as pressed). */
@@ -1098,7 +1103,7 @@ export function Toolbar(props: ToolbarProps) {
           onClick={props.onTryIt}
         />
       )}
-      {props.showPlay !== false && <PlayControls />}
+      {props.bedrockDoor ?? (props.showPlay !== false && <PlayControls />)}
       {props.onShare !== undefined && (
         <ToolButton
           label="Share my mod"

@@ -362,6 +362,13 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     ],
   },
   {
+    id: 'bedrock-dev-folder',
+    title: 'Folder for Test in Bedrock',
+    sentence: "Where Test in Bedrock puts your mod's packs.",
+    section: 'Bedrock',
+    words: ['test in bedrock', 'development folder'],
+  },
+  {
     id: 'plugins-all-off',
     title: 'All plugins off',
     sentence:

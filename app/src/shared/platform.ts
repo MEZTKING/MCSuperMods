@@ -23,6 +23,7 @@ import type {
 import type { McfunctionCompletion, McfunctionProblem } from '@msm/schemas/mcfunction';
 // Type-only: the AI helper's protocol (ADR 0041); the SDK itself runs only in main.
 import type { AiPicturesPlatform } from './ai-pictures';
+import type { BedrockDevPlatform } from './bedrock-dev';
 import type { BedrockExportPlatform } from './bedrock-export';
 import type { BringInPlatform, OnlinePacksPlatform } from './bring-in';
 import type { ChangedJarPlatform } from './changed-jar';
@@ -2904,6 +2905,13 @@ export interface PlatformAdapter {
    * before it may omit it.
    */
   bedrockExport?: BedrockExportPlatform;
+  /**
+   * Test in Bedrock (ADR 0160 D5; B1434): on Windows the add-on's two packs written into
+   * Bedrock's development folders and Bedrock opened by its link, a closed world's pack lists
+   * written after a backup, and the development folder chosen in Settings > **Bedrock**. The
+   * preload always provides it; optional so that test doubles written before it may omit it.
+   */
+  bedrockDev?: BedrockDevPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

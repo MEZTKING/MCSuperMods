@@ -261,6 +261,14 @@ export const InvokeChannels = {
   bedrockExportShowInFolder: 'msm:v1:bedrockExport:showInFolder',
   // ADR 0160 D3, D7 (B1432): the editor's plan of a Bedrock or Both project.
   bedrockExportProjectPlan: 'msm:v1:bedrockExport:projectPlan',
+  // ADR 0160 D5 (B1434): Test in Bedrock; main writes the development packs, no path crosses.
+  bedrockDevStatus: 'msm:v1:bedrockDev:status',
+  bedrockDevTest: 'msm:v1:bedrockDev:test',
+  bedrockDevReload: 'msm:v1:bedrockDev:reload',
+  bedrockDevWorlds: 'msm:v1:bedrockDev:worlds',
+  bedrockDevPutInWorld: 'msm:v1:bedrockDev:putInWorld',
+  bedrockDevChooseFolder: 'msm:v1:bedrockDev:chooseFolder',
+  bedrockDevUseFoundFolder: 'msm:v1:bedrockDev:useFoundFolder',
   /** World backups (ADR 0102 D3). */
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',

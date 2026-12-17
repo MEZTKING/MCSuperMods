@@ -3,7 +3,8 @@
  * D5 and its amendment, B1430), where Bedrock reads them each time a world is opened, without a
  * version change.
  *
- * - Each pack's folder is named from its manifest's header name, made safe for Windows.
+ * - Each pack's folder is named from its manifest's header name, made safe for Windows, or from
+ *   the name the caller gives (B1434: MSM's manifests name a language key, `pack.name`).
  * - MSM replaces only its own earlier folders, found by the manifest header's UUID; a folder of
  *   another add-on is never touched, so a name it holds is passed over for `<name> (2)`.
  * - A pack is built in `<folder>/.msm-staging/<id>/` (the stamp of ADR 0133's staging first)
@@ -29,6 +30,11 @@ export type BedrockDevPackRole = 'behaviour' | 'resources';
 /** One pack of an add-on: its files by path inside the pack, `manifest.json` among them. */
 export interface BedrockDevPack {
   role: BedrockDevPackRole;
+  /**
+   * The folder's name, made safe for Windows; the manifest header's name when absent (B1434:
+   * an MSM add-on's header names a language key, so its export folder's name is given).
+   */
+  name?: string;
   files: readonly { path: string; bytes: Uint8Array }[];
 }
 
@@ -280,7 +286,7 @@ async function writeOne(
     ours.push(name);
   }
 
-  const wanted = safeBedrockPackFolderName(header.name, pack.role);
+  const wanted = safeBedrockPackFolderName(pack.name ?? header.name, pack.role);
   let name: string | undefined;
   for (let n = 1; n <= 99 && name === undefined; n++) {
     const candidate = n === 1 ? wanted : `${wanted} (${n})`;
@@ -387,8 +393,9 @@ export async function writeBedrockDevPacks(
 
 /**
  * The packs of an add-on written as folders (the export's `folders` output: `<folder>/<path>`),
- * grouped by their top folder; files at the top (the report) are left out. The role is given
- * by `roleOf` from each pack's manifest bytes (the caller asks the facts' module types).
+ * grouped by their top folder, which names the pack's folder; files at the top (the report) are
+ * left out. The role is given by `roleOf` from each pack's manifest bytes (the caller asks the
+ * facts' module types).
  */
 export function bedrockDevPacksFromFolders(
   files: readonly { path: string; bytes: Uint8Array }[],
@@ -408,7 +415,7 @@ export function bedrockDevPacksFromFolders(
     const inside = groups.get(top) ?? [];
     const manifest = inside.find((file) => file.path === BEDROCK_MANIFEST_FILE);
     const role = manifest === undefined ? null : roleOf(manifest.bytes);
-    if (role !== null) packs.push({ role, files: inside });
+    if (role !== null) packs.push({ role, name: top, files: inside });
   }
   return packs;
 }

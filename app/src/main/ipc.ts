@@ -31,6 +31,7 @@ import type { AiPicturesService } from './ai-pictures/ai-pictures-service';
 import type { DrawingService } from './drawing';
 import { createGuideService, type GuideService, guideDirFor } from './guide';
 import type { HistoryService } from './history/service';
+import type { BedrockDevService } from './platform/bedrock-dev';
 import type { BedrockExportService } from './platform/bedrock-export';
 import type { MainPlatform } from './platform/node-platform';
 import type { PluginsService } from './platform/plugins';
@@ -114,6 +115,11 @@ const NO_BEDROCK_EXPORT = new Proxy({} as BedrockExportService, {
   get: () => () => Promise.reject(new Error('Export for Bedrock is not available.')),
 });
 
+/** Without Test in Bedrock (older tests): every call fails plainly. */
+const NO_BEDROCK_DEV = new Proxy({} as BedrockDevService, {
+  get: () => () => Promise.reject(new Error('Test in Bedrock is not available.')),
+});
+
 /** Per-call services a handler may use. */
 export interface HandlerContext {
   /** Sends extraction progress to the calling renderer. */
@@ -151,6 +157,7 @@ export function createIpcHandlers(
   publish: PublishService = NO_PUBLISH,
   history: HistoryService = NO_HISTORY,
   bedrockExport: BedrockExportService = NO_BEDROCK_EXPORT,
+  bedrockDev: BedrockDevService = NO_BEDROCK_DEV,
 ): MainHandlers {
   return {
     [InvokeChannels.projectPickDirectory]: (req) =>
@@ -483,6 +490,14 @@ export function createIpcHandlers(
     [InvokeChannels.bedrockExportShowInFolder]: (req) =>
       bedrockExport.showInFolder({ exportId: req.exportId }),
     [InvokeChannels.bedrockExportProjectPlan]: (req) => bedrockExport.projectPlan(req),
+    // ADR 0160 D5 (B1434): Test in Bedrock; main writes the development packs and world lists.
+    [InvokeChannels.bedrockDevStatus]: () => bedrockDev.status(),
+    [InvokeChannels.bedrockDevTest]: (req) => bedrockDev.test(req),
+    [InvokeChannels.bedrockDevReload]: (req) => bedrockDev.reload(req),
+    [InvokeChannels.bedrockDevWorlds]: () => bedrockDev.worlds(),
+    [InvokeChannels.bedrockDevPutInWorld]: (req) => bedrockDev.putInWorld(req),
+    [InvokeChannels.bedrockDevChooseFolder]: () => bedrockDev.chooseFolder(),
+    [InvokeChannels.bedrockDevUseFoundFolder]: () => bedrockDev.useFoundFolder(),
     [InvokeChannels.worldBackupsList]: () => platform.worldBackups.list(),
     [InvokeChannels.worldBackupsRestore]: (req) => platform.worldBackups.restore(req),
     [InvokeChannels.worldBackupsOpenFolder]: () => platform.worldBackups.openFolder(),
@@ -821,6 +836,7 @@ export function registerIpc(
   publish?: PublishService,
   history?: HistoryService,
   bedrockExport?: BedrockExportService,
+  bedrockDev?: BedrockDevService,
 ): void {
   // ADR 0124 D14: packaged, `resources/guide/`; from source, the repository's `docs/guide/`
   // next to `app/` (the app path is `app/` under electron-vite).
@@ -842,6 +858,7 @@ export function registerIpc(
     publish,
     history,
     bedrockExport,
+    bedrockDev,
   );
   registerBringInEvents(platform.bringIn, app);
   if (publish !== undefined) registerPublishEvents(publish);

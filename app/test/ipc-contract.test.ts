@@ -35,6 +35,7 @@ import {
   WORLDGEN_FILES_MAX,
 } from '../src/shared/ipc-contract';
 import {
+  bedrockDevSamples,
   bedrockExportElement,
   bedrockExportRequest,
   bedrockExportSamples,
@@ -1542,6 +1543,13 @@ const samples: Record<
   [InvokeChannels.bedrockExportOpenInMinecraft]: bedrockExportSamples.openInMinecraft,
   [InvokeChannels.bedrockExportShowInFolder]: bedrockExportSamples.showInFolder,
   [InvokeChannels.bedrockExportProjectPlan]: bedrockExportSamples.projectPlan,
+  [InvokeChannels.bedrockDevStatus]: bedrockDevSamples.status,
+  [InvokeChannels.bedrockDevTest]: bedrockDevSamples.test,
+  [InvokeChannels.bedrockDevReload]: bedrockDevSamples.reload,
+  [InvokeChannels.bedrockDevWorlds]: bedrockDevSamples.worlds,
+  [InvokeChannels.bedrockDevPutInWorld]: bedrockDevSamples.putInWorld,
+  [InvokeChannels.bedrockDevChooseFolder]: bedrockDevSamples.chooseFolder,
+  [InvokeChannels.bedrockDevUseFoundFolder]: bedrockDevSamples.useFoundFolder,
   [InvokeChannels.historyRecord]: historySamples.record,
   [InvokeChannels.historyList]: historySamples.list,
   [InvokeChannels.historyRead]: historySamples.read,
