@@ -208,6 +208,11 @@ export function createIpcHandlers(
     [InvokeChannels.dialogPickFiles]: (req) => platform.dialogs.pickFiles(req),
     [InvokeChannels.dialogSaveFile]: (req) => platform.dialogs.saveFile(req),
     [InvokeChannels.shellShowItemInFolder]: (req) => platform.shell.showItemInFolder(req.path),
+    [InvokeChannels.shellOpenFolder]: async (req) => {
+      if (platform.shell.openFolder === undefined)
+        throw new Error('Opening a folder is not available.');
+      await platform.shell.openFolder(req.path);
+    },
     [InvokeChannels.targetsReadVendored]: (req) =>
       platform.targets.readVendored(req.targetId, req.key),
     [InvokeChannels.settingsGet]: () => platform.settings.get(),

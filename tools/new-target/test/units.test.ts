@@ -24,6 +24,7 @@ import {
   fabricApiModrinthUrl,
   mavenVersions,
   minecraftDependency,
+  neoforgeKeysOf,
   newestFabricApi,
   newestLoader,
   newestLoom,
@@ -239,6 +240,40 @@ describe('upstream drafts', () => {
     expect(none).toMatchObject({ problem: 'not listed' });
     expect(none.value).toBeUndefined();
     expect(none.note).toBeUndefined();
+  });
+
+  it("drafts the NeoForge keys from a re-pinned line's NeoForge facts (ADR 0159 F11)", async () => {
+    const facts = await readFile(
+      join(import.meta.dirname, '../../../packages/targets/mc-26.4/src/neoforge-facts.ts'),
+      'utf8',
+    );
+    const properties = await readFile(
+      join(import.meta.dirname, '../../../engine-mod/versions/26.4.properties'),
+      'utf8',
+    );
+    const draft = await draftUpstream('26.4', async () => '[]', undefined);
+    const text = propertiesDraft(draft, '2099-01-02', '26.4', { neoforge: neoforgeKeysOf(facts) });
+    // Each key as the runtime's own file has it, so the copied draft passes check 6.
+    for (const key of [
+      'neoforge_version',
+      'moddev_version',
+      'neoforge_minecraft_dependency',
+      'neoforge_geckolib_modrinth_version_id',
+    ]) {
+      const line = new RegExp(`^${key}=.+$`, 'm').exec(properties)?.[0];
+      expect(line, key).toBeDefined();
+      expect(text).toContain(`\n${line}\n`);
+    }
+    expect(text).toContain("from this line's src/neoforge-facts.ts");
+  });
+
+  it('leaves the NeoForge keys blank for a line without NeoForge facts', async () => {
+    const draft = await draftUpstream('99.0', async () => '[]', undefined);
+    const text = propertiesDraft(draft, '2099-01-02');
+    expect(text).toContain('this line has no NeoForge facts');
+    expect(text).toMatch(
+      /\nneoforge_version=\nmoddev_version=\nneoforge_minecraft_dependency=\nneoforge_geckolib_modrinth_version_id=\n$/,
+    );
   });
 
   it('drafts the fabric.mod.json range by the targets rule', () => {

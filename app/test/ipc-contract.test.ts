@@ -505,6 +505,10 @@ const samples: Record<
     request: [{ path: '/tmp/pack.zip' }, { path: '' }],
     response: [undefined, '/tmp'],
   },
+  [InvokeChannels.shellOpenFolder]: {
+    request: [{ path: '/tmp/exports' }, { path: '' }],
+    response: [undefined, '/tmp'],
+  },
   [InvokeChannels.targetsReadVendored]: {
     request: [
       { targetId: 'some-target', key: 'mcmetaRegistries' },

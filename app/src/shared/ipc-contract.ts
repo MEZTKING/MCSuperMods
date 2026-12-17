@@ -2329,6 +2329,10 @@ export const ipcContract = {
     request: z.object({ path: absolutePath }).strict(),
     response: voidResponse,
   },
+  [InvokeChannels.shellOpenFolder]: {
+    request: z.object({ path: absolutePath }).strict(),
+    response: voidResponse,
+  },
   [InvokeChannels.targetsReadVendored]: {
     request: z.object({ targetId: z.string().min(1), key: z.enum(VENDORED_KEYS) }).strict(),
     response: bytes,

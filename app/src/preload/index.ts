@@ -227,6 +227,7 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
   },
   shell: {
     showItemInFolder: (path) => ipcRenderer.invoke(InvokeChannels.shellShowItemInFolder, { path }),
+    openFolder: (path) => ipcRenderer.invoke(InvokeChannels.shellOpenFolder, { path }),
   },
   targets: {
     readVendored: (targetId, key) =>

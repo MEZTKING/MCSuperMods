@@ -44,7 +44,7 @@ import {
   targetIdOf,
   VERSION_PATTERN,
 } from './derive.ts';
-import { draftUpstream, propertiesDraft } from './fabric-meta.ts';
+import { draftUpstream, neoforgeKeysOf, propertiesDraft } from './fabric-meta.ts';
 import {
   d9Rows,
   featureLine,
@@ -897,10 +897,21 @@ export async function runNewTarget(options: RunOptions): Promise<RunResult> {
 
     const loom = older ? ({ loom: 'remap' } as const) : {};
     const upstream = await draftUpstream(version, options.fetcher, manifest, loom);
+    // A line with NeoForge facts (a re-pin keeps them) drafts its NeoForge keys from them, so
+    // the copied draft still agrees with check 6 (ADR 0159 F11); a new target's are left out.
+    let neoforgeFacts: string | undefined;
+    try {
+      neoforgeFacts = await readFile(join(work, 'src', 'neoforge-facts.ts'), 'utf8');
+    } catch {
+      neoforgeFacts = undefined;
+    }
     await write(
       work,
       'drafts/engine-mod.properties',
-      propertiesDraft(upstream, date, id.slice(3), loom),
+      propertiesDraft(upstream, date, id.slice(3), {
+        ...loom,
+        ...(neoforgeFacts === undefined ? {} : { neoforge: neoforgeKeysOf(neoforgeFacts) }),
+      }),
       written,
     );
     let adr = '';

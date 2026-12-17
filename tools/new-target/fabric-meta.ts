@@ -10,6 +10,7 @@
  * @packageDocumentation
  */
 
+import { readNeoForgeFact, TARGET_NEOFORGE_KEYS } from '../check-deps/index.ts';
 import { releaseLine } from './derive.ts';
 import { type FetchText, javaVersionOf, type Manifest } from './upstream.ts';
 
@@ -215,14 +216,37 @@ export async function draftUpstream(
 }
 
 /**
+ * The line's NeoForge facts as the runtime's properties carry them (ADR 0159 D1, B1408): each key
+ * `tools/check-deps` check 6 compares with `src/neoforge-facts.ts` (`TARGET_NEOFORGE_KEYS`), with
+ * the value read from the facts' source (blank when a member could not be read).
+ */
+export type NeoForgeKeys = Readonly<Partial<Record<NeoForgePropertyKey, string>>>;
+
+/** A NeoForge key of `engine-mod/versions/<line>.properties`. */
+export type NeoForgePropertyKey = (typeof TARGET_NEOFORGE_KEYS)[number][1];
+
+/** The NeoForge keys from a target's `src/neoforge-facts.ts` source, as check 6 reads them. */
+export function neoforgeKeysOf(source: string): NeoForgeKeys {
+  const keys: Partial<Record<NeoForgePropertyKey, string>> = {};
+  for (const [member, key] of TARGET_NEOFORGE_KEYS) {
+    const value = readNeoForgeFact(source, member);
+    if (value !== undefined) keys[key] = value;
+  }
+  return keys;
+}
+
+/**
  * The draft of `engine-mod/versions/<line>.properties`; `line` is the target's line (a patch
- * release is on its line's file), the version's own release line when left out.
+ * release is on its line's file), the version's own release line when left out. With
+ * `options.neoforge`, the line's NeoForge facts (a re-pin keeps its pin, ADR 0159 F11) fill the
+ * NeoForge keys; without them the keys are blank, as for a new target, whose copy leaves the
+ * NeoForge facts out.
  */
 export function propertiesDraft(
   draft: UpstreamDraft,
   date: string,
   line?: string,
-  options: { loom?: 'remap' } = {},
+  options: { loom?: 'remap'; neoforge?: NeoForgeKeys } = {},
 ): string {
   const value = (d: DraftValue) => d.value ?? '';
   line ??= releaseLine(draft.version);
@@ -253,6 +277,16 @@ export function propertiesDraft(
     'geckolib_modrinth_version_id=',
     '# fabric.mod.json "minecraft" range (verify at implementation)',
     `minecraft_dependency=${value(draft.minecraftDependency)}`,
+    ...(options.neoforge === undefined
+      ? [
+          '# NeoForge (ADR 0159 D1): this line has no NeoForge facts, so the keys stay blank until',
+          '# src/neoforge-facts.ts names a build (tools/check-deps check 6 compares the two).',
+        ]
+      : [
+          "# NeoForge (ADR 0159 D1): from this line's src/neoforge-facts.ts, which tools/check-deps",
+          '# check 6 compares with these keys; a new pin changes both (verify at implementation).',
+        ]),
+    ...TARGET_NEOFORGE_KEYS.map(([, key]) => `${key}=${options.neoforge?.[key] ?? ''}`),
     '',
   ].join('\n');
 }

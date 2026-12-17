@@ -25234,3 +25234,17 @@ Next
 **Next**
 - B1506: search words and the guide for the new sentences ("Changed this mod's stored data.", "Changed a score.", "More options", "In the game's words: …", "Its id: …", "A game type that is not made yet.").
 - `data get storage` ("Storage <id> has the following contents: …") still shows the id in What happened; out of this brief's scope (a later finding if seen).
+## 2026-12-17 — executor — B1500: Where is it? and the NeoForge keys' draft
+
+**What**
+- ADR 0159 F10: Share my mod's **Where is it?** for a Both mod whose two files are in one folder now opens that folder, so both files are in view (`session/share-mod.ts` `sharedBar`); two folders keep today's two reveals, one file keeps its selection. A new channel `msm:v1:shell:openFolder` (`ipc-channels.ts`, `ipc-contract.ts`, the preload, `main/ipc.ts`; `PlatformAdapter['shell'].openFolder`, optional so test platforms need not offer it) opens a folder only when it is the folder of the file MCSuperMods last saved or the last export folder, checked in main (`node-platform.ts`, through `shell.openPath`); anything else is refused: "<path> is not a folder MCSuperMods has just saved to."
+- ADR 0159 F11: `tools/new-target`'s `propertiesDraft` writes the four NeoForge keys check 6 compares (`neoforge_version`, `moddev_version`, `neoforge_minecraft_dependency`, `neoforge_geckolib_modrinth_version_id`) from the line's `src/neoforge-facts.ts` when it has one (a re-pin), read with check-deps' own `readNeoForgeFact`, and leaves them blank otherwise (a new target, whose copy leaves the facts out).
+- Sizes from an empty `app/out` on the same base: first paint 5,119,497 unchanged; renderer 22,390,108 to 22,390,245 (+137); main 11,901,929 to 11,902,926 (+997); preload 74,990 to 75,133 (+143); `app.asar` not built (its share is the main and preload change, about 1.1 KB of 4 KB).
+- Tests: `app/test/main-open-folder.test.ts` (4: the folder of both saved files opened, folders MSM did not write to refused, the export folder, the file manager's failure said), four cases in `share-mod.test.ts`, the channel's samples in `ipc-contract.test.ts`; `tools/new-target` units for both drafts and the re-pin and dry-run runs' drafts.
+
+**Decisions**
+- A new channel rather than widening `showItemInFolder`, so the folder rule stays separate from the reveal rule (which allows whole project and Minecraft trees). Exact folder only: neither a parent nor a child of the saved folder.
+- `app/src/shared/platform.ts` and `app/test/ipc-contract.test.ts` were touched beside the row's IPC files: a channel needs its adapter member and its contract samples. No change to `App.tsx`: it already hands the whole shell to the bar.
+
+**Next**
+- No new user-facing sentence but the refusal above, which a user sees only if main refuses (an error message). B1506 has nothing to add for search.

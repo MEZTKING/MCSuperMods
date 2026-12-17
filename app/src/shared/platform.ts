@@ -2472,6 +2472,12 @@ export interface PlatformAdapter {
      * written Java project) are allowed.
      */
     showItemInFolder(path: string): Promise<void>;
+    /**
+     * Opens a folder in the OS file manager (ADR 0159 F10): only the folder of the file MSM last
+     * saved or the last export folder, checked in main. Optional so that test platforms need not
+     * offer it; the preload always does.
+     */
+    openFolder?(path: string): Promise<void>;
   };
   targets: {
     /** Reads one vendored data file of a built-in target. */

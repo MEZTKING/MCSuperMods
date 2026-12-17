@@ -34,6 +34,7 @@ export const InvokeChannels = {
   dialogPickFiles: 'msm:v1:dialog:pickFiles',
   dialogSaveFile: 'msm:v1:dialog:saveFile',
   shellShowItemInFolder: 'msm:v1:shell:showItemInFolder',
+  shellOpenFolder: 'msm:v1:shell:openFolder',
   targetsReadVendored: 'msm:v1:targets:readVendored',
   settingsGet: 'msm:v1:settings:get',
   settingsSet: 'msm:v1:settings:set',

@@ -348,6 +348,10 @@ describe('--repin', () => {
     const verify = await readFile(join(folder, 'VERIFY.md'), 'utf8');
     expect(verify).toContain('Re-pinned by `tools/new-target`');
     expect(verify).toMatch(/- \[ \] `neoforge`: still the pin of 26\.4, /);
+    // The re-pinned line keeps its NeoForge facts, so the draft keeps their keys (ADR 0159 F11).
+    const properties = await readFile(join(folder, 'drafts/engine-mod.properties'), 'utf8');
+    expect(properties).toMatch(/^neoforge_version=26\.4\.\S+$/m);
+    expect(properties).toMatch(/^moddev_version=\S+$/m);
     // The fixture fetcher knows no Fabric build for this version: said, and the run went on.
     expect(verify).toMatch(/`fabric\.loader` \| not read/);
   }, 120_000);
@@ -384,6 +388,10 @@ describe('--dry-run', () => {
         'loadNeoForgeFacts',
       );
       await expect(stat(join(result.folder, 'src/neoforge-facts.ts'))).rejects.toThrow();
+      // So the draft's NeoForge keys are blank, as check 6 asks of a line without the facts.
+      expect(await readFile(join(result.folder, 'drafts/engine-mod.properties'), 'utf8')).toMatch(
+        /^neoforge_version=$/m,
+      );
       expect(source).toContain('geckolib: {');
       const verify = await readFile(join(result.folder, 'VERIFY.md'), 'utf8');
       expect(verify).toContain("- [ ] `neoforge`: left out of the copy (mc-26.4's pin names");

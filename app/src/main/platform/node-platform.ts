@@ -800,6 +800,23 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
         }
         deps.showItemInFolder(real);
       },
+      async openFolder(path) {
+        // ADR 0159 F10: only a folder MSM just wrote to (the last saved file's folder or the last
+        // export folder), so Share my mod's Where is it? can show both files of a Both mod.
+        if (!isAbsolute(path)) throw new Error('The path must be absolute.');
+        const real = await realpathOrSelf(path);
+        const written = [
+          ...(lastSavePath === null ? [] : [dirname(lastSavePath)]),
+          ...(lastExportFolder === null ? [] : [lastExportFolder]),
+        ];
+        const folders = await Promise.all(written.map(realpathOrSelf));
+        if (!folders.includes(real)) {
+          throw new Error(`${path} is not a folder MCSuperMods has just saved to.`);
+        }
+        if (deps.openPath === undefined) throw new Error('Opening a folder is not available.');
+        const failed = await deps.openPath(real);
+        if (failed !== '') throw new Error(failed);
+      },
     },
     targets,
     settings,

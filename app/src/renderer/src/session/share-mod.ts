@@ -111,9 +111,11 @@ export interface SavedFiles {
   locations?: readonly string[] | undefined;
 }
 
-/** The window's way to show a file in the file manager (`PlatformAdapter['shell']`). */
+/** The window's way to show a file or open a folder in the file manager (`PlatformAdapter['shell']`). */
 export interface Reveal {
   showItemInFolder(path: string): Promise<void>;
+  /** Opens a folder MSM just saved to (main checks it); absent where the platform has none. */
+  openFolder?(path: string): Promise<void>;
 }
 
 /** The bar's line and what **Where is it?** does. */
@@ -136,9 +138,10 @@ function folderOf(path: string): string {
 }
 
 /**
- * The bar once saved. **Where is it?** opens the folder of the first file with it selected (the
- * file manager can select one file only) and, when the second file went to another folder, that
- * folder too, so every file saved is shown.
+ * The bar once saved. **Where is it?** shows a single file selected in its folder. For a mod made
+ * for Both whose two files are in one folder it opens that folder, so both files are in view (the
+ * file manager can select one file only; ADR 0159 F10); when the files went to different folders,
+ * each folder is shown with its file selected. Without `openFolder`, the first file is selected.
  *
  * @param result - Where the files were saved.
  * @param shell - The window's file manager call.
@@ -150,6 +153,14 @@ export function sharedBar(result: SavedFiles, shell: Reveal): SharedBar {
   return {
     line: files.length > 1 ? SHARE_DONE_BOTH_LINE : SHARE_DONE_LINE,
     show: async () => {
+      const [folder] = shown.keys();
+      if (files.length > 1 && shown.size === 1 && folder !== undefined && shell.openFolder) {
+        // A drive's or the root's folder keeps its separator, as main's `dirname` gives it.
+        await shell.openFolder(
+          folder === '' ? '/' : /^[A-Za-z]:$/.test(folder) ? `${folder}\\` : folder,
+        );
+        return;
+      }
       for (const file of shown.values()) await shell.showItemInFolder(file);
     },
   };

@@ -159,6 +159,49 @@ describe('the bar and Where is it?', () => {
     await sharedBar({ locations }, shell).show();
     expect(shown).toEqual(locations);
   });
+
+  /** A shell that can also open a folder, as the window's has (ADR 0159 F10). */
+  function opener() {
+    const shown: string[] = [];
+    const opened: string[] = [];
+    return {
+      shown,
+      opened,
+      shell: {
+        showItemInFolder: async (path: string) => void shown.push(path),
+        openFolder: async (path: string) => void opened.push(path),
+      },
+    };
+  }
+
+  it('opens the one folder for a Both mod whose two files share it', async () => {
+    const { shown, opened, shell } = opener();
+    const locations = ['/exports/ruby-1.0.0+fabric.jar', '/exports/ruby-1.0.0+neoforge.jar'];
+    await sharedBar({ location: locations[0], locations }, shell).show();
+    expect(opened).toEqual(['/exports']);
+    expect(shown).toEqual([]);
+  });
+
+  it('opens a drive folder with its separator', async () => {
+    const { opened, shell } = opener();
+    await sharedBar({ locations: ['C:\\ruby+fabric.jar', 'C:\\ruby+neoforge.jar'] }, shell).show();
+    expect(opened).toEqual(['C:\\']);
+  });
+
+  it('keeps the two reveals when the files are in two folders', async () => {
+    const { shown, opened, shell } = opener();
+    const locations = ['C:\\mods\\ruby+fabric.jar', 'D:\\neo\\ruby+neoforge.jar'];
+    await sharedBar({ locations }, shell).show();
+    expect(opened).toEqual([]);
+    expect(shown).toEqual(locations);
+  });
+
+  it('still selects the one file of a mod made for one loader', async () => {
+    const { shown, opened, shell } = opener();
+    await sharedBar({ location: '/exports/ruby.jar' }, shell).show();
+    expect(opened).toEqual([]);
+    expect(shown).toEqual(['/exports/ruby.jar']);
+  });
 });
 
 describe('Share my mod through the session', () => {
