@@ -25284,3 +25284,22 @@ Next
 **Next**
 - Where an example still is shown (Home, New project, the Creator), the Weapon card shows its example, the Storm mace, so a mace still; the sword look shows where the look is drawn (search's preview, Home with a mod's tiles, the fallback). A sword example for the Weapon flow would be a library change (for the close).
 - B1506: the Structure example's new note is the only new sentence a user reads.
+## 2026-12-17 — executor — B1501: Long Tab walks
+
+**What**
+- ADR 0143 F6 (ADR 0163 D11): a long list of like rows is now one Tab stop. `components/ui/RovingList.tsx` draws the list (an `ol` of plain `li` rows, so a Studio keeps its own rows); its keys are in `components/ui/roving-keys.ts`, loaded when a list is first shown: the current row is the stop, Up, Down, Left and Right, Home and End move between rows, Enter or F2 opens a row (its fields and buttons join the Tab order, the first takes the focus), Escape goes back to the row (the innermost open row only, and only when the field did not use the key), a click into a field opens its row, Tab leaves the list. A list inside a row is out of the Tab order while the row is closed. A row taken away while it held the focus hands it to the row now in its place (or the last); rows added later follow at once (a `MutationObserver`).
+- Used by the Game Studio's shops (each shop's offers a list of their own), generators and team bases, and by the Mob Studio's seven animation pickers and its sixteen sections from Sounds to Boss bar (each row named by its section).
+- Focus walks at 1,920 by 1,080 (`ui-shots`, the walk run to 600 presses for the count): `game-game` 309 to **90** stops, `studio-mob` 120 to **94**; no stop without a visible focus. Counts and every stop in `docs/reference/ui-polish/B1501/`.
+- Sizes from a fresh build on the same base: first paint 5,118,810 to 5,119,395 (+585, share 600), renderer 22,392,731 to 22,397,446 (+4,715, share 8 KB), main unchanged; `app.asar` not built (no main change).
+- Tests: `app/test/components/ui/RovingList.test.tsx` (9: one stop, the keys, Enter and F2 and Escape, a click opening a row, the focus kept across a remove and an add, one stop when the last row goes, the names and the keys' description, a list inside a row, naming by section or label and undoing); the two Studios' and the ui folder's tests green (38 files with this one, 452 tests).
+
+**Decisions**
+- The keys live in a lazy module and the list's markup in the first paint, because the Mob Studio is drawn in the first paint: the first version (keys in React state) cost 4,005 bytes of first paint against a share of 600. Until the keys arrive (a few milliseconds after the list is first shown), every field is in the Tab order as before.
+- The Mob Studio's 120 stops needed more than its two real lists (animations, habits): its sixteen optional sections from Sounds to Boss bar are one list of like parts, each opened with Enter. The Habits section is one row of it, not a list of its own.
+- The keys listen on the document, after React's handlers, so a field that uses Escape or an arrow itself keeps it.
+- New words a screen reader says: the hint "Enter to change it, Escape to come back, the arrow keys for the others."; list names "Shops", "What <shop> sells", "Generators", "Team bases", "Animations", "What it does"; row names "<shop>: <n> offers", "Generator <n>: <item> every <n> seconds", "<team>’s base", the offer's own words, and each section's title.
+- `roving-keys.ts` is a second new file beside the owner row's `RovingList.tsx` (the lazy half).
+
+**Next**
+- B1506: a guide line for the keys if the guide names Tab walks (search words for "Enter to change it" are not needed).
+- Other long lists (the Rules book, the loot pools) can take `RovingList` later; out of this brief's scope.

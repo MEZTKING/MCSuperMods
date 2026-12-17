@@ -8,9 +8,10 @@
 
 import { Plus } from 'lucide-react';
 import { buttonClass } from '../../../components/ui/Button';
+import { RovingList } from '../../../components/ui/RovingList';
 import { NumberField } from '../../structures/pickers';
 import { Section } from '../../worldgen/parts';
-import { listOf, objectOf, TEAM_KIND } from '../games-model';
+import { type JsonObject, listOf, objectOf, TEAM_KIND } from '../games-model';
 import {
   At,
   ItemField,
@@ -25,6 +26,13 @@ import {
 import { itemWords } from './game-model';
 
 const F = 'mechanics[generators]';
+
+/** "Generator 1: iron ingot every 2 seconds", a row's name for a screen reader. */
+function generatorWords(generator: JsonObject, g: number): string {
+  const item = itemWords(typeof generator.item === 'string' ? generator.item : '');
+  const every = typeof generator.every_seconds === 'number' ? generator.every_seconds : 2;
+  return `Generator ${g + 1}: ${item} every ${every === 1 ? 'second' : `${every} seconds`}`;
+}
 
 /** **Generators**. */
 export function GeneratorsSection(props: MechanicProps) {
@@ -74,10 +82,11 @@ export function GeneratorsSection(props: MechanicProps) {
         </>
       }
     >
-      <ol className="flex flex-col gap-3" data-testid="game-generators-list">
+      <RovingList label="Generators" className="flex flex-col gap-3" testId="game-generators-list">
         {generators.map((generator, g) => (
           <li
             key={g}
+            aria-label={generatorWords(generator, g)}
             className="flex flex-col gap-2 rounded border border-border p-2"
             data-pointer={mechanicPointer(props, ['generators', g])}
             data-testid="game-generator-entry"
@@ -127,7 +136,7 @@ export function GeneratorsSection(props: MechanicProps) {
             )}
           </li>
         ))}
-      </ol>
+      </RovingList>
       {generators.length < 64 && (
         <button
           type="button"

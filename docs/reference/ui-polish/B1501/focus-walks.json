@@ -1,0 +1,54 @@
+{
+  "game-game": {
+    "after": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 90,
+      "truncated": false
+    },
+    "before": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 309,
+      "truncated": false
+    }
+  },
+  "studio-mob": {
+    "after": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 94,
+      "truncated": false
+    },
+    "before": {
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      },
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "stops": 120,
+      "truncated": false
+    }
+  }
+}

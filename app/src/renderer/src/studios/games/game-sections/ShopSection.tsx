@@ -10,6 +10,7 @@
 import type { Json } from '@msm/core';
 import { Plus } from 'lucide-react';
 import { buttonClass } from '../../../components/ui/Button';
+import { RovingList } from '../../../components/ui/RovingList';
 import { CheckField, TextField } from '../../blocks-items/parts';
 import { ChoiceField } from '../../entities/MobKindSection';
 import { NumberField } from '../../structures/pickers';
@@ -175,12 +176,14 @@ export function ShopSection(props: MechanicProps) {
         </>
       }
     >
-      <ol className="flex flex-col gap-3" data-testid="game-shop-list">
+      <RovingList label="Shops" className="flex flex-col gap-3" testId="game-shop-list">
         {shops.map((shop, s) => {
           const offers = listOf(shop.offers);
+          const name = textOf(shop.name) || `Shop ${s + 1}`;
           return (
             <li
               key={s}
+              aria-label={`${name}: ${offers.length === 1 ? '1 offer' : `${offers.length} offers`}`}
               className="flex flex-col gap-2 rounded border border-border p-2"
               data-pointer={mechanicPointer(props, ['shops', s])}
               data-testid="game-shop-entry"
@@ -215,10 +218,11 @@ export function ShopSection(props: MechanicProps) {
                 field={`${F}.shops[].at`}
                 testId={`game-shop-${s}-at`}
               />
-              <ol className="flex flex-col gap-2" aria-label="What it sells">
+              <RovingList label={`What ${name} sells`} className="flex flex-col gap-2">
                 {offers.map((offer, o) => (
                   <li
                     key={o}
+                    aria-label={offerWords(offer)}
                     className="flex flex-col gap-1 border-border border-l-2 pl-2"
                     data-testid="game-shop-offer"
                   >
@@ -249,7 +253,7 @@ export function ShopSection(props: MechanicProps) {
                     )}
                   </li>
                 ))}
-              </ol>
+              </RovingList>
               <div className="flex flex-wrap gap-2">
                 {offers.length < 64 && (
                   <button
@@ -273,7 +277,7 @@ export function ShopSection(props: MechanicProps) {
             </li>
           );
         })}
-      </ol>
+      </RovingList>
       {shops.length < 32 && (
         <button
           type="button"

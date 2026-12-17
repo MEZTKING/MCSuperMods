@@ -1,0 +1,89 @@
+game-studio | game-try-it | Try it
+game-studio | game-play-my-game | Play my game
+game-studio | game-new-here-dismiss | Got it
+live-view | game-round-play | Pause
+live-view | game-round-again | Play again
+live-view | game-round-slider | 
+live-view | game-round-watch | Watch it in Try it
+game-round-view | more-options-game-round-lines | More options
+game-made-of | more-options-game-made-of | More options
+game-fall-out | game-fall-out-below | Below the height
+game-fall-out | game-fall-out-action | Are out of the roundDie (and c
+game-fall-out | more-options-game-fall-out | More options
+game-team-base | game-team-base-respawn | Seconds before a player comes back
+game-team-base | game-team-base-entry | Red’s base
+game-team-base | game-team-base-add | Add a base
+game-team-base | more-options-game-team-base | More options
+game-generators | game-generator-entry | Generator 1: iron ingot every 2 seconds
+game-generators | game-generators-add | Add a generator
+game-generators | more-options-game-generators | More options
+game-shop | game-shop-entry | Red shop: 15 offers
+game-shop | game-shop-add | Add a shop
+game-shop | more-options-game-shop | More options
+game-world | game-world-map | 
+game-border | game-border-size | Border
+game-border | more-options-game-border | More options
+game-kit-on | game-kit-on-start-plain | No kitStarter kit
+game-kit-on | game-kit-on-respawn-plain | No kitStarter kit
+game-kit-on | game-kit-on-make | Make a kit
+game-kit-on | more-options-game-kit-on | More options
+game-lobby-spawn | game-lobby-spawn-x | X
+game-lobby-spawn | game-lobby-spawn-y | Y
+game-lobby-spawn | game-lobby-spawn-z | Z
+game-lobby | game-lobby-building-plain | NoneArena
+game-lobby | game-lobby-teams | Split evenly when the round st
+game-lobby-team-areas | game-lobby-team-area-add | Add a team area
+game-lobby | game-lobby-ready | Nobody is asked: the round sta
+game-lobby | game-lobby-board-plain | No board
+game-lobby | more-options-game-lobby | More options
+game-round | game-name | 
+game-round | game-players-min | Fewest players
+game-round | game-players-max | Most players
+game-round | game-win-0-type | The last one still in winsEver
+game-round | game-win-0-by | Single playersWhole teams
+game-round | game-win-0-remove | Remove this way to win
+game-round | game-win-add | Add a way to win
+game-round | more-options-game-round | More options
+game-add | game-add-hearts | Hearts
+game-add | game-add-tracker | Tracking compass
+game-add | game-add-head_start | Head start
+game-add | game-add-elimination | Lives
+game-add | game-add-floor | A floor to break
+game-add | game-add-start_spots | Start spots
+game-add | game-add-loot_refill | Loot chests
+game-add | game-add-grace | A safe start
+game-add | game-add-healing | Healing
+game-add | game-add-vanishing_floor | A floor that disappears
+game-add | game-add-checkpoints | Checkpoints
+game-add | game-add-secret_roles | Secret roles
+game-add | game-add-disguise | Disguises
+game-add | game-add-plots | Build plots
+game-add | game-add-themes | Themes
+game-add | game-add-voting | Voting
+game-add | game-add-flag | Flags
+game-add | game-add-hill | Hills
+game-add | game-add-series | A match of several rounds
+game-add | game-add-kit_choice | Choosing a kit
+game-add | game-add-mines | Mines
+game-add | game-add-selling | Selling
+game-add | game-add-ranks | Ranks
+game-add | game-add-own_islands | An island each
+game-add | game-add-roles | Roles
+every-setting | more-options-every-setting | Show every setting
+- | dock-tab-problems | Problems (0)
+- | DIV | [data-radix-scroll-area-viewpo
+- | status-history | History
+- | skip-to-editor | Skip to the editor
+- | toolbar-more | More
+- | sidebar-whats-in-mod | What this mod does
+- | sidebar-search | 
+- | element-row-msm_examples:two_beds | Two Beds
+- | BUTTON | More for Two Beds
+- | BUTTON | Remove Two Beds
+- | assets-picture-msm_examples | Turn a photo into a picture
+- | assets-new-texture-msm_examples | New picture
+- | assets-import-msm_examples | Bring in pictures or sounds
+game-hub | game-hub-catalogue-toggle | All game types
+game-hub | game-hub-close | Close
+game-hub-tabs | game-hub-tab-game | Game
+game-hub-panel-game | game-hub-panel-game | How a round starts, how it is 

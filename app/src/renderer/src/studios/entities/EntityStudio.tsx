@@ -35,6 +35,7 @@ import { ArrowDown, ArrowUp, ExternalLink, Plus, X } from 'lucide-react';
 import { lazy, Suspense, useId, useState } from 'react';
 import { Button, iconButtonClass } from '../../components/ui/Button';
 import { InMore } from '../../components/ui/MoreOptions';
+import { RovingList } from '../../components/ui/RovingList';
 import { type FormProblem, inputClass, isWithin, ProblemList } from '../../forms';
 import { typingKey } from '../../forms/context';
 import { BedrockOnly } from '../bedrock/studios';
@@ -381,14 +382,16 @@ export function EntityStudio(props: StudioProps) {
     label: string,
     testId: string,
   ) => (
-    <SelectField
-      label={label}
-      value={typeof model[key] === 'string' && model[key] !== '' ? model[key] : undefined}
-      choices={names}
-      emptyLabel="(none)"
-      testId={testId}
-      onChange={(value) => setModel(key, value)}
-    />
+    <li key={key}>
+      <SelectField
+        label={label}
+        value={typeof model[key] === 'string' && model[key] !== '' ? model[key] : undefined}
+        choices={names}
+        emptyLabel="(none)"
+        testId={testId}
+        onChange={(value) => setModel(key, value)}
+      />
+    </li>
   );
   const appearance = (
     <Section title="Appearance" testId="entity-appearance">
@@ -437,13 +440,16 @@ export function EntityStudio(props: StudioProps) {
       {at([...MODEL_PATH, 'animations'])}
       {at([...MODEL_PATH, 'texture'])}
       <div className="flex flex-wrap items-end gap-2">
-        {animationSelect('idle', 'Idle animation', 'entity-idle')}
-        {animationSelect('walk', 'Walk animation', 'entity-walk')}
-        {animationSelect('attack', 'Attack animation', 'entity-attack-animation')}
-        {animationSelect('sit', 'Sit animation', 'entity-sit-animation')}
-        {animationSelect('fly', 'Fly animation', 'entity-fly-animation')}
-        {animationSelect('swim', 'Swim animation', 'entity-swim-animation')}
-        {animationSelect('shoot', 'Shoot animation', 'entity-shoot-animation')}
+        {/* `contents`: the rows sit in the row of fields around them, as before. */}
+        <RovingList label="Animations" className="contents">
+          {animationSelect('idle', 'Idle animation', 'entity-idle')}
+          {animationSelect('walk', 'Walk animation', 'entity-walk')}
+          {animationSelect('attack', 'Attack animation', 'entity-attack-animation')}
+          {animationSelect('sit', 'Sit animation', 'entity-sit-animation')}
+          {animationSelect('fly', 'Fly animation', 'entity-fly-animation')}
+          {animationSelect('swim', 'Swim animation', 'entity-swim-animation')}
+          {animationSelect('shoot', 'Shoot animation', 'entity-shoot-animation')}
+        </RovingList>
         <NumberField
           label="Scale"
           value={model.scale}
@@ -971,34 +977,43 @@ export function EntityStudio(props: StudioProps) {
       {appearance}
       {stats}
       <MovementSection {...mobProps} />
-      {soundsSection}
-      {attackSection}
-      <RangedSection {...mobProps} projectileItems={target.entities?.projectileItems} />
-      <Suspense fallback={null}>
-        <HeldItemsSection {...mobProps} />
-      </Suspense>
-      {behaviour}
-      <HabitsSection {...mobProps} />
-      <TamingSection {...mobProps} />
-      <BreedingSection {...mobProps} />
-      <RidingSection {...mobProps} />
-      <StorageSection {...mobProps} />
-      <ShoulderSection {...mobProps} />
-      <BucketSection {...mobProps} />
-      <Suspense
-        fallback={
-          <p className="text-muted text-xs" data-testid="entity-trader-loading">
-            Loading the Trader section…
-          </p>
-        }
-      >
-        <TraderSection {...mobProps} target={target} />
-      </Suspense>
-      <VariantsSection {...mobProps} />
-      <Suspense fallback={null}>
-        <ParticlesSection {...mobProps} maxPerTick={target.client?.emitters.maxPerTick} />
-      </Suspense>
-      <BossBarSection {...mobProps} />
+      {/* Sixteen sections of like parts, one Tab stop (B1501, ADR 0143 F6): Enter opens one. */}
+      {/* Sixteen sections of like parts, one Tab stop (B1501, ADR 0143 F6); each row is named
+          by its section. */}
+      <RovingList label="What it does" className="flex flex-col gap-4">
+        {[
+          soundsSection,
+          attackSection,
+          <RangedSection {...mobProps} projectileItems={target.entities?.projectileItems} />,
+          <Suspense fallback={null}>
+            <HeldItemsSection {...mobProps} />
+          </Suspense>,
+          behaviour,
+          <HabitsSection {...mobProps} />,
+          <TamingSection {...mobProps} />,
+          <BreedingSection {...mobProps} />,
+          <RidingSection {...mobProps} />,
+          <StorageSection {...mobProps} />,
+          <ShoulderSection {...mobProps} />,
+          <BucketSection {...mobProps} />,
+          <Suspense
+            fallback={
+              <p className="text-muted text-xs" data-testid="entity-trader-loading">
+                Loading the Trader section…
+              </p>
+            }
+          >
+            <TraderSection {...mobProps} target={target} />
+          </Suspense>,
+          <VariantsSection {...mobProps} />,
+          <Suspense fallback={null}>
+            <ParticlesSection {...mobProps} maxPerTick={target.client?.emitters.maxPerTick} />
+          </Suspense>,
+          <BossBarSection {...mobProps} />,
+        ].map((part, index) => (
+          <li key={index}>{part}</li>
+        ))}
+      </RovingList>
       {spawning}
       {eggSection}
       <BedrockOnly {...props} />

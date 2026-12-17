@@ -1,0 +1,94 @@
+- | BUTTON | Remove Wanderer
+- | assets-picture-msm_examples | Turn a photo into a picture in msm_examples
+- | assets-new-texture-msm_examples | New picture in msm_examples
+- | assets-import-msm_examples | Bring in pictures or sounds in msm_examples
+- | more-options-assets-msm_examples | Show where the files are
+- | editor-save-template | Save as a template…
+- | editor-toggle-preview | Hide preview
+- | editor-ask-ai | Ask about this
+- | new-here-dismiss | Got it
+- | element-notes-toggle | Notes
+- | more-options-element-notes | More options
+thing-name | thing-rename | Rename…
+thing-name | more-options-thing-name | More options
+entity-identity | entity-display-name | 
+entity-identity | entity-category | MonsterAnimal (peaceful)Ambien
+entity-identity | entity-width | Width
+entity-identity | entity-height | Height
+entity-identity | entity-eye-height | Eye height
+entity-mob-kind | entity-kind | (custom)CreatureFarm animalPet
+entity-mob-kind | entity-base | Mob (plain)Animal (babies, tam
+entity-appearance | entity-model | (choose a geo model)Cube critt
+entity-appearance | BUTTON | Go to model
+entity-appearance | entity-animations | (none)Cube critter animationsM
+entity-appearance | BUTTON | Go to animation set
+entity-appearance | entity-texture | (choose a texture)Blacksmith f
+entity-appearance | entity-ai-skin-setup | Set up AI pictures in Settings
+entity-appearance | entity-minecraft-skin | Start from a Minecraft texture
+entity-appearance | entity-draw-skin | Draw it for me
+entity-appearance | LI | Idle animation
+entity-appearance | entity-scale | Scale
+entity-appearance | entity-renderer | Automatic (GeckoLib when prese
+entity-appearance | more-options-entity-appearance | More options
+entity-stats | entity-health | Health
+entity-stats | entity-speed | Speed
+entity-stats | entity-follow-range | Follow range
+entity-stats | entity-knockback-resistance | Knockback resistance
+entity-stats | entity-swims | 
+entity-stats | entity-fire-immune | 
+entity-movement | entity-movement-mode | WalksFliesSwims (lives in wate
+entity-movement | entity-step-height | Step height
+entity-studio | LI | Sounds
+entity-spawning | entity-spawns | 
+entity-spawn-egg | entity-has-egg | 
+entity-spawn-egg | entity-egg-tab-plain | NoneBuilding blocksColored blo
+entity-spawn-egg | entity-egg-texture | (none)Blacksmith forge bottomB
+entity-spawn-egg | entity-egg-display-name | 
+entity-spawn-egg | more-options-entity-spawn-egg | More options
+rules-section | rules-section-add | Add a rule for this mob
+msm-events | more-options-msm-events | More options
+every-setting | more-options-every-setting | Show every setting
+where-it-goes | more-options-where-it-goes | More options
+- | preview-tab-java | In Java
+- | preview-tab-bedrock | On Bedrock
+- | preview-geo-canvas | 3D preview of msm_examples:wanderer (model msm_examples:entity/wanderer). Drag or use the arrow keys to rotate, wheel or plus and minus to zoom.
+- | BUTTON | Reset view
+preview-geo-transport | preview-geo-animation | No animation (rest pose)idlewa
+preview-geo-transport | preview-geo-play | Pause animation
+preview-geo-transport | preview-geo-slider | 
+- | dock-tab-problems | Problems (4)Tips (2)
+- | DIV | [data-radix-scroll-area-viewpo
+problems-panel | BUTTON | warning: Lone towerlone tower 
+problems-panel | problem-explain-0 | Explain: msm_examples:lone_tower is in no structure set of the project, so it never generates on its own.
+problems-panel | BUTTON | warning: Quiet meadowBiome "qu
+problems-panel | problem-explain-1 | Explain: Biome "msm_examples:quiet_meadow" is not in the biome source of any dimension or world preset of this project, so it never generates. Add it to a world preset's overworld (World Type) or to a dimension.
+problems-panel | BUTTON | warning: Curio BlockTexture "c
+problems-panel | problem-explain-4 | Explain: Texture "msm_examples:block/curio_block" has transparent pixels, but this block is solid, so you see through it into the world. Turn on "See-through" in the block's shape, or use a texture without transparent pixels.
+problems-panel | BUTTON | warning: Lucky BlockTexture "l
+problems-panel | problem-explain-5 | Explain: Texture "msm_examples:block/lucky_block" has transparent pixels, but this block is solid, so you see through it into the world. Turn on "See-through" in the block's shape, or use a texture without transparent pixels.
+problems-panel | BUTTON | info: Poppy patchPlaced featur
+problems-panel | problem-explain-2 | Explain: Placed feature "msm_examples:poppy_patch" is not used by any biome or other element of this project, so it only generates if a vanilla file or another pack names it.
+problems-panel | BUTTON | info: ScoreNo function or scri
+problems-panel | problem-explain-3 | Explain: No function or script of this project creates the scoreboard objective "points", so this shows nothing until something does. Add "scoreboard objectives add points dummy" to a load function.
+problems-panel | more-options-problems-ids | Show ids and files
+things-to-fix | things-to-fix-0-show | Show me
+things-to-fix | things-to-fix-0-details | Show details
+things-to-fix | things-to-fix-0-ask | Ask the helper
+things-to-fix | things-to-fix-1-show | Show me
+things-to-fix | things-to-fix-1-details | Show details
+things-to-fix | things-to-fix-1-ask | Ask the helper
+things-to-fix | things-to-fix-2-show | Show me
+things-to-fix | things-to-fix-2-ask | Ask the helper
+things-to-fix | things-to-fix-3-show | Show me
+things-to-fix | things-to-fix-3-ask | Ask the helper
+things-to-fix | SUMMARY | Tips (2)
+- | status-history | History
+- | skip-to-editor | Skip to the editor
+- | toolbar-more | More
+- | sidebar-whats-in-mod | What this mod does
+- | sidebar-search | 
+- | assets-picture-minecraft | Turn a photo into a picture in minecraft
+- | assets-new-texture-minecraft | New picture in minecraft
+- | assets-import-minecraft | Bring in pictures or sounds in minecraft
+- | element-row-msm_examples:wanderer | Wanderer
+- | BUTTON | More for Wanderer

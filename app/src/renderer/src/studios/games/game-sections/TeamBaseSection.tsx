@@ -8,6 +8,7 @@
 
 import { Plus } from 'lucide-react';
 import { buttonClass } from '../../../components/ui/Button';
+import { RovingList } from '../../../components/ui/RovingList';
 import { NumberField } from '../../structures/pickers';
 import { Section } from '../../worldgen/parts';
 import { listOf, objectOf, TEAM_KIND, textOf } from '../games-model';
@@ -50,13 +51,14 @@ export function TeamBaseSection(props: MechanicProps) {
           }
         />
       </At>
-      <ol className="flex flex-col gap-3" data-testid="game-team-base-list">
+      <RovingList label="Team bases" className="flex flex-col gap-3" testId="game-team-base-list">
         {bases.map((base, b) => {
           const team = textOf(base.team);
           const whose = team === '' ? 'A team' : (teamNames.get(team) ?? team);
           return (
             <li
               key={b}
+              aria-label={`${whose}’s base`}
               className="flex flex-col gap-2 rounded border border-border p-2"
               data-pointer={mechanicPointer(props, ['bases', b])}
               data-testid="game-team-base-entry"
@@ -96,7 +98,7 @@ export function TeamBaseSection(props: MechanicProps) {
             </li>
           );
         })}
-      </ol>
+      </RovingList>
       {bases.length < 16 && (
         <button
           type="button"

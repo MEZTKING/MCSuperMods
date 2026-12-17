@@ -1,0 +1,308 @@
+game-studio | game-try-it | Try it
+game-studio | game-play-my-game | Play my game
+game-studio | game-new-here-dismiss | Got it
+live-view | game-round-play | Pause
+live-view | game-round-again | Play again
+live-view | game-round-slider | 
+live-view | game-round-watch | Watch it in Try it
+game-round-view | more-options-game-round-lines | More options
+game-made-of | more-options-game-made-of | More options
+game-fall-out | game-fall-out-below | Below the height
+game-fall-out | game-fall-out-action | Are out of the roundDie (and c
+game-fall-out | more-options-game-fall-out | More options
+game-team-base | game-team-base-respawn | Seconds before a player comes back
+game-team-base | game-team-base-0-team-plain | Pick a teamBlueRed
+game-team-base-0-bed | game-team-base-0-bed-x | X
+game-team-base-0-bed | game-team-base-0-bed-y | Y
+game-team-base-0-bed | game-team-base-0-bed-z | Z
+game-team-base-0-spawn | game-team-base-0-spawn-x | X
+game-team-base-0-spawn | game-team-base-0-spawn-y | Y
+game-team-base-0-spawn | game-team-base-0-spawn-z | Z
+game-team-base | game-team-base-0-remove | Remove this base
+game-team-base | game-team-base-1-team-plain | Pick a teamBlueRed
+game-team-base-1-bed | game-team-base-1-bed-x | X
+game-team-base-1-bed | game-team-base-1-bed-y | Y
+game-team-base-1-bed | game-team-base-1-bed-z | Z
+game-team-base-1-spawn | game-team-base-1-spawn-x | X
+game-team-base-1-spawn | game-team-base-1-spawn-y | Y
+game-team-base-1-spawn | game-team-base-1-spawn-z | Z
+game-team-base | game-team-base-1-remove | Remove this base
+game-team-base | game-team-base-add | Add a base
+game-team-base | more-options-game-team-base | More options
+game-generators | game-generator-0-item-plain | Iron ingot
+game-generators | game-generator-0-every | Every (seconds)
+game-generator-0-at | game-generator-0-at-x | X
+game-generator-0-at | game-generator-0-at-y | Y
+game-generator-0-at | game-generator-0-at-z | Z
+game-generators | game-generator-0-remove | Remove this generator
+game-generators | game-generator-1-item-plain | Gold ingot
+game-generators | game-generator-1-every | Every (seconds)
+game-generator-1-at | game-generator-1-at-x | X
+game-generator-1-at | game-generator-1-at-y | Y
+game-generator-1-at | game-generator-1-at-z | Z
+game-generators | game-generator-1-remove | Remove this generator
+game-generators | game-generator-2-item-plain | Iron ingot
+game-generators | game-generator-2-every | Every (seconds)
+game-generator-2-at | game-generator-2-at-x | X
+game-generator-2-at | game-generator-2-at-y | Y
+game-generator-2-at | game-generator-2-at-z | Z
+game-generators | game-generator-2-remove | Remove this generator
+game-generators | game-generator-3-item-plain | Gold ingot
+game-generators | game-generator-3-every | Every (seconds)
+game-generator-3-at | game-generator-3-at-x | X
+game-generator-3-at | game-generator-3-at-y | Y
+game-generator-3-at | game-generator-3-at-z | Z
+game-generators | game-generator-3-remove | Remove this generator
+game-generators | game-generator-4-item-plain | Diamond
+game-generators | game-generator-4-every | Every (seconds)
+game-generator-4-at | game-generator-4-at-x | X
+game-generator-4-at | game-generator-4-at-y | Y
+game-generator-4-at | game-generator-4-at-z | Z
+game-generators | game-generator-4-remove | Remove this generator
+game-generators | game-generator-5-item-plain | Diamond
+game-generators | game-generator-5-every | Every (seconds)
+game-generator-5-at | game-generator-5-at-x | X
+game-generator-5-at | game-generator-5-at-y | Y
+game-generator-5-at | game-generator-5-at-z | Z
+game-generators | game-generator-5-remove | Remove this generator
+game-generators | game-generator-6-item-plain | Emerald
+game-generators | game-generator-6-every | Every (seconds)
+game-generator-6-at | game-generator-6-at-x | X
+game-generator-6-at | game-generator-6-at-y | Y
+game-generator-6-at | game-generator-6-at-z | Z
+game-generators | game-generator-6-remove | Remove this generator
+game-generators | game-generators-add | Add a generator
+game-generators | more-options-game-generators | More options
+game-shop | game-shop-0-name | 
+game-shop | game-shop-0-way | A trader that stands stillA me
+game-shop-0-at | game-shop-0-at-x | X
+game-shop-0-at | game-shop-0-at-y | Y
+game-shop-0-at | game-shop-0-at-z | Z
+game-shop | game-shop-0-offer-0-gives-item-plain | Red wool
+game-shop | game-shop-0-offer-0-gives-count | How many
+game-shop | game-shop-0-offer-0-cost-item-plain | Iron ingot
+game-shop | game-shop-0-offer-0-cost-count | How many
+game-shop | game-shop-0-offer-0-remove | Remove this offer
+game-shop | game-shop-0-offer-1-gives-item-plain | Oak planks
+game-shop | game-shop-0-offer-1-gives-count | How many
+game-shop | game-shop-0-offer-1-cost-item-plain | Iron ingot
+game-shop | game-shop-0-offer-1-cost-count | How many
+game-shop | game-shop-0-offer-1-remove | Remove this offer
+game-shop | game-shop-0-offer-2-gives-item-plain | End stone
+game-shop | game-shop-0-offer-2-gives-count | How many
+game-shop | game-shop-0-offer-2-cost-item-plain | Gold ingot
+game-shop | game-shop-0-offer-2-cost-count | How many
+game-shop | game-shop-0-offer-2-remove | Remove this offer
+game-shop | game-shop-0-offer-3-gives-item-plain | Stone sword
+game-shop | game-shop-0-offer-3-gives-count | How many
+game-shop | game-shop-0-offer-3-cost-item-plain | Iron ingot
+game-shop | game-shop-0-offer-3-cost-count | How many
+game-shop | game-shop-0-offer-3-remove | Remove this offer
+game-shop | game-shop-0-offer-4-gives-item-plain | Iron sword
+game-shop | game-shop-0-offer-4-gives-count | How many
+game-shop | game-shop-0-offer-4-cost-item-plain | Gold ingot
+game-shop | game-shop-0-offer-4-cost-count | How many
+game-shop | game-shop-0-offer-4-remove | Remove this offer
+game-shop | game-shop-0-offer-5-gives-item-plain | Diamond sword
+game-shop | game-shop-0-offer-5-gives-count | How many
+game-shop | game-shop-0-offer-5-cost-item-plain | Emerald
+game-shop | game-shop-0-offer-5-cost-count | How many
+game-shop | game-shop-0-offer-5-remove | Remove this offer
+game-shop | game-shop-0-offer-6-gives-item-plain | Shears
+game-shop | game-shop-0-offer-6-gives-count | How many
+game-shop | game-shop-0-offer-6-cost-item-plain | Iron ingot
+game-shop | game-shop-0-offer-6-cost-count | How many
+game-shop | game-shop-0-offer-6-remove | Remove this offer
+game-shop | game-shop-0-offer-7-gives-item-plain | Wooden pickaxe
+game-shop | game-shop-0-offer-7-gives-count | How many
+game-shop | game-shop-0-offer-7-cost-item-plain | Iron ingot
+game-shop | game-shop-0-offer-7-cost-count | How many
+game-shop | game-shop-0-offer-7-remove | Remove this offer
+game-shop | game-shop-0-offer-8-gives-item-plain | Iron pickaxe
+game-shop | game-shop-0-offer-8-gives-count | How many
+game-shop | game-shop-0-offer-8-cost-item-plain | Gold ingot
+game-shop | game-shop-0-offer-8-cost-count | How many
+game-shop | game-shop-0-offer-8-remove | Remove this offer
+game-shop | game-shop-0-offer-9-gives-item-plain | Chainmail chestplate
+game-shop | game-shop-0-offer-9-gives-count | How many
+game-shop | game-shop-0-offer-9-cost-item-plain | Gold ingot
+game-shop | game-shop-0-offer-9-cost-count | How many
+game-shop | game-shop-0-offer-9-remove | Remove this offer
+game-shop | game-shop-0-offer-10-gives-item-plain | Iron chestplate
+game-shop | game-shop-0-offer-10-gives-count | How many
+game-shop | game-shop-0-offer-10-cost-item-plain | Diamond
+game-shop | game-shop-0-offer-10-cost-count | How many
+game-shop | game-shop-0-offer-10-remove | Remove this offer
+game-shop | game-shop-0-offer-11-gives-item-plain | Bow
+game-shop | game-shop-0-offer-11-gives-count | How many
+game-shop | game-shop-0-offer-11-cost-item-plain | Gold ingot
+game-shop | game-shop-0-offer-11-cost-count | How many
+game-shop | game-shop-0-offer-11-remove | Remove this offer
+game-shop | game-shop-0-offer-12-gives-item-plain | Arrow
+game-shop | game-shop-0-offer-12-gives-count | How many
+game-shop | game-shop-0-offer-12-cost-item-plain | Gold ingot
+game-shop | game-shop-0-offer-12-cost-count | How many
+game-shop | game-shop-0-offer-12-remove | Remove this offer
+game-shop | game-shop-0-offer-13-gives-item-plain | Golden apple
+game-shop | game-shop-0-offer-13-gives-count | How many
+game-shop | game-shop-0-offer-13-cost-item-plain | Gold ingot
+game-shop | game-shop-0-offer-13-cost-count | How many
+game-shop | game-shop-0-offer-13-remove | Remove this offer
+game-shop | game-shop-0-offer-14-gives-item-plain | Ladder
+game-shop | game-shop-0-offer-14-gives-count | How many
+game-shop | game-shop-0-offer-14-cost-item-plain | Iron ingot
+game-shop | game-shop-0-offer-14-cost-count | How many
+game-shop | game-shop-0-offer-14-remove | Remove this offer
+game-shop | game-shop-0-offer-add | Add an offer
+game-shop | game-shop-0-remove | Remove this shop
+game-shop | game-shop-1-name | 
+game-shop | game-shop-1-way | A trader that stands stillA me
+game-shop-1-at | game-shop-1-at-x | X
+game-shop-1-at | game-shop-1-at-y | Y
+game-shop-1-at | game-shop-1-at-z | Z
+game-shop | game-shop-1-offer-0-gives-item-plain | Blue wool
+game-shop | game-shop-1-offer-0-gives-count | How many
+game-shop | game-shop-1-offer-0-cost-item-plain | Iron ingot
+game-shop | game-shop-1-offer-0-cost-count | How many
+game-shop | game-shop-1-offer-0-remove | Remove this offer
+game-shop | game-shop-1-offer-1-gives-item-plain | Oak planks
+game-shop | game-shop-1-offer-1-gives-count | How many
+game-shop | game-shop-1-offer-1-cost-item-plain | Iron ingot
+game-shop | game-shop-1-offer-1-cost-count | How many
+game-shop | game-shop-1-offer-1-remove | Remove this offer
+game-shop | game-shop-1-offer-2-gives-item-plain | End stone
+game-shop | game-shop-1-offer-2-gives-count | How many
+game-shop | game-shop-1-offer-2-cost-item-plain | Gold ingot
+game-shop | game-shop-1-offer-2-cost-count | How many
+game-shop | game-shop-1-offer-2-remove | Remove this offer
+game-shop | game-shop-1-offer-3-gives-item-plain | Stone sword
+game-shop | game-shop-1-offer-3-gives-count | How many
+game-shop | game-shop-1-offer-3-cost-item-plain | Iron ingot
+game-shop | game-shop-1-offer-3-cost-count | How many
+game-shop | game-shop-1-offer-3-remove | Remove this offer
+game-shop | game-shop-1-offer-4-gives-item-plain | Iron sword
+game-shop | game-shop-1-offer-4-gives-count | How many
+game-shop | game-shop-1-offer-4-cost-item-plain | Gold ingot
+game-shop | game-shop-1-offer-4-cost-count | How many
+game-shop | game-shop-1-offer-4-remove | Remove this offer
+game-shop | game-shop-1-offer-5-gives-item-plain | Diamond sword
+game-shop | game-shop-1-offer-5-gives-count | How many
+game-shop | game-shop-1-offer-5-cost-item-plain | Emerald
+game-shop | game-shop-1-offer-5-cost-count | How many
+game-shop | game-shop-1-offer-5-remove | Remove this offer
+game-shop | game-shop-1-offer-6-gives-item-plain | Shears
+game-shop | game-shop-1-offer-6-gives-count | How many
+game-shop | game-shop-1-offer-6-cost-item-plain | Iron ingot
+game-shop | game-shop-1-offer-6-cost-count | How many
+game-shop | game-shop-1-offer-6-remove | Remove this offer
+game-shop | game-shop-1-offer-7-gives-item-plain | Wooden pickaxe
+game-shop | game-shop-1-offer-7-gives-count | How many
+game-shop | game-shop-1-offer-7-cost-item-plain | Iron ingot
+game-shop | game-shop-1-offer-7-cost-count | How many
+game-shop | game-shop-1-offer-7-remove | Remove this offer
+game-shop | game-shop-1-offer-8-gives-item-plain | Iron pickaxe
+game-shop | game-shop-1-offer-8-gives-count | How many
+game-shop | game-shop-1-offer-8-cost-item-plain | Gold ingot
+game-shop | game-shop-1-offer-8-cost-count | How many
+game-shop | game-shop-1-offer-8-remove | Remove this offer
+game-shop | game-shop-1-offer-9-gives-item-plain | Chainmail chestplate
+game-shop | game-shop-1-offer-9-gives-count | How many
+game-shop | game-shop-1-offer-9-cost-item-plain | Gold ingot
+game-shop | game-shop-1-offer-9-cost-count | How many
+game-shop | game-shop-1-offer-9-remove | Remove this offer
+game-shop | game-shop-1-offer-10-gives-item-plain | Iron chestplate
+game-shop | game-shop-1-offer-10-gives-count | How many
+game-shop | game-shop-1-offer-10-cost-item-plain | Diamond
+game-shop | game-shop-1-offer-10-cost-count | How many
+game-shop | game-shop-1-offer-10-remove | Remove this offer
+game-shop | game-shop-1-offer-11-gives-item-plain | Bow
+game-shop | game-shop-1-offer-11-gives-count | How many
+game-shop | game-shop-1-offer-11-cost-item-plain | Gold ingot
+game-shop | game-shop-1-offer-11-cost-count | How many
+game-shop | game-shop-1-offer-11-remove | Remove this offer
+game-shop | game-shop-1-offer-12-gives-item-plain | Arrow
+game-shop | game-shop-1-offer-12-gives-count | How many
+game-shop | game-shop-1-offer-12-cost-item-plain | Gold ingot
+game-shop | game-shop-1-offer-12-cost-count | How many
+game-shop | game-shop-1-offer-12-remove | Remove this offer
+game-shop | game-shop-1-offer-13-gives-item-plain | Golden apple
+game-shop | game-shop-1-offer-13-gives-count | How many
+game-shop | game-shop-1-offer-13-cost-item-plain | Gold ingot
+game-shop | game-shop-1-offer-13-cost-count | How many
+game-shop | game-shop-1-offer-13-remove | Remove this offer
+game-shop | game-shop-1-offer-14-gives-item-plain | Ladder
+game-shop | game-shop-1-offer-14-gives-count | How many
+game-shop | game-shop-1-offer-14-cost-item-plain | Iron ingot
+game-shop | game-shop-1-offer-14-cost-count | How many
+game-shop | game-shop-1-offer-14-remove | Remove this offer
+game-shop | game-shop-1-offer-add | Add an offer
+game-shop | game-shop-1-remove | Remove this shop
+game-shop | game-shop-add | Add a shop
+game-shop | more-options-game-shop | More options
+game-world | game-world-map | 
+game-border | game-border-size | Border
+game-border | more-options-game-border | More options
+game-kit-on | game-kit-on-start-plain | No kitStarter kit
+game-kit-on | game-kit-on-respawn-plain | No kitStarter kit
+game-kit-on | game-kit-on-make | Make a kit
+game-kit-on | more-options-game-kit-on | More options
+game-lobby-spawn | game-lobby-spawn-x | X
+game-lobby-spawn | game-lobby-spawn-y | Y
+game-lobby-spawn | game-lobby-spawn-z | Z
+game-lobby | game-lobby-building-plain | NoneArena
+game-lobby | game-lobby-teams | Split evenly when the round st
+game-lobby-team-areas | game-lobby-team-area-add | Add a team area
+game-lobby | game-lobby-ready | Nobody is asked: the round sta
+game-lobby | game-lobby-board-plain | No board
+game-lobby | more-options-game-lobby | More options
+game-round | game-name | 
+game-round | game-players-min | Fewest players
+game-round | game-players-max | Most players
+game-round | game-win-0-type | The last one still in winsEver
+game-round | game-win-0-by | Single playersWhole teams
+game-round | game-win-0-remove | Remove this way to win
+game-round | game-win-add | Add a way to win
+game-round | more-options-game-round | More options
+game-add | game-add-hearts | Hearts
+game-add | game-add-tracker | Tracking compass
+game-add | game-add-head_start | Head start
+game-add | game-add-elimination | Lives
+game-add | game-add-floor | A floor to break
+game-add | game-add-start_spots | Start spots
+game-add | game-add-loot_refill | Loot chests
+game-add | game-add-grace | A safe start
+game-add | game-add-healing | Healing
+game-add | game-add-vanishing_floor | A floor that disappears
+game-add | game-add-checkpoints | Checkpoints
+game-add | game-add-secret_roles | Secret roles
+game-add | game-add-disguise | Disguises
+game-add | game-add-plots | Build plots
+game-add | game-add-themes | Themes
+game-add | game-add-voting | Voting
+game-add | game-add-flag | Flags
+game-add | game-add-hill | Hills
+game-add | game-add-series | A match of several rounds
+game-add | game-add-kit_choice | Choosing a kit
+game-add | game-add-mines | Mines
+game-add | game-add-selling | Selling
+game-add | game-add-ranks | Ranks
+game-add | game-add-own_islands | An island each
+game-add | game-add-roles | Roles
+every-setting | more-options-every-setting | Show every setting
+- | dock-tab-problems | Problems (0)
+- | DIV | [data-radix-scroll-area-viewpo
+- | status-history | History
+- | skip-to-editor | Skip to the editor
+- | toolbar-more | More
+- | sidebar-whats-in-mod | What this mod does
+- | sidebar-search | 
+- | element-row-msm_examples:two_beds | Two Beds
+- | BUTTON | More for Two Beds
+- | BUTTON | Remove Two Beds
+- | assets-picture-msm_examples | Turn a photo into a picture
+- | assets-new-texture-msm_examples | New picture
+- | assets-import-msm_examples | Bring in pictures or sounds
+game-hub | game-hub-catalogue-toggle | All game types
+game-hub | game-hub-close | Close
+game-hub-tabs | game-hub-tab-game | Game
+game-hub-panel-game | game-hub-panel-game | How a round starts, how it is 
