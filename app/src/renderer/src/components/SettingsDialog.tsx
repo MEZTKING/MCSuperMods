@@ -24,6 +24,7 @@ import type {
   WorldBackupsPlatform,
 } from '../../../shared/platform';
 import type { PublishPlatform } from '../../../shared/publish';
+import type { TemplatesPlatform } from '../../../shared/templates';
 import type { ExternalPluginState } from '../plugins/external-plugins';
 import { usePreferences } from '../store/preferences';
 import { useUiStore } from '../store/ui-store';
@@ -132,6 +133,11 @@ export interface SettingsDialogProps {
    * the preload's `window.msm.history` when the host passes none.
    */
   history?: HistoryPlatform | undefined;
+  /**
+   * My templates (ADR 0161 D4, D5; B1460); the page "Templates" is shown only with them. Defaults
+   * to the preload's `window.msm.templates` when the host passes none.
+   */
+  templates?: TemplatesPlatform | undefined;
   /** The open mod's session, for **Turn history off for this mod** (one undo step). */
   historySession?: { setHistoryEnabled(enabled: boolean): void } | undefined;
   /** Main's world backups (ADR 0102 D3); the "World backups" section is shown only with them. */
@@ -166,6 +172,9 @@ const MyStyleSection = lazy(() => import('./art/MyStyleSection'));
 
 /** Settings > History (ADR 0153 D9, B1282), in a chunk of its own with history's words. */
 const HistorySettings = lazy(() => import('./history/HistorySettings'));
+
+/** Settings > Templates (ADR 0161 D4, D5; B1460), in a chunk of its own. */
+const TemplatesPage = lazy(() => import('./templates/TemplatesPage'));
 
 /** How long a line opened by `focusSetting` stays marked, in milliseconds. */
 export const SETTING_MARK_MS = 2000;
@@ -220,6 +229,7 @@ export const SETTINGS_PAGES = [
   { slug: 'modrinth', label: 'Modrinth' },
   { slug: 'bedrock', label: 'Bedrock' },
   { slug: 'plugins', label: 'Plugins' },
+  { slug: 'templates', label: 'Templates' },
 ] as const;
 
 /** One page's slug (`settings-page-<slug>` is its entry in the page list). */
@@ -696,6 +706,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
     props.publish ?? (globalThis as { msm?: { publish?: PublishPlatform } }).msm?.publish;
   const history =
     props.history ?? (globalThis as { msm?: { history?: HistoryPlatform } }).msm?.history;
+  const templates =
+    props.templates ?? (globalThis as { msm?: { templates?: TemplatesPlatform } }).msm?.templates;
   const bedrockDev =
     props.bedrockDev ??
     (globalThis as { msm?: { bedrockDev?: BedrockDevPlatform } }).msm?.bedrockDev;
@@ -708,7 +720,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
       (entry.slug !== 'ai-helper' || props.ai !== undefined) &&
       (entry.slug !== 'ai-pictures' || props.aiPictures !== undefined) &&
       (entry.slug !== 'modrinth' || publish !== undefined) &&
-      (entry.slug !== 'bedrock' || bedrockDev !== undefined),
+      (entry.slug !== 'bedrock' || bedrockDev !== undefined) &&
+      (entry.slug !== 'templates' || templates !== undefined),
   );
   const current = shownPages.some((entry) => entry.slug === page) ? page : 'game-locations';
   const pageBox = useRef<HTMLDivElement>(null);
@@ -1262,6 +1275,20 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     </Suspense>
                   </section>
                 </div>
+
+                {templates !== undefined && (
+                  <div {...pageProps('templates')}>
+                    <Suspense
+                      fallback={
+                        <p className="text-sm text-muted" data-testid="settings-templates-loading">
+                          Loading…
+                        </p>
+                      }
+                    >
+                      <TemplatesPage platform={templates} />
+                    </Suspense>
+                  </div>
+                )}
               </div>
             </div>
 

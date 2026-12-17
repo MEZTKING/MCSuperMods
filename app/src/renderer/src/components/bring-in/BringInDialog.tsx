@@ -31,12 +31,14 @@ import { Dialog } from 'radix-ui';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { BringInPlatform, OnlinePacksPlatform } from '../../../../shared/bring-in';
 import type { PlatformAdapter } from '../../../../shared/platform';
+import type { TemplatesPlatform } from '../../../../shared/templates';
 import { schemaValidator, type ValidateElement } from '../../bring-in/map';
 import type { MinecraftListing } from '../../minecraft-files/catalogue';
 import { openModpackBringIn } from '../../modpacks/open-bring-in';
 import type { ProjectSession } from '../../session/project-session';
 import type { SchemaContext } from '../../session/schema-context';
 import { showWhatsInMod } from '../../whats-in-mod/open';
+import { OpenTemplateCard } from '../templates/OpenTemplateCard';
 import { Button } from '../ui/Button';
 import { CardGrid } from '../ui/CardGrid';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
@@ -99,6 +101,8 @@ export interface BringInDialogProps {
   readonly bringItIn?: BringItIn | undefined;
   /** B1246's **Add to my open mod**; absent: it is off. */
   readonly addToMod?: AddToMyMod | undefined;
+  /** Main's templates, for a template `.zip` (B1460); default the window's. */
+  readonly templates?: Pick<TemplatesPlatform, 'openFile' | 'keep'> | undefined;
   /** Modrinth's search and look-ups (Find online, Where did this come from?); absent: neither. */
   readonly onlinePacks?: OnlinePacksPlatform | undefined;
   /** The Minecraft version Find online looks for: the open mod's, else the default's. */
@@ -167,6 +171,17 @@ export function BringInDialog(props: BringInDialogProps) {
     };
   }, [defaultParent]);
 
+  // A template saved as `.zip` (from an issue, ADR 0161 D4 as found; B1460): main's reader names
+  // it, and the dialog gives way to Open a template…'s card instead of refusing it.
+  const templatePath =
+    state.step === 'refused' && state.kind === 'msm-template' ? state.path : null;
+  const templateStart = useMemo(
+    () => (templatePath === null ? null : { type: 'path' as const, path: templatePath }),
+    [templatePath],
+  );
+  const templates =
+    props.templates ?? (globalThis as { msm?: { templates?: TemplatesPlatform } }).msm?.templates;
+
   const onlinePacks = props.onlinePacks;
   const cards: SourceCard[] = [
     {
@@ -214,6 +229,10 @@ export function BringInDialog(props: BringInDialogProps) {
   const across = cardsIn(
     Math.min(typeof window === 'undefined' ? 1200 : window.innerWidth * 0.94, 1200) - 32,
   );
+
+  if (templateStart !== null && templates !== undefined) {
+    return <OpenTemplateCard platform={templates} start={templateStart} onClose={props.onClose} />;
+  }
 
   return (
     <DialogRoot

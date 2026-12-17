@@ -1,7 +1,8 @@
 import { type Element, type Json, type ResourceLocation, spacesMeet } from '@msm/core';
 import type { JsonObject, MaybePromise, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
-import { type FormEvent, type ReactNode, Suspense, useId, useState } from 'react';
+import { type FormEvent, lazy, type ReactNode, Suspense, useId, useState } from 'react';
+import type { TemplateListItem } from '../../../shared/templates';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
 import { useUiStore } from '../store/ui-store';
 import { type ElementTemplate, templateContext, templateElementId } from '../studios/templates';
@@ -12,6 +13,9 @@ import { MoreOptions } from './ui/MoreOptions';
 import { choiceRowClass, coverInputClass } from './wizard/choice';
 
 export const fieldClass = 'rounded border border-border bg-bg px-2 py-1';
+
+/** The Add dialog's **My templates** group (ADR 0161 D4; B1460), a lazy chunk. */
+const MyTemplatesGroup = lazy(() => import('./templates/MyTemplatesGroup'));
 
 export function Modal(props: {
   title: string;
@@ -313,12 +317,15 @@ export function NewElementDialog(props: {
   const idFieldId = useId();
   const filterId = useId();
   const [filter, setFilter] = useState('');
+  // One of My templates chosen (B1460): Create adds it under the name typed.
+  const [mine, setMine] = useState<TemplateListItem | null>(null);
+  const [adding, setAdding] = useState(false);
   // Re-reads the filter once the plugins' word groups are loaded.
   useLocalWords();
   const visible = filterTemplates(props.templates, filter);
   const bedrock = forBedrock(useUiStore((state) => state.snapshot?.project?.settings));
 
-  const fixed = template?.fixedName === true;
+  const fixed = mine === null && template?.fixedName === true;
   const typed = (fixed ? (template?.defaultName ?? '') : name).trim();
   const madePath = idFromName(typed);
   const idOf = (path: string): string | null => {
@@ -352,6 +359,7 @@ export function NewElementDialog(props: {
       setNamespace(firstNamespace);
     }
     setTemplateId(next.id);
+    setMine(null);
     setError(null);
   };
 
@@ -377,7 +385,7 @@ export function NewElementDialog(props: {
                   value={entry.id}
                   className={coverInputClass}
                   data-testid={`template-${entry.id}`}
-                  checked={entry.id === templateId}
+                  checked={mine === null && entry.id === templateId}
                   onChange={() => choose(entry)}
                 />
                 <span className="flex min-w-0 flex-col">
@@ -403,8 +411,19 @@ export function NewElementDialog(props: {
       size="wide"
       testId="new-element-dialog"
       submitLabel="Create"
+      busy={adding}
       onCancel={props.onCancel}
       onSubmit={() => {
+        if (mine !== null) {
+          setAdding(true);
+          void import('./templates/MyTemplatesGroup')
+            .then(({ addChosen }) => addChosen(mine, name, namespace, props.namespaces))
+            .then(props.onCancel, (problem: Error) => {
+              setAdding(false);
+              setError(problem.message);
+            });
+          return;
+        }
         let id: ResourceLocation;
         let data: MaybePromise<Json>;
         try {
@@ -459,7 +478,11 @@ export function NewElementDialog(props: {
           setFilter(next);
           const shown = filterTemplates(props.templates, next);
           const first = shown[0];
-          if (first !== undefined && !shown.some((entry) => entry.id === templateId)) {
+          if (
+            mine === null &&
+            first !== undefined &&
+            !shown.some((entry) => entry.id === templateId)
+          ) {
             choose(first);
           }
         }}
@@ -479,6 +502,16 @@ export function NewElementDialog(props: {
               No template matches "{filter.trim()}".
             </p>
           )}
+          <Suspense fallback={null}>
+            <MyTemplatesGroup
+              filter={filter}
+              fuzzy={matchesLocally}
+              rowClass={choiceRowClass}
+              inputClass={coverInputClass}
+              chosen={mine}
+              onChoose={setMine}
+            />
+          </Suspense>
           {bedrock ? (
             <Suspense fallback={view(templateGroups(visible))}>
               <AddMarks

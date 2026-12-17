@@ -24673,3 +24673,23 @@ Next
 **Next**
 - B1459, B1460 and B1461 use `window.msm.templates`; B1457's form uses the field ids `sentence` and `licence` or the facts follow it.
 - Main is over its share by about 11 KB, from `@msm/core/template`'s size (B1454's finding).
+
+## 2026-12-17 — executor — B1460: My templates in use and Share it
+
+**What**
+- The Add dialog's **My templates** (`components/templates/MyTemplatesGroup.tsx`, a lazy chunk): at the top of the templates with their pictures (read from main per row as `data:` addresses), a recalled version left out, the dialog's filter applied; with no templates (or no `window.msm.templates`) it shows nothing, so the dialog is as it was. Choosing one makes **Create** add it under the name typed, as one undo step through B1458's model (`templates/use/add-mine.ts`: main's `templates:read`, core's `readTemplateEntries`, the mod's versions from the session, the fit ports over the built-in kinds' lowering), then opens the first thing added and says "Added <title>: <n> things." with a sentence for each rename or thing left out.
+- Settings > **Templates** (`TemplatesPage.tsx`, a lazy chunk; one settings line `templates`): My templates with version and where each came from, **Save as a file…**, **Share it…** (main writes `<id>-<version>.zip` and opens the form; the page says "Drag the file MCSuperMods just saved into the form and press Submit.") and **Remove** (`ShareTemplate.tsx`), and **Open a template…**.
+- The card of **Open a template…** (`OpenTemplateCard.tsx` over `TemplateCardBody.tsx`): "Not checked by MCSuperMods" for a file, the picture, title and sentence, **What it adds** (each kind with its count), **Works on**, **Needs**, the maker, the licence in words, "Has scripts"; **Keep it** puts it in My templates. The card's words are `templates/use/card.ts` and `templates/use/words.ts`.
+- Bring in's dialog gives way to the card when main's reader names the file `msm-template` (a template saved as `.zip`); a pack `.zip` comes in as before. `components/templates/open.ts` holds `isTemplateFile` (`.msmtemplate`, taken before Bring in's `.zip`) and the card's start, for the window's drop.
+- e2e `templates-path` started: opened from a `.zip` and kept, the same file through Bring in, added from the Add dialog, shared as a file with the address checked and no request seen, saved as a file; green three runs in a row.
+- Tests: `templates-use.test.tsx` 11, `template-hand-over.test.tsx` 2, `use-add-mine.test.ts` 3; `settings-catalogue.test.tsx` renders the page; 29 neighbouring test files (Settings, the Add dialog, Bring in, the template model, the AI prompt's truth) and `test/search` green; lint (with check-deps) and typecheck green.
+- Sizes from the same base build (first paint 5,109,080, renderer 22,695,039): first paint 5,110,096 (+1,016 of the share 1,400: the dialog's lazy group, its state and Create's branch +668, the settings line, and a shared chunk split once B1458's model is first imported), renderer 22,730,081 (+35,042: B1458's model bundled for the first time, about 27 KB, and this brief's chunks about 8 KB), main unchanged, `app.asar` 34,868,472.
+
+**Decisions**
+- The card is shown in the tree of whatever opens it (Settings' page, Bring in's dialog, and `App.tsx` next), not in a root of its own: a root of its own imported `createRoot` from the window's entry, and its lazy import listed the whole first paint as preloads (+3.7 KB in Bring in's chunk).
+- The dialog's group takes the choice classes and the search matching as props, so its chunk shares no first-paint module (importing them split two first-paint chunks out, +2.1 KB).
+- One settings line for the page (its list and **Open a template…**), for first paint.
+
+**Next**
+- The `App.tsx` step, after B1459 merges: the `.msmtemplate` drop before Bring in's files, **File > Open a template…** (`menu.ts` and `MENU_COMMANDS`' `openTemplate` with its handler, which must land together), the card mounted beside the other dialogs; then the spec's drop and menu steps.
+- B1461: **Get more templates…** in the Add dialog, the catalogue's card over `TemplateCardBody`.

@@ -27,6 +27,7 @@ import type {
   WorldBackupsPlatform,
 } from '../../src/shared/platform';
 import type { PublishPlatform } from '../../src/shared/publish';
+import type { TemplatesPlatform } from '../../src/shared/templates';
 import { fakeAi } from './ai-fixtures';
 import { fakePictures } from './ai-pictures-fake';
 import { PRELOAD_TIMEOUT_MS, preloadChunks } from './lazy-chunks';
@@ -127,6 +128,24 @@ const bedrockDev = {
   })),
 } as unknown as BedrockDevPlatform;
 
+/** Settings > Templates' services (ADR 0161 D4; B1460): one template kept. */
+const templates = {
+  list: vi.fn(async () => [
+    {
+      id: 'ann.ruby-tools',
+      version: '1.0.0',
+      sha256: 'a'.repeat(64),
+      size: 10,
+      source: 'made-here',
+      from: null,
+      savedAt: '2026-12-17T00:00:00.000Z',
+      manifest: { title: 'Ruby tools', description: 'A ruby block.' },
+      hasPicture: false,
+      recall: null,
+    },
+  ]),
+} as unknown as TemplatesPlatform;
+
 /** A mod open, so Settings > History shows every line. */
 const OPEN_MOD = { project: { settings: {} } } as never;
 
@@ -157,6 +176,7 @@ function renderFull(extra: Partial<SettingsDialogProps> = {}) {
       publish={publish}
       history={history}
       bedrockDev={bedrockDev}
+      templates={templates}
       historySession={{ setHistoryEnabled: vi.fn() }}
       myStyle={createMyStyleStore({
         platform: {
@@ -194,6 +214,8 @@ async function loaded(timeout?: number): Promise<HTMLElement> {
     expect(screen.getByTestId('settings-modrinth-status').textContent).not.toBe('Checking…');
     // Settings > History is a chunk of its own (B1282).
     expect(dialog.querySelector('[data-setting="history-off"]')).not.toBeNull();
+    // Settings > Templates too (B1460).
+    expect(dialog.querySelector('[data-testid="settings-template-0"]')).not.toBeNull();
   };
   await waitFor(ready, timeout === undefined ? {} : { timeout });
   return dialog;
@@ -228,6 +250,7 @@ beforeAll(async () => {
     () => import('../../src/renderer/src/themes/LooksSection'),
     () => import('../../src/renderer/src/components/art/MyStyleSection'),
     () => import('../../src/renderer/src/components/history/HistorySettings'),
+    () => import('../../src/renderer/src/components/templates/TemplatesPage'),
   );
   useUiStore.setState({ snapshot: OPEN_MOD });
   renderFull();

@@ -446,4 +446,11 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     section: 'Plugins',
     words: ['plugins', 'add-ons', 'addons', 'extensions', 'third party', 'plugin folder'],
   },
+  {
+    id: 'templates',
+    title: 'My templates',
+    sentence: 'Open a template file, save yours as files, share them or remove them.',
+    section: 'Templates',
+    words: ['template', 'share template', 'open template', 'msmtemplate'],
+  },
 ];
