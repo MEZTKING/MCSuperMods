@@ -24492,3 +24492,19 @@ Next
 **Next**
 - Run wave P0 (B1450, B1451, B1453), then fold the spike and the trim (B1452) before wave P1.
 - Ask the user HANDOFF item 36 (the key pair, the secret, the public key, the two repository settings) with item 67's questions; no other question blocks the plan.
+
+## 2026-12-17 — executor — B1450: the spike: the catalogue
+
+**What**
+- The spike of ADR 0161 (wave P0 of `docs/PLAN-catalogue.md`): KQ1 to KQ13 answered in `docs/reference/spikes/b1450/README.md`, with `results/measured.json`, `results/per-example.json`, the first-paint lists of five scratch builds and the throwaway code in `spike-src/`. Base `491f1896`, from an empty `app/out`: first paint 5,719,859 bytes in 145 files, renderer 23,816,101, main 11,821,473.
+- GitHub's documentation read on the day (no request to GitHub itself): Actions free for a public repository; a pull request opened with `GITHUB_TOKEN` starts its checks only after a maintainer approves them; scheduled workflows stop after 60 quiet days; issue forms have an `upload` field taking `.zip` up to 25 MB, attachments of a public repository download without a token, text fields fill from the address; the raw host's limits have no published number and its cache is about five minutes (reports).
+- Measured over the library's 324 entries on `mc-26.4`: as template packages 2.4 KB zipped at the median, 14.5 KB at p95, 69 KB at most; the reference index misses 630 of 1,940 namespace strings (model textures, lang and dotted keys, `msm:entity` models, events, scripts), so placeholders are written by a textual rule (`ns:`, `ns.`, `ns/`) that reproduces 316 of 324 entries built in another namespace, with `{{name}}` 315 of 315 round trips resolved and `{{Name}}` 334 of 336 element templates equal; editions by gather and plan 1.1 ms at the median; lowering on three targets 0.14 to 0.26 ms at the median, 73 ms at most.
+- Today's index readers refuse any unknown field (`.strict()`, `checkIndex` says `shape`), but no released app has a key, so the re-check's mark can be an optional field added before the opening.
+- The element list's menu measured two ways: with Radix +3,432 bytes of first paint (the bundler re-splits Radix's menu), without +1,289; the Studio has no More menu (its header takes **Save as a template…**); palette commands +770; the Add dialog's group head +265; `@msm/core/template`'s skeleton 6,078 bytes minified.
+
+**Decisions**
+- Recommendations only (the fold B1452 decides): one host with ordered addresses; the intake runs the check itself; packages above 1 MB to review; limits 5 MB zipped, 16 MB unzipped, 2,000 entries; reserve B1466 kept and plugin API 1.56.0; D-k as an optional `checked` field; first-paint shares B1463 1,100 and B1460 1,400 within the plan's +5,000.
+- Every scratch change to `app/src` was reverted after its build; the scratch vitest file was deleted; no key was written.
+
+**Next**
+- B1452 folds the answers into ADR 0161 and the plan. Notes for the plan: `docs/reference/spikes/README.md` needs a `b1450/` line (orchestrator's list); a `.zip` template goes to Bring in today (`isBringInFile`); the reference index's gaps also weaken Rename with references (ADR 0016), a finding for the close.

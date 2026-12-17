@@ -1,0 +1,897 @@
+{
+ "base": "491f1896 (1.5.41 with the catalogue plan), target mc-26.4 for KQ5 and KQ6, all three targets for KQ10; run 2026-12-17",
+ "examples": 324,
+ "kq5": {
+  "examples": {
+   "raw": {
+    "n": 324,
+    "median": 3368,
+    "p95": 40076,
+    "max": 609430,
+    "total": 5231074
+   },
+   "zipped": {
+    "n": 324,
+    "median": 2413,
+    "p95": 14457,
+    "max": 68849,
+    "total": 1487390
+   },
+   "assetBytes": {
+    "n": 324,
+    "median": 0,
+    "p95": 3295,
+    "max": 9860,
+    "total": 221088
+   },
+   "largestAsset": {
+    "n": 324,
+    "median": 0,
+    "p95": 1196,
+    "max": 6692,
+    "total": 115317
+   },
+   "picture": {
+    "n": 324,
+    "median": 0,
+    "p95": 1194,
+    "max": 6692,
+    "total": 103351
+   },
+   "elements": {
+    "n": 324,
+    "median": 2,
+    "p95": 14,
+    "max": 112,
+    "total": 1365
+   }
+  },
+  "largest": [
+   {
+    "id": "example_msm_bronze_fittings",
+    "elements": 112,
+    "assets": 9,
+    "raw": 97084,
+    "zipped": 68849,
+    "assetBytes": 1023,
+    "largestAsset": 123,
+    "picture": 105
+   },
+   {
+    "id": "example_popular_glowshard",
+    "elements": 57,
+    "assets": 14,
+    "raw": 47193,
+    "zipped": 37797,
+    "assetBytes": 5494,
+    "largestAsset": 504,
+    "picture": 396
+   },
+   {
+    "id": "survival-games",
+    "elements": 8,
+    "assets": 0,
+    "raw": 609430,
+    "zipped": 34480,
+    "assetBytes": 0,
+    "largestAsset": 0,
+    "picture": 0
+   },
+   {
+    "id": "example_msm_wood_set",
+    "elements": 40,
+    "assets": 14,
+    "raw": 35820,
+    "zipped": 29187,
+    "assetBytes": 4950,
+    "largestAsset": 652,
+    "picture": 652
+   },
+   {
+    "id": "king-of-the-hill",
+    "elements": 15,
+    "assets": 0,
+    "raw": 336121,
+    "zipped": 24429,
+    "assetBytes": 0,
+    "largestAsset": 0,
+    "picture": 0
+   },
+   {
+    "id": "example_popular_amber_realm",
+    "elements": 27,
+    "assets": 7,
+    "raw": 49072,
+    "zipped": 24058,
+    "assetBytes": 4731,
+    "largestAsset": 1702,
+    "picture": 876
+   },
+   {
+    "id": "capture-the-flag",
+    "elements": 14,
+    "assets": 0,
+    "raw": 333358,
+    "zipped": 23911,
+    "assetBytes": 0,
+    "largestAsset": 0,
+    "picture": 0
+   },
+   {
+    "id": "example_msm_stone_set",
+    "elements": 39,
+    "assets": 5,
+    "raw": 25457,
+    "zipped": 22352,
+    "assetBytes": 1867,
+    "largestAsset": 606,
+    "picture": 377
+   }
+  ],
+  "topKinds": [
+   "msm:block",
+   "minecraft:recipe",
+   "minecraft:model",
+   "minecraft:structure_template",
+   "msm:item",
+   "minecraft:function",
+   "msm:geo_model",
+   "minecraft:advancement",
+   "msm:entity",
+   "msm:animation",
+   "minecraft:tag/item",
+   "msm:area",
+   "minecraft:lang",
+   "minecraft:loot_table",
+   "minecraft:tag/function",
+   "msm:world_setup",
+   "msm:game",
+   "minecraft:villager_trade",
+   "minecraft:worldgen/feature",
+   "minecraft:worldgen/placed_feature"
+  ],
+  "templates": [
+   {
+    "id": "msm_block_simple",
+    "kind": "msm:block",
+    "raw": 487,
+    "zipped": 392
+   },
+   {
+    "id": "recipe_shaped",
+    "kind": "minecraft:recipe",
+    "raw": 400,
+    "zipped": 344
+   },
+   {
+    "id": "block_model",
+    "kind": "minecraft:model",
+    "raw": 264,
+    "zipped": 293
+   },
+   {
+    "id": "structure_template_platform",
+    "kind": "minecraft:structure_template",
+    "raw": 1793,
+    "zipped": 418
+   },
+   {
+    "id": "msm_item_food",
+    "kind": "msm:item",
+    "raw": 411,
+    "zipped": 363
+   },
+   {
+    "id": "function",
+    "kind": "minecraft:function",
+    "raw": 243,
+    "zipped": 292
+   },
+   {
+    "id": "msm_geo_model_cube_creature",
+    "kind": "msm:geo_model",
+    "raw": 1640,
+    "zipped": 540
+   },
+   {
+    "id": "advancement",
+    "kind": "minecraft:advancement",
+    "raw": 509,
+    "zipped": 386
+   },
+   {
+    "id": "msm_entity_creature",
+    "kind": "msm:entity",
+    "raw": 1094,
+    "zipped": 538
+   },
+   {
+    "id": "msm_animation_idle_walk",
+    "kind": "msm:animation",
+    "raw": 2998,
+    "zipped": 492
+   },
+   {
+    "id": "tag_item",
+    "kind": "minecraft:tag/item",
+    "raw": 257,
+    "zipped": 297
+   },
+   {
+    "id": "msm_games_area_arena",
+    "kind": "msm:area",
+    "raw": 306,
+    "zipped": 313
+   },
+   {
+    "id": "lang",
+    "kind": "minecraft:lang",
+    "raw": 258,
+    "zipped": 291
+   },
+   {
+    "id": "loot_table_block",
+    "kind": "minecraft:loot_table",
+    "raw": 471,
+    "zipped": 355
+   },
+   {
+    "id": "function_tick",
+    "kind": "minecraft:tag/function",
+    "raw": 208,
+    "zipped": 275
+   },
+   {
+    "id": "world_setup_empty_sky",
+    "kind": "msm:world_setup",
+    "raw": 352,
+    "zipped": 335
+   },
+   {
+    "id": "msm_games_game_empty",
+    "kind": "msm:game",
+    "raw": 493,
+    "zipped": 380
+   },
+   {
+    "id": "trade_emeralds_for_item",
+    "kind": "minecraft:villager_trade",
+    "raw": 374,
+    "zipped": 332
+   },
+   {
+    "id": "feature_ore_vein",
+    "kind": "minecraft:worldgen/feature",
+    "raw": 667,
+    "zipped": 401
+   },
+   {
+    "id": "placed_feature_ore",
+    "kind": "minecraft:worldgen/placed_feature",
+    "raw": 677,
+    "zipped": 404
+   }
+  ]
+ },
+ "kq6": {
+  "namespaceRules": {
+   "idOnly": {
+    "equal": 268,
+    "differ": 56,
+    "differing": [
+     "example_lang",
+     "example_sounds",
+     "example_damage_type",
+     "example_banner_pattern",
+     "example_structure_set",
+     "example_world_preset",
+     "example_msm_particle",
+     "example_msm_hud",
+     "example_msm_stat",
+     "example_msm_objective",
+     "example_msm_ore_crusher",
+     "example_msm_firefly_jar",
+     "example_game_crystal_road",
+     "example_game_four_kingdoms",
+     "example_game_canyon_dash",
+     "lifesteal",
+     "bed-wars",
+     "spleef",
+     "tnt-run",
+     "parkour",
+     "murder-mystery",
+     "build-battle",
+     "capture-the-flag",
+     "king-of-the-hill",
+     "prison",
+     "example_flow_moss_bricks",
+     "example_flow_golden_pear",
+     "example_flow_frost_blade",
+     "example_flow_storm_mace",
+     "example_flow_sky_tonic",
+     "example_flow_ember_totem",
+     "example_flow_leaf_glider",
+     "example_flow_venom_edge",
+     "example_flow_frost_studs",
+     "example_flow_mountain_echo",
+     "example_flow_night_drive",
+     "example_flow_mountain_dawn",
+     "example_flow_ocean_ring",
+     "example_flow_fish_tale",
+     "example_flow_snow_glitter",
+     "example_flow_storm_staff",
+     "example_flow_night_greeting",
+     "example_flow_frost_realm",
+     "example_popular_glowshard",
+     "example_popular_camp_stove",
+     "example_popular_sunken_crypt",
+     "starter_music_disc",
+     "starter_function_starter",
+     "starter_data_pack",
+     "starter_combined",
+     "starter_custom_biome",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack",
+     "example_bedrock_blocks",
+     "example_bedrock_tools",
+     "example_bedrock_crafting"
+    ]
+   },
+   "idAndKey": {
+    "equal": 311,
+    "differ": 13,
+    "differing": [
+     "example_structure_set",
+     "example_msm_particle",
+     "example_msm_hud",
+     "example_msm_ore_crusher",
+     "example_msm_firefly_jar",
+     "example_flow_snow_glitter",
+     "example_popular_camp_stove",
+     "example_popular_sunken_crypt",
+     "starter_function_starter",
+     "starter_data_pack",
+     "starter_combined",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack"
+    ]
+   },
+   "idKeyPath": {
+    "equal": 316,
+    "differ": 8,
+    "differing": [
+     "example_structure_set",
+     "example_msm_hud",
+     "example_popular_sunken_crypt",
+     "starter_function_starter",
+     "starter_data_pack",
+     "starter_combined",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack"
+    ]
+   },
+   "word": {
+    "equal": 320,
+    "differ": 4,
+    "differing": [
+     "example_structure_set",
+     "example_popular_sunken_crypt",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack"
+    ]
+   },
+   "any": {
+    "equal": 320,
+    "differ": 4,
+    "differing": [
+     "example_structure_set",
+     "example_popular_sunken_crypt",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack"
+    ]
+   }
+  },
+  "namespaceRulesWhenTheNamespaceIsTheWordRuby": {
+   "idOnly": {
+    "equal": 266,
+    "differ": 58,
+    "differing": [
+     "example_lang",
+     "example_sounds",
+     "example_damage_type",
+     "example_banner_pattern",
+     "example_structure_set",
+     "example_world_preset",
+     "example_msm_particle",
+     "example_msm_hud",
+     "example_msm_stat",
+     "example_msm_objective",
+     "example_msm_ore_crusher",
+     "example_msm_firefly_jar",
+     "example_game_crystal_road",
+     "example_game_four_kingdoms",
+     "example_game_canyon_dash",
+     "lifesteal",
+     "bed-wars",
+     "spleef",
+     "tnt-run",
+     "parkour",
+     "murder-mystery",
+     "build-battle",
+     "capture-the-flag",
+     "king-of-the-hill",
+     "prison",
+     "example_flow_moss_bricks",
+     "example_flow_golden_pear",
+     "example_flow_frost_blade",
+     "example_flow_storm_mace",
+     "example_flow_sky_tonic",
+     "example_flow_ember_totem",
+     "example_flow_leaf_glider",
+     "example_flow_venom_edge",
+     "example_flow_frost_studs",
+     "example_flow_mountain_echo",
+     "example_flow_night_drive",
+     "example_flow_mountain_dawn",
+     "example_flow_ocean_ring",
+     "example_flow_fish_tale",
+     "example_flow_snow_glitter",
+     "example_flow_storm_staff",
+     "example_flow_night_greeting",
+     "example_flow_frost_realm",
+     "example_popular_glowshard",
+     "example_popular_camp_stove",
+     "example_popular_sunken_crypt",
+     "starter_custom_ore",
+     "starter_music_disc",
+     "starter_function_starter",
+     "starter_data_pack",
+     "starter_combined",
+     "starter_custom_biome",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack",
+     "starter_scripted_ore",
+     "example_bedrock_blocks",
+     "example_bedrock_tools",
+     "example_bedrock_crafting"
+    ]
+   },
+   "idAndKey": {
+    "equal": 308,
+    "differ": 16,
+    "differing": [
+     "example_sounds",
+     "example_structure_set",
+     "example_msm_particle",
+     "example_msm_hud",
+     "example_msm_ore_crusher",
+     "example_msm_firefly_jar",
+     "example_flow_snow_glitter",
+     "example_popular_camp_stove",
+     "example_popular_sunken_crypt",
+     "starter_custom_ore",
+     "starter_function_starter",
+     "starter_data_pack",
+     "starter_combined",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack",
+     "starter_scripted_ore"
+    ]
+   },
+   "idKeyPath": {
+    "equal": 313,
+    "differ": 11,
+    "differing": [
+     "example_sounds",
+     "example_structure_set",
+     "example_msm_hud",
+     "example_popular_sunken_crypt",
+     "starter_custom_ore",
+     "starter_function_starter",
+     "starter_data_pack",
+     "starter_combined",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack",
+     "starter_scripted_ore"
+    ]
+   },
+   "word": {
+    "equal": 304,
+    "differ": 20,
+    "differing": [
+     "example_model",
+     "example_block_definition",
+     "example_item_definition",
+     "example_lang",
+     "example_sounds",
+     "example_equipment",
+     "example_atlas",
+     "example_enchantment",
+     "example_damage_type",
+     "example_banner_pattern",
+     "example_painting_variant",
+     "example_trim_material",
+     "example_cat_variant",
+     "example_structure_set",
+     "example_msm_loot_addition",
+     "example_popular_sunken_crypt",
+     "starter_custom_ore",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack",
+     "starter_scripted_ore"
+    ]
+   },
+   "any": {
+    "equal": 304,
+    "differ": 20,
+    "differing": [
+     "example_model",
+     "example_block_definition",
+     "example_item_definition",
+     "example_lang",
+     "example_sounds",
+     "example_equipment",
+     "example_atlas",
+     "example_enchantment",
+     "example_damage_type",
+     "example_banner_pattern",
+     "example_painting_variant",
+     "example_trim_material",
+     "example_cat_variant",
+     "example_structure_set",
+     "example_msm_loot_addition",
+     "example_popular_sunken_crypt",
+     "starter_custom_ore",
+     "starter_jigsaw_structure",
+     "starter_worldgen_pack",
+     "starter_scripted_ore"
+    ]
+   }
+  },
+  "assetBytesDifferOnly": 108,
+  "elementsDiffer": [
+   "example_structure_set",
+   "example_popular_sunken_crypt",
+   "starter_jigsaw_structure",
+   "starter_worldgen_pack"
+  ],
+  "assetFilesHoldingTheNamespace": 2,
+  "ownStrings": 1940,
+  "formsSeenByTheReferenceIndex": {
+   "whole id": {
+    "strings": 1652,
+    "typed": 1268,
+    "text": 0,
+    "none": 384
+   },
+   "translation key": {
+    "strings": 208,
+    "typed": 0,
+    "text": 0,
+    "none": 208
+   },
+   "id in short text": {
+    "strings": 70,
+    "typed": 0,
+    "text": 38,
+    "none": 32
+   },
+   "word in a name": {
+    "strings": 5,
+    "typed": 0,
+    "text": 0,
+    "none": 5
+   },
+   "id in long text": {
+    "strings": 5,
+    "typed": 0,
+    "text": 4,
+    "none": 1
+   }
+  },
+  "unseenByKind": {
+   "minecraft:model": {
+    "whole id": 124
+   },
+   "minecraft:lang": {
+    "translation key": 69
+   },
+   "minecraft:sounds": {
+    "translation key": 1
+   },
+   "minecraft:font": {
+    "whole id": 1
+   },
+   "minecraft:damage_type": {
+    "translation key": 1
+   },
+   "minecraft:banner_pattern": {
+    "translation key": 2
+   },
+   "msm:block": {
+    "whole id": 25
+   },
+   "msm:item": {
+    "whole id": 21
+   },
+   "msm:effect": {
+    "whole id": 7
+   },
+   "msm:mod": {
+    "word in a name": 4
+   },
+   "msm:entity": {
+    "whole id": 109
+   },
+   "msm:vehicle": {
+    "whole id": 7
+   },
+   "msm:key_bind": {
+    "whole id": 3
+   },
+   "msm:hud": {
+    "word in a name": 1
+   },
+   "msm:rules": {
+    "whole id": 4
+   },
+   "msm:fluid": {
+    "whole id": 4
+   },
+   "minecraft:structure_template": {
+    "id in short text": 9,
+    "whole id": 20
+   },
+   "msm:story": {
+    "whole id": 1
+   },
+   "msm:main_lobby": {
+    "whole id": 4
+   },
+   "msm:script": {
+    "id in short text": 16
+   },
+   "minecraft:advancement": {
+    "translation key": 9
+   },
+   "minecraft:function": {
+    "translation key": 112,
+    "id in short text": 6
+   },
+   "msm:world_setup": {
+    "translation key": 2,
+    "id in long text": 1
+   },
+   "msm:game": {
+    "whole id": 53
+   },
+   "minecraft:recipe": {
+    "translation key": 4
+   },
+   "minecraft:enchantment": {
+    "translation key": 1
+   },
+   "minecraft:trim_pattern": {
+    "whole id": 1,
+    "translation key": 1
+   },
+   "minecraft:instrument": {
+    "translation key": 1
+   },
+   "minecraft:jukebox_song": {
+    "translation key": 2
+   },
+   "minecraft:painting_variant": {
+    "translation key": 2
+   },
+   "minecraft:trim_material": {
+    "translation key": 1
+   },
+   "minecraft:pack_mcmeta": {
+    "id in short text": 1
+   }
+  },
+  "unseenSamples": {
+   "minecraft:model whole id": [
+    "/textures/all: <ns>:block/polished_ruby",
+    "/textures/end: <ns>:block/ruby_pillar_top"
+   ],
+   "minecraft:lang translation key": [
+    "/item.spikesrc.ruby: item.<ns>.ruby",
+    "/block.spikesrc.ruby_block: block.<ns>.ruby_block"
+   ],
+   "minecraft:sounds translation key": [
+    "/ruby.chime/subtitle: subtitles.<ns>.ruby.chime"
+   ],
+   "minecraft:font whole id": [
+    "/providers/0/file: <ns>:font/icons.png"
+   ],
+   "minecraft:damage_type translation key": [
+    "/message_id: <ns>.ruby_shard"
+   ],
+   "minecraft:banner_pattern translation key": [
+    "/translation_key: block.<ns>.banner.ruby_mark",
+    "/translation_key: block.<ns>.banner.ocean_ring"
+   ],
+   "msm:block whole id": [
+    "/components/msm:on_interact/event: <ns>:lamp_turn_on",
+    "/components/msm:redstone/on_powered: <ns>:lamp_turn_on"
+   ],
+   "msm:item whole id": [
+    "/components/msm:on_use/event: <ns>:sparkle_berries_sparkle",
+    "/events/spikesrc:sparkle_berries_sparkle: <ns>:sparkle_berries_sparkle"
+   ],
+   "msm:effect whole id": [
+    "/components/msm:on_tick/event: <ns>:frostbite_chill",
+    "/events/spikesrc:frostbite_chill: <ns>:frostbite_chill"
+   ],
+   "msm:mod word in a name": [
+    "/mod_id: <ns>",
+    "/mod_id: <ns>"
+   ],
+   "msm:entity whole id": [
+    "/components/msm:animated_model/model: <ns>:entity/wanderer",
+    "/components/msm:animated_model/animations: <ns>:entity/wanderer_animations"
+   ],
+   "msm:vehicle whole id": [
+    "/model/geometry: <ns>:entity/tank",
+    "/model/geometry: <ns>:entity/motorboat"
+   ],
+   "msm:key_bind whole id": [
+    "/msm:on_press: <ns>:dash_press",
+    "/events/spikesrc:dash_press: <ns>:dash_press"
+   ],
+   "msm:hud word in a name": [
+    "/value/namespace: <ns>"
+   ],
+   "msm:rules whole id": [
+    "/rules/0/only_if/conditions/0/game_rule: <ns>:sparkle_trails",
+    "/rules/0/do/0/stat: <ns>:bells_rung"
+   ],
+   "msm:fluid whole id": [
+    "/on_entity_inside: <ns>:oil_sticky",
+    "/events/spikesrc:oil_sticky: <ns>:oil_sticky"
+   ],
+   "minecraft:structure_template id in short text": [
+    "/block_entities/0/nbt: {LootTable:\"<ns>:example_sky_island_chest\",id:\"minecraft:chest\"}",
+    "/block_entities/0/nbt: {LootTable:\"<ns>:chests/loot_crate\"}"
+   ],
+   "msm:story whole id": [
+    "/steps/1/when/area: <ns>:example_old_well"
+   ],
+   "msm:main_lobby whole id": [
+    "/games/0/game: <ns>:example_tag",
+    "/games/0/pad: <ns>:example_main_lobby/pad_tag"
+   ],
+   "minecraft:structure_template whole id": [
+    "/palette/3: <ns>:loot_crate",
+    "/palette/2: <ns>:ore_crusher"
+   ],
+   "msm:script id in short text": [
+    "/lines/2: // Called by the \"run_script\" action of <ns>:chime_block.",
+    "/lines/3: msm.actions.define(\"<ns>:chime\", (e) => {"
+   ],
+   "minecraft:advancement translation key": [
+    "/criteria/done/conditions/player/predicate/nbt: {Tags:[\"<ns>.area.crystal_road.checkpoint_1\"]}",
+    "/criteria/done/conditions/player/predicate/nbt: {Tags:[\"<ns>.area.crystal_road.checkpoint_2\"]}"
+   ],
+   "minecraft:function translation key": [
+    "/lines/2: team join <ns>.four_kingdoms.red @r[team=]",
+    "/lines/3: team join <ns>.four_kingdoms.blue @r[team=]"
+   ],
+   "minecraft:function id in short text": [
+    "/lines/35: function <ns>:msm_games/area/four_kingdoms/arena/reset",
+    "/lines/42: function <ns>:msm_games/timer/four_kingdoms/round/start"
+   ],
+   "msm:world_setup translation key": [
+    "/new_player/message: Welcome to Heart Thieves! Kill a player to take a heart; lose them all and you watch until",
+    "/new_player/message: Welcome to Stone Yard! Mine in Mine A, sell on the emerald pad or with /trigger <ns>.m"
+   ],
+   "msm:world_setup id in long text": [
+    "/new_player/message: Welcome to Dragon Run! When everyone is here, an operator starts the hunt with /function s"
+   ],
+   "msm:game whole id": [
+    "/roles/0/team: <ns>:dragon_run/runner",
+    "/roles/1/team: <ns>:dragon_run/hunters"
+   ],
+   "minecraft:recipe translation key": [
+    "/result/components/minecraft:item_name/translate: item.<ns>.leaf_glider",
+    "/result/components/minecraft:item_name/translate: item.<ns>.frost_studs_armor_trim_smithing_template"
+   ],
+   "minecraft:enchantment translation key": [
+    "/description/translate: enchantment.<ns>.venom_edge"
+   ],
+   "minecraft:trim_pattern whole id": [
+    "/asset_id: <ns>:frost_studs"
+   ],
+   "minecraft:trim_pattern translation key": [
+    "/description/translate: trim_pattern.<ns>.frost_studs"
+   ],
+   "minecraft:instrument translation key": [
+    "/description/translate: instrument.<ns>.mountain_echo"
+   ],
+   "minecraft:jukebox_song translation key": [
+    "/description/translate: jukebox_song.<ns>.night_drive",
+    "/description/translate: jukebox_song.<ns>.my_song"
+   ],
+   "minecraft:painting_variant translation key": [
+    "/title/translate: painting.<ns>.mountain_dawn.title",
+    "/author/translate: painting.<ns>.mountain_dawn.author"
+   ],
+   "minecraft:trim_material translation key": [
+    "/description/translate: trim_material.<ns>.glowshard"
+   ],
+   "minecraft:pack_mcmeta id in short text": [
+    "/pack/description: Spike: /function <ns>:greet"
+   ]
+  },
+  "ownReferences": {
+   "toElement": 1036,
+   "toAsset": 270,
+   "toNeither": 8
+  },
+  "baseName": {
+   "examples": 315,
+   "roundTripOk": 315,
+   "unresolved": [],
+   "baseInVanilla": 30,
+   "baseInText": 814,
+   "prefixOfLonger": 10
+  },
+  "elementTemplates": {
+   "total": 336,
+   "equal": 334,
+   "differ": [
+    "structure_set_random_spread",
+    "msm_mod"
+   ]
+  }
+ },
+ "kq10": {
+  "lowering": {
+   "mc-26.4": {
+    "n": 324,
+    "median": 0.2636320000001433,
+    "p95": 10.720410999998421,
+    "max": 72.68725699999959,
+    "total": 715.6753640000024
+   },
+   "mc-26.3": {
+    "n": 323,
+    "median": 0.1436649999996007,
+    "p95": 6.091626999999789,
+    "max": 62.303673000000344,
+    "total": 430.81974600000467
+   },
+   "mc-1.21.11": {
+    "n": 316,
+    "median": 0.21509299999888754,
+    "p95": 7.551139999999577,
+    "max": 68.08477399999902,
+    "total": 501.71364299999004
+   }
+  },
+  "refusedOrErrors": {
+   "mc-26.4": 0,
+   "mc-26.3": 1,
+   "mc-1.21.11": 10
+  },
+  "bedrockPlan": {
+   "ms": {
+    "n": 324,
+    "median": 1.089929999998276,
+    "p95": 9.740935999998328,
+    "max": 41.834882999999536,
+    "total": 951.4151289999973
+   },
+   "nothingLeftOut": 72,
+   "threw": 0
+  }
+ },
+ "kq11": {
+  "plain": "ok",
+  "versionMark": "shape",
+  "pluginMark": "shape",
+  "topLevelMark": "shape"
+ }
+}

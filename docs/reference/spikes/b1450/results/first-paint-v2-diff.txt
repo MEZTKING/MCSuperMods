@@ -1,0 +1,3 @@
+  +1230 ElementSidebar.js (17543 -> 18773)
+    +59 index.css (59566 -> 59625)
+total 1289

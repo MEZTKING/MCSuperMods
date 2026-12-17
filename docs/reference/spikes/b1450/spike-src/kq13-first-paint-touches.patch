@@ -1,0 +1,184 @@
+diff --git a/app/src/renderer/src/App.tsx b/app/src/renderer/src/App.tsx
+index ef9e9bef..4b5b9c52 100644
+--- a/app/src/renderer/src/App.tsx
++++ b/app/src/renderer/src/App.tsx
+@@ -363,6 +363,8 @@ export function joinProjectPath(root: string, relative: string): string {
+ 
+ /** The bar that says plugins are off (ADR 0137 D8; B845), loaded only when they are. */
+ const SafeModeBar = lazy(() => import('./components/plugins/SafeModeBar'));
++// B1460: a template from a file or the File menu, a chunk of its own.
++const OpenTemplateCard = lazy(() => import('./components/templates/OpenTemplateCard'));
+ /** New project from a starter, with its version picker (B1379: loaded on first use). */
+ const NewProjectDialog = lazy(() =>
+   import('./components/NewProjectDialog').then((module) => ({ default: module.NewProjectDialog })),
+@@ -4559,6 +4561,19 @@ export function App({
+   };
+   // A plugin file (`.msmplugin`) dropped on the window: main checks it and the question before
+   // install shows what it adds and may do; nothing of it runs before **Add it** (ADR 0137 D9).
++  const [templateCard, setTemplateCard] = useState<string | null>(null);
++  const dropTemplateRef = useRef<(file: File) => void>(() => {});
++  dropTemplateRef.current = (file) => {
++    const path = bridge.plugins?.pathForFile?.(file);
++    if (path) setTemplateCard(path);
++  };
++  useEffect(
++    () =>
++      (bridge as { onMenuOpenTemplate?(open: () => void): () => void }).onMenuOpenTemplate?.(() =>
++        setTemplateCard(''),
++      ),
++    [bridge],
++  );
+   const dropPluginRef = useRef<(file: File) => void>(() => {});
+   dropPluginRef.current = (file) => {
+     const plugins = bridge.plugins;
+@@ -4625,6 +4640,14 @@ export function App({
+         dropPluginRef.current(plugin);
+         return;
+       }
++      const template = [...(event.dataTransfer?.files ?? [])].find((file) =>
++        /\.msmtemplate$/i.test(file.name),
++      );
++      if (template !== undefined) {
++        event.preventDefault();
++        dropTemplateRef.current(template);
++        return;
++      }
+       const pack = [...(event.dataTransfer?.files ?? [])].find((file) => isBringInFile(file.name));
+       if (pack !== undefined) {
+         event.preventDefault();
+@@ -6342,6 +6365,11 @@ export function App({
+                   />
+                 </Suspense>
+               )}
++              {templateCard !== null && (
++                <Suspense fallback={null}>
++                  <OpenTemplateCard path={templateCard} onClose={() => setTemplateCard(null)} />
++                </Suspense>
++              )}
+               {dialog?.type === 'bring-in' && bridge.bringIn && (
+                 <Suspense fallback={null}>
+                   <BringInHost
+diff --git a/app/src/renderer/src/commands/built-in-commands.ts b/app/src/renderer/src/commands/built-in-commands.ts
+index 7a8a0c2e..144f00fb 100644
+--- a/app/src/renderer/src/commands/built-in-commands.ts
++++ b/app/src/renderer/src/commands/built-in-commands.ts
+@@ -71,6 +71,10 @@ export const BUILT_IN_COMMAND_IDS = [
+   'modpacks',
+   // A Modrinth modpack brought in (ADR 0151 R3; B1343), in the Modpack Studio.
+   'bringInModpack',
++  'saveAsTemplate',
++  'openTemplate',
++  'myTemplates',
++  'getMoreTemplates',
+   'newWithAi',
+   'pictureToTexture',
+   'changeMinecraftTexture',
+@@ -474,6 +478,26 @@ export const BUILT_IN_COMMANDS: Readonly<
+     sentence: 'Choose the game folder or launcher instance installs go to.',
+     words: ['install target', 'instance', 'launcher', 'game folder', 'prism'],
+   },
++  saveAsTemplate: {
++    title: 'Save as a template…',
++    sentence: 'Keep the open thing, with what it uses, to add to any mod.',
++    words: ['template', 'save a template', 'make a template', 'reuse', 'keep this'],
++  },
++  openTemplate: {
++    title: 'Open a template…',
++    sentence: 'Add a template a friend gave you as a file.',
++    words: ['template from a file', 'msmtemplate', 'import a template'],
++  },
++  myTemplates: {
++    title: 'My templates',
++    sentence: 'See, remove, save or share the templates on this computer.',
++    words: ['my templates', 'share a template', 'templates'],
++  },
++  getMoreTemplates: {
++    title: 'Get more templates…',
++    sentence: "Find templates other people made in MCSuperMods' catalogue.",
++    words: ['get templates', 'community', 'catalogue', 'catalog', 'download a template'],
++  },
+   examples: {
+     title: 'Examples…',
+     sentence: 'Browse finished example mods to open or learn from.',
+diff --git a/app/src/renderer/src/components/EditorArea.tsx b/app/src/renderer/src/components/EditorArea.tsx
+index b8075336..d276dbe9 100644
+--- a/app/src/renderer/src/components/EditorArea.tsx
++++ b/app/src/renderer/src/components/EditorArea.tsx
+@@ -53,6 +53,8 @@ export interface EditorAreaProps {
+    * button (`editor-edit-in-creator`) for elements with `meta.creator`. Hidden when absent.
+    */
+   onEditInCreator?(element: Element): void;
++  /** Save as a template… (B1459); hidden when absent. */
++  onSaveAsTemplate?(element: Element): void;
+   /** The live preview of the selected element, shown beside the form (ADR 0047 D4). */
+   preview?: ReactNode;
+   /** Whether the preview pane is shown (default true when a preview is given). */
+@@ -142,6 +144,7 @@ export function EditorArea({
+   onTabChange,
+   onAskAi,
+   onEditInCreator,
++  onSaveAsTemplate,
+   preview: previewOffered,
+   previewShown = true,
+   onTogglePreview,
+@@ -216,6 +219,17 @@ export function EditorArea({
+             Edit in Creator
+           </button>
+         )}
++        {onSaveAsTemplate !== undefined && (
++          <button
++            type="button"
++            className={quietButtonClass}
++            data-testid="editor-save-template"
++            title="Keep this thing, with what it uses, to add to any mod"
++            onClick={() => onSaveAsTemplate(element)}
++          >
++            Save as a template…
++          </button>
++        )}
+         {preview !== undefined && onTogglePreview !== undefined && (
+           <button
+             type="button"
+diff --git a/app/src/renderer/src/components/NewElementDialog.tsx b/app/src/renderer/src/components/NewElementDialog.tsx
+index 12497c92..41f77499 100644
+--- a/app/src/renderer/src/components/NewElementDialog.tsx
++++ b/app/src/renderer/src/components/NewElementDialog.tsx
+@@ -1,11 +1,14 @@
+ import { type Element, type Json, type ResourceLocation, spacesMeet } from '@msm/core';
+ import type { JsonObject, MaybePromise, TargetFacts } from '@msm/plugin-api';
+ import { Dialog } from 'radix-ui';
+-import { type FormEvent, type ReactNode, Suspense, useId, useState } from 'react';
++import { type FormEvent, lazy, type ReactNode, Suspense, useId, useState } from 'react';
+ import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
+ import { useUiStore } from '../store/ui-store';
+ import { type ElementTemplate, templateContext, templateElementId } from '../studios/templates';
+ import { AddMarks, forBedrock } from './bedrock-marks/lazy';
++
++// B1460: My templates, a chunk of its own, shown only when main keeps any.
++const MyTemplatesGroup = lazy(() => import('./templates/MyTemplatesGroup'));
+ import { Button } from './ui/Button';
+ import { DialogContent, DialogRoot } from './ui/DialogContent';
+ import { MoreOptions } from './ui/MoreOptions';
+@@ -291,6 +294,10 @@ export function NewElementDialog(props: {
+    * in use is taken.
+    */
+   spacesOf?(kind: string): readonly string[];
++  /** Whether this computer keeps any of My templates (B1460); the group shows only then. */
++  myTemplates?: boolean;
++  /** Adds one of My templates, by its id. */
++  onChooseMine?(id: string): void;
+ }) {
+   const lastNamespace = useUiStore((state) => state.lastNamespace);
+   const setLastNamespace = useUiStore((state) => state.setLastNamespace);
+@@ -474,6 +481,11 @@ export function NewElementDialog(props: {
+           </span>
+         </legend>
+         <div className="flex max-h-[50vh] min-w-0 flex-col gap-3 overflow-y-auto pr-1">
++          {props.myTemplates === true && (
++            <Suspense fallback={null}>
++              <MyTemplatesGroup filter={filter} onChoose={(id) => props.onChooseMine?.(id)} />
++            </Suspense>
++          )}
+           {visible.length === 0 && (
+             <p className="text-muted text-sm" data-testid="new-element-no-match">
+               No template matches "{filter.trim()}".

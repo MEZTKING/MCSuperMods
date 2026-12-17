@@ -1,0 +1,129 @@
+diff --git a/app/src/renderer/src/components/ElementSidebar.tsx b/app/src/renderer/src/components/ElementSidebar.tsx
+index 8efcc870..f65c745d 100644
+--- a/app/src/renderer/src/components/ElementSidebar.tsx
++++ b/app/src/renderer/src/components/ElementSidebar.tsx
+@@ -1,7 +1,7 @@
+ import type { Element, Namespace, Project, ResourceLocation } from '@msm/core';
+-import { ChevronDown, ChevronRight, Search, Trash2 } from 'lucide-react';
++import { ChevronDown, ChevronRight, MoreHorizontal, Search, Trash2 } from 'lucide-react';
+ import { ScrollArea } from 'radix-ui';
+-import { useEffect, useRef, useState } from 'react';
++import { lazy, type MouseEvent, Suspense, useEffect, useRef, useState } from 'react';
+ import type { RecentProjectView } from '../../../shared/platform';
+ import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
+ import type { MinecraftChangeRecord } from '../session/minecraft-changes';
+@@ -56,6 +56,37 @@ export interface ElementSidebarProps {
+    * in words: each such row has a small **Java only** badge (ADR 0160 D3; B1437).
+    */
+   javaOnly?: ReadonlyMap<string, string> | undefined;
++  /** The element menu's other actions (B1459): rename, duplicate, save as a template, plugins'. */
++  menuActions?: ElementMenuActions;
++}
++
++/** What the element menu can do besides open and remove. */
++export interface ElementMenuActions {
++  onRename?(id: ResourceLocation, kind: string): void;
++  onDuplicate?(id: ResourceLocation, kind: string): void;
++  onSaveAsTemplate?(id: ResourceLocation, kind: string): void;
++  pluginItems?(kind: string): { id: string; label: string; onSelect(id: ResourceLocation): void }[];
++}
++
++const ElementMenu = lazy(() => import('./element-menu/ElementMenu'));
++
++/** Where the menu opens: the row's element and a point on the screen. */
++interface MenuAt {
++  id: ResourceLocation;
++  kind: string;
++  x: number;
++  y: number;
++}
++
++/** The row of a list event, by its button's test id and kind. */
++function rowAt(target: EventTarget | null): { id: ResourceLocation; kind: string; box: DOMRect } | null {
++  const button = (target as HTMLElement | null)?.closest('li[data-rk-row]')?.querySelector<HTMLElement>('[data-element-kind]');
++  if (button == null) return null;
++  return {
++    id: button.dataset.elementId as ResourceLocation,
++    kind: button.dataset.elementKind as string,
++    box: button.getBoundingClientRect(),
++  };
+ }
+ 
+ /** A row's callbacks: the id, and the kind when another thing shares the id (ADR 0156 D7). */
+@@ -485,6 +516,18 @@ function ElementRow(props: {
+       >
+         {label}
+       </button>
++      <button
++        type="button"
++        className={iconButtonClass}
++        aria-label={`More for ${label}`}
++        title={`More for ${label}`}
++        aria-haspopup="menu"
++        data-element-id={element.id}
++        data-element-kind={element.kind}
++        data-testid={`element-more-${element.id}`}
++      >
++        <MoreHorizontal size={14} aria-hidden />
++      </button>
+       {props.javaOnly !== undefined && (
+         <span
+           className="shrink-0 rounded border border-border px-1 text-xs text-muted"
+@@ -899,8 +942,22 @@ export function ElementSidebar({
+   flowTitles = {},
+   onOpenGame,
+   javaOnly = NO_JAVA_ONLY,
++  menuActions,
+ }: ElementSidebarProps) {
+   const [query, setQuery] = useState('');
++  const [menu, setMenu] = useState<MenuAt | null>(null);
++  const openMenu = (event: MouseEvent, pointer: boolean) => {
++    const row = rowAt(event.target);
++    if (row === null) return;
++    event.preventDefault();
++    const keyboard = !pointer || (event.clientX === 0 && event.clientY === 0);
++    setMenu({
++      id: row.id,
++      kind: row.kind,
++      x: keyboard ? row.box.left : event.clientX,
++      y: keyboard ? row.box.bottom : event.clientY,
++    });
++  };
+   // The list's keyboard and the skip link, after first paint (ADR 0143 D24; `list-keys.ts`).
+   const nav = useRef<HTMLElement>(null);
+   useEffect(() => {
+@@ -923,7 +980,15 @@ export function ElementSidebar({
+   return (
+     <ScrollArea.Root className="min-h-0 overflow-hidden border-r border-border">
+       <ScrollArea.Viewport className="size-full">
+-        <nav ref={nav} aria-label="Things in this mod" className="p-2">
++        <nav
++          ref={nav}
++          aria-label="Things in this mod"
++          className="p-2"
++          onContextMenu={(event) => openMenu(event, true)}
++          onClick={(event) => {
++            if ((event.target as HTMLElement).closest('[data-element-kind]') !== null) openMenu(event, false);
++          }}
++        >
+           {project !== null && <WhatsInModLink id="sidebar-whats-in-mod" />}
+           {project !== null && project.namespaces.length > 0 && (
+             <label className="mb-1 flex items-center gap-1 rounded border border-border bg-bg px-2 py-1">
+@@ -971,6 +1036,17 @@ export function ElementSidebar({
+           )}
+         </nav>
+       </ScrollArea.Viewport>
++      {menu !== null && (
++        <Suspense fallback={null}>
++          <ElementMenu
++            at={menu}
++            onClose={() => setMenu(null)}
++            onOpen={(id, kind) => choose(id, kind)}
++            onRemove={(id, kind) => onRemove(id, kind)}
++            actions={menuActions}
++          />
++        </Suspense>
++      )}
+       <ScrollArea.Scrollbar
+         orientation="vertical"
+         className="flex w-2 touch-none p-0.5 select-none"
