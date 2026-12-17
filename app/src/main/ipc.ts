@@ -26,6 +26,7 @@ import type {
   PluginsPlatform,
 } from '../shared/platform';
 import type { RecoveryNotice } from '../shared/recovery-notice';
+import type { TemplatesPlatform } from '../shared/templates';
 import type { AiSender, AiService } from './ai/ai-service';
 import type { AiPicturesService } from './ai-pictures/ai-pictures-service';
 import type { DrawingService } from './drawing';
@@ -120,6 +121,11 @@ const NO_BEDROCK_DEV = new Proxy({} as BedrockDevService, {
   get: () => () => Promise.reject(new Error('Test in Bedrock is not available.')),
 });
 
+/** Without templates (older tests): every call fails plainly. */
+const NO_TEMPLATES = new Proxy({} as TemplatesPlatform, {
+  get: () => () => Promise.reject(new Error('Templates are not available.')),
+});
+
 /** Per-call services a handler may use. */
 export interface HandlerContext {
   /** Sends extraction progress to the calling renderer. */
@@ -158,6 +164,7 @@ export function createIpcHandlers(
   history: HistoryService = NO_HISTORY,
   bedrockExport: BedrockExportService = NO_BEDROCK_EXPORT,
   bedrockDev: BedrockDevService = NO_BEDROCK_DEV,
+  templates: TemplatesPlatform = NO_TEMPLATES,
 ): MainHandlers {
   return {
     [InvokeChannels.projectPickDirectory]: (req) =>
@@ -480,6 +487,25 @@ export function createIpcHandlers(
     [InvokeChannels.historyGitLog]: (req) => history.gitLog(req),
     [InvokeChannels.historyGitRead]: (req) => history.gitRead(req),
     [InvokeChannels.historySetEnabled]: (req) => history.setEnabled({ enabled: req.enabled }),
+    // ADR 0161 D4, D5, D8 (B1456): My templates and the templates catalogue.
+    [InvokeChannels.templatesList]: () => templates.list(),
+    [InvokeChannels.templatesPicture]: (req) => templates.picture(req),
+    [InvokeChannels.templatesRead]: (req) => templates.read(req),
+    [InvokeChannels.templatesSave]: (req) =>
+      templates.save({
+        entries: req.entries,
+        ...(req.replace === undefined ? {} : { replace: req.replace }),
+      }),
+    [InvokeChannels.templatesRemove]: (req) => templates.remove(req),
+    [InvokeChannels.templatesSaveAsFile]: (req) => templates.saveAsFile(req),
+    [InvokeChannels.templatesShare]: (req) => templates.share(req),
+    [InvokeChannels.templatesOpenFile]: (req) =>
+      templates.openFile(req.path === undefined ? {} : { path: req.path }),
+    [InvokeChannels.templatesOpenedEntries]: (req) => templates.openedEntries(req),
+    [InvokeChannels.templatesKeep]: (req) => templates.keep(req),
+    [InvokeChannels.templatesCatalogue]: (req) => templates.catalogue(req),
+    [InvokeChannels.templatesCataloguePicture]: (req) => templates.cataloguePicture(req),
+    [InvokeChannels.templatesFromCatalogue]: (req) => templates.fromCatalogue(req),
     // ADR 0155 D8 (B1311): the assembler runs here; main asks where to save, no path crosses.
     [InvokeChannels.bedrockExportFacts]: (req) => bedrockExport.facts({ targetId: req.targetId }),
     [InvokeChannels.bedrockExportPlan]: (req) => bedrockExport.plan(req),
@@ -837,6 +863,7 @@ export function registerIpc(
   history?: HistoryService,
   bedrockExport?: BedrockExportService,
   bedrockDev?: BedrockDevService,
+  templates?: TemplatesPlatform,
 ): void {
   // ADR 0124 D14: packaged, `resources/guide/`; from source, the repository's `docs/guide/`
   // next to `app/` (the app path is `app/` under electron-vite).
@@ -859,6 +886,7 @@ export function registerIpc(
     history,
     bedrockExport,
     bedrockDev,
+    templates,
   );
   registerBringInEvents(platform.bringIn, app);
   if (publish !== undefined) registerPublishEvents(publish);

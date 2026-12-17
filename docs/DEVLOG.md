@@ -24651,3 +24651,25 @@ Next
 
 **Next**
 - B1465: the labels `share-a-template` and `needs-maintainer` in the community repo, the real public key, and the attachment hosts checked against a real upload (marked verify at implementation in `intake.ts`).
+
+## 2026-12-17 — executor — B1456: main: My templates and the templates index
+
+**What**
+- `app/src/main/platform/templates.ts` (new, a lazy main chunk through `templates-lazy.ts`, minified like the other lazy chunks): My templates in `<msmHome>/templates/<id>/<version>/` (`template.msmtemplate` and `record.json` with its SHA-256, size, source made here, file or catalogue, where from, when, and the checked `template.json`; keys sorted); save from entries (checked by `@msm/core/template`, zipped as `@msm/exporters`' `createZipBytes` zips, a test holding the bytes equal), list (newest first, a catalogue version's recall named), picture, read (only while the bytes give the recorded SHA-256), remove, **Save as a file…** (`<id>-<version>.msmtemplate`), **Share it…** (`<id>-<version>.zip`, then the form **Share a template** opened in the browser with the title, sentence and licence in the address; no request, no token), open a `.msmtemplate` or template `.zip` (at most 5 MB, read by `@msm/interop`'s archive reader at 2,000 entries and 16 MB unpacked, then the format's checks), Keep it. A package never runs.
+- The templates catalogue: `templates/index.json` and its signature read with the one key (`CATALOGUE_PUBLIC_KEY`), kept in `<msmHome>/template-catalogue/`, refreshed by the plugins' rules (once a day while Look for plugin updates is on, at most once a minute on opening Get more); recalled versions and versions marked by the re-check not offered; updates offered, never added; a package downloaded only on a press, pinned by the signed index's size and SHA-256; a card picture kept by the SHA-256 its entry names. With an empty key nothing is read and the state is "not open".
+- `plugin-catalogue.ts`: the plugins' reader became `createSignedIndex`, shared by both indexes: the hosts read in the facts' order (`CATALOGUE_ROOT_URLS`, one entry), a fresh index whose signature does not match while a good one is kept is `updating` ("The catalogue is being updated; try again in a few minutes.", the kept one shown), with none kept it is refused as before, and a 429 is offline (`plugin-packages.ts`' download now carries the status). Plugin behaviour is otherwise unchanged.
+- `plugin-catalogue-facts.ts`: the ordered base addresses, the templates' folder, limits and the issue form's address (`templateShareAddress`; field ids `sentence` and `licence`, verify at implementation with B1457's form). Channels `msm:v1:templates:*` (13) in the IPC files with `shared/templates.ts` and `shared/templates-contract.ts`; `CatalogueState` gains `updating`.
+- Bring in: `identifyPack` names a zip whose root holds `template.json` and `elements/` (and no `pack.mcmeta`) `msm-template`; `bring-in/jobs.ts` answers it with its path for **Open a template…**, as a modpack's refusal does.
+- `MSM_E2E_CATALOGUE` takes an optional `templatesBaseUrl`; in e2e mode **Share it…** writes the address to `<MSM_E2E_OUT_DIR>/opened-links.txt`.
+- `app/test/catalogue-key.test.ts` (new): the shipped key is empty or a real 32-byte key that is none of the keys in `tools/community-repo/test-keys.json` (read when present) nor any Ed25519 PEM key under the fixture and spike folders; no `catalogue-key.pub` under `community/` while the key is empty.
+- Tests: `main-templates.test.ts` 22, `catalogue-key.test.ts` 3, the IPC table's 13 channels, `identity.test.ts` 1; 247 app test files touching the catalogue, IPC, Bring in and e2e hooks green; typecheck and lint green.
+- Sizes from an empty `app/out`: main 11,822,058 to 11,865,575 (+43,517, share 32 KB: the minified `templates-*.js` is 26,771, of it `@msm/core/template` about 21 KB), renderer and first paint unchanged (22,695,028 and 5,109,080), `app.asar` 34,783,643 to 34,831,809 (+48,166, main and the preload).
+
+**Decisions**
+- The tampered-index test of the plugin catalogue now expects `updating` over a kept index and `refused` without one (D-m: a mismatched signature cannot be told from the host's cache).
+- No `@msm/exporters` import in main's templates chunk: its barrel brought 17 KB more; the writer's ten lines are repeated with a byte-equality test. `templates` joined `MINIFIED_CHUNK_PREFIXES` (58,266 to 26,771 bytes).
+- `keep` never replaces a different package of the same id and version (`exists`); `save` does with `replace`.
+
+**Next**
+- B1459, B1460 and B1461 use `window.msm.templates`; B1457's form uses the field ids `sentence` and `licence` or the facts follow it.
+- Main is over its share by about 11 KB, from `@msm/core/template`'s size (B1454's finding).

@@ -153,6 +153,22 @@ export const InvokeChannels = {
   pluginsStageFromLink: 'msm:v1:plugins:stageFromLink',
   /** Settings > Plugins > Look for plugin updates (at most once a day, ADR 0137 D9). */
   pluginsSetLookForUpdates: 'msm:v1:plugins:setLookForUpdates',
+  // ADR 0161 D4, D5, D8 (B1456): My templates in `<msmHome>/templates/` and the templates
+  // catalogue, both main's; the window sends and gets packages as entries, never a folder.
+  templatesList: 'msm:v1:templates:list',
+  templatesPicture: 'msm:v1:templates:picture',
+  templatesRead: 'msm:v1:templates:read',
+  templatesSave: 'msm:v1:templates:save',
+  templatesRemove: 'msm:v1:templates:remove',
+  templatesSaveAsFile: 'msm:v1:templates:saveAsFile',
+  /** Share it…: the `.zip` written and the issue form opened in the browser; no request. */
+  templatesShare: 'msm:v1:templates:share',
+  templatesOpenFile: 'msm:v1:templates:openFile',
+  templatesOpenedEntries: 'msm:v1:templates:openedEntries',
+  templatesKeep: 'msm:v1:templates:keep',
+  templatesCatalogue: 'msm:v1:templates:catalogue',
+  templatesCataloguePicture: 'msm:v1:templates:cataloguePicture',
+  templatesFromCatalogue: 'msm:v1:templates:fromCatalogue',
   aiKeyStatus: 'msm:v1:ai:keyStatus',
   aiSetKey: 'msm:v1:ai:setKey',
   aiClearKey: 'msm:v1:ai:clearKey',

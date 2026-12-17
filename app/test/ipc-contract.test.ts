@@ -46,6 +46,7 @@ import { convertWorldSamples } from './helpers/convert-world-samples';
 import { copyBuildingSamples } from './helpers/copy-building-samples';
 import { historySamples } from './helpers/history-samples';
 import { publishSamples } from './helpers/publish-samples';
+import { templatesSamples } from './helpers/templates-samples';
 
 const bytes = new Uint8Array([1, 2, 3]);
 
@@ -1560,6 +1561,19 @@ const samples: Record<
   [InvokeChannels.historyGitLog]: historySamples.gitLog,
   [InvokeChannels.historyGitRead]: historySamples.gitRead,
   [InvokeChannels.historySetEnabled]: historySamples.setEnabled,
+  [InvokeChannels.templatesList]: templatesSamples.list,
+  [InvokeChannels.templatesPicture]: templatesSamples.picture,
+  [InvokeChannels.templatesRead]: templatesSamples.read,
+  [InvokeChannels.templatesSave]: templatesSamples.save,
+  [InvokeChannels.templatesRemove]: templatesSamples.remove,
+  [InvokeChannels.templatesSaveAsFile]: templatesSamples.saveAsFile,
+  [InvokeChannels.templatesShare]: templatesSamples.share,
+  [InvokeChannels.templatesOpenFile]: templatesSamples.openFile,
+  [InvokeChannels.templatesOpenedEntries]: templatesSamples.openedEntries,
+  [InvokeChannels.templatesKeep]: templatesSamples.keep,
+  [InvokeChannels.templatesCatalogue]: templatesSamples.catalogue,
+  [InvokeChannels.templatesCataloguePicture]: templatesSamples.cataloguePicture,
+  [InvokeChannels.templatesFromCatalogue]: templatesSamples.fromCatalogue,
   [InvokeChannels.worldBackupsList]: {
     request: [undefined, { all: true }],
     response: [

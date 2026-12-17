@@ -60,6 +60,18 @@ describe('identifyPack', () => {
     expect(kindOf(['README.txt'])).toBe('unknown');
     expect(kindOf([])).toBe('unknown');
   });
+
+  it('names a template made with MCSuperMods, and nothing else that holds a template.json (B1456)', () => {
+    const template = [
+      'template.json',
+      'elements/{{namespace}}/msm/block/{{name}}.json',
+      'picture.png',
+    ];
+    expect(kindOf(template)).toBe('msm-template');
+    expect(kindOf(['template.json'])).toBe('unknown');
+    expect(kindOf(['template.json', 'pack.mcmeta', 'elements/a/b.json'])).toBe('unknown');
+    expect(kindOf(['template.json', 'data/msm/recipe/a.json', 'pack.mcmeta'])).toBe('datapack');
+  });
 });
 
 describe('findPackRoot', () => {

@@ -33,7 +33,11 @@
  *   pictures under `baseUrl` (`https:`, on one of `hosts`), checked with `publicKey` (base64 of a
  *   fixture Ed25519 key's 32 bytes), over a test certificate `caFile`; `hosts` resolve to
  *   127.0.0.1 and only they may. The catalogue then reads the network in that run. Production
- *   paths never read it.
+ *   paths never read it. Since B1456 an optional `templatesBaseUrl` (`https:` on one of `hosts`)
+ *   points the templates catalogue at its folder on the same server, checked with the same key
+ *   (without it the templates catalogue stays offline in that run). In e2e mode, with or without
+ *   the seam, **Share it…** writes the address it would open as a line of `opened-links.txt` in
+ *   `MSM_E2E_OUT_DIR` ({@link e2eOpenExternal}) instead of opening the browser.
  *
  * One more, read only while `MSM_E2E_PROJECT_DIR` is set (ADR 0146, B1149):
  *
@@ -172,6 +176,11 @@ export type E2eCatalogue = Required<
 > & {
   /** The fixture key's 32 bytes. */
   publicKey: Uint8Array;
+  /**
+   * The templates catalogue's folder on the same fixture server (B1456: `templatesBaseUrl`,
+   * `https:` on one of `hosts`, ending in `/`), or `null` when the file names none.
+   */
+  templatesBaseUrl: string | null;
 };
 
 /**
@@ -207,6 +216,22 @@ export function readE2eCatalogue(
   if (typeof caFile !== 'string' || !isAbsolute(caFile)) {
     throw new Error('MSM_E2E_CATALOGUE: caFile must be an absolute path.');
   }
+  const templatesBaseUrl = json.templatesBaseUrl;
+  if (templatesBaseUrl !== undefined) {
+    const templates =
+      typeof templatesBaseUrl === 'string' && templatesBaseUrl.endsWith('/')
+        ? new URL(templatesBaseUrl)
+        : null;
+    if (
+      templates === null ||
+      templates.protocol !== 'https:' ||
+      !names.includes(templates.hostname)
+    ) {
+      throw new Error(
+        'MSM_E2E_CATALOGUE: templatesBaseUrl must be an https: folder on one of the hosts.',
+      );
+    }
+  }
   return {
     indexUrl: `${baseUrl}index.json`,
     signatureUrl: `${baseUrl}index.json.sig`,
@@ -222,6 +247,7 @@ export function readE2eCatalogue(
       throw error;
     },
     isForbiddenAddress: (_address, hostname) => !names.includes(hostname),
+    templatesBaseUrl: typeof templatesBaseUrl === 'string' ? templatesBaseUrl : null,
   };
 }
 
@@ -350,4 +376,24 @@ export const E2E_MODRINTH_TOKEN = 'msm-e2e-made-up-token-fake';
  */
 export function e2ePublishDeps(stubBase: string): Pick<PublishDeps, 'base' | 'token'> {
   return { base: stubBase, token: { kind: 'memory', token: E2E_MODRINTH_TOKEN } };
+}
+
+/** The file an e2e run's opened links are written to, in `MSM_E2E_OUT_DIR` (B1456). */
+export const E2E_OPENED_LINKS = 'opened-links.txt';
+
+/**
+ * In e2e mode, the link opener that writes each address as a line of
+ * `<MSM_E2E_OUT_DIR>/opened-links.txt` (nothing when that folder is unset), so no browser opens;
+ * `null` outside e2e mode.
+ */
+export function e2eOpenExternal(
+  env: Readonly<Record<string, string | undefined>>,
+): ((url: string) => Promise<void>) | null {
+  const hooks = readE2eHooks(env);
+  if (hooks === null) return null;
+  return async (url) => {
+    if (hooks.outDir === null) return;
+    const { appendFile } = await import('node:fs/promises');
+    await appendFile(join(hooks.outDir, E2E_OPENED_LINKS), `${url}\n`, 'utf8');
+  };
 }

@@ -270,21 +270,32 @@ describe('reading the index', () => {
     expect(asked).toEqual([]);
   });
 
-  it('refuses a tampered index and keeps the one it had', async () => {
+  it('never uses a tampered index: "being updated" over the one it had (B1456, D-m), refused with none', async () => {
     const good = indexOf([listed('1.0.0', packageOf('1.0.0'))]);
-    publish(good);
-    const { catalogue, later } = services();
-    await catalogue.view('open');
     // The same signature over changed bytes: one plugin's package swapped for another.
     const signature = signed(text(`${JSON.stringify(good, null, 2)}\n`));
     const tampered = indexOf([
       listed('1.0.0', packageOf('1.0.0'), { url: `https://plugin.test:${port}/evil.msmplugin` }),
     ]);
     publish(tampered, signature);
+    const { catalogue, later } = services();
+    const fresh = await catalogue.view('open');
+    expect(fresh).toMatchObject({
+      state: 'refused',
+      message: CATALOGUE_WORDS.refused,
+      index: null,
+    });
+
+    publish(good);
+    later(1);
+    expect((await catalogue.view('open')).state).toBe('ok');
+    publish(tampered, signature);
     later(1);
     const view = await catalogue.view('open');
-    expect(view.state).toBe('refused');
-    expect(view.message).toBe(CATALOGUE_WORDS.refused);
+    // A signature that does not match may be the host's cache between two versions (ADR 0161
+    // D1 as found): the kept index is shown and the fresh one is not used.
+    expect(view.state).toBe('updating');
+    expect(view.message).toBe(CATALOGUE_WORDS.updating);
     expect(view.index?.plugins[0]?.versions[0]?.url).not.toContain('evil');
   });
 

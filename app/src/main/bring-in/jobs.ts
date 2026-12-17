@@ -118,6 +118,9 @@ export function refusalOf(kind: string): string | null {
       return 'This is a Bedrock pack, but MSM could not read it.';
     case 'world':
       return 'This is a world, not a pack. Use Convert a world to change its edition, or Copy a building to bring a building out of it.';
+    case 'msm-template':
+      // ADR 0161 D4 as found (B1456): the window hands the file to Open a template….
+      return 'This is a template made with MCSuperMods. It opens with Open a template….';
     case 'unknown':
       return 'MSM found no data pack, resource pack or mod in this.';
     default:
@@ -357,13 +360,14 @@ async function openThing(
   const refusal = bedrock === undefined && modpack === undefined ? refusalOf(identity.kind) : null;
   if (refusal !== null) {
     await close();
-    // A modpack's refusal names its file, for the Modpack Studio's review (B1353).
+    // A modpack's refusal names its file, for the Modpack Studio's review (B1353), and a
+    // template's for Open a template… (B1456).
     return {
       result: {
         ok: false,
         reason: refusal,
         kind: identity.kind,
-        ...(identity.kind === 'modpack' ? { path } : {}),
+        ...(identity.kind === 'modpack' || identity.kind === 'msm-template' ? { path } : {}),
       },
       held: null,
     };

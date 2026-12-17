@@ -43,8 +43,14 @@ import type {
   PlayStatus,
 } from '../shared/platform';
 import type { PublishProgress } from '../shared/publish';
+import type { TemplateRef } from '../shared/templates';
 
 type PlayInputOf = Parameters<PlayPlatform['play']>[0];
+
+/** A template named by id and version (only those two fields cross). */
+function templateRef(request: TemplateRef): TemplateRef {
+  return { id: request.id, version: request.version };
+}
 
 /** A Bedrock export request as the contract takes it (only the known fields cross). */
 function bedrockRequest(request: BedrockExportRequest): BedrockExportRequest {
@@ -893,6 +899,36 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
         ipcRenderer.removeListener(EventChannels.historyChanged, handler);
       };
     },
+  },
+  // ADR 0161 D4, D5, D8 (B1456): main keeps My templates and reads the catalogue; packages cross
+  // as entries, and only a file the user dropped crosses as a path.
+  templates: {
+    list: () => ipcRenderer.invoke(InvokeChannels.templatesList),
+    picture: (request) => ipcRenderer.invoke(InvokeChannels.templatesPicture, templateRef(request)),
+    read: (request) => ipcRenderer.invoke(InvokeChannels.templatesRead, templateRef(request)),
+    save: (request) =>
+      ipcRenderer.invoke(InvokeChannels.templatesSave, {
+        entries: request.entries.map((entry) => ({ path: entry.path, bytes: entry.bytes })),
+        ...(request.replace === undefined ? {} : { replace: request.replace }),
+      }),
+    remove: (request) => ipcRenderer.invoke(InvokeChannels.templatesRemove, templateRef(request)),
+    saveAsFile: (request) =>
+      ipcRenderer.invoke(InvokeChannels.templatesSaveAsFile, templateRef(request)),
+    share: (request) => ipcRenderer.invoke(InvokeChannels.templatesShare, templateRef(request)),
+    openFile: (request) =>
+      ipcRenderer.invoke(
+        InvokeChannels.templatesOpenFile,
+        request.path === undefined ? {} : { path: request.path },
+      ),
+    openedEntries: (request) =>
+      ipcRenderer.invoke(InvokeChannels.templatesOpenedEntries, { handle: request.handle }),
+    keep: (request) => ipcRenderer.invoke(InvokeChannels.templatesKeep, { handle: request.handle }),
+    catalogue: (request) =>
+      ipcRenderer.invoke(InvokeChannels.templatesCatalogue, { refresh: request.refresh }),
+    cataloguePicture: (request) =>
+      ipcRenderer.invoke(InvokeChannels.templatesCataloguePicture, templateRef(request)),
+    fromCatalogue: (request) =>
+      ipcRenderer.invoke(InvokeChannels.templatesFromCatalogue, templateRef(request)),
   },
   updates: {
     check: () => ipcRenderer.invoke(InvokeChannels.updatesCheck),

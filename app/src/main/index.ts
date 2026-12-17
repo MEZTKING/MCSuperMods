@@ -35,6 +35,7 @@ import { applySoftwareDrawing, createDrawingService, createRestart, smokeDrawing
 import {
   applyE2eHooks,
   e2eConverterDeps,
+  e2eOpenExternal,
   e2ePublishDeps,
   readE2eAiScript,
   readE2eCatalogue,
@@ -66,6 +67,7 @@ import { createLazyHistoryService } from './platform/project-history';
 import { createLazyPublishService } from './platform/publish-lazy';
 import { startSafeMode, type UsableWatch, watchUsable } from './platform/safe-mode';
 import { readSoftwareDrawingSync, resolveMsmHome } from './platform/settings';
+import { createLazyTemplatesService } from './platform/templates-lazy';
 import { createUpdateLog } from './update-log';
 import { type AutoUpdaterLike, createUpdater, updateDisabledReason } from './updater';
 import { createMainWindow } from './window';
@@ -254,7 +256,34 @@ const catalogue = createPluginCatalogue({
   publicKey: cataloguePublicKey(),
   installer: () => pluginFolders,
   network: !smoke && !isTestRun(process.env),
-  ...(e2eCatalogue === null ? {} : { ...e2eCatalogue, network: true }),
+  ...(e2eCatalogue === null
+    ? {}
+    : (({ templatesBaseUrl: _templates, ...plugins }) => ({ ...plugins, network: true }))(
+        e2eCatalogue,
+      )),
+});
+// B1456 (ADR 0161 D4, D8): My templates and the templates catalogue, a lazy chunk, read with the
+// plugins' one key and rules; an e2e run may point it at its local fixture server too.
+const templateDialogs = applyE2eHooks(electronDialogs, readE2eHooks(process.env));
+const templates = createLazyTemplatesService({
+  msmHome,
+  publicKey: cataloguePublicKey(),
+  network: !smoke && !isTestRun(process.env),
+  lookForUpdates: async () => (await catalogue.view('never')).lookForUpdates,
+  openFiles: (opts) => templateDialogs.openFiles(opts),
+  saveFilePath: (opts) => templateDialogs.saveFilePath(opts),
+  openExternal: e2eOpenExternal(process.env) ?? ((url) => shell.openExternal(url)),
+  ...(e2eCatalogue === null
+    ? {}
+    : {
+        publicKey: e2eCatalogue.publicKey,
+        network: e2eCatalogue.templatesBaseUrl !== null,
+        baseUrls: e2eCatalogue.templatesBaseUrl === null ? [] : [e2eCatalogue.templatesBaseUrl],
+        hosts: e2eCatalogue.hosts,
+        ca: e2eCatalogue.ca,
+        resolve: e2eCatalogue.resolve,
+        isForbiddenAddress: e2eCatalogue.isForbiddenAddress,
+      }),
 });
 const pluginFolders = createPluginsService({
   msmHome,
@@ -634,6 +663,7 @@ void app.whenReady().then(() => {
     history,
     bedrockExport,
     bedrockDev,
+    templates,
   );
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);

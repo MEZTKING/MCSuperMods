@@ -32,6 +32,7 @@ import type { CopyBuildingPlatform } from './copy-building';
 import type { HistoryPlatform } from './history';
 import type { ModpackBringInPlatform, ModpackKeptBytes } from './modpack-bring-in';
 import type { PublishPlatform } from './publish';
+import type { TemplatesPlatform } from './templates';
 
 /** The mcfunction IPC's payload types, for the renderer (which may not import Spyglass). */
 export type { McfunctionCompletion, McfunctionProblem };
@@ -2295,10 +2296,11 @@ export type CatalogueRefresh = 'never' | 'auto' | 'open';
 
 /**
  * What main knows of the catalogue: `not-open` (no key ships yet), `ok` (a checked index),
- * `offline`, `refused` (the index did not pass its check or is older than the one kept) or
- * `not-checked` (none read yet).
+ * `offline` (or the host asked to wait), `refused` (the index did not pass its check or is older
+ * than the one kept), `not-checked` (none read yet) or `updating` (B1456: a fresh index's
+ * signature did not match while a good one is kept; the kept one is shown).
  */
-export type CatalogueState = 'not-open' | 'ok' | 'offline' | 'refused' | 'not-checked';
+export type CatalogueState = 'not-open' | 'ok' | 'offline' | 'refused' | 'not-checked' | 'updating';
 
 /** The catalogue as Settings > Plugins shows it. */
 export interface CatalogueView {
@@ -2917,6 +2919,12 @@ export interface PlatformAdapter {
    * preload always provides it; optional so that test doubles written before it may omit it.
    */
   bedrockDev?: BedrockDevPlatform;
+  /**
+   * My templates and the templates catalogue (ADR 0161 D4, D5, D8; B1456): main keeps the store
+   * and the catalogue's signed index; the window sends and gets packages as entries. The preload
+   * always provides it; optional so that test doubles written before it may omit it.
+   */
+  templates?: TemplatesPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

@@ -119,6 +119,7 @@ const packKind = z.enum([
   'modpack',
   'bedrock-pack',
   'world',
+  'msm-template',
   'unknown',
 ]);
 const packFormat = z.object({ major: count, minor: count }).strict();

@@ -384,7 +384,24 @@ export type DownloadFailure =
 /** The outcome of {@link downloadHttps}. */
 export type DownloadResult =
   | { ok: true; bytes: Uint8Array; url: string }
-  | { ok: false; failure: DownloadFailure; message: string };
+  | {
+      ok: false;
+      failure: DownloadFailure;
+      message: string;
+      /** The server's answer for `not-found` (429: it asks the app to wait; B1456, D-m). */
+      status?: number;
+    };
+
+/**
+ * Whether a failed download means "offline for now": the host could not be reached, did not
+ * answer in time, or asked the app to wait (429, ADR 0161 D1 as found).
+ */
+export function isOfflineFailure(result: DownloadResult): boolean {
+  return (
+    !result.ok &&
+    (result.failure === 'unreachable' || result.failure === 'timeout' || result.status === 429)
+  );
+}
 
 /** Options of {@link downloadHttps}. */
 export interface DownloadOptions {
@@ -522,6 +539,7 @@ export async function downloadHttps(
                 ok: false,
                 failure: 'not-found',
                 message: `The server answered ${status}.`,
+                status,
               });
               return;
             }

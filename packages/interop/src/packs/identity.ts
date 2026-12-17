@@ -1,7 +1,7 @@
 /**
  * What a brought-in thing is, from the files present at its root (ADR 0151 D2): a data pack, a
  * resource pack, both in one, a mod of each loader, a Modrinth modpack, a Bedrock pack, a world,
- * or nothing MSM knows. A mod's marker wins over its `data/` and `assets/`, which every mod with
+ * a template made with MCSuperMods (ADR 0161, B1456), or nothing MSM knows. A mod's marker wins over its `data/` and `assets/`, which every mod with
  * content has.
  *
  * @packageDocumentation
@@ -21,6 +21,8 @@ export type PackKind =
   | 'modpack'
   | 'bedrock-pack'
   | 'world'
+  /** A template made with MCSuperMods (`template.json` and `elements/` at the root; ADR 0161). */
+  | 'msm-template'
   | 'unknown';
 
 /** What {@link identifyPack} found. */
@@ -84,6 +86,14 @@ export function identifyPack(
   if (present.has('META-INF/neoforge.mods.toml')) return answer('neoforge-mod');
   if (present.has('META-INF/mods.toml')) return answer('forge-mod');
   if (present.has('level.dat')) return answer('world');
+  // A template's zip (ADR 0161 D4 as found, B1456): Bring in hands it to Open a template….
+  if (
+    present.has('template.json') &&
+    [...present].some((path) => path.startsWith('elements/')) &&
+    !hasPackMeta
+  ) {
+    return answer('msm-template');
+  }
   if (!hasPackMeta && present.has('manifest.json') && isBedrockManifest(options.manifest)) {
     return answer('bedrock-pack');
   }

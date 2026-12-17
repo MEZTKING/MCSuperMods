@@ -6,8 +6,11 @@
  * - **Never unsigned.** Without a key (the user has not made the key pair yet, HANDOFF 36) the
  *   catalogue is "not open yet" and nothing is read. An index whose signature does not check,
  *   whose `indexVersion` is unknown, whose shape is wrong, or that is older than the one kept
- *   (`updated`) is refused and the one kept stays. The kept index is checked again whenever it is
- *   read from disk.
+ *   (`updated`) is refused and the one kept stays; since B1456 (ADR 0161 D-m) a signature that
+ *   does not match while a good index is kept reads as `updating` (the host's cache is between
+ *   two versions), and a host that asks the app to wait (429) as offline. The kept index is
+ *   checked again whenever it is read from disk. The hosts are read in the facts' order
+ *   ({@link createSignedIndex}, which the templates catalogue shares).
  * - **At most once a day by itself**, and only while Settings > Plugins > Look for plugin
  *   updates is on (`refresh: 'auto'`; a failed try counts too). Opening Get more reads it again
  *   (`refresh: 'open'`, at most once a minute). Nothing is sent but the request.
@@ -38,15 +41,14 @@ import type {
 import type { Resolver } from './plugin-broker';
 import {
   CATALOGUE_BASE_URL,
+  CATALOGUE_BASE_URLS,
   CATALOGUE_CHECK_INTERVAL_MS,
   CATALOGUE_HOSTS,
   CATALOGUE_INDEX_MAX_BYTES,
-  CATALOGUE_INDEX_URL,
   CATALOGUE_INDEX_VERSION,
   CATALOGUE_OPEN_REFRESH_MS,
   CATALOGUE_PICTURE_MAX_BYTES,
   CATALOGUE_SIGNATURE_MAX_BYTES,
-  CATALOGUE_SIGNATURE_URL,
   CATALOGUE_TIMEOUT_MS,
   CATALOGUE_USER_AGENT,
   PACKAGE_DOWNLOAD_TIMEOUT_MS,
@@ -56,6 +58,7 @@ import {
   type DownloadResult,
   downloadHttps,
   downloadUrlProblem,
+  isOfflineFailure,
   verifyIndexSignature,
 } from './plugin-packages';
 import type { InstallOptions, RecalledVersion } from './plugins';
@@ -83,6 +86,7 @@ export const CATALOGUE_WORDS = Object.freeze({
   needsNewer: 'This plugin needs a newer MCSuperMods.',
   wrongFile: 'The downloaded file is not the one the catalogue checked, so it was not added.',
   notChecked: 'MCSuperMods has not read the catalogue yet. Open Get more to read it.',
+  updating: 'The catalogue is being updated; try again in a few minutes.',
 });
 
 /**
@@ -116,7 +120,11 @@ export interface PluginCatalogueDeps {
   installer: () => CatalogueInstaller;
   /** Whether the app may use the network at all (false in test runs). */
   network?: boolean;
-  /** Where the index lives; tests point at a local server (default the facts). */
+  /**
+   * Where the index lives; tests point at a local server. `baseUrls` are the folders in the
+   * order they are read (default the facts'); `indexUrl`, `signatureUrl` and `baseUrl` name one.
+   */
+  baseUrls?: readonly string[];
   indexUrl?: string;
   signatureUrl?: string;
   baseUrl?: string;
@@ -206,6 +214,167 @@ export function checkIndex(
   return { ok: true, index: parsed.data as CatalogueIndex };
 }
 
+// --- One signed index, kept (B1456: the plugins' and the templates' alike) --------------------
+
+/** One place an index and its signature are read from. */
+export interface IndexSource {
+  indexUrl: string;
+  signatureUrl: string;
+}
+
+/** The sources of the folders `baseUrls`, in their order. */
+export function indexSources(baseUrls: readonly string[]): IndexSource[] {
+  return baseUrls.map((base) => ({
+    indexUrl: `${base}index.json`,
+    signatureUrl: `${base}index.json.sig`,
+  }));
+}
+
+/** The outcome of checking an index's bytes, for any index's shape. */
+export type SignedIndexCheck<T> =
+  | { ok: true; index: T }
+  | { ok: false; reason: 'signature' | 'version' | 'shape' };
+
+/** The sentences of a signed index's states. */
+export interface SignedIndexWords {
+  offline: string;
+  refused: string;
+  older: string;
+  unknownVersion: string;
+  updating: string;
+}
+
+/** What one read of the network came to. */
+export interface SignedIndexOutcome {
+  state: 'ok' | 'offline' | 'refused' | 'updating';
+  message: string | null;
+}
+
+/** Dependencies of {@link createSignedIndex}. */
+export interface SignedIndexDeps<T> {
+  /** The folder the kept `index.json` and `index.json.sig` are in. */
+  dir: string;
+  /** The key, or `null` while none ships: nothing is kept or read. */
+  publicKey: Uint8Array | null;
+  /** Where the index is read from, in order. */
+  sources: readonly IndexSource[];
+  /** The largest index read, in bytes. */
+  indexMaxBytes: number;
+  /** Reads one file of the catalogue (hosts, limits and seams already given). */
+  fetch(url: string, maxBytes: number): Promise<DownloadResult>;
+  /** Checks an index's signature, version and shape. */
+  check(bytes: Uint8Array, signature: string, key: Uint8Array): SignedIndexCheck<T>;
+  /** The index's newest date, to refuse an older one than the kept. */
+  updated(index: T): string | null;
+  words: SignedIndexWords;
+  /** Called when a newer good index replaced the kept one. */
+  onAccepted?(index: T): void;
+}
+
+/** A signed index read from the catalogue's hosts and kept on disk. */
+export interface SignedIndex<T> {
+  /** The kept index, checked again with the key; `null` when there is none or it fails. */
+  kept(): Promise<T | null>;
+  /** Reads the index from the hosts in order; the kept one is replaced only by a newer good one. */
+  readRemote(key: Uint8Array): Promise<SignedIndexOutcome>;
+}
+
+/** Writes a file through a temporary one, so a reader never sees half of it. */
+export async function writeAtomically(path: string, data: string | Uint8Array): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  const temporary = `${path}.${process.pid}.tmp`;
+  await writeFile(temporary, data);
+  await rename(temporary, path);
+}
+
+/**
+ * A signed index (ADR 0137 D8; ADR 0161 D1 as found, D-m): read from each host in order until one
+ * answers, checked with the one key, kept when it is good and not older than the kept one. With
+ * a good index kept, a fresh index whose signature does not match is `updating` (the raw host's
+ * cache can pair an index with an older signature for a few minutes), not refused; a host that
+ * asks the app to wait (429) reads as offline.
+ */
+export function createSignedIndex<T>(deps: SignedIndexDeps<T>): SignedIndex<T> {
+  let kept: T | null | undefined;
+
+  const keptIndex = async (): Promise<T | null> => {
+    if (kept !== undefined) return kept;
+    const key = deps.publicKey;
+    if (key === null) {
+      kept = null;
+      return null;
+    }
+    try {
+      const [bytes, signature] = await Promise.all([
+        readFile(join(deps.dir, INDEX_FILE)),
+        readFile(join(deps.dir, SIGNATURE_FILE), 'utf8'),
+      ]);
+      const check = deps.check(new Uint8Array(bytes), signature, key);
+      kept = check.ok ? check.index : null;
+    } catch {
+      kept = null;
+    }
+    return kept;
+  };
+
+  const failed = (answer: DownloadResult): SignedIndexOutcome =>
+    isOfflineFailure(answer)
+      ? { state: 'offline', message: deps.words.offline }
+      : { state: 'refused', message: deps.words.refused };
+
+  /** One host: `accepted` when its index replaced the kept one. */
+  const fromSource = async (
+    source: IndexSource,
+    key: Uint8Array,
+  ): Promise<SignedIndexOutcome & { final: boolean }> => {
+    const indexAnswer = await deps.fetch(source.indexUrl, deps.indexMaxBytes);
+    if (!indexAnswer.ok) return { ...failed(indexAnswer), final: false };
+    const signatureAnswer = await deps.fetch(source.signatureUrl, CATALOGUE_SIGNATURE_MAX_BYTES);
+    if (!signatureAnswer.ok) return { ...failed(signatureAnswer), final: false };
+    let signature: string;
+    try {
+      signature = new TextDecoder('utf-8', { fatal: true }).decode(signatureAnswer.bytes);
+    } catch {
+      return { state: 'refused', message: deps.words.refused, final: false };
+    }
+    const check = deps.check(indexAnswer.bytes, signature, key);
+    if (!check.ok) {
+      if (check.reason === 'signature' && (await keptIndex()) !== null) {
+        return { state: 'updating', message: deps.words.updating, final: false };
+      }
+      return {
+        state: 'refused',
+        message: check.reason === 'version' ? deps.words.unknownVersion : deps.words.refused,
+        final: false,
+      };
+    }
+    const before = await keptIndex();
+    const beforeDate = before === null ? null : deps.updated(before);
+    const freshDate = deps.updated(check.index);
+    if (before !== null && beforeDate !== null && (freshDate === null || freshDate < beforeDate)) {
+      return { state: 'refused', message: deps.words.older, final: true };
+    }
+    await writeAtomically(join(deps.dir, INDEX_FILE), indexAnswer.bytes);
+    await writeAtomically(join(deps.dir, SIGNATURE_FILE), signature);
+    kept = check.index;
+    deps.onAccepted?.(check.index);
+    return { state: 'ok', message: null, final: true };
+  };
+
+  return {
+    kept: keptIndex,
+    async readRemote(key) {
+      let first: SignedIndexOutcome | null = null;
+      for (const source of deps.sources) {
+        const { final, ...outcome } = await fromSource(source, key);
+        if (final) return outcome;
+        first ??= outcome;
+      }
+      return first ?? { state: 'offline', message: deps.words.offline };
+    },
+  };
+}
+
 /**
  * The catalogue.
  *
@@ -214,9 +383,13 @@ export function checkIndex(
 export function createPluginCatalogue(deps: PluginCatalogueDeps): PluginCatalogue {
   const dir = join(deps.msmHome, CATALOGUE_DIR);
   const now = deps.now ?? (() => new Date());
-  const indexUrl = deps.indexUrl ?? CATALOGUE_INDEX_URL;
-  const signatureUrl = deps.signatureUrl ?? CATALOGUE_SIGNATURE_URL;
-  const baseUrl = deps.baseUrl ?? CATALOGUE_BASE_URL;
+  const baseUrl = deps.baseUrls?.[0] ?? deps.baseUrl ?? CATALOGUE_BASE_URL;
+  const sources: IndexSource[] =
+    deps.indexUrl !== undefined && deps.signatureUrl !== undefined
+      ? [{ indexUrl: deps.indexUrl, signatureUrl: deps.signatureUrl }]
+      : indexSources(
+          deps.baseUrls ?? (deps.baseUrl === undefined ? CATALOGUE_BASE_URLS : [deps.baseUrl]),
+        );
   const hosts = deps.hosts ?? CATALOGUE_HOSTS;
   const apiSupported = deps.apiSupported ?? apiRangeSupported;
   const network = deps.network !== false;
@@ -237,9 +410,18 @@ export function createPluginCatalogue(deps: PluginCatalogueDeps): PluginCatalogu
       ...seams,
     });
 
-  /** The index kept in memory once read and checked; `undefined` before the first read. */
-  let kept: CatalogueIndex | null | undefined;
   const pictures = new Map<string, string | null>();
+  const signedIndex = createSignedIndex<CatalogueIndex>({
+    dir,
+    publicKey: deps.publicKey,
+    sources,
+    indexMaxBytes: CATALOGUE_INDEX_MAX_BYTES,
+    fetch: fromCatalogue,
+    check: checkIndex,
+    updated: (index) => index.updated,
+    words: CATALOGUE_WORDS,
+    onAccepted: () => pictures.clear(),
+  });
 
   // One read of the network at a time.
   let queue: Promise<unknown> = Promise.resolve();
@@ -247,13 +429,6 @@ export function createPluginCatalogue(deps: PluginCatalogueDeps): PluginCatalogu
     const run = queue.then(task, task);
     queue = run.catch(() => undefined);
     return run;
-  };
-
-  const writeAtomically = async (path: string, data: string | Uint8Array): Promise<void> => {
-    await mkdir(dirname(path), { recursive: true });
-    const temporary = `${path}.${process.pid}.tmp`;
-    await writeFile(temporary, data);
-    await rename(temporary, path);
   };
 
   const readState = async (): Promise<CatalogueState> => {
@@ -287,69 +462,7 @@ export function createPluginCatalogue(deps: PluginCatalogueDeps): PluginCatalogu
       )}\n`,
     );
 
-  /** The kept index, checked again with the key; `null` when there is none or it fails. */
-  const keptIndex = async (): Promise<CatalogueIndex | null> => {
-    if (kept !== undefined) return kept;
-    const key = deps.publicKey;
-    if (key === null) {
-      kept = null;
-      return null;
-    }
-    try {
-      const [bytes, signature] = await Promise.all([
-        readFile(join(dir, INDEX_FILE)),
-        readFile(join(dir, SIGNATURE_FILE), 'utf8'),
-      ]);
-      const check = checkIndex(new Uint8Array(bytes), signature, key);
-      kept = check.ok ? check.index : null;
-    } catch {
-      kept = null;
-    }
-    return kept;
-  };
-
-  /** Reads the index from the catalogue; the kept one is replaced only by a newer good one. */
-  const readRemote = async (
-    key: Uint8Array,
-  ): Promise<{ state: 'ok' | 'offline' | 'refused'; message: string | null }> => {
-    const indexAnswer = await fromCatalogue(indexUrl, CATALOGUE_INDEX_MAX_BYTES);
-    if (!indexAnswer.ok) {
-      return indexAnswer.failure === 'unreachable' || indexAnswer.failure === 'timeout'
-        ? { state: 'offline', message: CATALOGUE_WORDS.offline }
-        : { state: 'refused', message: CATALOGUE_WORDS.refused };
-    }
-    const signatureAnswer = await fromCatalogue(signatureUrl, CATALOGUE_SIGNATURE_MAX_BYTES);
-    if (!signatureAnswer.ok) {
-      return signatureAnswer.failure === 'unreachable' || signatureAnswer.failure === 'timeout'
-        ? { state: 'offline', message: CATALOGUE_WORDS.offline }
-        : { state: 'refused', message: CATALOGUE_WORDS.refused };
-    }
-    let signature: string;
-    try {
-      signature = new TextDecoder('utf-8', { fatal: true }).decode(signatureAnswer.bytes);
-    } catch {
-      return { state: 'refused', message: CATALOGUE_WORDS.refused };
-    }
-    const check = checkIndex(indexAnswer.bytes, signature, key);
-    if (!check.ok) {
-      return {
-        state: 'refused',
-        message:
-          check.reason === 'version' ? CATALOGUE_WORDS.unknownVersion : CATALOGUE_WORDS.refused,
-      };
-    }
-    const before = await keptIndex();
-    const older =
-      before !== null &&
-      before.updated !== null &&
-      (check.index.updated === null || check.index.updated < before.updated);
-    if (older) return { state: 'refused', message: CATALOGUE_WORDS.older };
-    await writeAtomically(join(dir, INDEX_FILE), indexAnswer.bytes);
-    await writeAtomically(join(dir, SIGNATURE_FILE), signature);
-    kept = check.index;
-    pictures.clear();
-    return { state: 'ok', message: null };
-  };
+  const keptIndex = signedIndex.kept;
 
   const due = (state: CatalogueState, refresh: CatalogueRefresh, at: number): boolean => {
     if (refresh === 'never') return false;
@@ -378,7 +491,7 @@ export function createPluginCatalogue(deps: PluginCatalogueDeps): PluginCatalogu
         if (!network) {
           outcome = { state: 'offline', message: CATALOGUE_WORDS.offline };
         } else {
-          outcome = await readRemote(key);
+          outcome = await signedIndex.readRemote(key);
           state.triedAt = at.toISOString();
           if (outcome.state === 'ok') state.checkedAt = at.toISOString();
           await writeState(state);

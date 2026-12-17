@@ -85,6 +85,7 @@ import {
 } from './modpack-bring-in';
 import { publishContract } from './publish-contract';
 import { RECOVERY_NOTICE_PLUGINS_MAX } from './recovery-notice';
+import { templatesContract } from './templates-contract';
 
 export type {
   AiEventPayload,
@@ -1245,7 +1246,7 @@ export const catalogueIndexSchema = z
 const catalogueViewSchema = z
   .object({
     open: z.boolean(),
-    state: z.enum(['not-open', 'ok', 'offline', 'refused', 'not-checked']),
+    state: z.enum(['not-open', 'ok', 'offline', 'refused', 'not-checked', 'updating']),
     message: z.string().max(1000).nullable(),
     lookForUpdates: z.boolean(),
     checkedAt: z.string().max(64).nullable(),
@@ -3218,6 +3219,19 @@ export const ipcContract = {
   [InvokeChannels.historyGitLog]: historyContract.gitLog,
   [InvokeChannels.historyGitRead]: historyContract.gitRead,
   [InvokeChannels.historySetEnabled]: historyContract.setEnabled,
+  [InvokeChannels.templatesList]: templatesContract.list,
+  [InvokeChannels.templatesPicture]: templatesContract.picture,
+  [InvokeChannels.templatesRead]: templatesContract.read,
+  [InvokeChannels.templatesSave]: templatesContract.save,
+  [InvokeChannels.templatesRemove]: templatesContract.remove,
+  [InvokeChannels.templatesSaveAsFile]: templatesContract.saveAsFile,
+  [InvokeChannels.templatesShare]: templatesContract.share,
+  [InvokeChannels.templatesOpenFile]: templatesContract.openFile,
+  [InvokeChannels.templatesOpenedEntries]: templatesContract.openedEntries,
+  [InvokeChannels.templatesKeep]: templatesContract.keep,
+  [InvokeChannels.templatesCatalogue]: templatesContract.catalogue,
+  [InvokeChannels.templatesCataloguePicture]: templatesContract.cataloguePicture,
+  [InvokeChannels.templatesFromCatalogue]: templatesContract.fromCatalogue,
   [InvokeChannels.bedrockExportFacts]: bedrockExportContract.facts,
   [InvokeChannels.bedrockExportPlan]: bedrockExportContract.plan,
   [InvokeChannels.bedrockExportBuild]: bedrockExportContract.build,
