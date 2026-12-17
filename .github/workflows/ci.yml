@@ -2189,10 +2189,10 @@ jobs:
         with:
           name: engine-mod-neoforge-logs-mc${{ matrix.mc }}
           path: |
-            engine-mod/neoforge/build/run/gametest/logs
-            engine-mod/neoforge/build/run/gametest/crash-reports
+            engine-mod/neoforge/build/run/gametest-${{ matrix.mc }}/logs
+            engine-mod/neoforge/build/run/gametest-${{ matrix.mc }}/crash-reports
             engine-mod/neoforge/build/run/clientStart/logs
             engine-mod/neoforge/build/run/clientStart/crash-reports
-            engine-mod/parity/neoforge/build/run/parity/logs
-            engine-mod/parity/neoforge/build/run/parity/crash-reports
+            engine-mod/parity/neoforge/build/run/parity-${{ matrix.mc }}/logs
+            engine-mod/parity/neoforge/build/run/parity-${{ matrix.mc }}/crash-reports
           if-no-files-found: ignore
