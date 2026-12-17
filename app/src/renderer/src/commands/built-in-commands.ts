@@ -500,7 +500,7 @@ export const BUILT_IN_COMMANDS: Readonly<
     title: 'Rename element…',
     shortcut: 'F2',
     sentence: 'Give the selected thing a new name and id, and update what uses it.',
-    words: ['rename', 'change name', 'change id', 'refactor'],
+    words: ['rename', 'change name', 'change id', 'refactor', 'rename with references'],
   },
   goToDefinition: {
     title: 'Go to definition of the focused reference',

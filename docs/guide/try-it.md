@@ -239,6 +239,10 @@ A Rules command trigger runs its own event first, then says the event it calls, 
 
 **The game's own commands and your functions.** The chat box also runs these of the game's own commands: `clear`, `clone`, `data`, `dialog`, `effect`, `execute`, `fill`, `function`, `give`, `kill`, `particle`, `playsound`, `return`, `say`, `schedule`, `scoreboard`, `setblock`, `summon`, `tag`, `teleport`, `tellraw`, `time`, `title` and `tp`. Any other command, or a form of one Try it does not know, is said in **What happened** as "Only in Minecraft". `/function` runs your project's functions, macro lines included. Your functions in `#minecraft:load` run when the area starts, after an edit and after **Clear the area**; those in `#minecraft:tick` run every tick, and `schedule` works. At most 10,000 commands run in one tick: a function that goes past that stops with a line. To see which lines of a function run here, or to run one from its editor with **Run in Try it**, see [Live views of your data: Functions](live-views.md#functions). To see how much work your functions give the game, [Will it slow the game?](performance.md) runs them in Try it's engine for ten seconds and counts it.
 
+### Stored data and scores in What happened
+
+A change to stored data (`data merge`, `data modify` or `data remove` on storage) shows in **What happened** as "Changed this mod's stored data." and a changed score (`scoreboard players set`, `add`, `remove` or `operation`) as "Changed a score."; the row's **More options** shows the game's own answer ("In the game's words: …") and the id it names ("Its id: …"). The chat box keeps the game's own answer.
+
 ## Particles
 
 A block's **Ambient particles** play near it (within 32 blocks of you), and your own particles look as in the Particle Studio. Minecraft's particles are small dots (dust in its colour). Particles pass through blocks. At most 500 are shown at once. A portal block placed from the hotbar is a plain block with its picture and particles; light its frame to make a portal that takes you somewhere ([Portals](#portals)).

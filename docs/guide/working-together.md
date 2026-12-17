@@ -14,7 +14,7 @@ The panel **Working together** opens. It stays alive while you work together: cl
 
 The host shares the mod:
 
-1. Open the mod, then **Work together…**. Type **Your name**, the name the others see beside your changes (Settings, **Working together** keeps it).
+1. Open the mod, then **Work together…**. Type **Your name**, the name the others see beside your changes (Settings, **Working together** keeps it). The first time, it is filled in with your computer's user name; change it if you like. Nothing is saved until you change it.
 2. Press **Invite someone**. An **invite code** appears, a line of about 300 letters and digits. Press **Copy** and send it to your friend however you already talk. An invite code works once and for 30 minutes.
 3. Your friend sends back an **answer code**. Paste it into **Their answer code** and press **Connect**.
 4. "Connecting…", then "Ann wants to join with these words:" and three words. Check them with your friend (below), then press **Let them in** with **Can change things** or **Can only look**, or **No**.
@@ -25,11 +25,11 @@ To let more friends in, press **Invite someone** again: each friend gets their o
 
 The guest joins:
 
-1. **File**, **Join a mod…**. Type **Your name**.
+1. **File**, **Join a mod…**. Type **Your name** (filled in with your computer's user name the first time).
 2. **Paste the invite code** your friend sent you, then press **Make my answer code**.
 3. Under **Your answer code**, press **Copy** and send it back: "Send this answer code back to Ann."
 4. Once the two computers have connected, three words appear: "Check that Ann sees these words too, then wait to be let in:".
-5. When Ann lets you in, "Bringing Ann's mod to this computer…" and then the mod opens as Ann has it now. A second join of the same mod is quicker: pictures and sounds you already hold are not sent again.
+5. When Ann lets you in, "Bringing Ann's mod to this computer…" and then the mod opens as Ann has it now, with everyone already here shown at once: who has what open, and the text they are writing. A second join of the same mod is quicker: pictures and sounds you already hold are not sent again.
 
 Your copy is kept in a folder of MCSuperMods' own while you are joined and is deleted when you leave, unless you keep a copy (below). It never appears in your Recent mods.
 
@@ -69,7 +69,7 @@ Undo is each person's own: it takes back your last change, not someone else's. I
 
 ## Keep a copy
 
-When the host stops sharing or the link to the host is lost, a guest sees "Ann has stopped sharing" with **Keep a copy…** and **Close**. **Keep a copy…** saves the copy as a new mod of your own, in a folder you choose, with Ann credited in Pack settings' **Credit**; it opens as your mod. **Close** leaves nothing on your computer. The host's **Send them out** and a guest's **Leave** end the same way.
+When the host stops sharing or the link to the host is lost, a guest sees "Ann has stopped sharing" with **Keep a copy…** and **Close**. **Keep a copy…** saves the copy as a new mod of your own, in a folder you choose, with Ann credited in Pack settings' **Credit** as the mod shared with you (its name, Ann's shown name, when you kept it, and the mod's licence and version); Publish's licence check and the licence lines read it as they read a mod you brought in. It opens as your mod. **Close** leaves nothing on your computer. The host's **Send them out** and a guest's **Leave** end the same way.
 
 ## What stays each person's own
 

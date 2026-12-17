@@ -240,3 +240,37 @@ MSM now draws 100 of its 101 picture slots with the core. What is left, and what
 - **Asked:** a `gui` kind (or panel, frame and bar materials) taking a size, the slot and bar places and a theme colour, drawing the panel, frames and bar outlines in the core's style, and the full bars in a fill colour; golden cases for a chest-like and a furnace-like screen.
 - **MSM side:** `screenBackgroundPng(spec)`, `progressArrowPng()` and `fuelFlamePng()` would call the core with the same spec; the Screen Studio's **Draw** would then offer it.
 - **Status:** open.
+
+## From the UI polish batch (ADR 0143 F13, B1053; recorded at B1506, 2026-12-17)
+
+Five cards of the Creator, New project and Home's gallery have no picture of what they make that the core can draw, so their looks (`app/src/renderer/src/showcase/flow-clips.ts`) borrow another item in an unusual colour to stay distinct from every other card (`app/test/components/ui/card-pictures-unique.test.ts`). Each asks for an item picture of the thing itself.
+
+### U30 An ore that does something
+
+- **What:** the **An ore with scripts** card (`scripted_ore`) shows a `gem` in pink (`#da5f8b`), since a plain ore block would match the **An ore of your own** card's.
+- **Asked:** an ore block with a visible mark of its own (a glint, a rune or a crack of light) in an accent colour, so two ores of one rock can be told apart.
+- **Status:** open.
+
+### U31 A pet
+
+- **What:** the **A pet** card (`pet`) shows `wolf_armor` in violet (`#b96bcb`); the core has no collar, bowl or tame-animal mark.
+- **Asked:** a collar or a pet's tag item, tinted by a colour.
+- **Status:** open.
+
+### U32 Lights
+
+- **What:** the **Lights** card (`lights`) shows a `particle_orb` in teal (`#52d7c1`), since a torch or lantern of one colour is too close to other cards' blocks at card size.
+- **Asked:** a lantern item and a candle item tinted by a light colour, with a bright core.
+- **Status:** open.
+
+### U33 A farm animal
+
+- **What:** the **A farm animal** card (`farm-animal`) shows `seeds` in green (`#7ac040`); the core draws no animal produce beside the mob skins.
+- **Asked:** produce items (wool, a hide, an egg, a bucket of milk) tinted by a colour.
+- **Status:** open.
+
+### U34 The arena game
+
+- **What:** the **Arena game** card (`arena-game`) shows `leggings` in pink (`#fd9cba`); the core has no game or arena mark.
+- **Asked:** a banner or a crossed-swords badge in two colours, for games and arenas.
+- **Status:** open.

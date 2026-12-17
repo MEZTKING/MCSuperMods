@@ -50,6 +50,19 @@ A starter that 1.21.11 cannot make says "“<starter>” cannot be made for Mine
 | Brewing recipes as data | A potion is in the mod, but no brewing stand makes it: "This potion cannot be brewed on Minecraft 1.21.11, an older version that brews only its own potions: it is in the mod, but no brewing stand makes it." |
 | Newer kinds of files | Dispense behaviours, trade sets, the sets of cat, pig, cow and chicken sounds, world clocks, pot patterns made as data, block transformers, sulfur cubes, number providers made as data, and block state providers and surface rules as files of their own are new in a later version. Each says "Minecraft 1.21.11 has no <what>: they are new in a later version, so this one is left out of the mod. Move your mod to a newer Minecraft with File, Move to another Minecraft version… to use it.", and its Studio says "Minecraft 1.21.11 does not have this: it is new in a later version, so it has no settings here and is left out of the mod." |
 
+**Measured only on the newer versions.** Some of what MCSuperMods knows about 26.3 and 26.4 was measured in the game itself, and has not been measured on 1.21.11 yet. Your mod still works there; only these checks and helps are missing:
+
+- **Key names for key binds.** Your key binds work, but MCSuperMods has not read 1.21.11's key names, so it does not check that a key is one the game knows or one Minecraft already uses, and Try it does not name the keys.
+- **Putting a building in a world.** **Put it in my world** needs facts measured on a 26.x game (above).
+- **Game rules' values on a new world.** Try it and [Will it slow the game?](performance.md) do not know each game rule's starting value, so the game's limits on commands and changed blocks are not counted there.
+- **Convert a world to 1.21.11.** [Convert a world](convert-a-world.md) makes a 1.21.11 world only as one of the older Java versions under **More options**, through the converter, so mobs are left behind; a mod on 1.21.11 cannot be the version a world is made for.
+- **The client side's limits.** Screens of your own, block displays, held items and particle emitters are made, but not checked against the limits measured in a 26.x game (such as how many items a display shows), and Try it draws them without those limits.
+- **Compost chances.** An item's compost chance is left out on 1.21.11, with the warning below: composting is the game's code there, not data.
+- **Stem and plant soils.** 1.21.11 has no block tags for the soils stems and plants grow on (a soil is the game's code), so a plant of yours that grows like bamboo, cave vines, dripleaf or a stem does not join them, and a cocoa-like pod grows on jungle logs.
+- **Minecraft's own trade sets.** 1.21.11 has no trade sets at all, so a trader's levels are left out with its trades (the table above).
+
+Move your mod to 26.3 or 26.4 for any of these.
+
 A setting inside a file that 1.21.11 does not know is left out of that file with a warning, and the rest of the file comes: "<setting> is not on this older version of Minecraft (1.21.11), so it is left out." A part that cannot be written the 1.21.11 way at all is left out of the mod with an error: "<part> is not on this older version of Minecraft (1.21.11), so this part cannot come and is left out of the mod." Both are in Things to fix with **Show me**.
 
 ## Down to 1.21.11 and back up
@@ -59,6 +72,10 @@ A setting inside a file that 1.21.11 does not know is left out of that file with
 ### What cannot come
 
 **Cannot come** never deletes anything: the part stays in your mod as it was, and only the files written for 1.21.11 leave it out. **Move my mod** moves it as one step, and **Undo** (Ctrl+Z) moves it back.
+
+### An older version of your mod
+
+To keep your mod on 26.4 and also give players on 1.21.11 an older version of it, save a point first (**Save a point…**, [Project history](project-history.md)), take the mod down to 1.21.11 as above, export it, then press **Undo** to bring it back up. Or copy the mod's folder and take the copy down, so each version stays a mod of its own. To go back to an earlier state of your mod on the same Minecraft, use [History](project-history.md) instead.
 
 ### Back up to 26.x
 

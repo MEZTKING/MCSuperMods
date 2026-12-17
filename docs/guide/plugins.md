@@ -61,6 +61,10 @@ Choose **Add it** to add the plugin, or **Not now**. The plugin is on at once, f
 
 A card also says when the plugin tried to do something it may not do ("It tried once to do something it may not do. It was stopped."), and may show **Its settings** (the plugin's own Settings page), **On Home** (cards of its Home row that were left out) and **For the AI helper** (skills left out, with the reason).
 
+### A plugin's Settings pages
+
+A running plugin's Settings pages are also listed by their own names in Settings' list of pages, right after **Plugins**, each with "From the plugin <name>." under its heading; a name another page already has gets the plugin's name in brackets, and a page MCSuperMods refused is not listed (its card says why).
+
 ## Turn plugins off
 
 - **On** on a card turns that plugin on or off for every mod. A change takes effect at once.

@@ -25340,3 +25340,23 @@ Next
 
 **Next**
 - The in-game look of see-through project blocks on a 1.21.11 client (HANDOFF item 65); NeoForge 1.21.11's layers through `BlockLayerPick`; the runtime GameTests' value check.
+
+## 2026-12-17 — executor — B1506: Guide, search words and changelog
+
+**What**
+- Guide lines for each change a user sees in the polish batch: `bedrock-projects.md` (the reserved namespace refused in New project and Pack settings, the move refused for a version without Bedrock facts, the Add dialog's preselection, Play and Reload in a Bedrock-only mod, a Java export's Bedrock only line), `working-together.md` (a new guest sees everyone at once, the name from the computer, Keep a copy's credit as a shared mod), `templates.md` (Get more's "On Bedrock, <n> of its <m> things are left out."), `getting-started.md` (new section **What a rename changes**: dotted keys, model picture ids, a mob's model and animation set, "Ids inside scripts and NBT text were not changed: …"), `try-it.md` (new section **Stored data and scores in What happened**), `game-studio.md` (sentences from the library entry, the longer one on pointing, "A game type that is not made yet."), `plugins.md` (new section **A plugin's Settings pages**, "From the plugin <name>."), `more-options.md` (new section **Long lists and the keyboard**; **Where is it?** for Both), `creator.md` (example stills, the Weapon flow's sword), `neoforge.md` (villager looks by biome now on NeoForge, B1493).
+- `older-versions.md` (ADR 0158 F5, F9): **Measured only on the newer versions** in What Minecraft 1.21.11 has not got (key names, putting a building in a world, game rules' values, Convert a world to 1.21.11, the client side's limits, compost chances, stem and plant soils, trade sets); new section **An older version of your mod**.
+- Search: `rename with references` in Rename element…'s words (`commands/built-in-commands.ts`); ten golden queries and "older version of my mod" moved from History to the older versions page (History in its top three), each with its reason. First rates on every configuration up: 26.4 and 26.3 99.0 to 99.2 % and 98.9 to 99.1 %, 1.21.11 97.9 to 98.1 % and 98.0 to 98.1 %; no class lower.
+- `CHANGELOG.md` `[Unreleased]`: the polish batch.
+- `docs/reference/blockloom-upstream.md`: U30 to U34, ADR 0143 F13's five cards.
+- The AI prompt: no sentence it reads moved, so unchanged (0 characters); its truth tests green.
+- Sizes from an empty `app/out` on the same base (the one word reverted for the before build): first paint 5,121,646 to 5,121,671 (+25, share 800); renderer 22,405,211 to 22,405,236 (+25, share 2 KB); main unchanged; `app.asar` 34,593,818 after (`dist:dir`; +25 by the renderer). The guide is not in `app.asar` or the renderer.
+- Tests: `app/test/search/` (22 files with the golden suite), `test/main/guide.test.ts`, `GuideDialog`, `settings-catalogue`, `main-menu` (24 files, 209 tests); the AI prompt's truth tests (21 files, 197); the guide's links and anchors in the touched pages checked by a script; `pnpm lint` and `pnpm typecheck` green.
+
+**Decisions**
+- The F9 list is a paragraph inside What Minecraft 1.21.11 has not got rather than a section of its own: as a section it took "not on this older version" from that section.
+- The version picker's own list (`wizard-model.ts` `NOT_YET_THINGS`) is not in this brief's files and was left as it is; D12's "and there" is for the close.
+
+**Next**
+- B1505: no spec words moved (one search word, guide text only).
+- The close: whether the picker names F9's gaps too; "changed a score" finds Compare with a point first (no golden query).

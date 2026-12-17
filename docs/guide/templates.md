@@ -84,7 +84,7 @@ The catalogue lists what other people shared. Its templates and plugins are chec
 
 Each template has a card: its picture, title and sentence, **What it adds**, **Works on** ("Java" or "Java and Bedrock", and the Minecraft versions it was checked on), **Needs** (plugins, each with **Get it**, which opens that plugin's page on the **Plugins** tab), who made it and when, the licence in words, and "Has scripts" when it has them. **Find a template** filters the cards; **Order** is **Newest first** or **By name**. There are no download counts or ratings: the catalogue keeps none and MCSuperMods sends nothing back.
 
-**Works on** says "Java and Bedrock" when [Export for Bedrock](export-for-bedrock.md) takes every thing of the template to Bedrock, and "Java" otherwise. When you save a template of your own that Bedrock takes only in part, the dialog also says how much, for example "On Bedrock, 3 of its 12 things are left out."
+**Works on** says "Java and Bedrock" when [Export for Bedrock](export-for-bedrock.md) takes every thing of the template to Bedrock, and "Java" otherwise. When you save a template of your own that Bedrock takes only in part, the dialog also says how much, for example "On Bedrock, 3 of its 12 things are left out." A card and a template's page in the catalogue say the same where the catalogue counted it ("On Bedrock, <n> of its <m> things are left out."); a template with nothing left out, or not counted, says nothing more.
 
 ### A template's page
 

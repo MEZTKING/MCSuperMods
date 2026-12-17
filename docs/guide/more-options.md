@@ -71,6 +71,10 @@ Inside **More options** and in **Every setting** the fields keep the names Minec
 - **Things to fix** at the bottom lists problems in plain words; the **Problems** tab on the right lists the same, and its **Show ids and files** adds each one's id, file and place. The status bar, Things to fix and the Problems tab show one count of things to fix (errors and warnings), with tips counted apart.
 - **Skip to the editor**, the first stop when you press Tab, jumps past the list to the editor. The list itself is one Tab stop: the arrow keys, Home and End move along it.
 
+### Long lists and the keyboard
+
+Long lists of like parts inside a Studio are one Tab stop, as the list on the left is: the Game Studio's shops (and what each shop sells), generators and team bases, and the Mob Studio's animations and its parts from **Sounds** to **Boss bar**. The arrow keys, Home and End move between the rows; **Enter** or **F2** opens a row so Tab reaches its fields and buttons, **Escape** comes back to the row, and Tab leaves the list. A screen reader says "Enter to change it, Escape to come back, the arrow keys for the others."
+
 ## Home
 
 The toolbar is one row: **Home**, **Undo**, **Redo**, **Save**, **Try it**, **Play** and its menu, **Share my mod**, the search field, **AI helper**, **Help** and **More**. With no thing open, the middle of the window is Home.
@@ -234,7 +238,7 @@ If a mistake stops the mod from being built, **Play** and **Share my mod** send 
 
 ## Share my mod
 
-**Share my mod** builds the mod jar with the usual settings and saves it where you choose: the Fabric jar, or for a mod made for NeoForge the NeoForge jar, and for a mod made for Both one of each ([NeoForge mods](neoforge.md#export-as-a-mod)). It then says: "Your mod is saved. Give the file to friends: they put it in their mods folder." For Both it says: "Your mod is saved as two files. Give the files to friends: one for Fabric, one for NeoForge. They put the one for their mod loader in their mods folder." **Where is it?** shows the file in its folder; for Both it opens the folder with the Fabric file selected, and the NeoForge file's folder too when you saved it somewhere else. For the Fabric jar, friends need Fabric Loader and Fabric's mod library (Fabric API), like for any Fabric mod; the jar carries MCSuperMods' small runtime, so nothing else is needed. The NeoForge jar needs NeoForge only. (The same file is **Export as a mod…** under **More → Export** on the toolbar; see [Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar).)
+**Share my mod** builds the mod jar with the usual settings and saves it where you choose: the Fabric jar, or for a mod made for NeoForge the NeoForge jar, and for a mod made for Both one of each ([NeoForge mods](neoforge.md#export-as-a-mod)). It then says: "Your mod is saved. Give the file to friends: they put it in their mods folder." For Both it says: "Your mod is saved as two files. Give the files to friends: one for Fabric, one for NeoForge. They put the one for their mod loader in their mods folder." **Where is it?** shows the file in its folder; for Both it opens the one folder that holds both files, or, when you saved them in two folders, shows each file in its own. For the Fabric jar, friends need Fabric Loader and Fabric's mod library (Fabric API), like for any Fabric mod; the jar carries MCSuperMods' small runtime, so nothing else is needed. The NeoForge jar needs NeoForge only. (The same file is **Export as a mod…** under **More → Export** on the toolbar; see [Blocks and items](blocks-and-items.md#export-a-fabric-mod-jar).)
 
 The line after an export, an install or a test says what was done without the file's path, for example "Exported the Fabric mod jar to the place you chose. Put it in the mods folder with Fabric's mod library." Where a file was written it has **Show in folder**, which opens the folder with the file.
 

@@ -101,8 +101,9 @@ MCSuperMods' runtime runs every one of its checks in the game on NeoForge server
 
 Known differences on NeoForge today:
 
-- a boss bar a script shows does not move to a player who respawns;
-- villagers of a biome do not yet take a villager look of your own given to that biome.
+- a boss bar a script shows does not move to a player who respawns.
+
+Villagers of a biome take a villager look of your own given to that biome on NeoForge as on Fabric: the NeoForge file writes it in NeoForge's own list of villager looks by biome.
 
 ## Forge and Quilt
 

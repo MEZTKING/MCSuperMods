@@ -14,7 +14,7 @@ Open or create a project first (a blank one from **More → New mod…** on the 
 - "Create with the Creator…" in the command palette (Ctrl+Shift+P);
 - **or Create something with the Creator** in the empty editor area, or in the **New project** dialog while a project is open.
 
-The dialog (title **Create**) lists the flows under the headings **Gear**, **Blocks**, **Food**, **Mobs**, **Magic**, **Scripts**, **Worlds** and **Games and maps**. A flow the project's Minecraft version cannot make is listed under **Not available** with the reason. Pick a flow to open its form (the title becomes **Create: <flow>**); **Back to the flows** returns to the list.
+The dialog (title **Create**) lists the flows under the headings **Gear**, **Blocks**, **Food**, **Mobs**, **Magic**, **Scripts**, **Worlds** and **Games and maps**. A flow the project's Minecraft version cannot make is listed under **Not available** with the reason. Each flow's card shows a picture of what it makes: a still of the flow's example where the example has pictures of its own, as on Home's gallery and in **New project**, or else a picture drawn in the flow's look (the Weapon flow's is a sword). Pick a flow to open its form (the title becomes **Create: <flow>**); **Back to the flows** returns to the list.
 
 When the project has more than one namespace, choose where the new content goes in **Namespace**.
 

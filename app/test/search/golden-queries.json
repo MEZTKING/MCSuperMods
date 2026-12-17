@@ -4982,9 +4982,10 @@
       "q": "older version of my mod",
       "class": "plain",
       "mode": "very-easy",
-      "expect": "command:history",
-      "same": ["guide:project-history#project-history"],
-      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod."
+      "expect": "guide:older-versions#an-older-version-of-your-mod",
+      "same": ["command:upgradeTarget"],
+      "top3": ["command:history"],
+      "reason": "B1283 (ADR 0153 D12, Project history): the palette's History, Save a point… and Compare with a point…, Settings > History and the guide page are found by the words people use for going back to an earlier state of their mod. B1506 (ADR 0163 D12, ADR 0158 F5): \"older version of my mod\" finds the older versions page or the version move first; the page's section An older version of your mod says how to make one for 1.21.11 and points to History for an earlier state, which stays in the top three."
     },
     {
       "q": "roll back my mod",
@@ -5582,6 +5583,80 @@
       "expect": "setting:together-relay",
       "same": ["guide:working-together#a-relay-of-your-own"],
       "reason": "B1484 (ADR 0162 D12, Working together): the palette's Work together…, Join a mod…, Who is here and Stop sharing, Settings > Working together and the guide page are found by the words players use for making a mod with friends."
+    },
+    {
+      "q": "older version of my mod for 1.21.11",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:older-versions#an-older-version-of-your-mod",
+      "same": ["command:upgradeTarget"],
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "not measured on 1.21.11",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:older-versions#what-minecraft-1-21-11-has-not-got",
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "rename with references",
+      "class": "command",
+      "mode": "easy",
+      "expect": "command:renameElement",
+      "same": ["guide:getting-started#what-a-rename-changes"],
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "rename language keys",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:getting-started#what-a-rename-changes",
+      "same": ["command:renameElement"],
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "changed this mod's stored data",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:try-it#stored-data-and-scores-in-what-happened",
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "plugin settings page",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "guide:plugins#a-plugin-s-settings-pages",
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "tab stops in long lists",
+      "class": "how-to",
+      "mode": "easy",
+      "expect": "guide:more-options#long-lists-and-the-keyboard",
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "keyboard long list",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:more-options#long-lists-and-the-keyboard",
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "bedrock only not in this export",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "guide:bedrock-projects#bedrock-only",
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
+    },
+    {
+      "q": "cannot move bedrock mod to this version",
+      "class": "plain",
+      "mode": "easy",
+      "expect": "command:upgradeTarget",
+      "same": ["guide:bedrock-projects#change-it-later"],
+      "reason": "B1506 (ADR 0163 D12): the polish batch's changes a user sees are found by the words people use for them: the older versions page's section on an older version of a mod and what is not measured on 1.21.11 (ADR 0158 F5, F9), Rename with references (B1504), What happened's stored data and score lines (B1498), a plugin's Settings pages in Settings' list (B1499), long lists as one Tab stop (B1501), the Bedrock only line of a Java export (B1495) and the move a Bedrock mod is refused (B1496)."
     }
   ]
 }

@@ -6,7 +6,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.43.
+A polish batch: loose ends of the last releases tied up, a faster start, and nothing new to learn.
+
+### Added
+
+- **Rename element…** (F2) now also changes a model's picture ids, language keys written with the id (such as `block.my_mod.ruby`) and a mob's model and animation set, in the same step. Ids inside a script's text or NBT text are not changed, and MCSuperMods names those places after the rename: "Ids inside scripts and NBT text were not changed: …".
+- **Settings** lists each running plugin's own Settings pages by name, right after **Plugins**, with "From the plugin <name>." under the heading.
+- **Get more**'s template cards and pages say how much of a template Bedrock leaves out, where the catalogue counted it: "On Bedrock, 3 of its 12 things are left out."
+- Long lists inside the Game Studio (shops, what each shop sells, generators, team bases) and the Mob Studio (animations, and its parts from **Sounds** to **Boss bar**) are one Tab stop each: the arrow keys move along them, **Enter** or **F2** opens a row and **Escape** comes back.
+- **Working together**: a friend who joins sees everyone already there at once, with what they have open and the text they are writing. **Your name** starts as your computer's user name until you change it. **Keep a copy…** credits the mod as one shared with you, and the licence lines and Publish read that credit.
+
+### Changed
+
+- **Mods made for Bedrock**: New project and Pack settings refuse a short name that is Minecraft's own ("“minecraft” is Minecraft's own; pick another short name."); **Move to another Minecraft version…** refuses a version that cannot make Bedrock add-ons ("This version cannot make Bedrock add-ons, so a mod for Bedrock cannot move to it. Make it a Java mod first."); the Add dialog starts on a template that goes to Bedrock; in a mod made for Bedrock alone, **Play** and **Reload** go to **Test in Bedrock**.
+- A Java export of a mod made for both names what it leaves for Bedrock in one line of its report: "Bedrock only, so not in this export (Export for Bedrock takes them): …", kept Bedrock files included, rather than calling them skipped.
+- **Try it**'s **What happened** says "Changed this mod's stored data." and "Changed a score." for those commands, with the game's own words and the id under the row's **More options**.
+- Each game type's sentence comes from one place, so **Pick a game type**, the Game Studio's heading and Home's gallery say the same; point at a card's sentence for the longer description.
+- **New project** and **the Creator** show a still of a flow's example, as Home does; the Weapon flow's own picture is a sword.
+- **Share my mod**'s **Where is it?** for a mod made for both loaders opens the one folder that holds both files.
+- NeoForge mods give villagers of a biome your own villager look for that biome, as Fabric mods do.
+- Smaller fixes on screen: section headings in the world generation Studios, the Function editor filling the Studio's height, help lines' size and long template names.
+- **The guide**: Older versions of Minecraft names what MCSuperMods has not measured on 1.21.11 (key names, game rules' values, the client side's limits, compost chances, plant soils and more) and says how to make an older version of your mod; lines for each change above.
+
+### Fixed
+
+- The app's first window draws a little sooner: more of the data it reads at the start is packed.
+- **Convert a world** and the Bedrock world lists use one rule for whether a Bedrock world is open.
 
 ## [1.5.43] - 2026-12-17
 

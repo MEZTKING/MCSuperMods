@@ -21,18 +21,20 @@ Choose **Bedrock** for an add-on, and **Both** when your mod should be a Java mo
 
 Bedrock and Both offer only the Minecraft versions that can make Bedrock add-ons (26.4 and 26.3; not the older 1.21.11), and the version picker says the Bedrock version first: "For Bedrock 26.60, made with Minecraft Java 26.4". On a version that cannot make add-ons, Test in Bedrock says "This version of Minecraft cannot make Bedrock add-ons yet."
 
-Keep your mod's namespace to Bedrock's rule (lower case letters, digits and `_`, and not `minecraft`), so nothing is renamed when you export; Things to fix names a namespace that breaks it. Home's card of the mod says "Made for Bedrock, with Minecraft Java 26.4" or "Made for Java and Bedrock, with Minecraft 26.4".
+Keep your mod's namespace to Bedrock's rule (lower case letters, digits and `_`, and not `minecraft`), so nothing is renamed when you export; Things to fix names a namespace that breaks it. New project refuses a Bedrock or Both mod whose short name is one of Minecraft's own: "“minecraft” is Minecraft's own; pick another short name." Home's card of the mod says "Made for Bedrock, with Minecraft Java 26.4" or "Made for Java and Bedrock, with Minecraft 26.4".
 
 ### Change it later
 
-**Pack settings**, under **Made for**, has the same question. Turning a Java mod into a Bedrock one first lists what Bedrock will leave out ("Before your mod is made for Bedrock, this is what Bedrock will leave out:"), with **Make it for Bedrock** (or **Make it for both**) and **Keep it for Java**. "Nothing in your mod changes; this only says which Minecraft it is for." Going back to Java, or between Bedrock and Both, applies at once, and **Undo** (Ctrl+Z) puts it back.
+**Pack settings**, under **Made for**, has the same question. Turning a Java mod into a Bedrock one first lists what Bedrock will leave out ("Before your mod is made for Bedrock, this is what Bedrock will leave out:"), with **Make it for Bedrock** (or **Make it for both**) and **Keep it for Java**. "Nothing in your mod changes; this only says which Minecraft it is for." Going back to Java, or between Bedrock and Both, applies at once, and **Undo** (Ctrl+Z) puts it back. If the mod's namespace is Minecraft's own, the list says so in the same words and **Make it for Bedrock** cannot be pressed until you change it.
+
+**Move to another Minecraft version…** moves a Bedrock or Both mod only to a version that makes Bedrock add-ons. Any other version is refused before the move is tried: "This version cannot make Bedrock add-ons, so a mod for Bedrock cannot move to it. Make it a Java mod first." (with **Which Minecraft is it for?** in Pack settings).
 
 ## Works on Bedrock
 
 In a mod made for Bedrock or both, MCSuperMods marks what goes before you add it:
 
 - **New project** lists the starters marked **Works on Bedrock** first: those whose add-on leaves nothing out. The others follow, still there for the Java side.
-- **The Add dialog** marks each template **Goes to Bedrock**, **Goes with changes** (the changes in its tooltip) or **Java only**, with the reason. Templates that are Java only sit in a last group, **Java only**, and can still be added: for a mod made for both, or a Java part kept for later.
+- **The Add dialog** marks each template **Goes to Bedrock**, **Goes with changes** (the changes in its tooltip) or **Java only**, with the reason. Templates that are Java only sit in a last group, **Java only**, and can still be added: for a mod made for both, or a Java part kept for later. The dialog opens on the first template that goes to Bedrock, unless you have already chosen one.
 - **The Creator** shows the flows whose result goes to Bedrock with nothing left out in their groups, and the rest under **Java only**: "Bedrock leaves these out. You can still make them for the Java edition." Each card says why: "Bedrock add-ons have nothing like it." or "Bedrock leaves out some of what it makes."
 
 The marks come from exporting every starter and example with the real exporter, so they cannot drift from what the add-on holds.
@@ -84,6 +86,8 @@ They are kept beside the thing as **Bedrock only settings**, renamed with it and
 
 You can also add **Bedrock only settings** from the Add dialog (category **Bedrock**) and choose what they add to.
 
+A Java export (**Export as a mod…**, the data and resource packs) leaves them out and says so in its report, in one line with your Bedrock files and the Bedrock files kept from a pack you brought in, for example: "Bedrock only, so not in this export (Export for Bedrock takes them): 1 Bedrock only setting (…), 1 Bedrock file of your own (…), 1 kept Bedrock file."
+
 ## Bedrock files of your own
 
 Add **A Bedrock file of your own** for any add-on file MCSuperMods has no Studio for. It is in the Add dialog (category **Bedrock**), for trades, feature rules, animation controllers, cameras and the rest, and has **Which pack** (**Behaviour pack** or **Resource pack**), **Its place in the pack** and **Its text**. It goes into your add-on exactly as you write it, and Java ignores it. The On Bedrock tab shows its text, and draws a block or item file.
@@ -98,7 +102,7 @@ The export checks each one as it checks its own files:
 
 ## Test in Bedrock
 
-On Windows, a mod made for Bedrock has **Test in Bedrock** in the toolbar. It stands where a Java mod has **Play**, with **Export for Bedrock…** before it. In a mod made for both, **Play** stays for Java and **Test in Bedrock** is beside it; F5 and **Reload** in the game commands still go to Java.
+On Windows, a mod made for Bedrock has **Test in Bedrock** in the toolbar. It stands where a Java mod has **Play**, with **Export for Bedrock…** before it. In a mod made for Bedrock alone, **Play** (File, F5 and the palette) and **Reload** go to Test in Bedrock and its Reload; where Test in Bedrock is not there they say "Your mod is made for Bedrock, and Test in Bedrock is not available here." In a mod made for both, **Play** stays for Java and **Test in Bedrock** is beside it; F5 and **Reload** in the game commands still go to Java.
 
 **Test in Bedrock** puts your mod's two packs into Bedrock's **development pack** folders and opens Minecraft Bedrock: "Your mod’s packs are in Bedrock’s development folders, and Minecraft Bedrock is opening." Bedrock reads development packs each time a world is opened, without a new version number, so you can test again and again.
 
@@ -120,7 +124,7 @@ Or close Bedrock and use **Put it in a Bedrock world…** (Test in Bedrock's men
 
 ### On a Mac or Linux
 
-On a Mac or Linux the toolbar has **Export for Bedrock…** in place of Test in Bedrock. Bedrock's development folders are on Windows only, so it says: "Test in Bedrock works on Windows. Export for Bedrock… makes an add-on that opens on any device where Bedrock can import it." See [Putting it in Bedrock](export-for-bedrock.md#putting-it-in-bedrock) for phones, consoles and servers.
+On a Mac or Linux the toolbar has **Export for Bedrock…** in place of Test in Bedrock. Bedrock's development folders are on Windows only, so it (and **Play** in a mod made for Bedrock alone) says: "Test in Bedrock works on Windows. Export for Bedrock… makes an add-on that opens on any device where Bedrock can import it." See [Putting it in Bedrock](export-for-bedrock.md#putting-it-in-bedrock) for phones, consoles and servers.
 
 ## Bring in a Bedrock pack
 
