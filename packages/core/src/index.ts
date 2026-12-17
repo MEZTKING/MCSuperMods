@@ -13,7 +13,9 @@ export type {
   CommandStackOptions,
   ProjectCommand,
   RemoteChangeOptions,
+  StepRecipe,
   StoredStep,
+  StoredSteps,
 } from './commands/command-stack';
 export { CommandStack } from './commands/command-stack';
 export type { EditOptions, SpacesOptions } from './commands/commands';

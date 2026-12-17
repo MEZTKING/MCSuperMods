@@ -69,6 +69,11 @@ export interface CommandEvent {
   label?: string;
   /** Who made a remote change, as given to {@link CommandStack.applyRemote}; opaque to the stack. */
   author?: string;
+  /**
+   * The undo step executed into, undone or redone ({@link StoredStep.id}); the same id when an
+   * edit coalesces into the step. Absent for `reset` and `remote`.
+   */
+  step?: number;
   /** The new state. */
   state: Project;
   /** The RFC 6902 patch that turned the previous state into `state`; empty for `reset`. */
@@ -83,8 +88,10 @@ export interface CommandEvent {
   effects: readonly CommandEffect[];
 }
 
-/** A stored undo step as {@link RemoteChangeOptions.touches} sees it. */
+/** A stored undo step, as {@link CommandStack.steps} and {@link RemoteChangeOptions.touches} see it. */
 export interface StoredStep {
+  /** The step's id: given when the step is made, unchanged while edits coalesce into it. */
+  readonly id: number;
   /** The step's label. */
   readonly label: string;
   /** The RFC 6902 patch that redoes the step. */
@@ -102,27 +109,31 @@ export interface RemoteChangeOptions {
   /** Who made the change, carried in the `remote` event; opaque to the stack. */
   author?: string;
   /**
-   * Whether the remote change touched a stored step. Called for each step not yet marked, with
-   * the step's paths as they stood before the change; a step it returns `true` for is marked,
-   * and `undo` and `redo` refuse a marked step. Marks last until `reset`.
+   * Whether the remote change touched a stored step. Called for each step not yet marked; a
+   * step it returns `true` for is marked, and `undo` and `redo` refuse a marked step. Marks last
+   * until `reset`. Stored patches are not re-pathed (ADR 0162 D6 as found): after a remote
+   * change, a caller undoes and redoes with its own recipe ({@link CommandStack.undo}).
    */
   touches?: (step: StoredStep) => boolean;
-  /**
-   * Rewrites a stored step's patch from the paths before the remote change to the paths after
-   * it (an element added or removed moves the indices after it). Called for the forward and the
-   * inverse patch of each step left unmarked, after `touches`. Without it, stored paths are kept.
-   */
-  repath?: (
-    patches: readonly JsonPatchOperation[],
-    direction: 'forward' | 'inverse',
-  ) => JsonPatchOperation[];
 }
+
+/** The stored undo steps and where undo stands, from {@link CommandStack.steps}. */
+export interface StoredSteps {
+  /** Every stored step, oldest first. */
+  readonly steps: readonly StoredStep[];
+  /** How many of them are applied: `undo` reverts `steps[position - 1]`, `redo` applies `steps[position]`. */
+  readonly position: number;
+}
+
+/** A caller's recipe run by {@link CommandStack.undo} or {@link CommandStack.redo} in place of the stored patches. */
+export type StepRecipe = (draft: Draft<Project>) => void;
 
 /** JSON patch operations as Immer patches; keys stay strings, which Immer's arrays accept. */
 const toImmer = (operations: readonly JsonPatchOperation[]): Patch[] =>
   operations.map((operation) => ({ ...operation, path: parseJsonPointer(operation.path) }));
 
 interface HistoryEntry {
+  id: number;
   label: string;
   forward: Patch[];
   inverse: Patch[];
@@ -162,6 +173,7 @@ export class CommandStack {
   #baseVersion: number;
   #savedVersion: number;
   #nextVersion = 0;
+  #nextStep = 1;
   readonly #limit: number;
   readonly #coalesceWindowMs: number;
   readonly #now: () => number;
@@ -270,6 +282,7 @@ export class CommandStack {
       this.#emit({
         type: 'execute',
         label: previous.label,
+        step: previous.id,
         state: next,
         patches: forwardJson,
         effects,
@@ -278,6 +291,7 @@ export class CommandStack {
     }
 
     const entry: HistoryEntry = {
+      id: this.#nextStep++,
       label: command.label,
       forward,
       inverse,
@@ -300,6 +314,7 @@ export class CommandStack {
     this.#emit({
       type: 'execute',
       label: entry.label,
+      step: entry.id,
       state: next,
       patches: forwardJson,
       effects,
@@ -311,7 +326,7 @@ export class CommandStack {
    * Applies a change made on another copy of the project (ADR 0162 D6): JSON patches already
    * addressed to this copy, with their effects. It adds no undo step, leaves undo and redo
    * where they were, ends coalescing and makes the state dirty. Stored steps are marked through
-   * `options.touches` and re-pathed through `options.repath`. A change with no patches and no
+   * `options.touches`; their patches are kept as they are. A change with no patches and no
    * effects does nothing.
    *
    * @param patches - The change, as RFC 6902 operations on this copy's paths.
@@ -326,25 +341,12 @@ export class CommandStack {
   ): void {
     if (!patches.length && !effects.length) return;
     const next = applyPatches(this.#state, toImmer(patches));
-    const { touches, repath, ...named } = options;
-    const updates = this.#history.map((entry) => {
-      if (entry.marked || touches?.(entry)) return true;
-      if (!repath) return undefined;
-      const forwardJson = repath(entry.forwardJson, 'forward');
-      const inverseJson = repath(entry.inverseJson, 'inverse');
-      return {
-        forwardJson,
-        inverseJson,
-        forward: toImmer(forwardJson),
-        inverse: toImmer(inverseJson),
-      };
-    });
+    const { touches, ...named } = options;
+    const marks = this.#history.map((entry) => entry.marked || touches?.(entry));
     // Every state in the history now holds the remote change, so none is the saved one.
     this.#baseVersion = this.#nextVersion++;
     this.#history.forEach((entry, index) => {
-      const update = updates[index];
-      if (update === true) entry.marked = true;
-      else if (update !== undefined) Object.assign(entry, update);
+      if (marks[index]) entry.marked = true;
       entry.version = this.#nextVersion++;
     });
     this.#coalesceTarget = undefined;
@@ -359,42 +361,71 @@ export class CommandStack {
   }
 
   /**
+   * The stored undo steps, oldest first, and how many are applied (ADR 0162 D6 as found): read
+   * when working together starts, for the steps made before.
+   */
+  steps(): StoredSteps {
+    const steps = this.#history.map(({ id, label, forwardJson, inverseJson, effects }) => ({
+      id,
+      label,
+      forwardJson,
+      inverseJson,
+      effects,
+    }));
+    return { steps, position: this.#position };
+  }
+
+  /**
    * Reverts the last applied command.
    *
+   * @param recipe - Run on the current state in place of the stored inverse patch (ADR 0162 D6
+   *   as found: undo translated at the moment of undo); the patches it produces become the
+   *   step's stored inverse, and their inverse its forward, and the step moves to the redo list
+   *   as without it. Throwing changes nothing.
    * @returns `false` if there was nothing to undo, or the step is marked ({@link isMarked}).
    */
-  undo(): boolean {
-    const entry = this.#history[this.#position - 1];
-    if (entry === undefined || entry.marked) return false;
-    this.#coalesceTarget = undefined;
-    this.#state = applyPatches(this.#state, entry.inverse);
-    this.#position--;
-    this.#emit({
-      type: 'undo',
-      label: entry.label,
-      state: this.#state,
-      patches: entry.inverseJson,
-      effects: entry.effects,
-    });
-    return true;
+  undo(recipe?: StepRecipe): boolean {
+    return this.#move(true, recipe);
   }
 
   /**
    * Re-applies the last undone command.
    *
+   * @param recipe - Run on the current state in place of the stored forward patch; the patches
+   *   it produces become the step's stored forward, and their inverse its inverse. Throwing
+   *   changes nothing.
    * @returns `false` if there was nothing to redo, or the step is marked ({@link isMarked}).
    */
-  redo(): boolean {
-    const entry = this.#history[this.#position];
+  redo(recipe?: StepRecipe): boolean {
+    return this.#move(false, recipe);
+  }
+
+  #move(back: boolean, recipe?: StepRecipe): boolean {
+    const entry = this.#history[this.#position - (back ? 1 : 0)];
     if (entry === undefined || entry.marked) return false;
+    let patches = back ? entry.inverseJson : entry.forwardJson;
+    if (recipe === undefined) {
+      this.#state = applyPatches(this.#state, back ? entry.inverse : entry.forward);
+    } else {
+      const [next, done, reverse] = produceWithPatches(this.#state, recipe);
+      patches = immerPatchesToJsonPatch(done);
+      const reverseJson = immerPatchesToJsonPatch(reverse);
+      Object.assign(
+        entry,
+        back
+          ? { inverse: done, inverseJson: patches, forward: reverse, forwardJson: reverseJson }
+          : { forward: done, forwardJson: patches, inverse: reverse, inverseJson: reverseJson },
+      );
+      this.#state = next;
+    }
     this.#coalesceTarget = undefined;
-    this.#state = applyPatches(this.#state, entry.forward);
-    this.#position++;
+    this.#position += back ? -1 : 1;
     this.#emit({
-      type: 'redo',
+      type: back ? 'undo' : 'redo',
       label: entry.label,
+      step: entry.id,
       state: this.#state,
-      patches: entry.forwardJson,
+      patches,
       effects: entry.effects,
     });
     return true;

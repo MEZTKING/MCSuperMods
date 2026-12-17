@@ -20,6 +20,10 @@
     "./template": {
       "types": "./src/template/index.ts",
       "default": "./src/template/index.ts"
+    },
+    "./together": {
+      "types": "./src/together/index.ts",
+      "default": "./src/together/index.ts"
     }
   },
   "scripts": {

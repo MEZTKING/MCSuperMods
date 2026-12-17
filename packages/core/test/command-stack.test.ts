@@ -354,16 +354,6 @@ describe('CommandStack.applyRemote (ADR 0162 D6)', () => {
 
   const ELEMENT = /^\/namespaces\/0\/elements\/(\d+)(.*)$/;
 
-  /** Moves element indices at or after `from` by `by`, as an element added or removed would. */
-  const shift =
-    (from: number, by: number) =>
-    (patches: readonly JsonPatchOperation[]): JsonPatchOperation[] =>
-      patches.map((patch) => {
-        const match = ELEMENT.exec(patch.path);
-        if (match === null || Number(match[1]) < from) return patch;
-        return { ...patch, path: `/namespaces/0/elements/${Number(match[1]) + by}${match[2]}` };
-      });
-
   /** Whether a stored step touches the element at `index`, by its paths before the change. */
   const touchesElement = (index: number) => (step: StoredStep) =>
     [...step.forwardJson, ...step.inverseJson].some(
@@ -413,39 +403,6 @@ describe('CommandStack.applyRemote (ADR 0162 D6)', () => {
     expect(stack.undo()).toBe(true);
     expect(stack.state.namespaces[0]?.elements[0]?.data).toEqual({ x: 1 });
     expect(stack.state.settings).toEqual({ k: 1 });
-  });
-
-  it('undoes and redoes a step re-pathed after a remote element add and remove', () => {
-    const stack = new CommandStack(twoElements());
-    stack.execute(commands.setElementData('ns:c', { v: 2 }));
-    stack.execute(commands.addElement(thing('ns:d', { v: 4 })));
-    // Someone else adds ns:b before ns:c: everything from index 1 moves one place on.
-    stack.applyRemote(
-      [{ op: 'add', path: '/namespaces/0/elements/1', value: thingValue('ns:b', 3) }],
-      [],
-      { repath: shift(1, 1) },
-    );
-    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 2, 'ns:d': 4 });
-    expect(stack.undo()).toBe(true);
-    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 2 });
-    expect(stack.undo()).toBe(true);
-    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 1 });
-    // Someone else removes ns:a: everything after index 0 moves one place back.
-    stack.applyRemote([{ op: 'remove', path: '/namespaces/0/elements/0' }], [], {
-      repath: shift(1, -1),
-    });
-    expect(stack.redo()).toBe(true);
-    expect(values(stack)).toEqual({ 'ns:b': 3, 'ns:c': 2 });
-    expect(stack.redo()).toBe(true);
-    expect(values(stack)).toEqual({ 'ns:b': 3, 'ns:c': 2, 'ns:d': 4 });
-    expect(stack.state.namespaces[0]?.elements.map((element) => element.id)).toEqual([
-      'ns:b',
-      'ns:c',
-      'ns:d',
-    ]);
-    expect(stack.undo()).toBe(true);
-    expect(stack.undo()).toBe(true);
-    expect(values(stack)).toEqual({ 'ns:b': 3, 'ns:c': 1 });
   });
 
   it('marks the steps a remote change touched, and undo and redo refuse them', () => {
@@ -585,16 +542,195 @@ describe('CommandStack.applyRemote (ADR 0162 D6)', () => {
     ).toThrow();
     expect(() =>
       stack.applyRemote([{ op: 'add', path: '/settings/k', value: 1 }], [], {
-        touches: () => false,
-        repath: () => {
-          throw new Error('cannot re-path');
+        touches: () => {
+          throw new Error('cannot mark');
         },
       }),
-    ).toThrow('cannot re-path');
+    ).toThrow('cannot mark');
     expect(stack.state).toBe(before);
     expect(events).toEqual([]);
     expect([stack.isDirty, stack.isMarked()]).toEqual([false, false]);
     expect(stack.undo()).toBe(true);
     expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:c': 1 });
+  });
+});
+
+describe('CommandStack step ids, stored steps and undo with a recipe (ADR 0162 D6 as found)', () => {
+  const setV = (id: `${string}:${string}`, v: number): ProjectCommand =>
+    commands.setElementData(id, { v });
+  function twoElements(): Project {
+    const project = createEmptyProject('P');
+    project.namespaces.push({
+      name: 'ns',
+      elements: ['ns:a', 'ns:c'].map((id) =>
+        createElement({
+          id: id as `${string}:${string}`,
+          kind: 'test:thing',
+          data: { v: 1 },
+          now: fixedNow,
+        }),
+      ),
+      assets: [],
+    });
+    return project;
+  }
+  const values = (stack: CommandStack) =>
+    Object.fromEntries(
+      (stack.state.namespaces[0]?.elements ?? []).map((element) => [
+        element.id,
+        (element.data as { v: number }).v,
+      ]),
+    );
+  /** A recipe setting one element's `v`, as a caller's translated undo would. */
+  const recipeSetting = (index: number, v: number) => (draft: Project) => {
+    (draft.namespaces[0]?.elements[index]?.data as { v: number }).v = v;
+  };
+
+  it('gives each step an id, carried in its events and kept while edits coalesce into it', () => {
+    let time = 0;
+    const stack = new CommandStack(projectWithElement(), { now: () => time });
+    const events: CommandEvent[] = [];
+    stack.subscribe((event) => events.push(event));
+    stack.execute({ ...setX(2), coalesce: 'x' });
+    time = 100;
+    stack.execute({ ...setX(3), coalesce: 'x' });
+    time = 2000;
+    stack.execute({ ...setX(4), coalesce: 'x' });
+    stack.undo();
+    stack.redo();
+    stack.applyRemote([{ op: 'add', path: '/settings/k', value: 1 }]);
+    stack.reset(projectWithElement());
+    expect(events.map((event) => [event.type, event.step])).toEqual([
+      ['execute', 1],
+      ['execute', 1],
+      ['execute', 2],
+      ['undo', 2],
+      ['redo', 2],
+      ['remote', undefined],
+      ['reset', undefined],
+    ]);
+    // Ids are never given twice, not even after a reset.
+    stack.execute(setX(5));
+    expect(stack.steps().steps.map((step) => step.id)).toEqual([3]);
+  });
+
+  it('reads the stored steps with their patches, effects and the undo position', () => {
+    const stack = new CommandStack(projectWithElement());
+    expect(stack.steps()).toEqual({ steps: [], position: 0 });
+    const effect: CommandEffect = { type: 'test.write', data: { file: 'a.png' } };
+    const forward = stack.execute({ ...setX(2), effects: [effect] });
+    stack.execute(setX(3));
+    stack.undo();
+    const { steps, position } = stack.steps();
+    expect(position).toBe(1);
+    expect(steps).toEqual([
+      {
+        id: 1,
+        label: 'Set x to 2',
+        forwardJson: forward,
+        inverseJson: [{ op: 'replace', path: '/namespaces/0/elements/0/data/x', value: 1 }],
+        effects: [effect],
+      },
+      {
+        id: 2,
+        label: 'Set x to 3',
+        forwardJson: [{ op: 'replace', path: '/namespaces/0/elements/0/data/x', value: 3 }],
+        inverseJson: [{ op: 'replace', path: '/namespaces/0/elements/0/data/x', value: 2 }],
+        effects: [],
+      },
+    ]);
+  });
+
+  it('undoes and redoes with a recipe, moving the step and storing the patches it produced', () => {
+    const stack = new CommandStack(twoElements());
+    const events: CommandEvent[] = [];
+    stack.execute(setV('ns:c', 2));
+    // Someone else adds ns:b before ns:c: the stored inverse still names index 1.
+    stack.applyRemote([
+      {
+        op: 'add',
+        path: '/namespaces/0/elements/1',
+        value: structuredClone(
+          createElement({ id: 'ns:b', kind: 'test:thing', data: { v: 3 }, now: fixedNow }),
+        ) as unknown as Json,
+      },
+    ]);
+    stack.subscribe((event) => events.push(event));
+    expect(stack.undo(recipeSetting(2, 1))).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 1 });
+    expect([stack.canUndo, stack.canRedo, stack.redoLabel()]).toEqual([false, true, 'Edit ns:c']);
+    const undone = [{ op: 'replace', path: '/namespaces/0/elements/2/data/v', value: 1 }];
+    expect(events[0]).toMatchObject({ type: 'undo', step: 1, patches: undone, effects: [] });
+    expect(stack.steps().steps[0]).toMatchObject({
+      inverseJson: undone,
+      forwardJson: [{ op: 'replace', path: '/namespaces/0/elements/2/data/v', value: 2 }],
+    });
+    // The stored patches now name this copy's index, so a plain redo lands on ns:c.
+    expect(stack.redo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 2 });
+    expect(stack.undo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 1 });
+    // A redo with a recipe stores its patches the same way.
+    expect(stack.redo(recipeSetting(2, 5))).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 5 });
+    expect(events.at(-1)).toMatchObject({
+      type: 'redo',
+      step: 1,
+      patches: [{ op: 'replace', path: '/namespaces/0/elements/2/data/v', value: 5 }],
+    });
+    expect(stack.undo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 1 });
+    expect(Object.isFrozen(stack.state)).toBe(true);
+  });
+
+  it('refuses a recipe for a marked step, and changes nothing when a recipe throws', () => {
+    const stack = new CommandStack(twoElements());
+    stack.execute(setV('ns:a', 2));
+    stack.execute(setV('ns:c', 2));
+    stack.applyRemote([{ op: 'replace', path: '/namespaces/0/elements/1/data/v', value: 7 }], [], {
+      touches: (step) => step.label.includes('ns:c'),
+    });
+    let ran = false;
+    expect(
+      stack.undo(() => {
+        ran = true;
+      }),
+    ).toBe(false);
+    expect(ran).toBe(false);
+    expect(values(stack)).toEqual({ 'ns:a': 2, 'ns:c': 7 });
+    stack.execute(setV('ns:a', 3));
+    const events: CommandEvent[] = [];
+    stack.subscribe((event) => events.push(event));
+    const before = stack.state;
+    expect(() =>
+      stack.undo(() => {
+        throw new Error('does not fit');
+      }),
+    ).toThrow('does not fit');
+    expect([stack.state, stack.canRedo, events.length]).toEqual([before, false, 0]);
+    expect(stack.undo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 2, 'ns:c': 7 });
+  });
+
+  it('undoes and redoes without a recipe exactly as before: the stored patches, in the events', () => {
+    const stack = new CommandStack(twoElements());
+    const events: CommandEvent[] = [];
+    stack.subscribe((event) => events.push(event));
+    stack.execute(
+      commands.addElement(
+        createElement({ id: 'ns:b', kind: 'test:thing', data: { v: 3 }, now: fixedNow }),
+      ),
+    );
+    const [{ forwardJson, inverseJson }] = stack.steps().steps as [StoredStep];
+    const added = stack.state;
+    expect(stack.undo()).toBe(true);
+    expect(stack.redo()).toBe(true);
+    expect(stack.state).toEqual(added);
+    expect(events.map((event) => [event.type, event.patches])).toEqual([
+      ['execute', forwardJson],
+      ['undo', inverseJson],
+      ['redo', forwardJson],
+    ]);
+    expect(stack.steps().steps[0]).toMatchObject({ forwardJson, inverseJson });
   });
 });
