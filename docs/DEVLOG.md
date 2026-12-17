@@ -24560,3 +24560,24 @@ Next
 
 **Next**
 - The fold (B1452) sets the shares by these numbers (D-l: more than 120 KB taken out).
+## 2026-12-17 — executor — B1454: @msm/core/template
+
+**What**
+- `packages/core/src/template/` (new), exported only as the subpath `@msm/core/template` (`packages/core/package.json`), never through core's index, so none of it reaches first paint (ADR 0161 D-b). Pure: no zip, no file system.
+- `format.ts`: `template.json` format 1 (`formatVersion`, `id` `<author>.<name>`, title, one-sentence description, category, semver version, author, licence `CC-BY-4.0`, `CC0-1.0` or `MIT`, `madeWith`, `targets`, `editions`, `plugins` id to range, `elements` kind to count, `hasScripts`), `readTemplateManifest` and `templateManifestText` (sorted keys, lists in one order); `TemplateFormatError` with `where`, `field` and `reason`; a strict field reader shared by every template file; `elementCounts`, `holdsScripts` (`minecraft:function`, `msm:script`, `msm:rules`); `msm:mod` and `minecraft:pack_mcmeta` refused.
+- `entries.ts`: `templateEntries(bundle, manifest, picture)` and `readTemplateEntries(entries)`: `template.json`, `elements/<id ns>/<kind ns>/<kind path>/<id path>.json` (`{ data, id, kind, notes?, tags? }`, the path following from the body), `assets/<ns>/<path>` (PNG, `.png.mcmeta`, Ogg, model and animation JSON), `picture.png`; entries sorted by path, so the same input in any order gives the same bytes; the element counts and `hasScripts` checked against the elements; PNG and Ogg checked by their first bytes, text assets as JSON.
+- `placeholders.ts`: `toPlaceholders(bundle, namespace, baseName)` and `fromPlaceholders(entries or bundle, namespace, name)` by KQ6's textual rule: `{{namespace}}` before `:`, `.` or `/` and not after a letter, digit, `_` or `-`; `{{name}}` as a whole part inside the mod's own tokens and own asset paths; `{{Name}}` for the title-case display name as whole words (three characters or more); text assets by the same rule, binary bytes untouched; a source already holding a placeholder refused; two things that become one id refused on adding.
+- `limits.ts`: 5 MB zipped (main checks it), 16 MB unzipped, 2,000 entries, 512 KB the picture, the review size of 1 MB for the community tools.
+- `catalogue.ts`: `template-entry.json` (format 1, with `owner` and an optional `talk`; each version with `file`, `sha256`, `size`, `date`, `madeWith`, `targets`, `editions`, `plugins`, `elements`, `hasScripts`, `licence`, `changelog`, `picture` (its SHA-256) and the optional `checked`), `templates/recalled.json` and `templates/index.json` (`indexVersion` 1), strict at every level, with readers that name the field and the reason; `templatePackageFile` and `templatePictureFile`.
+- Tests: `packages/core/test/template/` (75): each field, the entry list, the limits, KQ6's cases (a model's texture id, lang keys, `team join ns.x`, `function ns:y`, a script's `"ns:chime"`, SNBT `LootTable:"ns:z"`, a `.png.mcmeta`, `ns:block/name_top`, `minecraft:name` untouched, `polished_ruby` with the namespace `ruby`), the round trip into `newmod` and `opal` checked by rebuilding the reference index, determinism with SHA-256, the strict catalogue shapes with `checked`, and that the subpath reaches only `serialise/stable-json.ts` and `@msm/plugin-api`.
+- Sizes (esbuild, minified): the whole subpath 21,685 bytes (7,569 gzipped); what the renderer's model needs (`toPlaceholders`, `fromPlaceholders`, `templateEntries`, `readTemplateEntries`) 15,387 (5,575 gzipped), above the plan's guess of 8 to 10 KB. No app file changed, so first paint, the renderer and `app.asar` are unchanged.
+
+**Decisions**
+- The index's version field is `indexVersion`, as the plugin index's and ADR 0161 D9's wording, not `formatVersion`; the entry and recalled files keep `formatVersion`.
+- An element's file in a package is placed by its id's namespace and its kind (`elements/<id ns>/<kind ns>/<kind path>/...`), since core has no registry to name kind folders; a reader refuses a file not where its body puts it.
+- `fromPlaceholders` takes the entries, as the brief names it, or a bundle already read.
+- `{{Name}}` is written only for display names of three characters or more, so a short name does not replace words such as "A" in prose.
+- The catalogue's picture lives beside the package as `templates/<id>/<version>.png`, named by the version's `picture` hash.
+
+**Next**
+- B1456, B1457 and B1458 read these shapes; B1458's renderer share should count about 15 KB for this subpath.

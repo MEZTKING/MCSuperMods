@@ -16,6 +16,10 @@
     "./loaders": {
       "types": "./src/project/loaders.ts",
       "default": "./src/project/loaders.ts"
+    },
+    "./template": {
+      "types": "./src/template/index.ts",
+      "default": "./src/template/index.ts"
     }
   },
   "scripts": {
