@@ -261,6 +261,14 @@ describe('reading the index', () => {
     expect(asked).toEqual([]);
   });
 
+  it('asks nothing with refresh "never", even when a read is due (B1453: search)', async () => {
+    publish(indexOf([listed('1.0.0', packageOf('1.0.0'))]));
+    const { catalogue } = services();
+    const view = await catalogue.view('never');
+    expect(view).toMatchObject({ open: true, state: 'not-checked', index: null });
+    expect(asked).toEqual([]);
+  });
+
   it('refuses a tampered index and keeps the one it had', async () => {
     const good = indexOf([listed('1.0.0', packageOf('1.0.0'))]);
     publish(good);

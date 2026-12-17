@@ -52,6 +52,9 @@ const SOURCE_SHAPES: Readonly<Record<SourcePicture, ReactNode>> = {
   fix: <path d="M8 2l6 11H2z M8 6v4 M8 11.5v.5" />,
 };
 
+/** The word and picture of a plugin to get from the catalogue (B1453). */
+const PLUGIN_SOURCE = { word: 'Plugin', picture: 'make' } as const;
+
 export interface ResultRowProps {
   readonly hit: SearchHit;
   readonly understood: Understood;
@@ -81,6 +84,8 @@ export function ResultRow({
   onHover,
 }: ResultRowProps) {
   const text = rowText(hit, understood, mode);
+  // B1453: a plugin the catalogue lists says so, beside its Get more (Settings) action.
+  const source = hit.entry.action.type === 'get-plugin' ? PLUGIN_SOURCE : text.source;
   const unavailable = hit.entry.available === false;
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: keys reach rows through the field (combobox, aria-activedescendant).
@@ -108,8 +113,8 @@ export function ResultRow({
       }}
     >
       <span className="mt-0.5 flex w-24 shrink-0 items-center gap-1 text-muted text-sm">
-        <SourceIcon picture={text.source.picture} />
-        <span>{text.source.word}</span>
+        <SourceIcon picture={source.picture} />
+        <span>{source.word}</span>
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex flex-wrap items-center gap-x-2">

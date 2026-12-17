@@ -23,6 +23,10 @@ import { createGuideService } from '../../src/main/guide';
 import type { SearchOutbound, SlimAnswer, StaticSpec } from '../../src/renderer/src/search/client';
 import { gatherSearchData } from '../../src/renderer/src/search/plugin-data';
 import { type AppLists, collectStatic } from '../../src/renderer/src/search/sources';
+import {
+  CATALOGUE_LAYER,
+  cataloguePluginEntries,
+} from '../../src/renderer/src/search/sources/catalogue';
 import { guideEntries } from '../../src/renderer/src/search/sources/guide';
 import {
   inModIds,
@@ -35,6 +39,7 @@ import {
   appLists,
   builtInPlugins,
   factsOf,
+  keptCatalogueIndex,
   madeUpNames,
   projectWith,
   registriesOf,
@@ -230,6 +235,9 @@ export function buildSearch(shared: Shared, config: RunConfig): GoldenSearch {
     things: vanilla.things,
     protect: vanilla.protect,
   });
+  // B1453: the catalogue's plugins from a kept index of one listed plugin.
+  const catalogue = cataloguePluginEntries(keptCatalogueIndex());
+  run.send({ type: 'layer', layer: CATALOGUE_LAYER, entries: catalogue });
   const project = config.project === 'sample-mod' ? shared.sampleMod : emptyMod();
   const own = projectEntries({ project, problems: [] });
   run.send({ type: 'layer', layer: 'project', entries: own, things: projectThings(project) });
@@ -237,7 +245,7 @@ export function buildSearch(shared: Shared, config: RunConfig): GoldenSearch {
   const failed = run.out.find((message) => message.type === 'failed');
   if (failed !== undefined && failed.type === 'failed') throw new Error(failed.message);
   const entries = new Map<string, SearchEntry>();
-  for (const entry of [...spec.entries, ...guide, ...vanilla.entries, ...own]) {
+  for (const entry of [...spec.entries, ...guide, ...vanilla.entries, ...catalogue, ...own]) {
     if (!entries.has(entry.id)) entries.set(entry.id, entry);
   }
   let token = 1;

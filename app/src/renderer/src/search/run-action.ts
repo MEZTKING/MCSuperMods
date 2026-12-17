@@ -48,6 +48,7 @@ import {
   THING_PLACEHOLDER,
 } from '../changeset/make-flow';
 import { openMinecraftFiles } from '../components/minecraft-files/open';
+import { requestGetMore } from '../components/plugins/get-more-request';
 import { toValues } from '../components/wizard/wizard-model';
 import {
   displayNameOf,
@@ -73,6 +74,7 @@ import type {
   SearchMakeChoice,
 } from './actions';
 import { gatherSearchData } from './plugin-data';
+import { GET_MORE_SETTING } from './sources/catalogue';
 import { sortOfStarter } from './sources/flows';
 import { actionOf, NOT_ON_TARGET, type SearchActionDescriptor } from './sources/shared';
 import { vanillaUses } from './vanilla-uses';
@@ -854,6 +856,11 @@ async function run(
       return opened;
     case 'command':
       host.runCommand(descriptor.command);
+      return opened;
+    case 'get-plugin':
+      // B1453: Settings > Plugins opens Get more at the plugin's page.
+      requestGetMore(descriptor.plugin);
+      host.openSettings(GET_MORE_SETTING);
       return opened;
     case 'minecraft-file':
       openMinecraftFiles({

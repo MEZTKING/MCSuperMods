@@ -24528,3 +24528,20 @@ Next
 
 **Next**
 - Wave P1: B1454 and B1455 at once. Record B1451's trim and D-l's choice, then wave P2 (B1456, B1457, B1458).
+## 2026-12-17 — executor — B1453: search rows for listed plugins
+
+**What**
+- `app/src/renderer/src/search/sources/catalogue.ts` (new): one row for each plugin the kept catalogue index lists, titled "Get: <name>, a plugin" with the plugin's sentence, source `setting` (the Settings and commands section), action `get-plugin`; none when the catalogue is not open or no index is kept; a plugin installed (registered, or only in the plugins folder, on or off), recalled whole or without a version is left out.
+- `SearchFeed` (`sources/index.ts`) builds the layer `catalogue` each time search is opened (`prepare`), from main's kept index read with `refresh: 'never'` (`window.msm.plugins.catalogue`, already a read of the kept file that never makes a request), so a refresh by Get more shows at the next opening and typing asks nothing; an opening during a read reads once more after it; unchanged rows send nothing.
+- `sources/shared.ts`: the descriptor `{ type: 'get-plugin', plugin }`; `run-action.ts`: it calls `requestGetMore` and opens Settings at **Get more** (`plugins-get-more`); `ResultRow.tsx`: such a row says **Plugin**.
+- `app/tsconfig.node.json` lists `components/plugins/get-more-request.ts`, which `run-action.ts` now imports.
+- Tests: `app/test/search/catalogue.test.ts` (8) and `app/test/components/search-catalogue-row.test.tsx` (1), a main unit that `view('never')` asks nothing even when a read is due, the golden runner given a kept index of MSM's sample plugin (Welcome kit) and one golden query, "get the welcome kit plugin", found first; the golden report's other rates and misses unchanged (setting class 41 of 44 first, was 40 of 43).
+- Sizes (built before and after on this worktree): renderer 23,816,101 to 23,818,015 bytes (+1,914, share 4 KB), first paint 5,719,859 to 5,719,899 (+40, share 300), main unchanged, `app.asar` 35,905,777 after (stop line 36,700,160).
+
+**Decisions**
+- Main, the IPC contract and the preload needed no change: `pluginsCatalogue` with `refresh: 'never'` is already the cache-only read the brief asks for.
+- No hook into Get more's refresh (`GetMore.tsx` is not this brief's): the index is read again at each opening of search instead, which is cheap (main keeps it in memory) and covers it.
+- The rows use the existing source `setting` rather than a new `SearchSource`, so `@msm/search` is unchanged; the row's word is set in `ResultRow.tsx` alone.
+
+**Next**
+- B1461 adds template rows to the same layer.

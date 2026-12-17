@@ -5264,6 +5264,13 @@
       "mode": "advanced",
       "expect": "guide:modpacks#the-modpack-s-own-fabric-loader",
       "reason": "B1360 (ADR 0151 F19, F21; B1351): the Modpacks guide's The modpack's own Fabric Loader, with the export's loader sentence and the kept files that leave the instance, is found by the loader's words."
+    },
+    {
+      "q": "get the welcome kit plugin",
+      "class": "setting",
+      "mode": "easy",
+      "expect": "catalogue-plugin:sample.welcome",
+      "notes": "B1453 (ADR 0161 D9): a plugin the kept catalogue index lists is found by its name; the runner's index lists MSM's sample plugin."
     }
   ]
 }

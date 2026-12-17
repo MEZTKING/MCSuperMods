@@ -16,7 +16,7 @@ import {
   parseVanillaRegistries,
   type VanillaRegistries,
 } from '../../src/renderer/src/search/sources/vanilla';
-import type { VanillaNames } from '../../src/shared/platform';
+import type { CatalogueIndex, VanillaNames } from '../../src/shared/platform';
 
 export { builtInPlugins };
 
@@ -87,6 +87,44 @@ export async function appLists(): Promise<AppLists> {
       label: (kind) => sidebar.GROUP_LABELS[kind],
       technical: (kind) => sidebar.TECHNICAL_GROUPS.has(kind),
     },
+  };
+}
+
+/**
+ * A kept catalogue index of one listed plugin, MSM's own sample (`fixtures/sample-app-plugin`), as
+ * main hands it to search (B1453).
+ */
+export function keptCatalogueIndex(): CatalogueIndex {
+  return {
+    indexVersion: 1,
+    plugins: [
+      {
+        id: 'sample.welcome',
+        name: 'Welcome kit',
+        sentence: 'A welcome message for every player, with a board, a Studio and a theme.',
+        author: 'MCSuperMods',
+        source: 'https://example.com/welcome-kit',
+        licence: 'MIT',
+        pictures: [],
+        versions: [
+          {
+            version: '1.0.0',
+            url: 'https://example.com/welcome-kit-1.0.0.msmplugin',
+            sha256: 'ab'.repeat(32),
+            size: 2000,
+            api: '^1.32.0',
+            permissions: ['storage'],
+            capabilities: ['homeRows', 'themes'],
+            experimental: [],
+            livePreview: true,
+            changelog: 'The first version.',
+            date: '2026-12-01',
+          },
+        ],
+      },
+    ],
+    recalled: [],
+    updated: '2026-12-01',
   };
 }
 

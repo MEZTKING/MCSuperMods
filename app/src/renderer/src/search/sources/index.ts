@@ -9,6 +9,8 @@
  * - **Guide layer**, when main's guide index arrives.
  * - **Vanilla layer** on first need (`SearchFeed.prepare`): the target's registries named from
  *   the user's jar, else words from the ids.
+ * - **Catalogue layer** each time search is opened (`SearchFeed.prepare`): the plugins the kept
+ *   catalogue index lists, read from main without a request (B1453, `catalogue.ts`).
  * - **Project layer**: the open mod's things, rules and Things to fix, sent whole when a mod opens
  *   and then as deltas 300 ms after an edit, with the context (the ids the mod uses, the history).
  *
@@ -25,6 +27,12 @@ import { type ChosenResult, historyCounts, type SearchHistory } from '../history
 import type { GatheredPluginData, SearchDataPlugin } from '../plugin-data';
 import { gatherSearchData } from '../plugin-data';
 import { type ReadVanillaNames, vanillaNamesFor } from '../vanilla-names';
+import {
+  bridgeCatalogue,
+  CATALOGUE_LAYER,
+  type CatalogueReader,
+  catalogueLayer,
+} from './catalogue';
 import { type CommandLine, commandEntries } from './commands';
 import { contributionEntries } from './contributions';
 import { exampleEntries, registeredExamples } from './examples';
@@ -185,6 +193,11 @@ export interface SearchFeedOptions {
    * bridge's `minecraft` reader, `null` for none.
    */
   readonly minecraftFiles?: () => MinecraftFilesReader | null;
+  /**
+   * Main's kept catalogue index and the installed plugins (B1453); default the preload bridge's
+   * `plugins.catalogue('never')` and `plugins.list`, `null` for none.
+   */
+  readonly catalogue?: () => CatalogueReader | null;
   /** The guide's index; default the preload bridge's `guide.index`, else none. */
   readonly readGuide?: () => Promise<GuideIndex | null>;
   /** The local history (the preferences store's), read for the context. */
@@ -253,6 +266,9 @@ export class SearchFeed {
   #filesTarget: string | null = null;
   #filesBuild: Promise<void> | null = null;
   #guideBuild: Promise<void> | null = null;
+  #catalogueBuild: Promise<void> | null = null;
+  #catalogueSent = false;
+  #catalogueAgain = false;
   #flowTitles: Record<string, string> = {};
   #lean: SearchContext['lean'] | undefined;
   #projectSent = false;
@@ -289,6 +305,7 @@ export class SearchFeed {
    * cannot be read).
    */
   prepare(): Promise<void> {
+    void this.#ensureCatalogue();
     const target = this.targetId;
     if (this.#filesTarget !== target || this.#filesBuild === null) {
       this.#filesTarget = target;
@@ -322,6 +339,52 @@ export class SearchFeed {
       this.#options.client.setLayer(MINECRAFT_FILES_LAYER, entries);
     } catch {
       again();
+    }
+  }
+
+  /**
+   * The catalogue's plugins, read again at each opening of search (one at a time) from main's kept
+   * index; never a request to the catalogue (ADR 0161 D9).
+   */
+  #ensureCatalogue(): Promise<void> {
+    if (this.#catalogueBuild !== null) {
+      // An opening while a read is under way reads once more after it.
+      this.#catalogueAgain = true;
+      return this.#catalogueBuild;
+    }
+    this.#catalogueBuild = (async () => {
+      try {
+        do {
+          this.#catalogueAgain = false;
+          await this.#buildCatalogue();
+        } while (this.#catalogueAgain && !this.#disposed);
+      } finally {
+        // Cleared in the same turn as the last check, so a later opening always reads again.
+        this.#catalogueBuild = null;
+      }
+    })();
+    return this.#catalogueBuild;
+  }
+
+  async #buildCatalogue(): Promise<void> {
+    const reader = (this.#options.catalogue ?? bridgeCatalogue)();
+    if (reader === null) return;
+    try {
+      const registered = this.#options.plugins().map((plugin) => plugin.id);
+      const entries = await catalogueLayer(reader, registered);
+      if (this.#disposed) return;
+      const client = this.#options.client;
+      if (!this.#catalogueSent) {
+        if (entries.length === 0) return;
+        client.setLayer(CATALOGUE_LAYER, entries);
+        this.#catalogueSent = true;
+        return;
+      }
+      const { upserts, removes } = layerDelta(client.layerEntries(CATALOGUE_LAYER), entries);
+      if (upserts.length > 0 || removes.length > 0)
+        client.patchLayer(CATALOGUE_LAYER, upserts, removes);
+    } catch {
+      // The kept index could not be read: the layer stays as it was until the next opening.
     }
   }
 

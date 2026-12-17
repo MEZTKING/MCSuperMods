@@ -77,6 +77,7 @@
     "src/renderer/src/components/plugins/dev/api-stability.ts",
     "src/renderer/src/components/plugins/dev/dev-mode.ts",
     "src/renderer/src/components/plugins/dev/trace.ts",
+    "src/renderer/src/components/plugins/get-more-request.ts",
     "src/renderer/src/components/ai/ai-status.ts",
     "src/renderer/src/components/ai/ai-words.ts",
     "src/renderer/src/components/ai/proposal-things.ts",
