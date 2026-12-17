@@ -45,6 +45,11 @@ export type BedrockRefAnswer =
       words: string;
       /** For function lines: the lines that do not carry. */
       lines?: readonly { line: number; reason: BedrockLeftOutReason; words: string }[];
+      /**
+       * The reference's own place in the element's data (`BedrockRef`'s `at`, ADR 0160 D6), for
+       * the part the host leaves out; for function lines, the lines' list.
+       */
+      at?: string;
     };
 
 /**
@@ -316,6 +321,12 @@ export function createResolver(input: ResolverInput): (ref: BedrockRef) => Bedro
   };
 
   return (ref: BedrockRef): BedrockRefAnswer => {
+    const answer = answerOf(ref);
+    const at = ref.$msm.at;
+    return answer.ok || at === undefined ? answer : { ...answer, at };
+  };
+
+  function answerOf(ref: BedrockRef): BedrockRefAnswer {
     const { ref: kind, java, as } = ref.$msm;
     const form: BedrockRefForm = as ?? 'name';
     if (kind === 'function_lines') return functionLines(java);
@@ -343,7 +354,7 @@ export function createResolver(input: ResolverInput): (ref: BedrockRef) => Bedro
       default:
         return no('missing-name', `Bedrock has no ${String(kind)} called ${java}.`);
     }
-  };
+  }
 }
 
 /** A JSON value with every reference answered, and the first reference without an answer. */

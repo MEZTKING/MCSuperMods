@@ -16,5 +16,6 @@ export const atlasKind: ElementKind = {
   folder: 'atlas',
   defaultData: { sources: [] },
   bedrockLeftOut: BEDROCK_RESOURCES,
+  bedrockSupport: 'none',
   lower: (element, target) => lowerJsonAsset(element, target, 'atlases', SCHEMA),
 };

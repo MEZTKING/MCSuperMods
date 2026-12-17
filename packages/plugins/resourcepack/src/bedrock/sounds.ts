@@ -20,6 +20,7 @@ import type {
   Element,
   Json,
 } from '@msm/plugin-api';
+import { token } from './pointer';
 
 type JsonObject = { [key: string]: Json };
 
@@ -60,19 +61,22 @@ export function lowerSounds(element: Element, context: BedrockLowerContext): Bed
   }
   const entries: BedrockSharedEntry[] = [];
   const leftOut: BedrockLeftOut[] = [];
-  const note = (part: string, reason: BedrockLeftOutReason, words: string): void => {
-    leftOut.push({ element: ref, part, reason, words });
+  const note = (part: string, reason: BedrockLeftOutReason, words: string, at: string): void => {
+    leftOut.push({ element: ref, part, reason, words, at });
   };
   const data = rec(element.data);
   for (const eventPath of Object.keys(data).sort()) {
     const event = `${namespace}:${eventPath}`;
+    // The event's place in the element's data (ADR 0160 D6), and its files' list.
+    const at = `/${token(eventPath)}`;
     const body = rec(data[eventPath]);
     const list = Array.isArray(body.sounds) ? body.sounds : [];
     const sounds: JsonObject[] = [];
     const distances: number[] = [];
     const minecraft: string[] = [];
-    let preload = false;
-    for (const item of list) {
+    let firstMinecraft = '';
+    let preload: string | undefined;
+    for (const [index, item] of list.entries()) {
       const entry = typeof item === 'string' ? { name: item } : rec(item);
       const name = typeof entry.name === 'string' ? entry.name : '';
       if (name === '') continue;
@@ -81,11 +85,13 @@ export function lowerSounds(element: Element, context: BedrockLowerContext): Bed
           `the sound ${event}'s entry ${name}`,
           'no-component',
           'Bedrock sound definitions name sound files, not other sound events.',
+          `${at}/sounds/${index}`,
         );
         continue;
       }
       const file = split(name);
       if (context.facts.identifiers.reserved.includes(file.namespace)) {
+        if (minecraft.length === 0) firstMinecraft = `${at}/sounds/${index}`;
         minecraft.push(name);
         continue;
       }
@@ -95,7 +101,7 @@ export function lowerSounds(element: Element, context: BedrockLowerContext): Bed
         if (value !== undefined) out[field] = value;
       }
       if (entry.stream === true) out.stream = true;
-      if (entry.preload === true) preload = true;
+      if (entry.preload === true) preload ??= `${at}/sounds/${index}`;
       distances.push(num(entry.attenuation_distance) ?? 16);
       sounds.push(out);
     }
@@ -106,10 +112,11 @@ export function lowerSounds(element: Element, context: BedrockLowerContext): Bed
           : `the sound ${event}'s ${minecraft.length} files of Minecraft's`,
         'not-checked',
         "MSM has not checked Bedrock's own sound files yet, so Minecraft's are left out.",
+        firstMinecraft,
       );
     }
     if (sounds.length === 0) {
-      note(`the sound ${event}`, 'missing-name', 'None of its sound files goes to Bedrock.');
+      note(`the sound ${event}`, 'missing-name', 'None of its sound files goes to Bedrock.', at);
       continue;
     }
     const definition: JsonObject = { sounds };
@@ -120,6 +127,7 @@ export function lowerSounds(element: Element, context: BedrockLowerContext): Bed
         `the sound ${event}'s distances`,
         'no-component',
         'Bedrock gives a sound event one distance, so its files are heard as far as the first.',
+        `${at}/sounds`,
       );
     }
     if (typeof body.subtitle === 'string') {
@@ -127,13 +135,15 @@ export function lowerSounds(element: Element, context: BedrockLowerContext): Bed
         `the sound ${event}'s subtitle`,
         'no-component',
         'Bedrock sound events have no subtitle.',
+        `${at}/subtitle`,
       );
     }
-    if (preload) {
+    if (preload !== undefined) {
       note(
         `the sound ${event}'s preloading`,
         'no-component',
         'Bedrock sound definitions have no preload setting.',
+        preload,
       );
     }
     entries.push({ kind: 'sound', event, definition });

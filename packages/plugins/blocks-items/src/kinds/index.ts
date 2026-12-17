@@ -89,6 +89,7 @@ export const blockKind: ElementKind = {
   },
   hiddenPaths: HIDDEN,
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: lowerBlock,
 };
 
@@ -107,6 +108,7 @@ export const itemKind: ElementKind = {
   defaultData: { format: 1, model: 'minecraft:item/stick', max_stack_size: 64 },
   hiddenPaths: HIDDEN,
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: lowerItem,
 };
 
@@ -123,6 +125,7 @@ export const effectKind: ElementKind = {
   defaultData: { format: 1, category: 'beneficial', color: 0x33ebff },
   hiddenPaths: HIDDEN,
   bedrockLeftOut: BEDROCK_NOT_MADE,
+  bedrockSupport: 'none',
   lower: lowerEffect,
 };
 
@@ -144,6 +147,7 @@ export const potionKind: ElementKind = {
   },
   hiddenPaths: HIDDEN,
   bedrockLeftOut: BEDROCK_NOT_MADE,
+  bedrockSupport: 'none',
   lower: lowerPotion,
 };
 
@@ -174,6 +178,7 @@ export const particleKind: ElementKind = {
   },
   hiddenPaths: HIDDEN,
   bedrockLeftOut: BEDROCK_PARTICLES,
+  bedrockSupport: 'none',
   lower: lowerParticle,
 };
 
@@ -183,6 +188,7 @@ export const modKind: ElementKind = {
   folder: 'mod',
   idSpaces: MOD_SPACES,
   defaultData: { mod_id: 'my_mod', version: '1.0.0' },
+  bedrockSupport: 'none',
   lower: lowerMod,
 };
 
@@ -206,6 +212,7 @@ export const biomeAdditionKind: ElementKind = {
   // The live Scatter of flat land in one of its biomes, the addition on or off (ADR 0119 D7, B585).
   previewKind: 'worldgen_map',
   bedrockLeftOut: BEDROCK_MINECRAFT_OWN,
+  bedrockSupport: 'none',
   lower: lowerBiomeAddition,
 };
 
@@ -227,6 +234,7 @@ export const lootAdditionKind: ElementKind = {
   // Live views 2 (ADR 0120 D2): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
   bedrockLeftOut: BEDROCK_MINECRAFT_OWN,
+  bedrockSupport: 'none',
   lower: lowerLootAddition,
 };
 
@@ -249,6 +257,7 @@ export const vanillaBlockRulesKind: ElementKind = {
   // Live views 2 (ADR 0120 D2): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
   bedrockLeftOut: BEDROCK_MINECRAFT_OWN,
+  bedrockSupport: 'none',
   lower: lowerVanillaBlockRules,
 };
 

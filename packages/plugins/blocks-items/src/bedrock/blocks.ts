@@ -31,7 +31,7 @@ import type {
   JsonObject,
 } from '@msm/plugin-api';
 import { isRecord } from '../lowering/paths';
-import { isSeeThroughBlock, lowerShapeInPlace, shapeOf } from '../lowering/shape';
+import { isSeeThroughBlock, lowerShapeInPlace, SHAPE_COMPONENT, shapeOf } from '../lowering/shape';
 import { nonEmptyString } from '../lowering/shared';
 import {
   BLOCK_TYPE_LOWERINGS,
@@ -212,6 +212,9 @@ const BEHAVIOUR_NOTES: readonly (readonly [string, BedrockLeftOutReason, string,
   ['msm:weathering', 'no-component', 'scraping it back a stage with an axe', ' is left out.'],
   ['msm:waxable', 'no-component', 'waxing it with honeycomb', ' is left out.'],
 ];
+
+/** Where a field of `msm:breakable` is in the element's data (ADR 0160 D6). */
+const BREAKABLE_AT = (field: string): string => `/components/msm:breakable/${field}`;
 
 /** A note for the element, by what it is about. */
 type Note = Omit<BedrockLeftOut, 'element'>;
@@ -425,9 +428,8 @@ function dropsOf(
   const { facts } = context;
   const loot = nonEmptyString(data.loot);
   if (loot === SELF_LOOT && hasItem) return {};
-  const named =
-    nonEmptyString(data.loot_table) ??
-    (loot !== undefined && !LOOT_PRESETS.includes(loot) ? loot : undefined);
+  const ownTable = nonEmptyString(data.loot_table);
+  const named = ownTable ?? (loot !== undefined && !LOOT_PRESETS.includes(loot) ? loot : undefined);
   const javaPath = element.id.slice(element.id.indexOf(':') + 1);
   const table = named ?? `${namespaceOf(element.id)}:blocks/${javaPath}`;
   if (namespaceOf(withNamespace(table)) === 'minecraft') {
@@ -437,6 +439,7 @@ function dropsOf(
         part: 'its drops',
         words:
           "Its drops use one of Minecraft's own loot tables, whose Bedrock name MSM has not checked: it drops itself on Bedrock.",
+        ...(named === undefined ? {} : { at: ownTable === undefined ? '/loot' : '/loot_table' }),
       },
     };
   }
@@ -454,11 +457,12 @@ function valueComponents(data: JsonObject, facts: BedrockAddonFacts, notes: Note
   const behaviours = componentsOf(data);
   const breakable = isRecord(behaviours['msm:breakable']) ? behaviours['msm:breakable'] : undefined;
   const out: JsonObject = {};
-  const clampedNote = (part: string, java: number, value: number): void => {
+  const clampedNote = (part: string, java: number, value: number, at: string): void => {
     notes.push({
       reason: 'out-of-range',
       part,
       words: `${sentence(part)} of ${java} becomes ${value} on Bedrock, inside the range it takes.`,
+      at,
     });
   };
   const hardness = numberOf(breakable, 'hardness') ?? DEFAULT_HARDNESS;
@@ -466,12 +470,19 @@ function valueComponents(data: JsonObject, facts: BedrockAddonFacts, notes: Note
     out[components.destructibleByMining] = false;
   } else {
     const { value, clamped } = componentValue(values.hardness, hardness);
-    if (clamped) clampedNote('its hardness', hardness, value);
+    if (clamped) clampedNote('its hardness', hardness, value, BREAKABLE_AT('hardness'));
     out[components.destructibleByMining] = { [fields.secondsToDestroy]: value };
   }
   const resistance = numberOf(breakable, 'resistance') ?? DEFAULT_RESISTANCE;
   const explosion = componentValue(values.blastResistance, resistance);
-  if (explosion.clamped) clampedNote('its explosion resistance', resistance, explosion.value);
+  if (explosion.clamped) {
+    clampedNote(
+      'its explosion resistance',
+      resistance,
+      explosion.value,
+      BREAKABLE_AT('resistance'),
+    );
+  }
   out[components.destructibleByExplosion] = { [fields.explosionResistance]: explosion.value };
   const emitter = isRecord(behaviours['msm:light_emitter'])
     ? behaviours['msm:light_emitter']
@@ -479,7 +490,7 @@ function valueComponents(data: JsonObject, facts: BedrockAddonFacts, notes: Note
   const level = numberOf(emitter, 'level');
   if (level !== undefined) {
     const { value, clamped } = componentValue(values.light, level);
-    if (clamped) clampedNote('its light', level, value);
+    if (clamped) clampedNote('its light', level, value, '/components/msm:light_emitter/level');
     if (value !== values.light.default) out[components.lightEmission] = value;
   }
   const flammable = isRecord(behaviours['msm:flammable']) ? behaviours['msm:flammable'] : undefined;
@@ -515,18 +526,24 @@ function behaviourNotes(
       reason,
       part,
       words: words.startsWith(' is') ? `${sentence(part)}${words}` : words,
+      at: `/components/${component}`,
     });
   }
   const breakable = isRecord(behaviours['msm:breakable']) ? behaviours['msm:breakable'] : undefined;
-  if (
-    breakable?.tool !== undefined ||
-    breakable?.min_tier !== undefined ||
-    breakable?.requires_tool === true
-  ) {
+  const toolField =
+    breakable?.tool !== undefined
+      ? 'tool'
+      : breakable?.min_tier !== undefined
+        ? 'min_tier'
+        : breakable?.requires_tool === true
+          ? 'requires_tool'
+          : undefined;
+  if (toolField !== undefined) {
     notes.push({
       reason: 'no-component',
       part: 'its tool',
       words: 'Bedrock is not told which tool it needs: any tool mines it, and it always drops.',
+      at: BREAKABLE_AT(toolField),
     });
   }
   const soundType = nonEmptyString(data.sound_type);
@@ -537,6 +554,7 @@ function behaviourNotes(
         reason: 'not-checked',
         part: 'its sounds',
         words: `Its ${soundType.replaceAll('_', ' ')} sounds wait until MSM checks Bedrock's names for them: it sounds as Bedrock's default block.`,
+        at: '/sound_type',
       });
     } else {
       entries.push({ kind: 'block_sound', block: bedrockId, sound: group });
@@ -548,6 +566,7 @@ function behaviourNotes(
       part: 'its own sounds',
       words:
         'Its own sounds are left out: Bedrock gives a block a sound group, not sounds of its own.',
+      at: '/block_sounds',
     });
   }
   const item = data.item;
@@ -556,6 +575,7 @@ function behaviourNotes(
       reason: 'no-component',
       part: 'its item',
       words: 'Bedrock gives every block an item: its item is hidden from the menu.',
+      at: '/item',
     });
   } else if (isRecord(item)) {
     const own = nonEmptyString(item.id);
@@ -564,6 +584,7 @@ function behaviourNotes(
         reason: 'identifier-changed',
         part: "its item's name",
         words: "Its item takes the block's own name on Bedrock.",
+        at: '/item/id',
       });
     }
     const stack = numberOf(item, 'max_stack_size');
@@ -572,6 +593,7 @@ function behaviourNotes(
         reason: 'no-component',
         part: 'its stack size',
         words: 'Its item stacks to 64 on Bedrock.',
+        at: '/item/max_stack_size',
       });
     }
     const rarity = nonEmptyString(item.rarity);
@@ -580,6 +602,7 @@ function behaviourNotes(
         reason: 'no-component',
         part: 'its rarity',
         words: "Its item's rarity is left out.",
+        at: '/item/rarity',
       });
     }
     if (isRecord(item.components) && Object.keys(item.components).length > 0) {
@@ -587,6 +610,7 @@ function behaviourNotes(
         reason: 'no-component',
         part: "its item's settings",
         words: "Its item's extra settings (such as burning in a furnace) are left out.",
+        at: '/item/components',
       });
     }
   }
@@ -609,6 +633,7 @@ function menuCategory(data: JsonObject, facts: BedrockAddonFacts, notes: Note[])
     reason: 'no-twin',
     part: 'its creative tab',
     words: `Its creative tab has no twin on Bedrock: it shows in the ${sentence(category)} group.`,
+    at: '/item/creative_tab',
   });
   return category;
 }
@@ -742,6 +767,7 @@ export function lowerBlock(element: Element, context: BedrockLowerContext): Bedr
       reason: 'block-state',
       part: 'its double slab',
       words: 'Two halves do not join into a double slab on Bedrock.',
+      at: '/type',
     });
   }
   const pictures = picturesOf(
@@ -815,6 +841,7 @@ export function lowerBlock(element: Element, context: BedrockLowerContext): Bedr
         reason: 'no-component',
         part: 'its outline',
         words: 'Its outline is one box around all of its parts on Bedrock.',
+        at: `/components/${SHAPE_COMPONENT}`,
       });
     }
   }

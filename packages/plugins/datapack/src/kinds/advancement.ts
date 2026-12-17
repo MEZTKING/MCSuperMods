@@ -17,5 +17,6 @@ export const advancementKind: ElementKind = {
   // Live views 2 (ADR 0120 D2): the registry in the app picks the view by element kind.
   previewKind: 'live_view',
   bedrockLeftOut: BEDROCK_DATA,
+  bedrockSupport: 'none',
   lower: (element, target) => lowerJsonData(element, target, 'advancement', SCHEMA),
 };

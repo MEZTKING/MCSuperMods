@@ -158,6 +158,18 @@ const fileAt = (lowering: BedrockLowering, path: string): JsonObject => {
   if (file === undefined || !('json' in file.contents)) throw new Error(`no ${path}`);
   return file.contents.json as JsonObject;
 };
+/** The value an RFC 6901 pointer names in a JSON value (no `~` escapes in these tests). */
+const valueAt = (data: unknown, pointer: string): unknown =>
+  pointer
+    .split('/')
+    .slice(1)
+    .reduce<unknown>(
+      (node, token) =>
+        node !== null && typeof node === 'object'
+          ? (node as Record<string, unknown>)[token]
+          : undefined,
+      data,
+    );
 const partsOf = (lowering: BedrockLowering): Record<string, string> =>
   Object.fromEntries(lowering.leftOut.map((line) => [line.part ?? '(whole)', line.reason]));
 
@@ -186,7 +198,14 @@ describe('a mob to Bedrock (ADR 0155 D6, B1308)', () => {
       speed_multiplier: 0.8,
     });
     expect(components['minecraft:behavior.tempt']).toEqual({
-      items: [bedrockRef('item', 'minecraft:sugar')],
+      items: [
+        bedrockRef(
+          'item',
+          'minecraft:sugar',
+          undefined,
+          '/components/msm:ai_goals/goals/1/items/0',
+        ),
+      ],
       priority: 1,
       speed_multiplier: 1.2,
     });
@@ -203,7 +222,9 @@ describe('a mob to Bedrock (ADR 0155 D6, B1308)', () => {
       priority: 4,
     });
     expect(components['minecraft:breedable']).toEqual({
-      breed_items: [bedrockRef('item', 'minecraft:sugar')],
+      breed_items: [
+        bedrockRef('item', 'minecraft:sugar', undefined, '/components/msm:breedable/items/0'),
+      ],
       breeds_with: { baby_type: 'demo:moth', mate_type: 'demo:moth' },
       require_tame: false,
     });
@@ -223,6 +244,9 @@ describe('a mob to Bedrock (ADR 0155 D6, B1308)', () => {
     expect(roost?.words).toBe('Bedrock has no behaviour like it.');
     for (const line of lowering.leftOut) {
       expect(line.element).toEqual({ id: 'demo:moth', kind: 'msm:entity' });
+      // Each part at its field (ADR 0160 D6, B1431): a pointer that resolves in the mob's data.
+      expect(line.at, line.part).toBeDefined();
+      expect(valueAt(mob.data, line.at ?? ''), line.at).toBeDefined();
       // The report writes the part before the words, so the words do not repeat it.
       expect(line.words).toMatch(/^[A-Z"].*\.$/);
       expect(line.words).not.toContain('Left out');
@@ -393,7 +417,9 @@ describe('a mob to Bedrock (ADR 0155 D6, B1308)', () => {
     ).components as JsonObject;
     expect(components['minecraft:tameable']).toEqual({
       probability: 0.33,
-      tame_items: [bedrockRef('item', 'minecraft:sugar')],
+      tame_items: [
+        bedrockRef('item', 'minecraft:sugar', undefined, '/components/msm:tameable/items/0'),
+      ],
     });
     expect(components['minecraft:rideable']).toEqual({
       family_types: ['player'],
@@ -402,14 +428,22 @@ describe('a mob to Bedrock (ADR 0155 D6, B1308)', () => {
     });
     expect(partsOf(lowering)).toMatchObject({
       'moving by "fly" (it walks instead)': 'not-yet',
-      'its settings flying speed, fire immune': 'no-component',
+      'its setting flying speed': 'no-component',
+      'its setting fire immune': 'no-component',
       'its trader': 'java-only',
       'its boss bar': 'no-runtime',
       'sitting, following and defending once tamed': 'no-component',
       'steering it with a saddle': 'no-component',
     });
-    const settings = lowering.leftOut.find((line) => line.part?.startsWith('its settings'));
-    expect(settings?.words).toBe('Bedrock is not given them.');
+    // One part a setting, each at its field (ADR 0160 D6, B1431).
+    const settings = lowering.leftOut.filter((line) => line.part?.startsWith('its setting '));
+    expect(settings.map((line) => [line.words, line.at])).toEqual([
+      ['Bedrock is not given it.', '/components/msm:movement/flying_speed'],
+      ['Bedrock is not given it.', '/components/msm:movement/fire_immune'],
+    ]);
+    expect(lowering.leftOut.find((line) => line.part === 'its trader')?.at).toBe(
+      '/components/msm:trader',
+    );
   });
 });
 
@@ -593,11 +627,13 @@ describe("the library's mobs on Bedrock (B1308)", () => {
     // 39 mobs, every one with its own model and picture: 3 go as they are, 36 go with changes
     // (mostly an attack, sit or shoot animation, a Java biome tag in the spawn rule, or a movement
     // setting), none is left out. The same on both targets. A change here is a finding for the report.
+    // B1431 names each movement setting as a part of its own (ADR 0160 D6), so the 45 parts
+    // "no-component" of B1308 are 69.
     expect(counts).toEqual({ goes: 3, changes: 36, leftOut: 0 });
     expect(reasons).toEqual({
       'part java-only': 6,
       'part missing-name': 1,
-      'part no-component': 45,
+      'part no-component': 69,
       'part no-runtime': 13,
       'part no-twin': 2,
       'part not-checked': 39,

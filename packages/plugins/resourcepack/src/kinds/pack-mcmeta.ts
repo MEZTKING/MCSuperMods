@@ -22,5 +22,6 @@ export const packMcmetaKind: ElementKind = {
     '/pack/max_format',
     '/pack/supported_formats',
   ],
+  bedrockSupport: 'none',
   lower: (element, target) => lowerPackMcmeta(element, target, SCHEMA),
 };

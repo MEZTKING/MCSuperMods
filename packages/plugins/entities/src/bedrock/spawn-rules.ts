@@ -40,23 +40,28 @@ export function spawnRules(
   const rules = facts.spawnRules;
   const conditions = rules.conditions;
   const spawnData = rec(spawn);
-  const whole = (reason: BedrockLeftOutReason, why: string): undefined => {
-    note('its spawn rule', reason, `${why}, ${EGG_ONLY}`);
+  const whole = (reason: BedrockLeftOutReason, why: string, at = '/spawn'): undefined => {
+    note('its spawn rule', reason, `${why}, ${EGG_ONLY}`, at);
   };
 
   const category = str(data.category) ?? 'creature';
   const population = rules.populations[category];
   if (population === undefined) {
-    return whole('no-component', `Bedrock has no spawn group like "${say(category)}"`);
+    return whole(
+      'no-component',
+      `Bedrock has no spawn group like "${say(category)}"`,
+      data.category === undefined ? '/spawn' : '/category',
+    );
   }
   const placement = str(spawnData.placement) ?? 'on_ground';
   if (placement === 'in_water' || placement === 'in_lava') {
-    return whole('not-yet', `spawning ${say(placement)} is not written yet`);
+    return whole('not-yet', `spawning ${say(placement)} is not written yet`, '/spawn/placement');
   }
 
   const biomes: string[] = [];
   let first: BedrockLeftOutReason | undefined;
-  for (const java of Array.isArray(spawnData.biomes) ? spawnData.biomes : []) {
+  const listed = Array.isArray(spawnData.biomes) ? spawnData.biomes : [];
+  for (const [index, java] of listed.entries()) {
     if (typeof java !== 'string') continue;
     const { namespace, path } = splitId(java);
     const [reason, why]: [BedrockLeftOutReason?, string?] = java.startsWith('#')
@@ -70,26 +75,32 @@ export function spawnRules(
       if (!biomes.includes(path)) biomes.push(path);
     } else {
       first ??= reason;
-      note(`spawning in ${java}`, reason, why);
+      note(`spawning in ${java}`, reason, why, `/spawn/biomes/${index}`);
     }
   }
   if (biomes.length === 0) {
-    return whole(first ?? 'missing-name', 'none of its biomes has a Bedrock name MSM can give');
+    return whole(
+      first ?? 'missing-name',
+      'none of its biomes has a Bedrock name MSM can give',
+      spawnData.biomes === undefined ? '/spawn' : '/spawn/biomes',
+    );
   }
 
   const rule = str(spawnData.rule) ?? 'mob';
   const condition: JsonObject = { [conditions.spawnsOnSurface]: {} };
-  if (placement !== 'on_ground') note('spawning off the surface', 'no-component');
+  if (placement !== 'on_ground') {
+    note('spawning off the surface', 'no-component', undefined, '/spawn/placement');
+  }
   if (rule === 'monster' || rule === 'surface_monster') {
     condition[conditions.brightnessFilter] = DARK;
   } else if (rule === 'animal') {
     condition[conditions.brightnessFilter] = LIGHT;
-    note('spawning only on grass', 'no-component');
+    note('spawning only on grass', 'no-component', undefined, '/spawn/rule');
   } else if (rule !== 'mob' && rule !== 'always' && rule !== 'any_light_monster') {
-    note(`Java's "${say(rule)}" spawn check`, 'no-component');
+    note(`Java's "${say(rule)}" spawn check`, 'no-component', undefined, '/spawn/rule');
   }
   if ((str(spawnData.heightmap) ?? 'motion_blocking_no_leaves') !== 'motion_blocking_no_leaves') {
-    note('its spawn height map', 'no-component');
+    note('its spawn height map', 'no-component', undefined, '/spawn/heightmap');
   }
   const smallest = num(spawnData.min_group) ?? 1;
   condition[conditions.weight] = { default: num(spawnData.weight) ?? 1 };

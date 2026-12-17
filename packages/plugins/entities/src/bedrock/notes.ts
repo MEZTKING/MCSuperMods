@@ -28,17 +28,21 @@ const WHY: Partial<Record<BedrockLeftOutReason, string>> = {
 /** A why as a sentence of its own: a capital first letter and a full stop. */
 const sentence = (why: string): string => `${why.charAt(0).toUpperCase()}${why.slice(1)}.`;
 
-/** Notes a part left out, with its reason and, if the reason's own words are not enough, why. */
-export type Note = (part: string, reason: BedrockLeftOutReason, why?: string) => void;
+/**
+ * Notes a part left out, with its reason, if the reason's own words are not enough why, and where
+ * it is in the element's data (a JSON pointer, ADR 0160 D6).
+ */
+export type Note = (part: string, reason: BedrockLeftOutReason, why?: string, at?: string) => void;
 
 /** A noter that adds an element's lines to `out`. */
 export function noter(element: Element, out: BedrockLeftOut[]): Note {
-  return (part, reason, why) => {
+  return (part, reason, why, at) => {
     out.push({
       element: { id: element.id, kind: element.kind },
       part,
       reason,
       words: sentence(why ?? WHY[reason] ?? ''),
+      ...(at === undefined ? {} : { at }),
     });
   };
 }

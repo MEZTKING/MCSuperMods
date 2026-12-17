@@ -366,6 +366,7 @@ export function genericKind(registry: GenericDataRegistry | VersionedDataRegistr
       ? { previewKind: 'live_view' }
       : {}),
     bedrockLeftOut: BEDROCK_DATA,
+    bedrockSupport: 'none',
     lower: (element, target) => lowerJsonData(element, target, registry, schema),
   };
 }

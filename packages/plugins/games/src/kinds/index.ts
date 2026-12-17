@@ -146,31 +146,37 @@ const gamesKind = (id: GamesKindId, schema: string, folder: string, defaultData:
 /** How the game's world starts: at most one per project (ADR 0113 D2). */
 export const worldSetupKind: ElementKind = {
   ...gamesKind('msm:world_setup', MSM_SCHEMA_REFS.worldSetup, 'world_setup', WORLD_SETUP_DEFAULT),
+  bedrockSupport: 'none',
   lower: lowerWorldSetup,
 };
 /** A one-block position and its phases (ADR 0113 D3). */
 export const oneBlockKind: ElementKind = {
   ...gamesKind('msm:one_block', MSM_SCHEMA_REFS.oneBlock, 'one_block', ONE_BLOCK_DEFAULT),
+  bedrockSupport: 'none',
   lower: lowerOneBlock,
 };
 /** A team (ADR 0113 D4). */
 export const teamKind: ElementKind = {
   ...gamesKind('msm:team', MSM_SCHEMA_REFS.team, 'team', TEAM_DEFAULT),
+  bedrockSupport: 'none',
   lower: lowerTeam,
 };
 /** A scoreboard objective (ADR 0113 D5). */
 export const objectiveKind: ElementKind = {
   ...gamesKind('msm:objective', MSM_SCHEMA_REFS.objective, 'objective', OBJECTIVE_DEFAULT),
+  bedrockSupport: 'none',
   lower: lowerObjective,
 };
 /** A timer in whole seconds (ADR 0113 D6). */
 export const timerKind: ElementKind = {
   ...gamesKind('msm:timer', MSM_SCHEMA_REFS.timer, 'timer', TIMER_DEFAULT),
+  bedrockSupport: 'none',
   lower: lowerTimer,
 };
 /** A box that knows when players walk in or out (ADR 0113 D7). */
 export const areaKind: ElementKind = {
   ...gamesKind('msm:area', MSM_SCHEMA_REFS.area, 'area', AREA_DEFAULT),
+  bedrockSupport: 'none',
   lower: lowerArea,
 };
 

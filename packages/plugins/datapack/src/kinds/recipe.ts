@@ -20,5 +20,6 @@ export const recipeKind: ElementKind = {
     result: { id: 'minecraft:stone', count: 1 },
   },
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: (element, target) => lowerJsonData(element, target, 'recipe', SCHEMA),
 };

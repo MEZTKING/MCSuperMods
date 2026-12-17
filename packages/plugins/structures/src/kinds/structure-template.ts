@@ -41,5 +41,6 @@ export const structureTemplateKind: ElementKind = {
   previewKind: 'structure',
   defaultData: DEFAULT_DATA,
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: lowerStructureTemplate,
 };

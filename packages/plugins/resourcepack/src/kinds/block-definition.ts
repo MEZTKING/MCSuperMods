@@ -17,5 +17,6 @@ export const blockDefinitionKind: ElementKind = {
   defaultData: { variants: { '': { model: '' } } },
   previewKind: 'block_definition',
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: (element, target) => lowerJsonAsset(element, target, 'block_definition', SCHEMA),
 };

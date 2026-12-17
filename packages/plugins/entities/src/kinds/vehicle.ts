@@ -29,5 +29,6 @@ export const vehicleKind: ElementKind = {
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
   bedrockLeftOut: BEDROCK_NEEDS_MOD,
+  bedrockSupport: 'none',
   lower: lowerVehicle,
 };

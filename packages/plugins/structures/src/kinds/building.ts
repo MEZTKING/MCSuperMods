@@ -60,6 +60,7 @@ export const buildingKind: ElementKind = {
   hiddenPaths: ['/generated_entries'],
   defaultData: { size: [1, 1, 1], origin: [0, 0, 0], pieces: [] },
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: (element, target) =>
     loadBuilding().then((module) => module.lowerBuilding(element, target)),
 };

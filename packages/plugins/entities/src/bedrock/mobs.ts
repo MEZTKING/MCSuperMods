@@ -93,15 +93,24 @@ interface Mob {
   readonly note: Note;
 }
 
-/** Filters for a list of mobs by family (the player's, or a mod mob's name); the others noted. */
-function filtersOf(ids: Json | undefined, part: string, mob: Mob): JsonObject[] {
+/**
+ * Filters for a list of mobs by family (the player's, or a mod mob's name); the others noted at
+ * their place in the list (`at`, the list's JSON pointer).
+ */
+function filtersOf(ids: Json | undefined, part: string, at: string, mob: Mob): JsonObject[] {
   const families = new Set<string>();
-  for (const id of Array.isArray(ids) ? ids : []) {
+  for (const [index, id] of (Array.isArray(ids) ? ids : []).entries()) {
     if (typeof id !== 'string') continue;
     if (id === 'minecraft:player') families.add('player');
-    else if (isMinecraft(id)) mob.note(`${part} on ${id}`, 'not-checked');
+    else if (isMinecraft(id))
+      mob.note(`${part} on ${id}`, 'not-checked', undefined, `${at}/${index}`);
     else if (mob.context.projectElement('msm:entity', id) === undefined) {
-      mob.note(`${part} on ${id}`, 'missing-name', `the mod has no mob called ${id}`);
+      mob.note(
+        `${part} on ${id}`,
+        'missing-name',
+        `the mod has no mob called ${id}`,
+        `${at}/${index}`,
+      );
     } else families.add(splitId(bedrockIdOf(id, mob.context.facts.identifiers)).path);
   }
   return [...families].map((value) => ({
@@ -109,17 +118,30 @@ function filtersOf(ids: Json | undefined, part: string, mob: Mob): JsonObject[] 
   }));
 }
 
-/** References to a list of items for the host to resolve; item tags noted. */
-function itemsOf(ids: Json | undefined, part: string, mob: Mob): Json[] {
+/**
+ * References to a list of items for the host to resolve, each with its place in the list (`at`,
+ * the list's JSON pointer); item tags noted.
+ */
+function itemsOf(ids: Json | undefined, part: string, at: string, mob: Mob): Json[] {
   const out: Json[] = [];
-  for (const id of Array.isArray(ids) ? ids : []) {
+  for (const [index, id] of (Array.isArray(ids) ? ids : []).entries()) {
     if (typeof id !== 'string') continue;
     if (id.startsWith('#')) {
-      mob.note(`${part} with ${id}`, 'no-component', 'Bedrock takes single items here');
-    } else out.push(bedrockRef('item', id));
+      mob.note(
+        `${part} with ${id}`,
+        'no-component',
+        'Bedrock takes single items here',
+        `${at}/${index}`,
+      );
+    } else out.push(bedrockRef('item', id, undefined, `${at}/${index}`));
   }
   return out;
 }
+
+/** Where a mob component is in the element's data. */
+const COMPONENT_AT = (name: string): string => `/components/${name}`;
+/** Where the goals' list is. */
+const GOALS_AT = `${COMPONENT_AT('msm:ai_goals')}/goals`;
 
 /** The goals with a Bedrock twin and the target selector, into `components`; the others noted. */
 function lowerGoals(
@@ -137,9 +159,10 @@ function lowerGoals(
     const type = str(goal.type);
     if (type === undefined) return;
     const label = `the goal "${say(type)}"`;
+    const at = `${GOALS_AT}/${index}`;
     const twin = entities.goals[type];
     if (!twin || type === 'ranged_attack') {
-      mob.note(label, twin ? 'not-yet' : 'no-twin');
+      mob.note(label, twin ? 'not-yet' : 'no-twin', undefined, at);
       return;
     }
     const melee = type === 'melee_attack';
@@ -158,12 +181,17 @@ function lowerGoals(
       }
       const listed =
         field === 'from'
-          ? filtersOf(value, label, mob)
+          ? filtersOf(value, label, `${at}/from`, mob)
           : field === 'items'
-            ? itemsOf(value, label, mob)
+            ? itemsOf(value, label, `${at}/items`, mob)
             : undefined;
       if (listed?.length === 0) {
-        mob.note(label, 'missing-name', 'none of its mobs or items goes to Bedrock');
+        mob.note(
+          label,
+          'missing-name',
+          'none of its mobs or items goes to Bedrock',
+          `${at}/${field}`,
+        );
         return;
       }
       behaviour[name] = listed ?? value;
@@ -171,15 +199,22 @@ function lowerGoals(
     behaviour[twin.parameters.priority ?? 'priority'] = priority;
     components[twin.behaviour] = behaviour;
     if (unmapped.length > 0) {
-      mob.note(`${label}'s ${unmapped.join(', ')}`, 'no-component', 'Bedrock has no such setting');
+      mob.note(
+        `${label}'s ${unmapped.join(', ')}`,
+        'no-component',
+        'Bedrock has no such setting',
+        at,
+      );
     }
     if (!melee) return;
-    for (const filter of filtersOf(goal.targets, label, mob)) {
+    for (const filter of filtersOf(goal.targets, label, `${at}/targets`, mob)) {
       targets.push(typeof range === 'number' ? { ...filter, max_dist: range } : filter);
       first = Math.min(first ?? priority, priority);
       if (goal.must_see === false) mustSee = false;
     }
-    if (goal.retaliate === true) mob.note(`${label}'s fighting back`, 'not-yet');
+    if (goal.retaliate === true) {
+      mob.note(`${label}'s fighting back`, 'not-yet', undefined, `${at}/retaliate`);
+    }
   });
   if (first !== undefined) {
     components[entities.components.nearestAttackableTarget] = {
@@ -201,29 +236,31 @@ function lowerTogether(
   const id = mob.context.bedrockId;
   const breedable = mobComponents['msm:breedable'];
   if (breedable !== undefined) {
-    const items = itemsOf(rec(breedable).items, 'breeding', mob);
+    const at = COMPONENT_AT('msm:breedable');
+    const items = itemsOf(rec(breedable).items, 'breeding', `${at}/items`, mob);
     if (items.length === 0) {
-      mob.note('breeding', 'missing-name', 'none of its breeding items goes to Bedrock');
+      mob.note('breeding', 'missing-name', 'none of its breeding items goes to Bedrock', at);
     } else {
       components[names.breedable] = {
         breed_items: items,
         breeds_with: { baby_type: id, mate_type: id },
         require_tame: false,
       };
-      mob.note('its babies growing up', 'no-component', 'they are born grown up on Bedrock');
+      mob.note('its babies growing up', 'no-component', 'they are born grown up on Bedrock', at);
     }
   }
   const tameable = mobComponents['msm:tameable'];
   if (tameable !== undefined) {
-    const items = itemsOf(rec(tameable).items, 'taming', mob);
+    const at = COMPONENT_AT('msm:tameable');
+    const items = itemsOf(rec(tameable).items, 'taming', `${at}/items`, mob);
     if (items.length === 0) {
-      mob.note('taming', 'missing-name', 'none of its taming items goes to Bedrock');
+      mob.note('taming', 'missing-name', 'none of its taming items goes to Bedrock', at);
     } else {
       components[names.tameable] = {
         probability: num(rec(tameable).chance) ?? 0.33,
         tame_items: items,
       };
-      mob.note('sitting, following and defending once tamed', 'no-component');
+      mob.note('sitting, following and defending once tamed', 'no-component', undefined, at);
     }
   }
   const rideable = mobComponents['msm:rideable'];
@@ -235,7 +272,7 @@ function lowerTogether(
       seat_count: seats,
       seats: Array.from({ length: seats }, () => ({ position })),
     };
-    mob.note('steering it with a saddle', 'no-component');
+    mob.note('steering it with a saddle', 'no-component', undefined, COMPONENT_AT('msm:rideable'));
   }
 }
 
@@ -264,7 +301,14 @@ function behaviourOf(data: JsonObject, element: Element, mob: Mob): JsonObject {
   const attack = mobComponents['msm:attack'];
   if (attack !== undefined) components[names.attack] = { damage: num(rec(attack).damage) ?? 0 };
   const mode = str(movement.mode) ?? 'walk';
-  if (mode !== 'walk') mob.note(`moving by "${mode}" (it walks instead)`, 'not-yet');
+  if (mode !== 'walk') {
+    mob.note(
+      `moving by "${mode}" (it walks instead)`,
+      'not-yet',
+      undefined,
+      `${COMPONENT_AT('msm:movement')}/mode`,
+    );
+  }
 
   lowerGoals(components, rec(mobComponents['msm:ai_goals']).goals, movement.follow_range, mob);
   lowerTogether(components, mobComponents, height, mob);
@@ -272,43 +316,59 @@ function behaviourOf(data: JsonObject, element: Element, mob: Mob): JsonObject {
   // Its drops: the mod's loot table at the path loot tables take on Bedrock.
   const own = splitId(element.id);
   const table = str(data.loot_table) ?? `${own.namespace}:entities/${own.path}`;
-  if (isMinecraft(table)) mob.note('its drops', 'not-checked');
+  const tableAt = data.loot_table === undefined ? undefined : '/loot_table';
+  if (isMinecraft(table)) mob.note('its drops', 'not-checked', undefined, tableAt);
   else if (projectElement('minecraft:loot_table', table) !== undefined) {
     const { namespace, path } = splitId(table);
     components[names.loot] = {
       table: `${facts.paths.behaviour.lootTables}/${namespace}/${path}.json`,
     };
   } else if (data.loot_table !== undefined) {
-    mob.note('its drops', 'missing-name', `the mod has no loot table ${table}`);
+    mob.note('its drops', 'missing-name', `the mod has no loot table ${table}`, tableAt);
   }
 
-  const dropped: string[] = [];
+  // Each setting Bedrock is not given, one part a field so a Studio can mark it (ADR 0160 D6).
+  const dropped: [string, string][] = [];
   for (const [name, fields] of Object.entries(SETTINGS)) {
     for (const field of fields) {
-      if (rec(mobComponents[name])[field] !== undefined) dropped.push(field);
+      if (rec(mobComponents[name])[field] !== undefined) {
+        dropped.push([field, `${COMPONENT_AT(name)}/${field}`]);
+      }
     }
   }
-  if (movement.fire_immune === true) dropped.push('fire_immune');
-  if (movement.swims === false) dropped.push('swims');
+  const movementAt = COMPONENT_AT('msm:movement');
+  if (movement.fire_immune === true) dropped.push(['fire_immune', `${movementAt}/fire_immune`]);
+  if (movement.swims === false) dropped.push(['swims', `${movementAt}/swims`]);
   if (movement.follow_range !== undefined && !components[names.nearestAttackableTarget]) {
-    dropped.push('follow_range');
+    dropped.push(['follow_range', `${movementAt}/follow_range`]);
   }
-  if (data.eye_height !== undefined) dropped.push('eye_height');
-  if (rec(data.sounds).ambient_interval_ticks !== undefined) dropped.push('ambient_interval_ticks');
-  if (dropped.length > 0) {
-    mob.note(
-      `its settings ${dropped.map(say).join(', ')}`,
-      'no-component',
-      'Bedrock is not given them',
-    );
+  if (data.eye_height !== undefined) dropped.push(['eye_height', '/eye_height']);
+  if (rec(data.sounds).ambient_interval_ticks !== undefined) {
+    dropped.push(['ambient_interval_ticks', '/sounds/ambient_interval_ticks']);
+  }
+  for (const [field, at] of dropped) {
+    mob.note(`its setting ${say(field)}`, 'no-component', 'Bedrock is not given it', at);
   }
   const events = Object.keys(rec(data.events)).length > 0;
-  if (events || /"(msm:)?on_/.test(JSON.stringify(mobComponents))) {
-    mob.note('its events', 'no-runtime');
+  const onComponent = Object.keys(mobComponents)
+    .sort()
+    .find((name) => /"(msm:)?on_/.test(JSON.stringify({ [name]: mobComponents[name] })));
+  if (events || onComponent !== undefined) {
+    mob.note(
+      'its events',
+      'no-runtime',
+      undefined,
+      events ? '/events' : COMPONENT_AT(onComponent as string),
+    );
   }
   for (const name of Object.keys(mobComponents).sort()) {
     if (!GOES.has(name) && !name.startsWith('msm:on_')) {
-      mob.note(`its ${say(name.slice(name.indexOf(':') + 1))}`, LEFT_OUT[name] ?? 'no-component');
+      mob.note(
+        `its ${say(name.slice(name.indexOf(':') + 1))}`,
+        LEFT_OUT[name] ?? 'no-component',
+        undefined,
+        COMPONENT_AT(name),
+      );
     }
   }
   return components;
@@ -323,9 +383,11 @@ function animationsOf(look: JsonObject, description: JsonObject, mob: Mob): Bedr
   for (const role of ['idle', 'walk', 'attack', 'sit', 'fly', 'swim', 'shoot']) {
     const key = str(look[role]);
     if (key === undefined) continue;
-    if (role !== 'idle' && role !== 'walk') mob.note(`its ${role} animation`, 'not-yet');
+    const at = `${COMPONENT_AT('msm:animated_model')}/${role}`;
+    if (role !== 'idle' && role !== 'walk')
+      mob.note(`its ${role} animation`, 'not-yet', undefined, at);
     else if (stored[key] === undefined) {
-      mob.note(`its ${role} animation`, 'missing-name', `its animations have no "${key}"`);
+      mob.note(`its ${role} animation`, 'missing-name', `its animations have no "${key}"`, at);
     } else animations[role] = animationName(bedrockIdOf(set, facts.identifiers), key);
   }
   const scripts = rec(description.scripts);
@@ -469,12 +531,19 @@ export function lowerMob(element: Element, context: BedrockLowerContext): Bedroc
         mob.note(
           `its spawn egg's picture ${eggPicture}`,
           isMinecraft(eggPicture) ? 'not-checked' : 'missing-name',
+          undefined,
+          '/spawn_egg/texture',
         );
       }
       description.spawn_egg = eggColours(element.id);
     }
     if ((str(rec(egg).creative_tab) ?? 'minecraft:spawn_eggs') !== 'minecraft:spawn_eggs') {
-      mob.note("its spawn egg's tab", 'no-component', 'Bedrock keeps spawn eggs together');
+      mob.note(
+        "its spawn egg's tab",
+        'no-component',
+        'Bedrock keeps spawn eggs together',
+        '/spawn_egg/creative_tab',
+      );
     }
   }
   files.push({
@@ -510,8 +579,9 @@ export function lowerMob(element: Element, context: BedrockLowerContext): Bedroc
   for (const event of ['ambient', 'hurt', 'death', 'step']) {
     const sound = str(sounds[event]);
     if (sound === undefined) continue;
-    if (isMinecraft(sound)) mob.note(`its ${event} sound ${sound}`, 'not-checked');
-    else entries.push({ kind: 'entity_sound', entity: bedrockId, event, sound });
+    if (isMinecraft(sound)) {
+      mob.note(`its ${event} sound ${sound}`, 'not-checked', undefined, `/sounds/${event}`);
+    } else entries.push({ kind: 'entity_sound', entity: bedrockId, event, sound });
   }
   return { files, entries, leftOut };
 }

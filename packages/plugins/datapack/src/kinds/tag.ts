@@ -54,9 +54,10 @@ export function tagKind(registry: string): ElementKind {
     defaultData: { replace: false, values: [] },
     // Live views 2 (ADR 0120 D2); the merchant trade tags already have Try it's merchant screen.
     ...(registry === 'villager_trade' ? {} : { previewKind: 'live_view' }),
+    // An item tag goes as recipe ingredients, a function tag only as `#minecraft:tick`'s list.
     ...(registry === 'item' || registry === 'function'
-      ? { lowerBedrock }
-      : { bedrockLeftOut: BEDROCK_DATA }),
+      ? { lowerBedrock, bedrockSupport: 'partial' as const }
+      : { bedrockLeftOut: BEDROCK_DATA, bedrockSupport: 'none' as const }),
     // A tag of a registry only some targets have (the villager trades) is written only where the
     // target reads that folder; a validator says why elsewhere (ADR 0158 A4).
     lower: (element, target) =>

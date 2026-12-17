@@ -72,6 +72,7 @@ export const geoModelKind: ElementKind = {
   defaultData: DEFAULT_GEO_MODEL,
   previewKind: 'geo_model',
   lowerBedrock,
+  bedrockSupport: 'full',
   lower: lowerGeoModel,
 };
 
@@ -85,6 +86,7 @@ export const animationKind: ElementKind = {
   defaultData: DEFAULT_ANIMATION,
   previewKind: 'animation',
   lowerBedrock,
+  bedrockSupport: 'full',
   lower: lowerAnimation,
 };
 

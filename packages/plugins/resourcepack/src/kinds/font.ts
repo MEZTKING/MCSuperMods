@@ -18,5 +18,6 @@ export const fontKind: ElementKind = {
   previewKind: 'live_view',
   defaultData: { providers: [] },
   bedrockLeftOut: BEDROCK_RESOURCES,
+  bedrockSupport: 'none',
   lower: (element, target) => lowerJsonAsset(element, target, 'font', SCHEMA),
 };

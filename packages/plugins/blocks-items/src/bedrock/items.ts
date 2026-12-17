@@ -33,8 +33,14 @@ import { nonEmptyString } from '../lowering/shared';
 import { namespaceOf, withNamespace } from './geometry';
 
 type Note = Omit<BedrockLeftOut, 'element'>;
-/** Names a part left out or changed. */
-type AddNote = (reason: BedrockLeftOutReason, part: string, words: string) => void;
+/** Names a part left out or changed, and where it is in the element's data (ADR 0160 D6). */
+type AddNote = (reason: BedrockLeftOutReason, part: string, words: string, at: string) => void;
+
+/** Where the item's behaviours are in its data, and three of them (ADR 0160 D6). */
+const COMPONENTS_AT = '/components';
+const TOOL_AT = `${COMPONENTS_AT}/msm:tool`;
+const ARMOUR_AT = `${COMPONENTS_AT}/msm:armor`;
+const CONSUMABLE_AT = `${COMPONENTS_AT}/msm:consumable`;
 
 const NOT_RUN = " is left out: Bedrock does not run MSM's mod.";
 const NEEDS_CODE = ' are left out: a Bedrock add-on makes them only with code.';
@@ -140,10 +146,15 @@ function projectName(facts: BedrockAddonFacts, id: string): string {
   return out;
 }
 
-/** A Java item named in a field that takes a name: a reference for a vanilla item (A4). */
-function itemName(facts: BedrockAddonFacts, id: string): Json {
+/**
+ * A Java item named in a field that takes a name: a reference for a vanilla item (A4), with the
+ * place in the element's data that names it.
+ */
+function itemName(facts: BedrockAddonFacts, id: string, at: string): Json {
   const full = withNamespace(id);
-  return namespaceOf(full) === 'minecraft' ? bedrockRef('item', full) : projectName(facts, full);
+  return namespaceOf(full) === 'minecraft'
+    ? bedrockRef('item', full, undefined, at)
+    : projectName(facts, full);
 }
 
 /** The model's flat picture and whether it is held as a tool, or why there is none. */
@@ -177,7 +188,7 @@ function iconOf(
 }
 
 /** The members of a project item tag as Bedrock item names, or why they cannot be listed. */
-function repairItems(tag: string, context: BedrockLowerContext, note: AddNote): Json[] {
+function repairItems(tag: string, at: string, context: BedrockLowerContext, note: AddNote): Json[] {
   const id = tag.replace(/^#/, '');
   const values = context.projectElement('minecraft:tag/item', withNamespace(id))?.data;
   const listed = isRecord(values) && Array.isArray(values.values) ? values.values : undefined;
@@ -189,10 +200,11 @@ function repairItems(tag: string, context: BedrockLowerContext, note: AddNote): 
       'missing-name',
       'repairing it',
       "Repairing it is left out: Bedrock takes items one by one, and its tag is not a plain list of the project's.",
+      at,
     );
     return [];
   }
-  return (members as string[]).map((one) => itemName(context.facts, one));
+  return (members as string[]).map((one) => itemName(context.facts, one, at));
 }
 
 /** The numbers of a vanilla tool of a tier and type (ADR 0050), when the target has them. */
@@ -239,24 +251,27 @@ export function lowerItem(element: Element, context: BedrockLowerContext): Bedro
     return whole('missing-name', `Its picture ${icon.texture} is not in the project.`);
 
   const notes: Note[] = [];
-  const note: AddNote = (reason, part, words) => {
-    notes.push({ reason, part, words });
+  const note: AddNote = (reason, part, words, at) => {
+    notes.push({ reason, part, words, at });
   };
   for (const [component, reason, part, words] of PARTS) {
     if (behaviours[component] !== undefined) {
       const lead = words.startsWith(' ') ? `${part.charAt(0).toUpperCase()}${part.slice(1)}` : '';
-      note(reason, part, `${lead}${words}`);
+      note(reason, part, `${lead}${words}`, `${COMPONENTS_AT}/${component}`);
     }
   }
   if (data.compost !== undefined) {
-    note('no-component', 'composting it', 'Composting it is left out.');
+    note('no-component', 'composting it', 'Composting it is left out.', '/compost');
   }
   const out: JsonObject = { [names.icon]: picture };
   const tags: string[] = [];
   let stack = numberOf(data, 'max_stack_size') ?? 64;
   let durability = numberOf(recordOf(behaviours['msm:durability']), 'max');
   let enchant: [string | undefined, number | undefined] | undefined;
+  /** Where the enchanting value and the repair items are named. */
+  let enchantAt = '';
   let repair: string | undefined;
+  let repairAt = '';
   if (icon.handheld) out[names.handEquipped] = true;
 
   const tool = recordOf(behaviours['msm:tool']);
@@ -273,28 +288,44 @@ export function lowerItem(element: Element, context: BedrockLowerContext): Bedro
     if (damage > 0) out[names.damage] = Math.round(damage * 100) / 100;
     durability ??= numberOf(custom, 'durability') ?? stats?.durability;
     enchant = [ENCHANT_SLOTS[type], numberOf(custom, 'enchantment_value') ?? stats?.enchantability];
+    enchantAt = `${TOOL_AT}/type`;
     repair = nonEmptyString(custom?.repair_items);
+    repairAt = `${TOOL_AT}/tier/repair_items`;
     out[names.handEquipped] = true;
     if (typeof tier === 'string') {
       const tag = facts.items.toolTiers[tier];
       if (tag !== undefined) tags.push(tag);
-      else note('no-twin', 'its tier', `Bedrock has no ${tier} tier: it counts as no tier.`);
+      else {
+        note(
+          'no-twin',
+          'its tier',
+          `Bedrock has no ${tier} tier: it counts as no tier.`,
+          `${TOOL_AT}/tier`,
+        );
+      }
     }
     if (DIGGERS.includes(type)) {
       note(
         'not-checked',
         'its mining speed',
         "Its mining speed waits until MSM checks Bedrock's block tags: it mines as fast as a hand.",
+        `${TOOL_AT}/type`,
       );
     } else if (type !== 'sword') {
       note(
         'needs-code',
         'its special attack',
         'Its special attack is left out: a Bedrock add-on does that only with code.',
+        `${TOOL_AT}/type`,
       );
     }
     if (tool.attack_speed !== undefined) {
-      note('no-component', 'its attack speed', 'Its attack speed is left out: Bedrock has none.');
+      note(
+        'no-component',
+        'its attack speed',
+        'Its attack speed is left out: Bedrock has none.',
+        `${TOOL_AT}/attack_speed`,
+      );
     }
   }
 
@@ -310,20 +341,22 @@ export function lowerItem(element: Element, context: BedrockLowerContext): Bedro
         'not-checked',
         'its armour points',
         `Its armour points, durability and enchanting are left out: MSM does not hold vanilla ${String(material)} armour's numbers yet.`,
+        `${ARMOUR_AT}/material`,
       );
     } else {
       const base = numberOf(custom, 'durability');
       if (base !== undefined) durability ??= base * (ARMOUR_DURABILITY[slot] ?? 1);
       enchant = [ENCHANT_SLOTS[slot], numberOf(custom, 'enchantment_value')];
+      enchantAt = `${ARMOUR_AT}/slot`;
       repair = nonEmptyString(custom.repair_items);
-      if (
-        (numberOf(custom, 'toughness') ?? 0) > 0 ||
-        (numberOf(custom, 'knockback_resistance') ?? 0) > 0
-      ) {
+      repairAt = `${ARMOUR_AT}/material/repair_items`;
+      const tough = (numberOf(custom, 'toughness') ?? 0) > 0;
+      if (tough || (numberOf(custom, 'knockback_resistance') ?? 0) > 0) {
         note(
           'no-component',
           'its toughness',
           'Its toughness and knockback resistance are left out: Bedrock gives armour only protection.',
+          `${ARMOUR_AT}/material/${tough ? 'toughness' : 'knockback_resistance'}`,
         );
       }
     }
@@ -331,19 +364,20 @@ export function lowerItem(element: Element, context: BedrockLowerContext): Bedro
       'no-component',
       'its look when worn',
       'Its look when worn is left out: MSM does not write worn armour for Bedrock yet.',
+      ARMOUR_AT,
     );
   }
 
   if (durability !== undefined) out[names.durability] = { max_durability: durability };
   if (enchant !== undefined && (enchant[1] ?? 0) > 0) {
     if (enchant[0] === undefined) {
-      note('no-twin', 'its enchanting', 'Bedrock has no enchanting slot for it.');
+      note('no-twin', 'its enchanting', 'Bedrock has no enchanting slot for it.', enchantAt);
     } else {
       out[names.enchantable] = { slot: enchant[0], value: enchant[1] as number };
     }
   }
   if (repair !== undefined) {
-    const items = repairItems(repair, context, note);
+    const items = repairItems(repair, repairAt, context, note);
     if (items.length > 0)
       out[names.repairable] = { repair_items: items.map((one) => ({ items: [one] })) };
   }
@@ -358,7 +392,9 @@ export function lowerItem(element: Element, context: BedrockLowerContext): Bedro
       can_always_eat: food === undefined || food.can_always_eat === true,
     };
     const leftover = nonEmptyString(consumable?.converts_to);
-    if (leftover !== undefined) bedrockFood.using_converts_to = itemName(facts, leftover);
+    if (leftover !== undefined) {
+      bedrockFood.using_converts_to = itemName(facts, leftover, `${CONSUMABLE_AT}/converts_to`);
+    }
     out[names.food] = bedrockFood;
     out[names.useModifiers] = { use_duration: numberOf(consumable, 'seconds') ?? 1.6 };
     const animation = nonEmptyString(consumable?.animation) ?? 'eat';
@@ -368,24 +404,35 @@ export function lowerItem(element: Element, context: BedrockLowerContext): Bedro
         'needs-code',
         'its effects',
         'The effects it gives are left out: a Bedrock item gives them only with code.',
+        `${CONSUMABLE_AT}/effects`,
       );
     }
-    if (
-      consumable?.sound !== undefined ||
-      consumable?.particles === false ||
-      consumable?.cooldown_seconds !== undefined
-    ) {
+    const own =
+      consumable?.sound !== undefined
+        ? 'sound'
+        : consumable?.particles === false
+          ? 'particles'
+          : consumable?.cooldown_seconds !== undefined
+            ? 'cooldown_seconds'
+            : undefined;
+    if (own !== undefined) {
       note(
         'no-component',
         'its sound and cooldown',
         'Its own sound, particles and cooldown are left out.',
+        `${CONSUMABLE_AT}/${own}`,
       );
     }
   }
 
   if (durability !== undefined || tool !== undefined || armour !== undefined) stack = 1;
   if (stack > MAX_STACK) {
-    note('out-of-range', 'its stack size', `It stacks to ${MAX_STACK} on Bedrock, not ${stack}.`);
+    note(
+      'out-of-range',
+      'its stack size',
+      `It stacks to ${MAX_STACK} on Bedrock, not ${stack}.`,
+      '/max_stack_size',
+    );
     stack = MAX_STACK;
   }
   if (stack !== 64) out[names.maxStackSize] = stack;
@@ -425,6 +472,7 @@ export function lowerItem(element: Element, context: BedrockLowerContext): Bedro
       'no-twin',
       'its creative tab',
       'Its creative tab has no twin on Bedrock: it shows in the Items group.',
+      '/creative_tab',
     );
   }
   if (!menuCategories.includes(category)) category = menuCategories[0] ?? category;

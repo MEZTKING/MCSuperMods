@@ -81,6 +81,7 @@ export const entityKind: ElementKind = {
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: lowerEntityWithComponents,
 };
 

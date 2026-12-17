@@ -23,5 +23,6 @@ export const villagerTypeKind: ElementKind = {
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
   bedrockLeftOut: BEDROCK_VILLAGERS,
+  bedrockSupport: 'none',
   lower: lowerVillagerType,
 };

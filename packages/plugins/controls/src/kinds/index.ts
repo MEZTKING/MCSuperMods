@@ -32,6 +32,7 @@ export const keyBindKind: ElementKind = {
   idSpaces: ['msm:key_bind'],
   defaultData: { format: 1, default_key: 'key.keyboard.j' },
   hiddenPaths: HIDDEN,
+  bedrockSupport: 'none',
   lower: lowerKeyBind,
 };
 
@@ -47,6 +48,7 @@ export const hudKind: ElementKind = {
   idSpaces: ['msm:hud'],
   defaultData: { format: 1, type: 'bar', value: { source: 'set' } },
   hiddenPaths: HIDDEN,
+  bedrockSupport: 'none',
   lower: lowerHud,
 };
 

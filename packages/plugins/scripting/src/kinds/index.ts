@@ -37,6 +37,7 @@ export const scriptKind: ElementKind = {
       '});',
     ],
   },
+  bedrockSupport: 'none',
   lower: lowerScript,
 };
 
@@ -66,6 +67,7 @@ export const commandKind: ElementKind = {
   },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
+  bedrockSupport: 'none',
   lower: lowerCommand,
 };
 

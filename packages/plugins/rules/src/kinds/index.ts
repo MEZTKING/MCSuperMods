@@ -25,6 +25,7 @@ export const rulesKind: ElementKind = {
   folder: 'rules',
   defaultData: { counters: [], format: 1, rules: [] },
   hiddenPaths: [`/${RULES_SCRIPT_FIELD}`, `/${RULES_SIGNAL_FIELD}`, `/${RULES_OVERLAY_FIELD}`],
+  bedrockSupport: 'none',
   lower: lowerRuleBook,
 };
 

@@ -152,6 +152,7 @@ describe('identifiers (D10, A8)', () => {
         part: 'its name on Bedrock',
         reason: 'identifier-changed',
         words: 'Bedrock names take no -, . and /, so each becomes _.',
+        section: 'name',
       },
     ]);
   });

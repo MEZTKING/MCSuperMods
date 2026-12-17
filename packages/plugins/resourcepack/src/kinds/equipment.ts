@@ -24,6 +24,7 @@ export const equipmentKind: ElementKind = {
   folder: 'equipment',
   defaultData: { layers: {} },
   bedrockLeftOut: BEDROCK_ARMOUR,
+  bedrockSupport: 'none',
   lower: (element): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     return [

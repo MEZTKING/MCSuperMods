@@ -16,5 +16,6 @@ export const itemDefinitionKind: ElementKind = {
   defaultData: { model: { type: 'model', model: '' } },
   previewKind: 'item_definition',
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: (element, target) => lowerJsonAsset(element, target, 'item_definition', SCHEMA),
 };

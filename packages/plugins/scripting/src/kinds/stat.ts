@@ -25,5 +25,6 @@ export const statKind: ElementKind = {
   defaultData: { format: 1, formatter: 'default', display_name: 'My statistic' },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
+  bedrockSupport: 'none',
   lower: lowerStat,
 };

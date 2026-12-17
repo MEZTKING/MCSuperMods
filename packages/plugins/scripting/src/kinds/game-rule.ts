@@ -33,5 +33,6 @@ export const gameRuleKind: ElementKind = {
   },
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
+  bedrockSupport: 'none',
   lower: lowerGameRule,
 };

@@ -29,6 +29,7 @@ export const particleKind: ElementKind = {
   previewKind: 'live_view',
   defaultData: { textures: ['minecraft:generic_0'] },
   bedrockLeftOut: BEDROCK_RESOURCES,
+  bedrockSupport: 'none',
   lower: (element, target): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     const folder = target.particles?.descriptionFolder ?? PARTICLE_DESCRIPTION_FOLDER;

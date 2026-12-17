@@ -66,5 +66,6 @@ export const screenKind: ElementKind = {
   // The Screen Studio's drawing, also in the preview panel (ADR 0142 D14).
   previewKind: 'live_view',
   bedrockLeftOut: BEDROCK_NEEDS_MOD,
+  bedrockSupport: 'none',
   lower: lowerScreen,
 };

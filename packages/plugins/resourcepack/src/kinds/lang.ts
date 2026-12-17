@@ -17,6 +17,7 @@ export const langKind: ElementKind = {
   folder: 'lang',
   defaultData: {},
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: (element, target) =>
     lowerJsonAsset(element, target, 'lang', SCHEMA).map((file) => ({ ...file, merge: 'object' })),
 };

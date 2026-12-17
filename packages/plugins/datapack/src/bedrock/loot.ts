@@ -69,6 +69,17 @@ const spoken = (id: string): string => splitId(id).path.replaceAll('_', ' ');
 const listOf = (value: Json | undefined): Json[] =>
   value === undefined ? [] : Array.isArray(value) ? value : [value];
 
+/**
+ * A holder's single-or-list field as values with their places in the element's data (JSON
+ * pointers, ADR 0160 D6): `<at>/<field>/<i>` in a list, `<at>/<field>` for a single value.
+ */
+const placed = (holder: JsonObject, field: string, at: string): [Json, string][] => {
+  const value = holder[field];
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) return [[value, `${at}/${field}`]];
+  return value.map((one, index) => [one, `${at}/${field}/${index}`]);
+};
+
 /** A number provider with a Bedrock form: a number, or a uniform range as `{ min, max }`. */
 function amount(value: Json | undefined, whole: boolean, what: string): Json {
   const ok = (n: Json | undefined): n is number =>
@@ -100,9 +111,12 @@ function typeOf(value: JsonObject, older: string): string {
 }
 
 /** The Bedrock conditions of Java's `condition` (or older `conditions`); dropped ones gone. */
-function conditionsOf(holder: JsonObject, run: Run): JsonObject[] {
+function conditionsOf(holder: JsonObject, run: Run, at: string): JsonObject[] {
   const out: JsonObject[] = [];
-  for (const one of [...listOf(holder.condition), ...listOf(holder.conditions)]) {
+  for (const [one, place] of [
+    ...placed(holder, 'condition', at),
+    ...placed(holder, 'conditions', at),
+  ]) {
     if (!isRecord(one))
       miss('no-twin', 'It uses a saved predicate, which Bedrock has no twin for.');
     const condition = one as JsonObject;
@@ -153,7 +167,12 @@ function conditionsOf(holder: JsonObject, run: Run): JsonObject[] {
           'Its tool check asks more than one plain item, which Bedrock cannot check.',
         );
       }
-      out1.item = bedrockRef('item', withNamespace(items as string));
+      out1.item = bedrockRef(
+        'item',
+        withNamespace(items as string),
+        undefined,
+        `${place}/predicate/items`,
+      );
     } else none();
     out.push(out1);
   }
@@ -161,9 +180,10 @@ function conditionsOf(holder: JsonObject, run: Run): JsonObject[] {
 }
 
 /** The Bedrock functions of Java's `modifier` (or older `functions`). */
-function functionsOf(holder: JsonObject, run: Run): JsonObject[] {
+function functionsOf(holder: JsonObject, run: Run, at: string): JsonObject[] {
   const loot = run.context.facts.loot;
-  return [...listOf(holder.modifier), ...listOf(holder.functions)].map((one): JsonObject => {
+  const listed = [...placed(holder, 'modifier', at), ...placed(holder, 'functions', at)];
+  return listed.map(([one, place]): JsonObject => {
     if (!isRecord(one)) {
       return miss('no-twin', 'It uses a saved item modifier, which Bedrock has no twin for.');
     }
@@ -219,25 +239,26 @@ function functionsOf(holder: JsonObject, run: Run): JsonObject[] {
       default:
         none();
     }
-    const conditions = conditionsOf(one, run);
+    const conditions = conditionsOf(one, run, place);
     if (conditions.length > 0) out.conditions = conditions;
     return out;
   });
 }
 
 /** One Java entry as a Bedrock entry, with the modifiers of its pool and table after its own. */
-function entryOf(entry: Json, outer: readonly JsonObject[], run: Run): JsonObject {
+function entryOf(entry: Json, outer: readonly JsonObject[], run: Run, at: string): JsonObject {
   if (!isRecord(entry)) return miss('no-twin', 'One of its entries is not written out.');
   const type = typeOf(entry, 'type');
   const out: JsonObject = {};
-  const functions = functionsOf(entry, run);
+  const functions = functionsOf(entry, run, at);
   if (type === 'minecraft:item') {
     const name = withNamespace(typeof entry.name === 'string' ? entry.name : '');
+    const nameAt = entry.name === undefined ? at : `${at}/name`;
     out.type = 'item';
     if (splitId(name).namespace === 'minecraft') {
-      out.name = bedrockRef('item', name, 'name_with_data');
-      functions.unshift({ function: SET_DATA, data: bedrockRef('item', name, 'data') });
-    } else out.name = bedrockRef('item', name);
+      out.name = bedrockRef('item', name, 'name_with_data', nameAt);
+      functions.unshift({ function: SET_DATA, data: bedrockRef('item', name, 'data', nameAt) });
+    } else out.name = bedrockRef('item', name, undefined, nameAt);
   } else if (type === 'minecraft:empty') {
     out.type = 'empty';
   } else if (type === 'minecraft:loot_table' && typeof entry.value === 'string') {
@@ -257,7 +278,7 @@ function entryOf(entry: Json, outer: readonly JsonObject[], run: Run): JsonObjec
   if (typeof entry.quality === 'number' && entry.quality !== 0) {
     miss('no-twin', 'An entry of it counts luck, which Bedrock loot has no field for.');
   }
-  const conditions = conditionsOf(entry, run);
+  const conditions = conditionsOf(entry, run, at);
   if (conditions.length > 0) out.conditions = conditions;
   const all = [...functions, ...outer];
   if (all.length > 0) out.functions = all;
@@ -265,15 +286,17 @@ function entryOf(entry: Json, outer: readonly JsonObject[], run: Run): JsonObjec
 }
 
 /** A pool as a Bedrock pool. */
-function poolOf(pool: JsonObject, table: readonly JsonObject[], run: Run): JsonObject {
+function poolOf(pool: JsonObject, table: readonly JsonObject[], run: Run, at: string): JsonObject {
   const out: JsonObject = { rolls: amount(pool.rolls ?? 1, true, 'number of rolls') };
   if (pool.bonus_rolls !== undefined && pool.bonus_rolls !== 0) {
     out.bonus_rolls = amount(pool.bonus_rolls, false, 'bonus rolls');
   }
-  const conditions = conditionsOf(pool, run);
+  const conditions = conditionsOf(pool, run, at);
   if (conditions.length > 0) out.conditions = conditions;
-  const outer = [...functionsOf(pool, run), ...table];
-  out.entries = listOf(pool.entries).map((entry) => entryOf(entry, outer, run));
+  const outer = [...functionsOf(pool, run, at), ...table];
+  out.entries = placed(pool, 'entries', at).map(([entry, place]) =>
+    entryOf(entry, outer, run, place),
+  );
   return out;
 }
 
@@ -293,17 +316,20 @@ export function lowerLootTable(element: Element, context: BedrockLowerContext): 
   let tableMiss: Miss | undefined;
   const tableRun: Run = { context, dropped: false };
   try {
-    table = functionsOf(data, tableRun);
+    table = functionsOf(data, tableRun, '');
   } catch (error) {
     if (!(error instanceof Missing)) throw error;
     tableMiss = error.miss;
   }
-  listOf(data.pools).forEach((pool, index) => {
+  // A pool's place in the element's data (ADR 0160 D6); a modifier of the whole table that has no
+  // twin is named at each pool, and marked at the table's modifiers.
+  const tableAt = data.modifier !== undefined ? '/modifier' : '/functions';
+  placed(data, 'pools', '').forEach(([pool, at], index) => {
     const part = `pool ${index + 1}`;
     const run: Run = { context, dropped: false };
     try {
       if (tableMiss !== undefined) throw new Missing(tableMiss.reason, tableMiss.words);
-      pools.push(poolOf(isRecord(pool) ? pool : {}, table, run));
+      pools.push(poolOf(isRecord(pool) ? pool : {}, table, run, at));
       if (run.dropped) {
         leftOut.push({
           element: ref,
@@ -311,11 +337,18 @@ export function lowerLootTable(element: Element, context: BedrockLowerContext): 
           reason: 'no-twin',
           words:
             "Its check that the drop survives an explosion is dropped: Bedrock's own rule decides what an explosion drops.",
+          at,
         });
       }
     } catch (error) {
       if (!(error instanceof Missing)) throw error;
-      leftOut.push({ element: ref, part, reason: error.miss.reason, words: error.miss.words });
+      leftOut.push({
+        element: ref,
+        part,
+        reason: error.miss.reason,
+        words: error.miss.words,
+        at: tableMiss === undefined ? at : tableAt,
+      });
     }
   });
   return {

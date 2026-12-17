@@ -25,6 +25,7 @@ export const waypointStyleKind: ElementKind = {
   previewKind: 'live_view',
   defaultData: { sprites: ['minecraft:default_0'] },
   bedrockLeftOut: BEDROCK_RESOURCES,
+  bedrockSupport: 'none',
   lower: (element): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     return [

@@ -123,6 +123,7 @@ export function worldgenKind(registry: WorldgenRegistry): ElementKind {
         }
       : {}),
     ...(WORLDGEN_PREVIEW_REGISTRIES.includes(registry) ? { previewKind: 'worldgen_map' } : {}),
+    bedrockSupport: 'none',
     lower,
   };
 }
@@ -146,6 +147,7 @@ export const worldDesignKind: ElementKind = {
   folder: 'world_design',
   defaultData: structuredClone(WORLD_DESIGN_BLANK),
   previewKind: 'worldgen_map',
+  bedrockSupport: 'none',
   lower: lowerWorldDesignLazily,
 };
 

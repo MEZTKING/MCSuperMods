@@ -165,6 +165,7 @@ describe('loot tables on Bedrock (B1307)', () => {
         part: 'pool 2',
         reason: 'no-twin',
         words: "Bedrock has no twin for Java's set components function.",
+        at: '/pools/1',
       },
     ]);
   });

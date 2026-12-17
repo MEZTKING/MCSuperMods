@@ -80,6 +80,19 @@ const BUILT_IN_PARTS: BedrockAddonParts = {
   translate: translateFunction,
 };
 
+/**
+ * The well-known section of a part that is the element's name (ADR 0160 D6): its identifier
+ * changed or refused by Bedrock's rule, or met by another's; shown at the Name field.
+ */
+const NAME_SECTION = 'name';
+
+/** The kind whose `values` list `tick.json` comes from. */
+const FUNCTION_TAG_KIND = 'minecraft:tag/function';
+
+/** A reference's place, as a line takes it: nothing when the answer has none. */
+const placeOf = (failure: { at?: string }): { at?: string } =>
+  failure.at === undefined ? {} : { at: failure.at };
+
 /** The sentence of a kind with no Bedrock lowering and no sentence of its own. */
 const NO_LOWERING = 'This kind stays in the Java edition: Bedrock add-ons have nothing like it.';
 
@@ -331,6 +344,7 @@ class Run {
           element: ref,
           reason: 'identifier-changed',
           words: 'Its name has characters Bedrock does not take.',
+          section: NAME_SECTION,
         });
         continue;
       }
@@ -358,6 +372,7 @@ class Run {
           part: 'its name on Bedrock',
           reason: 'identifier-changed',
           words: `Bedrock names take no ${listWords(identifier.replaced)}, so each becomes ${rules.replacement}.`,
+          section: NAME_SECTION,
         });
       }
     }
@@ -383,6 +398,7 @@ class Run {
           element: element.ref,
           reason: 'identifier-clash',
           words: `On Bedrock it would have the same name as ${listWords(others)}.`,
+          section: NAME_SECTION,
         });
       }
     }
@@ -410,6 +426,7 @@ class Run {
           element: element.ref,
           reason: 'identifier-clash',
           words: `It writes the same Bedrock file as ${listWords(others)}.`,
+          section: NAME_SECTION,
         });
       }
     }
@@ -513,6 +530,7 @@ class Run {
               part: `its sound ${entry.event}`,
               reason: answer.failed.reason,
               words: answer.failed.words,
+              ...placeOf(answer.failed),
             });
             continue;
           }
@@ -530,19 +548,27 @@ class Run {
             part: this.fileWords(item.file),
             reason: item.failure.reason,
             words: item.failure.words,
+            ...placeOf(item.failure),
           });
         }
+        // A line's place: the lines' list and the line's index (the translator counts from 1).
+        const lines = item.failure.at;
         for (const line of item.failure.lines ?? []) {
           element.round.push({
             element: element.ref,
             part: `line ${line.line}`,
             reason: line.reason,
             words: line.words,
+            ...(lines === undefined ? {} : { at: `${lines}/${line.line - 1}` }),
           });
         }
       }
       if (whole !== undefined) {
-        this.leave(element, { reason: whole.failure.reason, words: whole.failure.words });
+        this.leave(element, {
+          reason: whole.failure.reason,
+          words: whole.failure.words,
+          ...placeOf(whole.failure),
+        });
         changed = true;
       }
     }
@@ -762,6 +788,9 @@ class Run {
           words: name.startsWith('minecraft/')
             ? "Minecraft's own functions stay in the Java edition."
             : 'It does not go to Bedrock, so it is not run every tick.',
+          // The tag's list: `tick.json` is written from it, value for value or through the
+          // tags it names, so the value is marked on the list.
+          ...(element.ref.kind === FUNCTION_TAG_KIND ? { at: '/values' } : {}),
         });
       }
       if (kept.length === values.length) continue;

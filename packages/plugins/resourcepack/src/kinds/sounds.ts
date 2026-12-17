@@ -22,6 +22,7 @@ export const soundsKind: ElementKind = {
   previewKind: 'live_view',
   defaultData: {},
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: (element, target) => {
     const { namespace, path } = splitResourceLocation(element.id);
     if (path !== SOUNDS_ELEMENT_PATH) {

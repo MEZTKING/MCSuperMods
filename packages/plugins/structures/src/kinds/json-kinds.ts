@@ -84,6 +84,7 @@ export function structureWorldgenKind(registry: StructureWorldgenRegistry): Elem
     defaultData: structuredClone(DEFAULTS[registry]),
     ...(LIVE_VIEW_REGISTRIES.includes(registry) ? { previewKind: 'live_view' } : {}),
     bedrockLeftOut: BEDROCK_WORLDGEN,
+    bedrockSupport: 'none',
     lower: (element, target) => lowerWorldgenJson(element, target, registry, schema),
   };
 }

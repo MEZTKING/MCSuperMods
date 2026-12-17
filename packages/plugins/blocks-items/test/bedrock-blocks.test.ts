@@ -163,6 +163,7 @@ describe('blocks on Bedrock (ADR 0155 D6, D11, B1305)', () => {
         part: 'its double slab',
         reason: 'block-state',
         words: 'Two halves do not join into a double slab on Bedrock.',
+        at: '/type',
       },
     ]);
     const block = blockOf(lowering);
@@ -322,10 +323,10 @@ describe('blocks on Bedrock (ADR 0155 D6, D11, B1305)', () => {
       [cubeModel],
     );
     expect(lowering.files).toHaveLength(1);
-    expect(lowering.leftOut.map((one) => [one.part, one.reason])).toEqual([
-      ['its ageing', 'no-component'],
-      ['scraping it back a stage with an axe', 'no-component'],
-      ['waxing it with honeycomb', 'no-component'],
+    expect(lowering.leftOut.map((one) => [one.part, one.reason, one.at])).toEqual([
+      ['its ageing', 'no-component', '/components/msm:weathering'],
+      ['scraping it back a stage with an axe', 'no-component', '/components/msm:weathering'],
+      ['waxing it with honeycomb', 'no-component', '/components/msm:waxable'],
     ]);
   });
 
@@ -501,6 +502,14 @@ describe('blocks on Bedrock (ADR 0155 D6, D11, B1305)', () => {
         'no-twin',
         'Its creative tab has no twin on Bedrock: it shows in the Construction group.',
       ],
+    ]);
+    // Each at its field (ADR 0160 D6, B1431).
+    expect(lowering.leftOut.map((one) => one.at)).toEqual([
+      '/components/msm:on_interact',
+      '/components/msm:ambient_particles',
+      '/components/msm:breakable/tool',
+      '/sound_type',
+      '/item/creative_tab',
     ]);
     expect(blockOf(lowering).description).toEqual({
       identifier: 'demo:chime',

@@ -44,5 +44,6 @@ export const gameKind: ElementKind = {
   schema: GAME_SCHEMA,
   folder: 'game',
   defaultData: GAME_DEFAULT,
+  bedrockSupport: 'none',
   lower: lowerGame,
 };

@@ -202,7 +202,7 @@ describe('recipes on Bedrock (B1307)', () => {
       ingredients: Json[];
     };
     expect(body.ingredients).toEqual([
-      { item: { $msm: { ref: 'item', java: 'minecraft:red_bed' } } },
+      { item: { $msm: { ref: 'item', java: 'minecraft:red_bed', at: '/ingredients/0' } } },
     ]);
     expect(resolveFile(lowering.files[0], tables, facts).refused).toEqual({
       java: 'minecraft:red_bed',

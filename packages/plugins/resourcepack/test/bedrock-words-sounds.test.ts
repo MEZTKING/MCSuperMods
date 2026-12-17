@@ -111,9 +111,9 @@ describe.each(TARGETS)('words on %s', (target) => {
       contextFor(target),
     );
     expect(lowering.entries).toHaveLength(1);
-    expect(lowering.leftOut.map((line) => [line.part, line.reason])).toEqual([
-      ['the line block.minecraft.stone', 'minecraft-content'],
-      ['the line item.ruby_mod.ruby', 'formatting'],
+    expect(lowering.leftOut.map((line) => [line.part, line.reason, line.at])).toEqual([
+      ['the line block.minecraft.stone', 'minecraft-content', '/block.minecraft.stone'],
+      ['the line item.ruby_mod.ruby', 'formatting', '/item.ruby_mod.ruby'],
     ]);
     const only = await lower(
       element('minecraft:lang', 'ruby_mod:en_us', { 'block.minecraft.stone': 'Rock' }),
@@ -190,13 +190,21 @@ describe.each(TARGETS)('sounds on %s', (target) => {
     expect(lowering.entries.map((entry) => entry.kind === 'sound' && entry.event)).toEqual([
       'ruby_mod:mixed',
     ]);
-    expect(lowering.leftOut.map((line) => [line.part, line.reason])).toEqual([
-      ["the sound ruby_mod:mixed's entry ruby_mod:other", 'no-component'],
-      ["the sound ruby_mod:mixed's file minecraft:block/amethyst/resonate1", 'not-checked'],
-      ["the sound ruby_mod:mixed's subtitle", 'no-component'],
-      ["the sound ruby_mod:mixed's preloading", 'no-component'],
-      ["the sound ruby_mod:vanilla's file minecraft:mob/irongolem/hit1", 'not-checked'],
-      ['the sound ruby_mod:vanilla', 'missing-name'],
+    expect(lowering.leftOut.map((line) => [line.part, line.reason, line.at])).toEqual([
+      ["the sound ruby_mod:mixed's entry ruby_mod:other", 'no-component', '/mixed/sounds/2'],
+      [
+        "the sound ruby_mod:mixed's file minecraft:block/amethyst/resonate1",
+        'not-checked',
+        '/mixed/sounds/0',
+      ],
+      ["the sound ruby_mod:mixed's subtitle", 'no-component', '/mixed/subtitle'],
+      ["the sound ruby_mod:mixed's preloading", 'no-component', '/mixed/sounds/1'],
+      [
+        "the sound ruby_mod:vanilla's file minecraft:mob/irongolem/hit1",
+        'not-checked',
+        '/vanilla/sounds/0',
+      ],
+      ['the sound ruby_mod:vanilla', 'missing-name', '/vanilla'],
     ]);
   });
 

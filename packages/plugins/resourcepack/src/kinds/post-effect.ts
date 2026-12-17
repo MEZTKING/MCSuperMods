@@ -27,6 +27,7 @@ export const postEffectKind: ElementKind = {
   previewKind: 'live_view',
   defaultData: { passes: [] },
   bedrockLeftOut: BEDROCK_RESOURCES,
+  bedrockSupport: 'none',
   lower: (element): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     return [

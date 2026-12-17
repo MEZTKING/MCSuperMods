@@ -83,5 +83,6 @@ export const fluidKind: ElementKind = {
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
   bedrockLeftOut: BEDROCK_NOT_MADE,
+  bedrockSupport: 'none',
   lower: lowerFluid,
 };

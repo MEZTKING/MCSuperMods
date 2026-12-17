@@ -35,5 +35,6 @@ export const kitKind: ElementKind = {
   schema: KIT_SCHEMA,
   folder: 'kit',
   defaultData: KIT_DEFAULT,
+  bedrockSupport: 'none',
   lower: lowerKit,
 };

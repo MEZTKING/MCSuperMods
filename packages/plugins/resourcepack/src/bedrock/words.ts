@@ -17,6 +17,7 @@ import type {
   BedrockSharedEntry,
   Element,
 } from '@msm/plugin-api';
+import { token } from './pointer';
 
 /** The Java key forms and the facts' key each becomes. */
 const FORMS = [
@@ -125,6 +126,8 @@ export function lowerWords(element: Element, context: BedrockLowerContext): Bedr
       part: minecraft.length === 1 ? `the line ${minecraft[0]}` : `${minecraft.length} lines`,
       reason: 'minecraft-content',
       words: "Words for Minecraft's own blocks, items and mobs stay in the Java edition.",
+      // Several lines are marked at the first of them.
+      at: `/${token(minecraft[0] as string)}`,
     });
   }
   for (const key of broken) {
@@ -133,6 +136,7 @@ export function lowerWords(element: Element, context: BedrockLowerContext): Bedr
       part: `the line ${key}`,
       reason: 'formatting',
       words: 'A Bedrock language line is one line, so its line breaks become spaces.',
+      at: `/${token(key)}`,
     });
   }
   if (entries.length === 0 && leftOut.length > 0) {

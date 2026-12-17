@@ -49,12 +49,17 @@ export function lowerFunction(element: Element, context: BedrockLowerContext): B
   const { paths } = context.facts;
   const raw = (element.data as { lines?: Json }).lines;
   const lines = Array.isArray(raw) ? raw.filter((line) => typeof line === 'string') : [];
+  // The lines' place (ADR 0160 D6): the translator numbers lines from 1 in this list, so a line
+  // is `/lines/<number - 1>` when every value is a line as written.
+  const at = Array.isArray(raw) && lines.length === raw.length ? '/lines' : undefined;
   return {
     files: [
       {
         pack: 'behaviour',
         path: `${paths.behaviour.functions}/${bedrockFunctionName(element.id)}${paths.extensions.function}`,
-        contents: { lines: bedrockRef('function_lines', { path: element.id, lines }) },
+        contents: {
+          lines: bedrockRef('function_lines', { path: element.id, lines }, undefined, at),
+        },
       },
     ],
     entries: [],
@@ -85,9 +90,12 @@ function lowerFunctionTag(element: Element, context: BedrockLowerContext): Bedro
   const values: string[] = [];
   const leftOut: BedrockLeftOut[] = [];
   const seen = new Set<string>();
-  const add = (tag: Element): void => {
+  // `top` is the place of the value of this tag that led here (ADR 0160 D6): a value of a nested
+  // tag is marked at the tag's own value that names it.
+  const add = (tag: Element, top?: string): void => {
     const listed = (tag.data as { values?: Json }).values;
-    for (const value of Array.isArray(listed) ? listed : []) {
+    for (const [index, value] of (Array.isArray(listed) ? listed : []).entries()) {
+      const at = top ?? `/values/${index}`;
       const entry = typeof value === 'string' ? { id: value, required: true } : value;
       if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) continue;
       const id = typeof entry.id === 'string' ? javaId(entry.id) : '';
@@ -105,9 +113,10 @@ function lowerFunctionTag(element: Element, context: BedrockLowerContext): Bedro
             part: id,
             reason: 'missing-name',
             words: `The project has no ${id.startsWith('#') ? 'function tag' : 'function'} ${id}.`,
+            at,
           });
         }
-      } else if (id.startsWith('#')) add(inner);
+      } else if (id.startsWith('#')) add(inner, at);
       else values.push(bedrockFunctionName(id));
     }
   };

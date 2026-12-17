@@ -107,16 +107,31 @@ function choicesOf(ingredient: Json, context: BedrockLowerContext): string[] {
   return out;
 }
 
-/** A shaped or shapeless recipe's item or tag. */
-function craftingItem(choice: string): JsonObject {
-  return choice.startsWith('#')
-    ? { tag: bedrockRef('item_tag', choice) }
-    : { item: bedrockRef('item', choice) };
+/** A key as one token of a JSON pointer (RFC 6901: `~` and `/` escaped). */
+export function pointerToken(key: string): string {
+  return key.replaceAll('~', '~0').replaceAll('/', '~1');
 }
 
-/** What a recipe makes: Java's `result` as an id, a count and whether it carries components. */
-function resultOf(value: Json | undefined): { id: string; count: number; extras: boolean } {
-  if (typeof value === 'string') return { id: withNamespace(value), count: 1, extras: false };
+/** A shaped or shapeless recipe's item or tag, with the place of its slot in the recipe. */
+function craftingItem(choice: string, at: string | undefined): JsonObject {
+  return choice.startsWith('#')
+    ? { tag: bedrockRef('item_tag', choice, undefined, at) }
+    : { item: bedrockRef('item', choice, undefined, at) };
+}
+
+/**
+ * What a recipe makes: Java's `result` as an id, a count, whether it carries components, and
+ * where the id is in the recipe's data.
+ */
+function resultOf(value: Json | undefined): {
+  id: string;
+  count: number;
+  extras: boolean;
+  at: string;
+} {
+  if (typeof value === 'string') {
+    return { id: withNamespace(value), count: 1, extras: false, at: '/result' };
+  }
   const result = isRecord(value) ? value : {};
   const id = typeof result.id === 'string' ? result.id : result.item;
   const components = result.components;
@@ -124,6 +139,7 @@ function resultOf(value: Json | undefined): { id: string; count: number; extras:
     id: withNamespace(typeof id === 'string' ? id : ''),
     count: typeof result.count === 'number' ? result.count : 1,
     extras: isRecord(components) && Object.keys(components).length > 0,
+    at: typeof result.id === 'string' ? '/result/id' : '/result/item',
   };
 }
 
@@ -167,6 +183,16 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
       : smithing
         ? [data.template ?? null, data.base ?? null, data.addition ?? null]
         : [data.ingredient ?? null];
+  // Where each slot is in the recipe's data (ADR 0160 D6), for the references made from it.
+  const places: (string | undefined)[] = shaped
+    ? keys.map((one) => `/key/${pointerToken(one)}`)
+    : type === 'minecraft:crafting_shapeless'
+      ? written.map((_, index) => `/ingredients/${index}`)
+      : smithing
+        ? ['template', 'base', 'addition'].map((one) =>
+            data[one] === undefined ? undefined : `/${one}`,
+          )
+        : [data.ingredient === undefined ? undefined : '/ingredient'];
   const slots = written.map((one) => choicesOf(one, context));
   if (slots.some((one) => one.length === 0) || result.id === 'minecraft:') {
     return wholly(element, 'missing-name', 'One of its items names nothing.');
@@ -210,21 +236,23 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
       if (typeof data.group === 'string' && data.group !== '') body.group = data.group;
       if (shaped) {
         body.pattern = Array.isArray(data.pattern) ? data.pattern : [];
-        body.key = Object.fromEntries(keys.map((one, i) => [one, craftingItem(choices[i] ?? '')]));
-      } else body.ingredients = choices.map(craftingItem);
+        body.key = Object.fromEntries(
+          keys.map((one, i) => [one, craftingItem(choices[i] ?? '', places[i])]),
+        );
+      } else body.ingredients = choices.map((one, i) => craftingItem(one, places[i]));
       if (unlock !== undefined) body.unlock = unlock;
       body.result = {
-        item: bedrockRef('item', result.id),
+        item: bedrockRef('item', result.id, undefined, result.at),
         ...(result.count > 1 ? { count: result.count } : {}),
       };
     } else if (smithing) {
-      body.template = bedrockRef('item', choices[0] ?? '');
-      body.base = bedrockRef('item', choices[1] ?? '');
-      body.addition = bedrockRef('item', choices[2] ?? '');
-      body.result = bedrockRef('item', result.id);
+      body.template = bedrockRef('item', choices[0] ?? '', undefined, places[0]);
+      body.base = bedrockRef('item', choices[1] ?? '', undefined, places[1]);
+      body.addition = bedrockRef('item', choices[2] ?? '', undefined, places[2]);
+      body.result = bedrockRef('item', result.id, undefined, result.at);
     } else {
-      body.input = bedrockRef('item', choices[0] ?? '', 'key');
-      body.output = bedrockRef('item', result.id);
+      body.input = bedrockRef('item', choices[0] ?? '', 'key', places[0]);
+      body.output = bedrockRef('item', result.id, undefined, result.at);
     }
     return {
       pack: 'behaviour',
@@ -233,24 +261,27 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
     };
   });
   const leftOut: BedrockLeftOut[] = [];
-  const note = (part: string, words: string): void => {
+  const note = (part: string, words: string, at: string | undefined): void => {
     leftOut.push({
       element: { id: element.id, kind: element.kind },
       part,
       reason: 'no-component',
       words,
+      ...(at === undefined ? {} : { at }),
     });
   };
   if (files.length > 1) {
     note(
       'its choices of item',
       `Bedrock takes one item or tag in each place, so it goes as ${files.length} recipes, one for each choice.`,
+      places[slots.findIndex((one) => one.length > 1)],
     );
   }
   if (!shaped && !shapeless && result.count > 1) {
     note(
       'how many it makes',
       `Bedrock's furnace and smithing recipes make one at a time, not ${result.count}.`,
+      '/result/count',
     );
   }
   if (
@@ -262,6 +293,7 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
     note(
       'its cooking time and experience',
       "Bedrock's furnaces use their own time and experience.",
+      data.cookingtime === undefined ? '/experience' : '/cookingtime',
     );
   }
   return { files, entries: [], leftOut };

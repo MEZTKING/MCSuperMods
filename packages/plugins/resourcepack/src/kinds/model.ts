@@ -17,5 +17,6 @@ export const modelKind: ElementKind = {
   defaultData: { parent: 'minecraft:block/cube_all', textures: { all: '<set by the app>' } },
   previewKind: 'model',
   lowerBedrock,
+  bedrockSupport: 'partial',
   lower: (element, target) => lowerJsonAsset(element, target, 'model', SCHEMA),
 };

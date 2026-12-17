@@ -47,5 +47,6 @@ export const storyKind: ElementKind = {
   schema: STORY_SCHEMA,
   folder: 'story',
   defaultData: STORY_DEFAULT,
+  bedrockSupport: 'none',
   lower: lowerStory,
 };

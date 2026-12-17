@@ -43,5 +43,6 @@ export const mainLobbyKind: ElementKind = {
   schema: MAIN_LOBBY_SCHEMA,
   folder: 'main_lobby',
   defaultData: MAIN_LOBBY_DEFAULT,
+  bedrockSupport: 'none',
   lower: lowerMainLobby,
 };

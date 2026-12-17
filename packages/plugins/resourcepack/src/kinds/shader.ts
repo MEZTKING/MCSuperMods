@@ -30,6 +30,7 @@ export const shaderKind: ElementKind = {
     uniforms: [],
   },
   bedrockLeftOut: BEDROCK_RESOURCES,
+  bedrockSupport: 'none',
   lower: (element): OutputFile[] => {
     const { namespace, path } = splitResourceLocation(element.id);
     return [

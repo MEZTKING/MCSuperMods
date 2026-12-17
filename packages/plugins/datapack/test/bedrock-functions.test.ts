@@ -45,10 +45,12 @@ describe('functions on Bedrock (ADR 0155 D13)', () => {
           pack: 'behaviour',
           path: 'functions/demo/game/start.mcfunction',
           contents: {
-            lines: bedrockRef('function_lines', {
-              path: 'demo:game/start',
-              lines: ['say go', 'tp @a 0 64 0'],
-            }),
+            lines: bedrockRef(
+              'function_lines',
+              { path: 'demo:game/start', lines: ['say go', 'tp @a 0 64 0'] },
+              undefined,
+              '/lines',
+            ),
           },
         },
       ],
@@ -92,6 +94,7 @@ describe('functions on Bedrock (ADR 0155 D13)', () => {
         part: 'demo:gone',
         reason: 'missing-name',
         words: 'The project has no function demo:gone.',
+        at: '/values/0',
       },
     ]);
   });

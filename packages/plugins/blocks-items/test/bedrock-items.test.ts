@@ -208,7 +208,19 @@ describe('items on Bedrock (ADR 0155 D6 and A4, B1306)', () => {
     );
     const written = (jsonOf(lowering)['minecraft:item'] as JsonObject).components as JsonObject;
     expect(written['minecraft:repairable']).toEqual({
-      repair_items: [{ items: [{ $msm: { ref: 'item', java: 'minecraft:red_bed' } }] }],
+      repair_items: [
+        {
+          items: [
+            {
+              $msm: {
+                ref: 'item',
+                java: 'minecraft:red_bed',
+                at: '/components/msm:tool/tier/repair_items',
+              },
+            },
+          ],
+        },
+      ],
     });
     const { item, refused } = itemOf(lowering);
     expect(refused).toEqual(['minecraft:red_bed']);
@@ -249,6 +261,7 @@ describe('items on Bedrock (ADR 0155 D6 and A4, B1306)', () => {
         reason: 'needs-code',
         part: 'its effects',
         words: 'The effects it gives are left out: a Bedrock item gives them only with code.',
+        at: '/components/msm:consumable/effects',
       },
     ]);
   });

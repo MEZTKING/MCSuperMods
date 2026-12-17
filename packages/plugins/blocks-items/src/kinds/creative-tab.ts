@@ -38,5 +38,6 @@ export const creativeTabKind: ElementKind = {
   // `format` is written by lowering, so the form hides it.
   hiddenPaths: ['/format'],
   bedrockLeftOut: BEDROCK_TABS,
+  bedrockSupport: 'none',
   lower: lowerCreativeTab,
 };
