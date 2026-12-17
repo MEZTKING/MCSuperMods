@@ -34,12 +34,34 @@
  * 8. The catalogue lists 1.1.0: **Update ready** and what changed.
  * 9. The catalogue recalls it: "Turned off by MCSuperMods" with the reason.
  *
- * Still to come (B1462): made here by Save as a template… (B1459) and a `.msmtemplate` dropped on
- * the window (a dropped file needs a path on disk, which a page-made `File` has not).
+ * The third test (B1462) is a template made here and used in another mod:
+ *
+ * 10. The block's row menu's **Save as a template…** gathers it with its model and picture and
+ *     offers its recipe unticked; ticked, the recipe goes in too (with the block's language
+ *     line), and **Save** keeps it in My templates ("Made here").
+ * 11. A second mod with another namespace (a copy of the starter renamed to `gem_mod`, opened in a
+ *     new window over the same MSM folder): the Add dialog's **My templates** adds it as "Topaz
+ *     tiles", the block's model, the recipe's result, the language line and the picture in
+ *     `gem_mod`'s names; one
+ *     **Undo** takes all of it away and **Redo** puts it back.
+ * 12. **Save as a file…** writes the `.msmtemplate`; **Remove** takes it out of My templates; the
+ *     file dropped on the window (a real file from a file input, so it has a path on disk, in a
+ *     drop event built in the page) opens its card, and **Keep it** keeps it again.
  */
 
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer, type Server } from 'node:https';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -52,7 +74,14 @@ import {
 } from '@msm/core/template';
 import { createZipBytes } from '@msm/exporters';
 import { expect, type Page, test } from 'playwright/test';
-import { appDir, type LaunchedApp, launchApp, openAddDialog, toolbarMenu } from './fixtures';
+import {
+  appDir,
+  type LaunchedApp,
+  launchApp,
+  openAddDialog,
+  saveMod,
+  toolbarMenu,
+} from './fixtures';
 import { openPluginSettings } from './plugins-helpers';
 import { checkerPng } from './png';
 import { watchNetwork } from './search-helpers';
@@ -265,7 +294,8 @@ test('My templates: opened from a file and kept, through Bring in, added, shared
   await window.keyboard.press('Escape');
   await expect(settings).toBeHidden();
 
-  expect((await network()).filter((url) => /github|githubusercontent/.test(url))).toEqual([]);
+  // Nothing left the computer: not the empty key's Get more, not Share it…
+  expect(await network()).toEqual([]);
   expect(pageErrors).toEqual([]);
 });
 
@@ -485,4 +515,192 @@ test('Get more’s Templates: the card, See it, Add to my mod, an update, a reca
     delete process.env.MSM_E2E_CATALOGUE;
     await new Promise<void>((done) => server.close(() => done()));
   }
+});
+
+// --- Made here, used in another mod, dropped back in (B1462) ---------------------------------
+
+const OTHER = 'gem_mod';
+const MADE_ID = 'msm_tests.ruby_tiles';
+
+/** Copies `from` to `to` with every `msm_starter` in names and contents made `gem_mod`. */
+function renamedCopy(from: string, to: string): void {
+  mkdirSync(to, { recursive: true });
+  for (const name of readdirSync(from)) {
+    const source = join(from, name);
+    const target = join(to, name.replaceAll(NS, OTHER));
+    if (statSync(source).isDirectory()) renamedCopy(source, target);
+    else if (name.endsWith('.json')) {
+      writeFileSync(target, readFileSync(source, 'utf8').replaceAll(NS, OTHER));
+    } else cpSync(source, target);
+  }
+}
+
+/** Drops `path` on the window: a real file from a file input, in a drop event made in the page. */
+async function dropFile(window: Page, path: string): Promise<void> {
+  // Page code as text: the e2e project has no DOM types.
+  await window.evaluate(`(() => {
+    const field = document.createElement('input');
+    field.type = 'file';
+    field.dataset.e2eDrop = '';
+    field.style.display = 'none';
+    document.body.append(field);
+  })()`);
+  const input = window.locator('input[data-e2e-drop]');
+  await input.setInputFiles(path);
+  await window.evaluate(`(() => {
+    const field = document.querySelector('input[data-e2e-drop]');
+    const transfer = new DataTransfer();
+    for (const file of field.files) transfer.items.add(file);
+    document.body.dispatchEvent(
+      new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }),
+    );
+    field.remove();
+  })()`);
+}
+
+const readJson = (path: string): { data: Record<string, unknown> } =>
+  JSON.parse(readFileSync(path, 'utf8'));
+
+test('Save as a template: made here, added to another mod in one undo step, saved as a file and dropped back in', async () => {
+  test.setTimeout(240_000);
+  base = mkdtempSync(join(tmpdir(), 'msm-templates-made-'));
+  const outDir = join(base, 'out');
+  const msmHome = join(base, 'msm-home');
+  for (const dir of [outDir, msmHome]) mkdirSync(dir, { recursive: true });
+  const first = join(base, NS);
+  cpSync(SIMPLE_BLOCK, first, { recursive: true });
+  const second = join(base, OTHER);
+  renamedCopy(SIMPLE_BLOCK, second);
+  const pageErrors: string[] = [];
+
+  // 10. Picked in the list, Save as a template… from the row's menu. --------------------------
+  launched = await launchApp({ reuse: { projectDir: first, outDir, msmHome } });
+  let { window } = launched;
+  let network = await watchNetwork(launched.app);
+  window.on('pageerror', (error) => pageErrors.push(error.message));
+  await window.waitForLoadState('domcontentloaded');
+  await toolbarMenu(window, 'toolbar-open-project');
+  const block = window.getByTestId(`element-row-${NS}:ruby_tiles`);
+  await expect(block).toBeVisible({ timeout: 30_000 });
+  await block.click({ button: 'right' });
+  await window.getByTestId('element-menu-save-template').click();
+  const save = window.getByTestId('save-template');
+  await expect(save).toBeVisible({ timeout: 20_000 });
+  // The block's recipe is offered, not ticked; ticked, it goes in too.
+  const tick = save.getByTestId(`save-template-tick-${NS}:ruby_tiles_from_stone`);
+  await expect(tick).not.toBeChecked();
+  await tick.check();
+  const things = save.getByTestId('save-template-things');
+  await expect(things.getByTestId(`save-template-thing-${NS}:ruby_tiles`)).toBeVisible();
+  await expect(things.getByTestId(`save-template-thing-${NS}:ruby_tiles_from_stone`)).toBeVisible();
+  await expect(things.getByTestId(`save-template-thing-${NS}:block/ruby_tiles`)).toBeVisible();
+  await expect(save.getByTestId('save-template-files')).toContainText('ruby_tiles.png');
+  await save.getByTestId('save-template-title').fill(TITLE);
+  await save.getByTestId('save-template-description').fill(SENTENCE);
+  await save.getByTestId('save-template-author').fill('MSM tests');
+  await save.getByTestId('save-template-own').check();
+  await save.getByTestId('save-template-submit').click();
+  await expect(save.getByTestId('save-template-saved')).toContainText(
+    `${TITLE} 1.0.0 is in My templates.`,
+    { timeout: 30_000 },
+  );
+  await save.getByTestId('save-template-submit').click();
+  await expect(save).toBeHidden();
+  let { settings, page } = await openTemplatesPage(window);
+  await expect(page.getByTestId('settings-template-0')).toContainText(TITLE);
+  await expect(page.getByTestId('settings-template-0')).toContainText('Made here');
+  await window.keyboard.press('Escape');
+  await expect(settings).toBeHidden();
+  expect(await network()).toEqual([]);
+  await launched.close();
+
+  // 11. Another mod, another namespace: added under a new name, one undo step. ----------------
+  launched = await launchApp({ reuse: { projectDir: second, outDir, msmHome } });
+  ({ window } = launched);
+  network = await watchNetwork(launched.app);
+  window.on('pageerror', (error) => pageErrors.push(error.message));
+  await window.waitForLoadState('domcontentloaded');
+  await toolbarMenu(window, 'toolbar-open-project');
+  await expect(window.getByTestId(`element-row-${OTHER}:ruby_tiles`)).toBeVisible({
+    timeout: 30_000,
+  });
+  await openAddDialog(window);
+  const add = window.getByTestId('new-element-dialog');
+  const group = add.getByTestId('template-group-my-templates');
+  await expect(group).toBeVisible();
+  await group.getByTestId(`my-template-${MADE_ID}`).check();
+  await add.getByTestId('new-element-name').fill('Topaz tiles');
+  await add.getByTestId('new-element-dialog-submit').click();
+  await expect(add).toBeHidden({ timeout: 30_000 });
+  const added = window.getByTestId(`element-row-${OTHER}:topaz_tiles`);
+  const addedRecipe = window.getByTestId(`element-row-${OTHER}:topaz_tiles_from_stone`);
+  await expect(added).toBeVisible();
+  await expect(addedRecipe).toBeVisible();
+  await expect(window.getByTestId('status-toast-text')).toContainText(`Added ${TITLE}: 4 things.`);
+  await saveMod(window);
+  const content = join(second, 'content', OTHER);
+  expect(readJson(join(content, 'block', 'topaz_tiles.json')).data.model).toBe(
+    `${OTHER}:block/topaz_tiles`,
+  );
+  expect(readJson(join(content, 'model', 'block', 'topaz_tiles.json')).data.textures).toEqual({
+    all: `${OTHER}:block/topaz_tiles`,
+  });
+  expect(readJson(join(content, 'recipe', 'topaz_tiles_from_stone.json')).data.result).toEqual({
+    count: 4,
+    id: `${OTHER}:topaz_tiles`,
+  });
+  expect(existsSync(join(second, 'assets', OTHER, 'textures', 'block', 'topaz_tiles.png'))).toBe(
+    true,
+  );
+  // The block's language line comes along under the new name; the mod's own stays.
+  expect(Object.keys(readJson(join(content, 'lang', 'en_us.json')).data)).toEqual(
+    expect.arrayContaining([`block.${OTHER}.ruby_tiles`, `block.${OTHER}.topaz_tiles`]),
+  );
+  // The mod's own block is as it was.
+  expect(readJson(join(content, 'block', 'ruby_tiles.json')).data.model).toBe(
+    `${OTHER}:block/ruby_tiles`,
+  );
+  await window.getByTestId('toolbar-undo').click();
+  await expect(added).toBeHidden();
+  await expect(addedRecipe).toBeHidden();
+  await expect(window.getByTestId(`element-row-${OTHER}:ruby_tiles`)).toBeVisible();
+  await window.getByTestId('toolbar-redo').click();
+  await expect(added).toBeVisible();
+  await expect(addedRecipe).toBeVisible();
+  await saveMod(window);
+
+  // 12. Saved as a file, removed, dropped on the window, kept again. --------------------------
+  ({ settings, page } = await openTemplatesPage(window));
+  await page.getByTestId('settings-template-save-0').click();
+  await expect(page.getByTestId('settings-template-said-0')).toContainText('.msmtemplate');
+  const file = join(outDir, `${MADE_ID}-1.0.0.msmtemplate`);
+  expect(existsSync(file)).toBe(true);
+  await page.getByTestId('settings-template-remove-0').click();
+  await expect(page.getByTestId('settings-templates-none')).toBeVisible();
+  await window.keyboard.press('Escape');
+  await expect(settings).toBeHidden();
+  // Dropped as a friend's file would be: from another folder.
+  const friend = join(base, 'from-a-friend.msmtemplate');
+  renameSync(file, friend);
+  await dropFile(window, friend);
+  const card = window.getByTestId('open-template');
+  await expect(card.getByTestId('open-template-heading')).toHaveText('Not checked by MCSuperMods', {
+    timeout: 30_000,
+  });
+  await expect(card.getByTestId('open-template-card-title')).toHaveText(TITLE);
+  await expect(card.getByTestId('open-template-card-adds')).toContainText('1 block');
+  await expect(card.getByTestId('open-template-card-adds')).toContainText('1 recipe');
+  await expect(card.getByTestId('open-template-card-by')).toHaveText('Made by MSM tests');
+  await card.getByTestId('open-template-submit').click();
+  await expect(card.getByTestId('open-template-kept')).toHaveText('It is in My templates now.');
+  await card.getByTestId('open-template-submit').click();
+  await expect(card).toBeHidden();
+  ({ settings, page } = await openTemplatesPage(window));
+  await expect(page.getByTestId('settings-template-0')).toContainText(TITLE);
+  await expect(page.getByTestId('settings-template-0')).toContainText('Opened from a file');
+  await window.keyboard.press('Escape');
+  await expect(settings).toBeHidden();
+
+  expect(await network()).toEqual([]);
+  expect(pageErrors).toEqual([]);
 });
