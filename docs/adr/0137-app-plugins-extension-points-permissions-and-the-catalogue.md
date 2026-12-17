@@ -237,6 +237,7 @@ All fifteen app points (`commands`, `shortcuts`, `homeRows`, `settingsPages`, `s
 - `docs/guide/make-a-plugin/stability.md` still says the points "become stable when the app plugins work is closed"; at the next guide brief, say they stay experimental until the rule above.
 - ADR 0137 D13's re-check of listed plugins against each new app release (catalogue CI).
 - `EditorContribution` `@deprecated` in favour of `views` at the next plugin API minor.
+- **Closed or carried by [ADR 0161](0161-plugin-and-template-catalogue.md) (close B1464, 2026-12-17):** the re-check of listed plugins (B1455, with templates by B1457), the search rows (reserve B869, taken by B1453 and B1461) and the element list's own menu with `element-menu` commands (B1459, closing F2's deviation) are built; the catalogue key (F9) is carried by ADR 0161's B1465, which opens both indexes on the user's key (HANDOFF item 36).
 - Reserves not run: B864 plugin workers in a process of their own (run if a plugin takes the window down, or before `Canvas` and WebGL plugins are listed), B865 the app's own words as a string list and language packs, B866 author signatures, B868 a size brief (not needed after B867), B869 Get the plugin rows in search; B872 to B879 free.
 
 ## Status
