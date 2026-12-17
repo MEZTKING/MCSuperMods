@@ -11,6 +11,7 @@
   "include": [
     "src/renderer",
     "src/shared",
+    "src/main/platform/together-facts.ts",
     "test/components",
     "test/art-style/*.tsx",
     "test/world-designer",
