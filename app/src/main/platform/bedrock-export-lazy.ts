@@ -23,6 +23,7 @@ export function createLazyBedrockExportService(deps: BedrockExportDeps): Bedrock
   return {
     facts: async (request) => (await service()).facts(request),
     plan: async (request) => (await service()).plan(request),
+    projectPlan: async (request) => (await service()).projectPlan(request),
     build: async (request) => (await service()).build(request),
     previewElement: async (request) => (await service()).previewElement(request),
     openInMinecraft: async (request) => (await service()).openInMinecraft(request),

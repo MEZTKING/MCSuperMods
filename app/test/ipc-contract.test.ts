@@ -1541,6 +1541,7 @@ const samples: Record<
   [InvokeChannels.bedrockExportPreviewElement]: bedrockExportSamples.previewElement,
   [InvokeChannels.bedrockExportOpenInMinecraft]: bedrockExportSamples.openInMinecraft,
   [InvokeChannels.bedrockExportShowInFolder]: bedrockExportSamples.showInFolder,
+  [InvokeChannels.bedrockExportProjectPlan]: bedrockExportSamples.projectPlan,
   [InvokeChannels.historyRecord]: historySamples.record,
   [InvokeChannels.historyList]: historySamples.list,
   [InvokeChannels.historyRead]: historySamples.read,

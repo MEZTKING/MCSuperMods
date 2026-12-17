@@ -174,4 +174,84 @@ export const bedrockExportSamples: Record<keyof BedrockExportPlatform, Sample> =
     request: [{ exportId: 'bedrock-3' }, {}],
     response: [failure, { ok: true, path: '/home/me' }],
   },
+  projectPlan: {
+    request: [
+      {
+        ...bedrockExportRequest,
+        elements: [
+          {
+            ...bedrockExportElement,
+            lowering: {
+              ...bedrockExportElement.lowering,
+              leftOut: [
+                {
+                  element: { id: 'ruby_mod:ruby_block', kind: 'msm:block' },
+                  part: 'its ageing',
+                  reason: 'no-component',
+                  words: 'Bedrock has no ageing for blocks.',
+                  at: '/components/msm:ageing',
+                },
+                {
+                  element: { id: 'ruby_mod:ruby_block', kind: 'msm:block' },
+                  part: 'its name on Bedrock',
+                  reason: 'identifier-changed',
+                  words: 'Bedrock names take no full stops.',
+                  section: 'name',
+                },
+              ],
+            },
+          },
+        ],
+      },
+      {
+        ...bedrockExportRequest,
+        elements: [
+          {
+            ...bedrockExportElement,
+            lowering: {
+              ...bedrockExportElement.lowering,
+              leftOut: [
+                {
+                  element: { id: 'ruby_mod:ruby_block', kind: 'msm:block' },
+                  reason: 'no-component',
+                  words: 'Bedrock has no ageing for blocks.',
+                  at: 'components/ageing',
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+    response: [
+      {
+        ok: true,
+        plan: {
+          counts: { goes: 0, changes: 1, leftOut: 0, carried: 0 },
+          elements: [
+            {
+              id: 'ruby_mod:ruby_block',
+              kind: 'msm:block',
+              bedrockId: 'ruby_mod:ruby_block',
+              status: 'changes',
+              lines: [
+                {
+                  part: 'its ageing',
+                  reason: 'no-component',
+                  words: 'Bedrock has no ageing for blocks.',
+                  at: '/components/msm:ageing',
+                },
+              ],
+            },
+          ],
+          identifiers: [],
+          others: [],
+          bedrockVersion: '26.60',
+          notes: [],
+          ms: 2.4,
+        },
+      },
+      { ok: true, plan: () => 1 },
+    ],
+  },
 };

@@ -816,6 +816,9 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
       }),
     showInFolder: (request) =>
       ipcRenderer.invoke(InvokeChannels.bedrockExportShowInFolder, { exportId: request.exportId }),
+    // ADR 0160 D3, D7 (B1432): the editor's plan; the same request as `plan`.
+    projectPlan: (request) =>
+      ipcRenderer.invoke(InvokeChannels.bedrockExportProjectPlan, bedrockRequest(request)),
   },
   // ADR 0153 (B1276): no folder path crosses; main keeps the open mod's history.
   history: {

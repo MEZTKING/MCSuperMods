@@ -25,6 +25,7 @@ import {
   type BedrockExportPreviewAnswer,
   type BedrockExportPreviewRequest,
   type BedrockExportRequest,
+  type BedrockProjectPlanAnswer,
 } from './bedrock-export';
 
 /** A schema whose outward type is the hand-written interface `T`, checked by `inner`. */
@@ -162,17 +163,31 @@ function isElementRef(value: unknown): boolean {
   );
 }
 
+/**
+ * Whether a text is an RFC 6901 JSON pointer into an element's data (`''` or `/`-led), the
+ * place a left-out line names (ADR 0160 D3, plugin API 1.56.0).
+ */
+function isPointer(value: unknown): boolean {
+  return textUpTo(value, 2000) && (value === '' || value.startsWith('/')) && !hasControl(value);
+}
+
+/** A Studio section's id, or the well-known `'name'`. */
+const SECTION = /^[A-Za-z0-9_.:-]{1,128}$/;
+
 function isLeftOut(value: unknown): boolean {
   if (!isPlainObject(value)) return false;
   for (const key of Object.keys(value)) {
-    if (!['element', 'part', 'reason', 'words'].includes(key)) return false;
+    if (!['element', 'part', 'reason', 'words', 'at', 'section'].includes(key)) return false;
   }
   return (
     isElementRef(value.element) &&
     (value.part === undefined || textUpTo(value.part, 2000)) &&
     typeof value.reason === 'string' &&
     REASONS.has(value.reason) &&
-    textUpTo(value.words, 4000)
+    textUpTo(value.words, 4000) &&
+    (value.at === undefined || isPointer(value.at)) &&
+    (value.section === undefined ||
+      (typeof value.section === 'string' && SECTION.test(value.section)))
   );
 }
 
@@ -462,6 +477,12 @@ export const bedrockExportContract = {
           .strict(),
         failure,
       ]),
+    ),
+  },
+  projectPlan: {
+    request: typed<BedrockExportRequest>(request),
+    response: typed<BedrockProjectPlanAnswer>(
+      z.union([z.object({ ok: z.literal(true), plan }).strict(), failure]),
     ),
   },
   openInMinecraft: {

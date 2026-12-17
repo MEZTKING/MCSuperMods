@@ -3,7 +3,9 @@
  * elements as the window gathered them, the project's pictures and sounds read from the open
  * project's folder (with the `.mcmeta` beside each picture), the pack picture, the record kept in
  * the project's settings and the structure writer. Reading is the only thing here that touches
- * the disk, through the {@link ProjectFiles} it is given.
+ * the disk, through the {@link ProjectFiles} it is given. The project's plan for the editor
+ * (ADR 0160 D3, D7; B1432) reads the same files through {@link AssetReadCache}, which keeps each
+ * file's bytes while its size and modified time stay the same.
  *
  * @packageDocumentation
  */
@@ -30,6 +32,112 @@ export interface ProjectFiles {
   read(path: string, max: number): Promise<Uint8Array | null>;
   /** Whether the last `read` of `path` found a file larger than its `max`. */
   tooLarge?(path: string): boolean;
+  /**
+   * A file's size and modified time without reading it, or `null` where `read` would find
+   * nothing (not there, not a regular file inside the project). The cache's key.
+   */
+  stamp?(path: string): Promise<FileStamp | null>;
+}
+
+/** A file's size in bytes and modified time in milliseconds. */
+export interface FileStamp {
+  size: number;
+  modified: number;
+}
+
+/** The most bytes the asset reads' cache keeps; files past it are read each time. */
+export const ASSET_CACHE_MAX_BYTES = 64 * 1024 * 1024;
+
+/**
+ * The project's asset reads kept between plans (ADR 0160 D-e, BPQ2): a file is read again only
+ * when its size or modified time changed, the cache is emptied when another project opens, and a
+ * file no plan asked for in the last round is let go.
+ */
+export interface AssetReadCache {
+  /**
+   * The project's files through the cache, for one round of reads. Starts a round: what the
+   * previous round did not read is let go when this one ends ({@link AssetReadCache.end}).
+   */
+  begin(root: string, files: ProjectFiles): ProjectFiles;
+  /** Ends a round: files not read in it are let go. */
+  end(): void;
+  /** How many bytes the cache keeps. */
+  readonly bytes: number;
+  /** How many files it keeps. */
+  readonly size: number;
+}
+
+/** Makes an {@link AssetReadCache} keeping at most `maxBytes`. */
+export function createAssetReadCache(maxBytes = ASSET_CACHE_MAX_BYTES): AssetReadCache {
+  const known = new Map<string, { stamp: FileStamp; bytes: Uint8Array }>();
+  let root: string | null = null;
+  let kept = 0;
+  let touched = new Set<string>();
+  const forget = (path: string): void => {
+    const entry = known.get(path);
+    if (entry === undefined) return;
+    kept -= entry.bytes.byteLength;
+    known.delete(path);
+  };
+  return {
+    begin(nextRoot, files) {
+      if (nextRoot !== root) {
+        known.clear();
+        kept = 0;
+        root = nextRoot;
+      }
+      touched = new Set();
+      const stampOf = files.stamp;
+      if (stampOf === undefined) return files;
+      const large = new Set<string>();
+      return {
+        async read(path, max) {
+          touched.add(path);
+          const stamp = await stampOf.call(files, path);
+          if (stamp === null) {
+            forget(path);
+            return null;
+          }
+          if (stamp.size > max) {
+            forget(path);
+            large.add(path);
+            return null;
+          }
+          large.delete(path);
+          const entry = known.get(path);
+          if (
+            entry !== undefined &&
+            entry.stamp.size === stamp.size &&
+            entry.stamp.modified === stamp.modified
+          ) {
+            return entry.bytes;
+          }
+          forget(path);
+          const bytes = await files.read(path, max);
+          if (bytes === null) {
+            if (files.tooLarge?.(path) === true) large.add(path);
+            return null;
+          }
+          if (kept + bytes.byteLength <= maxBytes) {
+            known.set(path, { stamp, bytes });
+            kept += bytes.byteLength;
+          }
+          return bytes;
+        },
+        tooLarge: (path) => large.has(path),
+        stamp: (path) => stampOf.call(files, path),
+      };
+    },
+    end() {
+      for (const path of [...known.keys()]) if (!touched.has(path)) forget(path);
+    },
+    get bytes() {
+      return kept;
+    },
+    get size() {
+      return known.size;
+    },
+  };
 }
 
 /** Why the input could not be made. */
@@ -41,6 +149,9 @@ export class BedrockInputRefused extends Error {
     this.code = 'too-large';
   }
 }
+
+/** How many project files are read at once. */
+const READ_BATCH = 32;
 
 /** The picture paths of a request whose animation file is read beside them. */
 const PICTURE = /\.png$/;
@@ -61,8 +172,18 @@ export async function readAssets(
   }
   const assets: BedrockAddonAsset[] = [];
   let total = 0;
-  for (const path of [...wanted].sort()) {
-    const bytes = await files.read(path, BEDROCK_EXPORT_ASSET_MAX_BYTES);
+  const sorted = [...wanted].sort();
+  const read: (Uint8Array | null)[] = [];
+  for (let at = 0; at < sorted.length; at++) {
+    const path = sorted[at] as string;
+    if (at % READ_BATCH === 0) {
+      // A batch at once: the reads (or the cache's checks) wait on the disk, not on each other.
+      const batch = sorted.slice(at, at + READ_BATCH);
+      read.push(
+        ...(await Promise.all(batch.map((one) => files.read(one, BEDROCK_EXPORT_ASSET_MAX_BYTES)))),
+      );
+    }
+    const bytes = read[at] ?? null;
     if (bytes === null) {
       if (files.tooLarge?.(path) === true) {
         throw new BedrockInputRefused(

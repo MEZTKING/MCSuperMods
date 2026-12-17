@@ -18,6 +18,10 @@
  * - The record is returned for the window to keep in the project's settings; main never writes
  *   the project.
  *
+ * `projectPlan` is the editor's plan of a Bedrock or Both project (ADR 0160 D3, D7; B1432,
+ * `../bedrock-export/project-plan.ts`): the same preparation and `plan`, the project's files read
+ * through the asset reads' cache.
+ *
  * Loaded on first use (`bedrock-export-lazy.ts`) as a minified chunk with the assembler.
  *
  * @packageDocumentation
@@ -46,12 +50,15 @@ import {
 import { placeAddon } from '../bedrock-export/build';
 import { type BedrockGround, groundCache, mcstructureWriter } from '../bedrock-export/jobs';
 import {
+  type AssetReadCache,
   BedrockInputRefused,
+  createAssetReadCache,
   inputOf,
   type ProjectFiles,
   readAssets,
 } from '../bedrock-export/plan';
 import { previewAnswer, previewInput } from '../bedrock-export/preview';
+import { createProjectPlanner } from '../bedrock-export/project-plan';
 import type { NativeDialogs } from './node-platform';
 
 /** What the service needs from its host. */
@@ -73,7 +80,7 @@ export interface BedrockExportDeps {
 }
 
 /** The service the IPC layer serves `bedrockExport:*` from. */
-export type BedrockExportService = BedrockExportPlatform;
+export type BedrockExportService = Required<BedrockExportPlatform>;
 
 /** A written add-on, kept for **Show in folder** and **Open in Minecraft**. */
 interface Written {
@@ -106,6 +113,17 @@ export function projectFilesOf(root: string): ProjectFiles {
   const base = realpath(root);
   const large = new Set<string>();
   return {
+    async stamp(path) {
+      try {
+        const realBase = await base;
+        const real = await realpath(join(realBase, ...path.split('/')));
+        if (!inside(realBase, real)) return null;
+        const info = await stat(real);
+        return info.isFile() ? { size: info.size, modified: info.mtimeMs } : null;
+      } catch {
+        return null;
+      }
+    },
     async read(path, max) {
       let real: string;
       let realBase: string;
@@ -185,6 +203,7 @@ export function createBedrockExportService(deps: BedrockExportDeps): BedrockExpo
   /** The assembler's input for a request, or why there is none. */
   const prepare = async (
     request: BedrockExportRequest,
+    cache?: AssetReadCache,
   ): Promise<{ input: BedrockAddonInput; ground: BedrockGround } | BedrockExportFailure> => {
     const ground = await groundOf(request.targetId).catch(() => null);
     if (ground === null) return failure('no-facts', NO_FACTS);
@@ -192,12 +211,15 @@ export function createBedrockExportService(deps: BedrockExportDeps): BedrockExpo
     const root = wantsFiles ? await deps.currentRoot() : null;
     if (wantsFiles && root === null) return failure('no-project', NO_PROJECT);
     try {
-      const files = root === null ? null : projectFilesOf(root);
+      const own = root === null ? null : projectFilesOf(root);
+      const files =
+        own === null || root === null || cache === undefined ? own : cache.begin(root, own);
       const assets = files === null ? [] : await readAssets(request.assets, files);
       const packPicture =
         files === null || request.packPicture === undefined
           ? undefined
           : ((await files.read(request.packPicture, BEDROCK_EXPORT_ASSET_MAX_BYTES)) ?? undefined);
+      if (files !== own) cache?.end();
       const record = readRecord(request.record as Json | undefined);
       const input = inputOf(request, {
         ground,
@@ -236,6 +258,15 @@ export function createBedrockExportService(deps: BedrockExportDeps): BedrockExpo
       : deps.dialogs.pickDirectory({ title });
   };
 
+  const assetCache = createAssetReadCache();
+  const projectPlanner = createProjectPlanner({
+    prepare: async (request) => {
+      const prepared = await prepare(request, assetCache);
+      return 'ok' in prepared ? prepared : prepared.input;
+    },
+    plan: (input) => planAddon(input),
+  });
+
   const remember = (entry: Written): string => {
     const id = `bedrock-${nextId}`;
     nextId += 1;
@@ -266,6 +297,8 @@ export function createBedrockExportService(deps: BedrockExportDeps): BedrockExpo
         );
       }
     },
+
+    projectPlan: (request) => projectPlanner.plan(request),
 
     async previewElement(request) {
       const prepared = await prepare(request);

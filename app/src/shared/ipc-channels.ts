@@ -259,6 +259,8 @@ export const InvokeChannels = {
   bedrockExportPreviewElement: 'msm:v1:bedrockExport:previewElement',
   bedrockExportOpenInMinecraft: 'msm:v1:bedrockExport:openInMinecraft',
   bedrockExportShowInFolder: 'msm:v1:bedrockExport:showInFolder',
+  // ADR 0160 D3, D7 (B1432): the editor's plan of a Bedrock or Both project.
+  bedrockExportProjectPlan: 'msm:v1:bedrockExport:projectPlan',
   /** World backups (ADR 0102 D3). */
   worldBackupsList: 'msm:v1:worldBackups:list',
   worldBackupsRestore: 'msm:v1:worldBackups:restore',

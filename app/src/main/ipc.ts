@@ -482,6 +482,7 @@ export function createIpcHandlers(
       bedrockExport.openInMinecraft({ exportId: req.exportId }),
     [InvokeChannels.bedrockExportShowInFolder]: (req) =>
       bedrockExport.showInFolder({ exportId: req.exportId }),
+    [InvokeChannels.bedrockExportProjectPlan]: (req) => bedrockExport.projectPlan(req),
     [InvokeChannels.worldBackupsList]: () => platform.worldBackups.list(),
     [InvokeChannels.worldBackupsRestore]: (req) => platform.worldBackups.restore(req),
     [InvokeChannels.worldBackupsOpenFolder]: () => platform.worldBackups.openFolder(),

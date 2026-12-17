@@ -21,6 +21,7 @@ import type {
   BedrockAddonPlanElement,
   BedrockAddonRecord,
   BedrockElementRef,
+  BedrockElementStatus,
 } from '@msm/exporters/bedrock-addon';
 import type {
   BedrockAddonFacts,
@@ -213,6 +214,57 @@ export type BedrockExportPreviewAnswer =
     }
   | BedrockExportFailure;
 
+/**
+ * One line of what Bedrock leaves out or changes of an element, as the project's plan lists it
+ * under the element (ADR 0160 D3): the line without its element, with `at` (where in the
+ * element's data) or `section` when the lowering gives them.
+ */
+export type BedrockProjectLine = Omit<BedrockLeftOut, 'element'>;
+
+/** One element in the project's plan (ADR 0160 D3, B1432). */
+export interface BedrockProjectPlanElement extends BedrockElementRef {
+  /** Its Bedrock identifier. */
+  bedrockId: string;
+  /** `goes` whole, goes with `changes`, `left-out`, or `carried` with the things that use it. */
+  status: BedrockElementStatus;
+  /** Its lines of what is left out or changed, in the plan's order. */
+  lines: BedrockProjectLine[];
+}
+
+/** How many elements go, go with changes, are left out and go with others. */
+export interface BedrockProjectPlanCounts {
+  goes: number;
+  changes: number;
+  leftOut: number;
+  carried: number;
+}
+
+/**
+ * The whole project's Bedrock plan for the editor (ADR 0160 D3, D7; B1432): the export's own
+ * `plan`, run in main over the project as the window gathered it, said by element. The status
+ * bar's count, the field notes, Things to fix and the element list's badge read it.
+ */
+export interface BedrockProjectPlan {
+  counts: BedrockProjectPlanCounts;
+  /** Every element the plan lists, sorted by kind and id. */
+  elements: BedrockProjectPlanElement[];
+  /** The lines about Bedrock identifiers (`identifier-changed`, `identifier-clash`). */
+  identifiers: BedrockLeftOut[];
+  /** Lines of no element the plan lists (the add-on's own). */
+  others: BedrockLeftOut[];
+  /** The paired Bedrock version as players know it. */
+  bedrockVersion: string;
+  /** Notes about the packs themselves, in words. */
+  notes: string[];
+  /** How long main took: the project's files read (cached) and the plan, in milliseconds. */
+  ms: number;
+}
+
+/** The answer of `bedrockExport:projectPlan`. */
+export type BedrockProjectPlanAnswer =
+  | { ok: true; plan: BedrockProjectPlan }
+  | BedrockExportFailure;
+
 /** The answer of **Show in folder** and **Open in Minecraft**. */
 export type BedrockExportOpenAnswer = { ok: true } | BedrockExportFailure;
 
@@ -230,4 +282,10 @@ export interface BedrockExportPlatform {
   openInMinecraft(request: { exportId: string }): Promise<BedrockExportOpenAnswer>;
   /** Shows a written add-on in the system's file manager. */
   showInFolder(request: { exportId: string }): Promise<BedrockExportOpenAnswer>;
+  /**
+   * The whole project's plan for the editor of a Bedrock or Both project (ADR 0160 D3; B1432):
+   * the export's `plan` said by element, the project's pictures and sounds read through main's
+   * cache. Absent in a window without it. Nothing is written.
+   */
+  projectPlan?(request: BedrockExportRequest): Promise<BedrockProjectPlanAnswer>;
 }

@@ -3218,6 +3218,7 @@ export const ipcContract = {
   [InvokeChannels.bedrockExportPreviewElement]: bedrockExportContract.previewElement,
   [InvokeChannels.bedrockExportOpenInMinecraft]: bedrockExportContract.openInMinecraft,
   [InvokeChannels.bedrockExportShowInFolder]: bedrockExportContract.showInFolder,
+  [InvokeChannels.bedrockExportProjectPlan]: bedrockExportContract.projectPlan,
   [InvokeChannels.worldBackupsList]: { request: noRequest, response: worldBackupList },
   [InvokeChannels.worldBackupsRestore]: {
     request: z
