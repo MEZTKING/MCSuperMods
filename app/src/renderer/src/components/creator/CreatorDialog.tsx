@@ -64,7 +64,7 @@ import { CardGrid } from '../ui/CardGrid';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
 import { cardsIn, cardsWidth } from '../ui/layout';
 import { useWindowWidth } from '../wizard/choice';
-import LookPicture from '../wizard/LookPicture';
+import LookPicture, { type ExampleStills } from '../wizard/LookPicture';
 import { ParameterField } from '../wizard/ParameterField';
 import {
   defaultRawValues,
@@ -208,6 +208,11 @@ export interface CreatorDialogProps {
   pickImage?: PickImage;
   /** Opens the host's Ogg file picker for an `audio` field (ADR 0049); else the wizard's input. */
   pickAudio?: PickAudio;
+  /**
+   * The target and the library's examples (`App.tsx`, ADR 0163 D11): each flow card shows its
+   * example's still where it has one, as Home's gallery does; without them, the flow's look.
+   */
+  stills?: ExampleStills | undefined;
   /** Test hook: overrides WebGL detection in the preview. */
   webgl?: boolean;
   /** Test hook: the rebuild delay (default 150 ms). */
@@ -232,6 +237,7 @@ function FlowPicker(props: {
   picks?: readonly VeryEasyPick[] | undefined;
   /** In a mod made for Bedrock, the session: the flows sorted by the lazy marks. */
   bedrock?: CreatorSession | undefined;
+  stills?: ExampleStills | undefined;
 }) {
   const available = props.flows.filter((flow) => flow.unavailable === null);
   const pickOf = (flow: CreatorFlow) =>
@@ -265,7 +271,7 @@ function FlowPicker(props: {
         {sentence ?? pickOf(flow)?.sentence ?? flow.blurb}
       </span>
       <span className={`${storePictureClass} order-1`}>
-        <LookPicture flowId={flow.starter.id} />
+        <LookPicture flowId={flow.starter.id} stills={props.stills} />
       </span>
     </button>
   );
@@ -597,6 +603,7 @@ export function CreatorDialog(props: CreatorDialogProps) {
                 onPick={pick}
                 picks={props.picks}
                 bedrock={forBedrock(project.settings) ? session : undefined}
+                stills={props.stills}
               />
             )
           ) : (

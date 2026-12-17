@@ -176,7 +176,7 @@ function TypePictures(props: {
                     title={BLOCK_TYPE_LABELS[type]}
                     data-testid={`block-type-tile-${type}`}
                     className={`flex flex-col items-center gap-0.5 rounded border p-1 text-center ${
-                      chosen ? 'border-accent bg-note' : 'border-border hover:bg-hover'
+                      chosen ? 'border-accent bg-note' : 'border-border hover:bg-surface-raised'
                     }`}
                     onClick={() => props.pick(type)}
                   >

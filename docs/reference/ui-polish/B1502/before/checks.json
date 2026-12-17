@@ -1,0 +1,556 @@
+{
+  "creator": {
+    "1920x1080-dark": {
+      "picture": "creator-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 38,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "13": 18,
+        "14": 1,
+        "16": 16,
+        "18": 3
+      }
+    },
+    "focus": {
+      "stops": 10,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "creator-live": {
+    "1920x1080-dark": {
+      "picture": "creator-live-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 77,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 51,
+        "13": 4,
+        "14": 21,
+        "18": 1
+      }
+    }
+  },
+  "creator-questions": {
+    "1920x1080-dark": {
+      "picture": "creator-questions-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "creator-dialog",
+      "textElements": 66,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 23,
+        "13": 3,
+        "14": 39,
+        "18": 1
+      }
+    },
+    "focus": {
+      "stops": 55,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "new-project": {
+    "1920x1080-dark": {
+      "picture": "new-project-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "new-project-dialog",
+      "textElements": 67,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 6,
+        "examples": [
+          {
+            "where": "edition-choice-java",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "edition-choice-bedrock",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "edition-choice-both",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "loader-choice-fabric",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "loader-choice-neoforge",
+            "text": "",
+            "box": [13, 13]
+          },
+          {
+            "where": "loader-choice-both",
+            "text": "",
+            "box": [13, 13]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 17,
+        "13": 47,
+        "14": 2,
+        "18": 1
+      }
+    },
+    "focus": {
+      "stops": 8,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "settings-game-locations": {
+    "1920x1080-dark": {
+      "picture": "settings-game-locations-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 36,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 13,
+        "14": 19,
+        "16": 1,
+        "18": 1
+      }
+    },
+    "focus": {
+      "stops": 9,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  },
+  "settings-pictures": {
+    "1920x1080-dark": {
+      "picture": "settings-pictures-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "settings-dialog",
+      "textElements": 27,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 0,
+        "examples": []
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 2,
+        "13": 6,
+        "14": 17,
+        "16": 1,
+        "18": 1
+      }
+    }
+  },
+  "studio-function": {
+    "1920x1080-dark": {
+      "picture": "studio-function-1920x1080-dark.png",
+      "viewport": [1920, 1080],
+      "scope": "page",
+      "textElements": 135,
+      "smallText": {
+        "count": 0,
+        "examples": []
+      },
+      "lowContrast": {
+        "count": 0,
+        "examples": []
+      },
+      "overPicture": {
+        "count": 0,
+        "examples": []
+      },
+      "pageOverflowX": 0,
+      "sidewaysScroll": {
+        "count": 0,
+        "examples": []
+      },
+      "truncatedText": {
+        "count": 0,
+        "examples": []
+      },
+      "smallTargets": {
+        "count": 4,
+        "examples": [
+          {
+            "where": "main-area button",
+            "text": "More for Check sky",
+            "box": [19.1, 21]
+          },
+          {
+            "where": "perf-line-open",
+            "text": "See all",
+            "box": [37.6, 16]
+          },
+          {
+            "where": "preview-tab-java",
+            "text": "In Java",
+            "box": [59.9, 23.5]
+          },
+          {
+            "where": "preview-tab-bedrock",
+            "text": "On Bedrock",
+            "box": [88.4, 23.5]
+          }
+        ]
+      },
+      "cutCards": {
+        "count": 0,
+        "examples": []
+      },
+      "idText": {
+        "count": 1,
+        "examples": [
+          {
+            "where": "live-view-notes li",
+            "text": "Run in Try it in the function’s editor runs it at you; /func",
+            "note": "msm_examples:check_sky"
+          }
+        ]
+      },
+      "truncatedUntitled": {
+        "count": 0,
+        "examples": []
+      },
+      "fontSizes": {
+        "12": 59,
+        "13": 44,
+        "14": 31,
+        "18": 1
+      },
+      "parts": {
+        "editor": {
+          "viewport": [1920, 1080],
+          "scope": "main-area section",
+          "textElements": 45,
+          "smallText": {
+            "count": 0,
+            "examples": []
+          },
+          "lowContrast": {
+            "count": 0,
+            "examples": []
+          },
+          "overPicture": {
+            "count": 0,
+            "examples": []
+          },
+          "pageOverflowX": 0,
+          "sidewaysScroll": {
+            "count": 0,
+            "examples": []
+          },
+          "truncatedText": {
+            "count": 0,
+            "examples": []
+          },
+          "smallTargets": {
+            "count": 3,
+            "examples": [
+              {
+                "where": "perf-line-open",
+                "text": "See all",
+                "box": [37.6, 16]
+              },
+              {
+                "where": "preview-tab-java",
+                "text": "In Java",
+                "box": [59.9, 23.5]
+              },
+              {
+                "where": "preview-tab-bedrock",
+                "text": "On Bedrock",
+                "box": [88.4, 23.5]
+              }
+            ]
+          },
+          "cutCards": {
+            "count": 0,
+            "examples": []
+          },
+          "idText": {
+            "count": 1,
+            "examples": [
+              {
+                "where": "live-view-notes li",
+                "text": "Run in Try it in the function’s editor runs it at you; /func",
+                "note": "msm_examples:check_sky"
+              }
+            ]
+          },
+          "truncatedUntitled": {
+            "count": 0,
+            "examples": []
+          },
+          "fontSizes": {
+            "12": 12,
+            "13": 32,
+            "18": 1
+          }
+        }
+      },
+      "columns": {
+        "editor": 1280,
+        "form": 880,
+        "preview": 400,
+        "dock": 360
+      }
+    },
+    "focus": {
+      "stops": 14,
+      "truncated": false,
+      "noFocus": {
+        "count": 0,
+        "examples": []
+      },
+      "backgroundOnly": {
+        "count": 0,
+        "examples": []
+      }
+    }
+  }
+}

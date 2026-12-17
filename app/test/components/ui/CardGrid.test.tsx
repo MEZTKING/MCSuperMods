@@ -110,4 +110,37 @@ describe('CardGrid (ADR 0143 D2, D24)', () => {
     );
     expect(tabbable).toHaveLength(2);
   });
+
+  it('keeps a Tab stop when the current card has no control of its own (a Coming soon card)', async () => {
+    render(
+      <>
+        <button type="button">Before</button>
+        <CardGrid rows="all" label="Cards" cards={4}>
+          <li data-testid="soon">
+            Coming soon
+            <button type="button" disabled>
+              Make this
+            </button>
+          </li>
+          {cards(2)}
+        </CardGrid>
+        <button type="button">After</button>
+      </>,
+    );
+    const user = userEvent.setup();
+    const soon = screen.getByTestId('soon');
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(soon);
+    await user.keyboard('{ArrowRight}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Card 1 button 1' }));
+    // Only the current card is a stop: the Coming soon card has left the Tab order.
+    expect(soon.hasAttribute('tabindex')).toBe(false);
+    await user.keyboard('{ArrowLeft}');
+    expect(document.activeElement).toBe(soon);
+    await user.tab();
+    expect(document.activeElement?.textContent).toBe('After');
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(soon);
+  });
 });

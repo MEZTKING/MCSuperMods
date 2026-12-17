@@ -68,13 +68,6 @@ export const storeActionsClass =
  */
 export { primaryButtonClass, secondaryButtonClass } from '../../ui/Button';
 
-/**
- * A grid of cards that fills its box (the Game and map Studio's catalogue). Home's rows and Show
- * all use the whole-card grid instead (`components/ui/CardGrid.tsx`, ADR 0143 D2).
- */
-export const gridClass =
-  'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-[12px] p-0';
-
 /** A row's or a section's heading on Home (ADR 0143 D3: `text-xl`). */
 export const rowHeadingClass = 'font-semibold text-xl';
 

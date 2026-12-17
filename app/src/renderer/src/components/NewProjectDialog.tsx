@@ -55,7 +55,7 @@ import {
   useBedrockVersions,
 } from './wizard/edition-choice';
 import { LoaderChoiceField } from './wizard/LoaderChoice';
-import LookPicture from './wizard/LookPicture';
+import LookPicture, { type ExampleStills } from './wizard/LookPicture';
 import { type LoaderChoice, newModLoaders } from './wizard/loader-choice';
 import { StarterWizard, TargetSelect } from './wizard/StarterWizard';
 import {
@@ -146,6 +146,11 @@ export interface NewProjectDialogProps {
   startWith?: readonly string[];
   /** The edition chosen when the dialog opens (Home's "a Bedrock add-on"); Java by default. */
   edition?: ProjectEdition | undefined;
+  /**
+   * The open target and the library's examples (`App.tsx`, ADR 0163 D11): each card shows its
+   * example's still where it has one, as Home's gallery does; without them, the flow's look.
+   */
+  stills?: ExampleStills | undefined;
   /** Test hook: the paired Bedrock version of a version, in words; asked of main by default. */
   bedrockVersionOf?: BedrockVersionOf;
   /** Test hook: a version's Bedrock add-on facts; by its hook (main's answer in the window). */
@@ -510,6 +515,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                                     option={option}
                                     checked={option.id === selectedId}
                                     onChoose={() => setSelectedId(option.id)}
+                                    stills={props.stills}
                                   />
                                 </li>
                               ))}
@@ -606,7 +612,12 @@ export function starterFacts(
 }
 
 /** One starter as a card (ADR 0143 D5): its picture, title, sentence and facts; a radio. */
-function StarterCard(props: { option: StarterOption; checked: boolean; onChoose(): void }) {
+function StarterCard(props: {
+  option: StarterOption;
+  checked: boolean;
+  onChoose(): void;
+  stills: ExampleStills | undefined;
+}) {
   const { option } = props;
   return (
     <label
@@ -624,7 +635,7 @@ function StarterCard(props: { option: StarterOption; checked: boolean; onChoose(
         onChange={props.onChoose}
       />
       <span className={storePictureClass}>
-        <LookPicture flowId={option.id} />
+        <LookPicture flowId={option.id} stills={props.stills} />
       </span>
       <span className={storeBodyClass}>
         <span className="line-clamp-2 font-semibold text-lg">{option.title}</span>

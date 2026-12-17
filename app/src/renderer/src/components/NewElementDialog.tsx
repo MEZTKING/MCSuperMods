@@ -429,9 +429,8 @@ export function NewElementDialog(props: {
                   onChange={() => choose(entry)}
                 />
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-medium [overflow-wrap:anywhere]">
-                    {templateTitle(entry)}
-                  </span>
+                  {/* A long title breaks between words; a word longer than the card breaks too. */}
+                  <span className="font-medium break-words">{templateTitle(entry)}</span>
                   <span className="text-muted text-sm [overflow-wrap:anywhere]">
                     {entry.description}
                   </span>

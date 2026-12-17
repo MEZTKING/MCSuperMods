@@ -115,9 +115,10 @@ export function FunctionEditor({
     <section
       aria-label="Function"
       data-testid="function-editor"
-      // Fills the height left to it (ADR 0143 D19): the Studio's column gives no height down
-      // to here, so the window's height less the shell's rows around it stands in.
-      className="flex min-h-[max(16rem,calc(100vh-44rem))] flex-1 flex-col gap-1 px-2"
+      // Fills the height left to it in the Studio (ADR 0143 D19, F12): `editor-studio` grows by a
+      // flex chain from the editor's view when it holds a box marked `data-fills-studio`.
+      data-fills-studio
+      className="flex min-h-64 flex-1 flex-col gap-1 px-2"
     >
       <HoldLine hold={hold} />
       <SourceEditor

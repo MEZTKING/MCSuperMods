@@ -4,7 +4,9 @@
  * cards: never a cut card, never a sideways scrollbar. The grid is one Tab stop with a roving
  * focus: only the current card's controls are in the Tab order, the arrow keys move the current
  * card (Up and Down by a row when it shows every row), Home and End jump to the first and last
- * card, and Tab leaves the grid after the current card's last control.
+ * card, and Tab leaves the grid after the current card's last control. A current card with no
+ * control of its own (a Coming soon card) is the Tab stop itself, so the grid never loses its
+ * stop (ADR 0143 F12).
  *
  * @packageDocumentation
  */
@@ -46,9 +48,23 @@ const CONTROLS =
 /** The grid's items (its `li` children). */
 const itemsOf = (list: HTMLElement): Element[] => Array.from(list.querySelectorAll(':scope > li'));
 
-/** Puts the current card's controls in the Tab order and takes every other card's out. */
+/** Marks a card that is the Tab stop itself, having no control of its own. */
+const CARD_STOP = 'data-card-stop';
+
+/**
+ * Puts the current card's controls in the Tab order and takes every other card's out; a current
+ * card with none is the Tab stop itself.
+ */
 function rove(list: HTMLElement, current: number): void {
   itemsOf(list).forEach((item, index) => {
+    const stop = index === current && item.querySelector(CONTROLS) === null;
+    if (stop) {
+      item.setAttribute('tabindex', '0');
+      item.setAttribute(CARD_STOP, '');
+    } else if (item.hasAttribute(CARD_STOP)) {
+      item.removeAttribute('tabindex');
+      item.removeAttribute(CARD_STOP);
+    }
     for (const control of item.querySelectorAll(CONTROLS)) {
       const taken = control.getAttribute('data-roving');
       if (index !== current) {
@@ -120,7 +136,7 @@ export function CardGrid(props: CardGridProps) {
     event.preventDefault();
     rove(element, to);
     setCurrent(to);
-    item.querySelector<HTMLElement>(CONTROLS)?.focus();
+    (item.querySelector<HTMLElement>(CONTROLS) ?? (item as HTMLElement)).focus();
     item.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   };
   const onFocus = (event: { target: EventTarget }): void => {

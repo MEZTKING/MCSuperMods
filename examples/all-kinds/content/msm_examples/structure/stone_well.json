@@ -125,7 +125,7 @@
   "kind": "minecraft:structure_template",
   "meta": {
     "createdAt": "2026-11-04T00:00:00.000Z",
-    "notes": "size is the box in blocks, palette lists the block states used and blocks holds one [x, y, z, palette index] entry per block. Positions left out are structure void, so the terrain there is kept. The export writes it as stone_well.nbt in the data pack's structure folder, the same file a structure block saves. Try /place template msm_examples:stone_well ~ ~ ~ in game.",
+    "notes": "A well of cobblestone, three blocks wide and two high, with water in the middle. Every block keeps its place in the box and which block it is; a place left empty keeps whatever ground is there when the well is placed. The export writes it as stone_well.nbt in the data pack's structure folder, the same file a structure block saves. Try /place template msm_examples:stone_well ~ ~ ~ in game.",
     "tags": [
       "example",
       "structures"

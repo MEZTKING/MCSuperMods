@@ -79,6 +79,7 @@ import {
   takenStill,
 } from '../../../showcase/still-cache';
 import { CardGrid } from '../../ui/CardGrid';
+import { scrollBehaviour } from '../../ui/motion';
 import { usePageColumn } from '../../ui/PageColumn';
 import { PlayBadge, PreviewTag } from './CardBadges';
 import { type CardPictureSource, cardStill, type LookDrawer } from './card-picture';
@@ -434,7 +435,7 @@ export function HomeGallery(props: HomeGalleryProps) {
   const scrollTo = useCallback((group: string): void => {
     const section = sections.current.get(group);
     if (section === undefined) return;
-    section.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    section.scrollIntoView?.({ block: 'start', behavior: scrollBehaviour() });
     const heading = section.querySelector<HTMLElement>('h2, h3');
     if (heading !== null) {
       heading.tabIndex = -1;

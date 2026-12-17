@@ -199,7 +199,7 @@ const CARDS: readonly FlowCard[] = [
     own('A cake', 'A cake or pie you eat slice by slice.'),
     look('pie', '#d0a070', '#5a3420'),
   ),
-  card('weapon', 'example_flow_storm_mace', null, look('mace', '#5197f8')),
+  card('weapon', 'example_flow_storm_mace', null, look('sword', '#1f2f7a')),
   card('consumable', 'example_flow_sky_tonic', null, look('flask', '#5f9fd5')),
   card('totem', 'example_flow_ember_totem', null, look('totem', '#c63736')),
   card('backpack', 'example_flow_explorer_pack', null, look('block_front', '#4a6511')),

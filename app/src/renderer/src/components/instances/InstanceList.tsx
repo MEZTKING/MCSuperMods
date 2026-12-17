@@ -150,7 +150,7 @@ export function InstanceList(props: InstanceListProps) {
       <h4 className="mt-1 text-sm font-semibold" data-setting-label>
         {INSTANCE_WORDS.listTitle}
       </h4>
-      <p className="text-xs text-muted">{INSTANCE_WORDS.listIntro}</p>
+      <p className="text-sm text-muted">{INSTANCE_WORDS.listIntro}</p>
       {things === null && (
         <p className="text-sm text-muted" data-testid="settings-instances-loading">
           {INSTANCE_WORDS.listLoading}
@@ -283,7 +283,7 @@ export function InstanceList(props: InstanceListProps) {
             </option>
           ))}
         </select>
-        <span id={`${askId}-hint`} className="text-xs text-muted">
+        <span id={`${askId}-hint`} className="text-sm text-muted">
           {INSTANCE_WORDS.askHint}
         </span>
         {ask === 'first-time' && madeByItself.length > 0 && (

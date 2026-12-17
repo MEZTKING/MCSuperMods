@@ -209,6 +209,7 @@ import type { TogetherController } from './components/together/controller';
 import { UpdateBanner, updateCheckMessage } from './components/UpdateBanner';
 import { UsagesDialog } from './components/UsagesDialog';
 import { DialogContent, DialogRoot } from './components/ui/DialogContent';
+import { scrollBehaviour } from './components/ui/motion';
 import type { UpgradeViewsHost } from './components/upgrade/before-after/host';
 import { noticeShows, useUpgradeNotice } from './components/upgrade/use-upgrade-notice';
 import { WelcomeDialog } from './components/WelcomeDialog';
@@ -3149,6 +3150,11 @@ export function App({
           }),
     [session, target, externalPlugins],
   );
+  /** The target and examples New project and the Creator draw their cards' stills from (F11). */
+  const exampleStills = useMemo(
+    () => (target === null ? undefined : { target, examples: session.library.examples }),
+    [session, target],
+  );
   /** A gallery card's **Make this**: its flow or starter, as its Home tile would open it. */
   const makeGalleryCard = (card: GalleryCard): void => {
     // Games and maps' lead card opens the Game and map Studio; a game type is made through it.
@@ -3447,7 +3453,7 @@ export function App({
   const showHomeSection = (id: 'home-more-ideas' | 'home-your-mods'): void => {
     goHome();
     window.setTimeout(() => {
-      document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: scrollBehaviour() });
     }, 50);
   };
   const showMoreIdeas = (): void => {
@@ -5963,6 +5969,7 @@ export function App({
                       : { onOpenCreator: () => setDialog({ type: 'creator' }) })}
                     {...(dialog.startWith === undefined ? {} : { startWith: dialog.startWith })}
                     edition={dialog.edition}
+                    stills={exampleStills}
                     {...(showcaseList.length === 0
                       ? {}
                       : {
@@ -6191,6 +6198,7 @@ export function App({
                   {...(dialog.flowIds === undefined ? {} : { flowIds: dialog.flowIds })}
                   {...(dialog.picks === undefined ? {} : { picks: dialog.picks })}
                   folders={target.folders.resource}
+                  stills={exampleStills}
                   readProjectAsset={readProjectAsset}
                   vanilla={vanilla}
                   pickImage={(title) =>

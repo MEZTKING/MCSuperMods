@@ -65,10 +65,11 @@ export function Section({
   const key = testId ?? title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const heading = (
     <>
-      <h3 className="font-medium text-sm">{title}</h3>
+      {/* A section heading is a title and its why field help on the type scale (ADR 0143 D3). */}
+      <h3 className="font-semibold text-lg">{title}</h3>
       {reason !== undefined && (
         <p
-          className="text-muted text-xs"
+          className="text-muted text-sm"
           data-testid={testId === undefined ? undefined : `${testId}-why`}
         >
           {reason}

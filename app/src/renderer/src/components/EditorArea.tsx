@@ -277,9 +277,14 @@ export function EditorArea({
               widest line: in a narrow column the form was wider than the view (no sideways
               scroll bar), and anything scrolled into view (the raw text editor) slid the whole
               form sideways out of reach (B714). A block box keeps it the column's width, and
-              the form clips a row still too wide rather than letting the view scroll. */}
-          <ScrollArea.Viewport className="size-full [&>div]:block!">
-            <div className="flex flex-col gap-3 overflow-x-clip p-3" data-testid="editor-form">
+              the form clips a row still too wide rather than letting the view scroll. The box is a
+              column at least the view's height, so a Studio that fills the height left to it (the
+              Function editor, `data-fills-studio`) gets it by a flex chain (ADR 0143 F12). */}
+          <ScrollArea.Viewport className="size-full [&>div]:flex! [&>div]:min-h-full [&>div]:flex-col">
+            <div
+              className="flex flex-1 flex-col gap-3 overflow-x-clip p-3"
+              data-testid="editor-form"
+            >
               {change !== undefined && changes !== undefined && projectOf !== null && (
                 <Suspense fallback={null}>
                   <ChangeBanner view={changes} record={change} name={name} project={projectOf} />
@@ -324,7 +329,10 @@ export function EditorArea({
                 onChangeId={onChangeId}
                 fullNotes={shownNotes ? undefined : fullNotes}
               />
-              <div data-testid="editor-studio">
+              <div
+                data-testid="editor-studio"
+                className="has-[[data-fills-studio]]:flex has-[[data-fills-studio]]:flex-1 has-[[data-fills-studio]]:flex-col"
+              >
                 {notesOf ? (
                   <Suspense fallback={studio}>
                     <BedrockNotes slot="studio" session={notesOf} element={element}>

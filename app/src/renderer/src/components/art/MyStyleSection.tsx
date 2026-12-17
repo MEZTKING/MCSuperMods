@@ -76,7 +76,7 @@ export default function MyStyleSection(props: MyStyleSectionProps) {
       <p className="text-sm" data-testid="settings-my-style-count" aria-live="polite">
         {loading ? 'Loading…' : myStyleCountText(state.picks, state.active)}
       </p>
-      <p className="text-xs text-muted">
+      <p className="text-sm text-muted">
         The pictures you like in Draw teach MCSuperMods your taste in block pictures. It is yours,
         kept on this computer for every mod, never inside a mod.
       </p>
@@ -145,7 +145,7 @@ export default function MyStyleSection(props: MyStyleSectionProps) {
           Use a style file…
         </Button>
       </div>
-      <p className="text-xs text-muted">
+      <p className="text-sm text-muted">
         Save it as a file to keep it or give it to a friend; use a style file to take one on. Using
         one replaces your own.
       </p>

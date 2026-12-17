@@ -275,7 +275,13 @@ export function screens(input: ScreensInput): Screen[] {
         .map((starter) => ({
           id: `flow-${starter.id}`,
           label: starter.title,
-          source: lookSource(starter.id),
+          // Its example's still where it has one, as New project draws it (ADR 0143 F11, B1502).
+          source: cardSource(
+            starter,
+            starter.id,
+            exampleForStarter(starter.id, input.examples),
+            examples,
+          ),
         })),
     })).filter((row) => row.cards.length > 0),
   });

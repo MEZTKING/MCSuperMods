@@ -56,7 +56,7 @@ export const structureExamples: readonly ExampleProject[] = [
               .fill([0, 1, 0], [2, 1, 2], 'minecraft:cobblestone')
               .set([1, 1, 1], 'minecraft:water[level=0]')
               .build(),
-            `size is the box in blocks, palette lists the block states used and blocks holds one [x, y, z, palette index] entry per block. Positions left out are structure void, so the terrain there is kept. The export writes it as stone_well.nbt in the data pack's structure folder, the same file a structure block saves. Try /place template ${id} ~ ~ ~ in game.`,
+            `A well of cobblestone, three blocks wide and two high, with water in the middle. Every block keeps its place in the box and which block it is; a place left empty keeps whatever ground is there when the well is placed. The export writes it as stone_well.nbt in the data pack's structure folder, the same file a structure block saves. Try /place template ${id} ~ ~ ~ in game.`,
           ),
         ],
         assets: [],
