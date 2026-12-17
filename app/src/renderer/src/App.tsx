@@ -1222,6 +1222,8 @@ export function App({
     project,
     loadBedrockSurfaces,
   );
+  // The field notes and Things to fix lines (B1436) read the same plan; each gates on the edition.
+  const bedrockNotes = bridge.bedrockExport?.projectPlan === undefined ? undefined : session;
   const javaOnly = useMemo(
     () => bedrock.surfaces?.javaOnlyBadges(bedrock.state),
     [bedrock.surfaces, bedrock.state],
@@ -5298,6 +5300,7 @@ export function App({
   const editorArea = (
     <EditorArea
       {...(centreView === undefined ? {} : { tryIt: centreView })}
+      bedrock={bedrockNotes}
       element={selected}
       form={form}
       tab={activeTab}
@@ -5742,6 +5745,7 @@ export function App({
                   {project !== null && (
                     <ThingsToFix
                       project={project}
+                      bedrock={bedrockNotes}
                       problems={[...snapshot.problems, ...exportProblems]}
                       onShow={(problem) => {
                         if (problem.elementId === undefined) return;
