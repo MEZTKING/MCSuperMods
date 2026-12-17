@@ -1818,12 +1818,16 @@ Planned in `docs/PLAN-catalogue.md` (deleted at the close B1464 and folded into 
 - Questions for the user (vetoable defaults, built on "yes"; HANDOFF item 68): the catalogue in the community repository as signed files; first templates and templates with scripts wait for a maintainer; templates data only, "Has scripts"; CC BY 4.0 by default with Credit; the AI helper suggests, never adds; no counts or ratings; sharing by the issue form, no token; an `auto` template waits for a press if GitHub does not count the dispatched check; a package above 1 MB waits for a maintainer.
 - Left out: sharing whole mods (Modrinth does that), shareable starters and flows (B1470), paid entries, accounts, ratings, author signatures (B866).
 
-### Working on a mod together (ADR 0162, Proposed 2026-12-15; user 2026-12-15: "do all of them")
+### Working on a mod together (ADR 0162, Proposed 2026-12-15, planned 2026-12-17; user 2026-12-15: "do all of them")
 
-After the catalogue plan (closed at B1464); the plan starts with a spike (TQ1 to TQ8).
-- [ ] `@msm/core` `together/`: the protocol, ordering and the field-by-field clash rule; `CommandStack.applyRemote` and undo marking.
-- [ ] The link: WebRTC data channel, invite and answer codes with the three words, STUN by default (None as a choice), the user's own TURN relay in Settings.
-- [ ] Host and guests: the mod's files and bytes by SHA-256, presence, text holds, the host's Allow for big changes, guests who only look.
-- [ ] Undo per person, the host's saving with autosave while together, history points naming who changed what, Keep a copy, reconnecting.
-- [ ] e2e `working-together-path` with two app instances; guide pages `working-together.md` and `working-together-check.md`.
+Planned in `docs/PLAN-working-together.md`: briefs B1471 to B1485, reserves B1486 to B1490. One person's mod is the real one (the host); friends join with an invite code and an answer code and check three words; changes travel as operations addressed by id over the window's own WebRTC data channel. Built and tested with **nothing online**: no STUN server, relay or other host is contacted by any brief, test or spec; two instances on one machine link with no ICE servers; the path between two homes, and a relay, are the user's check (HANDOFF item 69). No runtime change, no Gradle brief, plugin API unchanged at 1.56.0. Waves: T0 B1471 the spike (TQ1 to TQ13) · B1472 `CommandStack.applyRemote` and marked undo steps; T0b B1473 the fold; T1 B1474 `@msm/core/together` · B1475 main's `together:*` · B1476 the link; T2 B1477 the session bridge · B1478 Settings > **Working together**; T3 B1479 the host and guest runners · B1480 presence; T4 B1481 the panel, the codes' dialogs and the doors · B1482 text holds and the field's words; G B1483 e2e `working-together-path` · B1484 guide, search, palette, changelog, the AI helper; C B1485 close. Budgets: first paint +8,000, renderer +140 KB (lazy), `app.asar` +200 KB, the AI prompt +250.
+- [ ] T0 the spike (B1471) and the stack's members (B1472); T0b the fold (B1473).
+- [ ] `@msm/core` `together/`: the protocol, changes addressed by id, ordering and the clash rule by paths, the guest's pending changes, text holds, a convergence test (B1474).
+- [ ] The link: WebRTC data channel, invite and answer codes with the check words, STUN by default (None as a choice), the user's own relay in Settings (B1475, B1476, B1478).
+- [ ] Host and guests: the guest's working folder, the mod's files and bytes by SHA-256, presence, text holds, the host's **Allow** for big changes (ADR 0153 D3's list plus renames), guests who only look (B1477, B1479 to B1482).
+- [ ] Undo per person, the host's saving with autosave while together, history points naming who changed what, Keep a copy, reconnecting (B1477, B1479, B1481).
+- [ ] e2e `working-together-path` with two app instances; guide pages `working-together.md` and `working-together-check.md` (B1483, B1484).
+- [ ] C B1485 close.
+- Reserves on the user's word: B1486 typing together in one text · B1487 finding each other on one network without codes · B1488 a relay made easy · B1489 working together on a modpack · B1490 a shared look in Try it.
+- Questions for the user (vetoable defaults, built on "yes"; asked at the close): one person hosts and saves; new guests can change things; one free public STUN server by default with None as a choice; autosave once a minute while together; guests may keep a copy, credited; long texts one person at a time; only the host publishes; a guest's copy in a working folder deleted on leaving; the same MCSuperMods version on both.
 - Left out: an MSM server, typing together in one text, working without the host online, chat.

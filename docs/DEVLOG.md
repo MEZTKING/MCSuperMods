@@ -24790,3 +24790,23 @@ Next
 
 **Next**
 - Cut **1.5.42** once CI is green (F21: every commit `[skip ci]`), ask the user HANDOFF items 36 and 68, run B1465 only with the user's public key, then plan ADR 0162 (working together). F4, F8, F12 and F19 to follow-ups on the user's or the main session's word; reserves B1466 to B1470 on the user's word.
+
+## 2026-12-17 — orchestrator — Working together planned (ADR 0162)
+
+**What**
+- `docs/PLAN-working-together.md`: the plan for [ADR 0162](adr/0162-working-together.md), the fifth item of the user's "do all of them" list of 2026-12-15, written at the 1.5.42 release commit `60c8b693`. Section 1 the goal, what was checked (C1 to C9: the command stack, patches naming indices, effects, history, secrets, the window's network rules, the e2e launcher, dependencies, versions), the room and how the last plans spent their shares (H); 2 exit criteria E1 to E15, decisions D-a to D-m and nine questions; 3 the rules and budgets; 4 waves and owners; 5 the briefs; 6 reserves; 7 notes.
+- Waves: T0 B1471 the spike (TQ1 to TQ8, with TQ9 the guest's copy, TQ10 the check words' strength, TQ11 addressing and undo, TQ12 safety in Chromium, TQ13 sizes) and B1472 `CommandStack.applyRemote` with marked undo steps; T0b B1473 the fold; T1 B1474 `@msm/core/together`, B1475 main's `together:*`, B1476 the link; T2 B1477 the session bridge, B1478 Settings > **Working together**; T3 B1479 the host and guest runners, B1480 presence; T4 B1481 the panel, the codes' dialogs and the doors, B1482 text holds and the field's words; G B1483 e2e `working-together-path` and B1484 guide, search, palette, changelog and the AI helper; C B1485 close. Reserves B1486 to B1490.
+- ADR 0162 stays Proposed, with "as planned" lines in D1 to D8, D12 and D13, TQ9 to TQ13 added and vetoable defaults 8 and 9. ROADMAP's section lists the waves; HANDOFF gains a state line, "Next" item 0 and "Waiting on the user" item 69 (the path between two homes and, only if needed, a relay of the user's own; needed only at the close).
+
+**Decisions**
+- Nothing online: no brief, test or spec contacts a STUN server, a relay or any other host, or asks for an account or key; two instances on one machine link through the codes with no ICE servers (`MSM_E2E_TOGETHER`); the default STUN address is one constant from the providers' dated terms; the internet path and a relay are the user's check.
+- Changes travel addressed by namespace, element id, asset path and setting key, since the project's elements are arrays and patches name indices that differ between copies; the clash rule cuts paths at the first array index inside an element's data; undo steps are re-pathed or translated at undo, as the spike finds.
+- A guest's copy is a working folder under `<msmHome>/together/` deleted on leaving, since live views, Try it, Play and the exporters read the project folder (vetoable default 8).
+- Big changes are ADR 0153 D3's list of actions that make a point before they run, plus renames: one list, joined by the same option.
+- The same MCSuperMods version on both sides (vetoable default 9); the check words from MCSuperMods' own list of 1,024 words, three or four as the spike finds.
+- No runtime change, no Gradle brief, plugin API unchanged at 1.56.0, no new dependency.
+- Budgets from the last plans' overruns rather than ADR 0162 D13's guesses: first paint +8,000 (D13 said +1,000), renderer +140 KB lazy (D13 said +80 KB), `app.asar` +200 KB with the renderer's chunks (D13 said +20 KB), the AI prompt +250. No build was run: the room is ADR 0161's close's (652,576, 1,112,821, 1,761,438 bytes and 1,366 characters under the stop lines).
+
+**Next**
+- Run wave T0 (B1471, B1472), then fold the spike (B1473) before wave T1.
+- No question blocks the plan; item 69 and the nine questions are asked at the close. After the close: the release, then the polish batch.
