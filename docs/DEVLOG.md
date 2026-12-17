@@ -25084,3 +25084,20 @@ Next
 
 **Next**
 - Cut the release **1.5.43** once CI is green (F21: every commit `[skip ci]`; a docs-only head needs `workflow_dispatch`), ask the user HANDOFF item 69 (the two-computer check and the ten questions), then plan and run the polish batch. Reserves B1486 to B1490 on the user's word.
+
+## 2026-12-17 — orchestrator — Polish batch planned
+
+**What**
+- [ADR 0163](adr/0163-polish-batch.md) "Polish batch" (Proposed): D1 the findings taken, by brief; D2 what is left and why (the user's checks; the catalogue's key, Mojang's EULA and the STUN provider's terms; new design such as plugin API members and new converters; three investigations kept as reserves; records with no work left; the six plans' reserves unchanged); D3 the trim and the start timed with a 30 ms rule; D4 to D12 the runtime on 1.21.11, NeoForge, tests at their cause, Bedrock projects, working together, the catalogue before it opens, Rename with references' structured half, the UI leftovers and the words; D13 budgets; D14 what does not change (plugin API 1.56.0, no kind, dependency or spec file, nothing online); nine vetoable defaults.
+- `docs/PLAN-polish.md`: briefs B1491 to B1507 in waves P1 (B1491 the trim, B1492 and B1493 the two Gradle briefs, B1494 tests, B1495 the Bedrock export's back end), P2 (B1496 Bedrock projects in the app, B1497 working together, B1498 the game sentences and What happened, B1499 Settings and Size of everything, B1500 Where is it? and the NeoForge keys' draft), P3 (B1501 long Tab walks, B1502 UI leftovers, B1503 the template count, B1504 Rename with references), G (B1505 the e2e sweep, B1506 the words) and C (B1507); reserves B1508 to B1512; exit criteria E1 to E13; owner files by wave and by brief.
+- ROADMAP: section "Polish batch". HANDOFF: a state line and "Next" item 0.
+
+**Decisions**
+- Only what can be fixed and checked here: unit tests, e2e under xvfb, Gradle builds and GameTests on the local caches (all three versions are cached). The two Gradle briefs both run in P1, so the slowest work starts first and no later wave has one.
+- The trim (ADR 0161 F4's candidates: the library's search questions, the first paint's search keywords, Monaco's TypeScript lib texts) runs first, so later briefs measure on the smaller base; the first paint must end lower than 5,123,417. Packed first-paint data stays only while it costs the start at most 30 ms median (vetoable default 1); the start has never been timed in a window.
+- ADR 0161 F8 (the template entry's Bedrock count) is taken now, while the catalogue is closed, so `indexVersion` stays 1; B1465 waits for B1503.
+- ADR 0161 F12 is split: the structured forms in B1504, ids inside scripts and SNBT as reserve B1512.
+- Left as reserves rather than briefs: ADR 0158 F6 and F10 (measurements still to make), ADR 0159 F4 (no known cause), ADR 0160 F8 (a plugin API member).
+
+**Next**
+- Run wave P1 (B1491 to B1495), then P2, P3, G and the close B1507; then the release. The user's open items (HANDOFF 36, 45, 65 to 69) are unchanged; this plan's nine questions are asked at its close.
