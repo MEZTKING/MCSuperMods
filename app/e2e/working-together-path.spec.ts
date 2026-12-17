@@ -12,9 +12,17 @@
  * configuration is then checked as Chromium reports it, with no connection made (nothing
  * gathered, so no relay is contacted).
  *
- * B1479 adds joining and a change each way, B1481 the screens, B1483 the whole path.
+ * B1479 adds the runners (`host.ts`, `guest.ts`, `transfer.ts`), built the same way with a small
+ * stand-in for the session's port over core's command stack (the app's screens do not reach the
+ * runners until B1481): Ann invites and Ben joins through the codes, both read the same words,
+ * Ann lets him in, the mod's files arrive through main into Ben's working folder (a picture
+ * checked on disk by its SHA-256), a change goes each way within 300 ms, and two changes to one
+ * thing at once are settled by Ann with Ben told in words. B1481 adds the screens, B1483 the
+ * whole path.
  */
 
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page, test } from 'playwright/test';
 import { build, type Rolldown } from 'vite';
@@ -43,6 +51,215 @@ async function linkScript(): Promise<string> {
   const chunk = outputs[0]?.output.find((file) => file.type === 'chunk');
   if (chunk === undefined || chunk.type !== 'chunk') throw new Error('The link was not built.');
   return `${chunk.code}\nglobalThis.msmTogetherLink = msmTogetherLink; true;`;
+}
+
+/** The source of the runners' harness: the runners, the link and a stand-in session port. */
+const HARNESS = (root: string) => `
+import { CommandStack } from '${root}/packages/core/src/commands/command-stack.ts';
+import { createElement, createEmptyProject } from '${root}/packages/core/src/model/project.ts';
+import { address, fileList, patchesFor } from '${root}/packages/core/src/together/index.ts';
+import { HostRunner } from '${root}/app/src/renderer/src/session/together/host.ts';
+import { GuestRunner } from '${root}/app/src/renderer/src/session/together/guest.ts';
+import { joinInvite } from '${root}/app/src/renderer/src/session/together/link/link.ts';
+
+const sha256 = async (bytes) =>
+  [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+
+/** A stand-in for the session's port over core's command stack (no plugins, no disk). */
+class StackPort {
+  constructor(project, role, assets = new Map()) {
+    this.role = role;
+    this.stack = new CommandStack(project);
+    this.previous = this.stack.state;
+    this.assets = assets;
+    this.held = new Map();
+    this.changes = new Set();
+    /** When each element's text last changed by someone else's change, on this window's clock. */
+    this.seen = new Map();
+    this.stack.subscribe((event) => {
+      const before = this.previous;
+      this.previous = event.state;
+      if (event.type === 'remote') {
+        for (const element of event.state.namespaces[0]?.elements ?? []) {
+          const was = before.namespaces[0]?.elements.find((candidate) => candidate.id === element.id);
+          if (was?.data !== element.data) this.seen.set(element.id, Date.now());
+        }
+      }
+      if (event.type === 'remote' || event.type === 'reset') return;
+      const ops = address(before, event.state);
+      if (ops.length === 0) return;
+      queueMicrotask(() => {
+        for (const listener of this.changes) listener({ label: event.label || 'Change', ops, assets: [] });
+      });
+    });
+  }
+  state() { return this.stack.state; }
+  onChange(listener) { this.changes.add(listener); return () => this.changes.delete(listener); }
+  onBig() { return () => {}; }
+  onWords() { return () => {}; }
+  async stageBytes(writes, read) {
+    for (const write of writes) {
+      if (write.sha256 === undefined) this.assets.delete(write.path);
+      else {
+        const bytes = this.held.get(write.sha256) ?? (await read(write.sha256));
+        this.held.set(write.sha256, bytes);
+        this.assets.set(write.path, bytes);
+      }
+    }
+    return { writes, effects: [] };
+  }
+  applyRemote(change) {
+    this.stack.applyRemote(patchesFor(this.stack.state, change.ops), [], {
+      label: change.label,
+      author: change.author,
+    });
+  }
+  async files() {
+    const state = this.stack.state;
+    const entries = [];
+    const add = async (path, bytes) => {
+      const hash = await sha256(bytes);
+      this.held.set(hash, bytes);
+      entries.push({ path, sha256: hash, size: bytes.byteLength });
+    };
+    await add('msm.project.json', new TextEncoder().encode(JSON.stringify(state)));
+    for (const [path, bytes] of this.assets) await add(path, bytes);
+    return { state, files: fileList(entries) };
+  }
+  bytes(hash) { return this.held.get(hash); }
+  setJoined() {}
+  setSaveRequest() {}
+  setCanChange() {}
+  undoRefusal() { return null; }
+  close() {}
+  edit(id, text) {
+    const at = Date.now();
+    this.stack.execute({
+      id: 'e2e.edit',
+      label: 'Edit ' + id,
+      apply: (draft) => {
+        const element = draft.namespaces[0].elements.find((candidate) => candidate.id === id);
+        element.data = { lines: [text] };
+      },
+    });
+    return at;
+  }
+  text(id) {
+    return this.stack.state.namespaces[0]?.elements.find((candidate) => candidate.id === id)?.data.lines[0];
+  }
+}
+
+/** A link whose events to the runner can be held back, for a clash at a known moment. */
+function pausable(link) {
+  let paused = false;
+  const held = [];
+  const listeners = new Set();
+  link.on((event) => {
+    if (paused && event.type === 'message') held.push(event);
+    else for (const listener of listeners) listener(event);
+  });
+  const view = Object.create(link);
+  for (const name of ['send', 'sendBytes', 'tryAgain', 'close']) view[name] = link[name].bind(link);
+  Object.defineProperty(view, 'state', { get: () => link.state });
+  Object.defineProperty(view, 'words', { get: () => link.words });
+  view.on = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
+  view.pause = () => { paused = true; };
+  view.resume = () => {
+    paused = false;
+    for (const event of held.splice(0)) for (const listener of listeners) listener(event);
+  };
+  return view;
+}
+
+const hello = async () => ({ app: (await window.msm.app.info()).version, targets: ['mc-26.4'], plugins: [] });
+
+globalThis.msmTogetherE2e = {
+  async host(picture) {
+    const project = createEmptyProject('Together', { targets: ['mc-26.4'] });
+    project.namespaces.push({
+      name: 'demo',
+      elements: ['demo:one', 'demo:two'].map((id) =>
+        createElement({ id, kind: 'minecraft:function', data: { lines: ['say ' + id] } }),
+      ),
+      assets: [{ path: 'textures/item/ruby.png', mediaType: 'image/png' }],
+    });
+    const port = new StackPort(project, 'host', new Map([['assets/demo/textures/item/ruby.png', new Uint8Array(picture)]]));
+    const events = [];
+    const runner = new HostRunner({ port, name: 'Ann', hello: await hello(), save: async () => {}, ice: { stun: null } });
+    runner.on((event) => events.push(event));
+    const made = await runner.invite();
+    if (!made.ok) throw new Error(made.failure);
+    this.side = { port, runner, events, invite: made.invite };
+    return made.invite.code;
+  },
+  async answer(code) {
+    const answered = await this.side.runner.answer(this.side.invite, code);
+    if (!answered.ok) throw new Error(answered.failure);
+    return answered.guest.id;
+  },
+  async guest(code) {
+    const events = [];
+    const side = { events, port: null, link: null };
+    const runner = new GuestRunner({
+      name: 'Ben',
+      hello: await hello(),
+      platform: window.msm.together,
+      ice: { stun: null },
+      joinInvite: async (text, options) => {
+        const joined = await joinInvite(text, options);
+        if (joined.ok) side.link = pausable(joined.link);
+        return joined.ok ? { ...joined, link: side.link } : joined;
+      },
+      openCopy: async (sessionId) => {
+        const opened = await window.msm.together.folderOpen({ sessionId });
+        if (!opened.ok) throw new Error(opened.reason);
+        const json = new TextDecoder().decode(await window.msm.fs.readFile('msm.project.json'));
+        side.port = new StackPort(JSON.parse(json), 'guest');
+        return side.port;
+      },
+    });
+    runner.on((event) => events.push(event.type === 'joined' ? { type: 'joined' } : event));
+    side.runner = runner;
+    this.side = side;
+    const joined = await runner.join(code);
+    if (!joined.ok) throw new Error(joined.failure);
+    return joined.answerCode;
+  },
+};
+true;
+`;
+
+/** The runners' harness, built for a window as one script that sets `msmTogetherE2e`. */
+async function harnessScript(): Promise<string> {
+  const root = join(appDir, '..');
+  const id = 'virtual:msm-together-harness';
+  const result = await build({
+    configFile: false,
+    root: appDir,
+    logLevel: 'silent',
+    publicDir: false,
+    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+    plugins: [
+      {
+        name: 'msm-together-harness',
+        // Vite hands a library's entry over as a path under the root.
+        resolveId: (source) => (source.endsWith(id) ? `\0${id}` : undefined),
+        load: (loaded) => (loaded === `\0${id}` ? HARNESS(root) : undefined),
+      },
+    ],
+    build: {
+      write: false,
+      minify: false,
+      emptyOutDir: false,
+      lib: { entry: id, formats: ['iife'], name: 'msmTogetherHarness', fileName: 'harness' },
+    },
+  });
+  const outputs = (Array.isArray(result) ? result : [result]) as Rolldown.RolldownOutput[];
+  const chunk = outputs[0]?.output.find((file) => file.type === 'chunk');
+  if (chunk === undefined || chunk.type !== 'chunk') throw new Error('The runners were not built.');
+  return `${chunk.code}\ntrue;`;
 }
 
 /** What the spec reads back from a window (the window's own types are not visible here). */
@@ -83,9 +300,11 @@ async function seen(window: Page): Promise<Seen> {
 }
 
 let script = '';
+let harness = '';
 
 test.beforeAll(async () => {
   script = await linkScript();
+  harness = await harnessScript();
 });
 
 test('two instances link through the codes, read the same words and send a message each way', async () => {
@@ -196,6 +415,173 @@ test('two instances link through the codes, read the same words and send a messa
     });
     await expect.poll(async () => (await seen(ann.window)).closed).toEqual(['closed-by-other']);
     console.log(`B1476 codes: invite ${inviteCode.length}, answer ${answerCode.length} characters`);
+  } finally {
+    for (const instance of instances.reverse()) await instance.close();
+  }
+});
+
+/** A generated picture: a PNG signature and seeded bytes (nothing of Minecraft's). */
+function generatedPicture(size: number): number[] {
+  const bytes = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  let state = 1479;
+  while (bytes.length < size) {
+    state = (state * 1103515245 + 12345) % 2147483648;
+    bytes.push(state & 0xff);
+  }
+  return bytes;
+}
+
+test('Ben joins Ann’s mod through the runners: the files, a change each way and a clash', async () => {
+  const instances: LaunchedApp[] = [];
+  try {
+    const ann = await launchApp();
+    instances.push(ann);
+    const ben = await launchApp();
+    instances.push(ben);
+    for (const { window } of instances) await window.evaluate(harness);
+    const picture = generatedPicture(200_000);
+
+    // Ann invites, Ben joins with the code, Ann pastes the answer.
+    const invite = await ann.window.evaluate(
+      (bytes) =>
+        (
+          globalThis as unknown as { msmTogetherE2e: { host(p: number[]): Promise<string> } }
+        ).msmTogetherE2e.host(bytes),
+      picture,
+    );
+    const answer = await ben.window.evaluate(
+      (code) =>
+        (
+          globalThis as unknown as { msmTogetherE2e: { guest(c: string): Promise<string> } }
+        ).msmTogetherE2e.guest(code),
+      invite,
+    );
+    const guestId = await ann.window.evaluate(
+      (code) =>
+        (
+          globalThis as unknown as { msmTogetherE2e: { answer(c: string): Promise<string> } }
+        ).msmTogetherE2e.answer(code),
+      answer,
+    );
+
+    type Side = {
+      events: { type: string; words?: unknown; guest?: { words?: unknown } }[];
+      runner: {
+        stage: string;
+        sessionId: string | null;
+        unanswered: number;
+        letIn(id: string): void;
+        leave(): Promise<void>;
+      };
+      port: { edit(id: string, text: string): number; text(id: string): string } | null;
+      link?: { pause(): void; resume(): void };
+    };
+    const read = (window: Page, what: string) =>
+      window.evaluate((expression) => {
+        const side = (globalThis as unknown as { msmTogetherE2e: { side: Side } }).msmTogetherE2e
+          .side;
+        return new Function('side', `return ${expression};`)(side) as unknown;
+      }, what);
+
+    // The same three words on both screens, once the link is open and the hellos match.
+    await expect
+      .poll(() => read(ann.window, "side.events.some((e) => e.type === 'asking')"), {
+        timeout: 30_000,
+      })
+      .toBe(true);
+    const annWords = await read(
+      ann.window,
+      "side.events.find((e) => e.type === 'asking').guest.words",
+    );
+    const benWords = await read(ben.window, "side.events.find((e) => e.type === 'words').words");
+    expect(annWords).toHaveLength(3);
+    expect(benWords).toEqual(annWords);
+
+    // Let them in: the mod's files reach Ben's working folder through main.
+    await ann.window.evaluate((id) => {
+      (
+        globalThis as unknown as { msmTogetherE2e: { side: Side } }
+      ).msmTogetherE2e.side.runner.letIn(id);
+    }, guestId);
+    await expect
+      .poll(() => read(ben.window, 'side.runner.stage'), { timeout: 30_000 })
+      .toBe('joined');
+    const sessionId = (await read(ben.window, 'side.runner.sessionId')) as string;
+    const placed = join(
+      ben.msmHome,
+      'together',
+      sessionId,
+      'project',
+      'assets/demo/textures/item/ruby.png',
+    );
+    expect(existsSync(placed)).toBe(true);
+    const digest = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+    expect(digest(readFileSync(placed))).toBe(digest(Uint8Array.from(picture)));
+    expect(existsSync(join(ben.msmHome, 'together', sessionId, 'project', '.msm'))).toBe(false);
+
+    // A change each way, each seen on the other screen within 300 ms: from the edit to the
+    // other window's copy holding it, both read on this machine's one clock.
+    const timed = async (from: Page, to: Page, id: string, text: string) => {
+      const edited = (await from.evaluate(
+        ([element, words]) =>
+          (
+            globalThis as unknown as { msmTogetherE2e: { side: Side } }
+          ).msmTogetherE2e.side.port?.edit(element as string, words as string),
+        [id, text],
+      )) as number;
+      await expect
+        .poll(() => read(to, `side.port.text(${JSON.stringify(id)})`), { intervals: [5] })
+        .toBe(text);
+      return ((await read(to, `side.port.seen.get(${JSON.stringify(id)})`)) as number) - edited;
+    };
+    const annToBen = await timed(ann.window, ben.window, 'demo:one', 'say from Ann');
+    const benToAnn = await timed(ben.window, ann.window, 'demo:two', 'say from Ben');
+    console.log(`B1479 changes: Ann to Ben ${annToBen} ms, Ben to Ann ${benToAnn} ms`);
+    expect(annToBen).toBeLessThan(300);
+    expect(benToAnn).toBeLessThan(300);
+
+    // A clash: Ben changes the same thing before Ann's change reaches him; Ann's is kept.
+    await expect.poll(() => read(ben.window, 'side.runner.unanswered')).toBe(0);
+    await read(ben.window, 'side.link.pause()');
+    await ann.window.evaluate(() => {
+      (globalThis as unknown as { msmTogetherE2e: { side: Side } }).msmTogetherE2e.side.port?.edit(
+        'demo:one',
+        'say Ann again',
+      );
+    });
+    await ben.window.evaluate(() => {
+      (globalThis as unknown as { msmTogetherE2e: { side: Side } }).msmTogetherE2e.side.port?.edit(
+        'demo:one',
+        'say Ben at once',
+      );
+    });
+    await expect
+      .poll(() =>
+        ann.window.evaluate(() =>
+          (
+            globalThis as unknown as { msmTogetherE2e: { side: Side } }
+          ).msmTogetherE2e.side.port?.text('demo:one'),
+        ),
+      )
+      .toBe('say Ann again');
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await read(ben.window, 'side.link.resume()');
+    await expect
+      .poll(() =>
+        read(ben.window, "side.events.filter((e) => e.type === 'not-kept').map((e) => e.words)"),
+      )
+      .toEqual(['Ann changed this at the same moment; your change was not kept']);
+    await expect.poll(() => read(ben.window, "side.port.text('demo:one')")).toBe('say Ann again');
+    await expect.poll(() => read(ben.window, 'side.runner.unanswered')).toBe(0);
+
+    // Ben leaves: Ann hears it, and Ben's working folder is gone.
+    await read(ben.window, 'side.runner.leave()');
+    await expect
+      .poll(() =>
+        read(ann.window, "side.events.filter((e) => e.type === 'gone').map((e) => e.reason)"),
+      )
+      .toEqual(['left']);
+    await expect.poll(() => existsSync(join(ben.msmHome, 'together', sessionId))).toBe(false);
   } finally {
     for (const instance of instances.reverse()) await instance.close();
   }
