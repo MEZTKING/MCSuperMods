@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.43.
+
+## [1.5.43] - 2026-12-17
+
 Working together: work on one mod with friends, each on their own computer, and see each other's changes as they are made. The mod stays on the computer of the person who shares it; the two computers talk to each other directly, with no account and no server of MCSuperMods' own.
 
 ### Added
@@ -17,7 +21,7 @@ Working together: work on one mod with friends, each on their own computer, and 
 - Undo takes back your own last change, and says so when someone has changed the same thing since. The host saves (and, while anyone is joined, a minute after a change); a guest's Save says "Saved on Ann's computer at 14:02"; history points name who changed what. Pictures and sounds a guest makes reach the host's mod folder.
 - A dropped link is tried again by itself for five minutes, with **Try again**, without new codes.
 - **Settings → Working together**: your name for others, **Finding each other** (a free address check run by Cloudflare, which sees each computer's public address and nothing of your mod, or **None**) and **A relay of your own** for networks that cannot reach each other, its password kept encrypted on your computer.
-- **Search** finds the new doors by "work together", "share my mod with a friend", "edit together", "collaborate", "multiplayer editing", "invite", "join a mod" and "co-op".
+- **Search** finds the new doors by "work together", "share my mod with a friend", "edit together", "collaborate", "multiplayer editing", "invite" and "join a mod".
 - **The guide** has two pages, Working together and Checking working together, with lines in Project history and Publish to Modrinth.
 - **The AI helper** knows whether your mod is shared and with whom; it never invites anyone.
 
