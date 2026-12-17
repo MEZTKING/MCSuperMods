@@ -190,3 +190,22 @@ describe('the element list’s menu (B1459)', () => {
     expect(screen.getByTestId('element-row-demo:ruby').className).toContain('border-transparent');
   });
 });
+
+describe('thingsOf (B1462)', () => {
+  it('puts the row the menu was opened on first, then the other picked rows', async () => {
+    const { thingsOf } = await import('../../src/renderer/src/components/element-menu/ElementMenu');
+    document.body.innerHTML = `<nav>
+      <div data-element-kind="minecraft:recipe" data-element-id="demo:ruby_tiles"><button data-picked>Recipe</button></div>
+      <div data-element-kind="msm:block" data-element-id="demo:ruby_tiles"><button data-picked>Block</button></div>
+      <div data-element-kind="msm:item" data-element-id="demo:other"><button>Other</button></div>
+    </nav>`;
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-element-kind]')];
+    const block = rows[1] as HTMLElement;
+    expect(thingsOf(block)).toEqual([
+      { id: 'demo:ruby_tiles', kind: 'msm:block' },
+      { id: 'demo:ruby_tiles', kind: 'minecraft:recipe' },
+    ]);
+    expect(thingsOf(rows[2] as HTMLElement)).toEqual([{ id: 'demo:other', kind: 'msm:item' }]);
+    document.body.innerHTML = '';
+  });
+});

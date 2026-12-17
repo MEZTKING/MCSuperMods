@@ -72,7 +72,10 @@ export function thingsOf(row: HTMLElement): ElementRef[] {
     const owner = name.closest<HTMLElement>('[data-element-kind]');
     return owner === null ? [] : [owner];
   });
-  return picked.includes(row) && picked.length > 1 ? picked.map(refOf) : [refOf(row)];
+  // The row the menu was opened on comes first: a template is named after its first thing (B1462).
+  return picked.includes(row) && picked.length > 1
+    ? [row, ...picked.filter((one) => one !== row)].map(refOf)
+    : [refOf(row)];
 }
 
 /** The element list's menu. */
