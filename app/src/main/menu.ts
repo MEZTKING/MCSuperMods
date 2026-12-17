@@ -180,6 +180,8 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
         { label: 'Bring in a pack or mod…', click: () => send('bringIn') },
         // ADR 0151 R3 (B1343): a Modrinth modpack, opened in the Modpack Studio.
         { label: 'Bring in a modpack…', click: () => send('bringInModpack') },
+        // ADR 0161 D4 (B1460): a template file from a friend, through its card to My templates.
+        { label: 'Open a template…', click: () => send('openTemplate') },
         { label: 'Bring in a building…', click: () => send('importStructure') },
         // ADR 0145 D1: a schematic, a box of a world, a 3D model or photos as a building.
         { label: 'Copy a building…', click: () => send('copyBuilding') },

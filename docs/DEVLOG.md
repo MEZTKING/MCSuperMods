@@ -24713,3 +24713,15 @@ Next
 - Renderer: B1458's model and `@msm/core/template` are first counted here (the `gather` chunk +17,690 and the check in `run`, about 20.7 KB against B1458's 18 KB); B1459's own part is about 19 KB against its 16 KB (the dialog 10,484, the menu 2,964, `ports` 2,224, `attach` 642, the save's part of `run`, first-paint code 1,685). For the close.
 - B1463: the palette's **Save as a template…** opens the dialog through `App.tsx`'s `setTemplateOf([{ id, kind }])` of the selected thing; the words to index are `ELEMENT_MENU_WORDS`, `SAVE_TEMPLATE_WORDS`, `LICENCE_WORDS` and `TEMPLATE_CATEGORIES`.
 - B1462: the e2e path can open the menu with `Shift+F10` on a focused row and pick with Ctrl and a click.
+
+## 2026-12-17 — executor — B1460b: a template file opened by drop or File > Open a template…
+
+**What**
+- `App.tsx`: a `.msmtemplate` dropped on the window opens **Open a template…**'s card (taken before Bring in's files; a file with no path on disk is left alone); **File > Open a template…** (`menu.ts`, `MENU_COMMANDS`' `openTemplate`) opens it on main's picker; the card is a lazy chunk mounted beside the other dialogs (`OpenTemplateCard` also a default export). `templates-path` gains the menu step, green three runs in a row; `main-menu.test.ts` lists the item. Lint and typecheck green.
+- First paint 5,111,807 to 5,112,347 (+540, about 156 over the 384 left of B1460's share: the lazy import with its preload list about 250, the drop about 150); renderer +598; main +86.
+
+**Decisions**
+- The drop is written in `App.tsx` with the extension test inline, not through Bring in (which would show its reading step first) and not by importing `isTemplateFile` (a first-paint import).
+
+**Next**
+- B1462: the drop in `templates-path` needs a file with a path on disk (a page-made `File` has none).

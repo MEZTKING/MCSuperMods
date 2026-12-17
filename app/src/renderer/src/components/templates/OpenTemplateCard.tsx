@@ -19,8 +19,8 @@ type State =
   | { readonly step: 'refused'; readonly message: string }
   | { readonly step: 'card'; readonly opened: TemplateOpened; readonly kept: boolean };
 
-/** The card over a template file. */
-export function OpenTemplateCard(props: {
+/** The card over a template file (also the module's default, for the window's `lazy`). */
+export default function OpenTemplateCard(props: {
   platform: Pick<TemplatesPlatform, 'openFile' | 'keep'>;
   start: OpenTemplateStart;
   onClose(): void;
@@ -116,3 +116,5 @@ export function OpenTemplateCard(props: {
     </Modal>
   );
 }
+
+export { OpenTemplateCard };

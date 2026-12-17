@@ -196,6 +196,7 @@ import {
 } from './components/TestInMinecraftDialog';
 import { afterMovingGroup, ThingsToFix } from './components/ThingsToFix';
 import { modKey, SearchDoorField, Toolbar, type ToolbarPluginExport } from './components/Toolbar';
+import type { OpenTemplateStart } from './components/templates/open';
 import { NewTextureDialog } from './components/texture-editor/NewTextureDialog';
 import { TextureEditorDialog } from './components/texture-editor/TextureEditorDialog';
 import { UpdateBanner, updateCheckMessage } from './components/UpdateBanner';
@@ -431,6 +432,8 @@ const CopyBuildingHost = lazy(copyBuilding);
 const ConvertWorldDialog = lazy(() => import('./convertworld/ConvertWorldDialog'));
 /** Bring in a pack or mod (ADR 0151 D1; B1244), a lazy chunk; needs no mod. */
 const BringInHost = lazy(() => import('./components/bring-in/BringInDialog'));
+/** Open a template…'s card (ADR 0161 D4; B1460): File > Open a template… and a dropped file. */
+const OpenTemplateCard = lazy(() => import('./components/templates/OpenTemplateCard'));
 const MinecraftFilesDialog = lazy(
   () => import('./components/minecraft-files/MinecraftFilesDialog'),
 );
@@ -1014,6 +1017,7 @@ export function App({
   const [templateOf, setTemplateOf] = useState<readonly ElementRef[] | null>(null);
   /** Settings, over the dialog (ADR 0131 D5); `null` while closed. */
   const [settings, setSettings] = useState<SettingsState | null>(null);
+  const [templateStart, setTemplateStart] = useState<OpenTemplateStart | null>(null);
   /** Safe mode (ADR 0137 D8): the bar shows while plugins are off for this start. */
   const [safeMode, setSafeMode] = useState<SafeModeInfo | null>(null);
   /** A plugin file dropped on the window, checked by main and not added yet (B845). */
@@ -3594,6 +3598,7 @@ export function App({
     copyBuilding: needsNamespace(() => setDialog({ type: 'copy-building' })),
     convertWorld: () => setDialog({ type: 'convert-world' }),
     bringIn: () => openBringIn(),
+    openTemplate: () => setTemplateStart({ type: 'pick' }),
     // ADR 0151 R3 (B1343): the Modpack Studio's review of a Modrinth modpack.
     bringInModpack: () => {
       if (bridge.modpacks?.bringIn === undefined) {
@@ -4629,6 +4634,17 @@ export function App({
       if (plugin !== undefined) {
         event.preventDefault();
         dropPluginRef.current(plugin);
+        return;
+      }
+      // A template file goes to its card, before Bring in's files (B1460).
+      // `isTemplateFile`'s test, written here to keep the first paint small.
+      const template = [...(event.dataTransfer?.files ?? [])].find((file) =>
+        /\.msmtemplate$/i.test(file.name),
+      );
+      const templatePath = template && bridge.plugins?.pathForFile?.(template);
+      if (templatePath) {
+        event.preventDefault();
+        setTemplateStart({ type: 'path', path: templatePath });
         return;
       }
       const pack = [...(event.dataTransfer?.files ?? [])].find((file) => isBringInFile(file.name));
@@ -6374,6 +6390,15 @@ export function App({
                     vanillaAssets={vanilla}
                     onSetup={openSetUp}
                     onClose={() => setTemplateOf(null)}
+                  />
+                </Suspense>
+              )}
+              {templateStart && bridge.templates && (
+                <Suspense fallback={null}>
+                  <OpenTemplateCard
+                    platform={bridge.templates}
+                    start={templateStart}
+                    onClose={() => setTemplateStart(null)}
                   />
                 </Suspense>
               )}

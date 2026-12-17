@@ -17,9 +17,10 @@
  *    names the form, the title, the sentence and the licence; no request is made.
  * 5. **Save as a file…** writes `<id>-<version>.msmtemplate`, the package as kept.
  *
- * Still to come (B1462, after B1459's **Save as a template…** and B1460's App.tsx step): made
- * here by Save as a template…, a `.msmtemplate` dropped on the window and File > Open a
- * template….
+ * 2b. **File > Open a template…** opens the same file's card, kept already (B1460b).
+ *
+ * Still to come (B1462): made here by Save as a template… (B1459) and a `.msmtemplate` dropped on
+ * the window (a dropped file needs a path on disk, which a page-made `File` has not).
  */
 
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -173,6 +174,20 @@ test('My templates: opened from a file and kept, through Bring in, added, shared
     { timeout: 30_000 },
   );
   await expect(bringIn).toBeHidden();
+  await card.getByTestId('open-template-submit').click();
+  await expect(card).toBeHidden();
+
+  // 2b. File > Open a template… (B1460b): the same file, kept already. -----------------------
+  await launched.app.evaluate(({ Menu, BrowserWindow }) => {
+    const file = Menu.getApplicationMenu()?.items.find((entry) => entry.label === 'File');
+    const entry = file?.submenu?.items.find((item) => item.label === 'Open a template…');
+    if (entry === undefined) throw new Error('File > Open a template… is missing.');
+    entry.click(undefined, BrowserWindow.getAllWindows()[0], undefined);
+  });
+  await expect(card.getByTestId('open-template-kept')).toHaveText(
+    'This version is in My templates already.',
+    { timeout: 30_000 },
+  );
   await card.getByTestId('open-template-submit').click();
   await expect(card).toBeHidden();
 

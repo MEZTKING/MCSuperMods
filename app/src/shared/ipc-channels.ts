@@ -417,6 +417,8 @@ export const MENU_COMMANDS = [
   'bringIn',
   // ADR 0151 R3 (B1343): File > "Bring in a modpack…", in the Modpack Studio.
   'bringInModpack',
+  // ADR 0161 D4 (B1460): File > "Open a template…".
+  'openTemplate',
   'exportResourcePack',
   'exportDataPack',
   'exportCombined',
