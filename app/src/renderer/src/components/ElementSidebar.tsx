@@ -51,6 +51,11 @@ export interface ElementSidebarProps {
    * a game's row selects it as any other row does.
    */
   onOpenGame?(id: ResourceLocation): void;
+  /**
+   * In a Bedrock project, the elements Bedrock leaves out whole, by `kind|id`, with the reason
+   * in words: each such row has a small **Java only** badge (ADR 0160 D3; B1437).
+   */
+  javaOnly?: ReadonlyMap<string, string> | undefined;
 }
 
 /** A row's callbacks: the id, and the kind when another thing shares the id (ADR 0156 D7). */
@@ -290,6 +295,7 @@ export function creatorSets(
 
 const NO_ASSET_ACTIONS: AssetActions = {};
 const NO_COLLAPSED: ReadonlySet<string> = new Set();
+const NO_JAVA_ONLY: ReadonlyMap<string, string> = new Map();
 
 /** The prefix of tag kinds (`minecraft:tag/<registry>`), which share one "Tags" group. */
 const TAG_KIND_PREFIX = 'minecraft:tag/';
@@ -444,6 +450,8 @@ function ElementRow(props: {
   shared: boolean;
   /** The row's words: its name, with its kind's words when a shown row shares its id. */
   label: string;
+  /** The reason Bedrock leaves it out, for the **Java only** badge; none without the badge. */
+  javaOnly?: string | undefined;
   onSelect: RowCallback;
   onRemove: RowCallback;
 }) {
@@ -475,6 +483,15 @@ function ElementRow(props: {
       >
         {label}
       </button>
+      {props.javaOnly !== undefined && (
+        <span
+          className="shrink-0 rounded border border-border px-1 text-xs text-muted"
+          title={`Java only: ${props.javaOnly}`}
+          data-testid={`element-java-only-${element.id}`}
+        >
+          Java only
+        </span>
+      )}
       <button
         type="button"
         className={iconButtonClass}
@@ -580,6 +597,7 @@ function GroupSection(props: {
   pieces: ReadonlyMap<string, Element[]>;
   shown(id: string): boolean;
   onShow(id: string): void;
+  javaOnly: ReadonlyMap<string, string>;
 }) {
   const Chevron = props.collapsed ? ChevronRight : ChevronDown;
   const plain = (element: Element) => (
@@ -596,6 +614,7 @@ function GroupSection(props: {
           ? sharedRowLabel(displayNameOf(element), element.kind)
           : displayNameOf(element)
       }
+      javaOnly={props.javaOnly.get(`${element.kind}|${element.id}`)}
       onSelect={props.onSelect}
       onRemove={props.onRemove}
     />
@@ -677,6 +696,7 @@ function NamespaceSection(props: {
   collapsed: ReadonlySet<string>;
   onToggleGroup(key: string): void;
   flowTitles: Readonly<Record<string, string>>;
+  javaOnly: ReadonlyMap<string, string>;
 }) {
   const { namespace } = props;
   // Re-reads the search once the plugins' word groups are loaded.
@@ -722,6 +742,7 @@ function NamespaceSection(props: {
       pieces={pieces}
       shown={(id) => props.collapsed.has(keyOf(`pieces:${id}`))}
       onShow={(id) => props.onToggleGroup(keyOf(`pieces:${id}`))}
+      javaOnly={props.javaOnly}
     />
   );
 
@@ -875,6 +896,7 @@ export function ElementSidebar({
   onToggleGroup = () => undefined,
   flowTitles = {},
   onOpenGame,
+  javaOnly = NO_JAVA_ONLY,
 }: ElementSidebarProps) {
   const [query, setQuery] = useState('');
   // The list's keyboard and the skip link, after first paint (ADR 0143 D24; `list-keys.ts`).
@@ -941,6 +963,7 @@ export function ElementSidebar({
                 collapsed={collapsed}
                 onToggleGroup={onToggleGroup}
                 flowTitles={flowTitles}
+                javaOnly={javaOnly}
               />
             ))
           )}

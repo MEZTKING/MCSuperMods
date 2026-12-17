@@ -1,7 +1,8 @@
 /**
  * The **On Bedrock** tab of the Studio's preview (ADR 0155 D12, ADR 0119 D1; B1313): for every
  * kind with a Bedrock lowering, beside **In Java**, what Bedrock gets of the element, following
- * each edit (`parts/OnBedrockView.tsx`).
+ * each edit (`parts/OnBedrockView.tsx`). In a Bedrock project **On Bedrock** is the first tab and
+ * the one shown first; in a Both project it is second, as in a Java one (ADR 0160 D3; B1437).
  *
  * A small lazy chunk: the preview loads it only for a kind with a Bedrock lowering when the
  * window has the `bedrockExport` channels, and it loads the view only when the tab is chosen,
@@ -11,6 +12,7 @@
  */
 
 import type { Element, Project } from '@msm/core';
+import { projectEdition } from '@msm/core/edition';
 import type { ElementKind, TargetFacts } from '@msm/plugin-api';
 import { lazy, type ReactNode, Suspense, useState } from 'react';
 import type { BedrockExportPlatform } from '../../../../shared/bedrock-export';
@@ -74,25 +76,35 @@ export interface OnBedrockTabsProps {
   readonly webgl?: boolean;
 }
 
-/** The tab chosen last, kept while the window is open. */
-let chosen: 'java' | 'bedrock' = 'java';
+type Tab = 'java' | 'bedrock';
+
+/** The tab chosen last, kept while the window is open; none until one is chosen. */
+let chosen: Tab | null = null;
+
+/** The tabs in order: **On Bedrock** first in a Bedrock project, second otherwise. */
+export function tabOrder(project: Project): readonly Tab[] {
+  return projectEdition(project.settings ?? {}) === 'bedrock'
+    ? ['bedrock', 'java']
+    : ['java', 'bedrock'];
+}
 
 /** **In Java** and **On Bedrock** over the preview. */
 export default function OnBedrockTabs(props: OnBedrockTabsProps) {
-  const [tab, setTab] = useState(chosen);
+  const order = tabOrder(props.project);
+  const [tab, setTab] = useState<Tab>(chosen ?? (order[0] as Tab));
   const platform = props.platform ?? windowPlatform();
   const { element, terrainSession: session } = props;
   if (element === null || platform === undefined || !isOnBedrockSession(session)) {
     return <>{props.java}</>;
   }
-  const choose = (next: 'java' | 'bedrock') => {
+  const choose = (next: Tab) => {
     chosen = next;
     setTab(next);
   };
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="preview-tabs">
       <div role="tablist" aria-label={TAB_WORDS.tabs} className="flex flex-wrap gap-1">
-        {(['java', 'bedrock'] as const).map((entry) => (
+        {order.map((entry) => (
           <button
             key={entry}
             type="button"

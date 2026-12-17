@@ -1,5 +1,6 @@
 import type { Problem } from '@msm/core';
 import type { TargetFacts } from '@msm/plugin-api';
+import type { ReactNode } from 'react';
 import type { SessionSnapshot } from '../session/project-session';
 import { plainWordsIn } from '../studios/plain-things';
 import { fixCounts } from './fix-count';
@@ -20,6 +21,7 @@ export function thingsToFixWords(count: number): string | null {
  * The count is {@link fixCounts}'s (ADR 0143 D20), the same as Things to fix and the Problems
  * tab; with a mod open and nothing to fix it says "Nothing to fix". Beside the saved state, the
  * **History** link opens the mod's timeline (ADR 0153 D5; B1278) when the window keeps history.
+ * In a Bedrock or Both project, the add-on's count follows the version (ADR 0160 D3; B1437).
  */
 export function StatusBar({
   snapshot,
@@ -27,6 +29,7 @@ export function StatusBar({
   newer = null,
   exportProblems = [],
   onHistory,
+  bedrock = null,
 }: {
   snapshot: SessionSnapshot;
   /** The last export's problems, counted with the live ones. */
@@ -37,6 +40,8 @@ export function StatusBar({
   newer?: { readonly mcVersion: string; readonly onOpen: () => void } | null;
   /** Opens the mod's timeline; without it the link is left out. */
   onHistory?: (() => void) | undefined;
+  /** In a Bedrock or Both project, the add-on's count (`bedrock-project/StatusCount.tsx`). */
+  bedrock?: ReactNode;
 }) {
   const toFix = thingsToFixWords(fixCounts(snapshot.problems, exportProblems).toFix);
   const project = snapshot.project;
@@ -81,6 +86,7 @@ export function StatusBar({
           )}
         </span>
       )}
+      {project !== null && bedrock}
       {snapshot.undoLabel !== undefined && <span>Undo: {plainWordsIn(snapshot.undoLabel)}</span>}
       {snapshot.redoLabel !== undefined && <span>Redo: {plainWordsIn(snapshot.redoLabel)}</span>}
       {toFix !== null ? (

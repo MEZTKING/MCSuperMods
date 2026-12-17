@@ -49,6 +49,7 @@ import type {
 import { elementChipLabel } from './ai/context-blocks';
 import { SoundPlayerProvider, type SoundSources, SoundSourcesProvider } from './audio/provider';
 import { createVanillaSoundReader } from './audio/vanilla-sounds';
+import { type BedrockSurfaces, useProjectBedrockPlan } from './bedrock-project/start';
 import { namespaceOfId } from './changeset/creator-sets';
 import {
   applyPluginChange,
@@ -1214,6 +1215,17 @@ export function App({
     target = null;
   }
   const schema = useSchemaContext(session, project === null || target === null ? null : target.id);
+  // The project's Bedrock plan (ADR 0160 D3, D7; B1437): its store started when a Bedrock or Both
+  // project opens, which loads the ground in main; nothing in a Java project.
+  const bedrock = useProjectBedrockPlan(
+    bridge.bedrockExport?.projectPlan === undefined ? null : session,
+    project,
+    loadBedrockSurfaces,
+  );
+  const javaOnly = useMemo(
+    () => bedrock.surfaces?.javaOnlyBadges(bedrock.state),
+    [bedrock.surfaces, bedrock.state],
+  );
 
   // Selection ---------------------------------------------------------------------------
 
@@ -5625,6 +5637,7 @@ export function App({
                   {layout.sidebar && (
                     <ElementSidebar
                       project={project}
+                      javaOnly={javaOnly}
                       selectedId={selectedId}
                       selectedKind={selectedKindId}
                       onSelect={(id, kind) => {
@@ -5773,6 +5786,14 @@ export function App({
                     exportProblems={exportProblems}
                     target={project === null ? null : target}
                     onHistory={openHistory === null ? undefined : () => openHistory()}
+                    bedrock={
+                      bedrock.surfaces !== null && (
+                        <bedrock.surfaces.StatusCount
+                          state={bedrock.state}
+                          onOpen={exportForBedrock}
+                        />
+                      )
+                    }
                     newer={
                       readyNewer === null
                         ? null
@@ -6875,3 +6896,9 @@ export function App({
     </ShellProviders>
   );
 }
+
+/**
+ * The Bedrock surfaces' chunk (ADR 0160 D3; B1437), loaded when a Bedrock or Both project opens.
+ * Declared last, so the chunk's name joins the end of the window's list of lazy chunks.
+ */
+const loadBedrockSurfaces = (): Promise<BedrockSurfaces> => import('./bedrock-project/StatusCount');

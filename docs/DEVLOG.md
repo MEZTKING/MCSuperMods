@@ -24247,3 +24247,21 @@ Next
 **Next**
 - Sizes from an empty `app/out` (base `461054e0` against this): first paint 5,709,952 both (0); renderer 23,704,071 both (0: nothing imports the store yet; the store, hook and throttle minify to about 2.9 KB, within the 8 KB share, when B1437 imports them); main 11,774,189 to 11,777,588 (+3,399: `index.js` +1,011, the lazy Bedrock chunk +2,388), within the 6 KB share. `app.asar` not built; its growth is main's.
 - Outside this brief's files and needed to carry the channel: `app/src/shared/bedrock-export.ts` (the plan's types), `app/src/main/platform/bedrock-export.ts` and `bedrock-export-lazy.ts` (the service's `projectPlan`, the files' `stamp`). `app/CLAUDE.md` could name `bedrock-project/` and the channel.
+
+## 2026-12-17 — executor — B1437: the status bar, badge and tabs for Bedrock
+
+**What**
+- The plan's store (B1432) starts when a Bedrock or Both project opens: `App.tsx` calls `useProjectBedrockPlan` (new `bedrock-project/start.ts`, first paint: the edition read in place from `msm.edition`, React and types only), which loads the Bedrock surfaces' chunk (`bedrock-project/StatusCount.tsx`, lazy, with the store re-exported) and starts the store, so main loads the ground at once. A Java project loads nothing and asks nothing; a window without `projectPlan` neither.
+- The status bar's count (`StatusCount`, passed to `StatusBar` as its new `bedrock` slot): "Bedrock: 41 things go, 3 with changes, 2 left out" ("1 thing goes" for one), "Bedrock: counting…" until the first answer, "Bedrock: could not count" with main's sentence in the tooltip; pressing it opens Export for Bedrock, where What Bedrock gets is (tooltip "See what Bedrock gets").
+- The element list's badge: `ElementSidebar`'s new `javaOnly` (by `kind|id`, from `javaOnlyBadges` in the lazy chunk) puts a small **Java only** beside each element Bedrock leaves out whole, its tooltip "Java only: <the reason>" (the element's first whole line, else "Bedrock leaves this out.").
+- **On Bedrock** is the first preview tab, and the one shown first, in a Bedrock project; second in a Both or Java project (`OnBedrockTab.tsx`'s `tabOrder`; the tab chosen last is still kept while the window is open).
+- Try it's line in a Bedrock or Both project (`tryit/TryItView.tsx`, under the strip): "Try it shows Java's behaviour; Bedrock can look and act a little differently."
+- Tests: `test/components/bedrock-project/surfaces.test.tsx` (each surface in each edition, a Java project unchanged for each, the store loaded only for Bedrock and Both), `test/bedrock-project-status-count.test.ts` (the sample's count says the export dialog's numbers on every target with Bedrock facts; an edit to the count's words end to end on a made-up 297-element project: 47 to 83 ms after a pause, 74 to 83 ms after the last of twelve edits typed 40 ms apart, against E4's 1 s).
+
+**Decisions**
+- The count and the badges live in the lazy chunk and reach `StatusBar` and `ElementSidebar` as a node and a map, and the chunk's loader is declared at the end of `App.tsx`, so its name joins the end of the window's list of lazy chunks (declared earlier, every other chunk's number moved and cost about 400 bytes of first paint). `PreviewPanel.tsx` needed no change.
+- "Counting…" is said "Bedrock: counting…", and Try it's line ends with a full stop as Try it's other lines do.
+
+**Next**
+- Sizes from an empty `app/out` (base `4f422a49` against this): first paint 5,711,358 to 5,712,609 (+1,251, share 1,300: `index.js` +939, `ElementSidebar.js` +312); renderer 23,708,867 to 23,714,151 (+5,284, share 6 KB); main unchanged (11,777,925).
+- B1434 now has `App.tsx` and the IPC files free. Notes for the plan: `app/CLAUDE.md` could name `bedrock-project/start.ts` and `StatusCount.tsx`.

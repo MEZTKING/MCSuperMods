@@ -36,6 +36,7 @@
  */
 
 import type { Project, ResourceLocation } from '@msm/core';
+import { editionHasBedrock, projectEdition } from '@msm/core/edition';
 import { SCRIPT_API } from '@msm/plugin-scripting';
 import {
   assembledGround,
@@ -450,6 +451,12 @@ function readoutPointed(
 export function olderVersionLine(mcVersion: string): string {
   return `Minecraft ${mcVersion} is an older version: Try it shows its blocks, items and mobs, but not the block shapes, light and redstone it measures on the newer versions.`;
 }
+
+/**
+ * Try it's line in a Bedrock or Both project (ADR 0160 D5; B1437): the preview stays Java's.
+ */
+export const BEDROCK_LINE =
+  "Try it shows Java's behaviour; Bedrock can look and act a little differently.";
 
 /** Try it's view; see the module comment. */
 export default function TryItView(props: TryItViewProps) {
@@ -1354,6 +1361,11 @@ export default function TryItView(props: TryItViewProps) {
       {error !== null && (
         <p role="alert" data-testid="tryit-error" className="px-3 py-1 text-sm text-error">
           Try it could not read the project: {error}
+        </p>
+      )}
+      {project !== null && editionHasBedrock(projectEdition(project.settings ?? {})) && (
+        <p data-testid="tryit-bedrock-line" className="px-3 py-1 text-xs text-muted">
+          {BEDROCK_LINE}
         </p>
       )}
       {olderVersion !== null && (
