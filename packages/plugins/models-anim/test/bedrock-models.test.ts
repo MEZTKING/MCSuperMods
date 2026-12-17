@@ -198,6 +198,7 @@ describe("the library's models and animations on Bedrock (B1308)", () => {
         expect(json.format_version, one.id).toBe(one.kind === 'msm:geo_model' ? '1.12.0' : '1.8.0');
       }
     }
-    expect(counts).toEqual({ models: 49, animations: 39, leftOut: 0 });
+    // B1440's Bedrock creature adds one model and one animation.
+    expect(counts).toEqual({ models: 50, animations: 40, leftOut: 0 });
   });
 });

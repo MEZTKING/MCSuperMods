@@ -624,12 +624,12 @@ describe("the library's mobs on Bedrock (B1308)", () => {
         }
       }
     }
-    // 39 mobs, every one with its own model and picture: 3 go as they are, 36 go with changes
+    // 40 mobs, every one with its own model and picture: 4 go as they are (B1440's Bedrock creature the fourth), 36 go with changes
     // (mostly an attack, sit or shoot animation, a Java biome tag in the spawn rule, or a movement
     // setting), none is left out. The same on both targets. A change here is a finding for the report.
     // B1431 names each movement setting as a part of its own (ADR 0160 D6), so the 45 parts
     // "no-component" of B1308 are 69.
-    expect(counts).toEqual({ goes: 3, changes: 36, leftOut: 0 });
+    expect(counts).toEqual({ goes: 4, changes: 36, leftOut: 0 });
     expect(reasons).toEqual({
       'part java-only': 6,
       'part missing-name': 1,

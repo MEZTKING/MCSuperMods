@@ -313,9 +313,10 @@ describe('every example, from 26.4 down to 1.21.11 and back up', () => {
     // reported (B1396: a removed loot context set is matched only as a loot table's `type`, so
     // a game round's `"start": "command"` is no longer taken for `minecraft:command`).
     expect(counts).toEqual({
-      projects: 193,
-      elements: 1978,
-      equal: 193,
+      // B1440's five Bedrock examples add 5 projects and 54 elements, all equal.
+      projects: 198,
+      elements: 2032,
+      equal: 198,
       downChanges: 0,
       cannotCome: { 'older-target.dropped': 16, 'older-target.refused': 51 },
       upProblems: {},
