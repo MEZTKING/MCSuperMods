@@ -10,6 +10,7 @@ import { ScrollArea } from 'radix-ui';
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import type { BedrockNotesSession } from '../bedrock-project/notes';
 import { displayNameOf } from '../session/plain-problems';
+import { usePresence } from '../session/together/presence/active';
 import { useUiStore } from '../store/ui-store';
 import { plainNotes } from '../studios/plain-things';
 import { Section } from '../studios/worldgen/parts';
@@ -121,6 +122,11 @@ export function bedrockOf<T>(session: T | undefined, project: Project | null | u
   return edition === 'bedrock' || edition === 'both' ? session : undefined;
 }
 
+/** Presence at the Studio's head while the mod is shared (ADR 0162 D4, B1480): lazy. */
+const StudioPresence = lazy(() =>
+  import('./together/PresenceBadge').then((m) => ({ default: m.StudioPresence })),
+);
+
 /** The banner of a change to Minecraft (ADR 0150 D8, B1225): a chunk of its own. */
 const ChangeBanner = lazy(() => import('./minecraft-files/banner/ChangeBanner'));
 
@@ -160,6 +166,7 @@ export function EditorArea({
   const previewDrop = useTextureDrop(element?.id ?? null, element?.kind);
   const changes = useUiStore((state) => state.snapshot?.minecraftChanges);
   const projectOf = useUiStore((state) => state.snapshot?.project ?? null);
+  const presence = usePresence();
   // A record names its element's kind when another thing shares the name (ADR 0156 D7).
   const change = changes?.records.find(
     (record) =>
@@ -206,6 +213,11 @@ export function EditorArea({
         <h2 className="truncate font-semibold text-xl" title={name} data-testid="editor-name">
           {name}
         </h2>
+        {presence && (
+          <Suspense fallback={null}>
+            <StudioPresence store={presence} element={element} />
+          </Suspense>
+        )}
         <span className="ml-auto" />
         {onEditInCreator !== undefined && element.meta.creator !== undefined && (
           <button

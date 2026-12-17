@@ -6,6 +6,7 @@ import type { RecentProjectView } from '../../../shared/platform';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
 import type { MinecraftChangeRecord } from '../session/minecraft-changes';
 import { displayNameOf } from '../session/plain-problems';
+import { usePresence } from '../session/together/presence/active';
 import { useUiStore } from '../store/ui-store';
 import { useTextureDrop } from '../textures/texture-drop';
 import { WhatsInModLink } from '../whats-in-mod/open';
@@ -66,6 +67,10 @@ export interface ElementSidebarProps {
 
 /** The row menu, loaded when first opened (B1450 KQ12: without Radix). */
 const ElementMenu = lazy(() => import('./element-menu/ElementMenu'));
+/** Who has a row's thing open while the mod is shared (ADR 0162 D4, B1480): lazy. */
+const RowMarks = lazy(() =>
+  import('./together/PresenceBadge').then((m) => ({ default: m.RowMarks })),
+);
 
 /** A row's callbacks: the id, and the kind when another thing shares the id (ADR 0156 D7). */
 type RowCallback = (id: ResourceLocation, kind?: string) => void;
@@ -468,6 +473,7 @@ function ElementRow(props: {
 }) {
   const { element, label } = props;
   const { over, dropProps } = useTextureDrop(element.id, element.kind);
+  const presence = usePresence();
   const kind = props.shared ? [element.kind] : [];
   return (
     <li
@@ -496,6 +502,11 @@ function ElementRow(props: {
       >
         {label}
       </button>
+      {presence && (
+        <Suspense fallback={null}>
+          <RowMarks store={presence} id={element.id} kind={element.kind} />
+        </Suspense>
+      )}
       {props.selected && (
         <button
           type="button"

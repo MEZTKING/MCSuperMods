@@ -24946,3 +24946,21 @@ Next
 
 **Next**
 - B1479: open the working folder through B1475's guest open, then `shareTogether({ role: 'guest', … })`; hold big changes until **Allow**; feed `stageBytes` from main or the link; call `setJoined`, `setSaveRequest` and `setCanChange`. B1481: Publish's door reads `PUBLISH_HOST_ONLY` when `session.together?.role === 'guest'`; Keep a copy must save the copy in memory into the new folder (the working folder holds the host's files at the join and the bytes since, not the element changes).
+
+## 2026-12-17 — executor — B1480: Presence
+
+**What**
+- New `app/src/renderer/src/session/together/presence/`: `feed.ts` (the seam with B1479: `PresenceFeed` with `receive(from, message)`, `left(person)` and `onLocalPresence(send)`; `createPresenceFeed({ you, name, colour?, missingPlugin? })` returns a `PresenceSession` with `store` and `close()`), `store.ts` (`PresenceStore`: each other person's name, colour, thing, section and field; this person's presence sent at most five times a second, the latest winning; messages read by hand, about their sender unless the host passes them on; the read-only line's words; `PERSON_COLOURS`, `colourFor`), `where.ts` (the section and field around the focus from `section[aria-label]` and `data-pointer`, and the control that shows someone's field), `active.ts` (the first-paint slot `usePresence()`, empty while the mod is not shared).
+- New `components/together/PresenceBadge.tsx` (one lazy chunk: `RowMarks` on the element list's rows, `StudioPresence` at the Studio's head with the others' initials, each one's initial at their field by a portal, the line "Get the Ruby Tools plugin to change this." for a missing plugin's thing, and this person's thing, section and field told to the store) and `WhoIsHere.tsx` (**Who is here**, for B1481's panel).
+- `ElementSidebar.tsx` and `EditorArea.tsx`: `usePresence()` and the lazy marks, drawn only while the mod is shared.
+- Tests: `app/test/components/together-presence.test.tsx`, 11 cases.
+- Sizes from an empty `app/out`: first paint 5,117,642 to 5,118,352 (+710 of the 1,000 share); renderer 22,820,180 to 22,824,931 (+4,751; the `PresenceBadge` chunk 4,041). `feed.ts` and `WhoIsHere.tsx` are in no chunk until B1481 imports them.
+
+**Decisions**
+- `onLocalPresence` is a member of `PresenceFeed`, beside `receive` and `left`, so the runners import types only.
+- Colours are a fixed set of eight `#rrggbb` values, the host's first, the others by id; the initial is white or near-black, whichever reads at 4.5 to 1 or better, and the mark's edge is `border-strong` (3 to 1 on a panel, ADR 0143 D4).
+- A section travels as its title (`aria-label`), so **Who is here** says it in words.
+- The missing plugin reaches the store through `createPresenceFeed`'s `missingPlugin`, since B1477's port does not expose it.
+
+**Next**
+- B1481: make the feed with `createPresenceFeed` when sharing starts (the guest's `missingPlugin` the same as `TogetherOptions`'), hand it to B1479's runner, show `WhoIsHere` in the panel and `close()` it when sharing stops.
