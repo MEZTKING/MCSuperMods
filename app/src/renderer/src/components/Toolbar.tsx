@@ -12,6 +12,7 @@ import {
   Sparkles,
   Trash2,
   Undo2,
+  Users,
 } from 'lucide-react';
 import { DropdownMenu, Toolbar as RadixToolbar } from 'radix-ui';
 import { type ButtonHTMLAttributes, createContext, type ReactNode, useContext } from 'react';
@@ -76,6 +77,10 @@ export interface ToolbarProps {
   onShare?(): void;
   /** Why "Share my mod" is disabled, or `null`. */
   shareDisabledReason?: string | null;
+  /** **Work together…** (ADR 0162 D1; B1481): the panel; hidden without it. */
+  onWorkTogether?(): void;
+  /** Whether the window shares a mod or has joined one (the button shows as pressed). */
+  together?: boolean;
   /** Help > Your first mod. */
   onFirstMod?(): void;
   /** Help > Redstone showroom… (ADR 0138; B911); hidden without it. */
@@ -1118,6 +1123,17 @@ export function Toolbar(props: ToolbarProps) {
           icon={<Share2 size={iconSize} aria-hidden />}
           disabled={!props.hasProject || (props.shareDisabledReason ?? null) !== null || busy}
           onClick={props.onShare}
+        />
+      )}
+      {props.onWorkTogether !== undefined && (
+        <ToolButton
+          label="Work together"
+          tip="Work on this mod with friends"
+          testId="toolbar-together"
+          show="icon"
+          icon={<Users size={iconSize} aria-hidden />}
+          ariaPressed={props.together === true}
+          onClick={props.onWorkTogether}
         />
       )}
       <ToolbarSearch {...props} />

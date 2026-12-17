@@ -30,6 +30,7 @@ export function StatusBar({
   exportProblems = [],
   onHistory,
   bedrock = null,
+  together = null,
 }: {
   snapshot: SessionSnapshot;
   /** The last export's problems, counted with the live ones. */
@@ -42,6 +43,8 @@ export function StatusBar({
   onHistory?: (() => void) | undefined;
   /** In a Bedrock or Both project, the add-on's count (`bedrock-project/StatusCount.tsx`). */
   bedrock?: ReactNode;
+  /** Working together's line ("Working together with Ann and Ben", ADR 0162; B1481). */
+  together?: string | null;
 }) {
   const toFix = thingsToFixWords(fixCounts(snapshot.problems, exportProblems).toFix);
   const project = snapshot.project;
@@ -51,6 +54,7 @@ export function StatusBar({
         {project === null ? 'No mod is open' : project.name}
       </span>
       {project !== null && <span>{snapshot.dirty ? 'Not saved yet' : 'Saved'}</span>}
+      {together !== null && <span data-testid="status-together">{together}</span>}
       {project !== null && onHistory !== undefined && (
         <button
           type="button"

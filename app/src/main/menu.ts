@@ -172,6 +172,9 @@ export function installMenu(recent: readonly RecentProject[] = currentRecent): v
         { label: 'Save', accelerator: 'CmdOrCtrl+S', click: () => send('save') },
         // ADR 0153 D4: every point the mod was saved at.
         { label: 'History…', click: () => send('history') },
+        // ADR 0162 D1, D3: share the open mod with friends, or join a friend's.
+        { label: 'Work together…', click: () => send('workTogether') },
+        { label: 'Join a mod…', click: () => send('joinMod') },
         { type: 'separator' },
         // ADR 0043: opens the Creator.
         { label: 'Make something…', click: () => send('creator') },

@@ -47,3 +47,21 @@ export async function removeCredit(
     settings: { [SOURCE_SETTING]: sourceSettingWithout(settings, sha512) },
   });
 }
+
+/** The undo label of **Keep a copy…**'s credit (ADR 0162 D7). */
+export const KEEP_COPY_CREDIT_LABEL = 'Credit the shared mod';
+
+/**
+ * Adds a source record (as `sourceRecordJson` writes it) to the open mod's credit as one undo
+ * step: **Keep a copy…** credits the person who shared the mod (ADR 0162 D7; B1481).
+ */
+export async function addCredit(
+  record: Json,
+  to: CreditSession & Pick<ProjectSession, 'snapshot'>,
+): Promise<void> {
+  const value = to.snapshot.project?.settings[SOURCE_SETTING];
+  const list = value === undefined ? [] : Array.isArray(value) ? value : [value];
+  await to.applyChangeset([], KEEP_COPY_CREDIT_LABEL, {
+    settings: { [SOURCE_SETTING]: [...list, record] },
+  });
+}

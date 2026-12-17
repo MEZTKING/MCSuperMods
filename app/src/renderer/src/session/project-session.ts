@@ -133,6 +133,7 @@ import type {
   PlatformAdapter,
   PlayLoader,
   RecentProjectView,
+  RootResult,
   TestInMinecraftResult,
   TestInMinecraftStatus,
   WorldInfo,
@@ -2600,6 +2601,21 @@ export class ProjectSession {
     const opened = await this.#platform.project.openRoot(root);
     if (!opened.ok) return opened;
     return this.#loadOpened(root);
+  }
+
+  /**
+   * Opens a guest's working folder, which `open` asks main to open (ADR 0162 D-e: never in
+   * Recent), under the key `root`.
+   */
+  async openWorkingFolder(root: string, open: () => Promise<RootResult>): Promise<OpenOutcome> {
+    if (!(await this.#confirmDiscard())) return { ok: false, cancelled: true };
+    const opened = await open();
+    return opened.ok ? this.#loadOpened(root) : opened;
+  }
+
+  /** Closes the mod without saving: a guest's working folder once main has deleted it. */
+  closeWithoutSaving(): void {
+    this.#close();
   }
 
   /** The recent projects, newest first, each with whether it still exists. */

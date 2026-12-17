@@ -17,16 +17,20 @@
  * runners until B1481): Ann invites and Ben joins through the codes, both read the same words,
  * Ann lets him in, the mod's files arrive through main into Ben's working folder (a picture
  * checked on disk by its SHA-256), a change goes each way within 300 ms, and two changes to one
- * thing at once are settled by Ann with Ben told in words. B1481 adds the screens, B1483 the
- * whole path.
+ * thing at once are settled by Ann with Ben told in words. B1481 adds the screens: Ann shares a
+ * new mod from the toolbar's button, Ben joins through File > **Join a mod…**, the codes go
+ * through the panels' fields as text, both panels show the same words, Ann lets Ben in and both
+ * status bars say who they work with; Ben's Publish is refused in words, he leaves and keeps a
+ * copy credited to Ann, and Ann stops sharing. The app's own link reads main's configuration,
+ * which the seam `MSM_E2E_TOGETHER=1` keeps free of ICE servers. B1483 adds the whole path.
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page, test } from 'playwright/test';
 import { build, type Rolldown } from 'vite';
-import { appDir, type LaunchedApp, launchApp } from './fixtures';
+import { appDir, type LaunchedApp, launchApp, newProjectInFolder, toast } from './fixtures';
 
 /** The link's module, built for a window as one script that sets `msmTogetherLink`. */
 async function linkScript(): Promise<string> {
@@ -653,5 +657,105 @@ test('a relay is configured as Chromium reports it, and refused without its logi
     });
   } finally {
     await app.close();
+  }
+});
+
+/** Sends a File menu command to the window, as main's menu does. */
+async function menu(instance: LaunchedApp, command: string): Promise<void> {
+  await instance.app.evaluate(({ BrowserWindow }, name) => {
+    BrowserWindow.getAllWindows()[0]?.webContents.send('msm:v1:menu', name);
+  }, command);
+}
+
+test('the screens: share, join with the codes, the words, let in, leave with a copy, stop', async () => {
+  const instances: LaunchedApp[] = [];
+  // Main links with no ICE server at all (ADR 0162 D-h, E11).
+  const seam = process.env.MSM_E2E_TOGETHER;
+  process.env.MSM_E2E_TOGETHER = '1';
+  try {
+    const ann = await launchApp();
+    instances.push(ann);
+    const ben = await launchApp();
+    instances.push(ben);
+    const a = ann.window;
+    const b = ben.window;
+
+    // Ann makes a mod and shares it from the toolbar's button.
+    await newProjectInFolder(a);
+    await expect(a.getByTestId('status-mod-name')).not.toHaveText('No mod is open');
+    const modName = (await a.getByTestId('status-mod-name').textContent()) ?? '';
+    await a.getByTestId('toolbar-together').click();
+    const annPanel = a.getByTestId('together-panel');
+    await annPanel.getByTestId('together-name').fill('Ann');
+    await annPanel.getByTestId('together-invite').click();
+    const invite = annPanel.getByTestId('together-invite-code');
+    await expect(invite).toHaveValue(/^MSM-INVITE-1:/, { timeout: 30_000 });
+    const inviteCode = await invite.inputValue();
+    await expect(a.getByTestId('status-together')).toHaveText(
+      'Working together: nobody has joined yet',
+    );
+
+    // Ben opens File > Join a mod…, types his name, pastes the invite and gets his answer.
+    await menu(ben, 'joinMod');
+    const benPanel = b.getByTestId('together-panel');
+    await benPanel.getByTestId('together-join-name').fill('Ben');
+    await benPanel.getByTestId('together-join-code').fill(inviteCode);
+    await benPanel.getByTestId('together-join-code-submit').click();
+    const answer = benPanel.getByTestId('together-answer-code');
+    await expect(answer).toHaveValue(/^MSM-ANSWER-1:/, { timeout: 30_000 });
+    await expect(benPanel.getByText('Send this answer code back to Ann.')).toBeVisible();
+
+    // Ann pastes it: "Connecting…", then the same three words on both screens.
+    await annPanel.getByTestId('together-answer').fill(await answer.inputValue());
+    await annPanel.getByTestId('together-answer-submit').click();
+    const row = annPanel.locator('[data-testid^="together-guest-g"]').first();
+    await expect(annPanel.getByTestId('together-guest-g1-asking')).toHaveText(
+      'Ben wants to join with these words:',
+      { timeout: 30_000 },
+    );
+    const annWords = await annPanel.getByTestId('together-guest-g1-words').textContent();
+    await expect(benPanel.getByTestId('together-join-words')).toHaveText(annWords ?? '');
+    expect(annWords?.split(', ')).toHaveLength(3);
+
+    // Let them in: Ben's copy opens and both status bars say who they work with.
+    await annPanel.getByTestId('together-guest-g1-let-in').click();
+    await expect(b.getByTestId('status-mod-name')).toHaveText(modName, { timeout: 30_000 });
+    await expect(b.getByTestId('status-together')).toHaveText('Working together with Ann');
+    await expect(a.getByTestId('status-together')).toHaveText('Working together with Ben');
+    await expect(row.getByTestId('together-guest-g1-change')).toBeChecked();
+    await expect(benPanel.getByTestId('who-is-here')).toContainText('Ann');
+
+    // Publish is the host's.
+    await benPanel.getByTestId('together-close').click();
+    await menu(ben, 'publishToModrinth');
+    await expect(toast(b)).toHaveText('Only the person who shares the mod can publish it.');
+
+    // Ben leaves and keeps a copy, credited to Ann; his working folder goes.
+    await b.getByTestId('toolbar-together').click();
+    await benPanel.getByTestId('together-leave').click();
+    await expect(b.getByTestId('together-ended-words')).toHaveText("You have left Ann's mod.");
+    await expect(annPanel.getByTestId('together-lines')).toContainText('Ben has left.');
+    await b.getByTestId('together-keep-copy').click();
+    await expect(b.getByTestId('together-ended')).toHaveCount(0, { timeout: 30_000 });
+    await expect(b.getByTestId('status-mod-name')).toHaveText(modName);
+    await expect(b.getByTestId('status-together')).toHaveCount(0);
+    const kept = JSON.parse(readFileSync(join(ben.projectDir, 'msm.project.json'), 'utf8')) as {
+      settings: Record<string, unknown>;
+    };
+    expect(JSON.stringify(kept.settings['msm.source'])).toContain('"authors":["Ann"]');
+    const folders = () => {
+      const together = join(ben.msmHome, 'together');
+      return existsSync(together) ? readdirSync(together).length : 0;
+    };
+    await expect.poll(folders, { timeout: 10_000 }).toBe(0);
+
+    // Ann stops sharing: her mod stays open, the line goes.
+    await annPanel.getByTestId('together-stop').click();
+    await expect(a.getByTestId('status-together')).toHaveCount(0);
+    await expect(a.getByTestId('status-mod-name')).toHaveText(modName);
+  } finally {
+    if (seam === undefined) delete process.env.MSM_E2E_TOGETHER;
+    else process.env.MSM_E2E_TOGETHER = seam;
+    for (const instance of instances.reverse()) await instance.close();
   }
 });

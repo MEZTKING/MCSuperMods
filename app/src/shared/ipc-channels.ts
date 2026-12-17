@@ -449,6 +449,9 @@ export const MENU_COMMANDS = [
   'publishToModrinth',
   // ADR 0153 D4: File > "History…".
   'history',
+  // ADR 0162 D1, D3: File > "Work together…" and "Join a mod…".
+  'workTogether',
+  'joinMod',
   'exportStructures',
   'exportSchematics',
   'exportFabricJar',

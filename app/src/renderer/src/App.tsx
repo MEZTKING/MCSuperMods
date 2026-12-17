@@ -417,6 +417,8 @@ const loadPerf = () => import('./session/perf-doors');
 const PerfPage = lazy(() => loadPerf().then((module) => ({ default: module.PerfPageDoor })));
 // Project history's timeline (ADR 0153 D5; B1278), a lazy view over the editor area.
 const HistoryView = lazy(() => import('./components/history/HistoryView'));
+// Working together's panel (ADR 0162 D1, D3; B1481): kept mounted while sharing or joined.
+const TogetherPanel = lazy(() => import('./components/together/TogetherPanel'));
 /** A game type's name when the open mod has no game yet (B735). */
 const GameNameDialog = lazy(() => import('./gamehub/GameNameDialog'));
 /** "Export as a map…" (ADR 0116 D2), a lazy chunk loaded when it opens. */
@@ -1032,6 +1034,8 @@ export function App({
   // Home's Your modpacks (B750): the remembered list, read again when the Studio changed it.
   const [homeModpacks, setHomeModpacks] = useState<readonly ModpackListEntry[]>([]);
   const [recentPickerOpen, setRecentPickerOpen] = useState(false);
+  const [together, setTogether] = useState<{ open: boolean; start: 'share' | 'join' } | null>(null);
+  const [togetherLine, setTogetherLine] = useState<string | null>(null);
   const deduper = useRef(createCommandDeduper()).current;
 
   useEffect(() => {
@@ -1877,10 +1881,17 @@ export function App({
   const publishToModrinth =
     project !== null && bridge.publish !== undefined
       ? (jarOptions?: Record<string, Json>) =>
-          setDialog({
-            type: 'publish-modrinth',
-            ...(jarOptions === undefined ? {} : { jarOptions }),
-          })
+          // ADR 0162 D7: Publish is the host's (`guest-mode.ts`' `PUBLISH_HOST_ONLY`, a test holds
+          // them equal; written here so that chunk stays out of first paint).
+          session.together?.role === 'guest'
+            ? setMessage({
+                kind: 'error',
+                text: 'Only the person who shares the mod can publish it.',
+              })
+            : setDialog({
+                type: 'publish-modrinth',
+                ...(jarOptions === undefined ? {} : { jarOptions }),
+              })
       : undefined;
   // Home's mod card (D15): the mod opened first when it is not the open one.
   const exportRecentForBedrock = bridge.bedrockExport
@@ -3634,6 +3645,8 @@ export function App({
       }
       publishToModrinth();
     },
+    workTogether: () => setTogether({ open: true, start: 'share' }),
+    joinMod: () => setTogether({ open: true, start: 'join' }),
     history: () => {
       if (openHistory === null) {
         setMessage({ kind: 'error', text: 'Open a mod to see its history.' });
@@ -5572,6 +5585,10 @@ export function App({
                     onGameHub={() => openGameHub('game')}
                     onShare={shareMyMod}
                     onTryIt={handlers.tryIt}
+                    {...(bridge.together && {
+                      onWorkTogether: handlers.workTogether,
+                      together: togetherLine !== null,
+                    })}
                     tryItOpen={tryItOpen}
                     shareDisabledReason={fabricJarReason}
                     onFirstMod={handlers.firstMod}
@@ -5839,6 +5856,7 @@ export function App({
                   )}
                   <StatusBar
                     snapshot={snapshot}
+                    together={togetherLine}
                     exportProblems={exportProblems}
                     target={project === null ? null : target}
                     onHistory={openHistory === null ? undefined : () => openHistory()}
@@ -5863,6 +5881,18 @@ export function App({
                 </div>
               </div>
               <StatusToast />
+              {together && bridge.together && (
+                <Suspense fallback={null}>
+                  <TogetherPanel
+                    session={session}
+                    bridge={bridge}
+                    open={together.open}
+                    start={together.start}
+                    onOpenChange={(open) => setTogether({ ...together, open })}
+                    onStatus={setTogetherLine}
+                  />
+                </Suspense>
+              )}
               {dialog?.type === 'namespace' && (
                 <NewNamespaceDialog
                   onCancel={() => setDialog(null)}
