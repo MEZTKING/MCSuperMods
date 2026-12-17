@@ -13,7 +13,7 @@ import {
   type Patch,
   produceWithPatches,
 } from 'immer';
-import { immerPatchesToJsonPatch, type JsonPatchOperation } from './json-pointer';
+import { immerPatchesToJsonPatch, type JsonPatchOperation, parseJsonPointer } from './json-pointer';
 
 enablePatches();
 
@@ -60,10 +60,15 @@ export interface ProjectCommand {
 
 /** Sent to subscribers after every state change. */
 export interface CommandEvent {
-  /** What happened. */
-  type: 'execute' | 'undo' | 'redo' | 'reset';
-  /** The label of the command executed, undone or redone. */
+  /**
+   * What happened. `remote` is a change made on another copy of the project and applied by
+   * {@link CommandStack.applyRemote} without an undo step (ADR 0162 D6).
+   */
+  type: 'execute' | 'undo' | 'redo' | 'reset' | 'remote';
+  /** The label of the command executed, undone or redone, or the one given with a remote change. */
   label?: string;
+  /** Who made a remote change, as given to {@link CommandStack.applyRemote}; opaque to the stack. */
+  author?: string;
   /** The new state. */
   state: Project;
   /** The RFC 6902 patch that turned the previous state into `state`; empty for `reset`. */
@@ -78,6 +83,45 @@ export interface CommandEvent {
   effects: readonly CommandEffect[];
 }
 
+/** A stored undo step as {@link RemoteChangeOptions.touches} sees it. */
+export interface StoredStep {
+  /** The step's label. */
+  readonly label: string;
+  /** The RFC 6902 patch that redoes the step. */
+  readonly forwardJson: readonly JsonPatchOperation[];
+  /** The RFC 6902 patch that undoes the step. */
+  readonly inverseJson: readonly JsonPatchOperation[];
+  /** The step's effects. */
+  readonly effects: readonly CommandEffect[];
+}
+
+/** Options for {@link CommandStack.applyRemote} (ADR 0162 D6). */
+export interface RemoteChangeOptions {
+  /** Carried in the `remote` event; opaque to the stack. */
+  label?: string;
+  /** Who made the change, carried in the `remote` event; opaque to the stack. */
+  author?: string;
+  /**
+   * Whether the remote change touched a stored step. Called for each step not yet marked, with
+   * the step's paths as they stood before the change; a step it returns `true` for is marked,
+   * and `undo` and `redo` refuse a marked step. Marks last until `reset`.
+   */
+  touches?: (step: StoredStep) => boolean;
+  /**
+   * Rewrites a stored step's patch from the paths before the remote change to the paths after
+   * it (an element added or removed moves the indices after it). Called for the forward and the
+   * inverse patch of each step left unmarked, after `touches`. Without it, stored paths are kept.
+   */
+  repath?: (
+    patches: readonly JsonPatchOperation[],
+    direction: 'forward' | 'inverse',
+  ) => JsonPatchOperation[];
+}
+
+/** JSON patch operations as Immer patches; keys stay strings, which Immer's arrays accept. */
+const toImmer = (operations: readonly JsonPatchOperation[]): Patch[] =>
+  operations.map((operation) => ({ ...operation, path: parseJsonPointer(operation.path) }));
+
 interface HistoryEntry {
   label: string;
   forward: Patch[];
@@ -89,6 +133,8 @@ interface HistoryEntry {
   coalesce?: string;
   /** When the entry was last executed or merged into, from the stack's clock. */
   time: number;
+  /** Set when a remote change touched the step; `undo` and `redo` then refuse it. */
+  marked?: boolean;
 }
 
 /** Options for {@link CommandStack}. */
@@ -176,6 +222,14 @@ export class CommandStack {
   }
 
   /**
+   * Whether a remote change touched the step `undo` would revert (or, with `'redo'`, the one
+   * `redo` would apply), so that `undo` (or `redo`) refuses it.
+   */
+  isMarked(which: 'undo' | 'redo' = 'undo'): boolean {
+    return this.#history[this.#position - (which === 'undo' ? 1 : 0)]?.marked === true;
+  }
+
+  /**
    * Runs a command and records it. Commands that change nothing and carry no effects are not
    * recorded.
    * Executing discards any redo history. A command with a `coalesce` key merges into the
@@ -254,13 +308,64 @@ export class CommandStack {
   }
 
   /**
+   * Applies a change made on another copy of the project (ADR 0162 D6): JSON patches already
+   * addressed to this copy, with their effects. It adds no undo step, leaves undo and redo
+   * where they were, ends coalescing and makes the state dirty. Stored steps are marked through
+   * `options.touches` and re-pathed through `options.repath`. A change with no patches and no
+   * effects does nothing.
+   *
+   * @param patches - The change, as RFC 6902 operations on this copy's paths.
+   * @param effects - Its effects, handed to subscribers in the `remote` event.
+   * @param options - The label and author for the event, and the functions over stored steps.
+   * @throws Error If a patch does not apply, or a given function throws; nothing changes then.
+   */
+  applyRemote(
+    patches: readonly JsonPatchOperation[],
+    effects: readonly CommandEffect[] = [],
+    options: RemoteChangeOptions = {},
+  ): void {
+    if (!patches.length && !effects.length) return;
+    const next = applyPatches(this.#state, toImmer(patches));
+    const { touches, repath, ...named } = options;
+    const updates = this.#history.map((entry) => {
+      if (entry.marked || touches?.(entry)) return true;
+      if (!repath) return undefined;
+      const forwardJson = repath(entry.forwardJson, 'forward');
+      const inverseJson = repath(entry.inverseJson, 'inverse');
+      return {
+        forwardJson,
+        inverseJson,
+        forward: toImmer(forwardJson),
+        inverse: toImmer(inverseJson),
+      };
+    });
+    // Every state in the history now holds the remote change, so none is the saved one.
+    this.#baseVersion = this.#nextVersion++;
+    this.#history.forEach((entry, index) => {
+      const update = updates[index];
+      if (update === true) entry.marked = true;
+      else if (update !== undefined) Object.assign(entry, update);
+      entry.version = this.#nextVersion++;
+    });
+    this.#coalesceTarget = undefined;
+    this.#state = next;
+    this.#emit({
+      type: 'remote',
+      ...named,
+      state: next,
+      patches: [...patches],
+      effects: Object.freeze([...effects]),
+    });
+  }
+
+  /**
    * Reverts the last applied command.
    *
-   * @returns `false` if there was nothing to undo.
+   * @returns `false` if there was nothing to undo, or the step is marked ({@link isMarked}).
    */
   undo(): boolean {
     const entry = this.#history[this.#position - 1];
-    if (entry === undefined) return false;
+    if (entry === undefined || entry.marked) return false;
     this.#coalesceTarget = undefined;
     this.#state = applyPatches(this.#state, entry.inverse);
     this.#position--;
@@ -277,11 +382,11 @@ export class CommandStack {
   /**
    * Re-applies the last undone command.
    *
-   * @returns `false` if there was nothing to redo.
+   * @returns `false` if there was nothing to redo, or the step is marked ({@link isMarked}).
    */
   redo(): boolean {
     const entry = this.#history[this.#position];
-    if (entry === undefined) return false;
+    if (entry === undefined || entry.marked) return false;
     this.#coalesceTarget = undefined;
     this.#state = applyPatches(this.#state, entry.forward);
     this.#position++;
@@ -320,7 +425,7 @@ export class CommandStack {
   /**
    * Subscribes to state changes.
    *
-   * @param listener - Called after every execute, undo, redo and reset.
+   * @param listener - Called after every execute, undo, redo, reset and remote change.
    * @returns A function that unsubscribes.
    */
   subscribe(listener: (event: CommandEvent) => void): () => void {

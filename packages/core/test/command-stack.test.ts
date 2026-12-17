@@ -1,3 +1,4 @@
+import type { Json } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
 import {
   type CommandEffect,
@@ -9,8 +10,10 @@ import {
   DuplicateElementError,
   ElementNotFoundError,
   immerPatchesToJsonPatch,
+  type JsonPatchOperation,
   type Project,
   type ProjectCommand,
+  type StoredStep,
   toJsonPointer,
 } from '../src/index';
 import { fixedNow } from './helpers/kinds';
@@ -328,5 +331,270 @@ describe('commands', () => {
     stack.undo();
     stack.undo();
     expect(stack.state).toEqual(createEmptyProject('P'));
+  });
+});
+
+describe('CommandStack.applyRemote (ADR 0162 D6)', () => {
+  const thing = (id: `${string}:${string}`, data: { v: number }) =>
+    createElement({ id, kind: 'test:thing', data, now: fixedNow });
+  /** An element as a patch's value. */
+  const thingValue = (id: `${string}:${string}`, v: number) =>
+    structuredClone(thing(id, { v })) as unknown as Json;
+
+  /** A project with elements `ns:a` and `ns:c`, each `{ v: 1 }`. */
+  function twoElements(): Project {
+    const project = createEmptyProject('P');
+    project.namespaces.push({
+      name: 'ns',
+      elements: [thing('ns:a', { v: 1 }), thing('ns:c', { v: 1 })],
+      assets: [],
+    });
+    return project;
+  }
+
+  const ELEMENT = /^\/namespaces\/0\/elements\/(\d+)(.*)$/;
+
+  /** Moves element indices at or after `from` by `by`, as an element added or removed would. */
+  const shift =
+    (from: number, by: number) =>
+    (patches: readonly JsonPatchOperation[]): JsonPatchOperation[] =>
+      patches.map((patch) => {
+        const match = ELEMENT.exec(patch.path);
+        if (match === null || Number(match[1]) < from) return patch;
+        return { ...patch, path: `/namespaces/0/elements/${Number(match[1]) + by}${match[2]}` };
+      });
+
+  /** Whether a stored step touches the element at `index`, by its paths before the change. */
+  const touchesElement = (index: number) => (step: StoredStep) =>
+    [...step.forwardJson, ...step.inverseJson].some(
+      (patch) => Number(ELEMENT.exec(patch.path)?.[1] ?? -1) === index,
+    );
+
+  const values = (stack: CommandStack) =>
+    Object.fromEntries(
+      (stack.state.namespaces[0]?.elements ?? []).map((element) => [
+        element.id,
+        (element.data as { v: number }).v,
+      ]),
+    );
+
+  it('leaves undo and redo as they were', () => {
+    const stack = new CommandStack(projectWithElement());
+    stack.execute(setX(2));
+    stack.execute(setX(3));
+    stack.undo();
+    stack.applyRemote([{ op: 'add', path: '/namespaces/0/elements/0/data/y', value: 9 }]);
+    expect(stack.state.namespaces[0]?.elements[0]?.data).toEqual({ x: 2, y: 9 });
+    expect([stack.canUndo, stack.undoLabel(), stack.canRedo, stack.redoLabel()]).toEqual([
+      true,
+      'Set x to 2',
+      true,
+      'Set x to 3',
+    ]);
+    expect(stack.undo()).toBe(true);
+    expect(stack.state.namespaces[0]?.elements[0]?.data).toEqual({ x: 1, y: 9 });
+    expect(stack.canUndo).toBe(false);
+    expect(stack.redo()).toBe(true);
+    expect(stack.redo()).toBe(true);
+    expect(stack.state.namespaces[0]?.elements[0]?.data).toEqual({ x: 3, y: 9 });
+    expect(stack.canRedo).toBe(false);
+  });
+
+  it('ends coalescing, so the next local command is a new undo step', () => {
+    let time = 0;
+    const stack = new CommandStack(projectWithElement(), { now: () => time });
+    stack.execute({ ...setX(2), coalesce: 'x' });
+    time = 100;
+    stack.applyRemote([{ op: 'add', path: '/settings/k', value: 1 }]);
+    time = 200;
+    stack.execute({ ...setX(3), coalesce: 'x' });
+    expect(stack.undo()).toBe(true);
+    expect(stack.state.namespaces[0]?.elements[0]?.data).toEqual({ x: 2 });
+    expect(stack.undo()).toBe(true);
+    expect(stack.state.namespaces[0]?.elements[0]?.data).toEqual({ x: 1 });
+    expect(stack.state.settings).toEqual({ k: 1 });
+  });
+
+  it('undoes and redoes a step re-pathed after a remote element add and remove', () => {
+    const stack = new CommandStack(twoElements());
+    stack.execute(commands.setElementData('ns:c', { v: 2 }));
+    stack.execute(commands.addElement(thing('ns:d', { v: 4 })));
+    // Someone else adds ns:b before ns:c: everything from index 1 moves one place on.
+    stack.applyRemote(
+      [{ op: 'add', path: '/namespaces/0/elements/1', value: thingValue('ns:b', 3) }],
+      [],
+      { repath: shift(1, 1) },
+    );
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 2, 'ns:d': 4 });
+    expect(stack.undo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 2 });
+    expect(stack.undo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:b': 3, 'ns:c': 1 });
+    // Someone else removes ns:a: everything after index 0 moves one place back.
+    stack.applyRemote([{ op: 'remove', path: '/namespaces/0/elements/0' }], [], {
+      repath: shift(1, -1),
+    });
+    expect(stack.redo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:b': 3, 'ns:c': 2 });
+    expect(stack.redo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:b': 3, 'ns:c': 2, 'ns:d': 4 });
+    expect(stack.state.namespaces[0]?.elements.map((element) => element.id)).toEqual([
+      'ns:b',
+      'ns:c',
+      'ns:d',
+    ]);
+    expect(stack.undo()).toBe(true);
+    expect(stack.undo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:b': 3, 'ns:c': 1 });
+  });
+
+  it('marks the steps a remote change touched, and undo and redo refuse them', () => {
+    const stack = new CommandStack(twoElements());
+    const events: CommandEvent[] = [];
+    stack.execute(commands.setElementData('ns:a', { v: 2 }));
+    stack.execute(commands.setElementData('ns:c', { v: 2 }));
+    stack.execute(commands.setElementData('ns:c', { v: 3 }));
+    stack.undo();
+    const seen: string[] = [];
+    stack.applyRemote([{ op: 'replace', path: '/namespaces/0/elements/0/data/v', value: 7 }], [], {
+      touches: (step) => {
+        seen.push(step.label);
+        return touchesElement(0)(step);
+      },
+    });
+    expect(seen).toHaveLength(3);
+    expect([stack.isMarked(), stack.isMarked('redo')]).toEqual([false, false]);
+    stack.subscribe((event) => events.push(event));
+    expect(stack.undo()).toBe(true);
+    expect(stack.isMarked()).toBe(true);
+    const before = stack.state;
+    expect(stack.undo()).toBe(false);
+    expect(stack.state).toBe(before);
+    expect(stack.canUndo).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 7, 'ns:c': 1 });
+    expect(events.map((event) => event.type)).toEqual(['undo']);
+    // A later change finds the marked step already marked and does not ask again.
+    seen.length = 0;
+    stack.applyRemote([{ op: 'add', path: '/settings/k', value: 1 }], [], {
+      touches: (step) => {
+        seen.push(step.label);
+        return false;
+      },
+    });
+    expect(seen).toHaveLength(2);
+    expect(stack.isMarked()).toBe(true);
+  });
+
+  it('refuses to redo a marked step', () => {
+    const stack = new CommandStack(twoElements());
+    stack.execute(commands.setElementData('ns:a', { v: 2 }));
+    stack.undo();
+    stack.applyRemote([{ op: 'replace', path: '/namespaces/0/elements/0/data/v', value: 5 }], [], {
+      touches: touchesElement(0),
+    });
+    expect(stack.isMarked('redo')).toBe(true);
+    expect(stack.canRedo).toBe(true);
+    expect(stack.redo()).toBe(false);
+    expect(values(stack)).toEqual({ 'ns:a': 5, 'ns:c': 1 });
+    // A new local command replaces the marked redo step as it would any other.
+    stack.execute(commands.setElementData('ns:c', { v: 6 }));
+    expect([stack.canRedo, stack.isMarked(), stack.isMarked('redo')]).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    stack.reset(twoElements());
+    expect(stack.isMarked()).toBe(false);
+  });
+
+  it('makes the project dirty, and keeps dirty and saved true through undo and redo', () => {
+    const stack = new CommandStack(projectWithElement());
+    stack.applyRemote([{ op: 'add', path: '/settings/k', value: 1 }]);
+    expect(stack.isDirty).toBe(true);
+    stack.markSaved();
+    expect(stack.isDirty).toBe(false);
+    stack.execute(setX(2));
+    stack.markSaved();
+    stack.applyRemote([{ op: 'add', path: '/settings/m', value: 2 }]);
+    expect(stack.isDirty).toBe(true);
+    // No state in the history is the saved one any more, so none is clean.
+    stack.undo();
+    expect(stack.isDirty).toBe(true);
+    stack.redo();
+    expect(stack.isDirty).toBe(true);
+    stack.markSaved();
+    stack.undo();
+    expect(stack.isDirty).toBe(true);
+    stack.redo();
+    expect(stack.isDirty).toBe(false);
+  });
+
+  it('carries the patches, effects, label and author in a remote event', () => {
+    const stack = new CommandStack(projectWithElement());
+    const events: CommandEvent[] = [];
+    stack.subscribe((event) => events.push(event));
+    const patches: JsonPatchOperation[] = [
+      { op: 'replace', path: '/namespaces/0/elements/0/data/x', value: 4 },
+    ];
+    const effect: CommandEffect = { type: 'test.write', data: { file: 'a.png' } };
+    stack.applyRemote(patches, [effect], { label: 'Ruby block changed', author: 'Ben' });
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      type: 'remote',
+      label: 'Ruby block changed',
+      author: 'Ben',
+      patches,
+      effects: [effect],
+    });
+    expect(events[0]?.state).toBe(stack.state);
+    expect(Object.isFrozen(events[0]?.effects)).toBe(true);
+    // Effects alone are a change; nothing at all is not.
+    const state = stack.state;
+    stack.applyRemote([], [effect]);
+    expect(events).toHaveLength(2);
+    expect(events[1]).toMatchObject({ type: 'remote', patches: [], effects: [effect] });
+    expect('label' in (events[1] ?? {})).toBe(false);
+    expect(stack.state).toBe(state);
+    stack.markSaved();
+    stack.applyRemote([]);
+    expect(events).toHaveLength(2);
+    expect(stack.isDirty).toBe(false);
+  });
+
+  it('freezes the state a remote change makes', () => {
+    const stack = new CommandStack(twoElements());
+    stack.applyRemote([
+      { op: 'add', path: '/namespaces/0/elements/1', value: thingValue('ns:b', 3) },
+    ]);
+    const added = stack.state.namespaces[0]?.elements[1];
+    expect(added?.id).toBe('ns:b');
+    expect(Object.isFrozen(stack.state)).toBe(true);
+    expect(Object.isFrozen(added)).toBe(true);
+    expect(Object.isFrozen(added?.data)).toBe(true);
+  });
+
+  it('changes nothing when a patch does not apply or a given function throws', () => {
+    const stack = new CommandStack(twoElements());
+    stack.execute(commands.setElementData('ns:c', { v: 2 }));
+    stack.markSaved();
+    const events: CommandEvent[] = [];
+    stack.subscribe((event) => events.push(event));
+    const before = stack.state;
+    expect(() =>
+      stack.applyRemote([{ op: 'replace', path: '/namespaces/5/elements/0/data/v', value: 1 }]),
+    ).toThrow();
+    expect(() =>
+      stack.applyRemote([{ op: 'add', path: '/settings/k', value: 1 }], [], {
+        touches: () => false,
+        repath: () => {
+          throw new Error('cannot re-path');
+        },
+      }),
+    ).toThrow('cannot re-path');
+    expect(stack.state).toBe(before);
+    expect(events).toEqual([]);
+    expect([stack.isDirty, stack.isMarked()]).toEqual([false, false]);
+    expect(stack.undo()).toBe(true);
+    expect(values(stack)).toEqual({ 'ns:a': 1, 'ns:c': 1 });
   });
 });

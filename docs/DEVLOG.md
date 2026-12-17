@@ -24810,3 +24810,17 @@ Next
 **Next**
 - Run wave T0 (B1471, B1472), then fold the spike (B1473) before wave T1.
 - No question blocks the plan; item 69 and the nine questions are asked at the close. After the close: the release, then the polish batch.
+
+## 2026-12-17 — executor — B1472: CommandStack.applyRemote
+
+**What**
+- `packages/core/src/commands/command-stack.ts`: `applyRemote(patches, effects, { label, author, touches, repath })` applies a change made on another copy (JSON patches already addressed to this copy) with no undo step: undo and redo stay where they were, coalescing ends, every version in the history is renumbered so the state is dirty and no earlier state counts as saved, and a `remote` event carries the patches, frozen effects, label and author. `touches` is called for each stored step not yet marked, with its paths as they stood before the change, and marks those it returns true for; `repath` then rewrites the forward and inverse patches of each step left unmarked. `isMarked('undo' | 'redo')`; `undo` and `redo` of a marked step return `false` and change nothing. A patch that does not apply, or a given function that throws, changes nothing. An empty change (no patches, no effects) does nothing. `CommandEvent.type` gains `'remote'` and `author?`; `StoredStep` and `RemoteChangeOptions` exported from the index.
+- Nine new cases in `packages/core/test/command-stack.test.ts` (undo and redo unchanged, coalescing ended, re-pathed steps after a remote add and remove, marked undo and redo refused, dirty and saved, the event, frozen states, nothing changed on a throw); the existing cases unchanged. Core 492 of 492; typecheck and lint (with check-deps) green.
+- First paint 5,114,592 to 5,115,255 bytes (+663 of the 700 share), renderer 22,794,731 to 22,795,394, both from an empty `app/out`.
+
+**Decisions**
+- Marked steps are not re-pathed (they are never applied again) and marks last until `reset`; `touches` sees each step's own stored JSON patches.
+- Remote patches become Immer patches with string keys, which Immer's arrays accept, so no numeric guessing.
+
+**Next**
+- B1477 handles `remote` in the session's subscribers: `project-session.ts` `#onCommand` (with `#replayAssetWrites`, which treats any type but `undo` as forward) and `modpacks/upgrade.ts` `replayModpackRepins` (likewise; skips only `reset`).
