@@ -35,7 +35,7 @@ import type {
   JsonObject,
   StarterParameter,
 } from '@msm/plugin-api';
-import { element, packElement, rl } from '../content/bundle';
+import { element, PACK_NOTES_BOTH, packElement, rl } from '../content/bundle';
 import {
   NAME_MAX_LENGTH,
   NAME_PATTERN,
@@ -140,7 +140,7 @@ function bundleOf(context: BundleContext, worldName: string, design: FlowDesign)
       packElement(
         context.namespace,
         `${context.projectName}: the ${name.display} World Type`,
-        'The pack description shown in the resource pack and data pack lists. Both packs are exported from this one element.',
+        PACK_NOTES_BOTH,
       ),
       designElement(context.namespace, worldName, design),
     ],

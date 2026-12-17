@@ -5,7 +5,7 @@
  * the source of `fixtures/sample-worldgen/`.
  */
 import type { BundleContext, ContentBundle } from '@msm/plugin-api';
-import { concatBundles, packElement } from '../content/bundle';
+import { concatBundles, PACK_NOTES_BOTH, packElement } from '../content/bundle';
 import { customBiomeContent, customBiomeIds } from './custom-biome';
 import { jigsawStructureContent } from './jigsaw-structure';
 
@@ -17,7 +17,7 @@ export function worldgenPackBundle(context: BundleContext): ContentBundle {
         packElement(
           context.namespace,
           `${context.projectName}: the Amber Woods biome with jigsaw hamlets`,
-          'The pack description shown in the resource pack and data pack lists. Both packs are exported from this one element.',
+          PACK_NOTES_BOTH,
         ),
       ],
       assets: [],

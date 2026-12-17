@@ -1,0 +1,25 @@
+{
+  "data": {
+    "category": "misc",
+    "ingredients": [
+      "minecraft:wheat_seeds",
+      "minecraft:wheat_seeds"
+    ],
+    "result": {
+      "count": 2,
+      "id": "msm_examples:plant_fibre"
+    },
+    "type": "minecraft:crafting_shapeless"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:plant_fibre_from_wheat_seeds",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A shapeless recipe: two wheat seeds anywhere in the grid make two plant fibre.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

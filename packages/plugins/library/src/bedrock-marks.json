@@ -1,6 +1,9 @@
 {
   "mc-26.3": {
     "works": [
+      "example:example_bedrock_blocks",
+      "example:example_bedrock_creature",
+      "example:example_bedrock_structure",
       "example:example_flow_frost_blade",
       "example:example_flow_golden_pear",
       "example:example_loot_table",
@@ -32,10 +35,15 @@
       "example:redstone_twelve_and_no_more",
       "example:redstone_wire_strength",
       "example:redstone_xor_switch",
+      "starter:bedrock-blocks",
+      "starter:bedrock-creature",
+      "starter:bedrock-structure",
       "starter:custom-sword",
       "starter:food"
     ],
     "withChanges": [
+      "example:example_bedrock_crafting",
+      "example:example_bedrock_tools",
       "example:example_flow_clover_sheep",
       "example:example_flow_ember_bat",
       "example:example_flow_ember_totem",
@@ -66,6 +74,8 @@
       "example:redstone_item_sorter",
       "example:redstone_start_button",
       "example:redstone_tripwire_arrow_trap",
+      "starter:bedrock-crafting",
+      "starter:bedrock-tools",
       "starter:boss",
       "starter:consumable",
       "starter:farm-animal",
@@ -80,6 +90,9 @@
   },
   "mc-26.4": {
     "works": [
+      "example:example_bedrock_blocks",
+      "example:example_bedrock_creature",
+      "example:example_bedrock_structure",
       "example:example_flow_frost_blade",
       "example:example_flow_golden_pear",
       "example:example_loot_table",
@@ -111,10 +124,15 @@
       "example:redstone_twelve_and_no_more",
       "example:redstone_wire_strength",
       "example:redstone_xor_switch",
+      "starter:bedrock-blocks",
+      "starter:bedrock-creature",
+      "starter:bedrock-structure",
       "starter:custom-sword",
       "starter:food"
     ],
     "withChanges": [
+      "example:example_bedrock_crafting",
+      "example:example_bedrock_tools",
       "example:example_flow_clover_sheep",
       "example:example_flow_ember_bat",
       "example:example_flow_ember_totem",
@@ -145,6 +163,8 @@
       "example:redstone_item_sorter",
       "example:redstone_start_button",
       "example:redstone_tripwire_arrow_trap",
+      "starter:bedrock-crafting",
+      "starter:bedrock-tools",
       "starter:boss",
       "starter:consumable",
       "starter:farm-animal",

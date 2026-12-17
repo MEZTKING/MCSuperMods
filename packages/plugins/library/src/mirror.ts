@@ -25,6 +25,7 @@ import {
   scriptBehaviourExamples,
   worldExamples,
 } from './examples/index';
+import { bedrockExamples } from './starters/bedrock/index';
 import { libraryStarters } from './starters/index';
 
 /** One project folder of the `examples/` mirror. */
@@ -151,8 +152,8 @@ const single = (folder: string, example: ExampleProject): LibraryMirrorProject =
  * Every project folder of the `examples/` mirror, in a fixed order: the five group folders,
  * then the popular ideas, worlds, games (the game flows' examples, then the game types'
  * examples, which have their starters' ids), the Redstone showroom's contraptions (B905,
- * mirrored while the showroom is still unlisted, so each is checked as a project), flow examples
- * and mirrored starters.
+ * mirrored while the showroom is still unlisted, so each is checked as a project), flow examples,
+ * the examples of the starters made for Bedrock (B1440) and mirrored starters.
  *
  * @throws Error When a mirrored starter id names no starter.
  */
@@ -212,6 +213,10 @@ export function libraryMirror(): LibraryMirrorProject[] {
     ),
     ...flowExamples.map((example) =>
       single(`flows/${example.id.slice(FLOW_EXAMPLE_PREFIX.length)}`, example),
+    ),
+    // The examples of the starters made for Bedrock (B1440).
+    ...bedrockExamples.map((example) =>
+      single(`bedrock/${example.id.replace(/^example_bedrock_/, '')}`, example),
     ),
     ...MIRRORED_STARTER_IDS.map((id): LibraryMirrorProject => {
       const starter = libraryStarters.find((entry) => entry.id === id);

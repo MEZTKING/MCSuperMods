@@ -1,0 +1,29 @@
+{
+  "data": {
+    "category": "misc",
+    "key": {
+      "#": "msm_examples:jade",
+      "|": "minecraft:stick"
+    },
+    "pattern": [
+      "##",
+      " |",
+      " |"
+    ],
+    "result": {
+      "id": "msm_examples:jade_hoe"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:jade_hoe_from_jade",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Jade and sticks in the shape of the vanilla hoe make a jade hoe.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "data": {
+    "block.msm_examples.carved_slate": "Carved Slate",
+    "block.msm_examples.slate_bricks": "Slate Bricks",
+    "block.msm_examples.slate_pillar": "Slate Pillar",
+    "block.msm_examples.slate_tiles": "Slate Tiles"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:en_us",
+  "kind": "minecraft:lang",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The English names of the blocks; Bedrock gets the same names in its language file.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

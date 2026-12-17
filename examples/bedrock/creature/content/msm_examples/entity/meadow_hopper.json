@@ -1,0 +1,66 @@
+{
+  "data": {
+    "category": "creature",
+    "components": {
+      "msm:ai_goals": {
+        "goals": [
+          {
+            "type": "wander"
+          },
+          {
+            "type": "look_at_player"
+          },
+          {
+            "type": "look_around"
+          }
+        ]
+      },
+      "msm:animated_model": {
+        "animations": "msm_examples:meadow_hopper_animations",
+        "idle": "idle",
+        "model": "msm_examples:meadow_hopper_model",
+        "texture": "msm_examples:entity/meadow_hopper",
+        "walk": "walk"
+      },
+      "msm:health": {
+        "max": 8
+      },
+      "msm:movement": {
+        "speed": 0.3
+      }
+    },
+    "display_name": "Meadow Hopper",
+    "format": 1,
+    "loot_table": "msm_examples:meadow_hopper_drops",
+    "size": {
+      "height": 0.8,
+      "width": 0.8
+    },
+    "spawn": {
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:meadow",
+        "minecraft:sunflower_plains"
+      ],
+      "max_group": 4,
+      "min_group": 2,
+      "placement": "on_ground",
+      "rule": "mob",
+      "weight": 10
+    },
+    "spawn_egg": {
+      "texture": "msm_examples:item/meadow_hopper_spawn_egg"
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:meadow_hopper",
+  "kind": "msm:entity",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A creature with spawn rules. It spawns on the ground in plains, sunflower plains and meadows, named one by one because Bedrock is given biomes by name, not by tag; weight 10 makes it about as common as pigs, in groups of two to four. category creature puts it with the farm animals. It drops a feather or two (its loot table) and has a spawn egg.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

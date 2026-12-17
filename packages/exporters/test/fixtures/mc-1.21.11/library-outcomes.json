@@ -28,6 +28,11 @@
   "library content (mc-1.21.11) > example example_advancement loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_atlas loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_banner_pattern loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_bedrock_blocks loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_bedrock_crafting loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_bedrock_creature loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_bedrock_structure loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > example example_bedrock_tools loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_biome loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_block_definition loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > example example_block_state_provider loads, validates and exports with zero problems": [
@@ -463,6 +468,11 @@
     "a part left out in words"
   ],
   "library content (mc-1.21.11) > starter bed-wars loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter bedrock-blocks loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter bedrock-crafting loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter bedrock-creature loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter bedrock-structure loads, validates and exports with zero problems": [],
+  "library content (mc-1.21.11) > starter bedrock-tools loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter blank loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter boss loads, validates and exports with zero problems": [],
   "library content (mc-1.21.11) > starter build-battle loads, validates and exports with zero problems": [],

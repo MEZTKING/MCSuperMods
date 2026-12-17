@@ -11,6 +11,7 @@ import {
   element,
   KINDS,
   modIdFromNamespace,
+  PACK_NOTES,
   packElement,
   rl,
   texture,
@@ -115,11 +116,7 @@ export function foodBundle(context: BundleContext): ContentBundle {
   const food: Record<string, number | boolean> = { nutrition, saturation };
   if (always) food.can_always_eat = true;
   const elements = [
-    packElement(
-      namespace,
-      `${projectName}: ${name.lower}`,
-      'The pack description shown in the resource pack and data pack lists. The Fabric mod jar leaves pack.mcmeta out and puts the same assets and data inside the jar.',
-    ),
+    packElement(namespace, `${projectName}: ${name.lower}`, PACK_NOTES),
     element(
       rl(namespace, 'mod'),
       KINDS.mod,

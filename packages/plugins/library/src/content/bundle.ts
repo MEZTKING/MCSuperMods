@@ -314,6 +314,10 @@ export function packElement(namespace: string, description: string, notes?: stri
 export const PACK_NOTES =
   'The pack description shown in the resource pack and data pack lists. The Fabric mod jar leaves pack.mcmeta out and puts the same assets and data inside the jar.';
 
+/** The pack note of a starter whose one pack element exports both packs. */
+export const PACK_NOTES_BOTH =
+  'The pack description shown in the resource pack and data pack lists. Both packs are exported from this one element.';
+
 /**
  * The `msm:mod` element `<namespace>:mod` of a flow that adds items: the mod id from the
  * namespace, version 1.0.0, the project name, `description` and the usual note.

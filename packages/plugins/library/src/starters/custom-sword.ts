@@ -13,6 +13,7 @@ import {
   element,
   KINDS,
   modIdFromNamespace,
+  PACK_NOTES,
   packElement,
   rl,
   texture,
@@ -124,11 +125,7 @@ export function customSwordBundle(context: BundleContext): ContentBundle {
   const nameKey = `item.${namespace}.${sword.id}`;
   return {
     elements: [
-      packElement(
-        namespace,
-        `${projectName}: the ${sword.display}`,
-        'The pack description shown in the resource pack and data pack lists. The Fabric mod jar leaves pack.mcmeta out and puts the same assets and data inside the jar.',
-      ),
+      packElement(namespace, `${projectName}: the ${sword.display}`, PACK_NOTES),
       element(
         rl(namespace, 'mod'),
         KINDS.mod,

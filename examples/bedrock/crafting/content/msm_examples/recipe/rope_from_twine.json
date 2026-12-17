@@ -1,0 +1,30 @@
+{
+  "data": {
+    "category": "misc",
+    "key": {
+      "#": "msm_examples:twine",
+      "|": "minecraft:stick"
+    },
+    "pattern": [
+      "#",
+      "|",
+      "#"
+    ],
+    "result": {
+      "count": 2,
+      "id": "msm_examples:rope"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:rope_from_twine",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Twine, a stick and twine in a column make two rope.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

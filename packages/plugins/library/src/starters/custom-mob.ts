@@ -17,6 +17,7 @@ import {
   element,
   KINDS,
   modIdFromNamespace,
+  PACK_NOTES,
   packElement,
   rl,
   skinTexture,
@@ -229,11 +230,7 @@ export function customMobBundle(context: BundleContext): ContentBundle {
   const category = hostile ? 'monster' : 'creature';
   return {
     elements: [
-      packElement(
-        namespace,
-        `${projectName}: the ${mob.display}, an animated mob`,
-        'The pack description shown in the resource pack and data pack lists. The Fabric mod jar leaves pack.mcmeta out and puts the same assets and data inside the jar.',
-      ),
+      packElement(namespace, `${projectName}: the ${mob.display}, an animated mob`, PACK_NOTES),
       element(
         rl(namespace, 'mod'),
         KINDS.mod,

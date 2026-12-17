@@ -29,7 +29,14 @@ let SEARCH: PluginSearchData;
  * `docs/PLAN-game-studio.md`: "the library's search words for the four types"). B735 added them
  * and emptied this list; a later type listed before its words waits here.
  */
-const AWAITING_SEARCH_WORDS: readonly string[] = [];
+const AWAITING_SEARCH_WORDS: readonly string[] = [
+  // The starters made for Bedrock (B1440): their search words are brief B1443's.
+  'bedrock-blocks',
+  'bedrock-crafting',
+  'bedrock-creature',
+  'bedrock-structure',
+  'bedrock-tools',
+];
 
 const starters = new Map<string, ProjectStarter>(
   (plugin.contributes.projectStarters ?? []).map((starter) => [starter.id, starter]),

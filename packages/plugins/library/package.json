@@ -28,6 +28,11 @@
       "browser": "./src/art/blockloom/core-lazy.ts",
       "default": "./src/art/blockloom/core-eager.ts"
     },
+    "#bedrock-starters": {
+      "types": "./src/starters/bedrock/eager.ts",
+      "browser": "./src/starters/bedrock/lazy.ts",
+      "default": "./src/starters/bedrock/eager.ts"
+    },
     "#contraption-blocks": {
       "types": "./src/redstone/blocks-eager.ts",
       "browser": "./src/redstone/blocks-lazy.ts",

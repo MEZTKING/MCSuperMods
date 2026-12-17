@@ -14,6 +14,7 @@ import type { ExampleProject } from '@msm/plugin-api';
 import type { Rgb } from '../assets/png';
 import { COLOURS, element, KINDS, mobSkinTexture, rl } from '../content/bundle';
 import { mobSkinVariant, type SkinAnimal, spawnConditions } from '../content/mob-skins';
+import { GOAT_HORN_TAG_NOTES } from '../starters/goat-horn';
 import { drawnTexture } from '../starters/pattern-art';
 import { defineExample } from './define';
 
@@ -352,7 +353,7 @@ const otherExamples: readonly ExampleProject[] = [
             'minecraft:regular_goat_horns',
             KINDS.tagInstrument,
             { values: [id] },
-            "Adds the call to the vanilla tag goats pick from when they ram a tree or stone and drop a horn. The export merges it into vanilla's tag, so the eight vanilla calls stay.",
+            GOAT_HORN_TAG_NOTES,
           ),
         ],
         assets: [],

@@ -670,7 +670,7 @@ describe('project starters', () => {
 });
 
 describe('examples', () => {
-  it('has 129 per-kind examples, one per built-in kind, 59 behaviour examples, 7 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects', () => {
+  it('has 129 per-kind examples, one per built-in kind, 59 behaviour examples, 7 worlds, 8 games, 43 flow examples, 17 popular ideas and 11 starter projects and 5 made for Bedrock', () => {
     expect(kindExamples).toHaveLength(129);
     expect(kindExamples.map((example) => example.kind)).toEqual(KIND_IDS);
     expect(starterExamples.map((example) => example.id)).toEqual(
@@ -812,9 +812,10 @@ describe('examples', () => {
     // 270 with the story's per-kind example (B749); 271 with the main lobby's (B889); 272 with the
     // World designer flow's world (B924); 275 with the client batch's screen, workshop and
     // archers' camp (B1012); 276 with Crimson Isles, a world with its own Nether (B1042); 277 with
-    // the wolf sound variant's per-kind example (B1201); 278 with the dispense behaviour's (B1212).
+    // the wolf sound variant's per-kind example (B1201); 278 with the dispense behaviour's (B1212);
+    // 283 with the five examples of the starters made for Bedrock (B1440).
     expect(libraryExamples).toHaveLength(
-      278 +
+      283 +
         communityGamesSkyExamples.length +
         communityGamesRunExamples.length +
         communityGamesHiddenExamples.length +
@@ -1230,6 +1231,8 @@ describe('structure and worldgen content', () => {
       'sky-islands',
       'lucky-block',
       'arena-game',
+      // The Bedrock structure starter (B1440).
+      'bedrock-structure',
       ...WORLDGEN_KIND_IDS.map((kind) => {
         const example = kindExamples.find((entry) => entry.kind === kind);
         return example?.id;
@@ -1281,6 +1284,7 @@ describe('structure and worldgen content', () => {
       'starter_jigsaw_structure',
       'starter_worldgen_pack',
       'starter_scripted_ore',
+      'example_bedrock_structure',
     ]);
   });
 

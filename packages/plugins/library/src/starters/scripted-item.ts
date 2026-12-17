@@ -13,6 +13,7 @@ import {
   element,
   KINDS,
   modIdFromNamespace,
+  PACK_NOTES,
   packElement,
   rl,
   texture,
@@ -247,11 +248,7 @@ export function scriptedItemBundle(context: BundleContext): ContentBundle {
 
   return {
     elements: [
-      packElement(
-        namespace,
-        `${projectName}: the ${name.display}`,
-        'The pack description shown in the resource pack and data pack lists. The Fabric mod jar leaves pack.mcmeta out and puts the same assets and data inside the jar.',
-      ),
+      packElement(namespace, `${projectName}: the ${name.display}`, PACK_NOTES),
       element(
         rl(namespace, 'mod'),
         KINDS.mod,

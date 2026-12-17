@@ -1,0 +1,31 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 1.5,
+        "resistance": 6
+      }
+    },
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "textures": {
+      "end": "msm_examples:block/slate_pillar_top",
+      "side": "msm_examples:block/slate_pillar"
+    },
+    "type": "pillar"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:slate_pillar",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A slate pillar. Its type, pillar, turns it to the face it is placed against, as a log; on Bedrock it turns the same way. Hardness 1.5 as stone; any tool or a hand mines it, because Bedrock is not told about tools yet. \"loot\": \"self\" makes it drop itself.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

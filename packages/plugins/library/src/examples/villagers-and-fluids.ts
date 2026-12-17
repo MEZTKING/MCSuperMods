@@ -22,7 +22,7 @@ import { COLOURS, element, KINDS, rl } from '../content/bundle';
 import { hasFabric } from '../content/supports';
 import { lakeFeatureData } from '../starters/fluid';
 import { defineExample } from './define';
-import { presetMob } from './entities';
+import { BIPED_PRESET_ANIMATIONS, presetMob } from './entities';
 
 const PROFESSION_KIND = 'msm:villager_profession';
 const FLUID_KIND = 'msm:fluid';
@@ -331,7 +331,7 @@ export const villagerBehaviourExamples: readonly ExampleProject[] = [
           entity: `A trader mob. msm:trader opens the villager trading screen when a player uses it with an empty hand. "trade_sets" lists its levels: level 1 offers ${sets[0]}, and 10 trading experience ("xp_to_next") unlocks level 2, ${sets[1]}. "levels" true makes trading earn experience; "restock" twice_a_day refills the trades at the mob, with no workstation. "trade_sound" plays on each trade and "on_trade" fires ${sold} (self is the merchant, other the player), which rings a bell. It refuses to trade while a baby, fleeing or ridden, and keeps its offers when the world is saved. It has a spawn egg and never spawns on its own. ${JAR_ONLY}`,
           model:
             'The two-legged preset model: head, body, arms and legs over a 64x64 texture. Import your own Blockbench model to replace it.',
-          animations: 'The two-legged preset animations: idle, walk, sit, attack and shoot.',
+          animations: BIPED_PRESET_ANIMATIONS,
         },
       });
       const trades = wares.map(([word, item, count, emeralds, level]) =>

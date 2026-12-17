@@ -1,0 +1,20 @@
+{
+  "data": {
+    "ingredient": "msm_examples:slate_bricks",
+    "result": {
+      "id": "msm_examples:carved_slate"
+    },
+    "type": "minecraft:stonecutting"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:carved_slate_from_slate_bricks_stonecutting",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The stonecutter turns one slate bricks into one carved slate.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

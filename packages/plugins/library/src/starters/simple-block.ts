@@ -13,6 +13,7 @@ import {
   element,
   KINDS,
   modIdFromNamespace,
+  PACK_NOTES,
   packElement,
   rl,
   texture,
@@ -215,11 +216,7 @@ export function simpleBlockBundle(context: BundleContext): ContentBundle {
     ? `It mines quickly with ${tool.value === 'axe' ? 'an' : 'a'} ${tool.value}${needsTier ? ` and drops only when the ${tool.value} is ${tier} or better` : ''}.`
     : 'No tool mines it faster than a hand.';
   const elements = [
-    packElement(
-      namespace,
-      `${projectName}: ${name.lower}`,
-      'The pack description shown in the resource pack and data pack lists. The Fabric mod jar leaves pack.mcmeta out and puts the same assets and data inside the jar.',
-    ),
+    packElement(namespace, `${projectName}: ${name.lower}`, PACK_NOTES),
     element(
       rl(namespace, 'mod'),
       KINDS.mod,

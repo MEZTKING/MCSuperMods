@@ -14,6 +14,7 @@
  */
 import type { BundleContext, ContentBundle, ExampleProject, Json } from '@msm/plugin-api';
 import { KINDS } from '../content/bundle';
+import { bedrockExamples, bedrockStarters } from '../starters/bedrock/index';
 import { libraryStarters } from '../starters/index';
 import { defineExample } from './define';
 
@@ -835,4 +836,6 @@ export const FLOW_EXAMPLE_IDS: Readonly<Record<string, string>> = Object.freeze(
   'vehicle-tank': 'example_flow_desert_tank',
   'vehicle-plane': 'example_flow_sky_hopper',
   'vehicle-boat': 'example_flow_paddle_steamer',
+  // The starters made for Bedrock (B1440): each with its own example, in the same order.
+  ...Object.fromEntries(bedrockStarters.map((one, i) => [one.id, bedrockExamples[i]?.id])),
 });

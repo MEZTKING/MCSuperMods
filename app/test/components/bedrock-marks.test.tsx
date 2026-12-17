@@ -353,10 +353,10 @@ describe('the Creator in a mod made for Bedrock', () => {
 });
 
 describe('New project for Bedrock', () => {
-  it('lists the 12 starters that work on Bedrock first', () => {
+  it('lists the 17 starters that work on Bedrock first', () => {
     const options = libraryStarters.map((starter) => ({ id: starter.id }));
     const { works, rest } = bedrockFirst(options, target.id);
-    expect(works).toHaveLength(12);
+    expect(works).toHaveLength(17);
     expect(works.map((option) => option.id)).toContain('custom-sword');
     expect(works.length + rest.length).toBe(options.length);
     expect(bedrockFirst(options, 'mc-0.0').works).toEqual([]);

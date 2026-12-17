@@ -1,0 +1,25 @@
+{
+  "data": {
+    "category": "misc",
+    "ingredients": [
+      "minecraft:emerald",
+      "minecraft:lapis_lazuli"
+    ],
+    "result": {
+      "count": 2,
+      "id": "msm_examples:jade"
+    },
+    "type": "minecraft:crafting_shapeless"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:jade_from_emerald",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "An emerald and lapis lazuli anywhere in the crafting grid make two jade.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

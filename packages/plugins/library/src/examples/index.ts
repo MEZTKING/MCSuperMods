@@ -9,6 +9,7 @@
 import type { ExampleProject } from '@msm/plugin-api';
 import { KINDS } from '../content/bundle';
 import { REDSTONE_SHOWROOM_LISTED } from '../redstone/index';
+import { bedrockExamples } from '../starters/bedrock/index';
 import {
   combinedBundle,
   customBiomeBundle,
@@ -303,4 +304,5 @@ export const libraryExamples: readonly ExampleProject[] = Object.freeze([
   ...flowExamples,
   ...popularExamples,
   ...starterExamples,
+  ...bedrockExamples,
 ]);

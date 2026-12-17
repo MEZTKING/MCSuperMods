@@ -1,0 +1,23 @@
+{
+  "data": {
+    "category": "misc",
+    "cookingtime": 200,
+    "experience": 0.1,
+    "ingredient": "msm_examples:twine",
+    "result": {
+      "id": "minecraft:string"
+    },
+    "type": "minecraft:smelting"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:string_from_twine",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A furnace recipe: twine smelts into string in ten seconds (200 ticks) for a little experience. On Bedrock it goes with one change: Bedrock's furnaces use their own time and experience.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

@@ -100,3 +100,8 @@ adventure-map       content   yes     games     -
 arena-game          content   yes     games     -
 race                content   yes     games     -
 goals               content   yes     games     -
+bedrock-blocks      content   no      -         -
+bedrock-tools       content   no      -         -
+bedrock-creature    content   no      -         -
+bedrock-crafting    content   no      -         -
+bedrock-structure   content   no      -         -

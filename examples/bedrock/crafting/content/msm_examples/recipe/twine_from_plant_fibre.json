@@ -1,0 +1,26 @@
+{
+  "data": {
+    "category": "misc",
+    "key": {
+      "#": "msm_examples:plant_fibre"
+    },
+    "pattern": [
+      "###"
+    ],
+    "result": {
+      "id": "msm_examples:twine"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:twine_from_plant_fibre",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A shaped recipe: three plant fibre in a row make twine.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

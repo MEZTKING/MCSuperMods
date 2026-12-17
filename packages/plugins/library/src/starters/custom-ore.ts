@@ -27,6 +27,7 @@ import {
   element,
   KINDS,
   modIdFromNamespace,
+  PACK_NOTES,
   packElement,
   rl,
   texture,
@@ -236,11 +237,7 @@ export function customOreBundle(context: BundleContext): ContentBundle {
     makeBlock ? entries : [];
   return {
     elements: [
-      packElement(
-        namespace,
-        `${projectName}: ${contents}`,
-        'The pack description shown in the resource pack and data pack lists. The Fabric mod jar leaves pack.mcmeta out and puts the same assets and data inside the jar.',
-      ),
+      packElement(namespace, `${projectName}: ${contents}`, PACK_NOTES),
       element(
         rl(namespace, 'mod'),
         KINDS.mod,

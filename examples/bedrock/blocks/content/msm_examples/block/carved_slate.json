@@ -1,0 +1,31 @@
+{
+  "data": {
+    "components": {
+      "msm:breakable": {
+        "hardness": 1.5,
+        "resistance": 6
+      }
+    },
+    "format": 1,
+    "item": {
+      "creative_tab": "minecraft:building_blocks"
+    },
+    "loot": "self",
+    "textures": {
+      "all": "msm_examples:block/slate_bricks",
+      "front": "msm_examples:block/carved_slate"
+    },
+    "type": "horizontal"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:carved_slate",
+  "kind": "msm:block",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Carved slate. Its type, horizontal, turns its carved front towards the player who places it, as a furnace. Hardness 1.5 as stone; any tool or a hand mines it, because Bedrock is not told about tools yet. \"loot\": \"self\" makes it drop itself.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "data": {
+    "item.msm_examples.jade": "Jade",
+    "item.msm_examples.jade_axe": "Jade Axe",
+    "item.msm_examples.jade_hoe": "Jade Hoe",
+    "item.msm_examples.jade_pickaxe": "Jade Pickaxe",
+    "item.msm_examples.jade_shovel": "Jade Shovel",
+    "item.msm_examples.jade_sword": "Jade Sword"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:en_us",
+  "kind": "minecraft:lang",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "The English names of jade and the tools.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

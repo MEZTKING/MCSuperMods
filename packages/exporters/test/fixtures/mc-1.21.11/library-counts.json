@@ -1,17 +1,17 @@
 {
-  "cases": 814,
+  "cases": 824,
   "examples": {
-    "offered": 311,
-    "passing": 265
+    "offered": 316,
+    "passing": 270
   },
-  "passing": 684,
+  "passing": 694,
   "reasons": {
     "a part left out in words": 83,
     "refused in words: cannot come": 50,
     "refused in words: not in this version": 50
   },
   "starters": {
-    "offered": 93,
-    "passing": 81
+    "offered": 98,
+    "passing": 86
   }
 }

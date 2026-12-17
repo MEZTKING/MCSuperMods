@@ -230,6 +230,10 @@ const PICTURES: readonly {
   { id: 'picture_sapling', label: 'Sapling', pattern: 'sapling', leafy: true },
 ];
 
+/** What the leaf colour question says, shared with the Tree flow. */
+export const LEAF_TINT_WORDS =
+  'Own colours keep the leaf texture as drawn. Biome foliage tints a grey texture with the biome colour, as oak leaves are (shown in the game only, not in the app).';
+
 /** The largest picture side the flow accepts, in pixels. */
 export const PICTURE_MAX_SIZE = 256;
 
@@ -347,8 +351,7 @@ export const WOOD_SET_PARAMETERS: readonly StarterParameter[] = Object.freeze([
   {
     id: 'leaf_tint',
     label: 'Leaf colour in the world',
-    description:
-      'Own colours keep the leaf texture as drawn. Biome foliage tints a grey texture with the biome colour, as oak leaves are (shown in the game only, not in the app).',
+    description: LEAF_TINT_WORDS,
     group: 'Tree',
     type: 'choice',
     default: 'none',

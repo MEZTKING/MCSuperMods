@@ -45,6 +45,7 @@ import {
   element,
   KINDS,
   modIdFromNamespace,
+  PACK_NOTES,
   packElement,
   rangedPullFrames,
   rl,
@@ -700,11 +701,7 @@ export function gearSetBundle(context: BundleContext): ContentBundle {
       : `${name.lower} ${pieceWords.length === 1 ? pieceWords[0] : `${pieceWords.slice(0, -1).join(', ')} and ${pieceWords.at(-1)}`}`;
 
   add(
-    packElement(
-      namespace,
-      `${projectName}: ${name.lower} gear`,
-      'The pack description shown in the resource pack and data pack lists. The Fabric mod jar leaves pack.mcmeta out and puts the same assets and data inside the jar.',
-    ),
+    packElement(namespace, `${projectName}: ${name.lower} gear`, PACK_NOTES),
     element(
       rl(namespace, 'mod'),
       KINDS.mod,

@@ -21,6 +21,7 @@ import { ARMOUR_TRIM_PARAMETERS, armourTrimBundle } from './armour-trim';
 import { BACKPACK_PARAMETERS, backpackBundle } from './backpack';
 import { BANNER_PATTERN_PARAMETERS, bannerPatternBundle } from './banner-pattern';
 import { BED_PARAMETERS, bedBundle } from './bed';
+import { bedrockStarters } from './bedrock/index';
 import { BOSS_PARAMETERS, bossBundle } from './boss';
 import { CAKE_PARAMETERS, cakeBundle } from './cake';
 import { CAVE_PLANTS_PARAMETERS, cavePlantsBundle } from './cave-plants';
@@ -1547,4 +1548,6 @@ export const libraryStarters: readonly ProjectStarter[] = Object.freeze([
       creator: { group: 'games', blurb: 'A tab of goals in the advancements screen.' },
     },
   ),
+  // Made for Bedrock (ADR 0160 D2; B1440): their bundles load on the first build.
+  ...bedrockStarters,
 ]);

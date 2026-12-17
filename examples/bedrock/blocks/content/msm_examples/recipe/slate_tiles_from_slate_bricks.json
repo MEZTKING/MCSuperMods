@@ -1,0 +1,28 @@
+{
+  "data": {
+    "category": "misc",
+    "key": {
+      "#": "msm_examples:slate_bricks"
+    },
+    "pattern": [
+      "##",
+      "##"
+    ],
+    "result": {
+      "count": 4,
+      "id": "msm_examples:slate_tiles"
+    },
+    "type": "minecraft:crafting_shaped"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:slate_tiles_from_slate_bricks",
+  "kind": "minecraft:recipe",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Four slate bricks in a square make four slate tiles.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

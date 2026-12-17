@@ -10,7 +10,7 @@
  * the project's own features added, so the world cannot hit the "Feature order cycle" crash.
  */
 import type { BundleContext, ContentBundle, Json } from '@msm/plugin-api';
-import { element, KINDS, packElement, rl } from '../content/bundle';
+import { element, KINDS, PACK_NOTES_BOTH, packElement, rl } from '../content/bundle';
 
 /** A climate point: one value per parameter, depth and offset 0. */
 function point(
@@ -326,7 +326,7 @@ export function customBiomeBundle(context: BundleContext): ContentBundle {
       packElement(
         context.namespace,
         `${context.projectName}: the Amber Woods biome and World Type`,
-        'The pack description shown in the resource pack and data pack lists. Both packs are exported from this one element.',
+        PACK_NOTES_BOTH,
       ),
       ...content.elements,
     ],

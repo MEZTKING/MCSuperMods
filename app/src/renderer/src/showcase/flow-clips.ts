@@ -390,6 +390,18 @@ const CARDS: readonly FlowCard[] = [
   card('arena-game', 'example_game_four_kingdoms', null, look('leggings', '#fd9cba')),
   card('race', 'example_game_canyon_dash', null, look('boots', '#a03b1a')),
   card('goals', 'example_game_explorer', null, look('flag', '#4bbd6c')),
+  // The starters made for Bedrock (B1440): each shows its own example.
+  ...(
+    [
+      ['blocks', 'cobblestone', '#4a5a8a'],
+      ['tools', 'pickaxe', '#80e020'],
+      ['creature', 'spawn_egg', '#2080ff'],
+      ['crafting', 'ball', '#00a86b'],
+      ['structure', 'stripped_log', '#f07010'],
+    ] as const
+  ).map(([slug, recipe, colour]) =>
+    card(`bedrock-${slug}`, `example_bedrock_${slug}`, null, look(recipe, colour)),
+  ),
 ];
 
 /** The gallery cards' examples, clips and pictures, by starter or flow id. */

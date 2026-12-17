@@ -1,0 +1,18 @@
+{
+  "data": {
+    "creative_tab": "minecraft:ingredients",
+    "format": 1,
+    "model": "msm_examples:item/jade"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:jade",
+  "kind": "msm:item",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "Jade, the gem the tools are made of.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}

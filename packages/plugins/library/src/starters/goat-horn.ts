@@ -29,6 +29,10 @@ import {
   stringValue,
 } from '../content/parameters';
 
+/** The note of the goat horn tag element, shared with the goat horn example. */
+export const GOAT_HORN_TAG_NOTES =
+  "Adds the call to the vanilla tag goats pick from when they ram a tree or stone and drop a horn. The export merges it into vanilla's tag, so the eight vanilla calls stay.";
+
 /** The vanilla goat horn calls, by sound event. */
 const CALLS: readonly { value: string; label: string }[] = [
   { value: 'minecraft:item.goat_horn.sound.0', label: 'Ponder' },
@@ -203,7 +207,7 @@ export function goatHornBundle(context: BundleContext): ContentBundle {
         'minecraft:regular_goat_horns',
         KINDS.tagInstrument,
         { values: [id] },
-        "Adds the call to the vanilla tag goats pick from when they ram a tree or stone and drop a horn. The export merges it into vanilla's tag, so the eight vanilla calls stay.",
+        GOAT_HORN_TAG_NOTES,
       ),
     );
   }

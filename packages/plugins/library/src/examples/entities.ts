@@ -34,6 +34,10 @@ import { MOB_PRESETS, type MobPresetName, presetAnimationFields } from '../conte
 import { hasFabric } from '../content/supports';
 import { defineExample } from './define';
 
+/** The notes of the two-legged preset's animation set, shared by the mob examples on it. */
+export const BIPED_PRESET_ANIMATIONS =
+  'The two-legged preset animations: idle, walk, sit, attack and shoot.';
+
 type Shape = 'biped' | 'cube';
 
 interface MobInput {
@@ -748,7 +752,7 @@ export const entityBehaviourExamples: readonly ExampleProject[] = [
           entity:
             "A boss. msm:boss_bar shows its health in a red bar with 12 notches to every player within 64 blocks (range), darkens the sky and fogs the world; a boss never despawns. It has 300 health, cannot be knocked back (knockback_resistance 1), ignores fire and hits for 15 damage. It has no spawn field, so it never spawns on its own: summon it with its spawn egg or /summon. scale 2 draws the model twice as big, and its hitbox is twice the biped's.",
           model: 'The two-legged preset model, drawn twice as big.',
-          animations: 'The two-legged preset animations: idle, walk, sit, attack and shoot.',
+          animations: BIPED_PRESET_ANIMATIONS,
         },
       }),
   }),
@@ -1005,7 +1009,7 @@ export const entityBehaviourExamples: readonly ExampleProject[] = [
           entity:
             "A trader with a memory. msm:trader opens the villager trading screen with the wandering trader's common wares, then its rare ones as players trade. reputation keeps a value for each player: each trade adds 2 (up to 25), each poppy given to it (used on it) adds 10 (gift, up to 25) and each hit takes 25 away; the value changes every price for that player and fades a little each day. It is never shared with other mobs. demand true raises the price of a trade bought out after the next restock, as with villagers. work_site makes it walk to the nearest barrel within 16 blocks to restock, twice a day. The barter goal takes a gold ingot handed to it or dropped near it and drops a roll of vanilla's piglin bartering loot after six seconds. It does not spawn on its own: use its spawn egg.",
           model: 'The two-legged preset model.',
-          animations: 'The two-legged preset animations: idle, walk, sit, attack and shoot.',
+          animations: BIPED_PRESET_ANIMATIONS,
         },
       }),
   }),

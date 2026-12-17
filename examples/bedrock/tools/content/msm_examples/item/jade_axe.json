@@ -1,0 +1,32 @@
+{
+  "data": {
+    "components": {
+      "msm:tool": {
+        "tier": {
+          "attack_damage_bonus": 2.5,
+          "durability": 400,
+          "enchantment_value": 16,
+          "incorrect_blocks_for_drops": "#minecraft:incorrect_for_iron_tool",
+          "repair_items": "#msm_examples:repairs_jade_tools",
+          "speed": 7
+        },
+        "type": "axe"
+      }
+    },
+    "creative_tab": "minecraft:tools_and_utilities",
+    "format": 1,
+    "max_stack_size": 1,
+    "model": "msm_examples:item/jade_axe"
+  },
+  "formatVersion": 1,
+  "id": "msm_examples:jade_axe",
+  "kind": "msm:item",
+  "meta": {
+    "createdAt": "2026-11-04T00:00:00.000Z",
+    "notes": "A jade axe of the mod's own material: 400 uses, mining speed 7, 2.5 more damage than a hand's and enchantability 16; it mines for drops what an iron tool mines, and jade repairs it (the tag repairs_jade_tools). On Bedrock it goes with one change: its mining speed waits until MSM checks Bedrock's block tags.",
+    "tags": [
+      "example",
+      "made-for-bedrock"
+    ]
+  }
+}
