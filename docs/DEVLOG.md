@@ -25389,3 +25389,22 @@ Next
 
 **Next**
 - `app/test/components/together-holds.test.tsx` loads the Function editor's `@msm/sim` after teardown when run with the other together tests (five `EnvironmentTeardownError`s, tests still pass; alone it is clean): a unit-test follow-up outside this brief.
+
+## 2026-12-17 — orchestrator — B1507: close of the polish batch
+
+**What**
+- [ADR 0163](adr/0163-polish-batch.md) accepted with findings: "Close (B1507)" with what shipped by brief and commit (B1491 to B1506, FX13 `90851b34`, the orchestrator's `6e6450a8` and `cdfc0f2f`, and `8f3ecddd` before the batch), each decision D1 to D14 as built (the start's timings: packed first in all three rounds, the unpackings 41.5 to 49.3 ms median), counts (Fabric GameTests 974, 974 and 783 with client 18 each; NeoForge 974, 974 and 783 with none of its own left out; parity unchanged and NeoForge 1.21.11's first counted; the tests near their limits before and after; KQ6 630 to 334; e2e 195 of 195; search's first rates up), budgets as measured (first paint 5,123,417 to about 5,121,671; renderer about -525 KB and `app.asar` about -514 KB, B1491's -547,851 and -547,919 the most of it; main about +8.8 KB; the AI prompt +0), findings F1 to F22, ten vetoable defaults (the tenth B1501's Mob Studio sections as built) and the reserves; "From the plan" with the goal, what was checked, the exit criteria as they ended, D-a to D-e, the rules and notes. `docs/PLAN-polish.md` deleted.
+- e2e count confirmed on disk: 102 spec files; B1505 ran 100, since `playwright.config.ts`' `testIgnore` leaves out `readme-shots.spec.ts` and `ui-shots.spec.ts` unless `README_SHOTS` or `UI_SHOTS` is set.
+- ADR 0016 amended (the structured forms of Rename with references); ADRs 0143 and 0158 to 0162 a line each naming the findings closed or carried; ADR 0159 a dated line under its counts (NeoForge 974, 974 and 783; client 18), its history kept.
+- DESIGN: section 4 (the structured references), 7 (the template index's Bedrock count), 8 (ADR 0143's closed findings and `RovingList`), 10 (NeoForge's empty left-out list, the data map and run folders; 1.21.11's block layers and `ParityChecks`), 29 (the refusals, Play's route, the Java export's line, one lock rule) and 31 (a new guest's state, the shown name, `shared-mod`, the autosave's seam).
+- Counts the merges left stale: root `CLAUDE.md` (NeoForge GameTests 974, 974 and 783 with none of NeoForge's own left out; client GameTests 18 on each; a **Polish batch** sentence after **Working together**); `engine-mod/CLAUDE.md` (18 client GameTests, `BlockLayerPick`, `BlockLayers`, `ParityChecks`); `packages/core/CLAUDE.md` (`dotted.ts`, `@msm/core/dotted-references`); `app/CLAUDE.md` (`MSM_E2E_TOGETHER_AUTOSAVE_MS`, `RovingList`, `MSM_PACK`); `docs/CLAUDE.md` (status).
+- ROADMAP: "Polish batch" ticked with commits, the user's checks, follow-ups and questions; ADR 0148's reserves B1206 to B1208 marked taken; the follow-up lines of ADRs 0160, 0161 and 0162 ticked; a Milestone Log row. HANDOFF: a state line, "Next" item 0 (closed) and "Waiting on the user" item 70 (ten checks and eleven questions).
+
+**Decisions**
+- The version picker's list (`components/wizard/wizard-model.ts` `NOT_YET_THINGS`, which B1506 left for the close) is not a words change: it names one of ADR 0158 F9's eight gaps already ("Put a building in my world"), and each of the other seven needs a predicate over a fact with its test. Left as finding F11; `older-versions.md` names all eight.
+- B1500's refusal naming a path (F7) is recorded, not changed here: it is product code outside this docs brief, a one-line follow-up.
+- The 30 ms rule's reading (F2) and NeoForge 1.21.11's fluid route (F5) go to the user as questions 1 and 11 of item 70; both stay as built until answered (everything packed; the fluid drawn with Minecraft's water or lava pictures, the runtime's warning in the log).
+- Next version **1.5.44**: the polish batch.
+
+**Next**
+- Cut the release **1.5.44** once CI is green (F21: every commit `[skip ci]`; a docs-only head needs `workflow_dispatch`), then ask the user item 70. With this close the six plans of the user's "do all of them" (ADRs 0158 to 0163) are done; what remains is the user's checks and questions (items 36, 45, 65 to 70), the follow-ups in ROADMAP and the reserves, each on the user's or the main session's word.

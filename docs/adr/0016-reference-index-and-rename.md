@@ -33,3 +33,14 @@ Accepted (2026-11-04). Implemented in Phase 2, with these details settled during
 - Text references from function lines have the empty registry (`registry: ''`), because a token match in command text is not typed; `referencesTo(id)` without a registry includes them.
 - `collectReferences` reports `id` with any `#[id(path=...)]` prefix applied (`minecraft:entity/banner/creeper` for `creeper`) and adds `written`, the string as written, only when it differs.
 - The app offers Find usages, Go to definition and F2 rename with a reference count.
+
+## Amendment: the structured forms (ADR 0163, B1504, 2026-12-17)
+
+The schemas leave some ids untyped, so the index missed them (ADR 0161 F12: 630 of 1,940 namespace strings in the library). The index now also sees:
+
+- **A model's texture ids** (`/textures/<slot>`, registry `texture`).
+- **Dotted ids** inside language keys and other dotted strings (`block.ns.ruby`, `painting.ns.dawn.title`): `Reference.dotted` with the form's `range`, in keys and values, untyped like function lines (the empty registry), the longest known id at each part boundary, `minecraft` ids left out, function and script lines skipped (`packages/core/src/refs/dotted.ts` for the form and its rewrite; the finder `dotted-references.ts`, the subpath `@msm/core/dotted-references`).
+- **A mob's model, animation set, picture and event ids** in `msm:animated_model` and its variants (`geo_model`, `animation`, `texture`, `event`: each `events` key and every string naming one).
+
+The finders load with the schemas (the app's `session/structured-references.ts`, `SchemaContext.structuredReferences`), not in first paint. `renameElement` rewrites a dotted reference with the new id's dotted form in the same undo step (key order kept, a taken key refused as before), so a block's language keys and a mob's model and animation fields follow a rename; a dotted key reference is ordered by `key` first. Texture and event ids are seen (Find usages, Where it goes, the template check) but no rename names them, since a picture or an event is not a thing Rename renames. **Ids inside script text and SNBT are not changed** (reserve B1512): after a rename the app lists whatever still names the old id with no reference at that place, "Ids inside scripts and NBT text were not changed: <places>." (five places, then "and N more"). The library's missed count fell to 334 of 1,940; the index's rebuild on 300 elements grew 5 to 7 %. The first consequence above now reads: references are what the schema marks, plus these structured forms.
+
