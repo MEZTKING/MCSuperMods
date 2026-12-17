@@ -24581,3 +24581,16 @@ Next
 
 **Next**
 - B1456, B1457 and B1458 read these shapes; B1458's renderer share should count about 15 KB for this subpath.
+
+## 2026-12-17 — executor — FX12: games-path's race
+
+**What**
+- The cause (B1451's finding): Skyblock adds an endless game started at the world's start, and its per-second check starts the round within a second of Try it's mock first join, logging "Sky Survival: the round has started." after the join's "Ran … from function `<ns>:msm_games/world_setup/first_join`". The spec read the readout's `data-last-log`, which holds the join's line only until that check; a slower run read the round's line. The app is not racy: both lines are right and in order.
+- `app/e2e/games-path.spec.ts`: the check now waits for What happened (`tryit-log`) to hold one `tryit-log-line` naming the first-join function, which stays there whatever runs next.
+- Verified: a throwaway copy waiting 3 s before the old check failed with `data-last-log` "Sky Survival: the round has started."; the same wait before the new check passed. Then `pnpm --filter @msm/app build` and `games-path` under `xvfb-run -a` ten times in a row, 10 of 10 (21.2 to 28.3 s); `pnpm lint` green.
+
+**Decisions**
+- No timeout raised, no retry, no app change.
+
+**Next**
+- Other specs reading `data-last-log` after a games ground may race the same way; none was seen failing.

@@ -269,10 +269,15 @@ test('games: Skyblock from Make a game, Try it on Empty sky, an arena game and i
     `${at(cornerX + spawnX + 0.5)} ${at(cornerY + spawnY)} ${at(cornerZ + spawnZ + 0.5)}`,
     { timeout: 30_000 },
   );
-  await expect(state).toHaveAttribute(
-    'data-last-log',
-    new RegExp(`function ${ns}:msm_games/world_setup/first_join`),
-  );
+  // The first join ran the setup's function. Read What happened, not the readout's last line: the
+  // game's per-second check starts the endless round within a second of the join and says so
+  // after it ("Sky Survival: the round has started."), so the last line is the join's only briefly.
+  await expect(
+    window
+      .getByTestId('tryit-log')
+      .getByTestId('tryit-log-line')
+      .filter({ hasText: new RegExp(`function ${ns}:msm_games/world_setup/first_join\\b`) }),
+  ).toHaveCount(1);
   expect(Number(await state.getAttribute('data-blocks'))).toBeGreaterThan(20);
   await view.screenshot({ path: join(outputDir, 'games-path-skyblock.png') });
   await window.keyboard.press('F6');
