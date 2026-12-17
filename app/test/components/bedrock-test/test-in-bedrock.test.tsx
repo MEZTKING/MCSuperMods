@@ -3,7 +3,7 @@
  * Test in Bedrock's door (B1434; ADR 0160 D5): the toolbar in each edition and platform, the
  * door's presses through fake `bedrockDev` channels, Reload's words, Put it in a Bedrock world…
  * and Settings > Bedrock. A Java project's toolbar is unchanged: no door, Play shown, Export for
- * Bedrock… where it always was.
+ * Bedrock… where it always was; a Both project keeps Play with the door after it (FX11).
  */
 
 import type { Project } from '@msm/plugin-api';
@@ -22,6 +22,7 @@ import {
   bedrockDoorOf,
   TEST_IN_BEDROCK_WORDS,
 } from '../../../src/renderer/src/components/bedrock-test/test-in-bedrock-words';
+import { PlayControls } from '../../../src/renderer/src/components/play/PlayControls';
 import { Toolbar, type ToolbarProps } from '../../../src/renderer/src/components/Toolbar';
 import { connectPlay } from '../../../src/renderer/src/store/play-store';
 import type {
@@ -227,7 +228,7 @@ describe('the toolbar in each edition', () => {
     expect(entries.indexOf('export-bedrock')).toBeGreaterThan(0);
   });
 
-  it('a Bedrock or Both project: the door in Play’s place, the Export menu unchanged', async () => {
+  it('a Bedrock project: the door in Play’s place, the Export menu unchanged', async () => {
     connect();
     render(
       <Tooltip.Provider>
@@ -243,6 +244,52 @@ describe('the toolbar in each edition', () => {
     const entries = await exportEntries();
     expect(entries[0]).toBe('export-resource-zip');
     expect(entries.filter((id) => id === 'export-bedrock')).toHaveLength(1);
+  });
+
+  it('a Both project: Play stays, the door beside it after it (FX11)', async () => {
+    connect();
+    const before = (globalThis as { msm?: unknown }).msm;
+    (globalThis as { msm?: unknown }).msm = { bedrockDev: fakeDev(LINUX) };
+    try {
+      const session = fakeSession({ 'msm.edition': 'both' });
+      render(
+        <Tooltip.Provider>
+          <Toolbar
+            {...toolbarProps({
+              bedrockDoor: bedrockDoor({ kind: 'counting' }, session, vi.fn(), PlayControls),
+            })}
+          />
+        </Tooltip.Provider>,
+      );
+      const door = await screen.findByTestId('bedrock-door-export');
+      const play = screen.getByTestId('play-controls');
+      expect(play.compareDocumentPosition(door) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(screen.getAllByTestId('play-controls')).toHaveLength(1);
+    } finally {
+      (globalThis as { msm?: unknown }).msm = before;
+    }
+  });
+
+  it('a Bedrock project: the door alone in Play’s place, from the surfaces (FX11)', async () => {
+    connect();
+    const before = (globalThis as { msm?: unknown }).msm;
+    (globalThis as { msm?: unknown }).msm = { bedrockDev: fakeDev(LINUX) };
+    try {
+      const session = fakeSession({ 'msm.edition': 'bedrock' });
+      render(
+        <Tooltip.Provider>
+          <Toolbar
+            {...toolbarProps({
+              bedrockDoor: bedrockDoor({ kind: 'counting' }, session, vi.fn(), PlayControls),
+            })}
+          />
+        </Tooltip.Provider>,
+      );
+      expect(await screen.findByTestId('bedrock-door-export')).toBeTruthy();
+      expect(screen.queryByTestId('play-controls')).toBeNull();
+    } finally {
+      (globalThis as { msm?: unknown }).msm = before;
+    }
   });
 });
 

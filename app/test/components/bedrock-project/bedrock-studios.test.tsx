@@ -274,6 +274,71 @@ describe('Bedrock only', () => {
   });
 });
 
+describe('a thing removed with its Bedrock extras (FX11)', () => {
+  const id = (text: string) => text as ResourceLocation;
+  const ids = (project: Project | null) =>
+    (project?.namespaces.flatMap((namespace) => namespace.elements) ?? [])
+      .map((one) => `${one.kind} ${one.id}`)
+      .sort();
+
+  it('takes its extras in the same undo step, and one undo brings both back', async () => {
+    const { session } = newSession(createMemoryFileSystem());
+    expect(await session.newProject()).toEqual({ ok: true });
+    session.addElement({ id: id('demo:boar'), kind: 'msm:entity' });
+    session.addElement({ id: id('demo:ruby'), kind: 'msm:block' });
+    const writer = sessionWriter(session);
+    const merge = { 'minecraft:entity': { components: {} } };
+    writer.add(id('demo:boar_bedrock'), { file: 'entity', for: 'demo:boar', merge });
+    writer.add(id('demo:boar_bedrock_spawn_rules'), {
+      file: 'spawn_rules',
+      for: 'demo:boar',
+      merge,
+    });
+    // Another thing's extras stay.
+    writer.add(id('demo:ruby_bedrock'), { file: 'block', for: 'demo:ruby', merge });
+    const before = session.snapshot.project;
+    session.removeElement(id('demo:boar'));
+    expect(ids(session.snapshot.project).filter((one) => one.includes('boar'))).toEqual([]);
+    expect(ids(session.snapshot.project)).toContain('msm:bedrock_extras demo:ruby_bedrock');
+    expect(session.undo()).toBe(true);
+    expect(session.snapshot.project).toEqual(before);
+    expect(session.redo()).toBe(true);
+    expect(ids(session.snapshot.project).filter((one) => one.includes('boar'))).toEqual([]);
+  });
+
+  it('takes them though a Bedrock file of your own has that id (its own id space)', async () => {
+    const { session } = newSession(createMemoryFileSystem());
+    expect(await session.newProject()).toEqual({ ok: true });
+    session.addElement({ id: id('demo:ruby'), kind: 'msm:block' });
+    session.addElement({
+      id: id('demo:ruby'),
+      kind: 'msm:bedrock_file',
+      data: { pack: 'behaviour', path: 'trading/demo/ruby.json', text: '{}' },
+    });
+    sessionWriter(session).add(id('demo:ruby_bedrock'), {
+      file: 'block',
+      for: 'demo:ruby',
+      merge: {},
+    });
+    session.removeElement(id('demo:ruby'), { kind: 'msm:block' });
+    expect(ids(session.snapshot.project).filter((one) => one.includes('ruby'))).toEqual([
+      'msm:bedrock_file demo:ruby',
+    ]);
+  });
+
+  it('removes a thing without extras, and extras alone, as before', async () => {
+    const { session } = newSession(createMemoryFileSystem());
+    expect(await session.newProject()).toEqual({ ok: true });
+    session.addElement({ id: id('demo:ruby'), kind: 'msm:block' });
+    const writer = sessionWriter(session);
+    writer.add(id('demo:ruby_bedrock'), { file: 'block', for: 'demo:ruby', merge: {} });
+    session.removeElement(id('demo:ruby_bedrock'), { kind: 'msm:bedrock_extras' });
+    expect(ids(session.snapshot.project)).toContain('msm:block demo:ruby');
+    session.removeElement(id('demo:ruby'));
+    expect(ids(session.snapshot.project).filter((one) => one.includes('ruby'))).toEqual([]);
+  });
+});
+
 describe('the Bedrock file Studio', () => {
   const file = element('ruby:trades', 'msm:bedrock_file', {
     pack: 'behaviour',

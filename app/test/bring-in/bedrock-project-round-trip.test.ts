@@ -6,11 +6,10 @@
  * by the review (`bedrockReviewParts`), laid out as the new mod (`newModFiles`) and opened by
  * core's loader, then exported again from that project. The files made by elements come back as
  * Bedrock files of your own, byte for byte; the structure by the kept route; the record from the
- * manifests. Every file of the second export that is not the first's bytes is named below with
- * its reason: the report, a later MSM's `generated_with`, and three the assembler does not carry
- * yet, found here and pinned so a fix shows (G1 the lines naming a thing a file of your own
- * defines, G2 the pictures a list or mob look of your own names, G3 `tick.json`). MSM's own files
- * only: no listing of Minecraft's is given.
+ * manifests. The second export is the first's bytes but the report and a later MSM's
+ * `generated_with`: the three things B1439 found the assembler lost (G1 the lines naming a thing a
+ * file of your own defines, G2 the pictures a list or mob look of your own names, G3
+ * `tick.json`) come back since FX11. MSM's own files only: no listing of Minecraft's is given.
  */
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -260,59 +259,42 @@ describe('a Bedrock add-on brought into a Bedrock project and exported again (AD
     },
   );
 
-  it.each(TARGET_IDS)(
-    'exports the same bytes again but the named differences, on %s',
-    async (targetId) => {
-      const one = await trip(targetId);
-      const record = readRecord(one.settings[BEDROCK_EXPORT_RECORD_SETTING] as never);
-      // The version the add-on came with, as the user may set it under More options.
-      const again = await one.reexport(MSM_VERSION, { version: record?.version ?? [1, 0, 0] });
-      const name = one.project.name;
-      const paths = one.facts.paths;
-      // The pictures the first export copied from the project's assets.
-      const pictures = [...one.first.keys()].filter(
-        (path) =>
-          path.startsWith(`${name} resources/`) &&
-          path.endsWith('.png') &&
-          !path.endsWith(`/${paths.icon}`),
-      );
-      expect(pictures.length).toBeGreaterThan(10);
-      const languages = [...one.first.keys()].filter(
-        (path) =>
-          path.startsWith(`${name} resources/${paths.texts}/`) &&
-          path.endsWith(paths.extensions.lang),
-      );
-      expect(languages.length).toBeGreaterThan(0);
-      expect(differences(one.first, again)).toEqual(
-        [
-          // The report names the elements and files of each export: always its own.
-          'MSM Bedrock report.txt',
-          // Found by this brief, for the exporter (not carried yet, each named in the report):
-          // G3, `tick.json` is the add-on's own file, written only from a tag naming function
-          // elements, and a file of your own may not take its place.
-          `${name} behaviour/${paths.behaviour.tickList}`,
-          // G1, a line naming a block, item or mob is written only when that element goes, and
-          // the things are now Bedrock files of your own.
-          ...languages,
-          // G2, a picture is copied only when an element uses it, not when a list of your own
-          // or a mob look of your own names it.
-          ...pictures,
-        ].sort(),
-      );
-      // G1 in full: only the lines naming things are missing; the pack's own lines are equal.
-      for (const path of languages) {
-        const first = text(one.first.get(path)).split('\n');
-        const second = text(again.get(path)).split('\n');
-        expect(second.filter((line) => line !== '')).toEqual(
-          first.filter((line) => line.startsWith('pack.')),
-        );
-      }
-      // G2 and G3 in full: missing, not changed.
-      for (const path of [...pictures, `${name} behaviour/${paths.behaviour.tickList}`]) {
-        expect(again.has(path), path).toBe(false);
-      }
-    },
-  );
+  it.each(TARGET_IDS)('exports the same bytes again but the report, on %s', async (targetId) => {
+    const one = await trip(targetId);
+    const record = readRecord(one.settings[BEDROCK_EXPORT_RECORD_SETTING] as never);
+    // The version the add-on came with, as the user may set it under More options.
+    const again = await one.reexport(MSM_VERSION, { version: record?.version ?? [1, 0, 0] });
+    const name = one.project.name;
+    const paths = one.facts.paths;
+    // The report names the elements and files of each export: always its own.
+    expect(differences(one.first, again)).toEqual(['MSM Bedrock report.txt']);
+    // What the assembler once lost (FX11), each present and equal: G1 the lines naming the
+    // things the files of your own declare, G2 the pictures their lists and mob looks name,
+    // G3 `tick.json`.
+    const languages = [...one.first.keys()].filter(
+      (path) =>
+        path.startsWith(`${name} resources/${paths.texts}/`) &&
+        path.endsWith(paths.extensions.lang),
+    );
+    const pictures = [...one.first.keys()].filter(
+      (path) =>
+        path.startsWith(`${name} resources/`) &&
+        path.endsWith('.png') &&
+        !path.endsWith(`/${paths.icon}`),
+    );
+    expect(languages.length).toBeGreaterThan(0);
+    expect(pictures.length).toBeGreaterThan(10);
+    for (const path of [
+      ...languages,
+      ...pictures,
+      `${name} behaviour/${paths.behaviour.tickList}`,
+    ]) {
+      expect(same(again.get(path), one.first.get(path)), path).toBe(true);
+    }
+    for (const path of languages) {
+      expect(text(again.get(path)).split('\n').length).toBeGreaterThan(3);
+    }
+  });
 
   it.each(TARGET_IDS)(
     'changes only the manifests’ generated_with for a later MSM, and raises the patch by itself, on %s',

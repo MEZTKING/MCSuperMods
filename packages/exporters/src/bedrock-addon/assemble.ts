@@ -15,12 +15,14 @@
  * 4. The parts (`parts/`): structures, pictures, words and sounds, each given only what goes.
  * 5. `tick.json`'s list, then Bedrock's own things (ADR 0160 D4, B1433): each Bedrock extras
  *    element merged into its element's file (`extras.ts`), and each shared list given as a file
- *    of your own merged with the add-on's (`lists.ts`). A Bedrock file of your own is checked in
+ *    of your own merged with the add-on's (`lists.ts`; `tick.json` too, FX11). The things a
+ *    file of your own declares answer references and keep their words, and the pictures its
+ *    lists and mob looks name are copied (FX11). A Bedrock file of your own is checked in
  *    step 1 (`own-files.ts`) and written as written; a kept structure (`kept/bedrock/`) is
  *    written byte for byte.
  * 6. `blocks.json`, the manifests (D9, A7), the icons, the report and the layout (A7).
  *
- * Owner: B1303; Bedrock's own things B1433.
+ * Owner: B1303; Bedrock's own things B1433; the round trip FX11.
  */
 
 import type {
@@ -161,6 +163,19 @@ const isOwnKind = (kind: string): boolean =>
 
 const isObject = (value: Json | undefined): value is { [key: string]: Json } =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/** The identifiers a block, item or mob file declares (`minecraft:<kind>.description.identifier`). */
+function declaredIn(json: Json | undefined): string[] {
+  if (!isObject(json)) return [];
+  const ids: string[] = [];
+  for (const [key, value] of Object.entries(json)) {
+    if (key === 'format_version') continue;
+    const id = (value as { description?: { identifier?: unknown } } | null)?.description
+      ?.identifier;
+    if (typeof id === 'string') ids.push(id);
+  }
+  return ids;
+}
 
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -483,7 +498,14 @@ class Run {
     for (const element of this.candidates()) {
       // Extras write no file of their own; a file of your own was checked in step 1.
       if (element.ref.kind === BEDROCK_EXTRAS_KIND) continue;
-      const paths = new Set(element.lowering?.files.map((file) => `${file.pack}|${file.path}`));
+      // A shared list of your own is merged with the add-on's, so it meets only another of yours.
+      const paths = new Set(
+        element.lowering?.files.map((file) =>
+          this.ownLists.has(`${element.key}|${file.pack}|${file.path}`)
+            ? `own|${file.pack}|${file.path}`
+            : `${file.pack}|${file.path}`,
+        ),
+      );
       for (const path of paths) byPath.set(path, [...(byPath.get(path) ?? []), element]);
       if (element.ref.kind === BEDROCK_FILE_KIND) continue;
       const own = element.lowering?.files.find((file) => this.reserved(file));
@@ -528,15 +550,31 @@ class Run {
         if (entry.kind === 'sound') sounds.add(entry.event);
       }
       for (const file of element.lowering.files) {
-        if (!this.defines(file) || !('json' in file.contents)) continue;
-        const json = file.contents.json;
-        if (json === null || typeof json !== 'object' || Array.isArray(json)) continue;
+        if (
+          element.ref.kind === BEDROCK_FILE_KIND &&
+          file.pack === 'resources' &&
+          file.path === this.facts.paths.resources.soundDefinitions &&
+          'text' in file.contents
+        ) {
+          // The sound events a list of your own defines (FX11).
+          const list = parseBedrockJson(file.contents.text);
+          const events =
+            isObject(list) && isObject(list.sound_definitions) ? list.sound_definitions : list;
+          if (isObject(events)) {
+            for (const event of Object.keys(events))
+              if (event !== 'format_version') sounds.add(event);
+          }
+        }
+        if (!this.defines(file)) continue;
+        // A file of your own declares its thing as an element's file does (G1, FX11).
+        const json =
+          'json' in file.contents
+            ? file.contents.json
+            : 'text' in file.contents && element.ref.kind === BEDROCK_FILE_KIND
+              ? parseBedrockJson(file.contents.text)
+              : undefined;
         const folder = this.folderOf(file);
-        for (const [key, value] of Object.entries(json)) {
-          if (key === 'format_version') continue;
-          const id = (value as { description?: { identifier?: unknown } } | null)?.description
-            ?.identifier;
-          if (typeof id !== 'string') continue;
+        for (const id of declaredIn(json)) {
           if (folder === 'blocks') {
             blocks.add(id);
             items.add(id);
@@ -660,6 +698,26 @@ class Run {
     mode: 'plan' | 'build' = this.mode,
   ): BedrockPartContext {
     const going = this.candidates();
+    const declared = {
+      blocks: new Set<string>(),
+      items: new Set<string>(),
+      entities: new Set<string>(),
+    };
+    for (const element of going) {
+      if (element.ref.kind !== BEDROCK_FILE_KIND) continue;
+      for (const file of element.files) {
+        if (!this.defines(file)) continue;
+        const folder = this.folderOf(file);
+        const into =
+          folder === 'blocks'
+            ? declared.blocks
+            : folder === 'items'
+              ? declared.items
+              : declared.entities;
+        for (const id of declaredIn(parseBedrockJson(file.text ?? ''))) into.add(id);
+      }
+    }
+    const some = declared.blocks.size + declared.items.size + declared.entities.size > 0;
     return {
       mode,
       elements: going.map((element) => ({ element: element.ref, bedrockId: element.bedrockId })),
@@ -667,6 +725,15 @@ class Run {
       structures: going.flatMap((element) => element.structures),
       packLines: this.packLines(),
       resolve: this.resolve,
+      ...(some
+        ? {
+            declared: {
+              blocks: [...declared.blocks].sort(),
+              items: [...declared.items].sort(),
+              entities: [...declared.entities].sort(),
+            },
+          }
+        : {}),
     };
   }
 
@@ -972,8 +1039,9 @@ class Run {
     for (const element of this.candidates()) {
       element.files = element.files.filter((file) => {
         if (!this.ownLists.has(`${element.key}|${file.pack}|${file.path}`)) return true;
-        const list = this.partFiles.find((one) => one.pack === file.pack && one.path === file.path);
         const own = parseBedrockJson(file.text ?? '');
+        if (file.pack === 'behaviour') return !this.tickOfYourOwn(element, own);
+        const list = this.partFiles.find((one) => one.pack === file.pack && one.path === file.path);
         if (list?.bytes === undefined || own === undefined) return true;
         const merged = mergeSharedList(
           JSON.parse(decoder.decode(list.bytes)) as Json,
@@ -1002,6 +1070,26 @@ class Run {
         return false;
       });
     }
+  }
+
+  /**
+   * Step 5b for `tick.json` (G3, FX11): a tick list of your own runs its functions beside the
+   * add-on's. With no tick list of the add-on's it is written as written; otherwise its values
+   * the add-on's list lacks are added to it, the add-on's first. True when it was merged (the
+   * file of your own then writes nothing itself).
+   */
+  tickOfYourOwn(element: Working, own: Json | undefined): boolean {
+    const tick = this.facts.paths.behaviour.tickList;
+    const holder = this.candidates()
+      .filter((other) => other !== element && !isOwnKind(other.ref.kind))
+      .flatMap((other) => other.files)
+      .find((one) => one.pack === 'behaviour' && one.path === tick && isObject(one.json));
+    if (holder === undefined || !isObject(own)) return false;
+    const json = holder.json as { [key: string]: Json };
+    const values = Array.isArray(json.values) ? json.values : [];
+    const merged = mergeSharedList(values, Array.isArray(own.values) ? own.values : []);
+    holder.json = { ...json, values: merged.json };
+    return true;
   }
 
   /** Steps 3 and 4 until nothing more is left out. */

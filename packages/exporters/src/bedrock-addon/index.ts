@@ -78,6 +78,7 @@ export { packManifest } from './manifest';
 export {
   BEDROCK_FILE_KIND,
   checkOwnFile,
+  isSharedList,
   type KeptBedrockFile,
   keptBedrockFiles,
   OWN_FILE_MAX_BYTES,
@@ -199,6 +200,12 @@ export interface BedrockPartContext {
   packLines: readonly Extract<BedrockSharedEntry, { kind: 'language' }>[];
   /** Resolves a reference as the assembler does. */
   resolve: BedrockResolve;
+  /**
+   * The identifiers declared by the project's own Bedrock files that go (its blocks, items and
+   * mobs written as files of your own, ADR 0160 D4), so the words part writes the lines naming
+   * them as it does an element's (FX11).
+   */
+  declared?: { blocks: readonly string[]; items: readonly string[]; entities: readonly string[] };
 }
 
 /** Where a file of the add-on comes from (for B1314's check: nothing not the project's or MSM's). @experimental */

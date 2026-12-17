@@ -9,10 +9,11 @@
  * folder not taken yet (`scripts`, until Bedrock's Script API has its own brief), within a size
  * cap; a `.json` file is JSON Bedrock reads (comments allowed) and every identifier it declares
  * keeps the facts' rule outside the reserved namespaces. A file at one of the shared lists' paths
- * (`textures/terrain_texture.json` and the like) is merged with the list the assembler writes
- * (`lists.ts`). Each refusal is said with the field it comes from (`at`).
+ * (`textures/terrain_texture.json` and the like, and `functions/tick.json`, FX11) is merged with
+ * the list the assembler writes (`lists.ts`). Each refusal is said with the field it comes from
+ * (`at`).
  *
- * Owner: B1433.
+ * Owner: B1433; `tick.json` as a shared list FX11.
  */
 
 import type {
@@ -91,6 +92,18 @@ export function sharedListPaths(facts: BedrockAddonFacts): readonly string[] {
     r.soundDefinitions,
     r.soundsList,
   ];
+}
+
+/**
+ * Whether a file of your own at this place is one of the add-on's shared lists, merged with the
+ * list the add-on writes rather than taking its place: the resource pack's picture and sound
+ * lists, and the behaviour pack's `tick.json`, whose functions run beside the add-on's (FX11).
+ * @experimental
+ */
+export function isSharedList(facts: BedrockAddonFacts, pack: BedrockPack, path: string): boolean {
+  return pack === 'resources'
+    ? sharedListPaths(facts).includes(path)
+    : path === facts.paths.behaviour.tickList;
 }
 
 /** Whether `path` is `entry` or, for an entry ending in `/`, under it. */
@@ -243,7 +256,8 @@ export function checkOwnFile(
       at: '/path',
     });
   }
-  if (written(facts, pack).some((entry) => under(path, entry))) {
+  const list = isSharedList(facts, pack, path);
+  if (!list && written(facts, pack).some((entry) => under(path, entry))) {
     return refuse({
       reason: 'identifier-clash',
       words: 'MCSuperMods writes this file itself, so a file of your own cannot take its place.',
@@ -257,7 +271,6 @@ export function checkOwnFile(
       at: '/path',
     });
   }
-  const list = pack === 'resources' && sharedListPaths(facts).includes(path);
   if (!list) {
     const rule = folderRule(facts, pack, path);
     const packWords = pack === 'behaviour' ? 'behaviour pack' : 'resource pack';

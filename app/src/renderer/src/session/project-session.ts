@@ -1087,6 +1087,24 @@ function kindOption(kind: string | undefined): { kind?: string } {
   return kind === undefined ? {} : { kind };
 }
 
+/**
+ * After a thing is removed, its Bedrock extras (`msm:bedrock_extras` naming its id in `for`, ADR
+ * 0160 D4) go too when no other thing has that id (ids are unique within an id space, ADR 0156),
+ * in the same undo step (FX11). Read by kind: the Bedrock plugin is not loaded for it.
+ */
+function removeExtrasOf(draft: Parameters<ProjectCommand['apply']>[0], id: string): void {
+  // Bedrock's own kinds (`msm:bedrock_extras`, `msm:bedrock_file`) are no thing extras add to.
+  const left = (one: { id: string; kind: string }) =>
+    one.id === id && !one.kind.startsWith('msm:bedrock_');
+  if (draft.namespaces.some((namespace) => namespace.elements.some(left))) return;
+  for (const namespace of draft.namespaces) {
+    namespace.elements = namespace.elements.filter(
+      (one) =>
+        one.kind !== 'msm:bedrock_extras' || (one.data as { for?: unknown } | null)?.for !== id,
+    );
+  }
+}
+
 /** The element data commands' options from the session's: a coalescing key and a kind. */
 function editOptions(options: { coalesce?: string; kind?: string }): {
   coalesce?: string;
@@ -2890,10 +2908,18 @@ export class ProjectSession {
 
   /**
    * Removes an element. `options.kind` names it when another element shares the id (ADR 0156
-   * D4); without it, a shared id throws `AmbiguousElementError` and nothing changes.
+   * D4); without it, a shared id throws `AmbiguousElementError` and nothing changes. A thing's
+   * Bedrock extras are removed with it in the same undo step when nothing else has its id.
    */
   removeElement(id: ResourceLocation, options: { kind?: string } = {}): void {
-    this.#requireStack().execute(commands.removeElement(id, kindOption(options.kind)));
+    const remove = commands.removeElement(id, kindOption(options.kind));
+    this.#requireStack().execute({
+      ...remove,
+      apply(draft) {
+        remove.apply(draft);
+        removeExtrasOf(draft, id);
+      },
+    });
   }
 
   /** Replaces an element's data (`options.kind` as {@link removeElement}'s). */

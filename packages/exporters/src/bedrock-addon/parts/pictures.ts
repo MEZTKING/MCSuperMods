@@ -13,13 +13,17 @@
  * - every picture a client entity of an element that goes names by path (a mob's picture,
  *   `textures/entity/<ns>/<path without entity/>`, B1308), copied to that path: a client entity
  *   names its pictures by path, not by a list's short name, so no entry asks for it;
+ * - every picture a Bedrock file of your own names (a texture or flipbook list of your own, a mob
+ *   look of your own), at the path it names, from the project picture Bring in placed for it
+ *   (`assets/<ns>/textures/<block|item|entity>/<path>.png`, FX11); a name with no such picture
+ *   is Bedrock's own and is left to the game;
  * - a flipbook for every block picture with Java's `animation` in the `.mcmeta` beside it, and
  *   for every `flipbook` entry (`flipbook.ts`); an item picture that moves on Java shows its first
  *   frame, named.
  *
  * Two pictures with one short name in one list are both named, and the first by path is kept.
  *
- * Owner: B1304.
+ * Owner: B1304; pictures your own files name FX11.
  */
 
 import type { BedrockLeftOut, BedrockLeftOutReason, Json } from '@msm/plugin-api';
@@ -36,6 +40,7 @@ import type {
   BedrockPartResult,
 } from '../index';
 import { jsonBytes } from '../lists';
+import { BEDROCK_FILE_KIND, parseBedrockJson } from '../own-files';
 
 type List = 'terrain' | 'item';
 
@@ -71,6 +76,53 @@ function pictureRefs(value: Json, out: string[]): void {
   else if (value !== null && typeof value === 'object') {
     for (const item of Object.values(value)) pictureRefs(item, out);
   }
+}
+
+/** Every path a list's `textures` value names: a string, a list, or objects with `path` or `variations`. */
+function listedPaths(value: Json | undefined, out: string[], depth = 0): void {
+  if (depth > 4 || value === undefined || value === null) return;
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) for (const item of value) listedPaths(item, out, depth + 1);
+  else if (typeof value === 'object') {
+    listedPaths(value.path, out, depth + 1);
+    listedPaths(value.variations, out, depth + 1);
+  }
+}
+
+/**
+ * The picture paths a Bedrock file of your own names (FX11): the short names' pictures of a
+ * texture list of your own, a flipbook list's pictures and a mob look's pictures.
+ */
+function ownPictures(
+  path: string,
+  json: Json | undefined,
+  facts: BedrockAddonInput['facts'],
+): string[] {
+  const r = facts.paths.resources;
+  const out: string[] = [];
+  if (json === null || typeof json !== 'object') return out;
+  if (path === r.terrainTextureList || path === r.itemTextureList) {
+    const data = Array.isArray(json) ? undefined : json[facts.textures.listFields.data];
+    if (data !== null && typeof data === 'object' && !Array.isArray(data)) {
+      for (const value of Object.values(data)) {
+        const entry = value !== null && typeof value === 'object' && !Array.isArray(value);
+        listedPaths(entry ? value.textures : value, out);
+      }
+    }
+  } else if (path === r.flipbookList && Array.isArray(json)) {
+    for (const item of json) {
+      if (item === null || typeof item !== 'object' || Array.isArray(item)) continue;
+      listedPaths(item[facts.textures.flipbook.texture], out);
+    }
+  } else if (path.startsWith(`${r.clientEntities}/`) && !Array.isArray(json)) {
+    const body = json['minecraft:client_entity'];
+    const textures = (body as { description?: { textures?: Json } } | undefined)?.description
+      ?.textures;
+    if (textures !== null && typeof textures === 'object' && !Array.isArray(textures)) {
+      listedPaths(Object.values(textures), out);
+    }
+  }
+  return out;
 }
 
 /** The first frame of an animated picture's sheet (frames as tall as the picture is wide). */
@@ -134,9 +186,17 @@ export function buildPictures(
     (item) => item.lowering !== undefined && going.has(keyOf(item.element)),
   );
   const clientEntities: { element: BedrockElementRef; path: string }[] = [];
+  const named = new Set<string>();
   for (const item of lowerings) {
     const element = { id: item.element.id, kind: item.element.kind };
     for (const file of item.lowering?.files ?? []) {
+      if (item.element.kind === BEDROCK_FILE_KIND && 'text' in file.contents) {
+        if (file.pack !== 'resources') continue;
+        for (const path of ownPictures(file.path, parseBedrockJson(file.contents.text), facts)) {
+          named.add(path);
+        }
+        continue;
+      }
       if (!('json' in file.contents)) continue;
       const json = file.contents.json;
       if (file.pack === 'behaviour') {
@@ -226,6 +286,44 @@ export function buildPictures(
     }
   }
 
+  // The pictures your own lists and mob looks name (FX11): each at the path named, from the
+  // project picture Bring in placed for it (ADR 0151 R4). A name with no such picture is one of
+  // Bedrock's own, which the game has, so nothing is said.
+  const reserved = facts.identifiers.reserved;
+  const javaFolders = facts.reading?.pictureFolders ?? {
+    blockTextures: 'block',
+    itemTextures: 'item',
+    entityTextures: 'entity',
+  };
+  const byRest = new Map<string, string[]>();
+  for (const path of assets.keys()) {
+    const match = /^assets\/([^/]+)\/textures\/(.+)\.png$/.exec(path);
+    if (match === null || reserved.includes(match[1] ?? '')) continue;
+    byRest.set(match[2] ?? '', [...(byRest.get(match[2] ?? '') ?? []), path]);
+  }
+  const ownNamed: { path: string; java: string }[] = [];
+  for (const name of [...named].sort(comparePaths)) {
+    const path = name.replace(/\.(png|tga)$/, '');
+    const folder = (['blockTextures', 'itemTextures', 'entityTextures'] as const).find((one) =>
+      path.startsWith(`${folders[one]}/`),
+    );
+    if (folder === undefined) continue;
+    const rest = path.slice(folders[folder].length + 1);
+    const java = javaFolders[folder];
+    const slash = rest.indexOf('/');
+    const ns = slash > 0 ? rest.slice(0, slash) : '';
+    const inside = rest.slice(slash + 1);
+    const candidates =
+      slash > 0 && !reserved.includes(ns)
+        ? [`assets/${ns}/textures/${java}/${inside}.png`, `assets/${ns}/textures/${inside}.png`]
+        : [];
+    const any = byRest.get(`${java}/${rest}`) ?? [];
+    const found =
+      candidates.find((candidate) => assets.has(candidate)) ??
+      (any.length === 1 ? any[0] : undefined);
+    if (found !== undefined) ownNamed.push({ path, java: found });
+  }
+
   // The texture lists.
   const lists: Record<List, Map<string, { java: string; path: string }>> = {
     terrain: new Map(),
@@ -288,6 +386,13 @@ export function buildPictures(
       continue;
     }
     list.set(use.name, { java: use.java, path });
+  }
+
+  for (const { path, java } of ownNamed) {
+    const owner = taken.get(path);
+    if (owner !== undefined && owner !== java) continue;
+    taken.set(path, java);
+    write(path, assets.get(java), java);
   }
 
   // Item pictures that move on Java stand still; block pictures that move become flipbooks.

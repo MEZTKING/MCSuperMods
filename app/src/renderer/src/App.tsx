@@ -180,6 +180,7 @@ import {
 import { NewElementDialog, NewNamespaceDialog } from './components/NewElementDialog';
 import { modFolder, modNameError, NewModDialog } from './components/NewModDialog';
 import { PluginExportDialog } from './components/PluginExportDialog';
+import { PlayControls } from './components/play/PlayControls';
 import { PublishToModrinthDialog } from './components/publish/open';
 import { RenameElementDialog, type SharedNameLines } from './components/RenameElementDialog';
 import { RightDock } from './components/RightDock';
@@ -5570,6 +5571,7 @@ export function App({
                       bedrock.state,
                       session,
                       exportForBedrock,
+                      PlayControls,
                     )}
                     onTestInMinecraft={testInMinecraft}
                     onInstall={installResource}

@@ -8,9 +8,10 @@
  * `texts/languages.json`, a plain array of the codes. As on Java, a language without a line
  * shows the English one: a key missing from a language's file takes its `en_US` words. A line
  * naming a block, an item, a mob or a spawn egg in the facts' key forms is written only when that
- * thing goes (a left-out thing is already named).
+ * thing goes (a left-out thing is already named), or when a Bedrock file of your own that goes
+ * declares it (FX11).
  *
- * Owner: B1304.
+ * Owner: B1304; files of your own FX11.
  */
 
 import type { BedrockPack, BedrockSharedEntry } from '@msm/plugin-api';
@@ -23,6 +24,9 @@ import type {
 import { jsonBytes, type LangLine, langText, languagesJson, textBytes } from '../lists';
 
 type Line = Extract<BedrockSharedEntry, { kind: 'language' }>;
+
+/** The ending of a Java spawn egg's path after its mob's (`<mob>_spawn_egg`). */
+const SPAWN_EGG = '_spawn_egg';
 
 /** A key form's pattern, `<identifier>` taking any identifier. */
 function formPattern(form: string): RegExp {
@@ -40,6 +44,15 @@ export function buildWords(
   const paths = facts.paths;
   const keys = facts.languages.keys;
   const going = new Set(context.elements.map((item) => item.bedrockId));
+  // A thing written as a Bedrock file of your own keeps its name's lines too (FX11).
+  const declared = context.declared;
+  for (const id of [
+    ...(declared?.blocks ?? []),
+    ...(declared?.items ?? []),
+    ...(declared?.entities ?? []),
+  ]) {
+    going.add(id);
+  }
   // The spawn egg first: its form is also an item key.
   const forms = [keys.spawnEgg, keys.block, keys.item, keys.entity].map(formPattern);
   const shown = (line: Line): boolean => {
@@ -49,9 +62,21 @@ export function buildWords(
     }
     return true;
   };
+  // A Java spawn egg's line (`item.<ns>.<mob>_spawn_egg`) reaches the words as an item's when its
+  // mob is a file of your own, which the language file's lowering cannot see: it names the egg of
+  // that mob, as it would for a mob element (FX11).
+  const item = formPattern(keys.item);
+  const ownEgg = (line: Line): Line => {
+    const id = item.exec(line.key)?.[1] ?? '';
+    const mob = id.endsWith(SPAWN_EGG) ? id.slice(0, -SPAWN_EGG.length) : '';
+    if (mob === '' || going.has(id) || !(declared?.entities ?? []).includes(mob)) return line;
+    return { ...line, key: keys.spawnEgg.replace('<identifier>', mob) };
+  };
   const lines: Line[] = [...context.packLines];
   for (const { entry } of context.entries) {
-    if (entry.kind === 'language' && shown(entry)) lines.push(entry);
+    if (entry.kind !== 'language') continue;
+    const line = ownEgg(entry);
+    if (shown(line)) lines.push(line);
   }
   const english = facts.languages.fromJava.en_us;
   const files: BedrockPartFile[] = [];

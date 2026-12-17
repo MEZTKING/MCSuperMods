@@ -2,11 +2,13 @@
  * Bedrock's own things in the assembler (ADR 0160 D4 as found, B1433): Bedrock extras merged
  * into their element's file with their components checked, Bedrock files of your own checked and
  * written as written (every refused path), the shared lists merged with the add-on's (a clash a
- * warning, the add-on's entry kept), and a kept structure written byte for byte. The card's plan
+ * warning, the add-on's entry kept), and a kept structure written byte for byte. The things a
+ * file of your own declares answer references and keep their words, and the pictures its lists
+ * name are copied (FX11). The card's plan
  * and the files say the same; a project without them is untouched (the goldens).
  */
 
-import type { BedrockLowering, Json } from '@msm/plugin-api';
+import { type BedrockLowering, bedrockRef, type Json } from '@msm/plugin-api';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { build, plan } from '../../src/bedrock-addon/assemble';
 import { mergeSharedList } from '../../src/bedrock-addon/lists';
@@ -21,6 +23,7 @@ import {
   inputOf,
   loadAddons,
   picture,
+  recipeLowering,
   type TargetAddon,
   targetAddon,
 } from './helpers';
@@ -217,7 +220,6 @@ describe('Bedrock files of your own', () => {
     ['behaviour', 'manifest.json', '{}', 'identifier-clash', '/path'],
     ['behaviour', 'pack_icon.png', '', 'identifier-clash', '/path'],
     ['behaviour', 'texts/en_US.lang', 'a=b', 'identifier-clash', '/path'],
-    ['behaviour', 'functions/tick.json', '{}', 'identifier-clash', '/path'],
     ['behaviour', 'scripts/main.js', '', 'not-yet', '/path'],
     ['behaviour', 'nowhere/a.json', '{}', 'not-checked', '/path'],
     ['behaviour', 'trading/a.txt', '', 'not-checked', '/path'],
@@ -290,6 +292,148 @@ describe('Bedrock files of your own', () => {
     ]) {
       expect(ok('resources', path), path).toEqual({ ok: true, list: true });
     }
+    // The tick list is merged with the add-on's, never in its place (FX11).
+    expect(ok('behaviour', addon.facts.paths.behaviour.tickList)).toEqual({ ok: true, list: true });
+  });
+
+  it('answer references to the things they declare and keep the lines naming them (FX11, G1)', async () => {
+    const addon = await targetAddon('plain');
+    const facts = addon.facts;
+    const keys = facts.languages.keys;
+    const key = (form: string, id: string): string => form.replace('<identifier>', id);
+    const file = (kind: string, id: string): string =>
+      JSON.stringify({ [`minecraft:${kind}`]: { description: { identifier: id } } });
+    const line = (lineKey: string, text: string) => ({
+      kind: 'language' as const,
+      pack: 'resources' as const,
+      code: 'en_US',
+      key: lineKey,
+      text,
+    });
+    const words: BedrockLowering = {
+      files: [],
+      entries: [
+        line(key(keys.block, 'ruby_mod:lamp'), 'Lamp'),
+        // A Java spawn egg's line, as the language file lowers it when it sees no mob element.
+        line(key(keys.item, 'ruby_mod:boar_spawn_egg'), 'Boar Egg'),
+        line(key(keys.item, 'ruby_mod:ruby'), 'Ruby'),
+        line(key(keys.entity, 'ruby_mod:gone'), 'Gone'),
+      ],
+      leftOut: [],
+    };
+    const b = facts.paths.behaviour;
+    const input = inputOf(
+      addon,
+      [
+        element(
+          FILE,
+          'ruby_mod:lamp_file',
+          own('behaviour', `${b.blocks}/ruby_mod/lamp.json`, file('block', 'ruby_mod:lamp')),
+        ),
+        element(
+          FILE,
+          'ruby_mod:boar_file',
+          own('behaviour', `${b.entities}/ruby_mod/boar.json`, file('entity', 'ruby_mod:boar')),
+        ),
+        element('minecraft:lang', 'ruby_mod:en_us', words),
+        element(
+          'minecraft:recipe',
+          'ruby_mod:lamp_recipe',
+          recipeLowering(facts, 'ruby_mod:lamp_recipe', {
+            result: { item: bedrockRef('item', 'ruby_mod:lamp') },
+          }),
+        ),
+      ],
+      { output: 'folders' },
+    );
+    const result = build(input);
+    expect(statuses(result.plan)).toEqual([
+      'minecraft:lang ruby_mod:en_us goes',
+      'minecraft:recipe ruby_mod:lamp_recipe goes',
+      `${FILE} ruby_mod:boar_file goes`,
+      `${FILE} ruby_mod:lamp_file goes`,
+    ]);
+    const lang = textOf(result.files, 'resources', `${facts.paths.texts}/en_US.lang`) ?? '';
+    expect(lang).toContain(`${key(keys.block, 'ruby_mod:lamp')}=Lamp\n`);
+    expect(lang).toContain(`${key(keys.spawnEgg, 'ruby_mod:boar')}=Boar Egg\n`);
+    // A thing nothing declares keeps the old rule: its line is not written.
+    expect(lang).not.toContain('ruby_mod:ruby');
+    expect(lang).not.toContain('ruby_mod:gone');
+    expect(plan(input).leftOut).toEqual(result.plan.leftOut);
+  });
+
+  it('bring the pictures their lists and mob looks name, at the place named (FX11, G2)', async () => {
+    const addon = await targetAddon('plain');
+    const r = addon.facts.paths.resources;
+    const terrain = JSON.stringify({
+      resource_pack_name: 'Ruby Mod',
+      texture_data: {
+        'ruby_mod:lamp': { textures: ['textures/blocks/ruby_mod/lamp'] },
+        'ruby_mod:stone': { textures: 'textures/blocks/stone' },
+        'ruby_mod:both': { textures: [{ path: 'textures/blocks/ruby_mod/both' }] },
+      },
+      texture_name: addon.facts.textures.atlases.terrain,
+    });
+    const items = JSON.stringify({
+      texture_data: { 'ruby_mod:ruby': { textures: 'textures/items/ruby_mod/ruby' } },
+    });
+    const look = JSON.stringify({
+      'minecraft:client_entity': {
+        description: {
+          identifier: 'ruby_mod:boar',
+          textures: { default: 'textures/entity/ruby_mod/boar', pig: 'textures/entity/pig/pig' },
+        },
+      },
+    });
+    const pictures = {
+      lamp: picture(16, 16, [1, 2, 3, 255]),
+      both: picture(16, 16, [4, 5, 6, 255]),
+      ruby: picture(16, 16, [7, 8, 9, 255]),
+      boar: picture(64, 32, [10, 11, 12, 255]),
+    };
+    const result = build(
+      inputOf(
+        addon,
+        [
+          element(FILE, 'ruby_mod:terrain', own('resources', r.terrainTextureList, terrain)),
+          element(FILE, 'ruby_mod:items', own('resources', r.itemTextureList, items)),
+          element(
+            FILE,
+            'ruby_mod:boar',
+            own('resources', `${r.clientEntities}/ruby_mod/boar.entity.json`, look),
+          ),
+        ],
+        {
+          output: 'folders',
+          assets: [
+            { path: 'assets/ruby_mod/textures/block/lamp.png', bytes: pictures.lamp },
+            { path: 'assets/ruby_mod/textures/block/both.png', bytes: pictures.both },
+            { path: 'assets/ruby_mod/textures/item/ruby.png', bytes: pictures.ruby },
+            { path: 'assets/ruby_mod/textures/entity/boar.png', bytes: pictures.boar },
+            // A picture no file names stays out.
+            { path: 'assets/ruby_mod/textures/block/unused.png', bytes: picture() },
+          ],
+        },
+      ),
+    );
+    const png = (path: string) =>
+      result.files.find((file) => file.path === `Ruby Mod resources/${path}.png`)?.bytes;
+    expect(png(`${r.blockTextures}/ruby_mod/lamp`)).toEqual(pictures.lamp);
+    expect(png(`${r.blockTextures}/ruby_mod/both`)).toEqual(pictures.both);
+    expect(png(`${r.itemTextures}/ruby_mod/ruby`)).toEqual(pictures.ruby);
+    expect(png(`${r.entityTextures}/ruby_mod/boar`)).toEqual(pictures.boar);
+    // Bedrock's own pictures (stone, the pig) are the game's: nothing is written or said.
+    const written = result.files.map((file) => file.path).filter((path) => path.endsWith('.png'));
+    expect(written.filter((path) => !path.endsWith('pack_icon.png')).sort()).toEqual(
+      [
+        `${r.blockTextures}/ruby_mod/both`,
+        `${r.blockTextures}/ruby_mod/lamp`,
+        `${r.entityTextures}/ruby_mod/boar`,
+        `${r.itemTextures}/ruby_mod/ruby`,
+      ].map((path) => `Ruby Mod resources/${path}.png`),
+    );
+    expect(result.plan.leftOut).toEqual([]);
+    expect(textOf(result.files, 'resources', r.terrainTextureList)).toBe(terrain);
   });
 
   it('leaves out a file of your own and an element writing one path, both', async () => {

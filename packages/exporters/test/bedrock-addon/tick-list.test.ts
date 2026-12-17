@@ -1,7 +1,8 @@
 /**
  * `functions/tick.json` names only the functions the add-on holds (B1331, after B1309's note):
  * a function left out, missing or Minecraft's own is dropped from the list and named, and with
- * none left the file is not written and the tag is left out.
+ * none left the file is not written and the tag is left out. A tick list of your own (FX11) is
+ * written as written, or its values added to the tag's.
  */
 import type { Element } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
@@ -88,4 +89,58 @@ describe('tick.json (B1331)', () => {
     expect(tag?.status).toBe('goes');
     expect(lines).toEqual([]);
   });
+
+  it('writes a tick list of your own as written when no tag writes one (FX11, G3)', async () => {
+    const setting = await settingOf();
+    const tickPath = setting.facts.paths.behaviour.tickList;
+    const text = '{\n  "values": [\n    "demo/fine"\n  ]\n}\n';
+    const input = await inputOf(setting, [functionElement('demo:fine', ['say fine'])]);
+    const result = build({
+      ...input,
+      output: 'folders',
+      elements: [...input.elements, ownTick(tickPath, text)],
+    });
+    const file = result.files.find((one) => one.path.endsWith(`/${tickPath}`));
+    expect(new TextDecoder().decode(file?.bytes)).toBe(text);
+    expect(result.plan.elements.find((one) => one.id === 'demo:tick')?.status).toBe('goes');
+  });
+
+  it("adds a tick list of your own to the tag's, the tag's values first (FX11, G3)", async () => {
+    const setting = await settingOf();
+    const tickPath = setting.facts.paths.behaviour.tickList;
+    const input = await inputOf(setting, [
+      functionElement('demo:fine', ['say fine']),
+      functionElement('demo:more', ['say more']),
+      tickTag(['demo:fine']),
+    ]);
+    const result = build({
+      ...input,
+      output: 'folders',
+      elements: [...input.elements, ownTick(tickPath, '{ "values": ["demo/more", "demo/fine"] }')],
+    });
+    const files = result.files.filter((one) => one.path.endsWith(`/${tickPath}`));
+    expect(files).toHaveLength(1);
+    expect(JSON.parse(new TextDecoder().decode(files[0]?.bytes))).toEqual({
+      values: ['demo/fine', 'demo/more'],
+    });
+    expect(
+      result.plan.elements.filter((one) => one.id === 'demo:tick' || one.id === 'minecraft:tick'),
+    ).toEqual([
+      expect.objectContaining({ id: 'minecraft:tick', status: 'goes' }),
+      expect.objectContaining({ id: 'demo:tick', status: 'goes' }),
+    ]);
+    expect(result.problems.filter((one) => one.code === 'bedrock.path-conflict')).toEqual([]);
+  });
 });
+
+/** A tick list of your own (`msm:bedrock_file`), as `@msm/plugin-bedrock` lowers it. */
+function ownTick(path: string, text: string) {
+  return {
+    element: { id: 'demo:tick', kind: 'msm:bedrock_file' },
+    lowering: {
+      files: [{ pack: 'behaviour' as const, path, contents: { text } }],
+      entries: [],
+      leftOut: [],
+    },
+  };
+}

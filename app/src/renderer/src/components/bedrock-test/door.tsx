@@ -7,7 +7,8 @@
  * @packageDocumentation
  */
 
-import { lazy, type ReactNode, Suspense } from 'react';
+import { projectEdition } from '@msm/core/edition';
+import { type ComponentType, lazy, type ReactNode, Suspense } from 'react';
 import type { BedrockPlanState } from '../../bedrock-project/plan-store';
 import type { TestInBedrockSession } from './TestInBedrock';
 
@@ -15,16 +16,31 @@ const Door = lazy(() =>
   import('./TestInBedrock').then((module) => ({ default: module.TestInBedrock })),
 );
 
-/** The toolbar's door in a Bedrock or Both project, loaded on first render; else nothing. */
+/**
+ * The toolbar's door in a Bedrock or Both project, loaded on first render; else nothing. The
+ * toolbar shows it in Play's place: in a Bedrock project alone, in a Both project after `Play`
+ * (the toolbar's Play controls, handed in by the window so this chunk imports none of them),
+ * so a mod made for Java too keeps Java's Play (FX11).
+ */
 export function bedrockDoor(
   state: BedrockPlanState,
   session: TestInBedrockSession,
   onExport: (() => void) | undefined,
+  Play?: ComponentType,
 ): ReactNode {
   if (state.kind === 'off' || onExport === undefined) return null;
-  return (
+  const door = (
     <Suspense fallback={null}>
       <Door session={session} onExport={onExport} />
     </Suspense>
+  );
+  if (Play === undefined || projectEdition(session.snapshot.project?.settings ?? {}) !== 'both') {
+    return door;
+  }
+  return (
+    <>
+      <Play />
+      {door}
+    </>
   );
 }
