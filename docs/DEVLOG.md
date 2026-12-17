@@ -24611,3 +24611,26 @@ Next
 
 **Next**
 - B1457 adds templates to the re-check and its `templates-index.yml` joins `catalogue-index` (the YAML test reads every `*-index.yml` under `community/`).
+## 2026-12-17 — executor — B1458: the renderer's template model
+
+**What**
+- New `app/src/renderer/src/templates/` (ADR 0161 D3, D4, D7; plan D-i), pure, with the session's and main's answers injected, imported by no screen yet (B1459 to B1461 do):
+  - `gather.ts`: from the chosen things, the mod's own ids written anywhere in their data (values, keys, text; KQ6's forms the reference index misses), the things they need offered ticked ("The recipe uses Amber, which is not in the template: include it?"), the things that use them offered unticked ("The recipe Amber from smelting uses Amber Ore, which is in the template: include it too?"), the pictures, sounds and models by their ids (a picture's `.mcmeta` with it) and the language lines that name a taken thing; `gatherWithDefaults` and `templateBundle` (the bytes through an injected reader).
+  - `check.ts`: `checkTemplate` writes core's placeholders, adds the result under other names to a project in memory, rebuilds the reference index there (injected) and refuses a name a thing used that stops being found; then lowers on each of the mod's versions and refuses a thing with an error, in words. `makeTemplate` adds the manifest (kinds and counts, "Has scripts", the versions, editions, plugins) and the sorted entries for main. `templateFit` names a thing that does not fit by the four steps of D4 as found, in order (its kind known; checked on that version or the kind works there, from the library's templates' `supports`; `folders.dataSince`; lowering without an error).
+  - `editions.ts`: `templateEditions` over Export for Bedrock's own plan ("Java", "Java and Bedrock", "On Bedrock, <n> of its <m> things are left out."); `bedrockPlan` loads the Bedrock gather by a dynamic import and asks main's `bedrockExport:plan`.
+  - `add-template.ts`: `planTemplateAdd` (the card) and `addTemplate` (one undo step, a point "Before adding <title>" first): placeholders replaced, misfits left out and named, a name the mod already has (Add to my open mod's clash rule, `meets`) numbered as Add to my open mod numbers it with every use in the template rewritten textually (ids, dotted language keys, picture paths, text assets), a picture already there byte for byte not written twice, language lines, tags and sounds merged, a CC BY 4.0 maker written once into Credit (`templateSha512` as the record's fingerprint).
+  - `words.ts`: every sentence.
+- `bring-in/add-to-mod.ts`: `meets` exported (behaviour unchanged). `bring-in/source-record.ts`: the source kind `template`, so a CC BY template's credit is a record Credit, the licence lines and Publish read. `app/tsconfig.node.json`: the new folder for the node tests' typecheck.
+- Tests: `app/test/templates/` (23 cases): gathering a block with its item, loot table, models and pictures and a mob with model, animations and spawn egg picture, the ticks, the language lines; the check's same bytes twice, every reference kept under another namespace and name (the real index), "Has scripts", a name that stops being found refused, a lowering error and a placeholder in the source refused in words; each fit step; adding with the mod's names, Undo putting the mod back byte for byte, a clash renamed with its uses and the credit written once, CC0 without credit, a misfit left out and named; editions by stubs and by main's real plan; the 2 s budget.
+
+**Decisions**
+- Clashes are renamed by name (`ruby_ore` to `ruby_ore_2`, Add to my open mod's numbering) with every use rewritten by the textual rule the placeholders follow, not by the reference index's rename, which misses a third of the uses (KQ6); a picture and a model of one id move together.
+- The Credit record of a template needs a source kind: `template` added to `SourceKind` (a deviation: `source-record.ts` is outside the brief's files), fingerprinted by SHA-512 over the package's entries, since main keeps SHA-256.
+- A structure set's `salt` stays the maker's value (D-i): nothing rewrites it.
+
+**Measured**
+- Save as a template, 20 things of the Amber realm example with their pictures: 144 ms on its one version, 71 ms on all three (warm), against 2 s.
+- Sizes from an empty `app/out` (base, after): renderer 22,694,407 to 22,694,418 (+11), first paint 5,109,080 unchanged, main unchanged, `app.asar` 34,782,437 to 34,782,448. The model as one lazy chunk in a scratch build (reverted): 27,377 bytes, about 14,600 of it `@msm/core/template` and about 12,800 the model's own code: over B1458's 18 KB share by about 9,000 bytes once a screen imports it.
+
+**Next**
+- B1459 and B1460 wire the ports: `references` from `buildSessionReferenceIndex(project, session.registry, await session.schemas())`, `lower` from `lowerProjectAsync` with the built-in plugins on the loaded target, the fit's `versionedFoldersOf` over the built-in targets and `kindSupportsFrom(session.library.templates)`.

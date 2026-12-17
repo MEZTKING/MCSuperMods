@@ -22,7 +22,8 @@ export const ORIGINAL_DIR = 'original';
 /**
  * What the brought-in thing was, as B1238's reader names it (`PackKind` of `@msm/interop`),
  * less the kinds that are refused before anything is brought in (a modpack, a world, something
- * unknown). A Bedrock pack or add-on is `bedrock-pack` (ADR 0151 R4, B1344).
+ * unknown). A Bedrock pack or add-on is `bedrock-pack` (ADR 0151 R4, B1344); a template added to
+ * the mod is `template` (ADR 0161 D7, B1458), credited when its licence is CC BY 4.0.
  */
 export type SourceKind =
   | 'datapack'
@@ -32,7 +33,8 @@ export type SourceKind =
   | 'quilt-mod'
   | 'forge-mod'
   | 'neoforge-mod'
-  | 'bedrock-pack';
+  | 'bedrock-pack'
+  | 'template';
 
 /** Every {@link SourceKind}, in a fixed order. */
 export const SOURCE_KINDS: readonly SourceKind[] = Object.freeze([
@@ -44,6 +46,7 @@ export const SOURCE_KINDS: readonly SourceKind[] = Object.freeze([
   'forge-mod',
   'neoforge-mod',
   'bedrock-pack',
+  'template',
 ]);
 
 /**

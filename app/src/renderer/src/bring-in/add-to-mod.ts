@@ -212,8 +212,12 @@ function elementsOf(project: Project): Element[] {
   return project.namespaces.flatMap((namespace) => namespace.elements);
 }
 
-/** Whether `id` of `kind` and `other` clash (ADR 0156 D1). */
-function meets(spaces: IdSpacesLookup, kind: string, other: { id: string; kind: string }): boolean {
+/** Whether `id` of `kind` and `other` clash (ADR 0156 D1); the template model's clash rule too. */
+export function meets(
+  spaces: IdSpacesLookup,
+  kind: string,
+  other: { id: string; kind: string },
+): boolean {
   return other.kind === kind || spacesMeet(spaces(kind), spaces(other.kind));
 }
 
