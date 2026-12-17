@@ -13,6 +13,9 @@
  * does, an error with the step it was in); those lines sit one step further in under the rule's
  * own line, carry `data-rule-step` and link to the rule card.
  *
+ * A line the simulation says in plain words ("Changed this mod's stored data.", "Changed a
+ * score.", B1498) keeps the game's own answer and the id it names under **More options**.
+ *
  * Part of the lazy Try it chunk.
  */
 
@@ -48,6 +51,22 @@ export interface WhatHappenedLink {
 export function onlyLineText(text: string): string {
   const said = saidLine(text);
   return said.startsWith(KEEPS_GOING) ? said : `${ONLY_IN_MINECRAFT} ${text}`;
+}
+
+/** The label of a line's disclosure that keeps the game's own words (B1498, ADR 0163 D11). */
+export const MORE_OPTIONS_LABEL = 'More options';
+
+/**
+ * What a line's More options shows (B1498): the game's own answer and the id it names, for a
+ * line said in plain words ("Changed a score."); empty for every other line.
+ */
+export function gameWordsLines(entry: Pick<WhatHappenedEntry, 'game'>): string[] {
+  const game = entry.game;
+  if (game === undefined) return [];
+  return [
+    `In the game's words: ${game.text}`,
+    ...(game.id === undefined ? [] : [`Its id: ${game.id}`]),
+  ];
 }
 
 /** One line in words, as the panel shows it. */
@@ -201,7 +220,19 @@ export function WhatHappened(props: WhatHappenedProps) {
               {...(entry.ruleStep === undefined ? {} : { 'data-rule-step': entry.ruleStep })}
               className={`flex items-start gap-1 ${lineClass(entry)}`}
             >
-              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{entryText(entry)}</span>
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                <span>{entryText(entry)}</span>
+                {entry.game !== undefined && (
+                  <details className="text-muted" data-testid="tryit-log-more">
+                    <summary className="min-h-[24px] cursor-pointer">{MORE_OPTIONS_LABEL}</summary>
+                    {gameWordsLines(entry).map((words) => (
+                      <span key={words} className="block">
+                        {words}
+                      </span>
+                    ))}
+                  </details>
+                )}
+              </div>
               {link !== null && (
                 <button
                   type="button"

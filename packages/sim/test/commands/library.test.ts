@@ -4,7 +4,7 @@
  * which runs since B727),
  * and fixture functions run on both built-in targets with the world they should leave.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import type { Target } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
@@ -16,14 +16,19 @@ const targets = await builtInTargets();
 /** Every command line of the functions in `examples/` and `fixtures/`, as B600's spike read them. */
 function libraryLines(): { readonly file: string; readonly line: string }[] {
   const out: { file: string; line: string }[] = [];
-  const walk = (dir: string): void => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      if (name === 'node_modules') continue;
-      if (statSync(path).isDirectory()) walk(path);
-      else if (name.endsWith('.json')) {
+  // A function lives in a project's `content/<namespace>/function/` folder, so only files under
+  // a `function` folder are read; reading and parsing every JSON file of `fixtures/` (the parity
+  // expectations are megabytes) and a stat of each entry took over five seconds under load
+  // (B1498, a timeout in the whole suite).
+  const walk = (dir: string, inFunction: boolean): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.name === 'node_modules') continue;
+      if (entry.isDirectory()) walk(path, inFunction || entry.name === 'function');
+      else if (inFunction && entry.name.endsWith('.json')) {
+        const text = readFileSync(path, 'utf8');
         try {
-          const json = JSON.parse(readFileSync(path, 'utf8')) as {
+          const json = JSON.parse(text) as {
             kind?: string;
             data?: { lines?: unknown };
           };
@@ -40,7 +45,7 @@ function libraryLines(): { readonly file: string; readonly line: string }[] {
       }
     }
   };
-  for (const root of ['examples', 'fixtures']) walk(join(REPO_ROOT, root));
+  for (const root of ['examples', 'fixtures']) walk(join(REPO_ROOT, root), false);
   return out;
 }
 

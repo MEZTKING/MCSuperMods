@@ -23,6 +23,7 @@ import gamesPlugin, {
   LOBBY_2_LISTED,
   WIN_LISTED,
 } from '@msm/plugin-games';
+import { libraryStarters } from '@msm/plugin-library';
 import { type SchemaNode, validateJson } from '@msm/schemas';
 import { builtInTargets } from '@msm/targets';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -551,8 +552,9 @@ describe('the Lifesteal set-up', () => {
       expect((screen.getByTestId(box) as HTMLInputElement).checked).toBe(true);
     }
     expect((screen.getByTestId('game-world-normal') as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByTestId('game-sentence').textContent).toContain(
-      'Hearts move from the loser to the winner of every fight.',
+    // Outside the hub no library is at hand, so no copy of the type's sentence (B1498).
+    expect(screen.getByTestId('game-sentence').textContent).toBe(
+      'Change any part below; the live view plays a round as you edit.',
     );
     expect(screen.getByTestId('game-new-here')).toBeTruthy();
   });
@@ -895,13 +897,22 @@ describe('the hub', () => {
     const game = lifesteal();
     renderGame(game, PIECES, {
       wrap: (form) => (
-        <HubProvider value={hub(form, game, { actions: { onTryIt } })}>
+        <HubProvider
+          value={hub(form, game, {
+            actions: { onTryIt },
+            library: { starters: libraryStarters, examples: [], target: null },
+          })}
+        >
           <GameTab />
         </HubProvider>
       ),
     });
     const tab = await find('game-hub-tab-game-view');
     await find('game-studio');
+    // The type's sentence is its library entry's, as the catalogue and Home say it (B1498).
+    expect(screen.getByTestId('game-sentence').textContent).toBe(
+      'Kill a player to take a heart; lose them all and you are out. Change any part below; the live view plays a round as you edit.',
+    );
     expect(screen.getByTestId('game-hub-why-game').textContent).not.toBe('');
     fireEvent.click(screen.getByTestId('game-try-it'));
     expect(onTryIt).toHaveBeenCalled();

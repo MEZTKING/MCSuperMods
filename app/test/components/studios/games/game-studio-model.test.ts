@@ -47,9 +47,7 @@ const projectOf = (elements: readonly Element[]) => ({
 
 describe('the Game Studio words', () => {
   it('words the Lifesteal set-up as the mock-up does', () => {
-    expect(gameTypeWords('lifesteal').sentence).toBe(
-      'Hearts move from the loser to the winner of every fight.',
-    );
+    expect(gameTypeWords('lifesteal').name).toBe('Lifesteal');
     expect(atZeroLabels(3)).toEqual({
       spectate: 'Watch as a spectator until the next round',
       kept_out: 'Are kept out for a time',

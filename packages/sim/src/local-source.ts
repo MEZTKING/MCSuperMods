@@ -246,6 +246,7 @@ import type {
   Face,
   PlayerAction,
   SimFiles,
+  SimGameWords,
   SimLog,
   SimLogLine,
   SimOrigin,
@@ -664,7 +665,7 @@ export class LocalWorldSource implements WorldSource {
 
   /** The log every part of the simulation writes to; lines go out as `log` events. */
   readonly log: SimLog = {
-    info: (text, origin) => this.writeLine(text, false, origin),
+    info: (text, origin, game) => this.writeLine(text, false, origin, game),
     onlyInMinecraft: (what, origin) => {
       // A rebuilt catalogue says its lines again; the panel shows each one once.
       if (this.said.has(what)) return;
@@ -3391,12 +3392,18 @@ export class LocalWorldSource implements WorldSource {
     };
   }
 
-  private writeLine(text: string, onlyInMinecraft: boolean, origin?: SimOrigin): void {
+  private writeLine(
+    text: string,
+    onlyInMinecraft: boolean,
+    origin?: SimOrigin,
+    game?: SimGameWords,
+  ): void {
     const line: SimLogLine = {
       tick: this.ticks,
       text,
       onlyInMinecraft,
       ...(origin === undefined ? {} : { origin }),
+      ...(game === undefined ? {} : { game }),
     };
     this.logLines.push(line);
     if (this.logLines.length > this.logLimit)

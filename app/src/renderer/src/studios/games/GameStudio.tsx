@@ -41,6 +41,7 @@ import { GeneratorsSection } from './game-sections/GeneratorsSection';
 import { GraceSection } from './game-sections/GraceSection';
 import {
   gameNameOf,
+  gameTypeSentence,
   gameTypeWords,
   type MechanicType,
   mechanicsOf,
@@ -206,6 +207,8 @@ function Heading(props: { parts: GameParts }) {
   const hub = useHub();
   const type = textOf(props.parts.game.type) || 'custom';
   const words = gameTypeWords(type);
+  // The type's sentence is its library entry's (B1498), as the catalogue and Home say it.
+  const sentence = gameTypeSentence(type, hub.library?.starters);
   return (
     <header className="flex flex-col gap-1" data-testid="game-header">
       <div className="flex flex-wrap items-center gap-2">
@@ -236,7 +239,7 @@ function Heading(props: { parts: GameParts }) {
         )}
       </div>
       <p className="text-sm" data-testid="game-sentence">
-        {words.sentence}{' '}
+        {sentence === '' ? '' : `${sentence} `}
         {words.round || roundScriptFor(type) !== undefined
           ? 'Change any part below; the live view plays a round as you edit.'
           : 'Change any part below.'}

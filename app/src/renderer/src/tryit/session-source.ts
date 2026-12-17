@@ -64,6 +64,7 @@ import {
   SimClock,
   type SimEffect,
   type SimFiles,
+  type SimGameWords,
   type SimLogLine,
   type SimOrigin,
   sameWindow,
@@ -291,6 +292,8 @@ export interface WhatHappenedEntry {
   readonly origin?: SimOrigin;
   /** For a step of a logic rule run as a script, what the step was (B401 `TraceEntry.ruleStep`). */
   readonly ruleStep?: string;
+  /** The game's own words and id of a line said plainly, for its More options (B1498). */
+  readonly game?: SimGameWords;
 }
 
 /** The most lines the panel keeps. */
@@ -1232,6 +1235,7 @@ export class TryItArea {
       kind: kind ?? (line.onlyInMinecraft ? 'onlyInMinecraft' : 'info'),
       ...(line.origin === undefined ? {} : { origin: line.origin }),
       ...(ruleStep === undefined ? {} : { ruleStep }),
+      ...(line.game === undefined ? {} : { game: line.game }),
     });
     if (this.entries.length > WHAT_HAPPENED_LIMIT) {
       this.entries.splice(0, this.entries.length - WHAT_HAPPENED_LIMIT);

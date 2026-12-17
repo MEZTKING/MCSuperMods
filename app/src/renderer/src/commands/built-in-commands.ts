@@ -1009,7 +1009,8 @@ export function gameTypeCommandLines(
   return GAME_TYPES.filter((type) => !starterIds.has(type.id)).map((type) => ({
     id: `${GAME_TYPE_COMMAND_PREFIX}${type.id}`,
     title: `${type.title}: a game type coming soon`,
-    sentence: `${type.sentence} Coming soon to the Game and map Studio's game types.`,
+    // Its sentences live in its library entry (B1498), which a coming-soon type does not have.
+    sentence: "Coming soon to the Game and map Studio's game types.",
     words: [type.title.toLowerCase(), ...type.words],
   }));
 }

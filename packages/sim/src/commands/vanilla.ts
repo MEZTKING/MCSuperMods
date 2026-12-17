@@ -58,7 +58,15 @@ import { lookDirection } from '../player/pick.js';
 import { type CommandActor, isPlayerActor } from '../players/actor.js';
 import type { PracticeState } from '../players/roster.js';
 import type { Answer, Situation } from '../predicates/api.js';
-import type { BlockPos, BlockState, SimEffect, SimLog, SimOrigin, Vec3 } from '../types.js';
+import type {
+  BlockPos,
+  BlockState,
+  SimEffect,
+  SimGameWords,
+  SimLog,
+  SimOrigin,
+  Vec3,
+} from '../types.js';
 import type { SimWorld } from '../world/sim-world.js';
 import { containerSize, insertStacks, replaceSlots } from './containers.js';
 import {
@@ -330,8 +338,12 @@ export interface RunContext {
   readonly state: CommandState;
   /** The meter of a measuring run (B1290); `undefined` everywhere else. */
   readonly meter?: CommandMeter | undefined;
-  /** The command's own answer (the chat box shows it; the log unless the run is quiet). */
-  feedback(text: string, origin?: SimOrigin): void;
+  /**
+   * The command's own answer (the chat box shows it; the log unless the run is quiet). With
+   * `game`, `text` is the plain line What happened shows and `game` the game's own answer and
+   * the id it names, which the chat box shows and More options keeps (B1498).
+   */
+  feedback(text: string, origin?: SimOrigin, game?: SimGameWords): void;
   /** A line the game shows in the chat or on the screen (`say`, `tellraw`, `title`): logged. */
   chat(text: string, origin?: SimOrigin): void;
   /** Says once that something happens only in Minecraft. */
@@ -3573,7 +3585,7 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
         const found = dataRoot(rc, target, src, true);
         mergeInto(found.root, value);
         found.changed?.();
-        rc.feedback(`Modified ${found.label}`, src.origin);
+        modifiedFeedback(rc, target, found.label, src.origin);
         return ok();
       };
     }
@@ -3586,7 +3598,7 @@ const COMMANDS: Readonly<Record<string, Compile>> = {
           throw new Failed('Nothing changed. The specified properties already have these values');
         }
         found.changed?.();
-        rc.feedback(`Modified ${found.label}`, src.origin);
+        modifiedFeedback(rc, target, found.label, src.origin);
         return ok();
       };
     }
@@ -3732,6 +3744,31 @@ function readPathArg(text: string): NbtStep[] {
 }
 
 /** Where a `data` command reads or writes (B744: blocks and things too). */
+/**
+ * What happened's plain line for a change to stored data (`data merge|modify|remove storage`;
+ * B1498, ADR 0163 D11): the game's "Modified storage <id>" is kept for More options.
+ */
+export const STORAGE_CHANGED_LINE = "Changed this mod's stored data.";
+
+/**
+ * What happened's plain line for a changed score (`scoreboard players set|add|remove|operation`;
+ * B1498): the game's "Set [<objective>] for …" and the objective's id are kept for More options.
+ */
+export const SCORE_CHANGED_LINE = 'Changed a score.';
+
+/** The answer to a changed block, thing or storage: storage in plain words (B1498). */
+function modifiedFeedback(
+  rc: RunContext,
+  target: DataTarget,
+  label: string,
+  origin: SimOrigin | undefined,
+): void {
+  const game = `Modified ${label}`;
+  if (target.kind === 'storage') {
+    rc.feedback(STORAGE_CHANGED_LINE, origin, { text: game, id: target.id });
+  } else rc.feedback(game, origin);
+}
+
 type DataTarget =
   | { readonly kind: 'block'; readonly at: Vec3Spec }
   | { readonly kind: 'entity'; readonly target: Selector }
@@ -3931,7 +3968,7 @@ function dataModify(cur: Cursor): Run {
     }
     if (!changed) throw new Failed(`Found no elements matching ${pathText}`);
     found.changed?.();
-    rc.feedback(`Modified ${found.label}`, src.origin);
+    modifiedFeedback(rc, target, found.label, src.origin);
     return ok();
   };
 }
@@ -4222,12 +4259,13 @@ function playersCommand(cur: Cursor, action: string): Run {
         );
         objective.scores.set(key, last);
       }
-      rc.feedback(
-        keys.length === 1
-          ? `Set [${objective.displayName}] for ${holderWords(rc.host, keys[0] as string)} to ${last}.`
-          : `Set [${objective.displayName}] for ${keys.length} entities.`,
-        src.origin,
-      );
+      rc.feedback(SCORE_CHANGED_LINE, src.origin, {
+        text:
+          keys.length === 1
+            ? `Set [${objective.displayName}] for ${holderWords(rc.host, keys[0] as string)} to ${last}.`
+            : `Set [${objective.displayName}] for ${keys.length} entities.`,
+        id: objective.name,
+      });
       return ok(keys.length === 1 ? last : keys.length);
     };
   }
@@ -4320,7 +4358,10 @@ function playersCommand(cur: Cursor, action: string): Run {
           target.scores.set(key, last);
         }
       }
-      rc.feedback(`Set [${target.displayName}] for ${plural(keys.length, 'holder')}.`, src.origin);
+      rc.feedback(SCORE_CHANGED_LINE, src.origin, {
+        text: `Set [${target.displayName}] for ${plural(keys.length, 'holder')}.`,
+        id: target.name,
+      });
       return ok(keys.length === 1 ? last : keys.length);
     };
   }

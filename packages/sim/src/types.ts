@@ -153,6 +153,19 @@ export interface SimLogLine {
   readonly onlyInMinecraft: boolean;
   /** Where the line comes from, when known. */
   readonly origin?: SimOrigin;
+  /**
+   * The game's own words for a line said in plain words (B1498, ADR 0163 D11): what Minecraft
+   * would answer and the id it names, kept for More options in What happened.
+   */
+  readonly game?: SimGameWords;
+}
+
+/** The game's own answer to a command and the id it names (B1498). */
+export interface SimGameWords {
+  /** The game's own answer ("Modified storage mymod:state"). */
+  readonly text: string;
+  /** The id the answer names (a storage id, a scoreboard objective), when it names one. */
+  readonly id?: string;
 }
 
 /**
@@ -160,8 +173,11 @@ export interface SimLogLine {
  * `onlyInMinecraft`: a silent no-op is refused at review (ADR 0085 D5).
  */
 export interface SimLog {
-  /** Writes an ordinary line of the "What happened" panel. */
-  info(text: string, origin?: SimOrigin): void;
+  /**
+   * Writes an ordinary line of the "What happened" panel; `game` keeps the game's own words of a
+   * line said in plain words (B1498).
+   */
+  info(text: string, origin?: SimOrigin, game?: SimGameWords): void;
   /**
    * Says out loud that something exists only in Minecraft, for example `run function
    * mymod:greet`. The panel shows it as "Only in Minecraft: ...".

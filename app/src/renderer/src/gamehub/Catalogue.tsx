@@ -322,7 +322,9 @@ function GameCard(props: {
       <CardPicture card={card} />
       <div className={storeBodyClass}>
         <h3 className={storeTitleClass}>{card.title}</h3>
-        <p className={storeSentenceClass}>{card.sentence}</p>
+        <p className={storeSentenceClass} title={card.longSentence}>
+          {card.sentence}
+        </p>
         <Facts card={card} />
         <div className={storeActionsClass}>
           {card.comingSoon || starterId === null ? (

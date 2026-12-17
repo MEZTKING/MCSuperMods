@@ -34,7 +34,7 @@ import { PLAYER } from '../events/actions.js';
 import type { CommandActor } from '../players/actor.js';
 import type { DataLookup } from '../tags/api.js';
 import { createTagResolver } from '../tags/resolve.js';
-import type { SimFiles, SimOrigin, Vec3 } from '../types.js';
+import type { SimFiles, SimGameWords, SimOrigin, Vec3 } from '../types.js';
 import {
   GAMES_COMMAND_NAMES,
   type GameRuleWords,
@@ -805,21 +805,23 @@ export class FunctionEngine {
   }
 
   private context(mode: RunMode): RunContext {
-    const write = (text: string, origin: SimOrigin | undefined): void => {
+    const write = (text: string, origin: SimOrigin | undefined, game?: SimGameWords): void => {
       if (mode.logged >= LOG_LINES_PER_RUN) {
         mode.hidden += 1;
         return;
       }
       mode.logged += 1;
-      this.host.log.info(text, origin);
+      this.host.log.info(text, origin, game);
     };
     return {
       host: this.host,
       state: this.state,
       meter: this.meter,
-      feedback: (text, origin) => {
-        if (mode.answer.length < LOG_LINES_PER_RUN) mode.answer.push(text);
-        if (!mode.quiet) write(text, origin);
+      feedback: (text, origin, game) => {
+        // The command's answer stays the game's own words (the chat box answers as the game
+        // does); What happened says it plainly with the game's words kept (B1498).
+        if (mode.answer.length < LOG_LINES_PER_RUN) mode.answer.push(game?.text ?? text);
+        if (!mode.quiet) write(text, origin, game);
       },
       chat: (text, origin) => {
         if (mode.answer.length < LOG_LINES_PER_RUN) mode.answer.push(text);

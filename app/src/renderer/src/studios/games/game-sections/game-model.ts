@@ -1,13 +1,16 @@
 /**
  * The Game Studio's model (ADR 0132 D1, D2; B732): the mechanics in the Studio's fixed order,
- * their plain names, the defaults a mechanic is added with, each game type's words (the heading
- * sentence and **New here?** of plan section 12), the lines of the Lifesteal sections, and what a
+ * their plain names, the defaults a mechanic is added with, each game type's words (its name and
+ * **New here?** of plan section 12; the heading sentence is its library entry's, B1498), the
+ * lines of the Lifesteal sections, and what a
  * game's lowered files are made of in plain words. Pure: no React, no session.
  *
  * @packageDocumentation
  */
 
 import { isPaperOnlyFile, type Json, type Project } from '@msm/core';
+import type { ProjectStarter } from '@msm/plugin-api';
+import { gameTypeSentences } from '../../../gamehub/catalogue-model';
 import { displayNameOf } from '../../../session/plain-problems';
 import { elementsOf, isObject, type JsonObject, listOf, objectOf, textOf } from '../games-model';
 
@@ -593,8 +596,6 @@ export const LOBBY_DEFAULT: JsonObject = Object.freeze({ spawn: [0, 100, 0], tea
 export interface GameTypeWords {
   /** The type's name ("Bed Wars-style"). */
   readonly name: string;
-  /** What the game is, one sentence (the heading line before "Change any part below"). */
-  readonly sentence: string;
   /** **New here?**: what a first game of this type needs. */
   readonly newHere: string;
   /** Whether the type has a practice round (`gamehub/rounds`). */
@@ -604,135 +605,144 @@ export interface GameTypeWords {
 const DEFAULT_NEW_HERE =
   'A game needs a way to win a round. Add what makes it different below; everything is optional.';
 
-/** The words of each game type (the catalogue's sentences, plan section 12). */
+/**
+ * The words of each game type (plan section 12). What the game is, the heading's sentence, is
+ * its library entry's ({@link gameTypeSentence}; B1498).
+ */
 export const GAME_TYPE_WORDS: Readonly<Record<string, GameTypeWords>> = Object.freeze({
   lifesteal: {
     name: 'Lifesteal',
-    sentence: 'Hearts move from the loser to the winner of every fight.',
     newHere:
       'A Lifesteal game needs a starting number of hearts and what happens when someone runs out. Everything else is optional.',
     round: true,
   },
   manhunt: {
     name: 'Manhunt',
-    sentence: 'One runner beats the game while hunters track them with a compass.',
     newHere:
       'A hunt needs a runner, hunters and a way to win. The compass and the head start are optional.',
     round: true,
   },
   bed_wars: {
     name: 'Bed Wars-style',
-    sentence:
-      'Protect your team’s bed, buy gear with resources from generators, break the others’ beds.',
     newHere: 'This game needs teams with a base and a bed each. Generators and shops are optional.',
     round: true,
   },
   sky_battles: {
     name: 'Sky battles',
-    sentence: 'Start on your own sky island with loot chests; last one standing wins.',
     newHere:
       'A sky battle needs a start spot for each player and loot in the chests. The border and a safe start are optional.',
     round: true,
   },
   spleef: {
     name: 'Spleef',
-    sentence: 'Break the floor under the others with your shovel; last one up wins.',
     newHere:
       'A Spleef game needs a floor to break and a height players fall out below. Everything else is optional.',
     round: true,
   },
   tnt_run: {
     name: 'TNT run',
-    sentence: 'The floor disappears behind you as you run; do not stop.',
     newHere:
       'A TNT run needs a floor that disappears and a height players fall out below. More floors under it are optional.',
     round: true,
   },
   hide_and_seek: {
     name: 'Hide and seek',
-    sentence: 'Hiders blend in as blocks or mobs; seekers have a timer to find them.',
     newHere:
       'Hide and seek needs hiders and seekers, what hiders look like and a time limit. A head start for the hiders is optional.',
     round: true,
   },
   murder_mystery: {
     name: 'Murder mystery',
-    sentence: 'One murderer, one detective with a bow, everyone else survives the round.',
     newHere:
       'A murder mystery needs secret roles: a murderer, a detective and everyone else. Their gear is optional.',
     round: true,
   },
   build_battle: {
     name: 'Build battle',
-    sentence: 'Build to a theme against the clock, then everyone votes.',
     newHere:
       'A build battle needs a plot for each builder, a time to build and a vote at the end. Themes are optional.',
     round: true,
   },
   parkour: {
     name: 'Parkour',
-    sentence: 'Checkpoints, a timer and a leaderboard on your own course.',
     newHere:
       'A parkour course needs checkpoints in order and a finish. Best times and a board are optional.',
     round: true,
   },
   survival_games: {
     name: 'Survival games',
-    sentence: 'Loot chests in an arena, a shrinking border, last one standing.',
     newHere:
       'Survival games need loot chests and a way to win. A shrinking border and a safe start are optional.',
     round: true,
   },
   uhc: {
     name: 'UHC',
-    sentence: 'No natural healing, a shrinking border, golden apples only.',
     newHere:
       'A UHC game needs healing turned off and a way to win. A shrinking border is optional.',
     round: true,
   },
   capture_the_flag: {
     name: 'Capture the flag',
-    sentence: 'Take the other team’s banner to your base.',
     newHere: DEFAULT_NEW_HERE,
     round: false,
   },
   king_of_the_hill: {
     name: 'King of the hill',
-    sentence: 'Hold the hill to score; first to the target wins.',
     newHere: DEFAULT_NEW_HERE,
     round: false,
   },
   duels: {
     name: 'Duels',
-    sentence: 'One on one with a kit you choose, best of three.',
     newHere: DEFAULT_NEW_HERE,
     round: false,
   },
   skyblock: {
     name: 'Skyblock',
-    sentence: 'Start on a tiny island in the void and grow it.',
     newHere: DEFAULT_NEW_HERE,
     round: false,
   },
   one_block: {
     name: 'One block',
-    sentence: 'One block that refills with something new each time.',
     newHere: DEFAULT_NEW_HERE,
     round: false,
   },
   prison: {
     name: 'Prison',
-    sentence: 'Mine ranks, sell blocks, rank up to get out.',
     newHere: DEFAULT_NEW_HERE,
     round: false,
   },
   custom: {
     name: 'Your own game',
-    sentence: 'A game of your own, made from nothing.',
     newHere: DEFAULT_NEW_HERE,
     round: false,
   },
 });
+
+/** The heading's sentence of a game of your own, which no library entry describes. */
+export const OWN_GAME_SENTENCE = 'A game of your own, made from nothing.';
+
+/** The library entry's id of a game type (`bed_wars` is the starter `bed-wars`). */
+export function gameTypeStarterId(type: string): string {
+  return type.replaceAll('_', '-');
+}
+
+/**
+ * What the game is, the Game tab's heading sentence (B1498, ADR 0163 D11): the short sentence of
+ * the type's library entry, as the catalogue's card and Home's gallery show it. A game of your
+ * own (or of a type the Studio does not know) reads {@link OWN_GAME_SENTENCE}; a known type whose
+ * entry is not at hand (no library outside the hub) says nothing rather than another copy.
+ *
+ * @param starters - The session library's starters (`useHub().library`), when known.
+ */
+export function gameTypeSentence(
+  type: string,
+  starters: readonly ProjectStarter[] | undefined,
+): string {
+  if (type === 'custom' || GAME_TYPE_WORDS[type] === undefined) return OWN_GAME_SENTENCE;
+  const id = gameTypeStarterId(type);
+  const entry = starters?.find((starter) => starter.id === id && starter.game !== undefined);
+  return entry === undefined ? '' : gameTypeSentences(entry).short;
+}
 
 /** The words of a game type; an unknown type reads as a game of your own. */
 export function gameTypeWords(type: string): GameTypeWords {

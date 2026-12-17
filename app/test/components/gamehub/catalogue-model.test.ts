@@ -15,91 +15,33 @@ import {
   type CatalogueInput,
   filterCards,
   GAME_TYPES,
+  gameTypeSentences,
   MARK_LABELS,
   markOf,
+  NOT_MADE_SENTENCE,
   playersLabel,
 } from '../../../src/renderer/src/gamehub/catalogue-model';
 
-/** The mock-up's table (plan section 12): name, kind, players, sentence, mark. */
-const MOCK_UP: readonly (readonly [string, string, string, string])[] = [
-  [
-    'Lifesteal',
-    'survival',
-    '2-100 players',
-    'Kill a player to take a heart; lose them all and you are out (or banned for a while).',
-  ],
-  [
-    'Manhunt',
-    'chase',
-    '2-10 players',
-    'One runner beats the game while hunters track them with a compass.',
-  ],
-  [
-    'Bed Wars-style',
-    'team',
-    '4-16 players',
-    'Protect your team’s bed, buy gear with resources from generators, break the others’ beds.',
-  ],
-  [
-    'Sky battles',
-    'battle',
-    '2-12 players',
-    'Start on your own sky island with loot chests; last one standing wins.',
-  ],
-  [
-    'Spleef',
-    'minigame',
-    '2-16 players',
-    'Break the floor under the others with your shovel; last one up wins.',
-  ],
-  [
-    'TNT run',
-    'minigame',
-    '2-16 players',
-    'The floor disappears behind you as you run; do not stop.',
-  ],
-  [
-    'Hide and seek',
-    'party',
-    '3-20 players',
-    'Hiders blend in as blocks or mobs; seekers have a timer to find them.',
-  ],
-  [
-    'Murder mystery',
-    'party',
-    '4-16 players',
-    'One murderer, one detective with a bow, everyone else survives the round.',
-  ],
-  [
-    'Build battle',
-    'creative',
-    '2-16 players',
-    'Build to a theme against the clock, then everyone votes.',
-  ],
-  [
-    'Parkour',
-    'course',
-    '1-50 players',
-    'Checkpoints, a timer and a leaderboard on your own course.',
-  ],
-  [
-    'Survival games',
-    'battle',
-    '4-24 players',
-    'Loot chests in an arena, a shrinking border, last one standing.',
-  ],
-  [
-    'UHC',
-    'survival',
-    '2-50 players',
-    'No natural healing, a shrinking border, golden apples only.',
-  ],
-  ['Capture the flag', 'team', '4-20 players', 'Take the other team’s banner to your base.'],
-  ['King of the hill', 'team', '2-20 players', 'Hold the hill to score; first to the target wins.'],
-  ['Duels', 'battle', '2 players', 'One on one with a kit you choose, best of three.'],
-  ['Skyblock', 'survival', '1-8 players', 'Start on a tiny island in the void and grow it.'],
-  ['One block', 'survival', '1-8 players', 'One block that refills with something new each time.'],
-  ['Prison', 'economy', '1-50 players', 'Mine ranks, sell blocks, rank up to get out.'],
+/** The mock-up's table (plan section 12): name, kind, players (its sentences are the library's). */
+const MOCK_UP: readonly (readonly [string, string, string])[] = [
+  ['Lifesteal', 'survival', '2-100 players'],
+  ['Manhunt', 'chase', '2-10 players'],
+  ['Bed Wars-style', 'team', '4-16 players'],
+  ['Sky battles', 'battle', '2-12 players'],
+  ['Spleef', 'minigame', '2-16 players'],
+  ['TNT run', 'minigame', '2-16 players'],
+  ['Hide and seek', 'party', '3-20 players'],
+  ['Murder mystery', 'party', '4-16 players'],
+  ['Build battle', 'creative', '2-16 players'],
+  ['Parkour', 'course', '1-50 players'],
+  ['Survival games', 'battle', '4-24 players'],
+  ['UHC', 'survival', '2-50 players'],
+  ['Capture the flag', 'team', '4-20 players'],
+  ['King of the hill', 'team', '2-20 players'],
+  ['Duels', 'battle', '2 players'],
+  ['Skyblock', 'survival', '1-8 players'],
+  ['One block', 'survival', '1-8 players'],
+  ['Prison', 'economy', '1-50 players'],
 ];
 
 const starter = (id: string, extra: Partial<ProjectStarter> = {}): ProjectStarter => ({
@@ -135,10 +77,38 @@ const input = (overrides: Partial<CatalogueInput> = {}): CatalogueInput => ({
 describe('catalogue model', () => {
   it('lists the eighteen types in the mock-up’s order with its words', () => {
     const { types } = buildCatalogue(input());
-    expect(
-      types.map((card) => [card.title, card.category, card.playersLabel, card.sentence]),
-    ).toEqual(MOCK_UP);
+    expect(types.map((card) => [card.title, card.category, card.playersLabel])).toEqual(MOCK_UP);
     expect(GAME_TYPES).toHaveLength(18);
+    // No copies of the sentences of their own (B1498): with no library entry, the plain stand-in.
+    expect(new Set(types.map((card) => card.sentence))).toEqual(new Set([NOT_MADE_SENTENCE]));
+    expect(GAME_TYPES.some((entry) => 'sentence' in entry)).toBe(false);
+  });
+
+  it('reads a type’s two sentences from its library entry (B1498)', () => {
+    const entry = starter('duels', {
+      description:
+        'One on one with a kit you choose. A small walled arena. It plays as a data pack.',
+    });
+    expect(gameTypeSentences(entry)).toEqual({
+      short: 'One on one with a kit you choose.',
+      long: 'One on one with a kit you choose. A small walled arena. It plays as a data pack.',
+    });
+    const flow = starter('skyblock', {
+      description: 'A game in a world of empty sky: a long line. More words.',
+      creator: { group: 'games', blurb: 'Start on a small island in an empty sky.' },
+    });
+    expect(gameTypeSentences(flow).short).toBe('Start on a small island in an empty sky.');
+    const { types } = buildCatalogue(input({ starters: [entry, flow] }));
+    const duels = types.find((card) => card.id === 'duels');
+    expect(duels?.sentence).toBe('One on one with a kit you choose.');
+    expect(duels?.longSentence).toBe(entry.description);
+    // A type not on this target still reads its own entry's sentences.
+    const target = builtInTargets[0]?.target as Target;
+    const off = buildCatalogue(
+      input({ target, starters: [{ ...entry, supports: () => false }] }),
+    ).types.find((card) => card.id === 'duels');
+    expect(off?.comingSoon).toBe(true);
+    expect(off?.sentence).toBe('One on one with a kit you choose.');
   });
 
   it('shows Coming soon, with no buttons and no mods pill, for a type the library lacks', () => {
@@ -270,7 +240,7 @@ describe('catalogue model', () => {
   it('keeps every word plain and every type findable', () => {
     for (const entry of GAME_TYPES) {
       expect(entry.words.length).toBeGreaterThan(0);
-      for (const text of [entry.title, entry.sentence, ...entry.words]) {
+      for (const text of [entry.title, ...entry.words]) {
         expect(forbiddenIn(text), text).toEqual([]);
       }
     }

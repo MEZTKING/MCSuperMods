@@ -1,12 +1,15 @@
 // @vitest-environment happy-dom
 import type { Project } from '@msm/core';
+import { SCORE_CHANGED_LINE, STORAGE_CHANGED_LINE } from '@msm/sim';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WhatHappenedEntry } from '../../../src/renderer/src/tryit/session-source';
 import {
   entryText,
+  gameWordsLines,
   lineClass,
   linkFor,
+  MORE_OPTIONS_LABEL,
   WhatHappened,
 } from '../../../src/renderer/src/tryit/WhatHappened';
 
@@ -200,6 +203,48 @@ describe('What happened', () => {
     expect(lineClass({ kind: 'action' })).toBe('pl-3');
     expect(lineClass({ kind: 'trigger', ruleStep: 'start' })).toBe('font-medium');
     expect(lineClass({ kind: 'onlyInMinecraft', ruleStep: 'did' })).toBe('pl-6 text-warning');
+  });
+
+  it('says storage and score lines plainly with the game words under More options (B1498)', () => {
+    const storage: WhatHappenedEntry = {
+      ...entry('info', STORAGE_CHANGED_LINE),
+      game: { text: 'Modified storage msm_examples:msm_games', id: 'msm_examples:msm_games' },
+    };
+    const score: WhatHappenedEntry = {
+      ...entry('info', SCORE_CHANGED_LINE),
+      game: { text: 'Set [Hearts] for Ann to 10.', id: 'hearts' },
+    };
+    render(
+      <WhatHappened
+        entries={[entry('info', 'You cleared the area.'), storage, score]}
+        project={project}
+        onOpen={vi.fn()}
+        runEveryTime={false}
+        onRunEveryTime={vi.fn()}
+      />,
+    );
+    const items = [...screen.getByTestId('tryit-log').querySelectorAll('li')];
+    expect(items.map((item) => item.querySelector('span')?.textContent)).toEqual([
+      'Changed a score.',
+      "Changed this mod's stored data.",
+      'You cleared the area.',
+    ]);
+    const more = screen.getAllByTestId('tryit-log-more') as HTMLDetailsElement[];
+    expect(more).toHaveLength(2);
+    expect(more.every((details) => !details.open)).toBe(true);
+    expect(more[0]?.querySelector('summary')?.textContent).toBe(MORE_OPTIONS_LABEL);
+    expect(more[0]?.textContent).toContain("In the game's words: Set [Hearts] for Ann to 10.");
+    expect(more[0]?.textContent).toContain('Its id: hearts');
+    expect(more[1]?.textContent).toContain('Its id: msm_examples:msm_games');
+    expect(items[2]?.querySelector('[data-testid="tryit-log-more"]')).toBeNull();
+    expect(gameWordsLines(storage)).toEqual([
+      "In the game's words: Modified storage msm_examples:msm_games",
+      'Its id: msm_examples:msm_games',
+    ]);
+    expect(gameWordsLines({ game: { text: 'Set [Hearts] for 2 holders.' } })).toEqual([
+      "In the game's words: Set [Hearts] for 2 holders.",
+    ]);
+    expect(gameWordsLines({})).toEqual([]);
   });
 
   it('turns "Run every time" on and off', () => {

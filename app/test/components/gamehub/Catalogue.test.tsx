@@ -30,7 +30,7 @@ vi.mock('../../../src/renderer/src/components/home/gallery/card-picture', () => 
 const starter = (id: string, extra: Partial<ProjectStarter> = {}): ProjectStarter => ({
   id,
   title: id,
-  description: `The ${id} starter.`,
+  description: `A game of ${id} to play with friends.`,
   category: 'content',
   layers: ['datapack'],
   requiresKinds: [],
