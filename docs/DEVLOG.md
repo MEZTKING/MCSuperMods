@@ -24508,3 +24508,23 @@ Next
 
 **Next**
 - B1452 folds the answers into ADR 0161 and the plan. Notes for the plan: `docs/reference/spikes/README.md` needs a `b1450/` line (orchestrator's list); a `.zip` template goes to Bring in today (`isBringInFile`); the reference index's gaps also weaken Rename with references (ADR 0016), a finding for the close.
+
+## 2026-12-17 — orchestrator — B1452: the catalogue spike folded in
+
+**What**
+- [ADR 0161](adr/0161-plugin-and-template-catalogue.md) (still Proposed): "as found" lines from B1450's `docs/reference/spikes/b1450/` under D1, D3, D4, D5, D6, D8, D9, D12 and D14 and under each of KQ1 to KQ13; vetoable defaults 8 (an `auto` template from the intake waits for one maintainer's press if GitHub does not count the intake's dispatched check) and 9 (a package above 1 MB waits for a maintainer); a consequence line; the header and status say the spike is folded in.
+- `docs/PLAN-catalogue.md`: "As found (B1452)" lines in D-a, D-h, D-i, D-j and D-k, new D-m (the raw host's cache) and D-n (the intake runs the check); E1, E2, E4 to E8 and E10 reworded; briefs B1451, B1454 to B1461, B1463 and B1465 reworded with their own "As found (B1452)" lines; questions 8 and 9; the words list; the shares rebalanced; P2 after B1451 and D-l; `App.tsx` handed from B1459 to B1460 within P3; `EditorArea.tsx`, `ipc-contract.ts` for B1455, `plugins-index.yml`, `checked.json` and the Bring in files added to the owners; B1452 marked done; a section 7 note on wave P0.
+- `docs/reference/spikes/README.md`: the `b1450/` line the spike left for the orchestrator.
+
+**Decisions**
+- Placeholders are written by a textual rule (`ns:`, `ns.`, `ns/` not after a letter, digit, `_` or `-`; `{{name}}` inside own tokens and asset paths; `{{Name}}` for the display name; text assets yes, binary no) and the reference index checks the result, since the index misses 630 of 1,940 namespace strings; the same gaps in **Rename with references** are a finding for the close.
+- The intake runs the whole template check on the issue event, because a pull request opened by the workflow's own token runs no checks until a maintainer approves them; `refused` stays on the issue, `review` and `auto` open a pull request, `auto` with the check dispatched (B1465 verifies whether that counts).
+- D-k picked: the re-check's mark is an optional `checked` field of a version entry in index format 1, added to both strict readers by B1455 before any app reads an index; the re-check commits a bot-kept `checked.json` and dispatches the index workflows, which share one concurrency group.
+- One host stays (reserve B1467 kept), with ordered base addresses and a mismatched signature over a kept index read as "The catalogue is being updated; try again in a few minutes.".
+- The Studio has no More menu: **Save as a template…** goes in its header; the element list's menu is written without Radix (+1,289 bytes of first paint, not +3,432); a template `.zip` is handed from Bring in to **Open a template…**.
+- Plugin API stays 1.56.0 (B1466 a reserve). Limits 5 MB zipped, 16 MB unzipped, 2,000 entries, 512 KB the picture.
+- Budgets from the spike's base (first paint 5,719,859, renderer 23,816,101): totals unchanged (+5,000, +80 KB, +120 KB, +250); first paint B1453 40 (spent), B1459 1,900, B1460 1,400, B1461 500, B1463 1,100; renderer B1453 2 KB (spent), B1458 18, B1459 16, B1460 14, B1461 24, B1463 6 KB. Left for ADR 0162: about 42,400 bytes of first paint, about 132,000 of renderer with the full trim (about 9,500 without), about 671,000 of `app.asar`.
+- B1451 had not merged at the fold, so D-l is recorded in the plan's section 7 when it reports, before wave P2. No question only the user can answer was found; 8 and 9 join the vetoable defaults asked at the close.
+
+**Next**
+- Wave P1: B1454 and B1455 at once. Record B1451's trim and D-l's choice, then wave P2 (B1456, B1457, B1458).
