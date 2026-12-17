@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.42.
+
+## [1.5.42] - 2026-12-17
+
 Templates of your own: save something you made as a template and add it to any mod in one step, keep templates on this computer, send them as files and share them in the catalogue. Get more gains a **Templates** tab, ready for the day the catalogue opens: until its owner gives the key it is signed with, Get more says "The catalogue is not open yet", reads nothing from the internet and lists nothing, and your own templates and template files work without it.
 
 ### Added
