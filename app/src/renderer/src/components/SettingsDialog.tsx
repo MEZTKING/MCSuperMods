@@ -25,6 +25,7 @@ import type {
 } from '../../../shared/platform';
 import type { PublishPlatform } from '../../../shared/publish';
 import type { TemplatesPlatform } from '../../../shared/templates';
+import type { TogetherPlatform } from '../../../shared/together';
 import type { ExternalPluginState } from '../plugins/external-plugins';
 import { usePreferences } from '../store/preferences';
 import { useUiStore } from '../store/ui-store';
@@ -138,6 +139,11 @@ export interface SettingsDialogProps {
    * to the preload's `window.msm.templates` when the host passes none.
    */
   templates?: TemplatesPlatform | undefined;
+  /**
+   * Working together's settings (ADR 0162 D2; B1478); the page "Working together" is shown only
+   * with them. Defaults to the preload's `window.msm.together` when the host passes none.
+   */
+  together?: TogetherPlatform | undefined;
   /** The open mod's session, for **Turn history off for this mod** (one undo step). */
   historySession?: { setHistoryEnabled(enabled: boolean): void } | undefined;
   /** Main's world backups (ADR 0102 D3); the "World backups" section is shown only with them. */
@@ -175,6 +181,9 @@ const HistorySettings = lazy(() => import('./history/HistorySettings'));
 
 /** Settings > Templates (ADR 0161 D4, D5; B1460), in a chunk of its own. */
 const TemplatesPage = lazy(() => import('./templates/TemplatesPage'));
+
+/** Settings > Working together (ADR 0162 D2; B1478), in a chunk of its own. */
+const WorkingTogetherPage = lazy(() => import('./settings/WorkingTogetherPage'));
 
 /** How long a line opened by `focusSetting` stays marked, in milliseconds. */
 export const SETTING_MARK_MS = 2000;
@@ -230,6 +239,7 @@ export const SETTINGS_PAGES = [
   { slug: 'bedrock', label: 'Bedrock' },
   { slug: 'plugins', label: 'Plugins' },
   { slug: 'templates', label: 'Templates' },
+  { slug: 'working-together', label: 'Working together' },
 ] as const;
 
 /** One page's slug (`settings-page-<slug>` is its entry in the page list). */
@@ -708,6 +718,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
     props.history ?? (globalThis as { msm?: { history?: HistoryPlatform } }).msm?.history;
   const templates =
     props.templates ?? (globalThis as { msm?: { templates?: TemplatesPlatform } }).msm?.templates;
+  const together =
+    props.together ?? (globalThis as { msm?: { together?: TogetherPlatform } }).msm?.together;
   const bedrockDev =
     props.bedrockDev ??
     (globalThis as { msm?: { bedrockDev?: BedrockDevPlatform } }).msm?.bedrockDev;
@@ -721,7 +733,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
       (entry.slug !== 'ai-pictures' || props.aiPictures !== undefined) &&
       (entry.slug !== 'modrinth' || publish !== undefined) &&
       (entry.slug !== 'bedrock' || bedrockDev !== undefined) &&
-      (entry.slug !== 'templates' || templates !== undefined),
+      (entry.slug !== 'templates' || templates !== undefined) &&
+      (entry.slug !== 'working-together' || together !== undefined),
   );
   const current = shownPages.some((entry) => entry.slug === page) ? page : 'game-locations';
   const pageBox = useRef<HTMLDivElement>(null);
@@ -1286,6 +1299,20 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       }
                     >
                       <TemplatesPage platform={templates} />
+                    </Suspense>
+                  </div>
+                )}
+
+                {together !== undefined && (
+                  <div {...pageProps('working-together')}>
+                    <Suspense
+                      fallback={
+                        <p className="text-sm text-muted" data-testid="settings-together-loading">
+                          Loading…
+                        </p>
+                      }
+                    >
+                      <WorkingTogetherPage platform={together} />
                     </Suspense>
                   </div>
                 )}

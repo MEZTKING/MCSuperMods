@@ -453,4 +453,46 @@ export const SETTINGS_CATALOGUE: readonly SettingsCatalogueEntry[] = [
     section: 'Templates',
     words: ['template', 'share template', 'open template', 'msmtemplate'],
   },
+  {
+    id: 'together-name',
+    title: 'Your name for others',
+    sentence: 'Choose the name the people you work on a mod with see beside your changes.',
+    section: 'Working together',
+    words: ['working together', 'my name', 'display name', 'nickname', 'co-op', 'collaborate'],
+  },
+  {
+    id: 'together-finding',
+    title: 'Finding each other',
+    sentence:
+      'Use a free address check so two computers find each other over the internet, or none.',
+    section: 'Working together',
+    words: [
+      'working together',
+      'stun',
+      'stun server',
+      'address check',
+      'cloudflare',
+      'connection',
+      'internet',
+      'collaborate',
+    ],
+  },
+  {
+    id: 'together-relay',
+    title: 'A relay of your own',
+    sentence:
+      'Give the address, user name and password of a relay for when two computers cannot reach each other.',
+    section: 'Working together',
+    words: [
+      'working together',
+      'relay',
+      'turn',
+      'turn server',
+      'only through my relay',
+      'relay password',
+      'cannot connect',
+      'collaborate',
+      'multiplayer editing',
+    ],
+  },
 ];

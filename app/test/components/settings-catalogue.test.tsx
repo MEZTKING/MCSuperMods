@@ -28,6 +28,7 @@ import type {
 } from '../../src/shared/platform';
 import type { PublishPlatform } from '../../src/shared/publish';
 import type { TemplatesPlatform } from '../../src/shared/templates';
+import type { TogetherPlatform } from '../../src/shared/together';
 import { fakeAi } from './ai-fixtures';
 import { fakePictures } from './ai-pictures-fake';
 import { PRELOAD_TIMEOUT_MS, preloadChunks } from './lazy-chunks';
@@ -146,6 +147,17 @@ const templates = {
   ]),
 } as unknown as TemplatesPlatform;
 
+/** Settings > Working together's channels (ADR 0162 D2; B1478): no relay, nothing contacted. */
+const together = {
+  settings: vi.fn(async () => ({
+    name: 'Ann',
+    stun: 'default' as const,
+    stunDefault: 'stun:stun.cloudflare.com:3478',
+    relay: null,
+    relayPassword: { set: false, encryptionAvailable: true },
+  })),
+} as unknown as TogetherPlatform;
+
 /** A mod open, so Settings > History shows every line. */
 const OPEN_MOD = { project: { settings: {} } } as never;
 
@@ -177,6 +189,7 @@ function renderFull(extra: Partial<SettingsDialogProps> = {}) {
       history={history}
       bedrockDev={bedrockDev}
       templates={templates}
+      together={together}
       historySession={{ setHistoryEnabled: vi.fn() }}
       myStyle={createMyStyleStore({
         platform: {
@@ -216,6 +229,8 @@ async function loaded(timeout?: number): Promise<HTMLElement> {
     expect(dialog.querySelector('[data-setting="history-off"]')).not.toBeNull();
     // Settings > Templates too (B1460).
     expect(dialog.querySelector('[data-testid="settings-template-0"]')).not.toBeNull();
+    // Settings > Working together too (B1478).
+    expect((screen.getByTestId('settings-together-name') as HTMLInputElement).disabled).toBe(false);
   };
   await waitFor(ready, timeout === undefined ? {} : { timeout });
   return dialog;
@@ -251,6 +266,7 @@ beforeAll(async () => {
     () => import('../../src/renderer/src/components/art/MyStyleSection'),
     () => import('../../src/renderer/src/components/history/HistorySettings'),
     () => import('../../src/renderer/src/components/templates/TemplatesPage'),
+    () => import('../../src/renderer/src/components/settings/WorkingTogetherPage'),
   );
   useUiStore.setState({ snapshot: OPEN_MOD });
   renderFull();

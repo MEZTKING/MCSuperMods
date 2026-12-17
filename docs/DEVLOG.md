@@ -24910,3 +24910,19 @@ Next
 
 **Next**
 - B1476 and B1478 read `together.link` and `together.settings`; B1477 and B1479 use the folder and bytes channels. The orchestrator: the minify prefix for the chunk, and `app/CLAUDE.md`'s line for `main/together/`.
+
+## 2026-12-17 — executor — B1478: Settings > Working together
+
+**What**
+- New page Settings > **Working together** (ADR 0162 D2, E10), a lazy chunk of the Settings dialog shown only with `window.msm.together` (or the `together` prop): `components/settings/WorkingTogetherPage.tsx` and its model `components/settings/working-together.ts`.
+- **Your name for others**: saved through `together.setSettings` on Enter or leaving the field. **Finding each other**: **A free address check** with the host and the sentence made from main's `stunDefault` ("A free address check run by Cloudflare tells each computer its public address and port; it sees nothing of your mod."; another provider is named by its host, so `together-facts.ts` stays the one place), or **None** ("Only the same network, a VPN you both use or your own relay will work."). **A relay of your own**: address, user name, password, **Only through my relay**, **Save relay**, **Remove**; a relay without an address, a user name or a password (typed or saved) is refused in words before anything is sent ("A relay needs a user name and a password.", the same as main's); the password field is emptied once main has it and never shown back (the page knows only "Password saved").
+- `settings-catalogue.ts`: three lines (`together-name`, `together-finding`, `together-relay`) in the section Working together with their search words; `SettingsDialog.tsx`: the page `working-together` and its lazy loader.
+- Tests: `working-together-settings.test.tsx` (13: the model, the page over a fake of main's four channels, the password never in the page, refusals in words), `settings-catalogue.test.tsx` (the dialog with the page), `search/together-settings-words.test.ts` (six queries put each line in the top three on every target); the search suite 166 of 166; lint and typecheck green.
+- Sizes from an empty `app/out`: first paint 5,115,364 to 5,116,240 (+876, share 900); renderer 22,795,582 to 22,804,597 (+9,015: the page's chunk 7,599, the Settings chunk about +540, first paint +876; lazy +8,139 of 8 KB).
+
+**Decisions**
+- The page copies main's four limits (40, 260, 128, 512) rather than importing `shared/together.ts`, whose frozen sentences cost 500 bytes in the chunk; a test holds them equal.
+- The name is empty until the user gives one: the window cannot learn the computer's user name, and main's settings view (B1475) answers `''`.
+
+**Next**
+- B1484: the words above for the guide and golden queries. Orchestrator: whether main's settings view should fill an empty name with the computer's user name (B1475's `service.ts`).
