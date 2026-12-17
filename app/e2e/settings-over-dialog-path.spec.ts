@@ -13,6 +13,10 @@
  * the top dialog. Save writes the painted picture with the three pixels.
  *
  * `SETTINGS_SHOTS=<folder>` saves Settings over the painter at 1280 and 1920 wide, device scale 2.
+ *
+ * **Size of everything** (ADR 0143 D11, F2; B1499): at Automatic, the palette's **Bigger**,
+ * **Smaller** and **Normal size** step from the size Automatic stands for at the window's real
+ * width (110 % at 2,400 pixels, 100 % at 1,366), each step stored and the window zoomed to it.
  */
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -20,7 +24,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defaultTargetId, targetById } from '@msm/targets';
 import { strToU8, zipSync } from 'fflate';
-import { expect, test } from 'playwright/test';
+import { expect, type Page, test } from 'playwright/test';
 import { makeOfficialDir } from '../test/helpers/fake-launchers';
 import { KEPT_ENTRIES, makePng } from '../test/helpers/synthetic-jar';
 import { type LaunchedApp, launchApp, newProjectInFolder } from './fixtures';
@@ -171,4 +175,74 @@ test('settings over the painter: set up Minecraft while painting keeps the paint
     }
   }
   expect(painted).toEqual(['0,0', '2,0', '4,0']);
+});
+
+/** Runs one of the palette's size commands (`sizeBigger`, `sizeSmaller`, `sizeNormal`). */
+async function paletteSize(window: Page, query: string, command: string): Promise<void> {
+  await window.keyboard.press('ControlOrMeta+Shift+P');
+  const palette = window.getByTestId('command-palette');
+  await expect(palette).toBeVisible();
+  await palette.getByTestId('command-palette-input').fill(query);
+  await palette.getByTestId(`command-${command}`).click();
+  await expect(palette).toBeHidden();
+}
+
+test('size of everything: Bigger and Smaller from Automatic step at the window’s real width', async () => {
+  test.setTimeout(120_000);
+  launched = await launchApp();
+  const { app, window } = launched;
+  await window.waitForLoadState('domcontentloaded');
+  await expect(window.getByTestId('command-palette')).toBeHidden();
+
+  /** The stored size and the window's zoom, as main has them. */
+  const now = async (): Promise<{ size: unknown; zoom: number }> => ({
+    size: await window.evaluate(
+      `window.msm.settings.get().then((settings) => settings.looks?.size ?? 'auto')`,
+    ),
+    zoom: await app.evaluate(({ BrowserWindow }) => {
+      const zoom = BrowserWindow.getAllWindows()[0]?.webContents.getZoomFactor() ?? 0;
+      return Math.round(zoom * 100) / 100;
+    }),
+  });
+  const sized = async (width: number, height: number): Promise<void> => {
+    await app.evaluate(
+      ({ BrowserWindow }, wanted) => {
+        const win = BrowserWindow.getAllWindows()[0];
+        win?.unmaximize();
+        win?.setContentSize(wanted.width, wanted.height);
+      },
+      { width, height },
+    );
+    await expect
+      .poll(() =>
+        app.evaluate(
+          ({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getContentBounds().width,
+        ),
+      )
+      .toBe(width);
+  };
+
+  // 2,400 pixels wide at Automatic: 110 %.
+  await sized(2400, 900);
+  await expect.poll(now).toEqual({ size: 'auto', zoom: 1.1 });
+  // Bigger: a step up from 110 %.
+  await paletteSize(window, 'Bigger', 'sizeBigger');
+  await expect.poll(now).toEqual({ size: 125, zoom: 1.25 });
+  // Normal size: Automatic again.
+  await paletteSize(window, 'Normal size', 'sizeNormal');
+  await expect.poll(now).toEqual({ size: 'auto', zoom: 1.1 });
+  // Smaller: a step down from 110 %.
+  await paletteSize(window, 'Smaller', 'sizeSmaller');
+  await expect.poll(now).toEqual({ size: 100, zoom: 1 });
+
+  // 1,366 pixels wide at Automatic: 100 %; Bigger is 110 %, and from Automatic again Smaller 90 %.
+  await sized(1366, 768);
+  await paletteSize(window, 'Normal size', 'sizeNormal');
+  await expect.poll(now).toEqual({ size: 'auto', zoom: 1 });
+  await paletteSize(window, 'Bigger', 'sizeBigger');
+  await expect.poll(now).toEqual({ size: 110, zoom: 1.1 });
+  await paletteSize(window, 'Normal size', 'sizeNormal');
+  await expect.poll(now).toEqual({ size: 'auto', zoom: 1 });
+  await paletteSize(window, 'Smaller', 'sizeSmaller');
+  await expect.poll(now).toEqual({ size: 90, zoom: 0.9 });
 });

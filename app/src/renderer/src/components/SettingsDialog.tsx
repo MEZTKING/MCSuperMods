@@ -27,6 +27,8 @@ import type { PublishPlatform } from '../../../shared/publish';
 import type { TemplatesPlatform } from '../../../shared/templates';
 import type { TogetherPlatform } from '../../../shared/together';
 import type { ExternalPluginState } from '../plugins/external-plugins';
+import { type CheckedSettingsPage, pluginSettingsPages } from '../plugins/settings-values';
+import { pluginLanguage, translate } from '../plugins/text';
 import { usePreferences } from '../store/preferences';
 import { useUiStore } from '../store/ui-store';
 import { AiSettingsSection } from './ai/AiSettingsSection';
@@ -170,6 +172,9 @@ export interface SettingsDialogProps {
 /** Settings > Plugins (B845), in a chunk of its own: loaded when Settings opens. */
 const PluginsPage = lazy(() => import('./plugins/PluginsPage'));
 
+/** A plugin's Settings page shown from the page list (B1499), in the Plugins page's chunk. */
+const PluginSettingsPage = lazy(() => import('./plugins/PluginSettingsPage'));
+
 /** Settings > Looks (B848), in a chunk of its own: loaded when Settings opens. */
 const LooksSection = lazy(() => import('../themes/LooksSection'));
 
@@ -244,6 +249,63 @@ export const SETTINGS_PAGES = [
 
 /** One page's slug (`settings-page-<slug>` is its entry in the page list). */
 export type SettingsPageSlug = (typeof SETTINGS_PAGES)[number]['slug'];
+
+/**
+ * A running plugin's Settings page in the page list (ADR 0143 D18, F10; B1499): listed by its
+ * name after Plugins, it shows the same page as under the plugin's card in Settings > Plugins.
+ */
+export interface PluginPageEntry {
+  /** `plugin:<plugin id>:<page id>` (`settings-page-<slug>` is its entry in the page list). */
+  slug: string;
+  /** The page's name in the plugin's words, with the plugin's name when another page has it. */
+  label: string;
+  pluginId: string;
+  /** The plugin's name, in its own words. */
+  pluginName: string;
+  /** The page as the host checked it. */
+  page: Extract<CheckedSettingsPage, { ok: true }>;
+}
+
+/**
+ * The Settings pages of the running plugins, in the registry's order; a page the host refused is
+ * not listed (its card in Settings > Plugins says why). `taken` are the labels already in the
+ * list: a page named like one of them, or like another plugin's page, gets its plugin's name.
+ */
+export function pluginPageEntries(
+  registry: Pick<PluginRegistryLike, 'appPoints' | 'words'> | undefined,
+  states: readonly Pick<ExternalPluginState, 'id' | 'name'>[],
+  language: string = pluginLanguage(),
+  taken: readonly string[] = SETTINGS_PAGES.map((entry) => entry.label),
+): PluginPageEntry[] {
+  const points = registry?.appPoints?.bind(registry);
+  if (points === undefined) return [];
+  const pluginIds: string[] = [];
+  for (const item of points('settingsPages')) {
+    if (!pluginIds.includes(item.pluginId)) pluginIds.push(item.pluginId);
+  }
+  const found: PluginPageEntry[] = [];
+  for (const pluginId of pluginIds) {
+    const words = registry?.words?.(pluginId);
+    const say = (text: string): string =>
+      words === undefined ? text : translate(words, language, text);
+    const name = say(states.find((state) => state.id === pluginId)?.name ?? pluginId);
+    for (const entry of pluginSettingsPages({ appPoints: points }, pluginId)) {
+      if (!entry.ok) continue;
+      found.push({
+        slug: `plugin:${pluginId}:${entry.page.id}`,
+        label: say(entry.page.title),
+        pluginId,
+        pluginName: name,
+        page: entry,
+      });
+    }
+  }
+  const count = (label: string): number =>
+    found.filter((entry) => entry.label === label).length + (taken.includes(label) ? 1 : 0);
+  return found.map((entry) =>
+    count(entry.label) > 1 ? { ...entry, label: `${entry.label} (${entry.pluginName})` } : entry,
+  );
+}
 
 /**
  * The page Settings opens at: the AI helper's when opened from the helper, the page of the
@@ -532,7 +594,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
     pinSetting.current = false;
   };
   // The page shown (ADR 0143 D18): the one opened at, then the one picked in the list.
-  const [page, setPage] = useState<SettingsPageSlug>(() =>
+  const [page, setPage] = useState<string>(() =>
     startPage(props.ai === undefined ? undefined : props.focus, props.focusSetting),
   );
   const pagesId = useId();
@@ -572,7 +634,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
       if (line === null) return;
       // A line the catalogue does not place (or not yet shown) opens its own page.
       const lineSlug = line.closest('[data-settings-page]')?.getAttribute('data-settings-page');
-      if (line !== marked && lineSlug != null) setPage(lineSlug as SettingsPageSlug);
+      if (line !== marked && lineSlug != null) setPage(lineSlug);
       if (line !== marked) {
         if (marked !== null) unmark(marked);
         marked = line;
@@ -736,17 +798,26 @@ export function SettingsDialog(props: SettingsDialogProps) {
       (entry.slug !== 'templates' || templates !== undefined) &&
       (entry.slug !== 'working-together' || together !== undefined),
   );
-  const current = shownPages.some((entry) => entry.slug === page) ? page : 'game-locations';
+  // The running plugins' pages by name, after Plugins (ADR 0143 D18, F10; B1499).
+  const pluginPages = pluginPageEntries(props.pluginRegistry, props.plugins ?? []);
+  const pluginsAt = shownPages.findIndex((entry) => entry.slug === 'plugins') + 1;
+  const listed: readonly { slug: string; label: string }[] = [
+    ...shownPages.slice(0, pluginsAt),
+    ...pluginPages,
+    ...shownPages.slice(pluginsAt),
+  ];
+  const current = listed.some((entry) => entry.slug === page) ? page : 'game-locations';
+  const pluginPage = pluginPages.find((entry) => entry.slug === current);
   const pageBox = useRef<HTMLDivElement>(null);
-  const pick = (slug: SettingsPageSlug): void => {
+  const pick = (slug: string): void => {
     if (slug === current) return;
     setPage(slug);
     if (pageBox.current !== null) pageBox.current.scrollTop = 0;
   };
   // The page list is one Tab stop (ADR 0143 D24): the arrows, Home and End move and show a page.
   const pagesKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const index = shownPages.findIndex((entry) => entry.slug === current);
-    const last = shownPages.length - 1;
+    const index = listed.findIndex((entry) => entry.slug === current);
+    const last = listed.length - 1;
     const next =
       event.key === 'ArrowDown'
         ? index === last
@@ -761,7 +832,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
             : event.key === 'End'
               ? last
               : -1;
-    const target = shownPages[next];
+    const target = listed[next];
     if (target === undefined) return;
     event.preventDefault();
     pick(target.slug);
@@ -770,7 +841,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
       ?.focus({ preventScroll: true });
   };
   /** The attributes of a page: shown when current, else out of the layout (but kept mounted). */
-  const pageProps = (slug: SettingsPageSlug) => ({
+  const pageProps = (slug: string) => ({
     role: 'tabpanel',
     id: `${pagesId}-panel-${slug}`,
     'aria-labelledby': `${pagesId}-tab-${slug}`,
@@ -828,9 +899,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   aria-label="Settings page"
                   data-testid="settings-page-select"
                   value={current}
-                  onChange={(event) => pick(event.target.value as SettingsPageSlug)}
+                  onChange={(event) => pick(event.target.value)}
                 >
-                  {shownPages.map((entry) => (
+                  {listed.map((entry) => (
                     <option key={entry.slug} value={entry.slug}>
                       {entry.label}
                     </option>
@@ -847,7 +918,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 className="shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-2"
                 onKeyDown={pagesKeyDown}
               >
-                {shownPages.map((entry) => (
+                {listed.map((entry) => (
                   <button
                     key={entry.slug}
                     type="button"
@@ -1288,6 +1359,33 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     </Suspense>
                   </section>
                 </div>
+
+                {pluginPage !== undefined && (
+                  // Only the page shown is drawn, so its controls are never twice in the window.
+                  <div {...pageProps(pluginPage.slug)} key={pluginPage.slug}>
+                    <h3 className={pageHeadingClass}>{pluginPage.label}</h3>
+                    <p className="text-sm text-muted">{`From the plugin ${pluginPage.pluginName}.`}</p>
+                    <Suspense
+                      fallback={
+                        <p
+                          className="text-sm text-muted"
+                          data-testid="settings-plugin-page-loading"
+                        >
+                          Loading…
+                        </p>
+                      }
+                    >
+                      <PluginSettingsPage
+                        pluginId={pluginPage.pluginId}
+                        pluginName={pluginPage.pluginName}
+                        pages={[pluginPage.page]}
+                        {...(props.pluginRegistry?.words === undefined
+                          ? {}
+                          : { words: props.pluginRegistry.words(pluginPage.pluginId) })}
+                      />
+                    </Suspense>
+                  </div>
+                )}
 
                 {templates !== undefined && (
                   <div {...pageProps('templates')}>

@@ -25202,3 +25202,18 @@ Next
 
 **Next**
 - B1506: the new sentences' search words. Main's `bedrockExport:facts` loads the whole Bedrock ground, so New project's first Bedrock choice waits for it once (a lighter answer would be a new channel, B1500's files).
+## 2026-12-17 — executor — B1499: Settings' plugin pages and Size of everything
+
+**What**
+- ADR 0143 F10: each running plugin's Settings pages are listed by name in Settings' page list, right after **Plugins** (and in the select below 800 pixels), each opening the same page that is under the plugin's card in Settings > Plugins (the card keeps its own). `pluginPageEntries` in `SettingsDialog.tsx` builds the list from the registry's `settingsPages` with the plugin's words; a page the host refused is not listed (its card says why); a name another page has, or one of Settings' own pages has, gets the plugin's name in brackets. The page is drawn only while it is shown, with its name as the heading and "From the plugin <name>." under it; `PluginSettingsPage` is loaded lazily there. The arrow keys, Home and End walk the plugin pages with the others.
+- ADR 0143 F2: a test in `app/e2e/settings-over-dialog-path.spec.ts` sets the window to 2,400 and then 1,366 pixels wide and runs the palette's **Bigger**, **Smaller** and **Normal size** from Automatic, reading the stored size and main's zoom each step (110 % to 125 %, back to Automatic, 100 %; at 1,366: 110 %, then 90 %). It passed without a fix: Chromium's `outerWidth` is not scaled by the zoom in the built window.
+- Tests: `app/test/components/settings-plugin-pages.test.tsx` (zero, one and two plugins with pages, the plugin's words, a refused page, shared names, the dialog's list, the page opened, the select and the arrow keys). The new e2e test green three runs in a row with the spec's other test; `plugins-app-path` green.
+- Sizes from an empty `app/out` on the same base: first paint 5,118,400 to 5,118,420 (+20, share 800); renderer 22,385,195 to 22,387,320 (+2,125, share 6 KB); main unchanged.
+
+**Decisions**
+- `PluginSettingsPage.tsx`, `settings-catalogue.ts` and the size commands needed no change: the page list is Settings' own, and the steps were right in the window.
+- The plugin page is drawn only while picked, so its controls never sit twice in the window beside the card's (the e2e specs find them by test id).
+
+**Next**
+- B1506: the new sentence "From the plugin <name>." for the guide's Settings page (plugins' pages listed by name).
+- On Windows the window frame adds a few pixels to `outerWidth`, so a window within those pixels under 2,200 wide could step from 110 % rather than 100 %; main's View menu reads the content bounds and is exact. Left as it is.
