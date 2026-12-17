@@ -27,6 +27,7 @@ import type {
 } from '../shared/platform';
 import type { RecoveryNotice } from '../shared/recovery-notice';
 import type { TemplatesPlatform } from '../shared/templates';
+import type { TogetherPlatform } from '../shared/together';
 import type { AiSender, AiService } from './ai/ai-service';
 import type { AiPicturesService } from './ai-pictures/ai-pictures-service';
 import type { DrawingService } from './drawing';
@@ -126,6 +127,11 @@ const NO_TEMPLATES = new Proxy({} as TemplatesPlatform, {
   get: () => () => Promise.reject(new Error('Templates are not available.')),
 });
 
+/** Without working together (older tests): every call fails plainly. */
+const NO_TOGETHER = new Proxy({} as TogetherPlatform, {
+  get: () => () => Promise.reject(new Error('Working together is not available.')),
+});
+
 /** Per-call services a handler may use. */
 export interface HandlerContext {
   /** Sends extraction progress to the calling renderer. */
@@ -165,6 +171,7 @@ export function createIpcHandlers(
   bedrockExport: BedrockExportService = NO_BEDROCK_EXPORT,
   bedrockDev: BedrockDevService = NO_BEDROCK_DEV,
   templates: TemplatesPlatform = NO_TEMPLATES,
+  together: TogetherPlatform = NO_TOGETHER,
 ): MainHandlers {
   return {
     [InvokeChannels.projectPickDirectory]: (req) =>
@@ -506,6 +513,22 @@ export function createIpcHandlers(
     [InvokeChannels.templatesCatalogue]: (req) => templates.catalogue(req),
     [InvokeChannels.templatesCataloguePicture]: (req) => templates.cataloguePicture(req),
     [InvokeChannels.templatesFromCatalogue]: (req) => templates.fromCatalogue(req),
+    // ADR 0162 (B1475): working together; the password leaves main only in `link`'s answer.
+    [InvokeChannels.togetherSettings]: () => together.settings(),
+    [InvokeChannels.togetherSetSettings]: (req) => together.setSettings(req),
+    [InvokeChannels.togetherSetRelayPassword]: (req) => together.setRelayPassword(req),
+    [InvokeChannels.togetherClearRelayPassword]: () => together.clearRelayPassword(),
+    [InvokeChannels.togetherBegin]: (req) => together.begin(req),
+    [InvokeChannels.togetherLink]: (req) => together.link(req),
+    [InvokeChannels.togetherEnd]: (req) => together.end(req),
+    [InvokeChannels.togetherFolderCreate]: (req) => together.folderCreate(req),
+    [InvokeChannels.togetherFolderWrite]: (req) => together.folderWrite(req),
+    [InvokeChannels.togetherFolderOpen]: (req) => together.folderOpen(req),
+    [InvokeChannels.togetherBytesBegin]: (req) => together.bytesBegin(req),
+    [InvokeChannels.togetherBytesChunk]: (req) => together.bytesChunk(req),
+    [InvokeChannels.togetherBytesEnd]: (req) => together.bytesEnd(req),
+    [InvokeChannels.togetherBytesAbort]: (req) => together.bytesAbort(req),
+    [InvokeChannels.togetherKeepCopy]: (req) => together.keepCopy(req),
     // ADR 0155 D8 (B1311): the assembler runs here; main asks where to save, no path crosses.
     [InvokeChannels.bedrockExportFacts]: (req) => bedrockExport.facts({ targetId: req.targetId }),
     [InvokeChannels.bedrockExportPlan]: (req) => bedrockExport.plan(req),
@@ -864,6 +887,7 @@ export function registerIpc(
   bedrockExport?: BedrockExportService,
   bedrockDev?: BedrockDevService,
   templates?: TemplatesPlatform,
+  together?: TogetherPlatform,
 ): void {
   // ADR 0124 D14: packaged, `resources/guide/`; from source, the repository's `docs/guide/`
   // next to `app/` (the app path is `app/` under electron-vite).
@@ -887,6 +911,7 @@ export function registerIpc(
     bedrockExport,
     bedrockDev,
     templates,
+    together,
   );
   registerBringInEvents(platform.bringIn, app);
   if (publish !== undefined) registerPublishEvents(publish);

@@ -24893,3 +24893,20 @@ Next
 
 **Next**
 - B1477 (bridge, undo translator, watched writes) and B1479 (runners) build on these exports; notes for the plan: the whole subpath is about 6.7 KB over B1474's 16 KB renderer share (the runners' pure half moved here from B1479's 22 KB), and B1477 should pass `touches` a test made once with `clashesWith`.
+## 2026-12-17 — executor — B1475: main: together channels
+
+**What**
+- Main's half of working together (ADR 0162 D1, D2, D6, D7, D-e, D-h, D-i, E10, E11): fifteen `msm:v1:together:*` channels (`settings`, `setSettings`, `setRelayPassword`, `clearRelayPassword`, `begin`, `link`, `end`, `folderCreate`, `folderWrite`, `folderOpen`, `bytesBegin`, `bytesChunk`, `bytesEnd`, `bytesAbort`, `keepCopy`) with their zod contract (`app/src/shared/together-contract.ts`), types and sentences (`app/src/shared/together.ts`, `TogetherPlatform` on `window.msm.together`) and the preload's block.
+- `app/src/main/together/` (a lazy main chunk through `platform/together.ts`): `service.ts` (sessions begun by this run; a guest's working folder `<msmHome>/together/<id>/project/` made empty, filled with `msm.project.json` and `content/` files and with asset bytes received in chunks into `incoming/`, checked by size and SHA-256 before the rename into place; a change's bytes staged in the open mod's `.msm/undo/together-<hex>/` as the ADR 0045 effect `{ file, before, after }`, only under `assets/`, on the host's own mod or a guest's open working folder; the limits; `end` deleting the folder, closing it first when open; Keep a copy), `folders.ts` (session folders with `owner.json`, the start sweep, the mod's own paths held equal to core's `inPoint` and `assetOfPath` by a test, Keep a copy's copy into an empty folder only), `settings.ts` (`<msmHome>/together.json`: the name, the STUN choice, a relay's address, user name and **Only through my relay**; the ICE configuration), `password.ts` (the relay password over the AI key store in `<msmHome>/together-relay.bin`, or memory under the seam).
+- `platform/together-facts.ts`: `TOGETHER_STUN_DEFAULT = 'stun:stun.cloudflare.com:3478'` (Cloudflare's terms page and date "(verify at implementation)": this session could reach no host but its own), the files under `<msmHome>/`, the limits main enforces (a file 2 MiB, an asset 16 MiB, a join 256 MiB, a chunk 1 MiB, 32 open receives, 8 sessions).
+- `node-platform.ts`: `project.openGuestRoot` (no Recent, no jump list) and `isGuestRoot`; `history/service.ts`: nothing for a guest's root ("History is kept on the computer of the person who shares this mod."); `e2e-hooks.ts`: `MSM_E2E_TOGETHER=1` (no ICE servers, the password in memory); `index.ts`: the service, the start sweep, the folders deleted on quit; `ipc.ts`: the handlers.
+- Tests: `main-together.test.ts` (11) and `main-together-settings.test.ts` (10), `ipc-contract.test.ts`' rows; the whole app suite 908 files green; typecheck and lint green; smoke green with an orphan session folder swept at start.
+- Sizes from an empty `app/out` on this base: first paint 5,115,255 (+0), renderer 22,795,394 (+0), main +41,275 and preload +2,598 (43,873 bytes, share 44 KB), `app.asar` 34,939,405 to 34,983,538 (+44,133).
+
+**Decisions**
+- The settings live in their own `together.json`, not `settings.json`: `settings.ts` and the settings view are not this brief's files, and the password never shares a file with them anyway.
+- A guest's bytes on the host are not written to the live file by main: main stages them as the ADR 0045 effect and the session's effect writes them, so the host's undo restores the old bytes.
+- The lazy chunk is `service-*.js`, unminified (about 25 KB): adding it to `electron.vite.config.ts`' minified prefixes would save about 12 KB, but that file is not this brief's.
+
+**Next**
+- B1476 and B1478 read `together.link` and `together.settings`; B1477 and B1479 use the folder and bytes channels. The orchestrator: the minify prefix for the chunk, and `app/CLAUDE.md`'s line for `main/together/`.

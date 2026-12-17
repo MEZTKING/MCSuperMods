@@ -311,6 +311,14 @@ export interface MainPlatform
   /** The project service, with the recent mods' summaries Home's Your mods reads (ADR 0128 D4). */
   project: PlatformAdapter['project'] & {
     recentSummary(root: string): Promise<RecentProjectSummary>;
+    /**
+     * Opens a guest's working folder (ADR 0162 D1 as found, TQ9; B1475): as `openRoot`, but never
+     * recorded in Recent or the jump list, and marked as a guest's until another mod is opened or
+     * created or the mod is closed. Main only: the window asks through `together:folderOpen`.
+     */
+    openGuestRoot(path: string): Promise<RootResult>;
+    /** Whether `root` is the open mod and was opened as a guest's working folder. */
+    isGuestRoot(root: string): boolean;
   };
   modpacks: ModpackService;
   /** One-click Play and Reload (ADR 0084); the IPC layer serves `play:*` from it. */
@@ -393,6 +401,8 @@ async function realpathOrSelf(path: string): Promise<string> {
  */
 export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
   let currentRoot: string | null = null;
+  // B1475: whether the open mod is a guest's working folder (no Recent, no history).
+  let guestRoot = false;
   let scoped: ScopedFileSystem | null = null;
   let lastSavePath: string | null = null;
   let lastExportFolder: string | null = null;
@@ -646,7 +656,8 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     }
   };
 
-  const openRoot = async (path: string): Promise<RootResult> => {
+  /** Checks that `path` is a mod's folder, then opens it, recorded in Recent unless a guest's. */
+  const openChecked = async (path: string, guest: boolean): Promise<RootResult> => {
     if (!isAbsolute(path)) return { ok: false, reason: 'The project path must be absolute.' };
     const info = await statOrNull(path);
     if (info === null || !info.isDirectory()) {
@@ -655,13 +666,16 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
     if (!(await isFile(join(path, PROJECT_FILE)))) {
       return { ok: false, reason: `${path} does not contain ${PROJECT_FILE}.` };
     }
-    const result = open(path);
-    await recordRecent(path);
+    const result = open(path, guest);
+    if (!guest) await recordRecent(path);
     return result;
   };
 
-  const open = (path: string): RootResult => {
+  const openRoot = (path: string): Promise<RootResult> => openChecked(path, false);
+
+  const open = (path: string, guest = false): RootResult => {
     currentRoot = path;
+    guestRoot = guest;
     scoped = createScopedFileSystem(path);
     return { ok: true };
   };
@@ -874,8 +888,11 @@ export function createNodePlatform(deps: NodePlatformDeps): MainPlatform {
         await recordRecent(path);
         return result;
       },
+      openGuestRoot: (path) => openChecked(path, true),
+      isGuestRoot: (root) => guestRoot && currentRoot !== null && root === currentRoot,
       async closeRoot() {
         currentRoot = null;
+        guestRoot = false;
         scoped = null;
       },
       async currentRoot() {

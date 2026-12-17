@@ -33,6 +33,7 @@ import type { HistoryPlatform } from './history';
 import type { ModpackBringInPlatform, ModpackKeptBytes } from './modpack-bring-in';
 import type { PublishPlatform } from './publish';
 import type { TemplatesPlatform } from './templates';
+import type { TogetherPlatform } from './together';
 
 /** The mcfunction IPC's payload types, for the renderer (which may not import Spyglass). */
 export type { McfunctionCompletion, McfunctionProblem };
@@ -2925,6 +2926,13 @@ export interface PlatformAdapter {
    * always provides it; optional so that test doubles written before it may omit it.
    */
   templates?: TemplatesPlatform;
+  /**
+   * Working together, main's half (ADR 0162 D1, D2, D6, D7; B1475): the settings, the relay's
+   * password kept by main, a link's ICE configuration, a guest's working folder and the bytes
+   * received in chunks. The preload always provides it; optional so that test doubles written
+   * before it may omit it.
+   */
+  together?: TogetherPlatform;
   /**
    * World backups (ADR 0102). The preload always provides it; optional so that test doubles
    * written before it may omit it.

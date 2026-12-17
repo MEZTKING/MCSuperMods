@@ -30,6 +30,12 @@ import { HistoryStore, HistoryStoreError } from './store';
 export interface HistoryServiceDeps {
   /** The open mod's folder, or `null` (main's project service). */
   currentRoot(): Promise<string | null>;
+  /**
+   * Whether the open mod is a guest's working folder while working together (ADR 0162 D1 as
+   * found, TQ9; B1475): history starts nothing there (no lock, no `.msm/history/`), since the
+   * host keeps the mod's history.
+   */
+  guestRoot?(root: string): boolean;
   /** Who keeps the lock; this process by default. */
   owner?: LockOwner;
   /** Whether a process runs (tests). */
@@ -53,6 +59,10 @@ export function thisProcess(): LockOwner {
     host: hostname(),
   };
 }
+
+/** Why history answers nothing for a guest's working folder (B1475). */
+export const GUEST_HISTORY_SENTENCE =
+  'History is kept on the computer of the person who shares this mod.';
 
 function failure(code: HistoryFailureCode, message?: string): HistoryFailure {
   return {
@@ -94,10 +104,14 @@ export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
     }
   };
 
-  /** The open mod's history, made when the mod changed since the last call. */
-  const current = async (): Promise<Open | null> => {
+  /**
+   * The open mod's history, made when the mod changed since the last call; `'guest'` for a
+   * guest's working folder, for which nothing is made.
+   */
+  const current = async (): Promise<Open | null | 'guest'> => {
     const root = await deps.currentRoot();
-    if (open !== null && open.root === root) return open;
+    const guest = root !== null && deps.guestRoot?.(root) === true;
+    if (open !== null && open.root === root && !guest) return open;
     if (open !== null) {
       const old = open;
       open = null;
@@ -105,6 +119,7 @@ export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
       await old.git.close();
     }
     if (root === null) return null;
+    if (guest) return 'guest';
     open = {
       root,
       store: new HistoryStore(root, {
@@ -163,7 +178,9 @@ export function createHistoryService(deps: HistoryServiceDeps): HistoryService {
   ): Promise<T | HistoryFailure> => {
     let state: Open | null = null;
     try {
-      state = await current();
+      const found = await current();
+      if (found === 'guest') return failure('off', GUEST_HISTORY_SENTENCE);
+      state = found;
       if (state === null) return failure('no-project');
       if (options.write === true && state.readOnly) return failure('read-only');
       return await body(state);

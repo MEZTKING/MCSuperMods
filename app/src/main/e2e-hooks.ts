@@ -67,6 +67,9 @@
  * - `MSM_E2E_BEDROCK_DEV_DIR` (B1434): Test in Bedrock's made-up `%APPDATA%`; see
  *   `platform/bedrock-dev-lazy.ts`.
  *
+ * - `MSM_E2E_TOGETHER=1` (B1475, only in e2e mode): working together links with no ICE servers
+ *   and keeps the relay's password in memory ({@link readE2eTogether}).
+ *
  * Combine with `MSM_HOME` (see `platform/settings.ts`) so settings and the asset cache live
  * in a temporary folder. The hooks are inert unless `MSM_E2E_PROJECT_DIR` is set.
  *
@@ -396,4 +399,12 @@ export function e2eOpenExternal(
     const { appendFile } = await import('node:fs/promises');
     await appendFile(join(hooks.outDir, E2E_OPENED_LINKS), `${url}\n`, 'utf8');
   };
+}
+
+/**
+ * Whether working together runs with the e2e seam `MSM_E2E_TOGETHER=1` (ADR 0162 D-h, E11;
+ * B1475): no ICE servers, the relay's password in memory. `false` unless e2e mode is on.
+ */
+export function readE2eTogether(env: Readonly<Record<string, string | undefined>>): boolean {
+  return env.MSM_E2E_TOGETHER === '1' && readE2eHooks(env) !== null;
 }

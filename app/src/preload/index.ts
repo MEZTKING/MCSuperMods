@@ -930,6 +930,43 @@ const bridge: MsmBridge & { drawing: DrawingBridge } = {
     fromCatalogue: (request) =>
       ipcRenderer.invoke(InvokeChannels.templatesFromCatalogue, templateRef(request)),
   },
+  // ADR 0162 D1, D2, D6, D7 (B1475): working together's settings, the relay password (only its
+  // status crosses, but in `link`'s answer for `new RTCPeerConnection`), a guest's working folder
+  // and the bytes received in chunks; only the known fields cross.
+  together: {
+    settings: () => ipcRenderer.invoke(InvokeChannels.togetherSettings),
+    setSettings: ({ name, stun, relay }) =>
+      ipcRenderer.invoke(InvokeChannels.togetherSetSettings, {
+        name,
+        stun,
+        relay: relay && { address: relay.address, username: relay.username, only: relay.only },
+      }),
+    setRelayPassword: ({ password }) =>
+      ipcRenderer.invoke(InvokeChannels.togetherSetRelayPassword, { password }),
+    clearRelayPassword: () => ipcRenderer.invoke(InvokeChannels.togetherClearRelayPassword),
+    begin: ({ role }) => ipcRenderer.invoke(InvokeChannels.togetherBegin, { role }),
+    link: ({ sessionId }) => ipcRenderer.invoke(InvokeChannels.togetherLink, { sessionId }),
+    end: ({ sessionId }) => ipcRenderer.invoke(InvokeChannels.togetherEnd, { sessionId }),
+    folderCreate: ({ sessionId }) =>
+      ipcRenderer.invoke(InvokeChannels.togetherFolderCreate, { sessionId }),
+    folderWrite: ({ sessionId, path, data }) =>
+      ipcRenderer.invoke(InvokeChannels.togetherFolderWrite, { sessionId, path, data }),
+    folderOpen: ({ sessionId }) =>
+      ipcRenderer.invoke(InvokeChannels.togetherFolderOpen, { sessionId }),
+    bytesBegin: ({ sessionId, path, size, sha256, mode }) =>
+      ipcRenderer.invoke(InvokeChannels.togetherBytesBegin, {
+        sessionId,
+        path,
+        size,
+        sha256,
+        mode,
+      }),
+    bytesChunk: ({ handle, data }) =>
+      ipcRenderer.invoke(InvokeChannels.togetherBytesChunk, { handle, data }),
+    bytesEnd: ({ handle }) => ipcRenderer.invoke(InvokeChannels.togetherBytesEnd, { handle }),
+    bytesAbort: ({ handle }) => ipcRenderer.invoke(InvokeChannels.togetherBytesAbort, { handle }),
+    keepCopy: ({ sessionId }) => ipcRenderer.invoke(InvokeChannels.togetherKeepCopy, { sessionId }),
+  },
   updates: {
     check: () => ipcRenderer.invoke(InvokeChannels.updatesCheck),
     install: () => ipcRenderer.invoke(InvokeChannels.updatesInstall),

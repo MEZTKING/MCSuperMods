@@ -86,6 +86,7 @@ import {
 import { publishContract } from './publish-contract';
 import { RECOVERY_NOTICE_PLUGINS_MAX } from './recovery-notice';
 import { templatesContract } from './templates-contract';
+import { togetherContract } from './together-contract';
 
 export type {
   AiEventPayload,
@@ -3232,6 +3233,21 @@ export const ipcContract = {
   [InvokeChannels.templatesCatalogue]: templatesContract.catalogue,
   [InvokeChannels.templatesCataloguePicture]: templatesContract.cataloguePicture,
   [InvokeChannels.templatesFromCatalogue]: templatesContract.fromCatalogue,
+  [InvokeChannels.togetherSettings]: togetherContract.settings,
+  [InvokeChannels.togetherSetSettings]: togetherContract.setSettings,
+  [InvokeChannels.togetherSetRelayPassword]: togetherContract.setRelayPassword,
+  [InvokeChannels.togetherClearRelayPassword]: togetherContract.clearRelayPassword,
+  [InvokeChannels.togetherBegin]: togetherContract.begin,
+  [InvokeChannels.togetherLink]: togetherContract.link,
+  [InvokeChannels.togetherEnd]: togetherContract.end,
+  [InvokeChannels.togetherFolderCreate]: togetherContract.folderCreate,
+  [InvokeChannels.togetherFolderWrite]: togetherContract.folderWrite,
+  [InvokeChannels.togetherFolderOpen]: togetherContract.folderOpen,
+  [InvokeChannels.togetherBytesBegin]: togetherContract.bytesBegin,
+  [InvokeChannels.togetherBytesChunk]: togetherContract.bytesChunk,
+  [InvokeChannels.togetherBytesEnd]: togetherContract.bytesEnd,
+  [InvokeChannels.togetherBytesAbort]: togetherContract.bytesAbort,
+  [InvokeChannels.togetherKeepCopy]: togetherContract.keepCopy,
   [InvokeChannels.bedrockExportFacts]: bedrockExportContract.facts,
   [InvokeChannels.bedrockExportPlan]: bedrockExportContract.plan,
   [InvokeChannels.bedrockExportBuild]: bedrockExportContract.build,

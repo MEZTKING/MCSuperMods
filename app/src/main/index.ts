@@ -44,6 +44,7 @@ import {
   readE2eModrinth,
   readE2eNewInstall,
   readE2eRuntimeDir,
+  readE2eTogether,
 } from './e2e-hooks';
 import {
   registerConvertWorldEvents,
@@ -68,6 +69,7 @@ import { createLazyPublishService } from './platform/publish-lazy';
 import { startSafeMode, type UsableWatch, watchUsable } from './platform/safe-mode';
 import { readSoftwareDrawingSync, resolveMsmHome } from './platform/settings';
 import { createLazyTemplatesService } from './platform/templates-lazy';
+import { createLazyTogetherService } from './platform/together';
 import { createUpdateLog } from './update-log';
 import { type AutoUpdaterLike, createUpdater, updateDisabledReason } from './updater';
 import { createMainWindow } from './window';
@@ -498,7 +500,22 @@ const publish = createLazyPublishService({
 
 // ADR 0153 (B1276): project history in the open mod's `.msm/history/`, a lazy chunk loaded on
 // the first call; it follows the open mod and lets its lock go when the app quits.
-const history = createLazyHistoryService({ currentRoot: () => platform.project.currentRoot() });
+const history = createLazyHistoryService({
+  currentRoot: () => platform.project.currentRoot(),
+  // B1475 (ADR 0162 D1 as found): nothing for a guest's working folder; the host keeps history.
+  guestRoot: (root) => platform.project.isGuestRoot(root),
+});
+
+// ADR 0162 (B1475): working together, a lazy chunk; `MSM_E2E_TOGETHER=1` links with no ICE servers.
+const e2eTogether = readE2eTogether(process.env);
+const togetherDialogs = applyE2eHooks(electronDialogs, readE2eHooks(process.env));
+const together = createLazyTogetherService({
+  msmHome,
+  password: e2eTogether ? { kind: 'memory' } : { kind: 'file', msmHome, safeStorage },
+  e2e: e2eTogether,
+  project: platform.project,
+  pickDirectory: (options) => togetherDialogs.pickDirectory(options),
+});
 
 // ADR 0155 D8 (B1311): Export for Bedrock. The assembler and the add-on facts are lazy chunks,
 // loaded on the first call; the save dialogs go through the e2e hooks in end-to-end runs.
@@ -664,7 +681,10 @@ void app.whenReady().then(() => {
     bedrockExport,
     bedrockDev,
     templates,
+    together,
   );
+  // B1475: the sessions' folders a run left behind (a crash) are deleted at start.
+  void together.sweep().catch(() => undefined);
   registerPlayEvents(platform.play, app);
   registerLocalServerEvents(platform.localServer, app);
   registerConvertWorldEvents(platform.convertWorld, app);
@@ -697,6 +717,8 @@ app.on('will-quit', () => {
   safeMode.cleanQuit();
   pluginDev.closeDev();
   platform.copyBuilding.dispose();
+  // B1475: a guest's working folders are deleted on the way out; the next start sweeps the rest.
+  void together.dispose().catch(() => undefined);
 });
 
 app.on('window-all-closed', () => {

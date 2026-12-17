@@ -47,6 +47,7 @@ import { copyBuildingSamples } from './helpers/copy-building-samples';
 import { historySamples } from './helpers/history-samples';
 import { publishSamples } from './helpers/publish-samples';
 import { templatesSamples } from './helpers/templates-samples';
+import { togetherSamples } from './helpers/together-samples';
 
 const bytes = new Uint8Array([1, 2, 3]);
 
@@ -1574,6 +1575,21 @@ const samples: Record<
   [InvokeChannels.templatesCatalogue]: templatesSamples.catalogue,
   [InvokeChannels.templatesCataloguePicture]: templatesSamples.cataloguePicture,
   [InvokeChannels.templatesFromCatalogue]: templatesSamples.fromCatalogue,
+  [InvokeChannels.togetherSettings]: togetherSamples.settings,
+  [InvokeChannels.togetherSetSettings]: togetherSamples.setSettings,
+  [InvokeChannels.togetherSetRelayPassword]: togetherSamples.setRelayPassword,
+  [InvokeChannels.togetherClearRelayPassword]: togetherSamples.clearRelayPassword,
+  [InvokeChannels.togetherBegin]: togetherSamples.begin,
+  [InvokeChannels.togetherLink]: togetherSamples.link,
+  [InvokeChannels.togetherEnd]: togetherSamples.end,
+  [InvokeChannels.togetherFolderCreate]: togetherSamples.folderCreate,
+  [InvokeChannels.togetherFolderWrite]: togetherSamples.folderWrite,
+  [InvokeChannels.togetherFolderOpen]: togetherSamples.folderOpen,
+  [InvokeChannels.togetherBytesBegin]: togetherSamples.bytesBegin,
+  [InvokeChannels.togetherBytesChunk]: togetherSamples.bytesChunk,
+  [InvokeChannels.togetherBytesEnd]: togetherSamples.bytesEnd,
+  [InvokeChannels.togetherBytesAbort]: togetherSamples.bytesAbort,
+  [InvokeChannels.togetherKeepCopy]: togetherSamples.keepCopy,
   [InvokeChannels.worldBackupsList]: {
     request: [undefined, { all: true }],
     response: [
