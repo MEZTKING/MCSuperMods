@@ -25248,3 +25248,21 @@ Next
 
 **Next**
 - No new user-facing sentence but the refusal above, which a user sees only if main refuses (an error message). B1506 has nothing to add for search.
+## 2026-12-17 — executor — B1503: The template count and the catalogue's times
+
+**What**
+- ADR 0161 F8 (ADR 0163 D9, vetoable default 5): a template version in the catalogue's index may carry `bedrock: { leftOut, total }`, the things Export for Bedrock's plan leaves out of all it holds. `@msm/core/template` reads it strictly (`TemplateBedrockCount`, `TEMPLATE_CATALOGUE_KEYS.bedrock`): whole numbers, `total` the sum of the version's `elements`, `leftOut` from 0 to `total`, and 0 where its editions say Bedrock; an index without it reads exactly as before, and `indexVersion` stays 1 (the catalogue is still closed, `CATALOGUE_PUBLIC_KEY` is `''`).
+- The index builder writes it (`tools/community-repo/templates/bedrock.ts`, `index.ts` `templateBedrockCounts` and `templateIndexOf`, used by `index`, `sign` and `verify`): each listed package in the check's names (`community_check`, `sample`) through `tools/check-bedrock-addon`'s gather and the exporter's own `plan`, on the first version the manifest names with Bedrock facts; none where no named version has them or the plan fails. A count written in `template-entry.json` is refused by the check (`template.entry-invalid`) and never copied. Both JSON schemas in `community/templates/templates/` and the README name the field. The fixture catalogue's golden index moved: the three fixture versions now carry `{ leftOut: 0, total: 3 }`, `{ 0, 2 }` and `{ 0, 1 }`; the packages are byte for byte as before.
+- Get more's card (`TemplateCard.tsx`) and a template's page (`TemplatePage.tsx`) say "On Bedrock, <n> of its <m> things are left out." from the count (`template-catalogue.ts` `listedBedrockWords`, over the Save dialog's own `bedrockLeftOutWords`), and nothing new without one or with nothing left out.
+- ADR 0161 F19: `templates-path` now times See it from the stand-in's last byte of the package to the preview on the page (373, 384 and 395 ms against 2 s) and Get more's Templates tab from the press to its cards over the index main keeps, with no new request for the index (122, 113 and 92 ms against 1 s); the card's Bedrock line is checked absent for an index without the count and present for one with it. Green three runs in a row (load 9 to 10).
+- Tests: `packages/core/test/template/catalogue.test.ts` (3: read with the count, an old index unchanged, nine malformed counts and a Both template with things left out, each naming its field); `tools/community-repo/templates/templates.test.ts` (the golden index with its counts, the real plan on a Both template (0 of 2), a Java one with a predicate (1 of 3) and a version with no Bedrock facts (none); the builder's count over an entry's own and none where the plan gave none or failed; the check refusing an entry's own count; the schemas' fields); `app/test/components/get-more-templates.test.tsx` (the card's line, none without the count, the words). The plan's first use loads the exporter and a version's facts (about 3 s here), so the tools' test file does it once in a `beforeAll`; no test in it is slower than 700 ms.
+- Sizes from an empty `app/out` on the same base: first paint 5,118,810 unchanged (share 200); renderer 22,392,731 to 22,393,100 (+369, share 4 KB); main 11,902,926 to 11,903,417 (+491); `app.asar` about +0.9 KB (share 2 KB).
+
+**Decisions**
+- The field is named `bedrock` with `leftOut` and `total`, as the checked mark is `checked` with `msm` and `works`, and as the Save dialog's `TemplateEditions` names the two counts.
+- The count lives on each version, not the template: each version is its own package and plan.
+- The card's words are in `TemplateCard.tsx`, `TemplatePage.tsx` and `template-catalogue.ts`, where Get more's card and page are (the plan's row named `GetMore.tsx`, which only holds the tabs).
+
+**Next**
+- B1506: the sentence "On Bedrock, <n> of its <m> things are left out." is now on Get more's cards too (it was the Save dialog's); search words if wanted.
+- B1465 may open the catalogue: the index workflow now needs MCSuperMods' packages installed for the count, which it already does.

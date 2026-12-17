@@ -33,6 +33,7 @@ import {
 } from '../../src/renderer/src/components/plugins/get-more-request';
 import {
   COMMUNITY_ISSUES,
+  listedBedrockWords,
   listedManifest,
   orderTemplateCards,
   templateCards,
@@ -151,6 +152,7 @@ const INDEX: TemplateIndex = {
           hasScripts: true,
           plugins: { 'sample.tools': '^1.0.0' },
           editions: ['java'],
+          bedrock: { leftOut: 1, total: 2 },
         }),
       ],
     },
@@ -383,6 +385,15 @@ describe('the templates model (B1461)', () => {
     ).toThrow(/^This template cannot be shown: /);
   });
 
+  it('says a version’s Bedrock count from the index, and nothing without one (B1503)', () => {
+    expect(listedBedrockWords(version('1.0.0', { bedrock: { leftOut: 3, total: 12 } }))).toBe(
+      'On Bedrock, 3 of its 12 things are left out.',
+    );
+    expect(listedBedrockWords(version('1.0.0', { bedrock: { leftOut: 0, total: 2 } }))).toBeNull();
+    expect(listedBedrockWords(version('1.0.0'))).toBeNull();
+    expect(listedBedrockWords(null)).toBeNull();
+  });
+
   it('keeps the report link on main’s community repository', () => {
     const facts = readFileSync(
       join(__dirname, '..', '..', 'src', 'main', 'platform', 'plugin-catalogue-facts.ts'),
@@ -508,6 +519,11 @@ describe('the Templates tab (B1461)', () => {
     expect(lamps.getByTestId('get-more-template-bo.lamps-card-needs').textContent).toContain(
       'The plugin sample.tools (^1.0.0)',
     );
+    // The index's Bedrock count (B1503): words where something is left out, none without it.
+    expect(lamps.getByTestId('get-more-template-bo.lamps-bedrock').textContent).toBe(
+      'On Bedrock, 1 of its 2 things are left out.',
+    );
+    expect(body.queryByTestId('get-more-template-ann.ruby-tiles-bedrock')).toBeNull();
     expect(screen.getByTestId('get-more-template-cy.gone-recalled').textContent).toBe(
       'Turned off by MCSuperMods: It broke worlds.',
     );

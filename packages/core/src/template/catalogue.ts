@@ -11,8 +11,9 @@
  *   the catalogue's workflow only (`index.json.sig`, the plugins' key).
  *
  * Every shape is strict: a field this format does not name is refused, so a new optional field
- * after the catalogue opens needs a new `indexVersion` (ADR 0161 D9 as found). Pure: checks
- * data, never downloads or adds anything.
+ * after the catalogue opens needs a new `indexVersion` (ADR 0161 D9 as found). A version's
+ * optional `bedrock` count (ADR 0163 D9; B1503) was added while the catalogue was closed, so the
+ * index stays version 1. Pure: checks data, never downloads or adds anything.
  *
  * @packageDocumentation
  */
@@ -62,6 +63,18 @@ export interface TemplateCheckedMark {
   works: boolean;
 }
 
+/**
+ * How many of a version's things Export for Bedrock's plan leaves out (ADR 0163 D9; B1503):
+ * written by the community tools' index builder from the plan over the package's things, so a
+ * card can say "On Bedrock, <n> of its <m> things are left out." without reading the package.
+ */
+export interface TemplateBedrockCount {
+  /** The things the plan leaves out. */
+  leftOut: number;
+  /** Every thing the template holds: the sum of its `elements`. */
+  total: number;
+}
+
 /** One listed version of a template. */
 export interface TemplateCatalogueVersion {
   /** The template's version, semver. */
@@ -94,6 +107,8 @@ export interface TemplateCatalogueVersion {
   picture: string;
   /** The re-check's mark, when it has run on this version. */
   checked?: TemplateCheckedMark;
+  /** How many of its things Bedrock leaves out, when the index builder planned it. */
+  bedrock?: TemplateBedrockCount;
 }
 
 /** `templates/<id>/template-entry.json`. */
@@ -164,6 +179,7 @@ export interface TemplateIndex {
 /** The fields of each file, for the schemas and the tests. */
 export const TEMPLATE_CATALOGUE_KEYS = /* @__PURE__ */ Object.freeze({
   version: [
+    'bedrock',
     'changelog',
     'checked',
     'date',
@@ -181,6 +197,7 @@ export const TEMPLATE_CATALOGUE_KEYS = /* @__PURE__ */ Object.freeze({
     'version',
   ] as const,
   checked: ['msm', 'works'] as const,
+  bedrock: ['leftOut', 'total'] as const,
   entry: [
     '$schema',
     'author',
@@ -268,6 +285,25 @@ function readChecked(where: string, prefix: string, value: unknown): TemplateChe
   };
 }
 
+function readBedrock(
+  where: string,
+  prefix: string,
+  value: unknown,
+  version: Pick<TemplateCatalogueVersion, 'elements' | 'editions'>,
+): TemplateBedrockCount {
+  const read = new FieldReader(where, prefix, value, TEMPLATE_CATALOGUE_KEYS.bedrock);
+  const things = Object.values(version.elements).reduce((sum, count) => sum + count, 0);
+  const total = read.integer('total', 1, TEMPLATE_LIMITS.entries);
+  if (total !== things) {
+    throw read.fail('total', `must be ${things}, the things its elements count`);
+  }
+  const leftOut = read.integer('leftOut', 0, total);
+  if (leftOut > 0 && version.editions.includes('bedrock')) {
+    throw read.fail('leftOut', 'must be 0 for a template that works on Bedrock');
+  }
+  return { leftOut, total };
+}
+
 function readVersion(where: string, prefix: string, id: string, value: unknown) {
   const read = new FieldReader(where, prefix, value, TEMPLATE_CATALOGUE_KEYS.version);
   const version = read.text(
@@ -299,6 +335,8 @@ function readVersion(where: string, prefix: string, id: string, value: unknown) 
   };
   if (read.has('checked'))
     out.checked = readChecked(where, `${prefix}.checked`, read.raw('checked'));
+  if (read.has('bedrock'))
+    out.bedrock = readBedrock(where, `${prefix}.bedrock`, read.raw('bedrock'), out);
   return out;
 }
 
@@ -403,7 +441,8 @@ export function readTemplateRecalled(
 
 /**
  * Reads and checks `templates/index.json`. Strict at every level: a field this format does not
- * name is refused; the optional `checked` of a version is read.
+ * name is refused; the optional `checked` and `bedrock` of a version are read, and an index
+ * without them reads as before.
  *
  * @param value - The parsed index (its signature checked by the caller first).
  * @throws {@link TemplateFormatError} naming the field and the reason.

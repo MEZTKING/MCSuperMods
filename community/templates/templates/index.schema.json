@@ -29,6 +29,25 @@
     }
   },
   "$defs": {
+    "bedrock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leftOut", "total"],
+      "description": "How many of the version's things Export for Bedrock's plan leaves out (ADR 0163 D9): written into the index by the index workflow from the version's package; never written in template-entry.json. Optional: an index without it reads as before.",
+      "properties": {
+        "leftOut": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The things left out on Bedrock; 0 for a template that works on Bedrock."
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000,
+          "description": "Every thing the template holds: the sum of its elements."
+        }
+      }
+    },
     "checked": {
       "type": "object",
       "additionalProperties": false,
@@ -143,6 +162,9 @@
       ],
       "description": "One listed version. Make it with: node tools/community-repo/templates/cli.ts describe <file> --changelog \"...\" --picture <version>.png. A listed version never changes.",
       "properties": {
+        "bedrock": {
+          "$ref": "#/$defs/bedrock"
+        },
         "changelog": {
           "type": "string",
           "minLength": 1,

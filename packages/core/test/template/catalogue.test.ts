@@ -150,6 +150,60 @@ describe('template-entry.json (ADR 0161 D5, D6)', () => {
   });
 });
 
+describe("a version's Bedrock count (ADR 0163 D9; B1503)", () => {
+  it('reads it from an entry and an index, and leaves it out where it is not', () => {
+    const counted = version({ bedrock: { leftOut: 1, total: 2 } });
+    expect(readTemplateCatalogueEntry(entry({ versions: [counted] })).versions[0]?.bedrock).toEqual(
+      { leftOut: 1, total: 2 },
+    );
+    const { formatVersion: _formatVersion, owner: _owner, ...head } = entry();
+    const read = readTemplateIndex(index({ templates: [{ ...head, versions: [counted] }] }));
+    expect(read.indexVersion).toBe(1);
+    expect(read.templates[0]?.versions[0]?.bedrock).toEqual({ leftOut: 1, total: 2 });
+    const both = version({ editions: ['java', 'bedrock'], bedrock: { leftOut: 0, total: 2 } });
+    expect(readTemplateCatalogueEntry(entry({ versions: [both] })).versions[0]?.bedrock).toEqual({
+      leftOut: 0,
+      total: 2,
+    });
+  });
+
+  it('reads an index made before it, without the field, unchanged', () => {
+    const old = index();
+    const read = readTemplateIndex(structuredClone(old));
+    expect(read.templates[0]?.versions[0]?.bedrock).toBeUndefined();
+    expect('bedrock' in (read.templates[0]?.versions[0] ?? {})).toBe(false);
+    const { checked: _checked, ...fields } = read.templates[0]?.versions[0] ?? {};
+    const oldTemplate = (old.templates as Record<string, Json>[])[0] ?? {};
+    const { checked: _was, ...wasFields } =
+      (oldTemplate.versions as Record<string, Json>[])[0] ?? {};
+    expect(fields).toEqual(wasFields);
+  });
+
+  it('refuses a malformed count, naming the field', () => {
+    const cases: [Json, string][] = [
+      ['1 of 2', 'versions[0].bedrock'],
+      [{ leftOut: 1 }, 'versions[0].bedrock.total'],
+      [{ total: 2 }, 'versions[0].bedrock.leftOut'],
+      [{ leftOut: 1, total: 2, why: 'x' }, 'versions[0].bedrock.why'],
+      [{ leftOut: -1, total: 2 }, 'versions[0].bedrock.leftOut'],
+      [{ leftOut: 1.5, total: 2 }, 'versions[0].bedrock.leftOut'],
+      [{ leftOut: 3, total: 2 }, 'versions[0].bedrock.leftOut'],
+      [{ leftOut: 0, total: 3 }, 'versions[0].bedrock.total'],
+      [{ leftOut: 0, total: 0 }, 'versions[0].bedrock.total'],
+    ];
+    for (const [bedrock, field] of cases) {
+      expect(
+        fieldOf(() => readTemplateCatalogueEntry(entry({ versions: [version({ bedrock })] }))),
+        JSON.stringify(bedrock),
+      ).toBe(field);
+    }
+    const both = version({ editions: ['java', 'bedrock'], bedrock: { leftOut: 1, total: 2 } });
+    expect(fieldOf(() => readTemplateCatalogueEntry(entry({ versions: [both] })))).toBe(
+      'versions[0].bedrock.leftOut',
+    );
+  });
+});
+
 describe('templates/index.json', () => {
   it('reads a valid index, with the optional checked mark', () => {
     const read = readTemplateIndex(index());

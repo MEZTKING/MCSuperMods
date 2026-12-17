@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  elementCounts,
   readTemplateIndex,
   TEMPLATE_CATALOGUE_KEYS,
   TEMPLATE_LIMITS,
@@ -44,12 +45,16 @@ import {
   entryPath,
   packagePath,
   picturePath,
+  planBedrockCount,
   readRepository,
   readTemplateCatalogue,
   TEMPLATE_CHECKED_PATH,
   TEMPLATE_INDEX_PATH,
   TEMPLATE_RECALLED_PATH,
+  templateBedrockCounts,
   templateIndexBytes,
+  templateIndexOf,
+  versionKey,
   writeTemplateIndex,
 } from './index.ts';
 import {
@@ -180,6 +185,13 @@ const codes = (result: TemplateCheckResult, severity?: string): string[] =>
   result.findings
     .filter((f) => severity === undefined || f.severity === severity)
     .map((f) => f.code);
+
+// The index counts each version with Export for Bedrock's plan, whose first use loads the
+// exporter and a version's Bedrock facts and tables (about 3 s here, then milliseconds a
+// version); loaded once before the tests, so no test carries it (B1503).
+beforeAll(async () => {
+  await planBedrockCount(readTemplatePackage(packageOf(glowLamp())));
+}, 30_000);
 
 beforeAll(async () => {
   if (!UPDATE) return;
@@ -346,9 +358,9 @@ describe('a package', () => {
 describe('the index', () => {
   it('of the fixture catalogue is byte-stable and is the golden file', async () => {
     const files = await fixtureRepo();
-    const first = templateIndexBytes(buildTemplateIndex(readTemplateCatalogue(files)));
+    const first = templateIndexBytes((await templateIndexOf(files)).index);
     expect(
-      templateIndexBytes(buildTemplateIndex(readTemplateCatalogue(new Map([...files].reverse())))),
+      templateIndexBytes((await templateIndexOf(new Map([...files].reverse()))).index),
     ).toEqual(first);
     expect(first).toEqual(files.get(TEMPLATE_INDEX_PATH));
     const index = JSON.parse(decoder.decode(first));
@@ -368,6 +380,16 @@ describe('the index', () => {
     expect(index.templates[0].versions[0].checked).toEqual({ msm: '9.9.0', works: true });
     expect(index.templates[0].versions[1].checked).toBeUndefined();
     expect(index.templates[1].versions[0].checked).toEqual({ msm: '9.9.0', works: false });
+    // Each version counted on Bedrock by Export for Bedrock's plan (ADR 0163 D9).
+    expect(
+      index.templates.flatMap((t: { versions: { bedrock?: unknown }[] }) =>
+        t.versions.map((v) => v.bedrock),
+      ),
+    ).toEqual([
+      { leftOut: 0, total: 3 },
+      { leftOut: 0, total: 2 },
+      { leftOut: 0, total: 1 },
+    ]);
     expect(index.recalled).toEqual([
       expect.objectContaining({ id: 'ann.ruby-block', version: '1.0.0' }),
     ]);
@@ -425,6 +447,71 @@ describe('the index', () => {
     ]);
   });
 
+  it("counts a version's things left out on Bedrock with Export for Bedrock's plan", async () => {
+    // A template for Java and Bedrock: its block and model both go, nothing is left out.
+    const both = glowLamp();
+    both.manifest = { ...both.manifest, editions: ['java', 'bedrock'] };
+    expect(await planBedrockCount(readTemplatePackage(packageOf(both)))).toEqual({
+      leftOut: 0,
+      total: 2,
+    });
+    // A predicate has nothing on Bedrock: one of its three things is left out.
+    const java = glowLamp();
+    java.bundle = {
+      ...java.bundle,
+      elements: [
+        ...java.bundle.elements,
+        {
+          id: '{{namespace}}:{{name}}_lit' as (typeof java.bundle.elements)[number]['id'],
+          kind: 'minecraft:predicate',
+          data: { condition: 'minecraft:random_chance', chance: 0.5 },
+        },
+      ],
+    };
+    java.manifest = { ...java.manifest, elements: elementCounts(java.bundle.elements) };
+    expect(await planBedrockCount(readTemplatePackage(packageOf(java)))).toEqual({
+      leftOut: 1,
+      total: 3,
+    });
+    // No version it names makes Bedrock add-ons: no count.
+    const unknown = glowLamp();
+    unknown.manifest = { ...unknown.manifest, targets: ['mc-99.0'] };
+    expect(await planBedrockCount(readTemplatePackage(packageOf(unknown)))).toBeNull();
+  });
+
+  it("writes the builder's count, never an entry's own, and none where the plan gave none", async () => {
+    const files = await fixtureRepo();
+    const catalogue = readTemplateCatalogue(files);
+    const asked: string[] = [];
+    const counts = await templateBedrockCounts(files, catalogue, async (pkg) => {
+      asked.push(versionKey(pkg.manifest.id, pkg.manifest.version));
+      if (pkg.manifest.id === 'bo.chime') throw new Error('The plan failed.');
+      return pkg.manifest.version === '1.0.0' ? null : { leftOut: 2, total: 3 };
+    });
+    expect(asked.sort()).toEqual([
+      'ann.ruby-block@1.0.0',
+      'ann.ruby-block@1.1.0',
+      'bo.chime@1.0.0',
+    ]);
+    expect([...counts]).toEqual([['ann.ruby-block@1.1.0', { leftOut: 2, total: 3 }]]);
+    const entries = catalogue.entries.map((entry) => ({
+      ...entry,
+      versions: entry.versions.map((version) => ({
+        ...version,
+        bedrock: { leftOut: 0, total: version.version === '1.1.0' ? 3 : 2 },
+      })),
+    }));
+    const index = buildTemplateIndex({ ...catalogue, entries, bedrock: counts });
+    expect(index.indexVersion).toBe(1);
+    expect(index.templates[0]?.versions.map((v) => v.bedrock)).toEqual([
+      { leftOut: 2, total: 3 },
+      undefined,
+    ]);
+    expect('bedrock' in (index.templates[0]?.versions[1] ?? {})).toBe(false);
+    expect(index.templates[1]?.versions[0]?.bedrock).toBeUndefined();
+    expect(readTemplateIndex(JSON.parse(JSON.stringify(index)))).toEqual(index);
+  });
+
   it('is written, then up to date; a stale index is refused by --check', async () => {
     const root = await temp();
     await cp(CATALOGUE, root, { recursive: true });
@@ -461,11 +548,14 @@ describe('the index', () => {
     expect(keys(entry)).toEqual([...TEMPLATE_CATALOGUE_KEYS.entry].sort());
     expect(keys(entry.$defs.version)).toEqual([...TEMPLATE_CATALOGUE_KEYS.version].sort());
     expect(keys(entry.$defs.checked)).toEqual([...TEMPLATE_CATALOGUE_KEYS.checked].sort());
+    expect(keys(entry.$defs.bedrock)).toEqual([...TEMPLATE_CATALOGUE_KEYS.bedrock].sort());
+    expect(index.$defs.bedrock).toEqual(entry.$defs.bedrock);
     expect(keys(index)).toEqual([...TEMPLATE_CATALOGUE_KEYS.index].sort());
     expect(keys(index.$defs.template)).toEqual([...TEMPLATE_CATALOGUE_KEYS.indexEntry].sort());
     expect(keys(index.$defs.recalled)).toEqual([...TEMPLATE_CATALOGUE_KEYS.recall].sort());
     expect(index.$defs.version).toEqual(entry.$defs.version);
     expect(entry.$defs.version.required).not.toContain('checked');
+    expect(entry.$defs.version.required).not.toContain('bedrock');
   });
 });
 
@@ -743,6 +833,30 @@ describe('the check', () => {
       "The entry's hasScripts is not what template.json says.",
       "The entry's title is not what the newest version's template.json says.",
       'The picture.png inside the template is not ann.glow-lamp/1.0.0.png.',
+    ]);
+  });
+
+  it('refuses an entry that writes its own Bedrock count, which only the index writes', async () => {
+    const base = await fixtureRepo();
+    const { files, entry } = versionFiles(glowLamp(), {
+      owner: 'ann',
+      date: '2026-12-17',
+      changelog: 'First version.',
+    });
+    const counted = {
+      ...entry,
+      versions: [{ ...entry.versions[0], bedrock: { leftOut: 0, total: 2 } }],
+    };
+    files.set(entryPath('ann.glow-lamp'), encoder.encode(canonicalJson(counted)));
+    const result = await checkTemplateChange({
+      base,
+      head: withFiles(base, files),
+      author: 'ann',
+      body: TICK_BODY,
+      lower: passing(),
+    });
+    expect(result.findings.filter((f) => f.severity === 'error').map((f) => f.message)).toEqual([
+      `"bedrock" is written by the catalogue's index only; leave it out of template-entry.json.`,
     ]);
   });
 

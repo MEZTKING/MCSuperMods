@@ -27,13 +27,13 @@ The template index is signed by the **same** Ed25519 key as the plugin index (th
 
 `templates/<id>/`, one folder a template (its id `<author>.<name>`):
 
-- `template-entry.json`: `formatVersion`, `id`, `title`, `description`, `category`, `author` (the newest version's `template.json` words), `owner` (the GitHub account that first shared it), optional `talk` (the issue where it was shared) and `versions`. Each version: `version`, `file` (`<id>/<version>.msmtemplate`), `sha256`, `size` (at most 5 MB), `date`, `madeWith`, `targets`, `editions`, `plugins`, `elements`, `hasScripts`, `licence` (as its `template.json`), `changelog`, `picture` (the SHA-256 of `<version>.png`). `checked` is written by the re-check only, never in an entry.
+- `template-entry.json`: `formatVersion`, `id`, `title`, `description`, `category`, `author` (the newest version's `template.json` words), `owner` (the GitHub account that first shared it), optional `talk` (the issue where it was shared) and `versions`. Each version: `version`, `file` (`<id>/<version>.msmtemplate`), `sha256`, `size` (at most 5 MB), `date`, `madeWith`, `targets`, `editions`, `plugins`, `elements`, `hasScripts`, `licence` (as its `template.json`), `changelog`, `picture` (the SHA-256 of `<version>.png`). `checked` is written by the re-check only and `bedrock` by the index only, never in an entry.
 - `<version>.msmtemplate`: the package, as MCSuperMods saved it.
 - `<version>.png`: the card's picture, the package's own `picture.png`.
 
 `templates/recalled.json` (`formatVersion`, `recalled`: `id`, `version` or `*`, `reason`, `date`, optional `note`) is changed by maintainers only, with `recall`; `templates/checked.json` (`formatVersion`, `checked`: `id`, `version`, `msm`, `works`) by the re-check only.
 
-`templates/index.json`, written only by "Template index": `indexVersion` 1; `templates` by id, each the entry without its owner and with its versions newest first, the re-check's optional `checked` mark on the version it names; `recalled` by id then version; `updated`, the newest date of a version or recall (`null` when empty; never the clock). Keys sorted, two spaces, a final newline, checked by the app's own `readTemplateIndex` before it is written: the same files always give the same bytes. Building it also checks each listed version's package and picture against the size and SHA-256 its entry names, since the app pins both by them. `templates/index.json.sig` is the base64 of the raw 64-byte Ed25519 signature over those bytes. JSON schemas for editors: `templates/template-entry.schema.json` and `templates/index.schema.json` (a test keeps their fields the readers').
+`templates/index.json`, written only by "Template index": `indexVersion` 1; `templates` by id, each the entry without its owner and with its versions newest first, the re-check's optional `checked` mark on the version it names, and each version's optional `bedrock` count (`leftOut` of `total` things, ADR 0163 D9; B1503) from Export for Bedrock's own `plan` over its package in the check's names on the first version it names with Bedrock facts (`bedrock.ts`, through `tools/check-bedrock-addon`'s gather; none where no version it names has Bedrock facts), so a card says "On Bedrock, 1 of its 3 things are left out." without the package; `recalled` by id then version; `updated`, the newest date of a version or recall (`null` when empty; never the clock). Keys sorted, two spaces, a final newline, checked by the app's own `readTemplateIndex` before it is written: the same files always give the same bytes. Building it also checks each listed version's package and picture against the size and SHA-256 its entry names, since the app pins both by them. `templates/index.json.sig` is the base64 of the raw 64-byte Ed25519 signature over those bytes. JSON schemas for editors: `templates/template-entry.schema.json` and `templates/index.schema.json` (a test keeps their fields the readers').
 
 ## Sharing through the issue form (the intake)
 
@@ -57,7 +57,7 @@ A maker who prefers Git opens a pull request of their own (`CONTRIBUTING-templat
 | `template.maintainers-only` | error, or review for a maintainer | `recalled.json`, `checked.json` or a schema |
 | `template.outside-templates` | review | a file outside `templates/` |
 | `template.file-not-allowed` | error | anything in a template's folder but its entry, `<version>.msmtemplate` and `<version>.png` of a listed version |
-| `template.entry-invalid` | error | an entry not as the format says, or a `checked` written in it |
+| `template.entry-invalid` | error | an entry not as the format says, or a `checked` or `bedrock` written in it |
 | `template.not-owner` | error | the author is not the template's owner, or names someone else as owner of a new one |
 | `template.id-taken` | error | a new template whose `<author>.` another owner listed first |
 | `template.owner-changed` | review, or error | the owner moves |
@@ -98,6 +98,7 @@ The verdict is `refused` with any error, `review` with anything for a maintainer
 |---|---|
 | `format.ts` | The repository's paths, a package read from its zip under the limits, `checked.json`, the licences in words. |
 | `index.ts` | Reading a repository's templates (each listed package and picture checked) and building the byte-stable index. |
+| `bedrock.ts` | A version's Bedrock count for the index, from Export for Bedrock's plan. |
 | `sign.ts` | Signing and verifying the index with the plugins' key helpers and key file. |
 | `check.ts` | The check of a change, the lowering on each target, the summary, `describe`. |
 | `intake.ts` | The issue event, the form's answers, the attachment's link, the files and words of the intake. |

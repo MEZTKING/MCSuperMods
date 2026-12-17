@@ -21,11 +21,11 @@ import {
 } from '../plugins/sign.ts';
 import { TEMPLATE_INDEX_SIGNATURE_FILE, TEMPLATES_DIR } from './format.ts';
 import {
-  buildTemplateIndex,
   readRepository,
-  readTemplateCatalogue,
   TEMPLATE_INDEX_PATH,
+  type TemplateIndexOptions,
   templateIndexBytes,
+  templateIndexOf,
 } from './index.ts';
 
 export { PUBLIC_KEY_PATH, SIGNING_KEY_SECRET, SigningError };
@@ -49,7 +49,10 @@ async function readText(path: string): Promise<string | null> {
 }
 
 /** The index the repository's files give, or the reason they give none. */
-async function wantedIndex(root: string): Promise<{
+async function wantedIndex(
+  root: string,
+  options: TemplateIndexOptions,
+): Promise<{
   files: Map<string, Uint8Array>;
   wanted: Uint8Array | null;
   problem: string | null;
@@ -58,7 +61,7 @@ async function wantedIndex(root: string): Promise<{
   try {
     return {
       files,
-      wanted: templateIndexBytes(buildTemplateIndex(readTemplateCatalogue(files))),
+      wanted: templateIndexBytes((await templateIndexOf(files, options)).index),
       problem: null,
     };
   } catch (error) {
@@ -73,10 +76,10 @@ async function wantedIndex(root: string): Promise<{
  */
 export async function verifyTemplateRepository(
   root: string,
-  options: { publicKey?: string } = {},
+  options: { publicKey?: string } & TemplateIndexOptions = {},
 ): Promise<TemplateIndexVerdict> {
   const problems: string[] = [];
-  const { files, wanted, problem } = await wantedIndex(root);
+  const { files, wanted, problem } = await wantedIndex(root, options);
   const index = files.get(TEMPLATE_INDEX_PATH);
   if (index === undefined) return { ok: false, problems: [`There is no ${TEMPLATE_INDEX_PATH}.`] };
   if (problem !== null) problems.push(problem);
@@ -111,8 +114,12 @@ export async function verifyTemplateRepository(
  * be up to date, and the key must be the one whose public half is in `plugins/catalogue-key.pub`,
  * so a wrong secret is caught before anything is written.
  */
-export async function signTemplateRepository(root: string, privateKeyPem: string): Promise<string> {
-  const { files, wanted, problem } = await wantedIndex(root);
+export async function signTemplateRepository(
+  root: string,
+  privateKeyPem: string,
+  options: TemplateIndexOptions = {},
+): Promise<string> {
+  const { files, wanted, problem } = await wantedIndex(root, options);
   const index = files.get(TEMPLATE_INDEX_PATH);
   if (index === undefined) throw new SigningError(`There is no ${TEMPLATE_INDEX_PATH} to sign.`);
   if (problem !== null) throw new SigningError(problem);

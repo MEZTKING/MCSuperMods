@@ -28,6 +28,7 @@ import {
   COMMUNITY_ISSUES,
   compareVersions,
   doesNotWorkWords,
+  listedBedrockWords,
   listedManifest,
   type TemplateCatalogueCard,
   templateChangesBetween,
@@ -243,6 +244,11 @@ export function TemplatePage(props: TemplatePageProps) {
           picture={props.picture ?? ready?.opened.picture ?? null}
           testId="get-more-template-page-card"
         />
+      )}
+      {shown !== null && listedBedrockWords(shown) !== null && (
+        <p className="m-0 text-sm" data-testid="get-more-template-page-bedrock">
+          {listedBedrockWords(shown)}
+        </p>
       )}
       {props.missing.map((plugin) => (
         <p

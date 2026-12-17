@@ -29,9 +29,13 @@
  * pair made for this run, and points the app at it with `MSM_E2E_CATALOGUE`'s `templatesBaseUrl`.
  *
  * 6. Settings > Plugins > **Get more** > **Templates**: the card (picture, what it adds, works
- *    on, the maker); its page downloads the package and **See it** draws it within 2 s.
+ *    on, the maker; no Bedrock line from an index without the count); its page downloads the
+ *    package and **See it** shows it within 2 s of the package's last byte (B1503).
  * 7. **Add to my mod**: kept in My templates, the name asked, added to the mod.
- * 8. The catalogue lists 1.1.0: **Update ready** and what changed.
+ * 7b. The Templates tab again, from the index main keeps: its cards within 1 s, nothing asked
+ *    of the stand-in (B1503).
+ * 8. The catalogue lists 1.1.0: **Update ready** and what changed, and its index's Bedrock count
+ *    in words: "On Bedrock, 1 of its 2 things are left out." (B1503).
  * 9. The catalogue recalls it: "Turned off by MCSuperMods" with the reason.
  *
  * The third test (B1462) is a template made here and used in another mod:
@@ -305,7 +309,11 @@ const certFile = join(appDir, 'e2e', 'assets', 'catalogue', 'cert.pem');
 const keyFile = join(appDir, 'e2e', 'assets', 'catalogue', 'key.pem');
 
 /** Serves `files` over HTTPS for `plugin.test` on 127.0.0.1; records each path asked. */
-async function standIn(files: Map<string, Uint8Array>, asked: string[]) {
+async function standIn(
+  files: Map<string, Uint8Array>,
+  asked: string[],
+  served: Map<string, number> = new Map(),
+) {
   const server: Server = createServer(
     { key: readFileSync(keyFile), cert: readFileSync(certFile) },
     (request, response) => {
@@ -318,6 +326,8 @@ async function standIn(files: Map<string, Uint8Array>, asked: string[]) {
         return;
       }
       response.writeHead(200, { 'content-type': 'application/octet-stream' });
+      // When the last byte went out: the start of See it's 2 s (B1503).
+      response.on('finish', () => served.set(path, Date.now()));
       response.end(Buffer.from(body));
     },
   );
@@ -346,6 +356,7 @@ test('Get more’s Templates: the card, See it, Add to my mod, an update, a reca
     .toString('base64');
   const files = new Map<string, Uint8Array>();
   const asked: string[] = [];
+  const served = new Map<string, number>();
   const signed = (path: string, value: unknown): void => {
     const bytes = new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
     files.set(path, bytes);
@@ -358,7 +369,12 @@ test('Get more’s Templates: the card, See it, Add to my mod, an update, a reca
   };
   signed('/plugins/index.json', { indexVersion: 1, plugins: [], recalled: [], updated: null });
   const picture = new Uint8Array(checkerPng(16, [200, 30, 60, 255], [40, 40, 40, 255]));
-  const listed = (version: string, date: string, changelog: string): TemplateCatalogueVersion => {
+  const listed = (
+    version: string,
+    date: string,
+    changelog: string,
+    more: Partial<TemplateCatalogueVersion> = {},
+  ): TemplateCatalogueVersion => {
     const bytes = templateZip(version);
     files.set(`/templates/${ID}/${version}.msmtemplate`, bytes);
     files.set(`/templates/${ID}/${version}.png`, picture);
@@ -377,6 +393,7 @@ test('Get more’s Templates: the card, See it, Add to my mod, an update, a reca
       licence: 'CC-BY-4.0',
       changelog,
       picture: sha256(picture),
+      ...more,
     };
   };
   const publishTemplates = (
@@ -401,7 +418,7 @@ test('Get more’s Templates: the card, See it, Add to my mod, an update, a reca
     });
   const first = listed('1.0.0', '2026-12-01', 'The first one.');
   publishTemplates([first], '2026-12-01');
-  const { server, port } = await standIn(files, asked);
+  const { server, port } = await standIn(files, asked, served);
   const seam = join(base, 'catalogue.json');
   writeFileSync(
     seam,
@@ -458,10 +475,22 @@ test('Get more’s Templates: the card, See it, Add to my mod, an update, a reca
     await expect(card.getByTestId(`get-more-template-${ID}-card-picture`)).toBeVisible({
       timeout: 20_000,
     });
+    // An index without the Bedrock count (as every index before B1503) says nothing more.
+    await expect(card.getByTestId(`get-more-template-${ID}-bedrock`)).toHaveCount(0);
     await card.getByTestId(`get-more-template-${ID}-open`).click();
     const page = tab.getByTestId(`get-more-template-page-${ID}`);
     const seeIt = page.getByTestId('get-more-template-see-it');
-    await expect(seeIt.getByTestId('see-it')).toBeVisible({ timeout: 20_000 });
+    // See it within 2 s of its download (ADR 0163 D9): from the stand-in's last byte of the
+    // package to the preview on the page.
+    await seeIt.getByTestId('see-it').waitFor({ state: 'visible', timeout: 20_000 });
+    const shownAt = Date.now();
+    const downloaded = served.get(`/templates/${ID}/1.0.0.msmtemplate`);
+    expect(downloaded).toBeDefined();
+    const seeItMs = shownAt - (downloaded as number);
+    test
+      .info()
+      .annotations.push({ type: 'See it after its download (ms)', description: `${seeItMs}` });
+    expect(seeItMs).toBeLessThan(2000);
     const drawn = seeIt.locator('[data-ms]');
     await expect(drawn).toHaveAttribute('data-ms', /^\d+$/);
     expect(Number(await drawn.getAttribute('data-ms'))).toBeLessThan(2000);
@@ -477,12 +506,37 @@ test('Get more’s Templates: the card, See it, Add to my mod, an update, a reca
     await closeSettings();
     await expect(window.getByTestId(`element-row-${NS}:topaz_tiles`)).toBeVisible();
 
+    // 7b. Get more's Templates tab within 1 s of the kept index (ADR 0163 D9): read a moment
+    // ago, so main answers from the index it keeps and asks the stand-in nothing.
+    const indexReads = asked.filter((path) => path === '/templates/index.json').length;
+    const kept = await openPluginSettings(window);
+    await kept.getByTestId('plugins-get-more').click();
+    const pressedAt = Date.now();
+    await kept.getByTestId('get-more-tab-templates').click();
+    await kept
+      .getByTestId(`get-more-template-${ID}-card-title`)
+      .waitFor({ state: 'visible', timeout: 20_000 });
+    const tabMs = Date.now() - pressedAt;
+    test.info().annotations.push({
+      type: 'Templates tab from the kept index (ms)',
+      description: `${tabMs}`,
+    });
+    expect(tabMs).toBeLessThan(1000);
+    expect(asked.filter((path) => path === '/templates/index.json').length).toBe(indexReads);
+    await closeSettings();
+
     // 8. An update: Update ready and what changed. ---------------------------------------------
-    const second = listed('1.1.0', '2026-12-02', 'Smoother tiles.');
+    // Its index counts what Bedrock leaves out (B1503): the card says so.
+    const second = listed('1.1.0', '2026-12-02', 'Smoother tiles.', {
+      bedrock: { leftOut: 1, total: 2 },
+    });
     publishTemplates([second, first], '2026-12-02');
     tab = await openTemplates();
     card = tab.getByTestId(`get-more-template-${ID}`);
     await expect(card.getByTestId(`get-more-template-${ID}-badge`)).toHaveText('Update ready');
+    await expect(card.getByTestId(`get-more-template-${ID}-bedrock`)).toHaveText(
+      'On Bedrock, 1 of its 2 things are left out.',
+    );
     await card.getByTestId(`get-more-template-${ID}-open`).click();
     await expect(tab.getByTestId('get-more-template-changes')).toContainText(
       'What changed since version 1.0.0',

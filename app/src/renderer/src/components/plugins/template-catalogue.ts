@@ -18,6 +18,7 @@ import type {
   TemplateManifest,
   TemplateRecalledVersion,
 } from '@msm/core/template';
+import { bedrockLeftOutWords } from '../../templates/words';
 import { compareVersions } from './catalogue-versions';
 
 export { compareVersions, doesNotWorkWords } from './catalogue-versions';
@@ -212,6 +213,18 @@ export function listedManifest(
     elements: { ...version.elements },
     hasScripts: version.hasScripts,
   };
+}
+
+/**
+ * A listed version's Bedrock line from the index's count (ADR 0163 D9; B1503): "On Bedrock,
+ * <n> of its <m> things are left out.", or `null` when the index gives no count (an index made
+ * before it, or a version no version with Bedrock facts could plan) or nothing is left out.
+ */
+export function listedBedrockWords(version: TemplateCatalogueVersion | null): string | null {
+  const count = version?.bedrock;
+  return count === undefined || count.leftOut === 0
+    ? null
+    : bedrockLeftOutWords(count.leftOut, count.total);
 }
 
 /** The listed versions after `from` up to and with `to`, newest first: their changelogs. */

@@ -3,9 +3,10 @@
  * `templates/<id>/template-entry.json`, `templates/recalled.json` and the re-check's marks in
  * `templates/checked.json` gathered into `templates/index.json`, the one file the app reads (with
  * its signature, `sign.ts`). Each listed version's package and picture must be in the repository
- * with the SHA-256 and size the entry names, since the app pins both by them. The index is made
- * only from those files, never from the clock or the order a disk lists them in, so the same files
- * always give the same bytes.
+ * with the SHA-256 and size the entry names, since the app pins both by them. Each version gets
+ * its Bedrock count from Export for Bedrock's plan over its package (`bedrock.ts`; ADR 0163 D9).
+ * The index is made only from those files and MCSuperMods' own code, never from the clock or the
+ * order a disk lists them in, so the same files always give the same bytes.
  *
  * @packageDocumentation
  */
@@ -17,6 +18,7 @@ import {
   readTemplateIndex,
   readTemplateRecalled,
   TEMPLATE_INDEX_VERSION,
+  type TemplateBedrockCount,
   type TemplateCatalogueEntry,
   type TemplateCatalogueVersion,
   type TemplateIndex,
@@ -27,9 +29,11 @@ import {
 } from '@msm/core/template';
 import { canonicalJson, compareVersions } from '../plugins/format.ts';
 import { type RepoFiles, readRepository, textOf } from '../plugins/index.ts';
+import { planBedrockCount, type TemplateBedrockCounter } from './bedrock.ts';
 import {
   isPng,
   readTemplateChecked,
+  readTemplatePackage,
   sha256Hex,
   TEMPLATE_CHECKED_FILE,
   TEMPLATE_ENTRY_FILE,
@@ -40,7 +44,7 @@ import {
   TemplateFormatError,
 } from './format.ts';
 
-export { type RepoFiles, readRepository };
+export { planBedrockCount, type RepoFiles, readRepository, type TemplateBedrockCounter };
 
 /** The index's path in the repository. */
 export const TEMPLATE_INDEX_PATH = `${TEMPLATES_DIR}/${TEMPLATE_INDEX_FILE}`;
@@ -174,13 +178,48 @@ export function newestFirst(
   return [...versions].sort((a, b) => compareVersions(b.version, a.version));
 }
 
+/** A version's key in {@link buildTemplateIndex}'s `bedrock` counts: `<id>@<version>`. */
+export const versionKey = (id: string, version: string): string => `${id}@${version}`;
+
+/**
+ * Each listed version's Bedrock count (ADR 0163 D9), by {@link versionKey}: its package (already
+ * checked against its entry by {@link readTemplateCatalogue}) read and counted. A version that
+ * cannot be planned (no target with Bedrock facts, or the plan fails) has no count.
+ */
+export async function templateBedrockCounts(
+  files: RepoFiles,
+  catalogue: Pick<TemplateCatalogue, 'entries'>,
+  count: TemplateBedrockCounter = planBedrockCount,
+): Promise<Map<string, TemplateBedrockCount>> {
+  const counts = new Map<string, TemplateBedrockCount>();
+  for (const entry of catalogue.entries) {
+    for (const version of entry.versions) {
+      const bytes = files.get(packagePath(entry.id, version.version));
+      if (bytes === undefined) continue;
+      let counted: TemplateBedrockCount | null = null;
+      try {
+        counted = await count(readTemplatePackage(bytes));
+      } catch {
+        counted = null;
+      }
+      if (counted !== null) counts.set(versionKey(entry.id, version.version), counted);
+    }
+  }
+  return counts;
+}
+
 /**
  * The index of a catalogue: templates by id without their owner, versions newest first, recalls
  * by id then version. A mark of `checked.json` goes on the version it names; a mark naming a
- * template or version the catalogue no longer lists is left out.
+ * template or version the catalogue no longer lists is left out. A version's Bedrock count is
+ * the one `bedrock` gives ({@link templateBedrockCounts}), never one its entry carries; a version
+ * without one has none.
  */
 export function buildTemplateIndex(
-  catalogue: Pick<TemplateCatalogue, 'entries' | 'recalled'> & { checked?: TemplateCheckedFile },
+  catalogue: Pick<TemplateCatalogue, 'entries' | 'recalled'> & {
+    checked?: TemplateCheckedFile;
+    bedrock?: ReadonlyMap<string, TemplateBedrockCount>;
+  },
 ): TemplateIndex {
   const dates: string[] = [];
   const marks = new Map(
@@ -191,11 +230,13 @@ export function buildTemplateIndex(
     .map((entry): TemplateIndexEntry => {
       const versions = newestFirst(entry.versions).map((version): TemplateCatalogueVersion => {
         dates.push(version.date);
-        const { checked: _old, ...fields } = version;
-        const mark = marks.get(`${entry.id}@${version.version}`);
-        return mark === undefined
-          ? fields
-          : { ...fields, checked: { msm: mark.msm, works: mark.works } };
+        const { checked: _old, bedrock: _entryCount, ...fields } = version;
+        const out: TemplateCatalogueVersion = fields;
+        const mark = marks.get(versionKey(entry.id, version.version));
+        if (mark !== undefined) out.checked = { msm: mark.msm, works: mark.works };
+        const count = catalogue.bedrock?.get(versionKey(entry.id, version.version));
+        if (count !== undefined) out.bedrock = { leftOut: count.leftOut, total: count.total };
+        return out;
       });
       const out: TemplateIndexEntry = {
         id: entry.id,
@@ -230,17 +271,37 @@ export function templateIndexBytes(index: TemplateIndex): Uint8Array {
   return new TextEncoder().encode(canonicalJson(index));
 }
 
+/** Options of the index's commands: how a version's Bedrock count is made (tests pass one). */
+export interface TemplateIndexOptions {
+  bedrock?: TemplateBedrockCounter;
+}
+
+/**
+ * The index a repository's files give: its catalogue read and checked, each version counted on
+ * Bedrock, built ({@link buildTemplateIndex}).
+ *
+ * @throws {@link TemplateFormatError} for the first file that is not as the format says.
+ */
+export async function templateIndexOf(
+  files: RepoFiles,
+  options: TemplateIndexOptions = {},
+): Promise<{ catalogue: TemplateCatalogue; index: TemplateIndex }> {
+  const catalogue = readTemplateCatalogue(files);
+  const bedrock = await templateBedrockCounts(files, catalogue, options.bedrock);
+  return { catalogue, index: buildTemplateIndex({ ...catalogue, bedrock }) };
+}
+
 /**
  * Builds the index of the repository at `root` and writes it to `templates/index.json`, or with
  * `check` only says whether the file already holds those bytes.
  */
 export async function writeTemplateIndex(
   root: string,
-  options: { check?: boolean } = {},
+  options: { check?: boolean } & TemplateIndexOptions = {},
 ): Promise<{ upToDate: boolean; bytes: Uint8Array; templates: number }> {
   const files = await readRepository(root, TEMPLATES_DIR);
-  const catalogue = readTemplateCatalogue(files);
-  const bytes = templateIndexBytes(buildTemplateIndex(catalogue));
+  const { catalogue, index } = await templateIndexOf(files, options);
+  const bytes = templateIndexBytes(index);
   const current = files.get(TEMPLATE_INDEX_PATH);
   const upToDate =
     current !== undefined && Buffer.compare(Buffer.from(current), Buffer.from(bytes)) === 0;

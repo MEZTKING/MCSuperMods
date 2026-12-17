@@ -680,6 +680,13 @@ async function reviewVersion(input: VersionInput): Promise<VersionReview> {
       `"checked" is written by the catalogue's re-check only; leave it out of ${TEMPLATE_ENTRY_FILE}.`,
     );
   }
+  if (version.bedrock !== undefined) {
+    add(
+      'error',
+      'template.entry-invalid',
+      `"bedrock" is written by the catalogue's index only; leave it out of ${TEMPLATE_ENTRY_FILE}.`,
+    );
+  }
   const problems = versionFileProblems(head, entry.id, version);
   for (const problem of problems) add('error', 'template.files-differ', problem);
   const bytes = head.get(packagePath(entry.id, version.version));

@@ -2,7 +2,8 @@
  * Get more's **Templates** (ADR 0161 D8; B1461): the templates of MCSuperMods' catalogue, read by
  * main from its signed `templates/index.json` with the plugins' one key. A card per template
  * (its picture, title and sentence, **What it adds**, **Works on**, **Needs**, the maker and the
- * date, the licence in words, "Has scripts"), newest first or by name, the filter box with the
+ * date, the licence in words, "Has scripts", and "On Bedrock, <n> of its <m> things are left
+ * out." where the index counts any, B1503), newest first or by name, the filter box with the
  * app's one matcher, and a template's page (`TemplatePage.tsx`) with **See it**, **Add to my
  * mod** and **Keep it**. A template in My templates says so, or **Update ready** when the
  * catalogue lists a newer version; a recalled one says why; the re-check's mark says it does
@@ -33,6 +34,7 @@ import { Button } from '../ui/Button';
 import { type AddKeptTemplate, type NeededPlugin, TemplatePage } from './TemplatePage';
 import {
   doesNotWorkWords,
+  listedBedrockWords,
   listedManifest,
   orderTemplateCards,
   type TemplateCatalogueCard,
@@ -142,6 +144,7 @@ export function TemplateCard(props: {
   const { template } = card;
   const [box, picture] = usePicture(props.platform, card, props.offline);
   const badge = BADGES[card.state];
+  const bedrock = listedBedrockWords(card.shown);
   const id = `get-more-template-${template.id}`;
   return (
     <div
@@ -163,6 +166,11 @@ export function TemplateCard(props: {
           picture={picture}
           testId={`${id}-card`}
         />
+      )}
+      {bedrock !== null && (
+        <p className="m-0 text-sm" data-testid={`${id}-bedrock`}>
+          {bedrock}
+        </p>
       )}
       {card.shown !== null && (
         <p className="m-0 text-muted text-xs" data-testid={`${id}-date`}>

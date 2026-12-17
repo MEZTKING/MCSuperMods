@@ -38,6 +38,7 @@ import {
   readRepository,
   readTemplateCatalogue,
   TEMPLATE_RECALLED_PATH,
+  type TemplateBedrockCounter,
   writeTemplateIndex,
 } from './index.ts';
 import {
@@ -109,6 +110,8 @@ function signingKey(): string {
 export interface TemplateCommandSeams {
   /** How a template is lowered (default the real check). */
   lower?: ProjectChecker;
+  /** How a version's Bedrock count is made for the index (default Export for Bedrock's plan). */
+  bedrock?: TemplateBedrockCounter;
   /** The folder relative paths are read against (default the process's). */
   cwd?: string;
   /** Today, `YYYY-MM-DD` (default the clock). */
@@ -152,12 +155,13 @@ export async function main(
   const repo = text(flags, 'repo');
   const output = text(flags, 'github-output');
   const lower = seams.lower === undefined ? {} : { lower: seams.lower };
+  const bedrock = seams.bedrock === undefined ? {} : { bedrock: seams.bedrock };
   try {
     switch (command) {
       case 'index': {
         if (repo === undefined) break;
         const check = flags.has('check');
-        const result = await writeTemplateIndex(at(repo), { check });
+        const result = await writeTemplateIndex(at(repo), { check, ...bedrock });
         if (check && !result.upToDate) {
           console.error(`${TEMPLATES_DIR}/index.json is out of date; run the index command.`);
           return 1;
@@ -169,7 +173,7 @@ export async function main(
       }
       case 'sign': {
         if (repo === undefined) break;
-        await signTemplateRepository(at(repo), signingKey());
+        await signTemplateRepository(at(repo), signingKey(), bedrock);
         console.log(`Signed: ${TEMPLATE_SIGNATURE_PATH}.`);
         return 0;
       }
@@ -178,7 +182,7 @@ export async function main(
         const publicKey = text(flags, 'public-key');
         const verdict = await verifyTemplateRepository(
           at(repo),
-          publicKey === undefined ? {} : { publicKey },
+          publicKey === undefined ? bedrock : { publicKey, ...bedrock },
         );
         for (const problem of verdict.problems) console.error(problem);
         if (verdict.ok) {

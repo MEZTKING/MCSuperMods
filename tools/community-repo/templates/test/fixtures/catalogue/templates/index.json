@@ -19,6 +19,10 @@
       "title": "Block of ruby",
       "versions": [
         {
+          "bedrock": {
+            "leftOut": 0,
+            "total": 3
+          },
           "changelog": "Four redstone make a block.",
           "checked": {
             "msm": "9.9.0",
@@ -48,6 +52,10 @@
           "version": "1.1.0"
         },
         {
+          "bedrock": {
+            "leftOut": 0,
+            "total": 2
+          },
           "changelog": "First version.",
           "date": "2026-12-01",
           "editions": [
@@ -81,6 +89,10 @@
       "title": "Chime",
       "versions": [
         {
+          "bedrock": {
+            "leftOut": 0,
+            "total": 1
+          },
           "changelog": "First version.",
           "checked": {
             "msm": "9.9.0",
