@@ -188,7 +188,7 @@ public class SampleModAdditionsParityTest {
     private static void assertZombieTable(GameTestHelper helper, String when) {
         LootTable table = zombieTable(helper);
         JsonObject json = json(helper, table);
-        helper.assertValueEqual(json.getAsJsonArray("pools").size(), VANILLA_ZOMBIE_POOLS + 1, "zombie pools " + when);
+        ParityChecks.equal(helper, VANILLA_ZOMBIE_POOLS + 1, json.getAsJsonArray("pools").size(), "zombie pools " + when);
         helper.assertTrue(json.toString().contains("minecraft:rotten_flesh"), "the vanilla rotten flesh pool is gone " + when);
         Zombie zombie = helper.spawnWithNoFreeWill(ParityEntityTypes.ZOMBIE, AT);
         LootParams params = new LootParams.Builder(helper.getLevel())
@@ -200,7 +200,7 @@ public class SampleModAdditionsParityTest {
         for (int roll = 0; roll < 8; roll++) {
             List<ItemStack> drops = table.getRandomItems(params);
             int rubies = drops.stream().filter(s -> s.is(ruby)).mapToInt(ItemStack::getCount).sum();
-            helper.assertValueEqual(rubies, 1, "rubies in roll " + roll + " " + when + ": " + drops);
+            ParityChecks.equal(helper, 1, rubies, "rubies in roll " + roll + " " + when + ": " + drops);
         }
         zombie.discard();
     }
@@ -265,9 +265,9 @@ public class SampleModAdditionsParityTest {
         Item tinder = item(helper, "ruby_tinder");
         for (int level = 0; level < ComposterBlock.MAX_LEVEL; level++) {
             BlockState state = helper.getBlockState(AT);
-            helper.assertValueEqual(state.getValue(ComposterBlock.LEVEL), level, "level before insert " + (level + 1));
+            ParityChecks.equal(helper, level, state.getValue(ComposterBlock.LEVEL), "level before insert " + (level + 1));
             BlockState after = ComposterBlock.insertItem(player, state, helper.getLevel(), new ItemStack(tinder), helper.absolutePos(AT));
-            helper.assertValueEqual(after.getValue(ComposterBlock.LEVEL), level + 1, "level after insert " + (level + 1));
+            ParityChecks.equal(helper, level + 1, after.getValue(ComposterBlock.LEVEL), "level after insert " + (level + 1));
         }
         helper.succeed();
     }
@@ -346,9 +346,9 @@ public class SampleModAdditionsParityTest {
         backpack.getInventory().setItem(20, new ItemStack(purse));
         tickFor(helper, 40, main, off, backpack);
         helper.runAfterDelay(45, () -> {
-            helper.assertValueEqual(count(main, ruby), 4, "rubies from the main hand over 40 ticks");
-            helper.assertValueEqual(count(off, ruby), 4, "rubies from the off hand over 40 ticks");
-            helper.assertValueEqual(count(backpack, ruby), 0, "rubies from a backpack slot");
+            ParityChecks.equal(helper, 4, count(main, ruby), "rubies from the main hand over 40 ticks");
+            ParityChecks.equal(helper, 4, count(off, ruby), "rubies from the off hand over 40 ticks");
+            ParityChecks.equal(helper, 0, count(backpack, ruby), "rubies from a backpack slot");
             helper.succeed();
         });
     }
@@ -384,8 +384,8 @@ public class SampleModAdditionsParityTest {
         helper.setBlock(other, cache);
         helper.assertTrue(survival.gameMode.destroyBlock(helper.absolutePos(AT)), "survival break failed");
         helper.assertTrue(creative.gameMode.destroyBlock(helper.absolutePos(other)), "creative break failed");
-        helper.assertValueEqual(count(survival, ruby), 3, "rubies for the survival breaker");
-        helper.assertValueEqual(count(creative, ruby), 3, "rubies for the creative breaker");
+        ParityChecks.equal(helper, 3, count(survival, ruby), "rubies for the survival breaker");
+        ParityChecks.equal(helper, 3, count(creative, ruby), "rubies for the creative breaker");
         helper.assertBlockNotPresent(cache, AT);
         helper.succeed();
     }

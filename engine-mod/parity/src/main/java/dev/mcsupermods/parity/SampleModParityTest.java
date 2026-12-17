@@ -160,8 +160,8 @@ public class SampleModParityTest extends SampleModLightTest {
     private static BlockState place(GameTestHelper helper, Block block, int light, float hardness, String sound, String what) {
         helper.setBlock(AT, block);
         BlockState state = helper.getBlockState(AT);
-        helper.assertValueEqual(state.getLightEmission(), light, what + " light");
-        helper.assertValueEqual(state.getDestroySpeed(helper.getLevel(), helper.absolutePos(AT)), hardness, what + " hardness");
+        ParityChecks.equal(helper, light, state.getLightEmission(), what + " light");
+        ParityChecks.equal(helper, hardness, state.getDestroySpeed(helper.getLevel(), helper.absolutePos(AT)), what + " hardness");
         helper.assertTrue(ParitySounds.hasSound(state, sound), what + " sound type");
         return state;
     }
@@ -169,8 +169,8 @@ public class SampleModParityTest extends SampleModLightTest {
     private static void assertBlockItem(GameTestHelper helper, Block block, String path, int stack, Rarity rarity) {
         Item item = item(helper, path);
         helper.assertTrue(item instanceof BlockItem bi && bi.getBlock() == block, path + " is not the block's item: " + item);
-        helper.assertValueEqual(item.getDefaultMaxStackSize(), stack, path + " block item max stack size");
-        helper.assertValueEqual(item.components().get(DataComponents.RARITY), rarity, path + " block item rarity");
+        ParityChecks.equal(helper, stack, item.getDefaultMaxStackSize(), path + " block item max stack size");
+        ParityChecks.equal(helper, rarity, item.components().get(DataComponents.RARITY), path + " block item rarity");
     }
 
     // Blocks
@@ -186,14 +186,14 @@ public class SampleModParityTest extends SampleModLightTest {
     public void rubyOreProperties(GameTestHelper helper) {
         Block block = block(helper, "ruby_ore");
         BlockState state = place(helper, block, 7, 3.0f, "stone", "ruby_ore");
-        helper.assertValueEqual(block.getExplosionResistance(), 3.0f, "ruby_ore resistance");
+        ParityChecks.equal(helper, 3.0f, block.getExplosionResistance(), "ruby_ore resistance");
         helper.assertTrue(state.requiresCorrectToolForDrops(), "ruby_ore requires the tool");
         helper.assertTrue(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(state), "iron pickaxe is the correct tool (min_tier iron)");
         helper.assertTrue(new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(state), "diamond pickaxe is a correct tool");
         helper.assertFalse(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(state), "stone pickaxe is below min_tier iron");
         helper.assertFalse(new ItemStack(Items.IRON_SHOVEL).isCorrectToolForDrops(state), "a shovel is not the tool");
         helper.assertTrue(new ItemStack(item(helper, "ruby_pickaxe")).isCorrectToolForDrops(state), "ruby pickaxe mines ruby ore");
-        helper.assertValueEqual(block.getLootTable().orElseThrow().identifier(), id("blocks/ruby_ore_rich"), "ruby_ore loot table");
+        ParityChecks.equal(helper, id("blocks/ruby_ore_rich"), block.getLootTable().orElseThrow().identifier(), "ruby_ore loot table");
         List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(AT), null, null, new ItemStack(Items.IRON_PICKAXE));
         Item ruby = item(helper, "ruby");
         int rubies = drops.stream().filter(s -> s.is(ruby)).mapToInt(ItemStack::getCount).sum();
@@ -205,11 +205,11 @@ public class SampleModParityTest extends SampleModLightTest {
     public void chimeBlockProperties(GameTestHelper helper) {
         Block block = block(helper, "chime_block");
         BlockState state = place(helper, block, 0, 0.8f, "wood", "chime_block");
-        helper.assertValueEqual(block.getExplosionResistance(), 6.0f, "chime_block default resistance");
+        ParityChecks.equal(helper, 6.0f, block.getExplosionResistance(), "chime_block default resistance");
         helper.assertFalse(state.requiresCorrectToolForDrops(), "chime_block drops without the tool (requires_tool false)");
         helper.assertTrue(new ItemStack(Items.WOODEN_AXE).getDestroySpeed(state) > 1.0f, "an axe is the tool (mineable with axe)");
-        helper.assertValueEqual(new ItemStack(Items.IRON_PICKAXE).getDestroySpeed(state), 1.0f, "a pickaxe is not the tool");
-        helper.assertValueEqual(block.getLootTable().orElseThrow().identifier(), id("blocks/chime_block"), "chime_block loot table");
+        ParityChecks.equal(helper, 1.0f, new ItemStack(Items.IRON_PICKAXE).getDestroySpeed(state), "a pickaxe is not the tool");
+        ParityChecks.equal(helper, id("blocks/chime_block"), block.getLootTable().orElseThrow().identifier(), "chime_block loot table");
         List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(AT), null, null, ItemStack.EMPTY);
         helper.assertTrue(drops.size() == 1 && drops.getFirst().is(item(helper, "chime_block")) && drops.getFirst().getCount() == 1,
                 "chime_block drops itself (loot self): " + drops);
@@ -221,14 +221,14 @@ public class SampleModParityTest extends SampleModLightTest {
     public void glowStoneProperties(GameTestHelper helper) {
         Block block = block(helper, "glow_stone");
         BlockState state = place(helper, block, 15, 2.0f, "glass", "glow_stone");
-        helper.assertValueEqual(block.getExplosionResistance(), 6.0f, "glow_stone default resistance");
+        ParityChecks.equal(helper, 6.0f, block.getExplosionResistance(), "glow_stone default resistance");
         helper.assertTrue(state.requiresCorrectToolForDrops(), "glow_stone requires the tool");
         helper.assertTrue(new ItemStack(Items.NETHERITE_SHOVEL).isCorrectToolForDrops(state), "netherite shovel is the correct tool");
         // Vanilla gates no block behind netherite: min_tier netherite lands in needs_diamond_tool.
         helper.assertTrue(new ItemStack(Items.DIAMOND_SHOVEL).isCorrectToolForDrops(state), "diamond shovel is a correct tool");
         helper.assertFalse(new ItemStack(Items.IRON_SHOVEL).isCorrectToolForDrops(state), "iron shovel is below the diamond gate");
         helper.assertFalse(new ItemStack(Items.NETHERITE_PICKAXE).isCorrectToolForDrops(state), "a pickaxe is not the tool");
-        helper.assertValueEqual(block.getLootTable().orElseThrow().identifier(), id("blocks/glow_stone"), "glow_stone loot table");
+        ParityChecks.equal(helper, id("blocks/glow_stone"), block.getLootTable().orElseThrow().identifier(), "glow_stone loot table");
         helper.assertFalse(BuiltInRegistries.ITEM.containsKey(id("glow_stone")), "glow_stone has \"item\": false but an item is registered");
         helper.succeed();
     }
@@ -238,27 +238,27 @@ public class SampleModParityTest extends SampleModLightTest {
     @GameTest
     public void itemProperties(GameTestHelper helper) {
         ItemStack ruby = new ItemStack(item(helper, "ruby"));
-        helper.assertValueEqual(ruby.getMaxStackSize(), 64, "ruby max stack size");
-        helper.assertValueEqual(ruby.getRarity(), Rarity.UNCOMMON, "ruby rarity");
+        ParityChecks.equal(helper, 64, ruby.getMaxStackSize(), "ruby max stack size");
+        ParityChecks.equal(helper, Rarity.UNCOMMON, ruby.getRarity(), "ruby rarity");
         helper.assertFalse(ruby.isDamageableItem(), "ruby has no durability");
 
         ItemStack wand = new ItemStack(item(helper, "ruby_wand"));
-        helper.assertValueEqual(wand.getMaxDamage(), 32, "ruby_wand durability overrides the tier's");
-        helper.assertValueEqual(wand.getMaxStackSize(), 1, "ruby_wand stacks to 1");
-        helper.assertValueEqual(wand.getRarity(), Rarity.EPIC, "ruby_wand rarity");
-        helper.assertValueEqual(wand.get(DataComponents.ATTRIBUTE_MODIFIERS), new ItemStack(Items.GOLDEN_SWORD).get(DataComponents.ATTRIBUTE_MODIFIERS),
+        ParityChecks.equal(helper, 32, wand.getMaxDamage(), "ruby_wand durability overrides the tier's");
+        ParityChecks.equal(helper, 1, wand.getMaxStackSize(), "ruby_wand stacks to 1");
+        ParityChecks.equal(helper, Rarity.EPIC, wand.getRarity(), "ruby_wand rarity");
+        ParityChecks.equal(helper, new ItemStack(Items.GOLDEN_SWORD).get(DataComponents.ATTRIBUTE_MODIFIERS), wand.get(DataComponents.ATTRIBUTE_MODIFIERS),
                 "ruby_wand (gold sword) attack modifiers");
         helper.assertTrue(wand.getDestroySpeed(Blocks.COBWEB.defaultBlockState()) > 1.0f, "ruby_wand is a sword (fast on cobweb)");
 
         ItemStack apple = new ItemStack(item(helper, "ruby_apple"));
         FoodProperties food = apple.get(DataComponents.FOOD);
         helper.assertTrue(food != null, "ruby_apple is food");
-        helper.assertValueEqual(food.nutrition(), 4, "ruby_apple nutrition");
-        helper.assertValueEqual(food.saturation(), 4 * 0.6f * 2.0f, "ruby_apple saturation (modifier 0.6)");
+        ParityChecks.equal(helper, 4, food.nutrition(), "ruby_apple nutrition");
+        ParityChecks.equal(helper, 4 * 0.6f * 2.0f, food.saturation(), "ruby_apple saturation (modifier 0.6)");
         helper.assertTrue(food.canAlwaysEat(), "ruby_apple can always be eaten");
         helper.assertTrue(apple.has(DataComponents.CONSUMABLE), "ruby_apple is consumable");
-        helper.assertValueEqual(apple.getMaxStackSize(), 16, "ruby_apple max stack size");
-        helper.assertValueEqual(apple.getRarity(), Rarity.COMMON, "ruby_apple rarity");
+        ParityChecks.equal(helper, 16, apple.getMaxStackSize(), "ruby_apple max stack size");
+        ParityChecks.equal(helper, Rarity.COMMON, apple.getRarity(), "ruby_apple rarity");
         helper.succeed();
     }
 
@@ -267,15 +267,15 @@ public class SampleModParityTest extends SampleModLightTest {
         ItemStack helmet = new ItemStack(item(helper, "ruby_helmet"));
         Equippable equippable = helmet.get(DataComponents.EQUIPPABLE);
         helper.assertTrue(equippable != null, "ruby_helmet is equippable (msm:armor)");
-        helper.assertValueEqual(equippable.slot(), EquipmentSlot.HEAD, "ruby_helmet slot");
-        helper.assertValueEqual(equippable.assetId().map(k -> k.identifier()), Optional.of(id("ruby_armor")), "ruby_helmet equipment asset");
+        ParityChecks.equal(helper, EquipmentSlot.HEAD, equippable.slot(), "ruby_helmet slot");
+        ParityChecks.equal(helper, Optional.of(id("ruby_armor")), equippable.assetId().map(k -> k.identifier()), "ruby_helmet equipment asset");
         assertClose(helper, modifier(helmet, EquipmentSlot.HEAD, Attributes.ARMOR), 3, "ruby_helmet armor (helmet defense)");
         assertClose(helper, modifier(helmet, EquipmentSlot.HEAD, Attributes.ARMOR_TOUGHNESS), 1, "ruby_helmet armor_toughness");
         assertClose(helper, modifier(helmet, EquipmentSlot.HEAD, Attributes.KNOCKBACK_RESISTANCE), 0.05f, "ruby_helmet knockback_resistance");
         assertClose(helper, modifier(helmet, EquipmentSlot.CHEST, Attributes.ARMOR), 0, "ruby_helmet armor in the chest slot");
-        helper.assertValueEqual(helmet.getMaxDamage(), 11 * 25, "ruby_helmet durability (helmet multiplier 11 times 25)");
-        helper.assertValueEqual(helmet.getMaxStackSize(), 1, "ruby_helmet stacks to 1");
-        helper.assertValueEqual(helmet.getRarity(), Rarity.RARE, "ruby_helmet rarity");
+        ParityChecks.equal(helper, 11 * 25, helmet.getMaxDamage(), "ruby_helmet durability (helmet multiplier 11 times 25)");
+        ParityChecks.equal(helper, 1, helmet.getMaxStackSize(), "ruby_helmet stacks to 1");
+        ParityChecks.equal(helper, Rarity.RARE, helmet.getRarity(), "ruby_helmet rarity");
         helper.assertTrue(helmet.isValidRepairItem(new ItemStack(Items.DIAMOND)), "diamonds repair ruby_helmet (#minecraft:repairs_diamond_armor)");
         helper.assertFalse(helmet.isValidRepairItem(new ItemStack(Items.IRON_INGOT)), "iron repairs ruby_helmet");
         Enchantable enchantable = helmet.get(DataComponents.ENCHANTABLE);
@@ -287,9 +287,9 @@ public class SampleModParityTest extends SampleModLightTest {
     public void rubyPickaxeMaterial(GameTestHelper helper) {
         Item item = item(helper, "ruby_pickaxe");
         ItemStack pickaxe = new ItemStack(item);
-        helper.assertValueEqual(pickaxe.getMaxDamage(), 1200, "ruby_pickaxe durability (custom material)");
-        helper.assertValueEqual(pickaxe.getMaxStackSize(), 1, "ruby_pickaxe stacks to 1");
-        helper.assertValueEqual(pickaxe.getRarity(), Rarity.RARE, "ruby_pickaxe rarity");
+        ParityChecks.equal(helper, 1200, pickaxe.getMaxDamage(), "ruby_pickaxe durability (custom material)");
+        ParityChecks.equal(helper, 1, pickaxe.getMaxStackSize(), "ruby_pickaxe stacks to 1");
+        ParityChecks.equal(helper, Rarity.RARE, pickaxe.getRarity(), "ruby_pickaxe rarity");
         helper.assertFalse(pickaxe.has(DataComponents.ENCHANTABLE), "ruby_pickaxe (enchantment_value 0) is enchantable");
         helper.assertTrue(pickaxe.isValidRepairItem(new ItemStack(Items.DIAMOND)), "diamonds repair ruby_pickaxe");
         assertClose(helper, modifier(pickaxe, EquipmentSlot.MAINHAND, Attributes.ATTACK_DAMAGE), 1.0 + 3.0, "ruby_pickaxe attack damage (pickaxe base 1 plus bonus 3)");
@@ -297,8 +297,8 @@ public class SampleModParityTest extends SampleModLightTest {
 
         BlockState obsidian = Blocks.OBSIDIAN.defaultBlockState();
         helper.assertTrue(pickaxe.isCorrectToolForDrops(obsidian), "ruby_pickaxe mines obsidian for drops (incorrect_for_diamond_tool)");
-        helper.assertValueEqual(pickaxe.getDestroySpeed(obsidian), 9.0f, "ruby_pickaxe speed on obsidian");
-        helper.assertValueEqual(pickaxe.getDestroySpeed(Blocks.STONE.defaultBlockState()), 9.0f, "ruby_pickaxe speed on stone");
+        ParityChecks.equal(helper, 9.0f, pickaxe.getDestroySpeed(obsidian), "ruby_pickaxe speed on obsidian");
+        ParityChecks.equal(helper, 9.0f, pickaxe.getDestroySpeed(Blocks.STONE.defaultBlockState()), "ruby_pickaxe speed on stone");
 
         // Progress through the player: speed / hardness / 30 with drops, / 100 without (stone: speed 4, no drops).
         helper.setBlock(AT, Blocks.OBSIDIAN);
@@ -330,7 +330,7 @@ public class SampleModParityTest extends SampleModLightTest {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         int mark = ParityChat.mark();
         helper.useBlock(AT, player);
-        helper.assertValueEqual(ParityChat.since(mark), List.of(SHIMMER), "chat after using ruby_ore (run_function ruby/shimmer)");
+        ParityChecks.equal(helper, List.of(SHIMMER), ParityChat.since(mark), "chat after using ruby_ore (run_function ruby/shimmer)");
         helper.assertBlockPresent(block(helper, "ruby_ore"), AT);
         helper.succeed();
     }
@@ -374,7 +374,7 @@ public class SampleModParityTest extends SampleModLightTest {
         helper.setBlock(AT, block(helper, "chime_block"));
         BlockState state = helper.getBlockState(AT);
         helper.assertFalse(state.isSignalSource(), "chime_block (emit 0) is a signal source");
-        helper.assertValueEqual(state.getSignal(helper.getLevel(), helper.absolutePos(AT), Direction.WEST), 0, "chime_block signal");
+        ParityChecks.equal(helper, 0, state.getSignal(helper.getLevel(), helper.absolutePos(AT), Direction.WEST), "chime_block signal");
         helper.runAfterDelay(4, () -> {
             helper.assertBlockProperty(AT.east(), RedstoneLampBlock.LIT, false);
             helper.succeed();
@@ -390,11 +390,11 @@ public class SampleModParityTest extends SampleModLightTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(wand));
         InteractionResult first = wand.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(first.consumesAction(), "first use: " + first);
-        helper.assertValueEqual(count(player, ruby), 2, "rubies given by the first use");
+        ParityChecks.equal(helper, 2, count(player, ruby), "rubies given by the first use");
         helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "cooldown_ticks started");
         InteractionResult second = wand.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertValueEqual(second, InteractionResult.FAIL, "use during the cooldown");
-        helper.assertValueEqual(count(player, ruby), 2, "rubies after a use during the cooldown");
+        ParityChecks.equal(helper, InteractionResult.FAIL, second, "use during the cooldown");
+        ParityChecks.equal(helper, 2, count(player, ruby), "rubies after a use during the cooldown");
         helper.succeed();
     }
 
@@ -407,7 +407,7 @@ public class SampleModParityTest extends SampleModLightTest {
         int mark = ParityChat.mark();
         InteractionResult result = apple.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(result.consumesAction(), "use: " + result);
-        helper.assertValueEqual(ParityChat.since(mark), List.of(SHIMMER), "chat after using ruby_apple (run_function ruby/shimmer)");
+        ParityChecks.equal(helper, List.of(SHIMMER), ParityChat.since(mark), "chat after using ruby_apple (run_function ruby/shimmer)");
         helper.assertTrue(player.isUsingItem(), "a full player starts eating (can_always_eat)");
         helper.succeed();
     }
@@ -431,7 +431,7 @@ public class SampleModParityTest extends SampleModLightTest {
     private static void assertEffect(GameTestHelper helper, LivingEntity entity, Holder<MobEffect> effect, int amplifier, int ticks, String what) {
         MobEffectInstance instance = entity.getEffect(effect);
         helper.assertTrue(instance != null, what + ": no " + effect.getRegisteredName());
-        helper.assertValueEqual(instance.getAmplifier(), amplifier, what + ": amplifier");
+        ParityChecks.equal(helper, amplifier, instance.getAmplifier(), what + ": amplifier");
         helper.assertTrue(Math.abs(instance.getDuration() - ticks) <= 2, what + ": duration " + instance.getDuration() + ", expected " + ticks);
     }
 
@@ -442,9 +442,9 @@ public class SampleModParityTest extends SampleModLightTest {
         player.setPos(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5))); // arrows spawn at the player, inside the test's loaded area
         player.getInventory().setItem(9, new ItemStack(Items.ARROW, 32)); // not the selected slot, which holds the bow
         ItemStack bow = new ItemStack(item(helper, "ruby_bow"));
-        helper.assertValueEqual(bow.getMaxDamage(), 384, "ruby_bow durability (vanilla bow's)");
-        helper.assertValueEqual(bow.getMaxStackSize(), 1, "ruby_bow stacks to 1");
-        helper.assertValueEqual(bow.getRarity(), Rarity.RARE, "ruby_bow rarity");
+        ParityChecks.equal(helper, 384, bow.getMaxDamage(), "ruby_bow durability (vanilla bow's)");
+        ParityChecks.equal(helper, 1, bow.getMaxStackSize(), "ruby_bow stacks to 1");
+        ParityChecks.equal(helper, Rarity.RARE, bow.getRarity(), "ruby_bow rarity");
         helper.assertTrue(bow.has(DataComponents.ENCHANTABLE), "ruby_bow is enchantable");
         int duration = bow.getUseDuration(player);
         takeArrows(level, player);
@@ -453,12 +453,12 @@ public class SampleModParityTest extends SampleModLightTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, bow);
         helper.assertTrue(bow.getItem().releaseUsing(bow, level, player, duration - 10), "ruby_bow did not shoot");
         List<AbstractArrow> ours = takeArrows(level, player);
-        helper.assertValueEqual(ours.size(), 1, "arrows shot by ruby_bow");
+        ParityChecks.equal(helper, 1, ours.size(), "arrows shot by ruby_bow");
         ItemStack vanilla = new ItemStack(Items.BOW);
         player.setItemInHand(InteractionHand.MAIN_HAND, vanilla);
         helper.assertTrue(vanilla.getItem().releaseUsing(vanilla, level, player, duration - 10), "the vanilla bow did not shoot");
         List<AbstractArrow> theirs = takeArrows(level, player);
-        helper.assertValueEqual(theirs.size(), 1, "arrows shot by the vanilla bow");
+        ParityChecks.equal(helper, 1, theirs.size(), "arrows shot by the vanilla bow");
 
         double fast = ours.getFirst().getDeltaMovement().length();
         double slow = theirs.getFirst().getDeltaMovement().length();
@@ -473,10 +473,10 @@ public class SampleModParityTest extends SampleModLightTest {
     public void rubyTonicEffects(GameTestHelper helper) {
         Item tonicItem = item(helper, "ruby_tonic");
         ItemStack tonic = new ItemStack(tonicItem);
-        helper.assertValueEqual(tonic.getMaxStackSize(), 16, "ruby_tonic max stack size");
+        ParityChecks.equal(helper, 16, tonic.getMaxStackSize(), "ruby_tonic max stack size");
         Consumable consumable = tonic.get(DataComponents.CONSUMABLE);
         helper.assertTrue(consumable != null, "ruby_tonic is consumable");
-        helper.assertValueEqual(consumable.animation(), ItemUseAnimation.DRINK, "ruby_tonic animation");
+        ParityChecks.equal(helper, ItemUseAnimation.DRINK, consumable.animation(), "ruby_tonic animation");
         assertClose(helper, consumable.consumeSeconds(), 1, "ruby_tonic consume seconds");
         helper.assertFalse(tonic.has(DataComponents.FOOD), "ruby_tonic restores no hunger (no msm:food)");
 
@@ -496,18 +496,18 @@ public class SampleModParityTest extends SampleModLightTest {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(helper.absoluteVec(new Vec3(2.5, 2.0, 2.5)));
         ItemStack charm = new ItemStack(charmItem);
-        helper.assertValueEqual(charm.getMaxStackSize(), 1, "ruby_charm stacks to 1");
-        helper.assertValueEqual(charm.getRarity(), Rarity.UNCOMMON, "ruby_charm rarity");
+        ParityChecks.equal(helper, 1, charm.getMaxStackSize(), "ruby_charm stacks to 1");
+        ParityChecks.equal(helper, Rarity.UNCOMMON, charm.getRarity(), "ruby_charm rarity");
         player.setItemInHand(InteractionHand.MAIN_HAND, charm);
         InteractionResult first = charmItem.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(first.consumesAction(), "first use: " + first);
         assertEffect(helper, player, MobEffects.SPEED, 1, 200, "apply_effect self");
         assertEffect(helper, player, MobEffects.GLOWING, 0, 40, "apply_effect other (the player in item events)");
-        helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "ruby_charm is not used up");
+        ParityChecks.equal(helper, 1, player.getMainHandItem().getCount(), "ruby_charm is not used up");
         helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "cooldown_ticks started");
         player.removeAllEffects();
         InteractionResult second = charmItem.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertValueEqual(second, InteractionResult.FAIL, "use during the cooldown");
+        ParityChecks.equal(helper, InteractionResult.FAIL, second, "use during the cooldown");
         helper.assertFalse(player.hasEffect(MobEffects.SPEED), "ruby_charm works during its cooldown");
         helper.succeed();
     }
@@ -517,14 +517,14 @@ public class SampleModParityTest extends SampleModLightTest {
         ItemStack armor = new ItemStack(item(helper, "ruby_horse_armor"));
         Equippable equippable = armor.get(DataComponents.EQUIPPABLE);
         helper.assertTrue(equippable != null, "ruby_horse_armor is equippable (msm:armor slot horse)");
-        helper.assertValueEqual(equippable.slot(), EquipmentSlot.BODY, "ruby_horse_armor slot");
-        helper.assertValueEqual(equippable.assetId().map(k -> k.identifier()), Optional.of(id("ruby_armor")), "ruby_horse_armor equipment asset");
+        ParityChecks.equal(helper, EquipmentSlot.BODY, equippable.slot(), "ruby_horse_armor slot");
+        ParityChecks.equal(helper, Optional.of(id("ruby_armor")), equippable.assetId().map(k -> k.identifier()), "ruby_horse_armor equipment asset");
         helper.assertTrue(ParityCalls.canBeEquippedBy(equippable, ParityEntityTypes.HORSE), "a horse cannot wear ruby_horse_armor");
         helper.assertFalse(ParityCalls.canBeEquippedBy(equippable, ParityEntityTypes.WOLF), "a wolf can wear ruby_horse_armor");
         assertClose(helper, modifier(armor, EquipmentSlot.BODY, Attributes.ARMOR), 9, "ruby_horse_armor armor (the chestplate defence)");
         assertClose(helper, modifier(armor, EquipmentSlot.BODY, Attributes.ARMOR_TOUGHNESS), 1, "ruby_horse_armor armor_toughness");
-        helper.assertValueEqual(armor.getMaxStackSize(), 1, "ruby_horse_armor stacks to 1");
-        helper.assertValueEqual(armor.getRarity(), Rarity.RARE, "ruby_horse_armor rarity");
+        ParityChecks.equal(helper, 1, armor.getMaxStackSize(), "ruby_horse_armor stacks to 1");
+        ParityChecks.equal(helper, Rarity.RARE, armor.getRarity(), "ruby_horse_armor rarity");
         helper.succeed();
     }
 
@@ -543,13 +543,13 @@ public class SampleModParityTest extends SampleModLightTest {
     @GameTest
     public void effectsAreRegisteredWithCategoryAndColour(GameTestHelper helper) {
         MobEffect rush = effect(helper, "ruby_rush").value();
-        helper.assertValueEqual(rush.getCategory(), MobEffectCategory.BENEFICIAL, "ruby_rush category");
-        helper.assertValueEqual(rush.getColor(), 0xE0115F, "ruby_rush colour");
-        helper.assertValueEqual(rush.getDescriptionId(), "effect.msm_sample_mod.ruby_rush", "ruby_rush name key");
+        ParityChecks.equal(helper, MobEffectCategory.BENEFICIAL, rush.getCategory(), "ruby_rush category");
+        ParityChecks.equal(helper, 0xE0115F, rush.getColor(), "ruby_rush colour");
+        ParityChecks.equal(helper, "effect.msm_sample_mod.ruby_rush", rush.getDescriptionId(), "ruby_rush name key");
         MobEffect sting = effect(helper, "ruby_sting").value();
-        helper.assertValueEqual(sting.getCategory(), MobEffectCategory.HARMFUL, "ruby_sting category");
-        helper.assertValueEqual(sting.getColor(), 0x8B0000, "ruby_sting colour");
-        helper.assertValueEqual(sting.getDescriptionId(), "effect.msm_sample_mod.ruby_sting", "ruby_sting name key");
+        ParityChecks.equal(helper, MobEffectCategory.HARMFUL, sting.getCategory(), "ruby_sting category");
+        ParityChecks.equal(helper, 0x8B0000, sting.getColor(), "ruby_sting colour");
+        ParityChecks.equal(helper, "effect.msm_sample_mod.ruby_sting", sting.getDescriptionId(), "ruby_sting name key");
         helper.succeed();
     }
 
@@ -579,7 +579,7 @@ public class SampleModParityTest extends SampleModLightTest {
         int mark = ParityChat.mark();
         removed.addEffect(new MobEffectInstance(rush, 200, 0));
         removed.addEffect(new MobEffectInstance(rush, 300, 0)); // longer: updated, no second on_start
-        helper.assertValueEqual(ParityChat.since(mark), List.of(RUSH), "chat after adding ruby_rush (on_start run_function ruby/rush)");
+        ParityChecks.equal(helper, List.of(RUSH), ParityChat.since(mark), "chat after adding ruby_rush (on_start run_function ruby/rush)");
         expired.addEffect(new MobEffectInstance(rush, 5, 0));
         helper.assertFalse(removed.hasEffect(MobEffects.GLOWING), "glowing before on_end");
         removed.removeEffect(rush);
@@ -624,7 +624,7 @@ public class SampleModParityTest extends SampleModLightTest {
     @GameTest
     public void rubyElixirGivesRubyRush(GameTestHelper helper) {
         ItemStack elixir = new ItemStack(item(helper, "ruby_elixir"));
-        helper.assertValueEqual(elixir.getMaxStackSize(), 16, "ruby_elixir max stack size");
+        ParityChecks.equal(helper, 16, elixir.getMaxStackSize(), "ruby_elixir max stack size");
         Consumable consumable = elixir.get(DataComponents.CONSUMABLE);
         helper.assertTrue(consumable != null && consumable.animation() == ItemUseAnimation.DRINK, "ruby_elixir is a drink: " + consumable);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -633,7 +633,7 @@ public class SampleModParityTest extends SampleModLightTest {
         ItemStack left = elixir.finishUsingItem(helper.getLevel(), player);
         helper.assertTrue(left.is(Items.GLASS_BOTTLE), "drinking ruby_elixir leaves a glass bottle, got " + left);
         assertEffect(helper, player, effect(helper, "ruby_rush"), 1, 400, "ruby_elixir ruby_rush");
-        helper.assertValueEqual(ParityChat.since(mark), List.of(RUSH), "chat after drinking ruby_elixir (on_start)");
+        ParityChecks.equal(helper, List.of(RUSH), ParityChat.since(mark), "chat after drinking ruby_elixir (on_start)");
         helper.succeed();
     }
 
@@ -667,16 +667,16 @@ public class SampleModParityTest extends SampleModLightTest {
         Item dart = item(helper, "ruby_dart");
         Player player = thrower(helper);
         ItemStack stack = new ItemStack(dart, 4);
-        helper.assertValueEqual(stack.getMaxStackSize(), 16, "ruby_dart max stack size");
+        ParityChecks.equal(helper, 16, stack.getMaxStackSize(), "ruby_dart max stack size");
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         InteractionResult result = stack.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(result.consumesAction(), "use did not throw: " + result);
-        helper.assertValueEqual(player.getMainHandItem().getCount(), 3, "a throw takes one dart from the hand");
+        ParityChecks.equal(helper, 3, player.getMainHandItem().getCount(), "a throw takes one dart from the hand");
         List<ThrowableItemProjectile> thrown = thrown(helper, player, dart);
-        helper.assertValueEqual(thrown.size(), 1, "thrown darts");
+        ParityChecks.equal(helper, 1, thrown.size(), "thrown darts");
         ThrowableItemProjectile entity = thrown.getFirst();
-        helper.assertValueEqual(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath(), "thrown_item", "thrown entity type path");
-        helper.assertValueEqual(entity.getItem().getCount(), 1, "the projectile carries one dart");
+        ParityChecks.equal(helper, "thrown_item", BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath(), "thrown entity type path");
+        ParityChecks.equal(helper, 1, entity.getItem().getCount(), "the projectile carries one dart");
         helper.assertTrue(entity.getOwner() == player, "the thrower owns the projectile: " + entity.getOwner());
         double speed = entity.getDeltaMovement().length();
         helper.assertTrue(Math.abs(speed - 2.0) < 0.25, "ruby_dart speed 2, got " + speed);
@@ -710,11 +710,11 @@ public class SampleModParityTest extends SampleModLightTest {
             helper.assertTrue(Math.abs(lost - 3) < 1.0e-3, "ruby_dart damage 3: lost " + lost);
             MobEffectInstance sting = cow.getEffect(effect(helper, "ruby_sting"));
             helper.assertTrue(sting != null, "on_hit_entity did not give ruby_sting to the cow (target other)");
-            helper.assertValueEqual(sting.getAmplifier(), 0, "ruby_sting amplifier");
+            ParityChecks.equal(helper, 0, sting.getAmplifier(), "ruby_sting amplifier");
             helper.assertTrue(sting.getDuration() > 180 && sting.getDuration() <= 200, "ruby_sting duration " + sting.getDuration());
             helper.assertFalse(player.hasEffect(effect(helper, "ruby_sting")), "the thrower got ruby_sting");
             List<ItemEntity> dropped = droppedNear(helper, at, dart);
-            helper.assertValueEqual(dropped.size(), 1, "the dart dropped after the hit (drop)");
+            ParityChecks.equal(helper, 1, dropped.size(), "the dart dropped after the hit (drop)");
             dropped.forEach(Entity::discard);
             cow.discard();
             helper.succeed();
@@ -734,9 +734,9 @@ public class SampleModParityTest extends SampleModLightTest {
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(entity.isRemoved(), "the dart was not removed after landing");
             List<ItemEntity> dropped = droppedNear(helper, LANDING, dart);
-            helper.assertValueEqual(dropped.size(), 1, "darts dropped at the landing point");
-            helper.assertValueEqual(dropped.getFirst().getItem().getCount(), 1, "dropped dart count");
-            helper.assertValueEqual(count(player, dart), 1, "darts left with the thrower");
+            ParityChecks.equal(helper, 1, dropped.size(), "darts dropped at the landing point");
+            ParityChecks.equal(helper, 1, dropped.getFirst().getItem().getCount(), "dropped dart count");
+            ParityChecks.equal(helper, 1, count(player, dart), "darts left with the thrower");
             dropped.forEach(Entity::discard);
             helper.succeed();
         });
@@ -750,8 +750,8 @@ public class SampleModParityTest extends SampleModLightTest {
         player.setGameMode(GameType.SURVIVAL);
         player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(AT)));
         ItemStack boomerang = new ItemStack(boomerangItem);
-        helper.assertValueEqual(boomerang.getMaxDamage(), 64, "ruby_boomerang durability");
-        helper.assertValueEqual(boomerang.getRarity(), Rarity.UNCOMMON, "ruby_boomerang rarity");
+        ParityChecks.equal(helper, 64, boomerang.getMaxDamage(), "ruby_boomerang durability");
+        ParityChecks.equal(helper, Rarity.UNCOMMON, boomerang.getRarity(), "ruby_boomerang rarity");
         player.setItemInHand(InteractionHand.MAIN_HAND, boomerang);
         boomerang.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(player.isUsingItem(), "charge_ticks 10: use starts holding");
@@ -760,16 +760,16 @@ public class SampleModParityTest extends SampleModLightTest {
         helper.assertTrue(thrown(helper, player, boomerangItem).isEmpty(), "thrown after 5 of 10 ticks");
         helper.assertTrue(boomerangItem.releaseUsing(boomerang, helper.getLevel(), player, duration - 12), "released after 12 of 10 ticks");
         player.stopUsingItem();
-        helper.assertValueEqual(count(player, boomerangItem), 0, "the boomerang left the inventory while it flies");
+        ParityChecks.equal(helper, 0, count(player, boomerangItem), "the boomerang left the inventory while it flies");
         List<ThrowableItemProjectile> thrown = thrown(helper, player, boomerangItem);
-        helper.assertValueEqual(thrown.size(), 1, "thrown boomerangs");
+        ParityChecks.equal(helper, 1, thrown.size(), "thrown boomerangs");
         dropOnto(helper, thrown.getFirst(), Vec3.atBottomCenterOf(LANDING).add(0, 1, 0));
         helper.runAfterDelay(10, () -> {
-            helper.assertValueEqual(count(player, boomerangItem), 1, "boomerangs back in the inventory (return)");
+            ParityChecks.equal(helper, 1, count(player, boomerangItem), "boomerangs back in the inventory (return)");
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                 ItemStack s = player.getInventory().getItem(i);
                 if (s.is(boomerangItem)) {
-                    helper.assertValueEqual(s.getDamageValue(), 1, "the returned boomerang took one durability");
+                    ParityChecks.equal(helper, 1, s.getDamageValue(), "the returned boomerang took one durability");
                 }
             }
             helper.assertTrue(droppedNear(helper, LANDING, boomerangItem).isEmpty(), "the boomerang also dropped");
@@ -791,8 +791,8 @@ public class SampleModParityTest extends SampleModLightTest {
         helper.onEachTick(() -> seen.addAll(helper.getLevel().getEntitiesOfClass(ThrowableItemProjectile.class,
                 new AABB(helper.absolutePos(at)).inflate(8), e -> e.getItem().is(dart) && !seen.contains(e))));
         helper.runAfterDelay(12, () -> {
-            helper.assertValueEqual(dispenser.getItem(0).getCount(), 2, "the dispenser used one dart");
-            helper.assertValueEqual(seen.size(), 1, "darts thrown by the dispenser");
+            ParityChecks.equal(helper, 2, dispenser.getItem(0).getCount(), "the dispenser used one dart");
+            ParityChecks.equal(helper, 1, seen.size(), "darts thrown by the dispenser");
             seen.forEach(Entity::discard);
             droppedNear(helper, at, dart).forEach(Entity::discard);
             helper.succeed();
@@ -817,7 +817,7 @@ public class SampleModParityTest extends SampleModLightTest {
         for (String key : SOUND_KEYS) {
             helper.assertTrue(BuiltInRegistries.SOUND_EVENT.containsKey(id(key)), id(key) + " is not a registered sound event");
             SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(id(key));
-            helper.assertValueEqual(sound.location(), id(key), id(key) + " location");
+            ParityChecks.equal(helper, id(key), sound.location(), id(key) + " location");
             helper.assertTrue(sound.fixedRange().isEmpty(), id(key) + " is not a variable-range event");
         }
         helper.succeed();
@@ -846,11 +846,11 @@ public class SampleModParityTest extends SampleModLightTest {
         Consumable consumable = new ItemStack(item(helper, "ruby_tonic")).get(DataComponents.CONSUMABLE);
         helper.assertTrue(consumable != null, "ruby_tonic is consumable");
         JsonObject encoded = DataComponents.CONSUMABLE.codecOrThrow().encodeStart(ops(helper), consumable).getOrThrow().getAsJsonObject();
-        helper.assertValueEqual(encoded.get("sound"), new JsonPrimitive(id("ruby.clink").toString()), "ruby_tonic consumable sound");
+        ParityChecks.equal(helper, new JsonPrimitive(id("ruby.clink").toString()), encoded.get("sound"), "ruby_tonic consumable sound");
         Equippable equippable = new ItemStack(item(helper, "ruby_helmet")).get(DataComponents.EQUIPPABLE);
         helper.assertTrue(equippable != null, "ruby_helmet is equippable");
         encoded = DataComponents.EQUIPPABLE.codecOrThrow().encodeStart(ops(helper), equippable).getOrThrow().getAsJsonObject();
-        helper.assertValueEqual(encoded.get("equip_sound"), new JsonPrimitive(id("ruby.clink").toString()), "ruby_helmet equip sound");
+        ParityChecks.equal(helper, new JsonPrimitive(id("ruby.clink").toString()), encoded.get("equip_sound"), "ruby_helmet equip sound");
         helper.succeed();
     }
 
@@ -984,8 +984,8 @@ public class SampleModParityTest extends SampleModLightTest {
         BlockPos abs = helper.absolutePos(AT);
         helper.assertFalse(state.canOcclude(), what + " occludes");
         helper.assertTrue(state.propagatesSkylightDown(), what + " stops sky light");
-        helper.assertValueEqual(ParityCalls.lightDampening(state), 0, what + " light dampening");
-        helper.assertValueEqual(state.getShadeBrightness(level, abs), 1.0f, what + " shade brightness");
+        ParityChecks.equal(helper, 0, ParityCalls.lightDampening(state), what + " light dampening");
+        ParityChecks.equal(helper, 1.0f, state.getShadeBrightness(level, abs), what + " shade brightness");
         helper.assertFalse(state.isSuffocating(level, abs), what + " suffocates");
         helper.assertFalse(ParityCalls.isViewBlocking(state, level, abs), what + " blocks the view");
         helper.assertFalse(state.isRedstoneConductor(level, abs), what + " conducts redstone");
@@ -994,7 +994,7 @@ public class SampleModParityTest extends SampleModLightTest {
     }
 
     private static void assertDropsItself(GameTestHelper helper, Block block, BlockState state, String path) {
-        helper.assertValueEqual(block.getLootTable().orElseThrow().identifier(), id("blocks/" + path), path + " loot table");
+        ParityChecks.equal(helper, id("blocks/" + path), block.getLootTable().orElseThrow().identifier(), path + " loot table");
         List<ItemStack> drops = Block.getDrops(state, helper.getLevel(), helper.absolutePos(AT), null, null, new ItemStack(Items.DIAMOND_PICKAXE));
         helper.assertTrue(drops.size() == 1 && drops.getFirst().is(item(helper, path)) && drops.getFirst().getCount() == 1,
                 path + " drops itself (loot self): " + drops);
@@ -1004,7 +1004,7 @@ public class SampleModParityTest extends SampleModLightTest {
     public void rubySlabIsTheBottomHalf(GameTestHelper helper) {
         Block block = block(helper, "ruby_slab");
         BlockState state = place(helper, block, 0, 2.0f, "stone", "ruby_slab");
-        helper.assertValueEqual(block.getExplosionResistance(), 6.0f, "ruby_slab resistance");
+        ParityChecks.equal(helper, 6.0f, block.getExplosionResistance(), "ruby_slab resistance");
         VoxelShape outline = outline(helper, state);
         helper.assertTrue(same(outline.bounds(), px(0, 0, 0, 16, 8, 16)), "ruby_slab outline " + outline.bounds());
         helper.assertTrue(equal(collision(helper, state), outline), "ruby_slab collision follows the outline: " + collision(helper, state));
@@ -1041,10 +1041,10 @@ public class SampleModParityTest extends SampleModLightTest {
         helper.assertFalse(state.skipRendering(Blocks.STONE.defaultBlockState(), Direction.EAST), "ruby_glass hides a face against stone");
         // The same answers as vanilla glass, the block it imitates.
         BlockState glass = Blocks.GLASS.defaultBlockState();
-        helper.assertValueEqual(state.canOcclude(), glass.canOcclude(), "canOcclude against vanilla glass");
-        helper.assertValueEqual(state.propagatesSkylightDown(), glass.propagatesSkylightDown(), "propagatesSkylightDown against vanilla glass");
-        helper.assertValueEqual(state.isValidSpawn(helper.getLevel(), helper.absolutePos(AT), ParityEntityTypes.ZOMBIE),
-                glass.isValidSpawn(helper.getLevel(), helper.absolutePos(AT), ParityEntityTypes.ZOMBIE), "isValidSpawn against vanilla glass");
+        ParityChecks.equal(helper, glass.canOcclude(), state.canOcclude(), "canOcclude against vanilla glass");
+        ParityChecks.equal(helper, glass.propagatesSkylightDown(), state.propagatesSkylightDown(), "propagatesSkylightDown against vanilla glass");
+        ParityChecks.equal(helper, glass.isValidSpawn(helper.getLevel(), helper.absolutePos(AT), ParityEntityTypes.ZOMBIE),
+                state.isValidSpawn(helper.getLevel(), helper.absolutePos(AT), ParityEntityTypes.ZOMBIE), "isValidSpawn against vanilla glass");
         assertDropsItself(helper, block, state, "ruby_glass");
         assertBlockItem(helper, block, "ruby_glass", 64, Rarity.COMMON);
         helper.succeed();
@@ -1119,7 +1119,7 @@ public class SampleModParityTest extends SampleModLightTest {
             helper.assertTrue(lightRun.isDone(), "the light engine has not run the queued updates yet");
             int underGlass = level.getBrightness(LightLayer.SKY, helper.absolutePos(glass.below()));
             int underStone = level.getBrightness(LightLayer.SKY, helper.absolutePos(stone.below()));
-            helper.assertValueEqual(underGlass, 15, "sky light below the ruby glass");
+            ParityChecks.equal(helper, 15, underGlass, "sky light below the ruby glass");
             helper.assertTrue(underStone < 15, "sky light below stone is " + underStone);
         });
     }

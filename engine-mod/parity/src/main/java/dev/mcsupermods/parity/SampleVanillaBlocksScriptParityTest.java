@@ -163,11 +163,11 @@ public class SampleVanillaBlocksScriptParityTest {
             InteractionResult result = click(helper, player, bedrock, floor);
             helper.assertFalse(result.consumesAction(), "placing bedrock " + result);
             helper.assertTrue(helper.getBlockState(floor.above()).isAir(), "bedrock was placed: " + helper.getBlockState(floor.above()));
-            helper.assertValueEqual(player.getMainHandItem().getCount(), 3, "bedrock left in the hand");
-            helper.assertValueEqual(times(chat(user.packets()), BEDROCK_TEXT), 1L, "the bedrock line");
+            ParityChecks.equal(helper, 3, player.getMainHandItem().getCount(), "bedrock left in the hand");
+            ParityChecks.equal(helper, 1L, times(chat(user.packets()), BEDROCK_TEXT), "the bedrock line");
             click(helper, player, new ItemStack(Items.STONE, 3), floor);
             helper.assertTrue(helper.getBlockState(floor.above()).is(Blocks.STONE), "stone was not placed: " + helper.getBlockState(floor.above()));
-            helper.assertValueEqual(times(chat(user.packets()), BEDROCK_TEXT), 0L, "the bedrock line for stone");
+            ParityChecks.equal(helper, 0L, times(chat(user.packets()), BEDROCK_TEXT), "the bedrock line for stone");
         }
         helper.succeed();
     }
@@ -182,11 +182,11 @@ public class SampleVanillaBlocksScriptParityTest {
             user.packets();
             click(helper, player, new ItemStack(Items.COBWEB, 2), floor);
             helper.assertTrue(helper.getBlockState(floor.above()).isAir(), "a cobweb was placed: " + helper.getBlockState(floor.above()));
-            helper.assertValueEqual(player.getMainHandItem().getCount(), 2, "cobwebs left in the hand");
-            helper.assertValueEqual(times(chat(user.packets()), COBWEB_TEXT), 1L, "the cobweb line");
+            ParityChecks.equal(helper, 2, player.getMainHandItem().getCount(), "cobwebs left in the hand");
+            ParityChecks.equal(helper, 1L, times(chat(user.packets()), COBWEB_TEXT), "the cobweb line");
             click(helper, player, new ItemStack(item(helper, "sea_lamp")), floor);
             helper.assertTrue(helper.getBlockState(floor.above()).is(block(helper, "sea_lamp")), "the sea lamp was not placed");
-            helper.assertValueEqual(times(chat(user.packets()), COBWEB_TEXT), 0L, "the cobweb line for the sea lamp");
+            ParityChecks.equal(helper, 0L, times(chat(user.packets()), COBWEB_TEXT), "the cobweb line for the sea lamp");
         }
         helper.succeed();
     }
@@ -219,7 +219,7 @@ public class SampleVanillaBlocksScriptParityTest {
             helper.assertTrue(helper.getBlockState(tin).is(block(helper, "tin")), "the tin broke: " + helper.getBlockState(tin));
             helper.assertTrue(helper.getBlockState(new BlockPos(5, 0, 5)).is(Blocks.STONE), "the floor broke");
             helper.assertTrue(!pig.isAlive() || pig.getHealth() < health, "the pig was not hurt");
-            helper.assertValueEqual(times(lines, CREEPER_TEXT), 1L, "the creeper line " + lines);
+            ParityChecks.equal(helper, 1L, times(lines, CREEPER_TEXT), "the creeper line " + lines);
             watcher.close();
             pig.discard();
         });
@@ -246,18 +246,18 @@ public class SampleVanillaBlocksScriptParityTest {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             ParityEvents.useEntity(player, helper.getLevel(), InteractionHand.MAIN_HAND, mob, new EntityHitResult(mob));
             helper.assertTrue(player.getVehicle() == mob, "the player did not get on the cow: " + player.getVehicle());
-            helper.assertValueEqual(times(chat(user.packets()), COW_TEXT), 1L, "the cow line");
+            ParityChecks.equal(helper, 1L, times(chat(user.packets()), COW_TEXT), "the cow line");
             CommandSourceStack source = player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
             helper.assertTrue(command(source, "greet") > 0, "/greet failed");
             helper.assertTrue(player.getVehicle() == null, "/greet did not take the player off the cow");
             List<String> lines = chat(user.packets());
-            helper.assertValueEqual(times(lines, HOP_OFF_TEXT), 1L, "the hop-off line " + lines);
-            helper.assertValueEqual(times(lines, "The script heard /greet."), 1L, "the script's /greet line " + lines);
+            ParityChecks.equal(helper, 1L, times(lines, HOP_OFF_TEXT), "the hop-off line " + lines);
+            ParityChecks.equal(helper, 1L, times(lines, "The script heard /greet."), "the script's /greet line " + lines);
             helper.assertTrue(command(source, "hiya") > 0, "/hiya failed");
             lines = chat(user.packets());
             // The event's name is the command's own name, also when an alias is typed.
-            helper.assertValueEqual(times(lines, "The script heard /greet."), 1L, "the script's /hiya line " + lines);
-            helper.assertValueEqual(times(lines, HOP_OFF_TEXT), 0L, "a hop-off line while on foot " + lines);
+            ParityChecks.equal(helper, 1L, times(lines, "The script heard /greet."), "the script's /hiya line " + lines);
+            ParityChecks.equal(helper, 0L, times(lines, HOP_OFF_TEXT), "a hop-off line while on foot " + lines);
         }
         mob.discard();
         helper.succeed();
@@ -275,13 +275,13 @@ public class SampleVanillaBlocksScriptParityTest {
             a.packets();
             b.packets();
             helper.assertTrue(command(op, "kit @s 2") > 0, "/kit failed");
-            helper.assertValueEqual(times(chat(a.packets()), KIT_RULE_TEXT), 1L, "the kit line for one run");
-            helper.assertValueEqual(times(chat(b.packets()), KIT_RULE_TEXT), 0L, "the kit line for a player who did not run it");
+            ParityChecks.equal(helper, 1L, times(chat(a.packets()), KIT_RULE_TEXT), "the kit line for one run");
+            ParityChecks.equal(helper, 0L, times(chat(b.packets()), KIT_RULE_TEXT), "the kit line for a player who did not run it");
             a.player.addTag("msm_svbs_fork");
             b.player.addTag("msm_svbs_fork");
             command(op, "execute as @a[tag=msm_svbs_fork] run kit @s 1");
-            helper.assertValueEqual(times(chat(a.packets()), KIT_RULE_TEXT), 1L, "the first fork's kit line");
-            helper.assertValueEqual(times(chat(b.packets()), KIT_RULE_TEXT), 1L, "the second fork's kit line");
+            ParityChecks.equal(helper, 1L, times(chat(a.packets()), KIT_RULE_TEXT), "the first fork's kit line");
+            ParityChecks.equal(helper, 1L, times(chat(b.packets()), KIT_RULE_TEXT), "the second fork's kit line");
         }
         helper.succeed();
     }
@@ -313,16 +313,16 @@ public class SampleVanillaBlocksScriptParityTest {
             user.packets();
             click(helper, user.player, new ItemStack(Items.STICK), lamp);
             helper.assertTrue(flesh.isAlive(), "the rotten flesh went with a stick in hand");
-            helper.assertValueEqual(chat(user.packets()).stream().filter(l -> l.startsWith("The sea lamp tidied")).count(), 0L,
+            ParityChecks.equal(helper, 0L, chat(user.packets()).stream().filter(l -> l.startsWith("The sea lamp tidied")).count(),
                     "a tidy line with a stick in hand");
             click(helper, user.player, ItemStack.EMPTY, lamp);
             helper.assertFalse(flesh.isAlive(), "the rotten flesh is still there");
             helper.assertTrue(cobble.isAlive() && cobble.getItem().is(Items.STONE), "the cobblestone became " + cobble.getItem());
-            helper.assertValueEqual(cobble.getItem().getCount(), 5, "stone from five cobblestone");
+            ParityChecks.equal(helper, 5, cobble.getItem().getCount(), "stone from five cobblestone");
             helper.assertTrue(dirt.isAlive() && dirt.getItem().is(Items.DIRT) && dirt.getItem().getCount() == 2, "the dirt changed: " + dirt.getItem());
             helper.assertTrue(farCobble.isAlive() && farCobble.getItem().is(Items.COBBLESTONE), "the far cobblestone changed: " + farCobble.getItem());
             List<String> lines = chat(user.packets());
-            helper.assertValueEqual(times(lines, "The sea lamp tidied 1 and polished 1 stack(s)."), 1L, "the tidy line " + lines);
+            ParityChecks.equal(helper, 1L, times(lines, "The sea lamp tidied 1 and polished 1 stack(s)."), "the tidy line " + lines);
             for (ItemEntity entity : List.of(cobble, dirt, farCobble)) {
                 entity.discard();
             }
@@ -350,7 +350,7 @@ public class SampleVanillaBlocksScriptParityTest {
             user.packets();
             player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
             List<String> lines = chat(user.packets());
-            helper.assertValueEqual(times(lines, "The satchel holds 5 minecraft:diamond, 2 minecraft:stick."), 1L, "the satchel line " + lines);
+            ParityChecks.equal(helper, 1L, times(lines, "The satchel holds 5 minecraft:diamond, 2 minecraft:stick."), "the satchel line " + lines);
             helper.assertTrue(player.containerMenu == player.inventoryMenu, "a plain use opened the satchel");
             player.setShiftKeyDown(true);
             player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
@@ -358,11 +358,11 @@ public class SampleVanillaBlocksScriptParityTest {
             helper.assertTrue(player.containerMenu != player.inventoryMenu, "sneak and use did not open the satchel");
             player.closeContainer();
             lines = chat(user.packets());
-            helper.assertValueEqual(lines.stream().filter(l -> l.startsWith("The satchel")).count(), 0L, "a satchel line while sneaking " + lines);
+            ParityChecks.equal(helper, 0L, lines.stream().filter(l -> l.startsWith("The satchel")).count(), "a satchel line while sneaking " + lines);
             player.getInventory().setItem(0, new ItemStack(item(helper, "satchel")));
             player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
             lines = chat(user.packets());
-            helper.assertValueEqual(times(lines, SATCHEL_EMPTY_TEXT), 1L, "the empty satchel line " + lines);
+            ParityChecks.equal(helper, 1L, times(lines, SATCHEL_EMPTY_TEXT), "the empty satchel line " + lines);
         }
         helper.succeed();
     }
@@ -385,11 +385,11 @@ public class SampleVanillaBlocksScriptParityTest {
             ServerPlayer player = user.player;
             BlockState state = helper.getBlockState(east);
             conveyor.stepOn(helper.getLevel(), helper.absolutePos(east), state, player);
-            helper.assertValueEqual(player.blockPosition(), helper.absolutePos(east.east()), "where the east conveyor put the player");
+            ParityChecks.equal(helper, helper.absolutePos(east.east()), player.blockPosition(), "where the east conveyor put the player");
             player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(north.above())));
             BlockPos before = player.blockPosition();
             conveyor.stepOn(helper.getLevel(), helper.absolutePos(north), helper.getBlockState(north), player);
-            helper.assertValueEqual(player.blockPosition(), before, "where the north conveyor left the player");
+            ParityChecks.equal(helper, before, player.blockPosition(), "where the north conveyor left the player");
         }
         helper.succeed();
     }

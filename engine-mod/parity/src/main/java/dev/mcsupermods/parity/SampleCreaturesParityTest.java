@@ -137,9 +137,9 @@ public class SampleCreaturesParityTest {
                 new Expect("archer", MobCategory.MONSTER, 0.6f, 1.95f),
                 new Expect("boss", MobCategory.MONSTER, 0.9f, 2.95f))) {
             EntityType<Mob> type = type(helper, e.path());
-            helper.assertValueEqual(type.getCategory(), e.category(), e.path() + " category");
-            helper.assertValueEqual(type.getWidth(), e.width(), e.path() + " width");
-            helper.assertValueEqual(type.getHeight(), e.height(), e.path() + " height");
+            ParityChecks.equal(helper, e.category(), type.getCategory(), e.path() + " category");
+            ParityChecks.equal(helper, e.width(), type.getWidth(), e.path() + " width");
+            ParityChecks.equal(helper, e.height(), type.getHeight(), e.path() + " height");
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id(e.path() + "_spawn_egg")), e.path() + " has no spawn egg");
         }
         Mob pet = helper.spawnWithNoFreeWill(type(helper, "pet"), MID);
@@ -230,14 +230,14 @@ public class SampleCreaturesParityTest {
         }
         helper.succeedWhen(() -> {
             List<TamableAnimal> babies = helper.getEntities(type).stream().filter(TamableAnimal::isBaby).toList();
-            helper.assertValueEqual(babies.size(), 1, "babies");
+            ParityChecks.equal(helper, 1, babies.size(), "babies");
             TamableAnimal baby = babies.getFirst();
             assertNear(helper, baby.getAgeScale(), 0.5, "the baby's age scale (baby_scale)");
             assertNear(helper, baby.getBbWidth(), 0.6 * 0.5, "the baby's hitbox width");
             helper.assertTrue(baby.isTame() && baby.isOwnedBy(player), "the baby is not its parents' owner's");
             helper.assertFalse(a.isInLove() || b.isInLove(), "a parent is still in love");
             assertSaid(helper, mark, BRED, "on_breed");
-            helper.assertValueEqual(helper.getEntities(type).size(), 3, "pets after breeding");
+            ParityChecks.equal(helper, 3, helper.getEntities(type).size(), "pets after breeding");
             leave(helper, player);
         });
     }
@@ -369,11 +369,11 @@ public class SampleCreaturesParityTest {
         ServerLevel level = helper.getLevel();
         Mob orange = summon(helper, "fish", MID, "{Variant:\"orange\",NoAI:1b,Tags:[\"msm_parity_orange\"]}", "msm_parity_orange");
         CompoundTag saved = save(level, orange);
-        helper.assertValueEqual(saved.getStringOr("Variant", "none"), "orange", "saved Variant");
+        ParityChecks.equal(helper, "orange", saved.getStringOr("Variant", "none"), "saved Variant");
         Mob copy = type.create(level, EntitySpawnReason.LOAD);
         helper.assertTrue(copy != null, "no copy");
         copy.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved));
-        helper.assertValueEqual(save(level, copy).getStringOr("Variant", "none"), "orange", "Variant of the loaded copy");
+        ParityChecks.equal(helper, "orange", save(level, copy).getStringOr("Variant", "none"), "Variant of the loaded copy");
         copy.discard();
         // A spawn without saved data picks one of the variants (random, weights 2 and 1).
         Mob spawned = type.spawn(level, helper.absolutePos(MID), EntitySpawnReason.SPAWN_ITEM_USE);
@@ -406,8 +406,8 @@ public class SampleCreaturesParityTest {
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(bars.saw("add "), "no add packet yet: " + bars.events()))
                 .thenExecute(() -> {
-                    helper.assertValueEqual(bars.events().getFirst(),
-                            "add " + BAR_NAME + " 1.0 red notched_10 darken true music false fog false", "add packet");
+                    ParityChecks.equal(helper, "add " + BAR_NAME + " 1.0 red notched_10 darken true music false fog false",
+                            bars.events().getFirst(), "add packet");
                     helper.assertTrue(boss.requiresCustomPersistence(), "a boss despawns");
                     boss.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 50.0f);
                 })

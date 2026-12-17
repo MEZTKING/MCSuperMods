@@ -1,5 +1,7 @@
 package dev.mcsupermods.runtime.gametest;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
@@ -7,8 +9,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 
 /**
@@ -62,5 +70,27 @@ final class ClientTestCalls {
     /** Lays the screen out again after a change of window or GUI scale. */
     static void resizeGui(Minecraft mc) {
         mc.resizeGui();
+    }
+
+    /**
+     * The chunk layer {@code state} is drawn in ({@code SOLID}, {@code CUTOUT} or {@code TRANSLUCENT}): 26.3 keeps one a
+     * face, from its picture, so the heaviest of its model's faces (ADR 0163 D4).
+     */
+    static String chunkLayer(Minecraft mc, BlockState state) {
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        mc.getModelManager().getBlockStateModelSet().get(state).collectParts(RandomSource.create(42L), parts);
+        ChunkSectionLayer layer = ChunkSectionLayer.SOLID;
+        for (BlockStateModelPart part : parts) {
+            List<BakedQuad> quads = new ArrayList<>(part.getQuads(null));
+            for (Direction side : Direction.values()) {
+                quads.addAll(part.getQuads(side));
+            }
+            for (BakedQuad quad : quads) {
+                if (quad.materialInfo().layer().ordinal() > layer.ordinal()) {
+                    layer = quad.materialInfo().layer();
+                }
+            }
+        }
+        return layer.name();
     }
 }

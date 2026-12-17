@@ -319,10 +319,10 @@ public class SampleVanillaBlocksParityTest {
                 items++;
             }
         }
-        helper.assertValueEqual(items, 34, "items in the namespace");
+        ParityChecks.equal(helper, 34, items, "items in the namespace");
         Map<String, Integer> stacks = Map.of("cedar_sign", 16, "cedar_hanging_sign", 16, "cosy_bed", 1, "honey_cake", 1, "satchel", 1,
                 "seed_pouch", 1, "tool_kit", 1, "charm_bundle", 1, "tin", 64, "tallow_candle", 64);
-        stacks.forEach((path, size) -> helper.assertValueEqual(new ItemStack(item(helper, path)).getMaxStackSize(), size, path + " stack size"));
+        stacks.forEach((path, size) -> ParityChecks.equal(helper, size, new ItemStack(item(helper, path)).getMaxStackSize(), path + " stack size"));
         Map<String, List<String>> tags = new LinkedHashMap<>();
         tags.put("climbable", List.of("rope_ladder", "ivy", "bamboo_frame"));
         tags.put("candles", List.of("tallow_candle"));
@@ -357,7 +357,7 @@ public class SampleVanillaBlocksParityTest {
         CreativeModeTab tab = builtTab(helper, "vanilla_blocks");
         List<String> got = tab.getDisplayItems().stream().map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).toString()).toList();
         List<String> expected = TAB.stream().map(p -> NAMESPACE + ":" + p).toList();
-        helper.assertValueEqual(got, expected, "tab contents");
+        ParityChecks.equal(helper, expected, got, "tab contents");
         helper.assertTrue(tab.getDisplayName().getContents() instanceof TranslatableContents t
                 && t.getKey().equals("itemGroup." + NAMESPACE + ".vanilla_blocks"), "tab title " + tab.getDisplayName());
         helper.assertTrue(tab.getIconItem().is(item(helper, "paper_lantern")), "tab icon " + tab.getIconItem());
@@ -374,8 +374,8 @@ public class SampleVanillaBlocksParityTest {
         CreativeModeTab tab = builtTab(helper, "tin_blocks");
         List<String> got = tab.getDisplayItems().stream().map(s -> BuiltInRegistries.ITEM.getKey(s.getItem()).toString()).toList();
         List<String> names = tab.getDisplayItems().stream().map(s -> s.getHoverName().getString()).toList();
-        helper.assertValueEqual(got, TIN_TAB.stream().map(p -> NAMESPACE + ":" + p).toList(), "tin tab contents " + names);
-        helper.assertValueEqual(names, TIN_NAMES, "tin tab names");
+        ParityChecks.equal(helper, TIN_TAB.stream().map(p -> NAMESPACE + ":" + p).toList(), got, "tin tab contents " + names);
+        ParityChecks.equal(helper, TIN_NAMES, names, "tin tab names");
         helper.assertFalse(TIN_TAB.equals(TIN_BY_ID), "the by-name order equals the registration order");
         helper.assertTrue(tab.getDisplayName().getContents() instanceof TranslatableContents t
                 && t.getKey().equals("itemGroup." + NAMESPACE + ".tin_blocks"), "tab title " + tab.getDisplayName());
@@ -478,7 +478,7 @@ public class SampleVanillaBlocksParityTest {
                 InteractionResult result = click(helper, actor.player, honeycomb, at, Direction.UP);
                 helper.assertTrue(result.consumesAction(), stage + ": honeycomb " + result);
                 helper.assertTrue(helper.getBlockState(at).is(block(helper, "waxed_" + stage)), stage + " waxed into " + helper.getBlockState(at));
-                helper.assertValueEqual(actor.player.getMainHandItem().getCount(), 1, stage + ": honeycombs left");
+                ParityChecks.equal(helper, 1, actor.player.getMainHandItem().getCount(), stage + ": honeycombs left");
                 helper.assertTrue(levelEvents(ears.packets(), abs).contains(WAX_ON), stage + ": no level event 3003");
                 helper.assertTrue(levelEvents(actor.packets(), abs).contains(WAX_ON), stage + ": the waxer got no level event 3003");
             }
@@ -492,17 +492,17 @@ public class SampleVanillaBlocksParityTest {
             helper.assertTrue(levelEvents(heard, abs).contains(WAX_OFF), "no level event 3004: " + levelEvents(heard, abs));
             helper.assertTrue(levelEvents(actor.packets(), abs).contains(WAX_OFF), "the actor got no level event 3004");
             helper.assertTrue(sounds(heard).contains(AXE_WAX_OFF), "no wax-off sound: " + sounds(heard));
-            helper.assertValueEqual(actor.player.getMainHandItem().getDamageValue(), 1, "axe damage after unwaxing");
+            ParityChecks.equal(helper, 1, actor.player.getMainHandItem().getDamageValue(), "axe damage after unwaxing");
             click(helper, actor.player, actor.player.getMainHandItem(), at, Direction.UP);
             helper.assertTrue(helper.getBlockState(at).is(block(helper, "tin")), "scraped into " + helper.getBlockState(at));
             heard = ears.packets();
             helper.assertTrue(levelEvents(heard, abs).contains(SCRAPE), "no level event 3005: " + levelEvents(heard, abs));
             helper.assertTrue(levelEvents(actor.packets(), abs).contains(SCRAPE), "the actor got no level event 3005");
             helper.assertTrue(sounds(heard).contains(AXE_SCRAPE), "no scrape sound: " + sounds(heard));
-            helper.assertValueEqual(actor.player.getMainHandItem().getDamageValue(), 2, "axe damage after scraping");
+            ParityChecks.equal(helper, 2, actor.player.getMainHandItem().getDamageValue(), "axe damage after scraping");
             click(helper, actor.player, actor.player.getMainHandItem(), at, Direction.UP);
             helper.assertTrue(helper.getBlockState(at).is(block(helper, "tin")), "the axe changed tin into " + helper.getBlockState(at));
-            helper.assertValueEqual(actor.player.getMainHandItem().getDamageValue(), 2, "axe damaged on tin");
+            ParityChecks.equal(helper, 2, actor.player.getMainHandItem().getDamageValue(), "axe damaged on tin");
         }
         helper.succeed();
     }
@@ -524,12 +524,12 @@ public class SampleVanillaBlocksParityTest {
         }
         assertIfBlock(helper, at, NAMESPACE + ":sea_lamp[waterlogged=true]");
         helper.assertTrue(helper.getBlockState(at).getFluidState().is(FluidTags.WATER), "no water in the lamp");
-        helper.assertValueEqual(helper.getBlockState(at).getLightEmission(), 12, "lamp light in water");
+        ParityChecks.equal(helper, 12, helper.getBlockState(at).getLightEmission(), "lamp light in water");
         helper.getLevel().destroyBlock(helper.absolutePos(at), false);
         helper.assertTrue(helper.getBlockState(at).getFluidState().is(FluidTags.WATER), "the water left with the lamp: " + helper.getBlockState(at));
         setblock(helper, at, NAMESPACE + ":sea_lamp");
         assertIfBlock(helper, at, NAMESPACE + ":sea_lamp[waterlogged=false]");
-        helper.assertValueEqual(helper.getBlockState(at).getLightEmission(), 12, "dry lamp light");
+        ParityChecks.equal(helper, 12, helper.getBlockState(at).getLightEmission(), "dry lamp light");
         BlockPos other = new BlockPos(6, 1, 6);
         for (String state : List.of("paper_lantern[waterlogged=true]", "brass_chain[waterlogged=true]", "rope_ladder[facing=north,waterlogged=true]",
                 "tallow_candle[waterlogged=true]", "glow_pod[waterlogged=true]")) {
@@ -594,7 +594,7 @@ public class SampleVanillaBlocksParityTest {
             AbstractContainerMenu menu = use(player);
             player.setShiftKeyDown(false);
             helper.assertTrue(menu != player.inventoryMenu, "the satchel did not open with sneak and use");
-            helper.assertValueEqual(bagSlots(menu), 18, "satchel slots");
+            ParityChecks.equal(helper, 18, bagSlots(menu), "satchel slots");
             List<Identifier> opened = sounds(ears.packets());
             helper.assertTrue(opened.contains(LEATHER) && opened.contains(BELL), "satchel opening sounds: " + opened);
             player.closeContainer();
@@ -604,7 +604,7 @@ public class SampleVanillaBlocksParityTest {
                 player.getInventory().setItem(0, new ItemStack(item(helper, bag.getKey())));
                 AbstractContainerMenu other = use(player);
                 helper.assertTrue(other != player.inventoryMenu, bag.getKey() + " did not open");
-                helper.assertValueEqual(bagSlots(other), bag.getValue(), bag.getKey() + " slots");
+                ParityChecks.equal(helper, bag.getValue(), bagSlots(other), bag.getKey() + " slots");
                 player.closeContainer();
             }
         }
@@ -626,14 +626,14 @@ public class SampleVanillaBlocksParityTest {
             player.closeContainer();
             ItemStack after = player.getInventory().getItem(0);
             helper.assertTrue(after.is(item(helper, "tool_kit")), "the kit left its slot: " + after);
-            helper.assertValueEqual(contained(after, Items.DIAMOND), 5, "diamonds saved in the kit");
+            ParityChecks.equal(helper, 5, contained(after, Items.DIAMOND), "diamonds saved in the kit");
             helper.assertTrue(player.getInventory().getItem(5).isEmpty(), "diamonds left behind");
             AbstractContainerMenu again = use(player);
             int shown = 0;
             for (int k = 0; k < bagSlots(again); k++) {
                 shown += again.getSlot(k).getItem().is(Items.DIAMOND) ? again.getSlot(k).getItem().getCount() : 0;
             }
-            helper.assertValueEqual(shown, 5, "diamonds shown when opened again");
+            ParityChecks.equal(helper, 5, shown, "diamonds shown when opened again");
             player.closeContainer();
         }
         helper.succeed();
@@ -711,7 +711,7 @@ public class SampleVanillaBlocksParityTest {
             }
             player.closeContainer();
             checkGuard(helper, player, player.containerMenu, satchel, pouch, "after closing");
-            helper.assertValueEqual(contained(player.getInventory().getItem(0), Items.DIAMOND), 5, "diamonds in the satchel");
+            ParityChecks.equal(helper, 5, contained(player.getInventory().getItem(0), Items.DIAMOND), "diamonds in the satchel");
         }
         helper.succeed();
     }
@@ -725,11 +725,11 @@ public class SampleVanillaBlocksParityTest {
         }
         helper.assertTrue(player.getInventory().getItem(0).is(satchel), route + ": the satchel left its slot: " + player.getInventory().getItem(0));
         int onGround = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(player.blockPosition()).inflate(4)).size();
-        helper.assertValueEqual(onGround, 0, route + ": items on the ground");
-        helper.assertValueEqual(held(player, satchel), 1, route + ": satchels");
-        helper.assertValueEqual(held(player, pouch), 1, route + ": pouches");
-        helper.assertValueEqual(held(player, Items.SHULKER_BOX), 1, route + ": shulker boxes");
-        helper.assertValueEqual(held(player, Items.DIAMOND), 5, route + ": diamonds");
+        ParityChecks.equal(helper, 0, onGround, route + ": items on the ground");
+        ParityChecks.equal(helper, 1, held(player, satchel), route + ": satchels");
+        ParityChecks.equal(helper, 1, held(player, pouch), route + ": pouches");
+        ParityChecks.equal(helper, 1, held(player, Items.SHULKER_BOX), route + ": shulker boxes");
+        ParityChecks.equal(helper, 5, held(player, Items.DIAMOND), route + ": diamonds");
     }
 
     /**
@@ -770,17 +770,17 @@ public class SampleVanillaBlocksParityTest {
     public void theBundleTakesItemsAsVanillasAndRefusesBags(GameTestHelper helper) {
         try (ParityEars user = new ParityEars(helper, new BlockPos(3, 1, 3), GameType.SURVIVAL, "msm-svb-bundle")) {
             helper.assertFalse(BundleContents.canItemBeInBundle(new ItemStack(item(helper, "satchel"))), "a bag fits in a bundle");
-            helper.assertValueEqual(new ItemStack(item(helper, "charm_bundle")).getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-                    .isEmpty(), true, "a new charm bundle is not empty");
+            ParityChecks.equal(helper, true, new ItemStack(item(helper, "charm_bundle")).getOrDefault(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
+                    .isEmpty(), "a new charm bundle is not empty");
             int taken = 0;
             for (int button = 0; button <= 1; button++) {
                 int[] vanilla = bundleClicks(helper, user.player, Items.BUNDLE, button);
                 int[] charm = bundleClicks(helper, user.player, item(helper, "charm_bundle"), button);
-                helper.assertValueEqual(charm[0], vanilla[0], "diamonds in the bundle, button " + button);
-                helper.assertValueEqual(charm[1], 0, "pouches in the charm bundle, button " + button);
+                ParityChecks.equal(helper, vanilla[0], charm[0], "diamonds in the bundle, button " + button);
+                ParityChecks.equal(helper, 0, charm[1], "pouches in the charm bundle, button " + button);
                 taken += charm[0];
             }
-            helper.assertValueEqual(taken, 8, "diamonds taken by one of the buttons");
+            ParityChecks.equal(helper, 8, taken, "diamonds taken by one of the buttons");
         }
         helper.succeed();
     }
@@ -812,7 +812,7 @@ public class SampleVanillaBlocksParityTest {
                         "/" + literal + ": answer " + chatLines(mine));
                 List<Identifier> heard = sounds(ears.packets());
                 helper.assertTrue(heard.contains(CHIME), "/" + literal + ": others heard " + heard);
-                helper.assertValueEqual(player.getInventory().countItem(Items.COOKIE), cookies + 1, "/" + literal + ": cookies");
+                ParityChecks.equal(helper, cookies + 1, player.getInventory().countItem(Items.COOKIE), "/" + literal + ": cookies");
             }
         }
         helper.succeed();
@@ -833,7 +833,7 @@ public class SampleVanillaBlocksParityTest {
      * UUID for a player, the B464 finding).
      */
     private static void assertKit(GameTestHelper helper, ServerPlayer player, List<String> chat, int n, int before, String what) {
-        helper.assertValueEqual(candles(helper, player), before + n, what + ": tallow candles " + chat);
+        ParityChecks.equal(helper, before + n, candles(helper, player), what + ": tallow candles " + chat);
     }
 
     /**
@@ -855,21 +855,21 @@ public class SampleVanillaBlocksParityTest {
             List<String> chat = chatLines(a.packets());
             helper.assertTrue(chat.contains(KIT_TEXT) || chat.stream().anyMatch(l -> l.contains("command." + NAMESPACE + ".kit.feedback")),
                     "/kit answer " + chat);
-            helper.assertValueEqual(args(helper).getStringOr("who", "<missing>"), a.player.getName().getString(), "who (a selector) as a macro");
-            helper.assertValueEqual(args(helper).getIntOr("count", -1), 5, "count as a macro");
+            ParityChecks.equal(helper, a.player.getName().getString(), args(helper).getStringOr("who", "<missing>"), "who (a selector) as a macro");
+            ParityChecks.equal(helper, 5, args(helper).getIntOr("count", -1), "count as a macro");
             assertKit(helper, a.player, chat, 5, 0, "/kit @s 5");
             for (String refused : List.of("kit @s 17", "kit @s 0")) {
                 command(op, refused);
-                helper.assertValueEqual(args(helper).getIntOr("count", -1), 5, refused + " ran");
+                ParityChecks.equal(helper, 5, args(helper).getIntOr("count", -1), refused + " ran");
             }
             assertKit(helper, a.player, List.of(), 5, 0, "after the refused counts");
             int before = candles(helper, b.player);
             command(op, "kit msm-svb-kit-b 2");
             chat = chatLines(a.packets());
-            helper.assertValueEqual(args(helper).getStringOr("who", "<missing>"), b.player.getName().getString(), "who (a name) as a macro");
+            ParityChecks.equal(helper, b.player.getName().getString(), args(helper).getStringOr("who", "<missing>"), "who (a name) as a macro");
             assertKit(helper, b.player, chat, 2, before, "/kit by name");
             command(a.player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL), "kit @s 3");
-            helper.assertValueEqual(args(helper).getIntOr("count", -1), 2, "a level-0 player ran /kit");
+            ParityChecks.equal(helper, 2, args(helper).getIntOr("count", -1), "a level-0 player ran /kit");
             assertKit(helper, a.player, List.of(), 5, 0, "after the level-0 /kit");
             a.player.addTag("msm_svb_fork");
             b.player.addTag("msm_svb_fork");
@@ -878,7 +878,7 @@ public class SampleVanillaBlocksParityTest {
             a.packets();
             command(op, "execute as @a[tag=msm_svb_fork] run kit @s 3");
             chat = chatLines(a.packets());
-            helper.assertValueEqual(chat.stream().filter(KIT_TEXT::equals).count(), 2L, "one answer per fork: " + chat);
+            ParityChecks.equal(helper, 2L, chat.stream().filter(KIT_TEXT::equals).count(), "one answer per fork: " + chat);
             assertKit(helper, a.player, chat, 3, beforeA, "first fork");
             assertKit(helper, b.player, chat, 3, beforeB, "second fork");
         }
@@ -939,15 +939,15 @@ public class SampleVanillaBlocksParityTest {
             actor.player.setGameMode(GameType.SURVIVAL);
             ParityCalls.writeFrontText(sign, actor.player, List.of(FilteredText.passThrough("Cedar"), FilteredText.passThrough("signs"),
                     FilteredText.passThrough("take"), FilteredText.passThrough("text")));
-            helper.assertValueEqual(ParityCalls.frontLine(sign, 0).getString(), "Cedar", "line 1");
+            ParityChecks.equal(helper, "Cedar", ParityCalls.frontLine(sign, 0).getString(), "line 1");
             click(helper, actor.player, new ItemStack(ParityCalls.redDye()), at, Direction.NORTH);
-            helper.assertValueEqual(ParityCalls.frontText(sign).getColor(), DyeColor.RED, "dyed");
+            ParityChecks.equal(helper, DyeColor.RED, ParityCalls.frontText(sign).getColor(), "dyed");
             click(helper, actor.player, new ItemStack(Items.GLOW_INK_SAC), at, Direction.NORTH);
             helper.assertTrue(ParityCalls.frontText(sign).hasGlowingText(), "glowing");
             click(helper, actor.player, new ItemStack(Items.HONEYCOMB), at, Direction.NORTH);
             helper.assertTrue(sign.isWaxed(), "waxed");
-            helper.assertValueEqual(count(Block.getDrops(helper.getBlockState(at), helper.getLevel(), helper.absolutePos(at), be, null,
-                    ItemStack.EMPTY), item(helper, "cedar_sign")), 1, "sign drop");
+            ParityChecks.equal(helper, 1, count(Block.getDrops(helper.getBlockState(at), helper.getLevel(), helper.absolutePos(at), be, null,
+                    ItemStack.EMPTY), item(helper, "cedar_sign")), "sign drop");
         }
         helper.succeed();
     }
@@ -969,10 +969,10 @@ public class SampleVanillaBlocksParityTest {
         helper.assertTrue(placed.consumesAction(), "bed placement " + placed);
         assertIfBlock(helper, foot, NAMESPACE + ":cosy_bed[part=foot,facing=south]");
         assertIfBlock(helper, head, NAMESPACE + ":cosy_bed[part=head,facing=south]");
-        helper.assertValueEqual(count(Block.getDrops(helper.getBlockState(head), helper.getLevel(), helper.absolutePos(head), null, null,
-                ItemStack.EMPTY), item(helper, "cosy_bed")), 1, "head drop");
-        helper.assertValueEqual(Block.getDrops(helper.getBlockState(foot), helper.getLevel(), helper.absolutePos(foot), null, null,
-                ItemStack.EMPTY).size(), 0, "foot drops");
+        ParityChecks.equal(helper, 1, count(Block.getDrops(helper.getBlockState(head), helper.getLevel(), helper.absolutePos(head), null, null,
+                ItemStack.EMPTY), item(helper, "cosy_bed")), "head drop");
+        ParityChecks.equal(helper, 0, Block.getDrops(helper.getBlockState(foot), helper.getLevel(), helper.absolutePos(foot), null, null,
+                ItemStack.EMPTY).size(), "foot drops");
         command(helper, "time set midnight");
         helper.runAfterDelay(5, () -> {
             ServerPlayer player = sleeper.player;
@@ -988,7 +988,7 @@ public class SampleVanillaBlocksParityTest {
             sleeper.close();
             helper.assertTrue(used.consumesAction(), "bed use " + used);
             helper.assertTrue(slept, "not sleeping at midnight");
-            helper.assertValueEqual(at, helper.absolutePos(head), "sleeping position");
+            ParityChecks.equal(helper, helper.absolutePos(head), at, "sleeping position");
             helper.assertTrue(spawn != null && spawn.respawnData().pos().equals(helper.absolutePos(head)), "spawn " + spawn);
             helper.getLevel().destroyBlock(helper.absolutePos(foot), false, player);
             helper.assertTrue(helper.getBlockState(head).isAir(), "the head stayed: " + helper.getBlockState(head));
@@ -1006,8 +1006,8 @@ public class SampleVanillaBlocksParityTest {
         clear(helper);
         BlockPos at = new BlockPos(3, 1, 3);
         setblock(helper, at, NAMESPACE + ":honey_cake");
-        helper.assertValueEqual(count(Block.getDrops(helper.getBlockState(at), helper.getLevel(), helper.absolutePos(at), null, null,
-                ItemStack.EMPTY), item(helper, "honey_cake")), 1, "whole cake drop");
+        ParityChecks.equal(helper, 1, count(Block.getDrops(helper.getBlockState(at), helper.getLevel(), helper.absolutePos(at), null, null,
+                ItemStack.EMPTY), item(helper, "honey_cake")), "whole cake drop");
         try (ParityEars eater = new ParityEars(helper, new BlockPos(2, 1, 2), GameType.SURVIVAL, "msm-svb-eater");
                 ParityEars ears = ParityEars.listener(helper, new BlockPos(5, 1, 5))) {
             ServerPlayer player = eater.player;
@@ -1015,7 +1015,7 @@ public class SampleVanillaBlocksParityTest {
             ears.packets();
             click(helper, player, ItemStack.EMPTY, at, Direction.UP);
             assertIfBlock(helper, at, NAMESPACE + ":honey_cake[bites=1]");
-            helper.assertValueEqual(player.getFoodData().getFoodLevel(), 5, "food after one slice");
+            ParityChecks.equal(helper, 5, player.getFoodData().getFoodLevel(), "food after one slice");
             List<Identifier> heard = sounds(ears.packets());
             helper.assertTrue(heard.contains(BURP), "others heard " + heard);
             helper.assertTrue(Block.getDrops(helper.getBlockState(at), helper.getLevel(), helper.absolutePos(at), null, null,
@@ -1024,12 +1024,12 @@ public class SampleVanillaBlocksParityTest {
             click(helper, player, candle, at, Direction.UP);
             helper.assertTrue(helper.getBlockState(at).is(block(helper, "honey_cake")), "the cake became " + helper.getBlockState(at));
             helper.assertTrue(helper.getBlockState(at.above()).isAir(), "something was placed on the cake: " + helper.getBlockState(at.above()));
-            helper.assertValueEqual(player.getMainHandItem().getCount(), 4, "candles after using one on the cake");
+            ParityChecks.equal(helper, 4, player.getMainHandItem().getCount(), "candles after using one on the cake");
             assertIfBlock(helper, at, NAMESPACE + ":honey_cake[bites=2]");
             for (int k = 0; k < 5; k++) {
                 player.getFoodData().setFoodLevel(2);
                 click(helper, player, ItemStack.EMPTY, at, Direction.UP);
-                helper.assertValueEqual(player.getFoodData().getFoodLevel(), 5, "food after slice " + (k + 3));
+                ParityChecks.equal(helper, 5, player.getFoodData().getFoodLevel(), "food after slice " + (k + 3));
             }
             helper.assertTrue(helper.getBlockState(at).isAir(), "the cake after seven slices: " + helper.getBlockState(at));
         }
@@ -1064,7 +1064,7 @@ public class SampleVanillaBlocksParityTest {
             helper.setBlock(at, Blocks.AIR);
             setblock(helper, at, NAMESPACE + ":blue_berry_bush[age=1]");
             click(helper, picker.player, ItemStack.EMPTY, at, Direction.UP);
-            helper.assertValueEqual(takeItems(helper, at, berries) + picker.player.getInventory().countItem(berries), 0, "berries from age 1");
+            ParityChecks.equal(helper, 0, takeItems(helper, at, berries) + picker.player.getInventory().countItem(berries), "berries from age 1");
             assertIfBlock(helper, at, NAMESPACE + ":blue_berry_bush[age=1]");
         }
         helper.succeed();
@@ -1114,23 +1114,23 @@ public class SampleVanillaBlocksParityTest {
     public void dropsFollowThePieces(GameTestHelper helper) {
         clear(helper);
         BlockPos at = new BlockPos(3, 1, 3);
-        helper.assertValueEqual(count(drops(helper, at, NAMESPACE + ":glow_pod[pickles=3]", ItemStack.EMPTY), item(helper, "glow_pod")), 3, "pods");
-        helper.assertValueEqual(count(drops(helper, at, NAMESPACE + ":tallow_candle[candles=4]", ItemStack.EMPTY), item(helper, "tallow_candle")), 4,
+        ParityChecks.equal(helper, 3, count(drops(helper, at, NAMESPACE + ":glow_pod[pickles=3]", ItemStack.EMPTY), item(helper, "glow_pod")), "pods");
+        ParityChecks.equal(helper, 4, count(drops(helper, at, NAMESPACE + ":tallow_candle[candles=4]", ItemStack.EMPTY), item(helper, "tallow_candle")),
                 "candles");
-        helper.assertValueEqual(count(drops(helper, at, NAMESPACE + ":ash_layer[layers=5]", new ItemStack(Items.IRON_SHOVEL)),
-                item(helper, "ash_layer")), 5, "ash layers");
+        ParityChecks.equal(helper, 5, count(drops(helper, at, NAMESPACE + ":ash_layer[layers=5]", new ItemStack(Items.IRON_SHOVEL)),
+                item(helper, "ash_layer")), "ash layers");
         List<ItemStack> pot = drops(helper, at, NAMESPACE + ":potted_grass_tuft", ItemStack.EMPTY);
         helper.assertTrue(count(pot, Items.FLOWER_POT) == 1 && count(pot, Items.SHORT_GRASS) == 1, "pot drops " + pot);
-        helper.assertValueEqual(count(drops(helper, at, NAMESPACE + ":tall_bluebell[half=lower]", ItemStack.EMPTY), item(helper, "tall_bluebell")),
-                1, "lower half");
-        helper.assertValueEqual(drops(helper, at, NAMESPACE + ":tall_bluebell[half=upper]", ItemStack.EMPTY).size(), 0, "upper half drops");
+        ParityChecks.equal(helper, 1,
+                count(drops(helper, at, NAMESPACE + ":tall_bluebell[half=lower]", ItemStack.EMPTY), item(helper, "tall_bluebell")), "lower half");
+        ParityChecks.equal(helper, 0, drops(helper, at, NAMESPACE + ":tall_bluebell[half=upper]", ItemStack.EMPTY).size(), "upper half drops");
         helper.setBlock(at.north(), Blocks.JUNGLE_LOG);
         helper.assertTrue(count(drops(helper, at, NAMESPACE + ":coffee_pod[age=2,facing=north]", ItemStack.EMPTY), item(helper, "coffee_beans")) >= 2,
                 "ripe coffee pod drops");
-        helper.assertValueEqual(count(drops(helper, at, NAMESPACE + ":coffee_pod[age=0,facing=north]", ItemStack.EMPTY), item(helper, "coffee_beans")),
-                1, "young coffee pod drops");
-        helper.assertValueEqual(count(drops(helper, at, NAMESPACE + ":tin", new ItemStack(Items.IRON_PICKAXE)), item(helper, "tin")), 1, "tin");
-        helper.assertValueEqual(count(drops(helper, at, NAMESPACE + ":crystal_rod", ItemStack.EMPTY), item(helper, "crystal_rod")), 1, "rod");
+        ParityChecks.equal(helper, 1,
+                count(drops(helper, at, NAMESPACE + ":coffee_pod[age=0,facing=north]", ItemStack.EMPTY), item(helper, "coffee_beans")), "young coffee pod drops");
+        ParityChecks.equal(helper, 1, count(drops(helper, at, NAMESPACE + ":tin", new ItemStack(Items.IRON_PICKAXE)), item(helper, "tin")), "tin");
+        ParityChecks.equal(helper, 1, count(drops(helper, at, NAMESPACE + ":crystal_rod", ItemStack.EMPTY), item(helper, "crystal_rod")), "rod");
         helper.succeed();
     }
 

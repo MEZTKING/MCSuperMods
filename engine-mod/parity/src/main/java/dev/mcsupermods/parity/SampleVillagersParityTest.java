@@ -220,10 +220,10 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
         item(helper, "glassblower_bench");
 
         long fluids = BuiltInRegistries.FLUID.keySet().stream().filter(k -> k.getNamespace().equals(NAMESPACE)).count();
-        helper.assertValueEqual(fluids, twoFluids() ? 4L : 2L, "fluids in the namespace on " + SharedConstants.getCurrentVersion().name());
+        ParityChecks.equal(helper, twoFluids() ? 4L : 2L, fluids, "fluids in the namespace on " + SharedConstants.getCurrentVersion().name());
         for (String path : List.of("brine", "molten_amber")) {
             helper.assertTrue(BuiltInRegistries.FLUID.containsKey(id(path)), "fluid " + id(path));
-            helper.assertValueEqual(BuiltInRegistries.FLUID.containsKey(id("flowing_" + path)), twoFluids(), "flowing_" + path);
+            ParityChecks.equal(helper, twoFluids(), BuiltInRegistries.FLUID.containsKey(id("flowing_" + path)), "flowing_" + path);
             Fluid fluid = BuiltInRegistries.FLUID.getValue(id(path));
             BlockState liquid = block(helper, path).defaultBlockState();
             helper.assertTrue(liquid.liquid() && liquid.canBeReplaced(), path + " block is not a replaceable liquid");
@@ -233,23 +233,23 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
             // 26.3 answers the item, 26.4 its key: both print the bucket's id.
             helper.assertTrue(String.valueOf(fluid.getBucket()).contains(id(path + "_bucket").toString()),
                     path + " fluid names bucket " + fluid.getBucket());
-            helper.assertValueEqual(new ItemStack(bucket).getMaxStackSize(), 1, path + " bucket stack size");
+            ParityChecks.equal(helper, 1, new ItemStack(bucket).getMaxStackSize(), path + " bucket stack size");
         }
         FluidState brine = block(helper, "brine").defaultBlockState().getFluidState();
         FluidState amber = block(helper, "molten_amber").defaultBlockState().getFluidState();
         helper.assertTrue(brine.is(FluidTags.WATER) && !brine.is(FluidTags.LAVA), "brine is not in #minecraft:water alone");
         helper.assertTrue(amber.is(FluidTags.LAVA) && !amber.is(FluidTags.WATER), "molten amber is not in #minecraft:lava alone");
-        helper.assertValueEqual(block(helper, "brine").defaultBlockState().getLightEmission(), 0, "brine light");
-        helper.assertValueEqual(block(helper, "molten_amber").defaultBlockState().getLightEmission(), 12, "molten amber light");
+        ParityChecks.equal(helper, 0, block(helper, "brine").defaultBlockState().getLightEmission(), "brine light");
+        ParityChecks.equal(helper, 12, block(helper, "molten_amber").defaultBlockState().getLightEmission(), "molten amber light");
 
         helper.assertTrue(BuiltInRegistries.VILLAGER_PROFESSION.containsKey(id("glassblower")), "the glassblower is not registered");
         VillagerProfession job = glassblower().value();
-        helper.assertValueEqual(job.name().getContents() instanceof TranslatableContents t ? t.getKey() : "<literal>",
-                "entity." + NAMESPACE + ".villager.glassblower", "the job's name key");
+        ParityChecks.equal(helper, "entity." + NAMESPACE + ".villager.glassblower",
+                job.name().getContents() instanceof TranslatableContents t ? t.getKey() : "<literal>", "the job's name key");
         for (BlockState state : block(helper, "glassblower_bench").getStateDefinition().getPossibleStates()) {
             Optional<Holder<PoiType>> poi = PoiTypes.forState(state);
             helper.assertTrue(poi.isPresent(), "no point of interest for " + state);
-            helper.assertValueEqual(key(poi.get()), id("glassblower").toString(), "the bench's point of interest");
+            ParityChecks.equal(helper, id("glassblower").toString(), key(poi.get()), "the bench's point of interest");
             helper.assertTrue(poi.get().is(PoiTypeTags.ACQUIRABLE_JOB_SITE), "the bench is not an acquirable job site");
             helper.assertTrue(job.heldJobSite().test(poi.get()), "the glassblower does not hold the bench");
         }
@@ -259,8 +259,8 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
         helper.assertTrue(moon.isPresent(), "no dimension type glow_moon_sky");
         DimensionType sky = moon.get().value();
         helper.assertTrue(sky.hasSkyLight() && !sky.hasCeiling() && sky.hasFixedTime(), "glow_moon_sky's light, ceiling or fixed time");
-        helper.assertValueEqual(sky.minY(), 0, "glow_moon_sky min_y");
-        helper.assertValueEqual(sky.height(), 256, "glow_moon_sky height");
+        ParityChecks.equal(helper, 0, sky.minY(), "glow_moon_sky min_y");
+        ParityChecks.equal(helper, 256, sky.height(), "glow_moon_sky height");
         helper.succeed();
     }
 
@@ -269,7 +269,7 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
     public void theGlassblowerTradesFromItsOwnSets(GameTestHelper helper) {
         VillagerProfession job = glassblower().value();
         for (int level = 1; level <= 5; level++) {
-            helper.assertValueEqual(ParityCalls.tradeSet(job, level), id("glassblower/level_" + level), "trade set " + level);
+            ParityChecks.equal(helper, id("glassblower/level_" + level), ParityCalls.tradeSet(job, level), "trade set " + level);
         }
         helper.succeed();
     }
@@ -288,29 +288,29 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
             ServerPlayer player = ears.player;
             helper.assertTrue(pedlar instanceof Merchant, "the pedlar is no merchant");
             MerchantMenu menu = open(helper, player, pedlar);
-            helper.assertValueEqual(describe(menu.getOffers()),
-                    List.of("1 emerald -> 6 glow_berries uses 0/3", "10 wheat -> 1 emerald uses 0/4"), "level 1 offers");
+            ParityChecks.equal(helper, List.of("1 emerald -> 6 glow_berries uses 0/3", "10 wheat -> 1 emerald uses 0/4"),
+                    describe(menu.getOffers()), "level 1 offers");
             helper.assertTrue(((Merchant) pedlar).showProgressBar(), "levels: no progress bar");
 
             MerchantOffer wheat = trade(helper, player, menu, Items.EMERALD, Items.WHEAT, 20);
-            helper.assertValueEqual(wheat.getUses(), 2, "wheat trades in one shift-click");
-            helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 2, "emeralds paid");
+            ParityChecks.equal(helper, 2, wheat.getUses(), "wheat trades in one shift-click");
+            ParityChecks.equal(helper, 2, player.getInventory().countItem(Items.EMERALD), "emeralds paid");
             helper.assertTrue(!helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, new AABB(pedlar.blockPosition()).inflate(3)).isEmpty(),
                     "no experience orbs");
             CompoundTag afterWheat = saved(helper, pedlar);
-            helper.assertValueEqual(afterWheat.getIntOr("Xp", -1), 10, "XP after two wheat trades");
-            helper.assertValueEqual(afterWheat.getIntOr("TraderLevel", -1), 2, "level after 10 XP");
+            ParityChecks.equal(helper, 10, afterWheat.getIntOr("Xp", -1), "XP after two wheat trades");
+            ParityChecks.equal(helper, 2, afterWheat.getIntOr("TraderLevel", -1), "level after 10 XP");
             helper.assertTrue(describe(menu.getOffers()).contains("5 emerald -> 1 name_tag uses 0/2"),
                     "level 2 added no name tag: " + describe(menu.getOffers()));
-            helper.assertValueEqual(menu.getOffers().size(), 3, "offers at level 2");
+            ParityChecks.equal(helper, 3, menu.getOffers().size(), "offers at level 2");
 
             player.getInventory().add(new ItemStack(Items.EMERALD, 8));
             MerchantOffer tag = trade(helper, player, menu, Items.NAME_TAG, Items.EMERALD, 10);
             helper.assertTrue(tag.getResult().is(Items.NAME_TAG) && tag.getUses() == 2, "name tags bought: " + describe(menu.getOffers()));
-            helper.assertValueEqual(player.getInventory().countItem(Items.NAME_TAG), 2, "name tags received");
+            ParityChecks.equal(helper, 2, player.getInventory().countItem(Items.NAME_TAG), "name tags received");
             CompoundTag afterTags = saved(helper, pedlar);
-            helper.assertValueEqual(afterTags.getIntOr("Xp", -1), 30, "XP after the name tags");
-            helper.assertValueEqual(afterTags.getIntOr("TraderLevel", -1), 3, "level after 30 XP");
+            ParityChecks.equal(helper, 30, afterTags.getIntOr("Xp", -1), "XP after the name tags");
+            ParityChecks.equal(helper, 3, afterTags.getIntOr("TraderLevel", -1), "level after 30 XP");
             helper.assertTrue(((Merchant) pedlar).getOffers().size() > 3,
                     "level 3 drew nothing from minecraft:wandering_trader/common: " + describe(((Merchant) pedlar).getOffers()));
             player.closeContainer();
@@ -332,7 +332,7 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
             MerchantMenu menu = open(helper, player, pedlar);
             MerchantOffer berries = trade(helper, player, menu, Items.GLOW_BERRIES, Items.EMERALD, 3);
             helper.assertTrue(berries.getResult().is(Items.GLOW_BERRIES) && berries.isOutOfStock(), "glow berries not used up: " + describe(menu.getOffers()));
-            helper.assertValueEqual(player.getInventory().countItem(Items.GLOW_BERRIES), 18, "glow berries received");
+            ParityChecks.equal(helper, 18, player.getInventory().countItem(Items.GLOW_BERRIES), "glow berries received");
             player.closeContainer();
             open(helper, player, pedlar);
             helper.assertTrue(describe(((Merchant) pedlar).getOffers()).contains("1 emerald -> 6 glow_berries uses 3/3"),
@@ -352,7 +352,7 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
             copy.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
             copy.setNoAi(true);
             level.addFreshEntity(copy);
-            helper.assertValueEqual(describe(((Merchant) copy).getOffers()).contains("1 emerald -> 6 glow_berries uses 3/3"), true,
+            ParityChecks.equal(helper, true, describe(((Merchant) copy).getOffers()).contains("1 emerald -> 6 glow_berries uses 3/3"),
                     "the loaded pedlar lost its used offer: " + describe(((Merchant) copy).getOffers()));
             open(helper, player, copy);
             helper.assertTrue(describe(((Merchant) copy).getOffers()).contains("1 emerald -> 6 glow_berries uses 0/3"),
@@ -390,15 +390,15 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
     public void aGlassblowerTradesFromItsOwnSet(GameTestHelper helper) {
         Villager villager = helper.spawnWithNoFreeWill(ParityEntityTypes.VILLAGER, MID);
         villager.setVillagerData(villager.getVillagerData().withProfession(glassblower()));
-        helper.assertValueEqual(describe(villager.getOffers()),
-                List.of("1 emerald -> 4 glass uses 0/12", "12 sand -> 1 emerald uses 0/16"), "level 1 offers");
+        ParityChecks.equal(helper, List.of("1 emerald -> 4 glass uses 0/12", "12 sand -> 1 emerald uses 0/16"),
+                describe(villager.getOffers()), "level 1 offers");
         try (ParityEars ears = player(helper, MID.east(2), "msm-vl-glass")) {
             ServerPlayer player = ears.player;
             MerchantMenu menu = open(helper, player, villager);
             MerchantOffer sand = trade(helper, player, menu, Items.EMERALD, Items.SAND, 12);
-            helper.assertValueEqual(sand.getUses(), 1, "sand trades");
-            helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 1, "the emerald for the sand");
-            helper.assertValueEqual(villager.getVillagerXp(), 2, "the villager's trading XP");
+            ParityChecks.equal(helper, 1, sand.getUses(), "sand trades");
+            ParityChecks.equal(helper, 1, player.getInventory().countItem(Items.EMERALD), "the emerald for the sand");
+            ParityChecks.equal(helper, 2, villager.getVillagerXp(), "the villager's trading XP");
             player.closeContainer();
         }
         helper.succeed();
@@ -418,8 +418,8 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
             Holder<VillagerProfession> now = villager.getVillagerData().profession();
             if (stage[0] == 0 && now.is(id("glassblower"))) {
                 // Where trades as data are left out (1.21.11, LeftOut.TRADERS) the job comes without trades (B1383c).
-                helper.assertValueEqual(describe(villager.getOffers()), LeftOut.TRADERS ? List.<String>of()
-                        : List.of("1 emerald -> 4 glass uses 0/12", "12 sand -> 1 emerald uses 0/16"), "the new glassblower's offers");
+                ParityChecks.equal(helper, LeftOut.TRADERS ? List.<String>of()
+                        : List.of("1 emerald -> 4 glass uses 0/12", "12 sand -> 1 emerald uses 0/16"), describe(villager.getOffers()), "the new glassblower's offers");
                 helper.destroyBlock(bench);
                 stage[0] = 1;
             } else if (stage[0] == 0 && !now.is(VillagerProfession.NONE)) {
@@ -448,14 +448,14 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
             helper.assertFalse(owner.containerMenu instanceof ChestMenu, "a store opened before the chest");
             ItemStack chests = new ItemStack(Items.CHEST, 2);
             use(owner, mule, chests, false);
-            helper.assertValueEqual(owner.getMainHandItem().getCount(), 1, "chests left after adding one");
+            ParityChecks.equal(helper, 1, owner.getMainHandItem().getCount(), "chests left after adding one");
             helper.assertTrue(saved(helper, mule).getBooleanOr("StorageChest", false), "no chest saved");
 
             use(owner, mule, ItemStack.EMPTY, true);
             if (!(owner.containerMenu instanceof ChestMenu store)) {
                 throw helper.assertionException("the owner's sneaking use opened " + owner.containerMenu.getClass().getSimpleName());
             }
-            helper.assertValueEqual(store.getRowCount(), 3, "rows");
+            ParityChecks.equal(helper, 3, store.getRowCount(), "rows");
             helper.assertTrue(store.getType() == MenuType.GENERIC_9x3, "the store's menu type");
             store.getSlot(0).set(new ItemStack(Items.DIAMOND, 5));
             store.getSlot(26).set(new ItemStack(Items.APPLE, 3));
@@ -484,9 +484,9 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
 
             Vec3 at = mule.position();
             mule.kill(level);
-            helper.assertValueEqual(dropped(helper, at, Items.DIAMOND), 5, "diamonds dropped");
-            helper.assertValueEqual(dropped(helper, at, Items.APPLE), 3, "apples dropped");
-            helper.assertValueEqual(dropped(helper, at, Items.CHEST), 1, "the chest dropped");
+            ParityChecks.equal(helper, 5, dropped(helper, at, Items.DIAMOND), "diamonds dropped");
+            ParityChecks.equal(helper, 3, dropped(helper, at, Items.APPLE), "apples dropped");
+            ParityChecks.equal(helper, 1, dropped(helper, at, Items.CHEST), "the chest dropped");
         }
         helper.succeed();
     }
@@ -568,7 +568,7 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
             helper.setBlock(source, Blocks.AIR);
         });
         helper.runAfterDelay(settle + 1 + delay * (reach + 4L), () -> {
-            helper.assertValueEqual(count.get(), 0, path + " blocks left after draining");
+            ParityChecks.equal(helper, 0, count.get(), path + " blocks left after draining");
             helper.succeed();
         });
     }
@@ -632,8 +632,8 @@ public class SampleVillagersParityTest extends SampleVillagersLightTest {
         CompletableFuture<?> lightRun = LightWait.queuedInStructure(helper);
         helper.succeedWhen(() -> {
             helper.assertTrue(lightRun.isDone(), "the light engine has not run the queued update yet");
-            helper.assertValueEqual(helper.getLevel().getBrightness(LightLayer.BLOCK, lit), 12, "light in the block");
-            helper.assertValueEqual(helper.getLevel().getBrightness(LightLayer.BLOCK, lit.above()), 11, "light above");
+            ParityChecks.equal(helper, 12, helper.getLevel().getBrightness(LightLayer.BLOCK, lit), "light in the block");
+            ParityChecks.equal(helper, 11, helper.getLevel().getBrightness(LightLayer.BLOCK, lit.above()), "light above");
         });
     }
 

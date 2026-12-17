@@ -99,7 +99,7 @@ public class SampleRulesParityTest {
         for (String path : List.of("ruby", "rally_horn", "sentinel_spawn_egg")) {
             item(helper, path);
         }
-        helper.assertValueEqual(new ItemStack(item(helper, "rally_horn")).getMaxStackSize(), 1, "rally horn stack size");
+        ParityChecks.equal(helper, 1, new ItemStack(item(helper, "rally_horn")).getMaxStackSize(), "rally horn stack size");
         sentinel(helper);
         helper.succeed();
     }
@@ -113,9 +113,9 @@ public class SampleRulesParityTest {
             ears.heard();
             for (int use = 1; use <= 3; use++) {
                 use(helper, ears.player, AT);
-                helper.assertValueEqual(count(ears.player, ruby), use, "rubies after " + use + " use(s)");
+                ParityChecks.equal(helper, use, count(ears.player, ruby), "rubies after " + use + " use(s)");
                 List<Identifier> heard = ears.heard();
-                helper.assertValueEqual(heard.stream().filter(CHIME::equals).count(), 1L, "chimes heard on use " + use + ": " + heard);
+                ParityChecks.equal(helper, 1L, heard.stream().filter(CHIME::equals).count(), "chimes heard on use " + use + ": " + heard);
             }
         }
         helper.succeed();

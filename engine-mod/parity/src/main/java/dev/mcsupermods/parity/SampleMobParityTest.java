@@ -84,27 +84,27 @@ public class SampleMobParityTest {
     @GameTest
     public void golemRegistersWithDimensions(GameTestHelper helper) {
         EntityType<Mob> type = golem(helper);
-        helper.assertValueEqual(type.getCategory(), MobCategory.CREATURE, "category");
-        helper.assertValueEqual(type.getWidth(), 0.8f, "width");
-        helper.assertValueEqual(type.getHeight(), 1.9f, "height");
-        helper.assertValueEqual(type.getDimensions().eyeHeight(), 1.6f, "eye_height");
+        ParityChecks.equal(helper, MobCategory.CREATURE, type.getCategory(), "category");
+        ParityChecks.equal(helper, 0.8f, type.getWidth(), "width");
+        ParityChecks.equal(helper, 1.9f, type.getHeight(), "height");
+        ParityChecks.equal(helper, 1.6f, type.getDimensions().eyeHeight(), "eye_height");
         helper.assertTrue(type.fireImmune(), "fire_immune");
-        helper.assertValueEqual(SpawnPlacements.getPlacementType(type), SpawnPlacementTypes.ON_GROUND, "spawn placement");
-        helper.assertValueEqual(SpawnPlacements.getHeightmapType(type), Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, "spawn heightmap");
+        ParityChecks.equal(helper, SpawnPlacementTypes.ON_GROUND, SpawnPlacements.getPlacementType(type), "spawn placement");
+        ParityChecks.equal(helper, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SpawnPlacements.getHeightmapType(type), "spawn heightmap");
         helper.succeed();
     }
 
     @GameTest
     public void golemAttributes(GameTestHelper helper) {
         Mob mob = helper.spawnWithNoFreeWill(golem(helper), MID);
-        helper.assertValueEqual(mob.getMaxHealth(), 40.0f, "msm:health max");
-        helper.assertValueEqual(mob.getHealth(), 40.0f, "health when spawned");
+        ParityChecks.equal(helper, 40.0f, mob.getMaxHealth(), "msm:health max");
+        ParityChecks.equal(helper, 40.0f, mob.getHealth(), "health when spawned");
         assertNear(helper, mob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED), 0.25, "movement speed");
         assertNear(helper, mob.getAttributeBaseValue(Attributes.FOLLOW_RANGE), 24.0, "follow range");
         assertNear(helper, mob.getAttributeBaseValue(Attributes.KNOCKBACK_RESISTANCE), 0.4, "knockback resistance");
         assertNear(helper, mob.getAttributeBaseValue(Attributes.ATTACK_DAMAGE), 5.0, "attack damage");
         assertNear(helper, mob.getAttributeBaseValue(Attributes.ATTACK_KNOCKBACK), 0.5, "attack knockback");
-        helper.assertValueEqual(mob.getLootTable().orElseThrow().identifier(), id("entities/glow_golem"), "loot table");
+        ParityChecks.equal(helper, id("entities/glow_golem"), mob.getLootTable().orElseThrow().identifier(), "loot table");
         helper.succeed();
     }
 
@@ -126,9 +126,9 @@ public class SampleMobParityTest {
         for (ResourceKey<Biome> key : List.of(Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.PLAINS)) {
             NaturalSpawn entry = spawn(biomes.getOrThrow(key).value(), type);
             helper.assertTrue(entry != null, key.identifier() + " has no natural creature spawn for glow_golem");
-            helper.assertValueEqual(entry.weight(), 5, key.identifier() + " spawn weight");
-            helper.assertValueEqual(entry.minCount(), 1, key.identifier() + " min_group");
-            helper.assertValueEqual(entry.maxCount(), 2, key.identifier() + " max_group");
+            ParityChecks.equal(helper, 5, entry.weight(), key.identifier() + " spawn weight");
+            ParityChecks.equal(helper, 1, entry.minCount(), key.identifier() + " min_group");
+            ParityChecks.equal(helper, 2, entry.maxCount(), key.identifier() + " max_group");
         }
         helper.assertTrue(spawn(biomes.getOrThrow(Biomes.DESERT).value(), type) == null, "desert must not spawn glow_golem");
         helper.succeed();
@@ -175,7 +175,7 @@ public class SampleMobParityTest {
         });
         helper.succeedWhen(() -> {
             helper.assertFalse(Float.isNaN(firstHit[0]), "the pig was not hit yet (target " + mob.getTarget() + ")");
-            helper.assertValueEqual(firstHit[0], 5.0f, "damage of the first hit");
+            ParityChecks.equal(helper, 5.0f, firstHit[0], "damage of the first hit");
         });
     }
 
@@ -184,7 +184,7 @@ public class SampleMobParityTest {
         Mob mob = helper.spawnWithNoFreeWill(golem(helper), MID);
         int mark = ParityChat.mark();
         helper.kill(mob);
-        helper.assertValueEqual(ParityChat.since(mark), List.of(FADES), "chat after the golem died (run_function golem/glow_burst)");
+        ParityChecks.equal(helper, List.of(FADES), ParityChat.since(mark), "chat after the golem died (run_function golem/glow_burst)");
         helper.succeedWhen(() -> {
             List<ItemEntity> drops = helper.getEntities(ParityEntityTypes.ITEM, MID, 3.0);
             helper.assertTrue(drops.stream().anyMatch(i -> i.getItem().is(Items.GLOWSTONE_DUST)), "no glowstone dust dropped: " + drops);
@@ -204,7 +204,7 @@ public class SampleMobParityTest {
         ParityEars ears = ParityEars.listener(helper, MID.above());
         try {
             Mob mob = helper.spawnWithNoFreeWill(type, MID);
-            helper.assertValueEqual(mob.getAmbientSoundInterval(), 200, "ambient_interval_ticks");
+            ParityChecks.equal(helper, 200, mob.getAmbientSoundInterval(), "ambient_interval_ticks");
             ears.heard();
             mob.playAmbientSound();
             assertHeard(helper, ears, "golem.ambient", "ambient");
@@ -248,7 +248,7 @@ public class SampleMobParityTest {
         helper.runAfterDelay(45, () -> {
             float healed = live.getHealth() - 20.0f;
             helper.assertTrue(healed >= 4.0f && healed <= 6.0f, "health gained in 45 ticks (2 every 20): " + healed);
-            helper.assertValueEqual(still.getHealth(), 20.0f, "health of the NoAI golem");
+            ParityChecks.equal(helper, 20.0f, still.getHealth(), "health of the NoAI golem");
             live.discard();
             still.discard();
             helper.succeed();

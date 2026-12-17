@@ -104,8 +104,8 @@ public class SampleModPotionParityTest {
             int amplifier, String what) {
         helper.assertTrue(e != null, what + ": no effect");
         helper.assertTrue(e.is(effect), what + ": effect " + e.getEffect());
-        helper.assertValueEqual(e.getDuration(), duration, what + ": duration");
-        helper.assertValueEqual(e.getAmplifier(), amplifier, what + ": amplifier");
+        ParityChecks.equal(helper, duration, e.getDuration(), what + ": duration");
+        ParityChecks.equal(helper, amplifier, e.getAmplifier(), what + ": amplifier");
     }
 
     @GameTest
@@ -115,9 +115,9 @@ public class SampleModPotionParityTest {
         for (Version v : List.of(new Version("ruby_draught", 3600, 0), new Version("long_ruby_draught", 9600, 0),
                 new Version("strong_ruby_draught", 1800, 1))) {
             Potion p = potion(helper, v.path()).value();
-            helper.assertValueEqual(p.getEffects().size(), 1, v.path() + " effects");
+            ParityChecks.equal(helper, 1, p.getEffects().size(), v.path() + " effects");
             assertEffect(helper, p.getEffects().getFirst(), rush, v.duration(), v.amplifier(), v.path());
-            helper.assertValueEqual(p.name(), NAME, v.path() + " name");
+            ParityChecks.equal(helper, NAME, p.name(), v.path() + " name");
         }
         helper.succeed();
     }
@@ -136,7 +136,7 @@ public class SampleModPotionParityTest {
                         "name of " + path + " as " + n.item() + ": " + name + ", expected the key " + key);
             }
             helper.assertTrue(language.has(key), "no translation for " + key);
-            helper.assertValueEqual(language.getOrDefault(key), n.text(), key);
+            ParityChecks.equal(helper, n.text(), language.getOrDefault(key), key);
         }
         helper.succeed();
     }
@@ -165,7 +165,7 @@ public class SampleModPotionParityTest {
             steps.add(new Step(p.getRegisteredName() + " lingering", bottle(Items.SPLASH_POTION, p), Items.DRAGON_BREATH,
                     Items.LINGERING_POTION, p));
         }
-        helper.assertValueEqual(steps.size(), 15, "brewing steps");
+        ParityChecks.equal(helper, 15, steps.size(), "brewing steps");
         for (Step step : steps) {
             Optional<ItemStack> out = brew(helper, step.input(), step.reagent());
             helper.assertTrue(out.isPresent(), step.what() + ": no brewing recipe found");
@@ -233,7 +233,7 @@ public class SampleModPotionParityTest {
         helper.succeedWhen(() -> {
             helper.assertTrue(thrown.isRemoved(), "the splash potion has not broken yet");
             helper.assertTrue(cow.hasEffect(rush), "the cow has no ruby_rush");
-            helper.assertValueEqual(cow.getEffect(rush).getAmplifier(), 1, "strong splash amplifier");
+            ParityChecks.equal(helper, 1, cow.getEffect(rush).getAmplifier(), "strong splash amplifier");
         });
     }
 
@@ -275,7 +275,7 @@ public class SampleModPotionParityTest {
         helper.assertTrue(recipe.isPresent(), "no crafting recipe for eight arrows around a lingering long ruby draught");
         ItemStack arrows = ParityCalls.assemble(recipe.get().value(), input, level);
         helper.assertTrue(carries(arrows, Items.TIPPED_ARROW, longer), "crafted " + arrows + " " + arrows.get(DataComponents.POTION_CONTENTS));
-        helper.assertValueEqual(arrows.getCount(), 8, "tipped arrows");
+        ParityChecks.equal(helper, 8, arrows.getCount(), "tipped arrows");
         Mob cow = cow(helper);
         Holder<MobEffect> rush = rush(helper);
         Vec3 from = above(helper, 3.5);

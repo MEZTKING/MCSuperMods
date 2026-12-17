@@ -192,7 +192,7 @@ public class SamplePortalsParityTest {
         for (BlockPos rel : inside(axis)) {
             BlockState state = helper.getBlockState(rel);
             helper.assertTrue(state.is(portal), what + ": " + state + " at " + rel + ", expected " + portal);
-            helper.assertValueEqual(state.getValue(BlockStateProperties.HORIZONTAL_AXIS), axis, what + ": the axis at " + rel);
+            ParityChecks.equal(helper, axis, state.getValue(BlockStateProperties.HORIZONTAL_AXIS), what + ": the axis at " + rel);
         }
     }
 
@@ -238,7 +238,7 @@ public class SamplePortalsParityTest {
             Block portal = block(helper, path);
             BlockState state = portal.defaultBlockState();
             helper.assertTrue(state.hasProperty(BlockStateProperties.HORIZONTAL_AXIS), path + " has no axis property");
-            helper.assertValueEqual(state.getLightEmission(), 11, path + " light");
+            ParityChecks.equal(helper, 11, state.getLightEmission(), path + " light");
             helper.assertFalse(BuiltInRegistries.ITEM.containsKey(id(path)), path + " has an item");
             helper.assertTrue(portal.asItem() == Items.AIR, path + " has a block item: " + portal.asItem());
             helper.assertTrue(portal.getLootTable().isEmpty(), path + " has a loot table: " + portal.getLootTable());
@@ -247,8 +247,8 @@ public class SamplePortalsParityTest {
         for (String path : List.of("sky_stone", "drift_beacon")) {
             helper.assertTrue(block(helper, path).asItem() == item(helper, path), path + ": block item");
         }
-        helper.assertValueEqual(new ItemStack(item(helper, "ember_key")).getMaxDamage(), 64, "the ember key's uses");
-        helper.assertValueEqual(block(helper, "sky_stone").defaultBlockState().getLightEmission(), 5, "sky stone light");
+        ParityChecks.equal(helper, 64, new ItemStack(item(helper, "ember_key")).getMaxDamage(), "the ember key's uses");
+        ParityChecks.equal(helper, 5, block(helper, "sky_stone").defaultBlockState().getLightEmission(), "sky stone light");
         helper.succeed();
     }
 
@@ -261,9 +261,9 @@ public class SamplePortalsParityTest {
         frame(helper, Direction.Axis.X, WIDTH, HEIGHT, "msm_sample_portals:sky_stone");
         ItemStack left = light(helper, GameType.SURVIVAL, new ItemStack(Items.FLINT_AND_STEEL));
         assertLit(helper, portal, Direction.Axis.X, "sky portal along x");
-        helper.assertValueEqual(portalBlocks(helper, portal).size(), WIDTH * HEIGHT, "portal blocks");
+        ParityChecks.equal(helper, WIDTH * HEIGHT, portalBlocks(helper, portal).size(), "portal blocks");
         helper.assertTrue(left.is(Items.FLINT_AND_STEEL), "flint and steel left: " + left);
-        helper.assertValueEqual(left.getDamageValue(), 1, "flint and steel damage in Survival");
+        ParityChecks.equal(helper, 1, left.getDamageValue(), "flint and steel damage in Survival");
         clear(helper, Direction.Axis.X);
         helper.succeed();
     }
@@ -279,7 +279,7 @@ public class SamplePortalsParityTest {
         }
         ItemStack left = light(helper, GameType.CREATIVE, new ItemStack(Items.FLINT_AND_STEEL));
         assertLit(helper, portal, axis, "sky portal along z");
-        helper.assertValueEqual(left.getDamageValue(), 0, "flint and steel damage in Creative");
+        ParityChecks.equal(helper, 0, left.getDamageValue(), "flint and steel damage in Creative");
         clear(helper, axis);
         helper.succeed();
     }
@@ -303,7 +303,7 @@ public class SamplePortalsParityTest {
             helper.assertTrue(helper.getBlockState(INSIDE).is(Blocks.FIRE), "no vanilla fire in the " + frame + " frame: "
                     + helper.getBlockState(INSIDE));
             for (String path : PORTALS) {
-                helper.assertValueEqual(portalBlocks(helper, block(helper, path)).size(), 0, path + " blocks in the " + frame + " frame");
+                ParityChecks.equal(helper, 0, portalBlocks(helper, block(helper, path)).size(), path + " blocks in the " + frame + " frame");
             }
             clear(helper, axis);
         }
@@ -317,13 +317,13 @@ public class SamplePortalsParityTest {
         Direction.Axis axis = Direction.Axis.X;
         frame(helper, axis, 1, HEIGHT, "msm_sample_portals:sky_stone");
         light(helper, GameType.SURVIVAL, new ItemStack(Items.FLINT_AND_STEEL));
-        helper.assertValueEqual(portalBlocks(helper, portal).size(), 0, "portal blocks in a 1 wide opening");
+        ParityChecks.equal(helper, 0, portalBlocks(helper, portal).size(), "portal blocks in a 1 wide opening");
         helper.assertTrue(helper.getBlockState(INSIDE).is(Blocks.FIRE), "no vanilla fire: " + helper.getBlockState(INSIDE));
         command(helper, "fill " + coordinates(helper, at(axis, -1, -1)) + " " + coordinates(helper, at(axis, 1, HEIGHT)) + " minecraft:air");
         frame(helper, axis, WIDTH, HEIGHT, "msm_sample_portals:sky_stone");
         helper.setBlock(at(axis, WIDTH, 1), Blocks.AIR); // a gap in the right side
         light(helper, GameType.SURVIVAL, new ItemStack(Items.FLINT_AND_STEEL));
-        helper.assertValueEqual(portalBlocks(helper, portal).size(), 0, "portal blocks in a frame with a gap");
+        ParityChecks.equal(helper, 0, portalBlocks(helper, portal).size(), "portal blocks in a frame with a gap");
         clear(helper, axis);
         helper.succeed();
     }
@@ -339,7 +339,7 @@ public class SamplePortalsParityTest {
         setblock(helper, at(axis, 1, HEIGHT), "minecraft:copper_block");
         ItemStack left = light(helper, GameType.SURVIVAL, new ItemStack(item(helper, "ember_key")));
         assertLit(helper, portal, axis, "ember portal");
-        helper.assertValueEqual(left.getDamageValue(), 1, "ember key damage");
+        ParityChecks.equal(helper, 1, left.getDamageValue(), "ember key damage");
         clear(helper, axis);
         helper.succeed();
     }
@@ -393,12 +393,12 @@ public class SamplePortalsParityTest {
         light(helper, GameType.CREATIVE, new ItemStack(Items.FLINT_AND_STEEL));
         assertLit(helper, portal, axis, "before breaking the frame");
         helper.getLevel().destroyBlock(helper.absolutePos(at(axis, -1, 1)), true);
-        helper.assertValueEqual(portalBlocks(helper, portal).size(), 0, "portal blocks after breaking a side");
+        ParityChecks.equal(helper, 0, portalBlocks(helper, portal).size(), "portal blocks after breaking a side");
         helper.setBlock(at(axis, -1, 1), block(helper, "sky_stone"));
         light(helper, GameType.CREATIVE, new ItemStack(Items.FLINT_AND_STEEL));
         assertLit(helper, portal, axis, "lit again");
         helper.getLevel().destroyBlock(helper.absolutePos(at(axis, 1, 2)), true);
-        helper.assertValueEqual(portalBlocks(helper, portal).size(), 0, "portal blocks after breaking a portal block");
+        ParityChecks.equal(helper, 0, portalBlocks(helper, portal).size(), "portal blocks after breaking a portal block");
         clear(helper, axis);
         helper.succeed();
     }
@@ -417,7 +417,7 @@ public class SamplePortalsParityTest {
         command(helper, "loot spawn " + to + " mine " + coordinates(helper, at(axis, -1, 0)) + " minecraft:diamond_pickaxe");
         List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(drop)).inflate(1.5));
         List<String> what = drops.stream().map(e -> e.getItem().toString()).toList();
-        helper.assertValueEqual(drops.size(), 1, "items from /loot: " + what);
+        ParityChecks.equal(helper, 1, drops.size(), "items from /loot: " + what);
         helper.assertTrue(drops.getFirst().getItem().is(block(helper, "sky_stone").asItem()), "the one item is not sky stone: " + what);
         drops.forEach(Entity::discard);
         clear(helper, axis);
@@ -458,8 +458,8 @@ public class SamplePortalsParityTest {
                     helper.assertTrue(cow.isRemoved() && cow.getRemovalReason() == Entity.RemovalReason.CHANGED_DIMENSION,
                             "the cow has not left: " + cow.getRemovalReason());
                     List<Cow> cows = tagged(nether, Cow.class, around, "msm_parity_portal_cow");
-                    helper.assertValueEqual(cows.size(), 1, "cows arrived in the Nether");
-                    helper.assertValueEqual(tagged(nether, ItemEntity.class, around, "msm_parity_portal_item").size(), 1,
+                    ParityChecks.equal(helper, 1, cows.size(), "cows arrived in the Nether");
+                    ParityChecks.equal(helper, 1, tagged(nether, ItemEntity.class, around, "msm_parity_portal_item").size(),
                             "items arrived in the Nether");
                     arrived.set(cows.getFirst());
                 })
@@ -469,13 +469,13 @@ public class SamplePortalsParityTest {
                     helper.assertTrue(Math.abs(pos.x - inside.x / 8) <= 17 && Math.abs(pos.z - inside.z / 8) <= 17,
                             "the cow arrived at " + pos + ", far from x and z divided by 8: " + inside.x / 8 + ", " + inside.z / 8);
                     List<BlockPos> blocks = blocksIn(nether, new AABB(there.blockPosition()).inflate(3), portal);
-                    helper.assertValueEqual(blocks.size(), WIDTH * HEIGHT, "exit portal blocks around the arrival " + pos);
+                    ParityChecks.equal(helper, WIDTH * HEIGHT, blocks.size(), "exit portal blocks around the arrival " + pos);
                     helper.assertTrue(blocks.stream().anyMatch(p -> p.equals(there.blockPosition()) || p.equals(there.blockPosition().above())),
                             "no exit portal block at the arrival " + pos + ": " + blocks);
                     BlockPos min = blocks.stream().reduce((a, b) -> new BlockPos(Math.min(a.getX(), b.getX()), Math.min(a.getY(), b.getY()),
                             Math.min(a.getZ(), b.getZ()))).orElseThrow();
                     for (BlockPos p : blocks) {
-                        helper.assertValueEqual(nether.getBlockState(p).getValue(BlockStateProperties.HORIZONTAL_AXIS), axis,
+                        ParityChecks.equal(helper, axis, nether.getBlockState(p).getValue(BlockStateProperties.HORIZONTAL_AXIS),
                                 "the exit's axis at " + p);
                     }
                     Direction a = along(axis);
@@ -490,7 +490,7 @@ public class SamplePortalsParityTest {
                         }
                     }
                     ItemEntity item = tagged(nether, ItemEntity.class, around, "msm_parity_portal_item").getFirst();
-                    helper.assertValueEqual(item.getItem().getCount(), 5, "nautilus shells arrived");
+                    ParityChecks.equal(helper, 5, item.getItem().getCount(), "nautilus shells arrived");
                     helper.assertTrue(new AABB(min).inflate(3).contains(item.position()), "the item arrived away from the exit: " + item.position());
                     exit.set(blocks);
                     item.discard();
@@ -515,9 +515,9 @@ public class SamplePortalsParityTest {
                     returning.discard();
                 })
                 .thenExecute(() -> {
-                    helper.assertValueEqual(blocksIn(level, helper.absoluteAABB(new AABB(BlockPos.ZERO).expandTowards(7, 7, 7)).inflate(16), portal)
-                            .size(), WIDTH * HEIGHT, "ember portal blocks around the entry (nothing built on the way back)");
-                    helper.assertValueEqual(blocksIn(nether, new AABB(exit.get().getFirst()).inflate(16), portal).size(), WIDTH * HEIGHT,
+                    ParityChecks.equal(helper, WIDTH * HEIGHT, blocksIn(level, helper.absoluteAABB(new AABB(BlockPos.ZERO).expandTowards(7, 7, 7)).inflate(16), portal)
+                            .size(), "ember portal blocks around the entry (nothing built on the way back)");
+                    ParityChecks.equal(helper, WIDTH * HEIGHT, blocksIn(nether, new AABB(exit.get().getFirst()).inflate(16), portal).size(),
                             "ember portal blocks in the Nether (one exit)");
                     for (BlockPos p : exit.get()) {
                         nether.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);

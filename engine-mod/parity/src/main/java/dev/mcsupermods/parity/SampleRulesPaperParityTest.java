@@ -90,8 +90,8 @@ public class SampleRulesPaperParityTest {
             return;
         }
         JsonObject file = read();
-        helper.assertValueEqual(file.get("format").getAsInt(), 1, "the scenarios' format");
-        helper.assertValueEqual(file.get("namespace").getAsString(), NAMESPACE, "the scenarios' namespace");
+        ParityChecks.equal(helper, 1, file.get("format").getAsInt(), "the scenarios' format");
+        ParityChecks.equal(helper, NAMESPACE, file.get("namespace").getAsString(), "the scenarios' namespace");
         Run run = new Run(helper, column, file);
         helper.onEachTick(run::tick);
         helper.succeedWhen(() -> helper.assertTrue(run.done, "playing " + run.where()));

@@ -155,7 +155,7 @@ public class SampleParticlesParityTest {
             helper.assertTrue(type instanceof SimpleParticleType, path + " takes options: " + type.getClass().getName());
             SimpleParticleType simple = (SimpleParticleType) type;
             helper.assertTrue(simple.getType() == simple, path + " is not its own options");
-            helper.assertValueEqual(type.getOverrideLimiter(), path.equals("bubble"), path + " overrides the limiter");
+            ParityChecks.equal(helper, path.equals("bubble"), type.getOverrideLimiter(), path + " overrides the limiter");
         }
         helper.succeed();
     }
@@ -167,9 +167,9 @@ public class SampleParticlesParityTest {
             helper.assertTrue(block(helper, path).asItem() == item(helper, path), path + ": block item");
         }
         for (String path : List.of("spark_wand", "dust_wand", "petal_charm")) {
-            helper.assertValueEqual(new ItemStack(item(helper, path)).getMaxStackSize(), 1, path + " stack size");
+            ParityChecks.equal(helper, 1, new ItemStack(item(helper, path)).getMaxStackSize(), path + " stack size");
         }
-        helper.assertValueEqual(block(helper, "spark_lamp").defaultBlockState().getLightEmission(), 10, "spark lamp light");
+        ParityChecks.equal(helper, 10, block(helper, "spark_lamp").defaultBlockState().getLightEmission(), "spark lamp light");
         helper.succeed();
     }
 
@@ -183,9 +183,9 @@ public class SampleParticlesParityTest {
             helper.assertTrue(command(helper, "particle msm_sample_particles:spark " + coordinates(at) + " 0.1 0.2 0.3 0.05 7") > 0,
                     "/particle msm_sample_particles:spark failed");
             List<ParticleSeen> sparks = near(ears.particles(), id("spark"), at, 0.5);
-            helper.assertValueEqual(sparks.size(), 1, "spark packets");
+            ParityChecks.equal(helper, 1, sparks.size(), "spark packets");
             ParticleSeen packet = sparks.getFirst();
-            helper.assertValueEqual(packet.count(), 7, "count");
+            ParityChecks.equal(helper, 7, packet.count(), "count");
             assertAt(helper, packet, at, "spark");
             assertDistances(helper, packet, 0.1, 0.2, 0.3, "spark");
             assertClose(helper, packet.xMaxSpeed(), 0.05, EPSILON, "speed");
@@ -194,8 +194,8 @@ public class SampleParticlesParityTest {
             helper.assertTrue(command(helper, "particle msm_sample_particles:bubble " + coordinates(at) + " 0 0 0 0 3 force") > 0,
                     "/particle msm_sample_particles:bubble force failed");
             List<ParticleSeen> bubbles = near(ears.particles(), id("bubble"), at, 0.5);
-            helper.assertValueEqual(bubbles.size(), 1, "bubble packets");
-            helper.assertValueEqual(bubbles.getFirst().count(), 3, "bubble count");
+            ParityChecks.equal(helper, 1, bubbles.size(), "bubble packets");
+            ParityChecks.equal(helper, 3, bubbles.getFirst().count(), "bubble count");
             helper.assertTrue(bubbles.getFirst().overrideLimiter(), "/particle ... force sends no override flag");
         }
         helper.succeed();
@@ -205,11 +205,11 @@ public class SampleParticlesParityTest {
     @GameTest
     public void unknownParticleIdFailsTheCommand(GameTestHelper helper) {
         try (ParityEars ears = ParityEars.listener(helper, AT)) {
-            helper.assertValueEqual(command(helper, "particle msm_sample_particles:no_such_particle ~ ~1 ~"), -1,
+            ParityChecks.equal(helper, -1, command(helper, "particle msm_sample_particles:no_such_particle ~ ~1 ~"),
                     "/particle of an unknown id");
-            helper.assertValueEqual(command(helper, "particle msm_sample_particles:sparks ~ ~1 ~"), -1,
+            ParityChecks.equal(helper, -1, command(helper, "particle msm_sample_particles:sparks ~ ~1 ~"),
                     "/particle of a near-miss id");
-            helper.assertValueEqual(anyNear(ears.particles(), helper.absoluteVec(Vec3.atBottomCenterOf(AT)), 3), List.of(),
+            ParityChecks.equal(helper, List.of(), anyNear(ears.particles(), helper.absoluteVec(Vec3.atBottomCenterOf(AT)), 3),
                     "packets after the failed commands");
         }
         helper.succeed();
@@ -230,10 +230,10 @@ public class SampleParticlesParityTest {
                 try {
                     ClientboundLevelParticlesPacket.STREAM_CODEC.encode(buffer, sent);
                     ParticleSeen read = ParityCalls.particle(ClientboundLevelParticlesPacket.STREAM_CODEC.decode(buffer));
-                    helper.assertValueEqual(buffer.readableBytes(), 0, path + ": bytes left");
-                    helper.assertValueEqual(typeOf(read), id(path), path + ": type after the round trip");
-                    helper.assertValueEqual(read.overrideLimiter(), force, path + ": override flag");
-                    helper.assertValueEqual(read.count(), 12, path + ": count");
+                    ParityChecks.equal(helper, 0, buffer.readableBytes(), path + ": bytes left");
+                    ParityChecks.equal(helper, id(path), typeOf(read), path + ": type after the round trip");
+                    ParityChecks.equal(helper, force, read.overrideLimiter(), path + ": override flag");
+                    ParityChecks.equal(helper, 12, read.count(), path + ": count");
                     assertAt(helper, read, new Vec3(1.5, 64.25, -3.75), path);
                     assertDistances(helper, read, 0.5, 0.25, 0.125, path);
                     assertClose(helper, read.xMaxSpeed(), 0.0625, EPSILON, path + ": speed");
@@ -258,10 +258,10 @@ public class SampleParticlesParityTest {
             ears.particles();
             ears.player.gameMode.useItem(ears.player, helper.getLevel(), ears.player.getMainHandItem(), InteractionHand.MAIN_HAND);
             List<ParticleSeen> sparks = near(ears.particles(), id("spark"), ears.player.position(), 3);
-            helper.assertValueEqual(sparks.size(), 20, "spark packets");
+            ParityChecks.equal(helper, 20, sparks.size(), "spark packets");
             boolean spread = false;
             for (ParticleSeen packet : sparks) {
-                helper.assertValueEqual(packet.count(), 0, "count of a moving spark's packet");
+                ParityChecks.equal(helper, 0, packet.count(), "count of a moving spark's packet");
                 assertDistances(helper, packet, 0, 0.2, 0, "motion");
                 assertClose(helper, packet.xMaxSpeed(), 1, EPSILON, "speed of a moving spark");
                 helper.assertFalse(packet.overrideLimiter(), "a spark without force has the override flag");
@@ -281,9 +281,9 @@ public class SampleParticlesParityTest {
             ears.player.gameMode.useItem(ears.player, helper.getLevel(), ears.player.getMainHandItem(), InteractionHand.MAIN_HAND);
             List<ParticleSeen> dust = near(ears.particles(), Identifier.withDefaultNamespace("dust"),
                     ears.player.position(), 0.5);
-            helper.assertValueEqual(dust.size(), 1, "dust packets");
+            ParityChecks.equal(helper, 1, dust.size(), "dust packets");
             ParticleSeen packet = dust.getFirst();
-            helper.assertValueEqual(packet.count(), 40, "dust count");
+            ParityChecks.equal(helper, 40, packet.count(), "dust count");
             assertAt(helper, packet, ears.player.position(), "dust");
             assertDistances(helper, packet, 0.6, 0.6, 0.6, "dust");
             helper.assertTrue(packet.particle() instanceof DustParticleOptions, "dust options: " + packet.particle());
@@ -321,12 +321,12 @@ public class SampleParticlesParityTest {
         });
         helper.runAfterDelay(90, () -> {
             try {
-                helper.assertValueEqual(ticks[0], 40, "player ticks on distinct game ticks");
+                ParityChecks.equal(helper, 40, ticks[0], "player ticks on distinct game ticks");
                 // The player settles on the floor while it ticks, so the petals are only near its final position.
                 List<ParticleSeen> petals = near(seen, id("petal"), ears.player.position(), 2);
-                helper.assertValueEqual(petals.size(), 2, "petal packets in 40 ticks");
+                ParityChecks.equal(helper, 2, petals.size(), "petal packets in 40 ticks");
                 for (ParticleSeen packet : petals) {
-                    helper.assertValueEqual(packet.count(), 6, "petal count");
+                    ParityChecks.equal(helper, 6, packet.count(), "petal count");
                     helper.assertTrue(packet.overrideLimiter(), "force did not set the override flag");
                     assertDistances(helper, packet, 0.4, 0.4, 0.4, "petals");
                 }
@@ -347,8 +347,8 @@ public class SampleParticlesParityTest {
             command(helper, "function msm_sample_particles:burst"); // a function's result is not a success count
             Vec3 at = helper.absoluteVec(Vec3.atBottomCenterOf(AT).add(0, 1, 0));
             List<ParticleSeen> sparks = near(ears.particles(), id("spark"), at, 0.5);
-            helper.assertValueEqual(sparks.size(), 1, "spark packets");
-            helper.assertValueEqual(sparks.getFirst().count(), 30, "spark count");
+            ParityChecks.equal(helper, 1, sparks.size(), "spark packets");
+            ParityChecks.equal(helper, 30, sparks.getFirst().count(), "spark count");
             assertAt(helper, sparks.getFirst(), at, "burst");
             assertDistances(helper, sparks.getFirst(), 0.5, 0.5, 0.5, "burst");
             helper.assertTrue(ParityChat.since(mark).stream().anyMatch(line -> line.endsWith("A burst of 30 sparks.")),
@@ -369,7 +369,7 @@ public class SampleParticlesParityTest {
         helper.assertTrue(glimmer.isPresent(), "mob effect " + id("glimmer") + " is not registered");
         MobEffectInstance instance = new MobEffectInstance(glimmer.get(), 200, 0);
         ParticleOptions options = glimmer.get().value().createParticleOptions(instance);
-        helper.assertValueEqual(BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType()), id("bubble"), "glimmer's particle");
+        ParityChecks.equal(helper, id("bubble"), BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType()), "glimmer's particle");
         helper.assertTrue(options == particle(helper, "bubble"), "glimmer's particle is not the bubble type itself: " + options);
         Mob pig = helper.spawnWithNoFreeWill(ParityEntityTypes.PIG, AT);
         pig.addEffect(instance);
@@ -385,7 +385,7 @@ public class SampleParticlesParityTest {
                     }
                 }
             }
-            helper.assertValueEqual(synced, List.of(id("bubble")), "the pig's effect particles");
+            ParityChecks.equal(helper, List.of(id("bubble")), synced, "the pig's effect particles");
             pig.discard();
             helper.succeed();
         });
@@ -416,9 +416,9 @@ public class SampleParticlesParityTest {
         });
         helper.runAfterDelay(35, () -> {
             try {
-                helper.assertValueEqual(ticks[0], 30, "ticks watched");
+                ParityChecks.equal(helper, 30, ticks[0], "ticks watched");
                 for (BlockPos pos : List.of(lamp, vent)) {
-                    helper.assertValueEqual(anyNear(seen, helper.absoluteVec(Vec3.atCenterOf(pos)), 2.5), List.of(),
+                    ParityChecks.equal(helper, List.of(), anyNear(seen, helper.absoluteVec(Vec3.atCenterOf(pos)), 2.5),
                             "particle packets at " + helper.getBlockState(pos));
                 }
                 helper.assertTrue(helper.getBlockState(lamp).is(block(helper, "spark_lamp")), "the lamp is gone");

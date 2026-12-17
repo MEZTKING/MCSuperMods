@@ -127,13 +127,13 @@ public class SampleRulesScriptParityTest {
                 use(helper, ears.player, AT);
             }
             LuckyPackets sent = lucky(ears);
-            helper.assertValueEqual(count(ears.player, ruby), 0, "rubies after 20 uses standing up");
-            helper.assertValueEqual(sent, new LuckyPackets(List.of(), 0, 0), "what the uses standing up sent");
+            ParityChecks.equal(helper, 0, count(ears.player, ruby), "rubies after 20 uses standing up");
+            ParityChecks.equal(helper, new LuckyPackets(List.of(), 0, 0), sent, "what the uses standing up sent");
 
             // The counter was not touched: the first use while sneaking counts 1.
             ears.player.setShiftKeyDown(true);
             use(helper, ears.player, AT);
-            helper.assertValueEqual(lucky(ears).counts(), List.of(1), "counts after the first use while sneaking");
+            ParityChecks.equal(helper, List.of(1), lucky(ears).counts(), "counts after the first use while sneaking");
         }
         helper.succeed();
     }
@@ -162,16 +162,16 @@ public class SampleRulesScriptParityTest {
                     }
                 }
             }
-            helper.assertValueEqual(count(ears.player, ruby), 0, "Rubies left after taking them away");
+            ParityChecks.equal(helper, 0, count(ears.player, ruby), "Rubies left after taking them away");
             LuckyPackets sent = lucky(ears);
             List<Integer> expected = new ArrayList<>();
             for (int i = 1; i <= LUCKY_USES; i++) {
                 expected.add(i);
             }
-            helper.assertValueEqual(sent.counts(), expected, "the counter's chat lines");
+            ParityChecks.equal(helper, expected, sent.counts(), "the counter's chat lines");
             helper.assertTrue(rubies >= 70 && rubies <= 130, rubies + " Rubies from " + LUCKY_USES + " uses (70 to 130 expected)");
-            helper.assertValueEqual(sent.levelUps(), rubies, "level-up sounds (one per Ruby)");
-            helper.assertValueEqual(sent.noLuck(), LUCKY_USES - rubies, "no-luck lines (one per use without a Ruby)");
+            ParityChecks.equal(helper, rubies, sent.levelUps(), "level-up sounds (one per Ruby)");
+            ParityChecks.equal(helper, LUCKY_USES - rubies, sent.noLuck(), "no-luck lines (one per use without a Ruby)");
         }
         helper.succeed();
     }
@@ -197,8 +197,8 @@ public class SampleRulesScriptParityTest {
             for (ParityEars ears : List.of(user, near)) {
                 MobEffectInstance speed = ears.player.getEffect(MobEffects.SPEED);
                 helper.assertTrue(speed != null, ears.player.getScoreboardName() + " has no Speed");
-                helper.assertValueEqual(speed.getDuration(), 200, ears.player.getScoreboardName() + "'s Speed duration");
-                helper.assertValueEqual(speed.getAmplifier(), 0, ears.player.getScoreboardName() + "'s Speed amplifier");
+                ParityChecks.equal(helper, 200, speed.getDuration(), ears.player.getScoreboardName() + "'s Speed duration");
+                ParityChecks.equal(helper, 0, speed.getAmplifier(), ears.player.getScoreboardName() + "'s Speed amplifier");
                 helper.assertTrue(ears.read().contains("actionbar Rally!"), ears.player.getScoreboardName() + " saw no 'Rally!'");
             }
             helper.assertFalse(far.player.hasEffect(MobEffects.SPEED), "the player 30 blocks away has Speed");
@@ -232,7 +232,7 @@ public class SampleRulesScriptParityTest {
             try {
                 userLines.addAll(systemLines(user));
                 nearLines.addAll(systemLines(near));
-                helper.assertValueEqual(userLines.stream().filter(RALLY_OVER::equals).count(), 1L,
+                ParityChecks.equal(helper, 1L, userLines.stream().filter(RALLY_OVER::equals).count(),
                         "'" + RALLY_OVER + "' lines to the user after " + (helper.getLevel().getGameTime() - start) + " ticks: " + userLines);
                 helper.assertFalse(nearLines.contains(RALLY_OVER), "the player nearby was told the rally is over");
             } finally {
@@ -255,7 +255,7 @@ public class SampleRulesScriptParityTest {
         BlockPos dirt = AT.east(4);
         try (ParityEars ears = new ParityEars(helper, AT.west(), GameType.SURVIVAL, "msm-stone-breaker")) {
             int dirtRubies = breakAndCount(helper, ears, dirt, Blocks.DIRT, 50, ruby);
-            helper.assertValueEqual(dirtRubies, 0, "Rubies from 50 dirt blocks");
+            ParityChecks.equal(helper, 0, dirtRubies, "Rubies from 50 dirt blocks");
             int rubies = breakAndCount(helper, ears, stone, Blocks.STONE, STONE_BREAKS, ruby);
             helper.assertTrue(rubies >= 20 && rubies <= 60, rubies + " Rubies from " + STONE_BREAKS + " Stone (20 to 60 expected)");
         }
@@ -307,7 +307,7 @@ public class SampleRulesScriptParityTest {
         helper.startSequence()
                 .thenExecute(() -> {
                     helper.assertTrue(command(helper, "time set 18000") >= 0, "/time set 18000 failed");
-                    helper.assertValueEqual(dayTime(level), 18000L, "time of day after /time set 18000");
+                    ParityChecks.equal(helper, 18000L, dayTime(level), "time of day after /time set 18000");
                     ParityCalls.setWeather(server, 0, 6000, true, false);
                     helper.assertTrue(ParityCalls.isRaining(server), "no rain after setting it");
                 })
@@ -318,7 +318,7 @@ public class SampleRulesScriptParityTest {
                         helper.assertTrue(ParityCalls.isRaining(server), "the rain stopped at night");
                         helper.assertFalse(lines.stream().anyMatch(l -> l.startsWith(RAIN_STOPS)), "told the rain stops at night: " + lines);
                         helper.assertTrue(command(helper, "time set 6000") >= 0, "/time set 6000 failed");
-                        helper.assertValueEqual(dayTime(level), 6000L, "time of day after /time set 6000");
+                        ParityChecks.equal(helper, 6000L, dayTime(level), "time of day after /time set 6000");
                         dayFrom[0] = level.getGameTime();
                     } catch (RuntimeException e) {
                         restore.run();

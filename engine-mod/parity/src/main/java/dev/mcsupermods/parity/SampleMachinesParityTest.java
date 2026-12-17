@@ -218,10 +218,10 @@ public class SampleMachinesParityTest {
             helper.assertTrue(BuiltInRegistries.RECIPE_TYPE.containsKey(id(path)), path + ": no recipe type with its id");
             helper.assertTrue(BuiltInRegistries.RECIPE_SERIALIZER.containsKey(id(path)), path + ": no recipe serializer with its id");
         }
-        helper.assertValueEqual(block(helper, "redstone_grinder").defaultBlockState().setValue(BlockStateProperties.LIT, true)
-                .getLightEmission(), 15, "the redstone grinder's light when lit (lit_light)");
-        helper.assertValueEqual(block(helper, "grinder").defaultBlockState().setValue(BlockStateProperties.LIT, true)
-                .getLightEmission(), 13, "the grinder's light when lit (default lit_light)");
+        ParityChecks.equal(helper, 15, block(helper, "redstone_grinder").defaultBlockState().setValue(BlockStateProperties.LIT, true)
+                .getLightEmission(), "the redstone grinder's light when lit (lit_light)");
+        ParityChecks.equal(helper, 13, block(helper, "grinder").defaultBlockState().setValue(BlockStateProperties.LIT, true)
+                .getLightEmission(), "the grinder's light when lit (default lit_light)");
         helper.succeed();
     }
 
@@ -240,19 +240,19 @@ public class SampleMachinesParityTest {
                     new Case("hopper_box", HopperMenu.class, MenuType.HOPPER, 5),
                     new Case("dispenser_box", DispenserMenu.class, MenuType.GENERIC_3x3, 9))) {
                 Container container = place(helper, AT, c.path());
-                helper.assertValueEqual(container.getContainerSize(), c.slots(), c.path() + " slots");
+                ParityChecks.equal(helper, c.slots(), container.getContainerSize(), c.path() + " slots");
                 helper.assertTrue(use(helper, player, AT).consumesAction(), c.path() + ": using it did nothing");
                 AbstractContainerMenu menu = player.containerMenu;
                 helper.assertTrue(c.menu().isInstance(menu), c.path() + ": menu " + menu + ", expected " + c.menu().getSimpleName());
                 helper.assertTrue(menu.getType() == c.type(), c.path() + ": menu type " + BuiltInRegistries.MENU.getKey(menu.getType()));
                 if (menu instanceof ChestMenu chest) {
-                    helper.assertValueEqual(chest.getRowCount(), c.slots() / 9, c.path() + " rows");
+                    ParityChecks.equal(helper, c.slots() / 9, chest.getRowCount(), c.path() + " rows");
                 }
                 player.closeContainer();
                 helper.setBlock(AT, Blocks.AIR);
             }
             Container holder = place(helper, AT, "holder");
-            helper.assertValueEqual(holder.getContainerSize(), 1, "holder slots");
+            ParityChecks.equal(helper, 1, holder.getContainerSize(), "holder slots");
             use(helper, player, AT);
             helper.assertTrue(player.containerMenu == player.inventoryMenu, "the holder opened a menu: " + player.containerMenu);
         } finally {
@@ -272,7 +272,7 @@ public class SampleMachinesParityTest {
                     new Case("fast_furnace", FurnaceMenu.class, MenuType.FURNACE),
                     new Case("redstone_grinder", BlastFurnaceMenu.class, MenuType.BLAST_FURNACE))) {
                 Container machine = place(helper, AT, c.path());
-                helper.assertValueEqual(machine.getContainerSize(), 3, c.path() + " slots");
+                ParityChecks.equal(helper, 3, machine.getContainerSize(), c.path() + " slots");
                 use(helper, player, AT);
                 AbstractContainerMenu menu = player.containerMenu;
                 helper.assertTrue(c.menu().isInstance(menu), c.path() + ": menu " + menu + ", expected " + c.menu().getSimpleName());
@@ -295,9 +295,9 @@ public class SampleMachinesParityTest {
         String at = coordinates(helper, AT);
         helper.assertTrue(command(helper, AT, "item replace block " + at + " container.4 with minecraft:diamond 7") > 0,
                 "/item replace block failed");
-        helper.assertValueEqual(count(crate, 4, Items.DIAMOND), 7, "diamonds in slot 4");
-        helper.assertValueEqual(command(helper, AT, "data get block " + at + " Items"), 1, "/data get block Items (stacks)");
-        helper.assertValueEqual(command(helper, AT, "data get block " + at + " Items[{Slot:4b}].count"), 7, "/data get count in slot 4");
+        ParityChecks.equal(helper, 7, count(crate, 4, Items.DIAMOND), "diamonds in slot 4");
+        ParityChecks.equal(helper, 1, command(helper, AT, "data get block " + at + " Items"), "/data get block Items (stacks)");
+        ParityChecks.equal(helper, 7, command(helper, AT, "data get block " + at + " Items[{Slot:4b}].count"), "/data get count in slot 4");
         helper.assertTrue(command(helper, AT, "item replace block " + at + " container.27 with minecraft:stone") < 0,
                 "/item replace block took slot 27 of a 27-slot crate");
         helper.succeed();
@@ -315,8 +315,8 @@ public class SampleMachinesParityTest {
                     "cooking_total_time", "experience")) {
                 helper.assertTrue(tag.contains(key), "saved data has no " + key + ": " + tag);
             }
-            helper.assertValueEqual(tag.getIntOr("cooking_total_time", 0), 40, "cooking_total_time (default_time)");
-            helper.assertValueEqual(tag.getIntOr("lit_total_time", 0), 1600, "lit_total_time (one coal)");
+            ParityChecks.equal(helper, 40, tag.getIntOr("cooking_total_time", 0), "cooking_total_time (default_time)");
+            ParityChecks.equal(helper, 1600, tag.getIntOr("lit_total_time", 0), "lit_total_time (one coal)");
             int spent = tag.getIntOr("cooking_time_spent", 0);
             helper.assertTrue(spent > 0 && spent < 40, "cooking_time_spent after 20 ticks: " + spent);
             helper.succeed();
@@ -337,9 +337,9 @@ public class SampleMachinesParityTest {
         HopperBlockEntity below = (HopperBlockEntity) level.getBlockEntity(helper.absolutePos(AT.below()));
         above.setItem(0, new ItemStack(Items.IRON_INGOT, 2));
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(above.countItem(Items.IRON_INGOT), 0, "iron left in the hopper above");
-            helper.assertValueEqual(below.countItem(Items.GOLD_INGOT), 2, "gold pulled out by the hopper below");
-            helper.assertValueEqual(below.countItem(Items.IRON_INGOT) + crate.countItem(Items.IRON_INGOT), 2, "iron moved in");
+            ParityChecks.equal(helper, 0, above.countItem(Items.IRON_INGOT), "iron left in the hopper above");
+            ParityChecks.equal(helper, 2, below.countItem(Items.GOLD_INGOT), "gold pulled out by the hopper below");
+            ParityChecks.equal(helper, 2, below.countItem(Items.IRON_INGOT) + crate.countItem(Items.IRON_INGOT), "iron moved in");
         });
     }
 
@@ -370,15 +370,15 @@ public class SampleMachinesParityTest {
         hopperBox.setChanged();
         helper.assertTrue(helper.getBlockState(at).hasAnalogOutputSignal(), "the crate has no analog output");
         int vanilla = helper.getBlockState(barrelAt).getAnalogOutputSignal(level, helper.absolutePos(barrelAt), Direction.WEST);
-        helper.assertValueEqual(helper.getBlockState(at).getAnalogOutputSignal(level, helper.absolutePos(at), Direction.WEST), vanilla,
+        ParityChecks.equal(helper, vanilla, helper.getBlockState(at).getAnalogOutputSignal(level, helper.absolutePos(at), Direction.WEST),
                 "the crate's signal against a vanilla barrel");
         helper.assertTrue(vanilla > 0, "signal 0 with items");
         helper.assertFalse(helper.getBlockState(hopperBoxAt).hasAnalogOutputSignal(), "the hopper box (comparator: false) has an analog output");
         helper.succeedWhen(() -> {
             int read = ((ComparatorBlockEntity) level.getBlockEntity(helper.absolutePos(at.west()))).getOutputSignal();
-            helper.assertValueEqual(read, vanilla, "the comparator beside the crate");
+            ParityChecks.equal(helper, vanilla, read, "the comparator beside the crate");
             int none = ((ComparatorBlockEntity) level.getBlockEntity(helper.absolutePos(hopperBoxAt.west()))).getOutputSignal();
-            helper.assertValueEqual(none, 0, "the comparator beside the hopper box");
+            ParityChecks.equal(helper, 0, none, "the comparator beside the hopper box");
         });
     }
 
@@ -391,9 +391,9 @@ public class SampleMachinesParityTest {
         crate.setItem(0, new ItemStack(Items.REDSTONE, 9));
         crate.setItem(20, new ItemStack(Items.APPLE, 2));
         helper.getLevel().destroyBlock(helper.absolutePos(AT), true);
-        helper.assertValueEqual(dropped(helper, AT, Items.REDSTONE), 9, "redstone dropped");
-        helper.assertValueEqual(dropped(helper, AT, Items.APPLE), 2, "apples dropped");
-        helper.assertValueEqual(dropped(helper, AT, item(helper, "crate")), 1, "crate items dropped");
+        ParityChecks.equal(helper, 9, dropped(helper, AT, Items.REDSTONE), "redstone dropped");
+        ParityChecks.equal(helper, 2, dropped(helper, AT, Items.APPLE), "apples dropped");
+        ParityChecks.equal(helper, 1, dropped(helper, AT, item(helper, "crate")), "crate items dropped");
         helper.succeed();
     }
 
@@ -405,21 +405,21 @@ public class SampleMachinesParityTest {
         crate.setItem(0, new ItemStack(Items.REDSTONE, 9));
         crate.setItem(26, new ItemStack(Items.APPLE, 2));
         helper.getLevel().destroyBlock(helper.absolutePos(AT), true);
-        helper.assertValueEqual(dropped(helper, AT, Items.REDSTONE), 0, "redstone dropped loose");
+        ParityChecks.equal(helper, 0, dropped(helper, AT, Items.REDSTONE), "redstone dropped loose");
         List<ItemEntity> drops = droppedEntities(helper, AT, keepCrate);
-        helper.assertValueEqual(drops.size(), 1, "keeping crate items dropped");
+        ParityChecks.equal(helper, 1, drops.size(), "keeping crate items dropped");
         ItemStack stack = drops.getFirst().getItem().copy();
         drops.getFirst().discard();
         ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        helper.assertValueEqual(ParityCalls.containerItems(contents).mapToInt(ItemStack::getCount).sum(), 11, "items in the dropped crate");
+        ParityChecks.equal(helper, 11, ParityCalls.containerItems(contents).mapToInt(ItemStack::getCount).sum(), "items in the dropped crate");
         helper.setBlock(AT.below(), Blocks.STONE);
         ServerPlayer player = player(helper, GameType.SURVIVAL);
         try {
             hold(player, stack);
             use(helper, player, AT.below());
             Container placed = container(helper, AT, "the placed keeping crate");
-            helper.assertValueEqual(count(placed, 0, Items.REDSTONE), 9, "redstone in slot 0 after placing");
-            helper.assertValueEqual(count(placed, 26, Items.APPLE), 2, "apples in slot 26 after placing");
+            ParityChecks.equal(helper, 9, count(placed, 0, Items.REDSTONE), "redstone in slot 0 after placing");
+            ParityChecks.equal(helper, 2, count(placed, 26, Items.APPLE), "apples in slot 26 after placing");
         } finally {
             leave(helper, player);
         }
@@ -436,7 +436,7 @@ public class SampleMachinesParityTest {
         helper.assertFalse(crate.canPlaceItem(0, other), "canPlaceItem took a keeping crate");
         helper.assertTrue(crate.canPlaceItem(0, new ItemStack(Items.STONE)), "canPlaceItem refused stone");
         ItemStack left = HopperBlockEntity.addItem(null, crate, other.copy(), Direction.UP);
-        helper.assertValueEqual(left.getCount(), 1, "keeping crates left after a hopper insert");
+        ParityChecks.equal(helper, 1, left.getCount(), "keeping crates left after a hopper insert");
         helper.assertTrue(crate.isEmpty(), "a keeping crate went in through a hopper");
         ServerPlayer player = player(helper, GameType.SURVIVAL);
         try {
@@ -461,7 +461,7 @@ public class SampleMachinesParityTest {
             hold(player, new ItemStack(Items.DIAMOND, 3));
             helper.assertTrue(use(helper, player, AT).consumesAction(), "the put-in did nothing");
             helper.assertTrue(player.getMainHandItem().isEmpty(), "diamonds left in hand: " + player.getMainHandItem());
-            helper.assertValueEqual(count(holder, 0, Items.DIAMOND), 3, "diamonds in the holder");
+            ParityChecks.equal(helper, 3, count(holder, 0, Items.DIAMOND), "diamonds in the holder");
             assertSaid(helper, mark, HOLDER_USED, "on_open at the put-in");
             // A second item fits nowhere (size 1, other item): it stays in hand.
             hold(player, new ItemStack(Items.IRON_SWORD));
@@ -471,7 +471,7 @@ public class SampleMachinesParityTest {
             hold(player, ItemStack.EMPTY);
             use(helper, player, AT);
             helper.assertTrue(holder.isEmpty(), "the diamonds were not taken out");
-            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 3, "diamonds given back");
+            ParityChecks.equal(helper, 3, player.getInventory().countItem(Items.DIAMOND), "diamonds given back");
             assertSaid(helper, takeMark, HOLDER_USED, "on_open at the take-out");
         } finally {
             leave(helper, player);
@@ -517,8 +517,8 @@ public class SampleMachinesParityTest {
         try {
             use(helper, player, AT);
             Container crate = container(helper, AT, "the loot crate");
-            helper.assertValueEqual(crate.countItem(Items.DIAMOND), 3, "diamonds from the loot table");
-            helper.assertValueEqual(crate.countItem(Items.BREAD), 5, "bread from the loot table");
+            ParityChecks.equal(helper, 3, crate.countItem(Items.DIAMOND), "diamonds from the loot table");
+            ParityChecks.equal(helper, 5, crate.countItem(Items.BREAD), "bread from the loot table");
             helper.assertFalse(saved(helper, AT).contains("LootTable"), "the loot table was not unpacked");
         } finally {
             leave(helper, player);
@@ -542,7 +542,7 @@ public class SampleMachinesParityTest {
             assertSaid(helper, mark, GRINDER_STARTS, "on_start");
         });
         helper.runAfterDelay(50, () -> {
-            helper.assertValueEqual(count(grinder, OUTPUT, Items.GRAVEL), 1, "gravel made");
+            ParityChecks.equal(helper, 1, count(grinder, OUTPUT, Items.GRAVEL), "gravel made");
             helper.assertTrue(grinder.getItem(INPUT).isEmpty(), "cobblestone left");
             helper.assertTrue(lit(helper, AT), "the coal still burns: lit");
             assertSaid(helper, mark, GRINDER_FINISHES, "on_finish");
@@ -560,10 +560,10 @@ public class SampleMachinesParityTest {
         helper.runAfterDelay(85, () -> {
             helper.assertTrue(lit(helper, AT), "not lit while smelting");
             helper.assertTrue(furnace.getItem(OUTPUT).isEmpty(), "output before 100 ticks: " + furnace.getItem(OUTPUT));
-            helper.assertValueEqual(saved(helper, AT).getIntOr("cooking_total_time", 0), 100, "cooking_total_time at speed 2");
+            ParityChecks.equal(helper, 100, saved(helper, AT).getIntOr("cooking_total_time", 0), "cooking_total_time at speed 2");
         });
         helper.runAfterDelay(115, () -> {
-            helper.assertValueEqual(count(furnace, OUTPUT, Items.IRON_INGOT), 1, "iron ingot smelted");
+            ParityChecks.equal(helper, 1, count(furnace, OUTPUT, Items.IRON_INGOT), "iron ingot smelted");
             assertSaid(helper, mark, FAST_FURNACE_FINISHES, "on_finish");
             helper.succeed();
         });
@@ -583,7 +583,7 @@ public class SampleMachinesParityTest {
                 .thenExecute(() -> {
                     helper.assertFalse(lit(helper, AT), "lit without power");
                     helper.assertTrue(grinder.getItem(OUTPUT).isEmpty(), "output without power");
-                    helper.assertValueEqual(signal(helper, AT), 0, "progress signal without power");
+                    ParityChecks.equal(helper, 0, signal(helper, AT), "progress signal without power");
                     helper.assertFalse(grinder.canPlaceItem(FUEL, new ItemStack(Items.COAL)), "a redstone machine's fuel slot takes coal");
                     mark[0] = ParityChat.mark();
                     helper.setBlock(AT.east(), Blocks.REDSTONE_BLOCK);
@@ -594,7 +594,7 @@ public class SampleMachinesParityTest {
                     int progress = signal(helper, AT);
                     helper.assertTrue(progress > 0 && progress < 15, "progress signal while working: " + progress);
                 })
-                .thenWaitUntil(() -> helper.assertValueEqual(count(grinder, OUTPUT, Items.FLINT), 1, "flint made once powered"))
+                .thenWaitUntil(() -> ParityChecks.equal(helper, 1, count(grinder, OUTPUT, Items.FLINT), "flint made once powered"))
                 .thenWaitUntil(() -> helper.assertFalse(lit(helper, AT), "lit with nothing to do"))
                 .thenExecute(() -> assertSaid(helper, mark[0], REDSTONE_GRINDER_FINISHES, "on_finish"))
                 .thenSucceed();
@@ -616,10 +616,10 @@ public class SampleMachinesParityTest {
         side.setItem(0, new ItemStack(Items.COAL));
         side.setItem(1, new ItemStack(Items.ANDESITE)); // not a fuel: stays in the side hopper
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(above.countItem(Items.COBBLESTONE), 0, "cobblestone left in the top hopper");
-            helper.assertValueEqual(side.countItem(Items.COAL), 0, "coal left in the side hopper");
-            helper.assertValueEqual(side.countItem(Items.ANDESITE), 1, "andesite in the side hopper");
-            helper.assertValueEqual(below.countItem(Items.GRAVEL), 4, "gravel pulled out of the bottom (3 + 1 made)");
+            ParityChecks.equal(helper, 0, above.countItem(Items.COBBLESTONE), "cobblestone left in the top hopper");
+            ParityChecks.equal(helper, 0, side.countItem(Items.COAL), "coal left in the side hopper");
+            ParityChecks.equal(helper, 1, side.countItem(Items.ANDESITE), "andesite in the side hopper");
+            ParityChecks.equal(helper, 4, below.countItem(Items.GRAVEL), "gravel pulled out of the bottom (3 + 1 made)");
             helper.assertFalse(grinder.getItem(FUEL).is(Items.ANDESITE), "andesite in the fuel slot");
         });
     }
@@ -654,17 +654,17 @@ public class SampleMachinesParityTest {
         grinder.setItem(INPUT, new ItemStack(Items.GRAVEL));
         grinder.setItem(FUEL, new ItemStack(Items.COAL));
         helper.runAfterDelay(35, () -> {
-            helper.assertValueEqual(count(grinder, OUTPUT, Items.FLINT), 1, "flint made");
-            helper.assertValueEqual(saved(helper, AT).getFloatOr("experience", -1.0f), 1.0f, "experience stored");
+            ParityChecks.equal(helper, 1, count(grinder, OUTPUT, Items.FLINT), "flint made");
+            ParityChecks.equal(helper, 1.0f, saved(helper, AT).getFloatOr("experience", -1.0f), "experience stored");
             ServerPlayer player = player(helper, GameType.SURVIVAL);
             try {
                 use(helper, player, AT);
                 AbstractContainerMenu menu = player.containerMenu;
                 helper.assertTrue(menu instanceof AbstractFurnaceMenu, "not a furnace menu: " + menu);
                 ParityCalls.click(menu, AbstractFurnaceMenu.RESULT_SLOT, 0, ParityClick.QUICK_MOVE, player);
-                helper.assertValueEqual(player.getInventory().countItem(Items.FLINT), 1, "flint taken");
-                helper.assertValueEqual(saved(helper, AT).getFloatOr("experience", -1.0f), 0.0f, "experience left in the grinder");
-                helper.assertValueEqual(orbs(helper, player.position()), 1, "experience orbs at the player");
+                ParityChecks.equal(helper, 1, player.getInventory().countItem(Items.FLINT), "flint taken");
+                ParityChecks.equal(helper, 0.0f, saved(helper, AT).getFloatOr("experience", -1.0f), "experience left in the grinder");
+                ParityChecks.equal(helper, 1, orbs(helper, player.position()), "experience orbs at the player");
             } finally {
                 leave(helper, player);
             }

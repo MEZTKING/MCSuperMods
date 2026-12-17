@@ -56,16 +56,16 @@ public class SampleParticlesScriptParityTest {
             Vec3 centre = helper.absoluteVec(Vec3.atCenterOf(AT));
 
             List<ParticleSeen> petals = near(sent, id("petal"), above, 0.5);
-            helper.assertValueEqual(petals.size(), 1, "petal packets");
-            helper.assertValueEqual(petals.getFirst().count(), 8, "petal count");
+            ParityChecks.equal(helper, 1, petals.size(), "petal packets");
+            ParityChecks.equal(helper, 8, petals.getFirst().count(), "petal count");
             assertAt(helper, petals.getFirst(), above, "petals");
             assertDistances(helper, petals.getFirst(), 0.3, 0.3, 0.3, "petals");
             helper.assertFalse(petals.getFirst().overrideLimiter(), "petals without force have the override flag");
 
             List<ParticleSeen> pieces = near(sent, Identifier.withDefaultNamespace("block"), centre, 0.5);
-            helper.assertValueEqual(pieces.size(), 1, "block particle packets");
+            ParityChecks.equal(helper, 1, pieces.size(), "block particle packets");
             ParticleSeen piece = pieces.getFirst();
-            helper.assertValueEqual(piece.count(), 16, "block particle count");
+            ParityChecks.equal(helper, 16, piece.count(), "block particle count");
             assertAt(helper, piece, centre, "lamp pieces");
             assertDistances(helper, piece, 0.4, 0.4, 0.4, "lamp pieces");
             helper.assertTrue(piece.particle() instanceof BlockParticleOption, "block particle options: " + piece.particle());
@@ -73,7 +73,7 @@ public class SampleParticlesScriptParityTest {
                     "the pieces are not of the lamp: " + ((BlockParticleOption) piece.particle()).getState());
 
             use(helper, ears.player, stone);
-            helper.assertValueEqual(anyNear(ears.particles(), helper.absoluteVec(Vec3.atCenterOf(stone)), 2.5), List.of(),
+            ParityChecks.equal(helper, List.of(), anyNear(ears.particles(), helper.absoluteVec(Vec3.atCenterOf(stone)), 2.5),
                     "particle packets after using stone");
         }
         helper.succeed();

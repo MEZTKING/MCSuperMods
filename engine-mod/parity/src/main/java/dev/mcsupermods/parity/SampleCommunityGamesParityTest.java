@@ -633,53 +633,53 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     for (StandIn p : players) {
                         helper.assertTrue(p.has(game.tag("in")), p.name + " is not in the round");
-                        helper.assertValueEqual(score(helper, p, hearts), 10, p.name + "'s hearts at the start");
-                        helper.assertValueEqual(maxHealth(p), 20.0, p.name + "'s most health at the start");
-                        helper.assertValueEqual(p.mode(), GameType.SURVIVAL, p.name + "'s game mode");
+                        ParityChecks.equal(helper, 10, score(helper, p, hearts), p.name + "'s hearts at the start");
+                        ParityChecks.equal(helper, 20.0, maxHealth(p), p.name + "'s most health at the start");
+                        ParityChecks.equal(helper, GameType.SURVIVAL, p.mode(), p.name + "'s game mode");
                     }
                 }),
                 kill(helper, amy, ben),
                 waitTicks(1),
                 once(() -> {
-                    helper.assertValueEqual(score(helper, amy, hearts), 11, "the winner's hearts after a kill");
-                    helper.assertValueEqual(maxHealth(amy), 22.0, "the winner's most health after a kill");
-                    helper.assertValueEqual(score(helper, ben, hearts), 9, "the loser's hearts after a kill");
-                    helper.assertValueEqual(maxHealth(ben), 18.0, "the loser's most health after a kill");
+                    ParityChecks.equal(helper, 11, score(helper, amy, hearts), "the winner's hearts after a kill");
+                    ParityChecks.equal(helper, 22.0, maxHealth(amy), "the winner's most health after a kill");
+                    ParityChecks.equal(helper, 9, score(helper, ben, hearts), "the loser's hearts after a kill");
+                    ParityChecks.equal(helper, 18.0, maxHealth(ben), "the loser's most health after a kill");
                     helper.assertTrue(amy.heard("ls_amy took a heart from ls_ben."), "no line for the heart taken: " + amy.chat);
                     ben.respawn();
                 }),
                 within(helper, 5, "ben respawned in the round", () -> !ben.has(game.tag("dead"))),
                 once(() -> {
-                    helper.assertValueEqual(maxHealth(ben), 18.0, "the loser's most health after respawning");
-                    helper.assertValueEqual(ben.mode(), GameType.SURVIVAL, "ben after respawning");
+                    ParityChecks.equal(helper, 18.0, maxHealth(ben), "the loser's most health after respawning");
+                    ParityChecks.equal(helper, GameType.SURVIVAL, ben.mode(), "ben after respawning");
                     run(helper, "scoreboard players set ls_cat " + hearts + " 1");
                 }),
                 kill(helper, amy, cat),
                 waitTicks(1),
                 once(() -> {
                     keptOutAt[0] = helper.getLevel().getGameTime();
-                    helper.assertValueEqual(score(helper, cat, hearts), 0, "cat's hearts at zero");
-                    helper.assertValueEqual(score(helper, amy, hearts), 12, "amy's hearts after a second kill");
-                    helper.assertValueEqual(maxHealth(amy), 24.0, "amy's most health after a second kill");
+                    ParityChecks.equal(helper, 0, score(helper, cat, hearts), "cat's hearts at zero");
+                    ParityChecks.equal(helper, 12, score(helper, amy, hearts), "amy's hearts after a second kill");
+                    ParityChecks.equal(helper, 24.0, maxHealth(amy), "amy's most health after a second kill");
                     for (String tag : List.of("ran_out", "kept_out", "out")) {
                         helper.assertTrue(cat.has(game.tag(tag)), "cat is not tagged " + tag);
                     }
                     helper.assertFalse(cat.has(game.tag("in")), "cat is still in the round at zero hearts");
-                    helper.assertValueEqual(cat.mode(), GameType.SPECTATOR, "cat at zero hearts");
+                    ParityChecks.equal(helper, GameType.SPECTATOR, cat.mode(), "cat at zero hearts");
                     helper.assertTrue(amy.heard("ls_cat has no hearts left."), "no line for no hearts left: " + amy.chat);
-                    helper.assertValueEqual(game.state(helper), PLAYING, "the round with two players in");
+                    ParityChecks.equal(helper, PLAYING, game.state(helper), "the round with two players in");
                     cat.respawn();
                 }),
                 within(helper, 5, "cat respawned", () -> !cat.has(game.tag("dead"))),
-                once(() -> helper.assertValueEqual(cat.mode(), GameType.SPECTATOR, "cat after respawning while kept out")),
+                once(() -> ParityChecks.equal(helper, GameType.SPECTATOR, cat.mode(), "cat after respawning while kept out")),
                 within(helper, 140, "cat back after the time kept out", () -> cat.has(game.tag("in"))),
                 once(() -> {
                     long away = helper.getLevel().getGameTime() - keptOutAt[0];
                     helper.assertTrue(away >= 95 && away <= 125, "cat came back after " + away + " ticks, not about 100");
                     helper.assertFalse(cat.has(game.tag("kept_out")), "cat still kept out");
-                    helper.assertValueEqual(cat.mode(), GameType.SURVIVAL, "cat back in the round");
-                    helper.assertValueEqual(score(helper, cat, hearts), 3, "cat's hearts when back");
-                    helper.assertValueEqual(maxHealth(cat), 6.0, "cat's most health when back");
+                    ParityChecks.equal(helper, GameType.SURVIVAL, cat.mode(), "cat back in the round");
+                    ParityChecks.equal(helper, 3, score(helper, cat, hearts), "cat's hearts when back");
+                    ParityChecks.equal(helper, 6.0, maxHealth(cat), "cat's most health when back");
                     helper.assertTrue(amy.heard("ls_cat is back with 3 hearts."), "no line for cat's return: " + amy.chat);
                     run(helper, "scoreboard players set ls_ben " + hearts + " 1");
                     run(helper, "scoreboard players set ls_cat " + hearts + " 1");
@@ -688,18 +688,18 @@ public final class SampleCommunityGamesParityTest {
                 waitTicks(1),
                 once(() -> {
                     helper.assertTrue(ben.has(game.tag("out")), "ben is not out at zero hearts");
-                    helper.assertValueEqual(game.state(helper), PLAYING, "the round with amy and cat in");
+                    ParityChecks.equal(helper, PLAYING, game.state(helper), "the round with amy and cat in");
                 }),
                 kill(helper, amy, cat),
                 waitTicks(1),
                 once(() -> {
-                    helper.assertValueEqual(game.state(helper), ENDING, "the round after the last one with hearts is left");
+                    ParityChecks.equal(helper, ENDING, game.state(helper), "the round after the last one with hearts is left");
                     helper.assertTrue(amy.has(game.tag("winner")), "amy did not win");
                     helper.assertFalse(ben.has(game.tag("winner")) || cat.has(game.tag("winner")), "a loser won");
                     helper.assertTrue(amy.heard("ls_amy won the round of Lifesteal!"), "no winner's line: " + amy.chat);
                     // The round's end forgets the hearts.
                     for (StandIn p : players) {
-                        helper.assertValueEqual(maxHealth(p), 20.0, p.name + "'s most health after the round");
+                        ParityChecks.equal(helper, 20.0, maxHealth(p), p.name + "'s most health after the round");
                         helper.assertTrue(score(helper, p, hearts) == null, p.name + " still has hearts after the round");
                     }
                     ben.respawn();
@@ -709,7 +709,7 @@ public final class SampleCommunityGamesParityTest {
                 untilState(helper, game, COUNTDOWN, 140),
                 once(() -> {
                     for (StandIn p : players) {
-                        helper.assertValueEqual(p.mode(), GameType.SURVIVAL, p.name + " before the next round");
+                        ParityChecks.equal(helper, GameType.SURVIVAL, p.mode(), p.name + " before the next round");
                         helper.assertFalse(p.has(game.tag("out")), p.name + " still out before the next round");
                     }
                     game.setHolder(helper, "state", WAITING);
@@ -740,9 +740,9 @@ public final class SampleCommunityGamesParityTest {
         stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, one, two),
                 once(() -> {
-                    helper.assertValueEqual(game.state(helper), WAITING, "the hunt before its start");
+                    ParityChecks.equal(helper, WAITING, game.state(helper), "the hunt before its start");
                     run(helper, "function " + game.function("start"));
-                    helper.assertValueEqual(game.state(helper), COUNTDOWN, "the hunt after its start");
+                    ParityChecks.equal(helper, COUNTDOWN, game.state(helper), "the hunt after its start");
                     game.setHolder(helper, "time", 1);
                 }),
                 untilState(helper, game, PLAYING, 40),
@@ -755,10 +755,10 @@ public final class SampleCommunityGamesParityTest {
                         }
                     }
                     helper.assertTrue(runner[0] != null && hunter[0] != null && runner[0] != hunter[0], "not one runner and one hunter");
-                    helper.assertValueEqual(teamOf(helper, runner[0]), game.namespace + ".manhunt.runner", "the runner's team");
-                    helper.assertValueEqual(teamOf(helper, hunter[0]), game.namespace + ".manhunt.hunters", "the hunter's team");
+                    ParityChecks.equal(helper, game.namespace + ".manhunt.runner", teamOf(helper, runner[0]), "the runner's team");
+                    ParityChecks.equal(helper, game.namespace + ".manhunt.hunters", teamOf(helper, hunter[0]), "the hunter's team");
                     helper.assertTrue(hunter[0].has(game.tag("held")), "the hunter is not held for the head start");
-                    helper.assertValueEqual(hunter[0].player().getAttributeValue(Attributes.MOVEMENT_SPEED), 0.0, "the held hunter's speed");
+                    ParityChecks.equal(helper, 0.0, hunter[0].player().getAttributeValue(Attributes.MOVEMENT_SPEED), "the held hunter's speed");
                     helper.assertTrue(SampleGameModesParityTest.test(helper, "items entity " + hunter[0].name + " weapon.mainhand " + tracker),
                             "the hunter does not hold the Tracker");
                     helper.assertFalse(SampleGameModesParityTest.test(helper, "items entity " + runner[0].name + " container.* " + tracker),
@@ -780,7 +780,7 @@ public final class SampleCommunityGamesParityTest {
                 kill(helper, () -> hunter[0], () -> runner[0]),
                 waitTicks(1),
                 once(() -> {
-                    helper.assertValueEqual(game.state(helper), ENDING, "the hunt after the runner's death");
+                    ParityChecks.equal(helper, ENDING, game.state(helper), "the hunt after the runner's death");
                     helper.assertTrue(hunter[0].has(game.tag("winner")), "the hunter did not win");
                     helper.assertFalse(runner[0].has(game.tag("winner")), "the runner won by dying");
                     helper.assertTrue(hunter[0].chat.stream().anyMatch(line -> line.endsWith(" won the round of Manhunt!")
@@ -836,10 +836,10 @@ public final class SampleCommunityGamesParityTest {
                 untilJoined(helper, game, one, two),
                 once(() -> {
                     helper.assertTrue(isBed(helper, RED.bedFoot) && isBed(helper, BLUE.bedFoot), "the islands' beds were not placed");
-                    helper.assertValueEqual(helper.getLevel().getRespawnData().pos(), new BlockPos(0, 101, 0), "the world spawn");
+                    ParityChecks.equal(helper, new BlockPos(0, 101, 0), helper.getLevel().getRespawnData().pos(), "the world spawn");
                 }),
                 within(helper, 40, "both players in the lobby", () -> players.stream().allMatch(p -> p.player().position().equals(LOBBY))),
-                once(() -> players.forEach(p -> helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " in the lobby"))),
+                once(() -> players.forEach(p -> ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " in the lobby"))),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
                 once(() -> {
@@ -855,8 +855,8 @@ public final class SampleCommunityGamesParityTest {
                     assertAt(helper, red[0], RED.spawn.x, RED.spawn.y, RED.spawn.z, "red sent to its island");
                     assertAt(helper, blue[0], BLUE.spawn.x, BLUE.spawn.y, BLUE.spawn.z, "blue sent to its island");
                     for (StandIn p : players) {
-                        helper.assertValueEqual(p.mode(), GameType.SURVIVAL, p.name + " in the round");
-                        helper.assertValueEqual(count(p, Items.WOODEN_SWORD), 1, p.name + "'s starter kit");
+                        ParityChecks.equal(helper, GameType.SURVIVAL, p.mode(), p.name + " in the round");
+                        ParityChecks.equal(helper, 1, count(p, Items.WOODEN_SWORD), p.name + "'s starter kit");
                     }
                     // A bridge red built, and the iron the generator has dropped in a minute.
                     run(helper, "setblock " + BRIDGE.getX() + " " + BRIDGE.getY() + " " + BRIDGE.getZ() + " minecraft:red_wool");
@@ -867,7 +867,7 @@ public final class SampleCommunityGamesParityTest {
                         () -> itemsNear(helper, RED_IRON.x, RED_IRON.y, RED_IRON.z, 1.5, Items.IRON_INGOT) >= 32),
                 waitTicks(60),
                 once(() -> {
-                    helper.assertValueEqual(itemsNear(helper, RED_IRON.x, RED_IRON.y, RED_IRON.z, 1.5, Items.IRON_INGOT), 32,
+                    ParityChecks.equal(helper, 32, itemsNear(helper, RED_IRON.x, RED_IRON.y, RED_IRON.z, 1.5, Items.IRON_INGOT),
                             "red's iron 3 seconds after reaching its cap");
                     // Blue crosses to the middle island, so what blue drops there is not under blue's spawn.
                     run(helper, "tp " + blue[0].name + " " + MIDDLE.x + " " + MIDDLE.y + " " + MIDDLE.z);
@@ -877,15 +877,15 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     helper.assertTrue(blue[0].has(game.tag("team_base.waiting")), "blue is not waiting to come back");
                     helper.assertTrue(blue[0].has(game.tag("in")), "blue is out with its bed standing");
-                    helper.assertValueEqual(blue[0].mode(), GameType.SPECTATOR, "blue while waiting");
+                    ParityChecks.equal(helper, GameType.SPECTATOR, blue[0].mode(), "blue while waiting");
                     helper.assertTrue(blue[0].heard("You come back at your base in 5 seconds."), "no line for the wait: " + blue[0].chat);
                     blue[0].respawn();
                 }),
                 within(helper, 140, "blue back at its island", () -> !blue[0].has(game.tag("team_base.waiting"))),
                 once(() -> {
-                    helper.assertValueEqual(blue[0].mode(), GameType.SURVIVAL, "blue back in the round");
+                    ParityChecks.equal(helper, GameType.SURVIVAL, blue[0].mode(), "blue back in the round");
                     assertAt(helper, blue[0], BLUE.spawn.x, BLUE.spawn.y, BLUE.spawn.z, "blue back at its island");
-                    helper.assertValueEqual(count(blue[0], Items.WOODEN_SWORD), 1, "blue's kit after respawning");
+                    ParityChecks.equal(helper, 1, count(blue[0], Items.WOODEN_SWORD), "blue's kit after respawning");
                     helper.assertTrue(red[0].player().gameMode.destroyBlock(BLUE.bedFoot), "red could not break blue's bed");
                     for (Direction side : Direction.Plane.HORIZONTAL) {
                         helper.assertFalse(isBed(helper, BLUE.bedFoot.relative(side)), "half of blue's bed is left");
@@ -900,7 +900,7 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     helper.assertTrue(blue[0].has(game.tag("out")), "blue is not out with its bed broken");
                     helper.assertFalse(blue[0].has(game.tag("team_base.waiting")), "blue waits to come back with no bed");
-                    helper.assertValueEqual(game.state(helper), ENDING, "the round with one team left");
+                    ParityChecks.equal(helper, ENDING, game.state(helper), "the round with one team left");
                     helper.assertTrue(red[0].has(game.tag("winner")), "red did not win");
                     helper.assertFalse(blue[0].has(game.tag("winner")), "blue won");
                     helper.assertTrue(red[0].chat.stream().anyMatch(line -> line.endsWith(" won the round of Bed Wars!")
@@ -911,12 +911,12 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     for (StandIn p : players) {
                         assertAt(helper, p, LOBBY.x, LOBBY.y, LOBBY.z, p.name + " back in the lobby");
-                        helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " back in the lobby");
+                        ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " back in the lobby");
                         helper.assertTrue(teamOf(helper, p) == null, p.name + " is still on a team");
                     }
                     helper.assertTrue(isBed(helper, BLUE.bedFoot) && isBed(helper, RED.bedFoot), "the beds were not placed again");
-                    helper.assertValueEqual(nameOf(helper, BRIDGE), "minecraft:air", "red's bridge after the islands were placed again");
-                    helper.assertValueEqual(itemsNear(helper, RED_IRON.x, RED_IRON.y, RED_IRON.z, 1.5, Items.IRON_INGOT), 0,
+                    ParityChecks.equal(helper, "minecraft:air", nameOf(helper, BRIDGE), "red's bridge after the islands were placed again");
+                    ParityChecks.equal(helper, 0, itemsNear(helper, RED_IRON.x, RED_IRON.y, RED_IRON.z, 1.5, Items.IRON_INGOT),
                             "red's iron after the islands were placed again");
                     game.setHolder(helper, "state", WAITING);
                     players.forEach(StandIn::close);
@@ -950,14 +950,14 @@ public final class SampleCommunityGamesParityTest {
                 untilJoined(helper, game, amy, ben),
                 within(helper, 40, "both players on the balcony", () -> players.stream().allMatch(p -> p.player().position().equals(BALCONY))),
                 once(() -> {
-                    helper.assertValueEqual(nameOf(helper, OLD_HOLE), "minecraft:snow_block", "the floor placed at the first join");
-                    players.forEach(p -> helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " on the balcony"));
+                    ParityChecks.equal(helper, "minecraft:snow_block", nameOf(helper, OLD_HOLE), "the floor placed at the first join");
+                    players.forEach(p -> ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " on the balcony"));
                     run(helper, "setblock " + OLD_HOLE.getX() + " " + OLD_HOLE.getY() + " " + OLD_HOLE.getZ() + " minecraft:air");
                 }),
                 untilState(helper, game, PLAYING, 200),
                 once(() -> {
-                    helper.assertValueEqual(nameOf(helper, OLD_HOLE), "minecraft:snow_block", "the floor rebuilt at the round's start");
-                    helper.assertValueEqual(run(helper, "gamerule block_drops"), 0, "block drops during the round");
+                    ParityChecks.equal(helper, "minecraft:snow_block", nameOf(helper, OLD_HOLE), "the floor rebuilt at the round's start");
+                    ParityChecks.equal(helper, 0, run(helper, "gamerule block_drops"), "block drops during the round");
                     for (StandIn p : players) {
                         ServerPlayer player = p.player();
                         helper.assertTrue(p.has(game.tag("in")), p.name + " is not in the round");
@@ -968,7 +968,7 @@ public final class SampleCommunityGamesParityTest {
                 within(helper, 5, "both players given the shovel",
                         () -> players.stream().allMatch(p -> count(p, Items.DIAMOND_SHOVEL) == 1)),
                 once(() -> {
-                    players.forEach(p -> helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " on the floor"));
+                    players.forEach(p -> ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " on the floor"));
                     ServerPlayer target = ben.player();
                     hole[0] = BlockPos.containing(target.getX(), FLOOR_Y, target.getZ());
                     int side = hole[0].getX() <= 0 ? 2 : -2;
@@ -980,16 +980,16 @@ public final class SampleCommunityGamesParityTest {
                     BlockPos stone = hole[0].offset(hole[0].getX() <= 0 ? 1 : -1, 1, 0);
                     run(helper, "setblock " + stone.getX() + " " + stone.getY() + " " + stone.getZ() + " minecraft:stone");
                     amy.startBreaking(stone);
-                    helper.assertValueEqual(nameOf(helper, stone), "minecraft:stone", "the stone after the shovel's click");
+                    ParityChecks.equal(helper, "minecraft:stone", nameOf(helper, stone), "the stone after the shovel's click");
                     run(helper, "setblock " + stone.getX() + " " + stone.getY() + " " + stone.getZ() + " minecraft:air");
-                    helper.assertValueEqual(nameOf(helper, hole[0]), "minecraft:snow_block", "the snow under ben");
+                    ParityChecks.equal(helper, "minecraft:snow_block", nameOf(helper, hole[0]), "the snow under ben");
                     amy.startBreaking(hole[0]);
-                    helper.assertValueEqual(nameOf(helper, hole[0]), "minecraft:air", "the snow under ben after one click");
+                    ParityChecks.equal(helper, "minecraft:air", nameOf(helper, hole[0]), "the snow under ben after one click");
                 }),
                 waitTicks(2),
                 once(() -> {
-                    helper.assertValueEqual(itemsNear(helper, hole[0].getX() + 0.5, FLOOR_Y, hole[0].getZ() + 0.5, 3, Items.SNOWBALL)
-                            + itemsNear(helper, hole[0].getX() + 0.5, FLOOR_Y, hole[0].getZ() + 0.5, 3, Items.SNOW_BLOCK), 0,
+                    ParityChecks.equal(helper, 0, itemsNear(helper, hole[0].getX() + 0.5, FLOOR_Y, hole[0].getZ() + 0.5, 3, Items.SNOWBALL)
+                            + itemsNear(helper, hole[0].getX() + 0.5, FLOOR_Y, hole[0].getZ() + 0.5, 3, Items.SNOW_BLOCK),
                             "drops from the broken snow");
                     // Ben falls through the hole into the water at the bottom of the pit.
                     run(helper, "tp sp_ben " + (hole[0].getX() + 0.5) + " " + (FLOOR_Y - 3) + " " + (hole[0].getZ() + 0.5));
@@ -997,9 +997,9 @@ public final class SampleCommunityGamesParityTest {
                 within(helper, 5, "ben out after falling", () -> ben.has(game.tag("out"))),
                 waitTicks(1),
                 once(() -> {
-                    helper.assertValueEqual(ben.mode(), GameType.SPECTATOR, "ben after falling out");
+                    ParityChecks.equal(helper, GameType.SPECTATOR, ben.mode(), "ben after falling out");
                     helper.assertTrue(amy.heard("sp_ben fell out."), "no line for the fall: " + amy.chat);
-                    helper.assertValueEqual(game.state(helper), ENDING, "the round with one player up");
+                    ParityChecks.equal(helper, ENDING, game.state(helper), "the round with one player up");
                     helper.assertTrue(amy.has(game.tag("winner")), "amy did not win");
                     helper.assertFalse(ben.has(game.tag("winner")), "ben won");
                     helper.assertTrue(amy.heard("sp_amy won the round of Spleef!"), "no winner's line: " + amy.chat);
@@ -1008,14 +1008,14 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     for (StandIn p : players) {
                         assertAt(helper, p, BALCONY.x, BALCONY.y, BALCONY.z, p.name + " back on the balcony");
-                        helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " back on the balcony");
+                        ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " back on the balcony");
                     }
-                    helper.assertValueEqual(run(helper, "gamerule block_drops"), 1, "block drops after the round");
-                    helper.assertValueEqual(nameOf(helper, hole[0]), "minecraft:air", "the hole before the next round");
+                    ParityChecks.equal(helper, 1, run(helper, "gamerule block_drops"), "block drops after the round");
+                    ParityChecks.equal(helper, "minecraft:air", nameOf(helper, hole[0]), "the hole before the next round");
                 }),
                 untilState(helper, game, PLAYING, 200),
                 once(() -> {
-                    helper.assertValueEqual(nameOf(helper, hole[0]), "minecraft:snow_block", "the hole after the next round's start");
+                    ParityChecks.equal(helper, "minecraft:snow_block", nameOf(helper, hole[0]), "the hole after the next round's start");
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
                 })));
@@ -1174,7 +1174,7 @@ public final class SampleCommunityGamesParityTest {
         stepsHandingBack(helper, players, List.of(
                 untilJoined(helper, game, amy, ben),
                 within(helper, 60, "both players on the middle island", () -> players.stream().allMatch(p -> p.player().position().equals(SB_LOBBY))),
-                once(() -> players.forEach(p -> helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " in the lobby"))),
+                once(() -> players.forEach(p -> ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " in the lobby"))),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
                 once(() -> {
@@ -1184,16 +1184,16 @@ public final class SampleCommunityGamesParityTest {
                         helper.assertTrue(spot != null, p.name + " is not on a start spot: " + p.player().position());
                         helper.assertFalse(taken.contains(spot), "two players on one spot " + spot);
                         taken.add(spot);
-                        helper.assertValueEqual(p.mode(), GameType.SURVIVAL, p.name + " in the round");
-                        helper.assertValueEqual(count(p, Items.WOODEN_PICKAXE), 1, p.name + "'s starting kit");
+                        ParityChecks.equal(helper, GameType.SURVIVAL, p.mode(), p.name + " in the round");
+                        ParityChecks.equal(helper, 1, count(p, Items.WOODEN_PICKAXE), p.name + "'s starting kit");
                     }
-                    helper.assertValueEqual(nameOf(helper, SB_ISLAND_CHEST), "minecraft:chest", "the first island's chest");
+                    ParityChecks.equal(helper, "minecraft:chest", nameOf(helper, SB_ISLAND_CHEST), "the first island's chest");
                     helper.assertTrue(rolls(helper, SB_ISLAND_CHEST, game.namespace + ":sky_battles/island_chest"),
                             "the island chest has no loot table to roll");
-                    helper.assertValueEqual(stacksIn(helper, SB_ISLAND_CHEST), 0, "the island chest's items before it is opened");
+                    ParityChecks.equal(helper, 0, stacksIn(helper, SB_ISLAND_CHEST), "the island chest's items before it is opened");
                     helper.assertTrue(rolls(helper, SB_MIDDLE_CHEST, game.namespace + ":sky_battles/middle_chest"),
                             "the middle chest has no loot table to roll");
-                    helper.assertValueEqual(helper.getLevel().getWorldBorder().getSize(), 42.0, "the border's size");
+                    ParityChecks.equal(helper, 42.0, helper.getLevel().getWorldBorder().getSize(), "the border's size");
                     tp(helper, amy, 16.5, 101, -0.5);
                 }),
                 once(() -> {
@@ -1216,9 +1216,9 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     for (StandIn p : players) {
                         assertAt(helper, p, SB_LOBBY.x, SB_LOBBY.y, SB_LOBBY.z, p.name + " back on the middle island");
-                        helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " back in the lobby");
+                        ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " back in the lobby");
                     }
-                    helper.assertValueEqual(nameOf(helper, SB_ISLAND_CHEST), "minecraft:air", "the islands after the round");
+                    ParityChecks.equal(helper, "minecraft:air", nameOf(helper, SB_ISLAND_CHEST), "the islands after the round");
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
                 })));
@@ -1249,9 +1249,9 @@ public final class SampleCommunityGamesParityTest {
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
                 once(() -> {
-                    helper.assertValueEqual(rule(helper, "pvp"), 0, "the pvp rule in the safe start");
+                    ParityChecks.equal(helper, 0, rule(helper, "pvp"), "the pvp rule in the safe start");
                     helper.assertTrue(amy.heard("Safe start: nobody can hurt another player for 30 seconds."), "no safe start line: " + amy.chat);
-                    helper.assertValueEqual(count(amy, Items.BREAD), 2, "amy's starting kit");
+                    ParityChecks.equal(helper, 2, count(amy, Items.BREAD), "amy's starting kit");
                     helper.assertTrue(rolls(helper, SG_CHEST, table), "the ring's chest has no loot table to roll");
                 }),
                 // Past the protection after joining (60 ticks), so only the safe start can stop the hit.
@@ -1261,17 +1261,17 @@ public final class SampleCommunityGamesParityTest {
                     ServerLevel level = (ServerLevel) target.level();
                     helper.assertFalse(target.hurtServer(level, level.damageSources().playerAttack(amy.player()), 2.0f),
                             "a hit hurt in the safe start");
-                    helper.assertValueEqual(target.getHealth(), 20.0f, "ben's health after a hit in the safe start");
+                    ParityChecks.equal(helper, 20.0f, target.getHealth(), "ben's health after a hit in the safe start");
                     game.setHolder(helper, "grace", 1);
                 }),
                 within(helper, 40, "the safe start's end", () -> amy.heard("The safe start is over: players can hurt each other now.")),
                 once(() -> {
-                    helper.assertValueEqual(rule(helper, "pvp"), 1, "the pvp rule after the safe start");
+                    ParityChecks.equal(helper, 1, rule(helper, "pvp"), "the pvp rule after the safe start");
                     ServerPlayer target = ben.player();
                     ServerLevel level = (ServerLevel) target.level();
                     helper.assertTrue(target.hurtServer(level, level.damageSources().playerAttack(amy.player()), 2.0f),
                             "a hit did not hurt after the safe start");
-                    helper.assertValueEqual(target.getHealth(), 18.0f, "ben's health after a hit");
+                    ParityChecks.equal(helper, 18.0f, target.getHealth(), "ben's health after a hit");
                     tp(helper, ben, 3.5, 101, 2.5);
                 }),
                 once(() -> {
@@ -1291,7 +1291,7 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     helper.assertTrue(amy.has(game.tag("winner")), "amy did not win");
                     helper.assertTrue(amy.heard("sg_amy won the round of Survival games!"), "no winner's line: " + amy.chat);
-                    helper.assertValueEqual(rule(helper, "pvp"), 1, "the pvp rule after the round");
+                    ParityChecks.equal(helper, 1, rule(helper, "pvp"), "the pvp rule after the round");
                     ben.respawn();
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
@@ -1330,30 +1330,30 @@ public final class SampleCommunityGamesParityTest {
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
                 once(() -> {
-                    helper.assertValueEqual(rule(helper, "natural_health_regeneration"), 0, "natural healing in the round");
+                    ParityChecks.equal(helper, 0, rule(helper, "natural_health_regeneration"), "natural healing in the round");
                     var scoreboard = helper.getLevel().getServer().getScoreboard();
                     for (DisplaySlot slot : List.of(DisplaySlot.BELOW_NAME, DisplaySlot.LIST)) {
                         Objective shown = scoreboard.getDisplayObjective(slot);
-                        helper.assertValueEqual(shown == null ? null : shown.getName(), health, "the objective shown in " + slot);
+                        ParityChecks.equal(helper, health, shown == null ? null : shown.getName(), "the objective shown in " + slot);
                     }
-                    helper.assertValueEqual(count(amy, Items.GOLDEN_APPLE), 2, "amy's kit");
+                    ParityChecks.equal(helper, 2, count(amy, Items.GOLDEN_APPLE), "amy's kit");
                     var border = helper.getLevel().getWorldBorder();
-                    helper.assertValueEqual(border.getSize(), 1000.0, "the border's size");
-                    helper.assertValueEqual(border.getDamagePerBlock(), 0.5, "the border's damage");
-                    helper.assertValueEqual(border.getSafeZone(), 2.0, "the border's buffer");
+                    ParityChecks.equal(helper, 1000.0, border.getSize(), "the border's size");
+                    ParityChecks.equal(helper, 0.5, border.getDamagePerBlock(), "the border's damage");
+                    ParityChecks.equal(helper, 2.0, border.getSafeZone(), "the border's buffer");
                     feed(amy, 10.0f);
                 }),
                 waitTicks(100),
                 once(() -> {
-                    helper.assertValueEqual(amy.player().getHealth(), 10.0f, "amy's health five seconds later");
-                    helper.assertValueEqual(score(helper, amy, health), 10, "amy's health score");
+                    ParityChecks.equal(helper, 10.0f, amy.player().getHealth(), "amy's health five seconds later");
+                    ParityChecks.equal(helper, 10, score(helper, amy, health), "amy's health score");
                 }),
                 kill(helper, amy, ben),
                 within(helper, 10, "the round ending with one player left", () -> game.state(helper) == ENDING),
                 once(() -> {
                     helper.assertTrue(amy.has(game.tag("winner")), "amy did not win");
                     helper.assertTrue(amy.heard("uhc_amy won the round of UHC!"), "no winner's line: " + amy.chat);
-                    helper.assertValueEqual(rule(helper, "natural_health_regeneration"), 1, "natural healing after the round");
+                    ParityChecks.equal(helper, 1, rule(helper, "natural_health_regeneration"), "natural healing after the round");
                     ben.respawn();
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
@@ -1393,7 +1393,7 @@ public final class SampleCommunityGamesParityTest {
                         helper.assertTrue(Math.abs(player.getY() - 101) < 0.01 && Math.abs(player.getX()) <= 12
                                 && Math.abs(player.getZ()) <= 12, p.name + " is not on the top floor: " + player.position());
                     }
-                    helper.assertValueEqual(rule(helper, "block_drops"), 0, "block drops during the round");
+                    ParityChecks.equal(helper, 0, rule(helper, "block_drops"), "block drops during the round");
                     // Amy steps onto TNT nobody has stood on, so the red block is seen from the tick it turns.
                     BlockPos from = BlockPos.containing(amy.player().getX(), 100, amy.player().getZ());
                     BlockPos benOn = BlockPos.containing(ben.player().getX(), 100, ben.player().getZ());
@@ -1419,15 +1419,15 @@ public final class SampleCommunityGamesParityTest {
                     long after = goneAt[0] - redAt[0];
                     // The markers' clock runs before the steps (B753): a marker counts 1 on the tick after its step, and
                     // the block goes on the tick its count reaches delay_ticks (6), 6 ticks after it turned red (the Studio's "6 ticks").
-                    helper.assertValueEqual(after, 6L, "the ticks from the block turning red to the block gone");
-                    helper.assertValueEqual(nameOf(helper, under[0].below(5)), "minecraft:tnt", "the floor below amy's step");
+                    ParityChecks.equal(helper, 6L, after, "the ticks from the block turning red to the block gone");
+                    ParityChecks.equal(helper, "minecraft:tnt", nameOf(helper, under[0].below(5)), "the floor below amy's step");
                     ServerPlayer p = ben.player();
                     tp(helper, ben, p.getX(), 85, p.getZ());
                 }),
                 within(helper, 5, "ben out below the last floor", () -> ben.has(game.tag("out"))),
                 within(helper, 5, "the round ending", () -> game.state(helper) == ENDING),
                 once(() -> {
-                    helper.assertValueEqual(ben.mode(), GameType.SPECTATOR, "ben after falling out");
+                    ParityChecks.equal(helper, GameType.SPECTATOR, ben.mode(), "ben after falling out");
                     helper.assertTrue(amy.heard("tr_ben fell out."), "no line for the fall: " + amy.chat);
                     helper.assertTrue(amy.has(game.tag("winner")), "amy did not win");
                     helper.assertTrue(amy.heard("tr_amy won the round of TNT run!"), "no winner's line: " + amy.chat);
@@ -1437,8 +1437,8 @@ public final class SampleCommunityGamesParityTest {
                     for (StandIn p : players) {
                         assertAt(helper, p, TR_LOBBY.x, TR_LOBBY.y, TR_LOBBY.z, p.name + " back on the balcony");
                     }
-                    helper.assertValueEqual(rule(helper, "block_drops"), 1, "block drops after the round");
-                    helper.assertValueEqual(nameOf(helper, under[0]), "minecraft:air", "the hole before the next round");
+                    ParityChecks.equal(helper, 1, rule(helper, "block_drops"), "block drops after the round");
+                    ParityChecks.equal(helper, "minecraft:air", nameOf(helper, under[0]), "the hole before the next round");
                 }),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
@@ -1495,20 +1495,20 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     for (StandIn p : players) {
                         assertAt(helper, p, PK_CP1.x, PK_CP1.y, PK_CP1.z, p.name + " at the start");
-                        helper.assertValueEqual(score(helper, p, cp), 1, p.name + "'s checkpoint at the start");
-                        helper.assertValueEqual(spawnOf(p), new BlockPos(-16, 101, -1), p.name + "'s spawn point at the start");
-                        helper.assertValueEqual(count(p, Items.CARROT_ON_A_STICK), 1, p.name + "'s back item");
+                        ParityChecks.equal(helper, 1, score(helper, p, cp), p.name + "'s checkpoint at the start");
+                        ParityChecks.equal(helper, new BlockPos(-16, 101, -1), spawnOf(p), p.name + "'s spawn point at the start");
+                        ParityChecks.equal(helper, 1, count(p, Items.CARROT_ON_A_STICK), p.name + "'s back item");
                     }
                     tp(helper, amy, PK_CP3.x, PK_CP3.y, PK_CP3.z);
                 }),
                 waitTicks(3),
                 once(() -> {
-                    helper.assertValueEqual(score(helper, amy, cp), 1, "amy's checkpoint after skipping to the third");
+                    ParityChecks.equal(helper, 1, score(helper, amy, cp), "amy's checkpoint after skipping to the third");
                     tp(helper, amy, PK_CP2.x, PK_CP2.y, PK_CP2.z);
                 }),
                 within(helper, 5, "amy at checkpoint 2", () -> Integer.valueOf(2).equals(score(helper, amy, cp))),
                 once(() -> {
-                    helper.assertValueEqual(spawnOf(amy), new BlockPos(0, 103, -1), "amy's spawn point at checkpoint 2");
+                    ParityChecks.equal(helper, new BlockPos(0, 103, -1), spawnOf(amy), "amy's spawn point at checkpoint 2");
                     tp(helper, ben, -10.5, 92, 0.5);
                 }),
                 within(helper, 5, "ben back at checkpoint 1 from the fall box", () -> near(ben, PK_CP1.x, PK_CP1.y, PK_CP1.z)),
@@ -1533,7 +1533,7 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> tp(helper, amy, PK_CP3.x, PK_CP3.y, PK_CP3.z)),
                 within(helper, 5, "amy at checkpoint 3", () -> Integer.valueOf(3).equals(score(helper, amy, cp))),
                 once(() -> {
-                    helper.assertValueEqual(spawnOf(amy), new BlockPos(16, 105, -1), "amy's spawn point at checkpoint 3");
+                    ParityChecks.equal(helper, new BlockPos(16, 105, -1), spawnOf(amy), "amy's spawn point at checkpoint 3");
                     tp(helper, amy, PK_FINISH.x, PK_FINISH.y, PK_FINISH.z);
                 }),
                 within(helper, 10, "the round ending at amy's finish", () -> game.state(helper) == ENDING),
@@ -1561,7 +1561,7 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     helper.assertTrue(amy.chat.stream().filter(line -> line.startsWith("pk_amy finished in ")).count() == 2,
                             "not two finish lines: " + amy.chat);
-                    helper.assertValueEqual(score(helper, amy, best), -first[0], "amy's best time after a slower run");
+                    ParityChecks.equal(helper, -first[0], score(helper, amy, best), "amy's best time after a slower run");
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
                 })));
@@ -1604,17 +1604,17 @@ public final class SampleCommunityGamesParityTest {
                             helper.assertTrue(other.equals(own) || !p.titles.contains(other), p.name + " was shown " + other);
                         }
                     }
-                    helper.assertValueEqual(rule(helper, "show_death_messages"), 0, "death messages in the round");
-                    helper.assertValueEqual(rule(helper, "show_advancement_messages"), 0, "advancement messages in the round");
-                    helper.assertValueEqual(rule(helper, "keep_inventory"), 1, "keep inventory in the round");
-                    helper.assertValueEqual(count(murderer[0], Items.IRON_SWORD), 1, "the murderer's knife");
-                    helper.assertValueEqual(count(detective[0], Items.BOW), 1, "the detective's bow");
+                    ParityChecks.equal(helper, 0, rule(helper, "show_death_messages"), "death messages in the round");
+                    ParityChecks.equal(helper, 0, rule(helper, "show_advancement_messages"), "advancement messages in the round");
+                    ParityChecks.equal(helper, 1, rule(helper, "keep_inventory"), "keep inventory in the round");
+                    ParityChecks.equal(helper, 1, count(murderer[0], Items.IRON_SWORD), "the murderer's knife");
+                    ParityChecks.equal(helper, 1, count(detective[0], Items.BOW), "the detective's bow");
                 }),
                 kill(helper, () -> murderer[0], () -> innocents.get(0)),
                 waitTicks(2),
                 once(() -> {
                     helper.assertTrue(innocents.get(0).has(game.tag("out")), "the innocent killed is not out");
-                    helper.assertValueEqual(game.state(helper), PLAYING, "the round with three players in");
+                    ParityChecks.equal(helper, PLAYING, game.state(helper), "the round with three players in");
                     innocents.get(0).respawn();
                 }),
                 shoot(helper, () -> detective[0], () -> murderer[0], 1000.0f, "the detective's arrow"),
@@ -1633,9 +1633,9 @@ public final class SampleCommunityGamesParityTest {
                 }),
                 untilState(helper, game, WAITING, 140),
                 once(() -> {
-                    helper.assertValueEqual(rule(helper, "show_death_messages"), 1, "death messages after the round");
-                    helper.assertValueEqual(rule(helper, "show_advancement_messages"), 1, "advancement messages after the round");
-                    helper.assertValueEqual(rule(helper, "keep_inventory"), 0, "keep inventory after the round");
+                    ParityChecks.equal(helper, 1, rule(helper, "show_death_messages"), "death messages after the round");
+                    ParityChecks.equal(helper, 1, rule(helper, "show_advancement_messages"), "advancement messages after the round");
+                    ParityChecks.equal(helper, 0, rule(helper, "keep_inventory"), "keep inventory after the round");
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
                 })));
@@ -1681,7 +1681,7 @@ public final class SampleCommunityGamesParityTest {
                 waitTicks(10),
                 once(() -> {
                     helper.assertFalse(done(helper, eve, ns, MM_STORY + "/step/find_the_cellar"), "the cellar counted before the butler");
-                    helper.assertValueEqual(count(eve, Items.CANDLE), 0, "eve's candles before the butler");
+                    ParityChecks.equal(helper, 0, count(eve, Items.CANDLE), "eve's candles before the butler");
                     tp(helper, eve, MM_BY_THE_BUTLER.x, MM_BY_THE_BUTLER.y, MM_BY_THE_BUTLER.z);
                 }),
                 once(() -> eve.interact(talk[0])),
@@ -1695,7 +1695,7 @@ public final class SampleCommunityGamesParityTest {
                 }),
                 within(helper, 10, "the second step in the cellar", () -> done(helper, eve, ns, MM_STORY + "/step/find_the_cellar")),
                 once(() -> {
-                    helper.assertValueEqual(count(eve, Items.CANDLE), 1, "the candle the second step gives");
+                    ParityChecks.equal(helper, 1, count(eve, Items.CANDLE), "the candle the second step gives");
                     tp(helper, eve, MM_BY_THE_BUTLER.x, MM_BY_THE_BUTLER.y, MM_BY_THE_BUTLER.z);
                 }),
                 once(() -> {
@@ -1704,7 +1704,7 @@ public final class SampleCommunityGamesParityTest {
                 }),
                 within(helper, 5, "the third step", () -> done(helper, eve, ns, MM_STORY + "/step/back_to_the_butler")),
                 once(() -> {
-                    helper.assertValueEqual(eve.player().totalExperience - xp[0], 10, "the third step's experience");
+                    ParityChecks.equal(helper, 10, eve.player().totalExperience - xp[0], "the third step's experience");
                     tp(helper, eve, 25.5, 101, -26.5);
                 }),
                 waitTicks(5),
@@ -1714,21 +1714,21 @@ public final class SampleCommunityGamesParityTest {
                     }
                     helper.assertTrue(run(helper, "place template " + ns + ":murder_mystery/manor_lights " + at(MM_CHAIN)) > 0,
                             "the chain's template was not placed");
-                    helper.assertValueEqual(nameOf(helper, MM_CHAIN), "minecraft:command_block", "the chain's first block");
-                    helper.assertValueEqual(nameOf(helper, MM_CHAIN.east(2)), "minecraft:chain_command_block", "the chain's last block");
+                    ParityChecks.equal(helper, "minecraft:command_block", nameOf(helper, MM_CHAIN), "the chain's first block");
+                    ParityChecks.equal(helper, "minecraft:chain_command_block", nameOf(helper, MM_CHAIN.east(2)), "the chain's last block");
                 }),
                 waitTicks(5),
                 within(helper, 100, "the chain's chunk ticking", () -> helper.getLevel().shouldTickBlocksAt(ParityCalls.chunkKey(MM_CHAIN))),
                 once(() -> {
                     for (BlockPos pos : MM_CHAIN_SETS) {
-                        helper.assertValueEqual(nameOf(helper, pos), "minecraft:air", "a block the chain sets before it has redstone");
+                        ParityChecks.equal(helper, "minecraft:air", nameOf(helper, pos), "a block the chain sets before it has redstone");
                     }
                     run(helper, "setblock " + at(MM_CHAIN.north()) + " minecraft:redstone_block");
                 }),
                 within(helper, 10, "the chain's last command", () -> "minecraft:diamond_block".equals(nameOf(helper, MM_CHAIN_SETS.get(2)))),
                 once(() -> {
-                    helper.assertValueEqual(nameOf(helper, MM_CHAIN_SETS.get(0)), "minecraft:gold_block", "the chain's first command");
-                    helper.assertValueEqual(nameOf(helper, MM_CHAIN_SETS.get(1)), "minecraft:emerald_block", "the chain's second command");
+                    ParityChecks.equal(helper, "minecraft:gold_block", nameOf(helper, MM_CHAIN_SETS.get(0)), "the chain's first command");
+                    ParityChecks.equal(helper, "minecraft:emerald_block", nameOf(helper, MM_CHAIN_SETS.get(1)), "the chain's second command");
                     run(helper, "fill 24 101 -29 26 101 -24 minecraft:air");
                     players.forEach(StandIn::close);
                 })));
@@ -1774,9 +1774,9 @@ public final class SampleCommunityGamesParityTest {
                     players.stream().filter(p -> p.has(game.tag("role.hider"))).forEach(hiders::add);
                     helper.assertTrue(seeker[0] != null && hiders.size() == 2, "not one seeker and two hiders");
                     helper.assertTrue(seeker[0].has(game.tag("held")), "the seeker is not held");
-                    helper.assertValueEqual(seeker[0].player().getAttributeValue(Attributes.MOVEMENT_SPEED), 0.0, "the held seeker's speed");
+                    ParityChecks.equal(helper, 0.0, seeker[0].player().getAttributeValue(Attributes.MOVEMENT_SPEED), "the held seeker's speed");
                     helper.assertTrue(seeker[0].player().hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "the seeker is not blind");
-                    helper.assertValueEqual(teamOf(helper, seeker[0]), game.namespace + ".hide_and_seek.seekers", "the seeker's team");
+                    ParityChecks.equal(helper, game.namespace + ".hide_and_seek.seekers", teamOf(helper, seeker[0]), "the seeker's team");
                     for (StandIn h : hiders) {
                         helper.assertTrue(h.has(game.tag("disguised")), h.name + " is not disguised");
                         helper.assertTrue(h.player().hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY), h.name + " is not invisible");
@@ -1804,9 +1804,9 @@ public final class SampleCommunityGamesParityTest {
                     StandIn found = hiders.get(0);
                     helper.assertTrue(seeker[0].heard(found.name + " was found!"), "no line for the find: " + seeker[0].chat);
                     helper.assertFalse(found.has(game.tag("disguised")), "the found hider is still disguised");
-                    helper.assertValueEqual(teamOf(helper, found), game.namespace + ".hide_and_seek.seekers", "the found hider's team");
-                    helper.assertValueEqual(tagged(helper, Display.BlockDisplay.class, look).size(), 1, "the looks left");
-                    helper.assertValueEqual(game.state(helper), PLAYING, "the round with one hider left");
+                    ParityChecks.equal(helper, game.namespace + ".hide_and_seek.seekers", teamOf(helper, found), "the found hider's team");
+                    ParityChecks.equal(helper, 1, tagged(helper, Display.BlockDisplay.class, look).size(), "the looks left");
+                    ParityChecks.equal(helper, PLAYING, game.state(helper), "the round with one hider left");
                 }),
                 shoot(helper, () -> hiders.get(0), () -> hiders.get(1), 1.0f, "the new seeker's arrow"),
                 within(helper, 10, "the round ending with every hider found", () -> game.state(helper) == ENDING),
@@ -1826,7 +1826,7 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     for (StandIn p : players) {
                         boolean hider = p.has(game.tag("role.hider"));
-                        helper.assertValueEqual(p.has(game.tag("winner")), hider, p.name + " (hider " + hider + ") as a winner");
+                        ParityChecks.equal(helper, hider, p.has(game.tag("winner")), p.name + " (hider " + hider + ") as a winner");
                     }
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
@@ -1872,12 +1872,12 @@ public final class SampleCommunityGamesParityTest {
                         byPlot[number - 1] = p;
                         Vec3 home = BB_HOMES.get(number - 1);
                         assertAt(helper, p, home.x, home.y, home.z, p.name + " on plot " + number);
-                        helper.assertValueEqual(p.mode(), GameType.CREATIVE, p.name + " building");
+                        ParityChecks.equal(helper, GameType.CREATIVE, p.mode(), p.name + " building");
                     }
                     Integer theme = game.holder(helper, "theme");
                     helper.assertTrue(theme != null && theme >= 1 && theme <= 12, "no theme rolled: " + theme);
                     helper.assertTrue(anyHeard(players, "The theme is: "), "no line for the theme");
-                    helper.assertValueEqual(nameOf(helper, BB_WALL), "minecraft:barrier", "plot 1's wall");
+                    ParityChecks.equal(helper, "minecraft:barrier", nameOf(helper, BB_WALL), "plot 1's wall");
                     run(helper, "setblock " + at(BB_BUILT) + " minecraft:gold_block");
                     tp(helper, byPlot[0], 0.5, 101, 0.5);
                 }),
@@ -1892,7 +1892,7 @@ public final class SampleCommunityGamesParityTest {
                     }
                 }),
                 within(helper, 40, "judging starting early", () -> anyHeard(players, "Building is over: now everyone judges each plot in turn.")),
-                once(() -> players.forEach(p -> helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " judging")))));
+                once(() -> players.forEach(p -> ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " judging")))));
         for (int k = 0; k < 3; k++) {
             int index = k;
             steps.add(within(helper, 60, "plot " + (index + 1) + " judged", () -> Integer.valueOf(index + 1).equals(game.holder(helper, "vote_plot"))
@@ -1925,11 +1925,11 @@ public final class SampleCommunityGamesParityTest {
                     helper.assertTrue(anyHeard(players, byPlot[0].name + " won the round of Build battle!"), "no winner's line");
                 }),
                 untilState(helper, game, WAITING, 140),
-                once(() -> helper.assertValueEqual(nameOf(helper, BB_BUILT), "minecraft:gold_block", "the build before the next round")),
+                once(() -> ParityChecks.equal(helper, "minecraft:gold_block", nameOf(helper, BB_BUILT), "the build before the next round")),
                 shortenCountdown(helper, game),
                 untilState(helper, game, PLAYING, 40),
                 once(() -> {
-                    helper.assertValueEqual(nameOf(helper, BB_BUILT), "minecraft:air", "plot 1 after the next round's start");
+                    ParityChecks.equal(helper, "minecraft:air", nameOf(helper, BB_BUILT), "plot 1 after the next round's start");
                     run(helper, "function " + game.function("stop"));
                     players.forEach(StandIn::close);
                 })));
@@ -2114,13 +2114,13 @@ public final class SampleCommunityGamesParityTest {
                     red[0] = onTeam(helper, game, players, "red");
                     blue[0] = onTeam(helper, game, players, "blue");
                     helper.assertTrue(red[0] != null && blue[0] != null, "the two players are not split into red and blue");
-                    helper.assertValueEqual(nameOf(helper, CTF_RED_FLAG), "minecraft:red_banner", "red's flag at the start");
-                    helper.assertValueEqual(nameOf(helper, CTF_BLUE_FLAG), "minecraft:blue_banner", "blue's flag at the start");
+                    ParityChecks.equal(helper, "minecraft:red_banner", nameOf(helper, CTF_RED_FLAG), "red's flag at the start");
+                    ParityChecks.equal(helper, "minecraft:blue_banner", nameOf(helper, CTF_BLUE_FLAG), "blue's flag at the start");
                     tp(helper, blue[0], CTF_IN_RED.x, CTF_IN_RED.y, CTF_IN_RED.z);
                 }),
                 within(helper, 20, "blue taking red's flag", () -> blue[0].has(game.tag("flag.carry.0"))),
                 once(() -> {
-                    helper.assertValueEqual(nameOf(helper, CTF_RED_FLAG), "minecraft:air", "red's flag stand while carried");
+                    ParityChecks.equal(helper, "minecraft:air", nameOf(helper, CTF_RED_FLAG), "red's flag stand while carried");
                     helper.assertTrue("minecraft:red_banner".equals(BuiltInRegistries.ITEM.getKey(blue[0].player().getItemBySlot(EquipmentSlot.HEAD).getItem()).toString()), "blue does not wear red's flag");
                     helper.assertTrue(blue[0].player().hasEffect(MobEffects.GLOWING), "the carrier does not glow");
                     helper.assertTrue(red[0].heardEnding(blue[0].name + " took the Red flag."), "no line for the flag taken: " + red[0].chat);
@@ -2133,15 +2133,15 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     helper.assertFalse(blue[0].has(game.tag("flag.carrier")), "the dead carrier still carries the flag");
                     helper.assertTrue(red[0].heardEnding(blue[0].name + " dropped the Red flag."), "no line for the flag dropped: " + red[0].chat);
-                    helper.assertValueEqual(tagged(helper, Entity.class, game.tag("flag.drop.0")).size(), 1, "the dropped flag's marker");
-                    helper.assertValueEqual(nameOf(helper, CTF_RED_FLAG), "minecraft:air", "red's flag stand while the flag is dropped");
+                    ParityChecks.equal(helper, 1, tagged(helper, Entity.class, game.tag("flag.drop.0")).size(), "the dropped flag's marker");
+                    ParityChecks.equal(helper, "minecraft:air", nameOf(helper, CTF_RED_FLAG), "red's flag stand while the flag is dropped");
                     // The flag's 15 seconds (300 ticks) brought to their last tick.
                     run(helper, "scoreboard players set @e[tag=" + game.tag("flag.drop.0") + "] " + flagScore + " 299");
                     blue[0].respawn();
                 }),
                 within(helper, 5, "red's dropped flag home after its seconds", () -> "minecraft:red_banner".equals(nameOf(helper, CTF_RED_FLAG))),
                 once(() -> {
-                    helper.assertValueEqual(game.holder(helper, "flag.0"), 0, "red's flag at home");
+                    ParityChecks.equal(helper, 0, game.holder(helper, "flag.0"), "red's flag at home");
                     helper.assertTrue(red[0].heard("The Red flag is back at its base."), "no line for the flag home: " + red[0].chat);
                     helper.assertTrue(tagged(helper, Entity.class, game.tag("flag.drop.0")).isEmpty(), "the dropped flag's marker is left");
                 }),
@@ -2156,19 +2156,19 @@ public final class SampleCommunityGamesParityTest {
                     helper.assertTrue(red[0].has(game.tag("flag.carry.1")), "red's carry ended with red's own flag away");
                     Integer none = score(helper, red[0], captures);
                     helper.assertTrue(none == null || none == 0, "a capture counted with red's own flag away: " + none);
-                    helper.assertValueEqual(game.holder(helper, "flag.1"), 1, "blue's flag still carried");
+                    ParityChecks.equal(helper, 1, game.holder(helper, "flag.1"), "blue's flag still carried");
                     // Two captures already: this one is the third and wins.
                     run(helper, "scoreboard players set " + red[0].name + " " + captures + " 2");
                 }),
                 kill(helper, () -> red[0], () -> blue[0]),
                 within(helper, 40, "the capture winning the round", () -> game.state(helper) == ENDING),
                 once(() -> {
-                    helper.assertValueEqual(score(helper, red[0], captures), 3, "red's captures");
+                    ParityChecks.equal(helper, 3, score(helper, red[0], captures), "red's captures");
                     helper.assertTrue(red[0].heardEnding(red[0].name + " captured the Blue flag."), "no line for the capture: " + red[0].chat);
                     helper.assertTrue(red[0].heard("The Red flag is back at its base."), "no line for red's flag touched home");
                     helper.assertTrue(red[0].has(game.tag("winner")), "red did not win");
                     helper.assertFalse(blue[0].has(game.tag("winner")), "blue won");
-                    helper.assertValueEqual(nameOf(helper, CTF_BLUE_FLAG), "minecraft:blue_banner", "blue's flag back on its stand");
+                    ParityChecks.equal(helper, "minecraft:blue_banner", nameOf(helper, CTF_BLUE_FLAG), "blue's flag back on its stand");
                     blue[0].respawn();
                 }),
                 untilState(helper, game, WAITING, 200),
@@ -2228,7 +2228,7 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> kept[0] = score(helper, red[0], points)),
                 waitTicks(60),
                 once(() -> {
-                    helper.assertValueEqual(score(helper, red[0], points), kept[0], "red's points on a contested hill");
+                    ParityChecks.equal(helper, kept[0], score(helper, red[0], points), "red's points on a contested hill");
                     Integer none = score(helper, blue[0], points);
                     helper.assertTrue(none == null || none == 0, "blue scored on a contested hill: " + none);
                     tp(helper, blue[0], 18.5, 101, 0.5);
@@ -2283,7 +2283,7 @@ public final class SampleCommunityGamesParityTest {
             steps.add(once(() -> {
                 helper.assertTrue(amy.has(game.tag("in")) && ben.has(game.tag("in")), "both not in round " + n);
                 helper.assertTrue(count(amy, Items.BOW) >= 1, "amy's chosen bow kit in round " + n);
-                helper.assertValueEqual(count(amy, Items.IRON_SWORD), 0, "amy given the default kit in round " + n);
+                ParityChecks.equal(helper, 0, count(amy, Items.IRON_SWORD), "amy given the default kit in round " + n);
                 helper.assertTrue(count(ben, Items.IRON_SWORD) >= 1, "ben's default sword kit in round " + n);
                 helper.assertTrue(amy.heard("Round " + n + " of 3 of the match: the first to win 2 rounds wins it."),
                         "no line for round " + n + ": " + amy.chat);
@@ -2291,14 +2291,14 @@ public final class SampleCommunityGamesParityTest {
             steps.add(kill(helper, winner, loser));
             steps.add(waitTicks(1));
             steps.add(once(() -> {
-                helper.assertValueEqual(game.state(helper), ENDING, "round " + n + " after a kill");
+                ParityChecks.equal(helper, ENDING, game.state(helper), "round " + n + " after a kill");
                 helper.assertTrue(winner.has(game.tag("winner")), winner.name + " did not win round " + n);
                 loser.respawn();
             }));
         }
         steps.add(once(() -> {
-            helper.assertValueEqual(score(helper, amy, wins), 2, "amy's rounds won");
-            helper.assertValueEqual(score(helper, ben, wins), 1, "ben's rounds won");
+            ParityChecks.equal(helper, 2, score(helper, amy, wins), "amy's rounds won");
+            ParityChecks.equal(helper, 1, score(helper, ben, wins), "ben's rounds won");
             helper.assertTrue(amy.heard("du_amy has won 1 of the 2 rounds needed."), "no line for amy's first round");
             helper.assertTrue(amy.heard("du_ben has won 1 of the 2 rounds needed."), "no line for ben's round");
             helper.assertTrue(amy.heard("du_amy won the match of Duels!"), "no line for the match: " + amy.chat);
@@ -2307,7 +2307,7 @@ public final class SampleCommunityGamesParityTest {
                 () -> players.stream().allMatch(p -> close(p, DU_LOBBY.x, DU_LOBBY.y, DU_LOBBY.z) && !p.has(game.tag("in")))));
         steps.add(once(() -> {
             for (StandIn p : players) {
-                helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " back in the lobby");
+                ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " back in the lobby");
             }
             helper.assertFalse(amy.heard("Nobody won 2 rounds in 3: the match of Duels is a draw."), "a draw was said");
             run(helper, "function " + game.function("stop"));
@@ -2365,11 +2365,11 @@ public final class SampleCommunityGamesParityTest {
                 within(helper, 20, "both in the game", () -> amy.has(game.tag("in")) && ben.has(game.tag("in"))),
                 once(() -> {
                     for (StandIn p : players) {
-                        helper.assertValueEqual(p.mode(), GameType.SURVIVAL, p.name + " in the game");
-                        helper.assertValueEqual(score(helper, p, rank), 0, p.name + "'s rank at the start");
-                        helper.assertValueEqual(score(helper, p, money), 0, p.name + "'s money at the start");
+                        ParityChecks.equal(helper, GameType.SURVIVAL, p.mode(), p.name + " in the game");
+                        ParityChecks.equal(helper, 0, score(helper, p, rank), p.name + "'s rank at the start");
+                        ParityChecks.equal(helper, 0, score(helper, p, money), p.name + "'s money at the start");
                     }
-                    helper.assertValueEqual(count(amy, Items.STONE_PICKAXE), 1, "amy's kit pickaxe");
+                    ParityChecks.equal(helper, 1, count(amy, Items.STONE_PICKAXE), "amy's kit pickaxe");
                     helper.assertTrue(mineFull(helper, PR_MINE_A_FROM, PR_MINE_A_TO), "Mine A not filled at the start");
                     tp(helper, ben, PR_ON_MINE_B.x, PR_ON_MINE_B.y, PR_ON_MINE_B.z);
                 }),
@@ -2406,18 +2406,18 @@ public final class SampleCommunityGamesParityTest {
         steps.add(within(helper, 5, "amy's sale", () -> Integer.valueOf(144 + cobble[0]).equals(score(helper, amy, money))));
         steps.add(once(() -> {
             helper.assertTrue(amy.heard("Sold for " + (144 + cobble[0]) + "."), "no line for the sale: " + amy.chat);
-            helper.assertValueEqual(count(amy, Items.COAL), 0, "amy's coal after selling");
+            ParityChecks.equal(helper, 0, count(amy, Items.COAL), "amy's coal after selling");
             run(helper, "give " + ben.name + " minecraft:iron_ore 10");
             tp(helper, ben, PR_SELL_PAD.x, PR_SELL_PAD.y, PR_SELL_PAD.z);
         }));
         steps.add(within(helper, 40, "ben's sale on the pad", () -> Integer.valueOf(80).equals(score(helper, ben, money))));
         steps.add(once(() -> {
-            helper.assertValueEqual(count(ben, Items.IRON_ORE), 0, "ben's iron ore after selling");
+            ParityChecks.equal(helper, 0, count(ben, Items.IRON_ORE), "ben's iron ore after selling");
             amy.command("trigger " + game.namespace + ".msm_rankup");
         }));
         steps.add(within(helper, 5, "amy's rank-up refused", () -> amy.heard("Rank B costs 250: sell more to rank up.")));
         steps.add(once(() -> {
-            helper.assertValueEqual(score(helper, amy, rank), 0, "amy's rank after a refused rank-up");
+            ParityChecks.equal(helper, 0, score(helper, amy, rank), "amy's rank after a refused rank-up");
             run(helper, "give " + amy.name + " minecraft:coal 27");
             amy.command("trigger " + game.namespace + ".msm_sell");
         }));
@@ -2425,9 +2425,9 @@ public final class SampleCommunityGamesParityTest {
         steps.add(once(() -> amy.command("trigger " + game.namespace + ".msm_rankup")));
         steps.add(within(helper, 5, "amy's rank-up", () -> Integer.valueOf(1).equals(score(helper, amy, rank))));
         steps.add(once(() -> {
-            helper.assertValueEqual(score(helper, amy, money), 2 + cobble[0], "amy's money after paying 250");
+            ParityChecks.equal(helper, 2 + cobble[0], score(helper, amy, money), "amy's money after paying 250");
             helper.assertTrue(ben.heard("pr_amy is now rank B."), "no line for the rank-up: " + ben.chat);
-            helper.assertValueEqual(count(amy, Items.IRON_PICKAXE), 1, "rank B's kit");
+            ParityChecks.equal(helper, 1, count(amy, Items.IRON_PICKAXE), "rank B's kit");
             tp(helper, amy, PR_ON_MINE_B.x, PR_ON_MINE_B.y, PR_ON_MINE_B.z);
             tp(helper, ben, PR_ON_MINE_B.x + 1, PR_ON_MINE_B.y, PR_ON_MINE_B.z);
         }));
@@ -2484,7 +2484,7 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     List<Integer> dealt = new ArrayList<>(players.stream().map(p -> score(helper, p, island)).toList());
                     java.util.Collections.sort(dealt);
-                    helper.assertValueEqual(dealt, List.of(base[0] + 1, base[0] + 2), "the islands dealt");
+                    ParityChecks.equal(helper, List.of(base[0] + 1, base[0] + 2), dealt, "the islands dealt");
                     for (StandIn p : players) {
                         int n = score(helper, p, island);
                         Vec3 spawn = islandSpawn(n);
@@ -2501,7 +2501,7 @@ public final class SampleCommunityGamesParityTest {
                 within(helper, 40, "cat given an island", () -> score(helper, cat[0], island) != null),
                 once(() -> {
                     int three = base[0] + 3;
-                    helper.assertValueEqual(score(helper, cat[0], island), three, "cat's island, the next free place");
+                    ParityChecks.equal(helper, three, score(helper, cat[0], island), "cat's island, the next free place");
                     Vec3 spawn = islandSpawn(three);
                     helper.assertTrue(close(cat[0], spawn.x, spawn.y, spawn.z), "cat not on island " + three + ": " + cat[0].player().position());
                     ben[0] = new StandIn(helper, "sk_ben", new Vec3(4.5, 101, 4.5));
@@ -2510,8 +2510,8 @@ public final class SampleCommunityGamesParityTest {
                 waitTicks(10),
                 once(() -> {
                     int n = game.holder(helper, "ben");
-                    helper.assertValueEqual(score(helper, ben[0], island), n, "ben's island after coming back");
-                    helper.assertValueEqual(game.holder(helper, "islands"), base[0] + 3, "islands placed (none more for ben)");
+                    ParityChecks.equal(helper, n, score(helper, ben[0], island), "ben's island after coming back");
+                    ParityChecks.equal(helper, base[0] + 3, game.holder(helper, "islands"), "islands placed (none more for ben)");
                     helper.assertTrue(ben[0].command("trigger " + game.namespace + ".msm_home") != Integer.MIN_VALUE, "ben could not go home");
                 }),
                 within(helper, 10, "ben back on his island", () -> {
@@ -2568,7 +2568,7 @@ public final class SampleCommunityGamesParityTest {
                 untilState(helper, game, PLAYING, 40),
                 within(helper, 20, "the magic block", () -> !helper.getLevel().getBlockState(OB_BLOCK).isAir()),
                 once(() -> {
-                    helper.assertValueEqual(amy.mode(), GameType.SURVIVAL, "amy in the game");
+                    ParityChecks.equal(helper, GameType.SURVIVAL, amy.mode(), "amy in the game");
                     run(helper, "setblock " + at(OB_BLOCK) + " minecraft:dirt");
                     tp(helper, amy, 0.5, 65, 0.5);
                     breaks[0] = counted.getAsInt();
@@ -2630,7 +2630,7 @@ public final class SampleCommunityGamesParityTest {
                 within(helper, 40, "both on the hall", () -> players.stream().allMatch(p -> close(p, GN_HALL.x, GN_HALL.y, GN_HALL.z))),
                 once(() -> {
                     for (StandIn p : players) {
-                        helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " on the hall");
+                        ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " on the hall");
                         helper.assertTrue(p.heard("Welcome to Game night! Walk onto a pad to choose the next game."), "no welcome: " + p.chat);
                     }
                     for (Game held : List.of(NIGHT_SPLEEF, NIGHT_HILL, NIGHT_DUELS)) {
@@ -2646,7 +2646,7 @@ public final class SampleCommunityGamesParityTest {
                 within(helper, 40, "Spleef chosen by its pad", () -> Integer.valueOf(1).equals(NIGHT_LOBBY.holder(helper, "chosen"))),
                 once(() -> {
                     helper.assertTrue(amy.heard("Next game: Spleef."), "no line for the choice: " + amy.chat);
-                    helper.assertValueEqual(NIGHT_SPLEEF.holder(helper, "chosen"), 1, "Spleef chosen");
+                    ParityChecks.equal(helper, 1, NIGHT_SPLEEF.holder(helper, "chosen"), "Spleef chosen");
                 }),
                 within(helper, 40, "both on Spleef's balcony",
                         () -> players.stream().allMatch(p -> close(p, GN_SPLEEF_LOBBY.x, GN_SPLEEF_LOBBY.y, GN_SPLEEF_LOBBY.z))),
@@ -2665,7 +2665,7 @@ public final class SampleCommunityGamesParityTest {
                 once(() -> {
                     helper.assertTrue(amy.heard("Back in Game night."), "no line for coming back: " + amy.chat);
                     for (StandIn p : players) {
-                        helper.assertValueEqual(p.mode(), GameType.ADVENTURE, p.name + " back on the hall");
+                        ParityChecks.equal(helper, GameType.ADVENTURE, p.mode(), p.name + " back on the hall");
                     }
                     for (Game held : List.of(NIGHT_SPLEEF, NIGHT_HILL, NIGHT_DUELS)) {
                         helper.assertTrue(held(helper, held), held.path + " is not held after the round");

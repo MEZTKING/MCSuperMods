@@ -98,8 +98,18 @@ public final class MsmRegistrar {
     private record PortalAction(String where, Identifier portal) {}
 
     private static final List<PortalAction> PORTAL_ACTIONS = new ArrayList<>();
+    /** The blocks made from definitions, with their companions, in registration order. */
+    private static final List<Block> PROJECT_BLOCKS = new ArrayList<>();
 
     private MsmRegistrar() {}
+
+    /**
+     * The blocks made from definitions and their companions (wall torches, wall signs, attached stems), in registration
+     * order; empty before {@link #registerAll}. On 1.21.11 the client's block layers are picked for these (ADR 0163 D4).
+     */
+    public static List<Block> projectBlocks() {
+        return List.copyOf(PROJECT_BLOCKS);
+    }
 
     private static boolean hooksInstalled;
 
@@ -567,6 +577,8 @@ public final class MsmRegistrar {
                 .orElseGet(() -> BlockTypes.create(id, def, blockProps, stairsBase, w -> warn(warnings, raw.describe() + ": " + w)));
         Block block = Registry.register(BuiltInRegistries.BLOCK, blockKey, created);
         Companions.registerAfter(raw, def, block, errors); // ADR 0094 D3: wall signs, wall torches, attached stems
+        PROJECT_BLOCKS.add(block);
+        Companions.companionOf(block).ifPresent(PROJECT_BLOCKS::add);
         BlockEntityHooks.afterBlockRegistered(raw, def, block, errors); // ADR 0074 D2, ADR 0075 D3
         BlockExtras.apply(block, c); // msm:flammable, msm:strippable (ADR 0067 D3, D4)
         Companions.companionOf(block).ifPresent(companion -> BlockExtras.apply(companion, c)); // the companion burns alike

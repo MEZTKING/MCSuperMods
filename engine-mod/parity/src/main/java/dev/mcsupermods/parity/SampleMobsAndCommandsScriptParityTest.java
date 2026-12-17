@@ -75,7 +75,7 @@ public class SampleMobsAndCommandsScriptParityTest {
         }
         helper.runAfterDelay(12, () -> {
             helper.assertTrue(item.isRemoved(), "the emeralds were not picked up");
-            helper.assertValueEqual(lines(ears, "You picked up"), List.of("You picked up 3 minecraft:emerald."), "the script's lines");
+            ParityChecks.equal(helper, List.of("You picked up 3 minecraft:emerald."), lines(ears, "You picked up"), "the script's lines");
             ears.close();
             helper.succeed();
         });
@@ -93,8 +93,8 @@ public class SampleMobsAndCommandsScriptParityTest {
             helper.runAfterDelay(t, p::doTick);
         }
         helper.runAfterDelay(47, () -> {
-            helper.assertValueEqual(p.getMainHandItem().getCount(), 1, "bread left");
-            helper.assertValueEqual(lines(ears, "You ate"), List.of("You ate minecraft:bread."), "the script's lines");
+            ParityChecks.equal(helper, 1, p.getMainHandItem().getCount(), "bread left");
+            ParityChecks.equal(helper, List.of("You ate minecraft:bread."), lines(ears, "You ate"), "the script's lines");
             ears.close();
             helper.succeed();
         });
@@ -116,7 +116,7 @@ public class SampleMobsAndCommandsScriptParityTest {
             ParityCalls.click(menu, 0, 0, ParityClick.PICKUP, p);
             menu.setCarried(ItemStack.EMPTY);
             p.closeContainer();
-            helper.assertValueEqual(lines(ears, "You crafted"), List.of("You crafted 4 minecraft:oak_planks."), "the script's lines");
+            ParityChecks.equal(helper, List.of("You crafted 4 minecraft:oak_planks."), lines(ears, "You crafted"), "the script's lines");
         }
         helper.succeed();
     }
@@ -126,7 +126,7 @@ public class SampleMobsAndCommandsScriptParityTest {
         try (ParityEars ears = join(helper, "msm-mc-advance")) {
             CommandSourceStack op = ears.player.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER);
             SampleMobsAndCommandsParityTest.command(op, "advancement grant @s only minecraft:story/root");
-            helper.assertValueEqual(lines(ears, "Well done: minecraft:story"), List.of("Well done: minecraft:story/root."), "the script's lines");
+            ParityChecks.equal(helper, List.of("Well done: minecraft:story/root."), lines(ears, "Well done: minecraft:story"), "the script's lines");
         }
         helper.succeed();
     }
@@ -138,12 +138,12 @@ public class SampleMobsAndCommandsScriptParityTest {
             CommandSourceStack plain = p.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
             helper.assertTrue(SampleMobsAndCommandsParityTest.command(plain, "tally 3 red minecraft:speed creative 1..5 minecraft:pig") > 0,
                     "/tally failed");
-            helper.assertValueEqual(SampleMobsAndCommandsParityTest.command(plain, "tally 65 red minecraft:speed creative 1..5 minecraft:pig"), 0,
+            ParityChecks.equal(helper, 0, SampleMobsAndCommandsParityTest.command(plain, "tally 65 red minecraft:speed creative 1..5 minecraft:pig"),
                     "/tally above its maximum count was accepted");
-            helper.assertValueEqual(lines(ears, "Tally: "), List.of(
-                    "Tally: 3 red minecraft:speed creative minecraft:pig; calm false, bonus 2, carp caught 3."), "the script's lines");
+            ParityChecks.equal(helper, List.of(
+                    "Tally: 3 red minecraft:speed creative minecraft:pig; calm false, bonus 2, carp caught 3."), lines(ears, "Tally: "), "the script's lines");
             var carp = BuiltInRegistries.CUSTOM_STAT.getValue(SampleMobsAndCommandsParityTest.id("carp_caught"));
-            helper.assertValueEqual(p.getStats().getValue(Stats.CUSTOM.get(carp)), 3, "carp_caught after /tally");
+            ParityChecks.equal(helper, 3, p.getStats().getValue(Stats.CUSTOM.get(carp)), "carp_caught after /tally");
         }
         helper.succeed();
     }

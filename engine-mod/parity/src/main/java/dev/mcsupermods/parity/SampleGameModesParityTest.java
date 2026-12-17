@@ -263,27 +263,27 @@ public class SampleGameModesParityTest {
                 .get(ResourceKey.create(Registries.BIOME, id("msm_games/sky"))).isPresent(), "no sky biome");
         // The world start ran once (#minecraft:load).
         helper.assertTrue(test(helper, "data storage " + NAMESPACE + ":msm_games {world_setup:1b}"), "the world start did not run");
-        helper.assertValueEqual(run(helper, "difficulty"), 2, "difficulty (normal)");
+        ParityChecks.equal(helper, 2, run(helper, "difficulty"), "difficulty (normal)");
         helper.assertTrue(server.getAdvancements().get(id("sky_survival/goals/root")) != null, "no goals tab");
         // Both teams (msm:team, B552).
         Scoreboard scoreboard = server.getScoreboard();
         for (String[] team : new String[][] {{RED, "red", "[Red] "}, {BLUE, "blue", "[Blue] "}}) {
             PlayerTeam t = scoreboard.getPlayerTeam(team[0]);
             helper.assertTrue(t != null, "no team " + team[0]);
-            helper.assertValueEqual(ParityCalls.teamColour(t), team[1], team[0] + " colour");
-            helper.assertValueEqual(t.getPlayerPrefix().getString(), team[2], team[0] + " prefix");
+            ParityChecks.equal(helper, team[1], ParityCalls.teamColour(t), team[0] + " colour");
+            ParityChecks.equal(helper, team[2], t.getPlayerPrefix().getString(), team[0] + " prefix");
             helper.assertFalse(t.isAllowFriendlyFire(), team[0] + " friendly fire");
         }
         // The points on the sidebar.
         Objective sidebar = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
         helper.assertTrue(sidebar != null, "nothing on the sidebar");
-        helper.assertValueEqual(sidebar.getName(), POINTS, "the sidebar objective");
-        helper.assertValueEqual(sidebar.getCriteria().getName(), "playerKillCount", "its criterion");
-        helper.assertValueEqual(sidebar.getDisplayName().getString(), "Defeats", "its name");
+        ParityChecks.equal(helper, POINTS, sidebar.getName(), "the sidebar objective");
+        ParityChecks.equal(helper, "playerKillCount", sidebar.getCriteria().getName(), "its criterion");
+        ParityChecks.equal(helper, "Defeats", sidebar.getDisplayName().getString(), "its name");
         // The round's boss bar, made at load.
         CustomBossEvent bar = server.getCustomBossEvents().get(Identifier.parse(ROUND_BAR));
         helper.assertTrue(bar != null, "no boss bar " + ROUND_BAR);
-        helper.assertValueEqual(ParityCalls.bossBarMax(bar), 300, "the round's seconds");
+        ParityChecks.equal(helper, 300, ParityCalls.bossBarMax(bar), "the round's seconds");
         helper.succeed();
     }
 
@@ -304,28 +304,28 @@ public class SampleGameModesParityTest {
                 once(() -> {
                     forceLoad(helper);
                     helper.assertTrue(test(helper, "data storage " + NAMESPACE + ":msm_games {start:1b}"), "the start flag is not set");
-                    helper.assertValueEqual(name(block(helper, ISLAND_GRASS)), "minecraft:grass_block", "the island's grass at " + at(ISLAND_GRASS));
-                    helper.assertValueEqual(name(block(helper, ISLAND_GRASS.below())), "minecraft:dirt", "the island's dirt");
-                    helper.assertValueEqual(name(block(helper, ISLAND_CHEST)), "minecraft:chest", "the island's chest");
+                    ParityChecks.equal(helper, "minecraft:grass_block", name(block(helper, ISLAND_GRASS)), "the island's grass at " + at(ISLAND_GRASS));
+                    ParityChecks.equal(helper, "minecraft:dirt", name(block(helper, ISLAND_GRASS.below())), "the island's dirt");
+                    ParityChecks.equal(helper, "minecraft:chest", name(block(helper, ISLAND_CHEST)), "the island's chest");
                     helper.assertTrue(test(helper, "block " + at(ISLAND_CHEST) + " minecraft:chest{LootTable:\"" + NAMESPACE
                             + ":sky_survival/start_chest\"}"), "the chest does not name its loot table");
-                    helper.assertValueEqual(helper.getLevel().getRespawnData().pos(), BlockPos.containing(ISLAND_SPAWN), "the world spawn");
-                    helper.assertValueEqual(count(first.player, Items.BREAD), 3, "the first player's kit");
+                    ParityChecks.equal(helper, BlockPos.containing(ISLAND_SPAWN), helper.getLevel().getRespawnData().pos(), "the world spawn");
+                    ParityChecks.equal(helper, 3, count(first.player, Items.BREAD), "the first player's kit");
                     helper.assertTrue(first.player.hasEffect(MobEffects.SLOW_FALLING), "no slow falling for the first player");
-                    helper.assertValueEqual(first.player.gameMode.getGameModeForPlayer(), GameType.SURVIVAL, "game mode");
+                    ParityChecks.equal(helper, GameType.SURVIVAL, first.player.gameMode.getGameModeForPlayer(), "game mode");
                 }),
                 waitTicks(20),
                 once(() -> {
-                    helper.assertValueEqual(count(first.player, Items.BREAD), 3, "the first player's kit 20 ticks later");
+                    ParityChecks.equal(helper, 3, count(first.player, Items.BREAD), "the first player's kit 20 ticks later");
                     // Take a grass block away; a second player's first join must not place the island again.
                     run(helper, "setblock " + at(ISLAND_GRASS) + " minecraft:air");
                     second[0] = new ParityEars(helper, new BlockPos(3, 1, 1), GameType.SURVIVAL, "msm-sky-second");
                 }),
                 () -> joined(helper, second[0].player),
                 once(() -> {
-                    helper.assertValueEqual(count(second[0].player, Items.BREAD), 3, "the second player's kit");
+                    ParityChecks.equal(helper, 3, count(second[0].player, Items.BREAD), "the second player's kit");
                     forceLoad(helper);
-                    helper.assertValueEqual(name(block(helper, ISLAND_GRASS)), "minecraft:air", "the island was placed again");
+                    ParityChecks.equal(helper, "minecraft:air", name(block(helper, ISLAND_GRASS)), "the island was placed again");
                     // The home island area: a player on the island is tagged by the area's tick.
                     second[0].player.teleportTo(ISLAND_SPAWN.x, ISLAND_SPAWN.y, ISLAND_SPAWN.z);
                     run(helper, "summon minecraft:pig 3.5 67 3.5 {NoAI:1b,Tags:[\"msm_b559_pig\"]}");
@@ -334,7 +334,7 @@ public class SampleGameModesParityTest {
                 once(() -> {
                     helper.assertTrue(test(helper, "entity @e[type=minecraft:pig,tag=msm_b559_pig]"), "no pig to clear");
                     run(helper, "function " + NAMESPACE + ":msm_games/area/sky_survival/home_island/reset");
-                    helper.assertValueEqual(name(block(helper, ISLAND_GRASS)), "minecraft:grass_block", "the reset did not place the island");
+                    ParityChecks.equal(helper, "minecraft:grass_block", name(block(helper, ISLAND_GRASS)), "the reset did not place the island");
                     helper.assertFalse(test(helper, "entity @e[type=minecraft:pig,tag=msm_b559_pig]"), "the reset left the pig");
                     helper.assertTrue(second[0].player.isAlive() && !second[0].player.isRemoved(), "the reset removed the player");
                     first.close();
@@ -362,7 +362,7 @@ public class SampleGameModesParityTest {
                 once(() -> {
                     ears.player.setGameMode(GameType.CREATIVE);
                     ears.player.teleportTo(ONE_BLOCK.getX() + 0.5, ONE_BLOCK.getY() + 1, ONE_BLOCK.getZ() + 2.5);
-                    helper.assertValueEqual(score(server, "#one_block.magic_block.phase", ONE_BLOCKS), 0, "the phase at the start");
+                    ParityChecks.equal(helper, 0, score(server, "#one_block.magic_block.phase", ONE_BLOCKS), "the phase at the start");
                     chat(ears);
                 }),
                 () -> {
@@ -390,12 +390,12 @@ public class SampleGameModesParityTest {
                 waitTicks(2),
                 once(() -> {
                     lines.addAll(chat(ears));
-                    helper.assertValueEqual(score(server, "#one_block.magic_block.phase", ONE_BLOCKS), 2, "the phase after 20 breaks");
-                    helper.assertValueEqual(score(server, "#one_block.magic_block.breaks", ONE_BLOCKS), 0, "breaks in the new phase");
-                    helper.assertValueEqual(lines.stream().filter("Underground"::equals).count(), 1L, "Underground said: " + lines);
-                    helper.assertValueEqual(lines.stream().filter("Deep dark"::equals).count(), 1L, "Deep dark said: " + lines);
+                    ParityChecks.equal(helper, 2, score(server, "#one_block.magic_block.phase", ONE_BLOCKS), "the phase after 20 breaks");
+                    ParityChecks.equal(helper, 0, score(server, "#one_block.magic_block.breaks", ONE_BLOCKS), "breaks in the new phase");
+                    ParityChecks.equal(helper, 1L, lines.stream().filter("Underground"::equals).count(), "Underground said: " + lines);
+                    ParityChecks.equal(helper, 1L, lines.stream().filter("Deep dark"::equals).count(), "Deep dark said: " + lines);
                     long atLast = lines.stream().filter("Underground at last!"::equals).count();
-                    helper.assertValueEqual(atLast, jar() ? 10L : 0L, "the rule book's line (jar: " + jar() + "): " + lines);
+                    ParityChecks.equal(helper, jar() ? 10L : 0L, atLast, "the rule book's line (jar: " + jar() + "): " + lines);
                     run(helper, "kill @e[type=!minecraft:player," + near + ",distance=..3]");
                     ears.close();
                 })));
@@ -426,9 +426,9 @@ public class SampleGameModesParityTest {
                     ears.read();
                     run(helper, "function " + NAMESPACE + ":msm_games/timer/arena/round/start");
                     helper.assertTrue(bar.isVisible(), "the boss bar is hidden while the round runs");
-                    helper.assertValueEqual(ParityCalls.bossBarValue(bar), 300, "the boss bar at the start");
-                    helper.assertValueEqual(score(server, "#arena.round", TIMERS), 300, "seconds left at the start");
-                    helper.assertValueEqual(score(server, "#arena.round.on", TIMERS), 1, "running");
+                    ParityChecks.equal(helper, 300, ParityCalls.bossBarValue(bar), "the boss bar at the start");
+                    ParityChecks.equal(helper, 300, score(server, "#arena.round", TIMERS), "seconds left at the start");
+                    ParityChecks.equal(helper, 1, score(server, "#arena.round.on", TIMERS), "running");
                     run(helper, "scoreboard players set #arena.round " + TIMERS + " 2");
                 }),
                 () -> {
@@ -438,14 +438,14 @@ public class SampleGameModesParityTest {
                 waitTicks(2),
                 once(() -> {
                     read.addAll(ears.read());
-                    helper.assertValueEqual(score(server, "#arena.round", TIMERS), 0, "seconds left at the end");
+                    ParityChecks.equal(helper, 0, score(server, "#arena.round", TIMERS), "seconds left at the end");
                     helper.assertFalse(bar.isVisible(), "the boss bar shows after the end");
                     helper.assertTrue(read.contains("title Round over"), "no title Round over: " + read);
                     forceLoad(helper);
-                    helper.assertValueEqual(name(block(helper, new BlockPos(3, 101, 3))), "minecraft:air", "round_end did not rebuild the arena");
+                    ParityChecks.equal(helper, "minecraft:air", name(block(helper, new BlockPos(3, 101, 3))), "round_end did not rebuild the arena");
                     Integer after = score(server, ears.player.getScoreboardName(), POINTS);
                     int gained = (after == null ? 0 : after) - (before[0] == null ? 0 : before[0]);
-                    helper.assertValueEqual(gained, jar() ? 1 : 0, "points from the round's end (jar: " + jar() + ")");
+                    ParityChecks.equal(helper, jar() ? 1 : 0, gained, "points from the round's end (jar: " + jar() + ")");
                     ears.close();
                 })));
     }
@@ -466,9 +466,9 @@ public class SampleGameModesParityTest {
                     ears.player.setGameMode(GameType.CREATIVE);
                     forceLoad(helper);
                     run(helper, "function " + NAMESPACE + ":msm_games/area/arena/arena/reset");
-                    helper.assertValueEqual(name(block(helper, ARENA_CORNER)), "minecraft:stone_bricks", "the arena floor");
-                    helper.assertValueEqual(name(block(helper, ARENA_CORNER.above())), "minecraft:mossy_stone_bricks", "the arena wall");
-                    helper.assertValueEqual(name(block(helper, ARENA_CORNER.above(4))), "minecraft:lantern", "the corner lantern");
+                    ParityChecks.equal(helper, "minecraft:stone_bricks", name(block(helper, ARENA_CORNER)), "the arena floor");
+                    ParityChecks.equal(helper, "minecraft:mossy_stone_bricks", name(block(helper, ARENA_CORNER.above())), "the arena wall");
+                    ParityChecks.equal(helper, "minecraft:lantern", name(block(helper, ARENA_CORNER.above(4))), "the corner lantern");
                     helper.assertFalse(ParityCalls.entityTags(ears.player).contains(ARENA_TAG), "tagged before walking in");
                     ears.player.teleportTo(ARENA_MIDDLE.x, ARENA_MIDDLE.y, ARENA_MIDDLE.z);
                 }),
@@ -491,7 +491,7 @@ public class SampleGameModesParityTest {
                     ears.player.teleportTo(-3.5, 101, -3.5);
                     helper.assertTrue(test(helper, "entity @e[type=minecraft:pig,tag=msm_b559_arena_pig]"), "no pig to clear");
                     run(helper, "function " + NAMESPACE + ":msm_games/area/arena/arena/reset");
-                    helper.assertValueEqual(name(block(helper, new BlockPos(2, 101, 2))), "minecraft:air", "the reset left the dirt");
+                    ParityChecks.equal(helper, "minecraft:air", name(block(helper, new BlockPos(2, 101, 2))), "the reset left the dirt");
                     helper.assertFalse(test(helper, "entity @e[type=minecraft:pig,tag=msm_b559_arena_pig]"), "the reset left the pig");
                     helper.assertTrue(ears.player.isAlive() && !ears.player.isRemoved(), "the reset removed the player");
                     run(helper, "team leave " + ears.player.getScoreboardName());
@@ -525,11 +525,11 @@ public class SampleGameModesParityTest {
                         return false;
                     }
                     Integer after = score(server, winner.player.getScoreboardName(), POINTS);
-                    helper.assertValueEqual(after == null ? 0 : after, (before == null ? 0 : before) + 1, "the winner's points");
+                    ParityChecks.equal(helper, (before == null ? 0 : before) + 1, after == null ? 0 : after, "the winner's points");
                     return true;
                 },
                 once(() -> {
-                    helper.assertValueEqual(server.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR).getName(), POINTS, "the sidebar");
+                    ParityChecks.equal(helper, POINTS, server.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR).getName(), "the sidebar");
                     winner.close();
                     loser.close();
                 })));

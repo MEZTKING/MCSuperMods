@@ -226,7 +226,7 @@ public class SampleClientParityTest {
         record Slots(String path, int slots) {}
         for (Slots s : List.of(new Slots("alloy_furnace", 4), new Slots("stone_crusher", 4), new Slots("tool_crate", 27),
                 new Slots("lid_chest", 27), new Slots("display_pedestal", 1))) {
-            helper.assertValueEqual(place(helper, AT, s.path()).getContainerSize(), s.slots(), s.path() + " slots");
+            ParityChecks.equal(helper, s.slots(), place(helper, AT, s.path()).getContainerSize(), s.path() + " slots");
             helper.setBlock(AT, Blocks.AIR);
         }
         helper.assertTrue(block(helper, "alloy_furnace").defaultBlockState().hasProperty(BlockStateProperties.LIT),
@@ -253,8 +253,8 @@ public class SampleClientParityTest {
                 Identifier type = BuiltInRegistries.MENU.getKey(menu.getType());
                 // msm_runtime:screen in the content jar; the ejected mod registers its own (not vanilla's either way).
                 helper.assertTrue(type != null && !type.getNamespace().equals("minecraft"), c.path() + ": menu type " + type);
-                helper.assertValueEqual(inMenuSlots(menu, container), c.slots(), c.path() + " block slots in the menu");
-                helper.assertValueEqual(inMenuSlots(menu, player.getInventory()), 36, c.path() + " player slots in the menu");
+                ParityChecks.equal(helper, c.slots(), inMenuSlots(menu, container), c.path() + " block slots in the menu");
+                ParityChecks.equal(helper, 36, inMenuSlots(menu, player.getInventory()), c.path() + " player slots in the menu");
                 player.closeContainer();
                 helper.setBlock(AT, Blocks.AIR);
             }
@@ -281,10 +281,10 @@ public class SampleClientParityTest {
             int coal = menuIndex(menu, player.getInventory(), 10);
             helper.assertTrue(copper >= 0 && coal >= 0, "the player's slots are not in the menu");
             ParityCalls.click(menu, copper, 0, ParityClick.QUICK_MOVE, player);
-            helper.assertValueEqual(count(furnace, 0, Items.COPPER_INGOT), 16, "copper in the first input");
-            helper.assertValueEqual(count(furnace, 1, Items.COPPER_INGOT), 0, "copper in the second input");
+            ParityChecks.equal(helper, 16, count(furnace, 0, Items.COPPER_INGOT), "copper in the first input");
+            ParityChecks.equal(helper, 0, count(furnace, 1, Items.COPPER_INGOT), "copper in the second input");
             ParityCalls.click(menu, coal, 0, ParityClick.QUICK_MOVE, player);
-            helper.assertValueEqual(count(furnace, ALLOY_FUEL, Items.COAL), 8, "coal in the fuel slot");
+            ParityChecks.equal(helper, 8, count(furnace, ALLOY_FUEL, Items.COAL), "coal in the fuel slot");
             furnace.setItem(0, ItemStack.EMPTY);
             furnace.setItem(ALLOY_FUEL, ItemStack.EMPTY);
             furnace.setItem(ALLOY_OUTPUT, new ItemStack(Items.GOLD_INGOT, 2));
@@ -292,7 +292,7 @@ public class SampleClientParityTest {
             helper.assertTrue(output >= 0, "the output slot is not in the menu");
             ParityCalls.click(menu, output, 0, ParityClick.QUICK_MOVE, player);
             helper.assertTrue(furnace.getItem(ALLOY_OUTPUT).isEmpty(), "the output still holds " + furnace.getItem(ALLOY_OUTPUT));
-            helper.assertValueEqual(player.getInventory().countItem(Items.GOLD_INGOT), 2, "gold ingots taken by the player");
+            ParityChecks.equal(helper, 2, player.getInventory().countItem(Items.GOLD_INGOT), "gold ingots taken by the player");
         } finally {
             leave(helper, player);
         }
@@ -321,9 +321,9 @@ public class SampleClientParityTest {
         above.setItem(1, new ItemStack(Items.GOLD_NUGGET));
         side.setItem(0, new ItemStack(Items.COAL));
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(below.countItem(Items.GOLD_INGOT), 1, "gold ingots in the hopper below");
-            helper.assertValueEqual(count(furnace, 0, Items.COPPER_INGOT) + count(furnace, 1, Items.COPPER_INGOT), 0, "copper left");
-            helper.assertValueEqual(count(furnace, 0, Items.GOLD_NUGGET) + count(furnace, 1, Items.GOLD_NUGGET), 0, "nuggets left");
+            ParityChecks.equal(helper, 1, below.countItem(Items.GOLD_INGOT), "gold ingots in the hopper below");
+            ParityChecks.equal(helper, 0, count(furnace, 0, Items.COPPER_INGOT) + count(furnace, 1, Items.COPPER_INGOT), "copper left");
+            ParityChecks.equal(helper, 0, count(furnace, 0, Items.GOLD_NUGGET) + count(furnace, 1, Items.GOLD_NUGGET), "nuggets left");
         });
     }
 
@@ -366,18 +366,18 @@ public class SampleClientParityTest {
             ears.packets();
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 3));
             helper.assertTrue(use(helper, player, AT).consumesAction(), "using the pedestal with a diamond did nothing");
-            helper.assertValueEqual(count(pedestal, 0, Items.DIAMOND), 3, "diamonds on the pedestal (the whole stack)");
+            ParityChecks.equal(helper, 3, count(pedestal, 0, Items.DIAMOND), "diamonds on the pedestal (the whole stack)");
             helper.assertTrue(player.getMainHandItem().isEmpty(), "the hand still holds " + player.getMainHandItem());
             helper.runAfterDelay(2, () -> {
                 List<CompoundTag> sent = dataPackets(helper, ears.packets(), AT);
-                helper.assertValueEqual(sent.size(), 1, "block entity data packets for the pedestal");
+                ParityChecks.equal(helper, 1, sent.size(), "block entity data packets for the pedestal");
                 CompoundTag tag = sent.getFirst();
-                helper.assertValueEqual(tag.getListOrEmpty("Items").size(), 1, "shown stacks in " + tag);
+                ParityChecks.equal(helper, 1, tag.getListOrEmpty("Items").size(), "shown stacks in " + tag);
                 helper.assertTrue(tag.toString().contains("minecraft:diamond"), "the shown stack is not the diamond: " + tag);
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 use(helper, player, AT);
                 helper.assertTrue(pedestal.getItem(0).isEmpty(), "the pedestal still holds " + pedestal.getItem(0));
-                helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 3, "diamonds back with the player");
+                ParityChecks.equal(helper, 3, player.getInventory().countItem(Items.DIAMOND), "diamonds back with the player");
                 ears.close();
                 leave(helper, player);
                 helper.succeed();
@@ -414,8 +414,8 @@ public class SampleClientParityTest {
             }
             command(helper, BlockPos.ZERO, "fill " + (origin.getX() + 2) + " " + (origin.getY() - 1) + " " + (origin.getZ() + 2)
                     + " " + (origin.getX() + 23) + " " + origin.getY() + " " + (origin.getZ() + 13) + " minecraft:air");
-            helper.assertValueEqual(pedestals, 200, "pedestals in the room");
-            helper.assertValueEqual(diamonds, 200, "pedestals holding a diamond");
+            ParityChecks.equal(helper, 200, pedestals, "pedestals in the room");
+            ParityChecks.equal(helper, 200, diamonds, "pedestals holding a diamond");
             helper.succeed();
         });
     }
@@ -429,7 +429,7 @@ public class SampleClientParityTest {
         try {
             helper.assertTrue(use(helper, player, AT).consumesAction(), "using the lid chest did nothing");
             helper.assertTrue(player.containerMenu instanceof ChestMenu, "the lid chest opened " + player.containerMenu);
-            helper.assertValueEqual(inMenuSlots(player.containerMenu, chest), 27, "the lid chest's slots in the menu");
+            ParityChecks.equal(helper, 27, inMenuSlots(player.containerMenu, chest), "the lid chest's slots in the menu");
             helper.assertTrue(helper.getBlockState(AT).getValue(BlockStateProperties.OPEN), "the lid chest is not open");
             List<String> said = ParityChat.since(mark);
             helper.assertTrue(said.contains(LID_BOUNCES), "no line '" + LID_BOUNCES + "'; said " + said);
@@ -453,8 +453,8 @@ public class SampleClientParityTest {
         BlockPos summonAt = WEST.south(3);
         helper.assertTrue(command(helper, summonAt, "summon " + NAMESPACE + ":camp_archer ~ ~ ~ {Variant:\"variant_2\",NoAI:1b}") > 0,
                 "/summon with a variant failed");
-        helper.assertValueEqual(command(helper, summonAt, "execute if entity @e[type=" + NAMESPACE
-                + ":camp_archer,distance=..1,nbt={Variant:\"variant_2\"}]"), 1, "summoned archers with variant_2");
+        ParityChecks.equal(helper, 1, command(helper, summonAt, "execute if entity @e[type=" + NAMESPACE
+                + ":camp_archer,distance=..1,nbt={Variant:\"variant_2\"}]"), "summoned archers with variant_2");
         helper.succeed();
     }
 
@@ -503,8 +503,8 @@ public class SampleClientParityTest {
         helper.succeedWhen(() -> {
             helper.assertTrue(use.ended >= 0, "the bow was never drawn and put down (started " + use.started + ")");
             helper.assertTrue(use.ticksUsing >= 18 && use.ticksUsing <= 21, "the bow was drawn " + use.ticksUsing + " ticks");
-            helper.assertValueEqual(use.arrowsWhileUsing, 0, "arrows before the end of the charge");
-            helper.assertValueEqual(use.arrowsAtEnd, 1, "arrows when the draw ended");
+            ParityChecks.equal(helper, 0, use.arrowsWhileUsing, "arrows before the end of the charge");
+            ParityChecks.equal(helper, 1, use.arrowsAtEnd, "arrows when the draw ended");
         });
     }
 
@@ -515,8 +515,8 @@ public class SampleClientParityTest {
         helper.succeedWhen(() -> {
             helper.assertTrue(use.ended >= 0, "the crossbow was never charged and put down (started " + use.started + ")");
             helper.assertTrue(use.ticksUsing >= 23 && use.ticksUsing <= 26, "the crossbow was charged " + use.ticksUsing + " ticks");
-            helper.assertValueEqual(use.arrowsWhileUsing, 0, "arrows before the end of the charge");
-            helper.assertValueEqual(use.arrowsAtEnd, 1, "arrows when the charge ended");
+            ParityChecks.equal(helper, 0, use.arrowsWhileUsing, "arrows before the end of the charge");
+            ParityChecks.equal(helper, 1, use.arrowsAtEnd, "arrows when the charge ended");
         });
     }
 
@@ -535,8 +535,8 @@ public class SampleClientParityTest {
         ears.close();
         helper.assertTrue(lines.stream().anyMatch(l -> CAPTAIN.matcher(l).matches()), "no captain line; said " + lines);
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(command(helper, WEST, "execute if entity @e[type=" + NAMESPACE
-                    + ":camp_archer,distance=..2,nbt={Variant:\"captain\"}]"), 1, "camp archers saved as the captain");
+            ParityChecks.equal(helper, 1, command(helper, WEST, "execute if entity @e[type=" + NAMESPACE
+                    + ":camp_archer,distance=..2,nbt={Variant:\"captain\"}]"), "camp archers saved as the captain");
             helper.assertTrue(Math.abs(archer.getBbHeight() - 2.0f) < 0.01f, "the captain stands " + archer.getBbHeight());
         });
     }
@@ -561,7 +561,7 @@ public class SampleClientParityTest {
     public void seaPortalHasNoVanillaTransition(GameTestHelper helper) {
         Block portal = block(helper, "sea_portal");
         helper.assertTrue(portal instanceof Portal, "the sea portal is not a vanilla Portal: " + portal.getClass());
-        helper.assertValueEqual(((Portal) portal).getLocalTransition(), Portal.Transition.NONE, "the sea portal's transition");
+        ParityChecks.equal(helper, Portal.Transition.NONE, ((Portal) portal).getLocalTransition(), "the sea portal's transition");
         helper.assertFalse(BuiltInRegistries.ITEM.containsKey(id("sea_portal")), "the sea portal has an item");
         helper.succeed();
     }
@@ -576,10 +576,10 @@ public class SampleClientParityTest {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         InteractionResult result = stack.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(result.consumesAction(), "use did not throw: " + result);
-        helper.assertValueEqual(player.getMainHandItem().getCount(), 3, "a throw takes one bomb from the hand");
+        ParityChecks.equal(helper, 3, player.getMainHandItem().getCount(), "a throw takes one bomb from the hand");
         List<ThrowableItemProjectile> thrown = helper.getLevel().getEntitiesOfClass(ThrowableItemProjectile.class,
                 new AABB(player.blockPosition()).inflate(8), e -> e.getItem().is(bomb));
-        helper.assertValueEqual(thrown.size(), 1, "thrown bombs");
+        ParityChecks.equal(helper, 1, thrown.size(), "thrown bombs");
         double speed = thrown.getFirst().getDeltaMovement().length();
         helper.assertTrue(Math.abs(speed - 1.5) < 0.25, "smoke bomb speed 1.5, got " + speed);
         helper.assertTrue(Math.abs(thrown.getFirst().getGravity() - 0.03) < 1e-6, "smoke bomb gravity " + thrown.getFirst().getGravity());

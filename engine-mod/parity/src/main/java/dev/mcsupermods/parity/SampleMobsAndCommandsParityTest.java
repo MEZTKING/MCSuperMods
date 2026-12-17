@@ -227,7 +227,7 @@ public class SampleMobsAndCommandsParityTest {
             block(helper, path);
             item(helper, path);
         }
-        helper.assertValueEqual(new ItemStack(item(helper, "pond_carp_bucket")).getMaxStackSize(), 1, "the fish bucket stacks to");
+        ParityChecks.equal(helper, 1, new ItemStack(item(helper, "pond_carp_bucket")).getMaxStackSize(), "the fish bucket stacks to");
         helper.assertFalse(BuiltInRegistries.ITEM.containsKey(id("ember_wisp_bucket")), "a mob without msm:bucketable has a bucket");
         for (String fluid : List.of("maple_syrup", "hot_tar")) {
             helper.assertTrue(BuiltInRegistries.FLUID.containsKey(id(fluid)), "fluid " + fluid);
@@ -240,16 +240,16 @@ public class SampleMobsAndCommandsParityTest {
                 "the syrup cauldron has no levels");
         helper.assertFalse(block(helper, "hot_tar_cauldron").defaultBlockState().hasProperty(LayeredCauldronBlock.LEVEL),
                 "the lava-like cauldron has levels");
-        helper.assertValueEqual(new ItemStack(item(helper, "maple_syrup_bottle")).getMaxStackSize(), 16, "the bottle stacks to");
+        ParityChecks.equal(helper, 16, new ItemStack(item(helper, "maple_syrup_bottle")).getMaxStackSize(), "the bottle stacks to");
         helper.assertFalse(BuiltInRegistries.ITEM.containsKey(id("hot_tar_bottle")), "hot tar has a bottle");
-        helper.assertValueEqual(block(helper, "hot_tar").defaultBlockState().getLightEmission(), 10, "hot tar light");
+        ParityChecks.equal(helper, 10, block(helper, "hot_tar").defaultBlockState().getLightEmission(), "hot tar light");
 
         helper.assertTrue(type(helper, "larch_boat").create(level, EntitySpawnReason.COMMAND) instanceof AbstractBoat boat
                 && !(boat instanceof ChestBoat), "larch_boat is not a plain boat");
         helper.assertTrue(type(helper, "larch_chest_boat").create(level, EntitySpawnReason.COMMAND) instanceof ChestBoat,
                 "larch_chest_boat is not a chest boat");
         for (String boatItem : List.of("larch_boat", "larch_chest_boat")) {
-            helper.assertValueEqual(new ItemStack(item(helper, boatItem)).getMaxStackSize(), 1, boatItem + " stacks to");
+            ParityChecks.equal(helper, 1, new ItemStack(item(helper, boatItem)).getMaxStackSize(), boatItem + " stacks to");
             helper.assertTrue(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id(boatItem))).isPresent(),
                     "no recipe " + boatItem);
         }
@@ -301,8 +301,8 @@ public class SampleMobsAndCommandsParityTest {
         helper.assertTrue(catcher.getMainHandItem().is(Items.BUCKET), "left in hand: " + catcher.getMainHandItem());
         List<Mob> back = helper.getLevel().getEntitiesOfClass(Mob.class, new AABB(helper.absolutePos(release)).inflate(1.5),
                 e -> e.getType() == fish.getType());
-        helper.assertValueEqual(back.size(), 1, "released fish");
-        helper.assertValueEqual(back.getFirst().getCustomName() == null ? null : back.getFirst().getCustomName().getString(), "Finn", "the name");
+        ParityChecks.equal(helper, 1, back.size(), "released fish");
+        ParityChecks.equal(helper, "Finn", back.getFirst().getCustomName() == null ? null : back.getFirst().getCustomName().getString(), "the name");
         helper.assertTrue(Math.abs(back.getFirst().getHealth() - 2.0f) < 1.0e-4, "the health: " + back.getFirst().getHealth());
         helper.assertTrue(ParityCalls.fromBucket(back.getFirst()) && back.getFirst().requiresCustomPersistence(),
                 "not marked as from a bucket");
@@ -412,7 +412,7 @@ public class SampleMobsAndCommandsParityTest {
         ServerPlayer owner = player(helper, new Vec3(0.5, 1, 0.5));
         Mob magpie = spawn(helper, "trinket_magpie", new BlockPos(1, 1, 1));
         helper.assertTrue(use(owner, magpie, new ItemStack(Items.EMERALD, 2)).consumesAction(), "the magpie did not take the emerald");
-        helper.assertValueEqual(owner.getMainHandItem().getCount(), 1, "emeralds left in the hand");
+        ParityChecks.equal(helper, 1, owner.getMainHandItem().getCount(), "emeralds left in the hand");
         owner.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         for (int i = 0; i < 2; i++) {
             helper.spawnItem(Items.EMERALD, new Vec3(6.5, 1, 6.5 - i));
@@ -422,8 +422,8 @@ public class SampleMobsAndCommandsParityTest {
         helper.succeedWhen(() -> {
             owner.setOnGround(true);
             int near = count(items(helper, home, 3, Items.EMERALD)) + owner.getInventory().countItem(Items.EMERALD);
-            helper.assertValueEqual(near, 2, "emeralds brought to the owner");
-            helper.assertValueEqual(count(items(helper, helper.absoluteVec(new Vec3(6.5, 1, 4.5)), 2, Items.DIRT)), 1, "the dirt was left");
+            ParityChecks.equal(helper, 2, near, "emeralds brought to the owner");
+            ParityChecks.equal(helper, 1, count(items(helper, helper.absoluteVec(new Vec3(6.5, 1, 4.5)), 2, Items.DIRT)), "the dirt was left");
             leave(helper, owner);
         });
     }
@@ -473,7 +473,7 @@ public class SampleMobsAndCommandsParityTest {
         helper.assertFalse(use(player, haggler, new ItemStack(Items.DIRT)).consumesAction() && player.getMainHandItem().isEmpty(),
                 "the haggler took dirt");
         helper.assertTrue(use(player, haggler, new ItemStack(Items.GOLD_INGOT, 2)).consumesAction(), "the haggler did not take gold");
-        helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "gold left in the hand");
+        ParityChecks.equal(helper, 1, player.getMainHandItem().getCount(), "gold left in the hand");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         Vec3 around = haggler.position();
         Vec3 ground = helper.absoluteVec(new Vec3(6.5, 1, 6.5));
@@ -487,7 +487,7 @@ public class SampleMobsAndCommandsParityTest {
                 helper.spawnItem(Items.GOLD_INGOT, new Vec3(6.5, 1, 6.5));
                 rolled[0] = true;
             }
-            helper.assertValueEqual(count(items(helper, ground, 1.5, Items.GOLD_INGOT)), 0, "the gold on the ground");
+            ParityChecks.equal(helper, 0, count(items(helper, ground, 1.5, Items.GOLD_INGOT)), "the gold on the ground");
             helper.assertTrue(count(items(helper, haggler.position(), 6, null)) > 0, "the gold from the ground was not bartered");
             leave(helper, player);
         });
@@ -503,7 +503,7 @@ public class SampleMobsAndCommandsParityTest {
         PlayerRideableJumping bar = (PlayerRideableJumping) runner;
         helper.assertTrue(bar.canJump(), "no jump bar before the dash");
         rider.connection.handlePlayerCommand(new ServerboundPlayerCommandPacket(rider, ServerboundPlayerCommandPacket.Action.START_RIDING_JUMP, 90));
-        helper.assertValueEqual(bar.getJumpCooldown(), 40, "the bar's cooldown after the dash");
+        ParityChecks.equal(helper, 40, bar.getJumpCooldown(), "the bar's cooldown after the dash");
         helper.assertFalse(bar.canJump(), "the bar shows during the cooldown");
         helper.runAfterDelay(41, () -> {
             helper.assertTrue(bar.canJump(), "no bar after the cooldown");
@@ -523,14 +523,14 @@ public class SampleMobsAndCommandsParityTest {
         for (BlockState state : mat.getStateDefinition().getPossibleStates()) {
             Optional<Holder<PoiType>> poi = PoiTypes.forState(state);
             boolean head = state.getValue(net.minecraft.world.level.block.BedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD;
-            helper.assertValueEqual(poi.isPresent() && poi.get().is(PoiTypes.HOME), head, "home point of interest of " + state);
+            ParityChecks.equal(helper, head, poi.isPresent() && poi.get().is(PoiTypes.HOME), "home point of interest of " + state);
         }
         floor(helper);
         helper.assertTrue(command(helper, "setblock " + coords(helper, new BlockPos(2, 1, 2)) + " " + NAMESPACE
                 + ":straw_mat[part=foot,facing=east]") > 0, "the foot was not placed");
         helper.assertTrue(command(helper, "setblock " + coords(helper, new BlockPos(3, 1, 2)) + " " + NAMESPACE
                 + ":straw_mat[part=head,facing=east]") > 0, "the head was not placed");
-        helper.assertValueEqual(helper.getLevel().getPoiManager().getType(helper.absolutePos(new BlockPos(3, 1, 2))), Optional.of(home),
+        ParityChecks.equal(helper, Optional.of(home), helper.getLevel().getPoiManager().getType(helper.absolutePos(new BlockPos(3, 1, 2))),
                 "the home recorded at the head");
         helper.succeed();
     }
@@ -539,9 +539,9 @@ public class SampleMobsAndCommandsParityTest {
     public void villagersOfSwampsAreFenVillagers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
-        helper.assertValueEqual(VillagerType.byBiome(biomes.getOrThrow(Biomes.SWAMP)).identifier(), id("fen"), "swamp villagers");
-        helper.assertValueEqual(VillagerType.byBiome(biomes.getOrThrow(Biomes.MANGROVE_SWAMP)).identifier(), id("fen"), "mangrove swamp villagers");
-        helper.assertValueEqual(VillagerType.byBiome(biomes.getOrThrow(Biomes.DESERT)).identifier(), VillagerType.DESERT.identifier(),
+        ParityChecks.equal(helper, id("fen"), VillagerType.byBiome(biomes.getOrThrow(Biomes.SWAMP)).identifier(), "swamp villagers");
+        ParityChecks.equal(helper, id("fen"), VillagerType.byBiome(biomes.getOrThrow(Biomes.MANGROVE_SWAMP)).identifier(), "mangrove swamp villagers");
+        ParityChecks.equal(helper, VillagerType.DESERT.identifier(), VillagerType.byBiome(biomes.getOrThrow(Biomes.DESERT)).identifier(),
                 "desert villagers are vanilla's");
         Villager villager = helper.spawnWithNoFreeWill(ParityEntityTypes.VILLAGER, new BlockPos(1, 2, 1));
         var fen = BuiltInRegistries.VILLAGER_TYPE.wrapAsHolder(BuiltInRegistries.VILLAGER_TYPE.getValue(id("fen")));
@@ -602,7 +602,7 @@ public class SampleMobsAndCommandsParityTest {
         InteractionResult r = useOn(helper, p, at, new ItemStack(item));
         String after = name(helper.getBlockState(at));
         String what = before + " + " + BuiltInRegistries.ITEM.getKey(item) + " -> " + r + " => " + after + ", hand " + p.getMainHandItem();
-        helper.assertValueEqual(after, block, what);
+        ParityChecks.equal(helper, block, after, what);
         helper.assertTrue(p.getMainHandItem().is(hand), what + " (hand should be " + BuiltInRegistries.ITEM.getKey(hand) + ")");
     }
 
@@ -625,7 +625,7 @@ public class SampleMobsAndCommandsParityTest {
         step(helper, p, c, Items.BUCKET, "minecraft:cauldron", item(helper, "maple_syrup_bucket"));
         // The lava-like one is full only, as vanilla's lava cauldron.
         step(helper, p, c, item(helper, "hot_tar_bucket"), tar, Items.BUCKET);
-        helper.assertValueEqual(helper.getBlockState(c).getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(c), Direction.NORTH), 3,
+        ParityChecks.equal(helper, 3, helper.getBlockState(c).getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(c), Direction.NORTH),
                 "the full cauldron's comparator signal");
         step(helper, p, c, Items.GLASS_BOTTLE, tar, Items.GLASS_BOTTLE);
         step(helper, p, c, Items.BUCKET, "minecraft:cauldron", item(helper, "hot_tar_bucket"));
@@ -663,7 +663,7 @@ public class SampleMobsAndCommandsParityTest {
         }
         helper.runAfterDelay(56, () -> {
             helper.assertTrue(p.getMainHandItem().is(Items.GLASS_BOTTLE), "hand after drinking " + p.getMainHandItem());
-            helper.assertValueEqual(p.getFoodData().getFoodLevel(), 12, "food after the bottle");
+            ParityChecks.equal(helper, 12, p.getFoodData().getFoodLevel(), "food after the bottle");
             helper.assertTrue(p.hasEffect(MobEffects.SPEED), "no speed from the bottle");
             leave(helper, p);
             helper.succeed();
@@ -694,8 +694,8 @@ public class SampleMobsAndCommandsParityTest {
         AABB area = new AABB(helper.absolutePos(BlockPos.ZERO)).expandTowards(8, 8, 8);
         List<AbstractBoat> boats = helper.getLevel().getEntitiesOfClass(AbstractBoat.class, area,
                 b -> BuiltInRegistries.ENTITY_TYPE.getKey(b.getType()).getNamespace().equals(NAMESPACE));
-        helper.assertValueEqual(boats.size(), 2, "boats placed");
-        helper.assertValueEqual(boats.stream().filter(b -> b instanceof ChestBoat).count(), 1L, "chest boats placed");
+        ParityChecks.equal(helper, 2, boats.size(), "boats placed");
+        ParityChecks.equal(helper, 1L, boats.stream().filter(b -> b instanceof ChestBoat).count(), "chest boats placed");
         helper.runAfterDelay(40, () -> {
             double top = helper.absoluteVec(new Vec3(0, 2, 0)).y;
             for (AbstractBoat b : boats) {
@@ -714,15 +714,15 @@ public class SampleMobsAndCommandsParityTest {
         String calm = id("calm_nights").toString();
         String bonus = id("merchant_bonus").toString();
         try {
-            helper.assertValueEqual(gameRule(helper, calm), 0, "calm_nights by default");
-            helper.assertValueEqual(gameRule(helper, bonus), 2, "merchant_bonus by default");
+            ParityChecks.equal(helper, 0, gameRule(helper, calm), "calm_nights by default");
+            ParityChecks.equal(helper, 2, gameRule(helper, bonus), "merchant_bonus by default");
             helper.assertTrue(command(helper, "gamerule " + calm + " true") > 0, "calm_nights was not set");
-            helper.assertValueEqual(gameRule(helper, calm), 1, "calm_nights after setting it");
+            ParityChecks.equal(helper, 1, gameRule(helper, calm), "calm_nights after setting it");
             helper.assertTrue(command(helper, "gamerule " + bonus + " 5") > 0, "merchant_bonus 5 was refused");
-            helper.assertValueEqual(command(helper, "gamerule " + bonus + " 6"), 0, "merchant_bonus 6 (above its max) was accepted");
-            helper.assertValueEqual(command(helper, "gamerule " + bonus + " -1"), 0, "merchant_bonus -1 (below its min) was accepted");
-            helper.assertValueEqual(gameRule(helper, bonus), 5, "merchant_bonus after the refusals");
-            helper.assertValueEqual(command(helper, "gamerule calm_nights true"), 0, "the rule was found without its namespace");
+            ParityChecks.equal(helper, 0, command(helper, "gamerule " + bonus + " 6"), "merchant_bonus 6 (above its max) was accepted");
+            ParityChecks.equal(helper, 0, command(helper, "gamerule " + bonus + " -1"), "merchant_bonus -1 (below its min) was accepted");
+            ParityChecks.equal(helper, 5, gameRule(helper, bonus), "merchant_bonus after the refusals");
+            ParityChecks.equal(helper, 0, command(helper, "gamerule calm_nights true"), "the rule was found without its namespace");
         } finally {
             command(helper, "gamerule " + calm + " false");
             command(helper, "gamerule " + bonus + " 2");
@@ -737,18 +737,18 @@ public class SampleMobsAndCommandsParityTest {
             ServerPlayer p = ears.player;
             helper.assertTrue(command(helper, "scoreboard objectives add b541carp minecraft.custom:" + NAMESPACE + ".carp_caught") > 0,
                     "the criterion of carp_caught was refused");
-            helper.assertValueEqual(command(helper, "scoreboard objectives add b541none minecraft.custom:" + NAMESPACE + ".no_such_stat"), 0,
+            ParityChecks.equal(helper, 0, command(helper, "scoreboard objectives add b541none minecraft.custom:" + NAMESPACE + ".no_such_stat"),
                     "an unknown statistic's criterion was accepted");
             Identifier carp = BuiltInRegistries.CUSTOM_STAT.getValue(id("carp_caught"));
             Identifier hopped = BuiltInRegistries.CUSTOM_STAT.getValue(id("distance_hopped"));
             p.awardStat(carp, 2);
             p.awardStat(carp);
             p.awardStat(hopped, 250);
-            helper.assertValueEqual(p.getStats().getValue(Stats.CUSTOM.get(carp)), 3, "carp_caught");
+            ParityChecks.equal(helper, 3, p.getStats().getValue(Stats.CUSTOM.get(carp)), "carp_caught");
             var objective = server.getScoreboard().getObjective("b541carp");
-            helper.assertValueEqual(server.getScoreboard().getPlayerScoreInfo(p, objective).value(), 3, "the score");
-            helper.assertValueEqual(Stats.CUSTOM.get(hopped).format(250), "2.50 m", "distance_hopped is a distance");
-            helper.assertValueEqual(Stats.CUSTOM.get(carp).format(3), "3", "carp_caught is a count");
+            ParityChecks.equal(helper, 3, server.getScoreboard().getPlayerScoreInfo(p, objective).value(), "the score");
+            ParityChecks.equal(helper, "2.50 m", Stats.CUSTOM.get(hopped).format(250), "distance_hopped is a distance");
+            ParityChecks.equal(helper, "3", Stats.CUSTOM.get(carp).format(3), "carp_caught is a count");
             server.getScoreboard().removeObjective(objective);
         }
         helper.succeed();
@@ -775,20 +775,20 @@ public class SampleMobsAndCommandsParityTest {
             String uuid = UUID.nameUUIDFromBytes("b541".getBytes()).toString();
             String args = " minecraft:the_nether 2d ff8800 90 0 " + uuid + " #minecraft:planks minecraft:stone";
             ears.packets();
-            helper.assertValueEqual(command(plain, "signal" + args), 0, "a player without permission ran /signal");
+            ParityChecks.equal(helper, 0, command(plain, "signal" + args), "a player without permission ran /signal");
             int ran = command(op, "signal" + args + " meet me there");
             helper.assertTrue(ran > 0, "/signal with every argument failed");
-            helper.assertValueEqual(dialogs(ears.packets()), List.of(id("welcome").toString()), "dialogs sent to the player");
-            helper.assertValueEqual(p.getInventory().countItem(Items.COMPASS), 1, "compasses given");
+            ParityChecks.equal(helper, List.of(id("welcome").toString()), dialogs(ears.packets()), "dialogs sent to the player");
+            ParityChecks.equal(helper, 1, p.getInventory().countItem(Items.COMPASS), "compasses given");
             helper.assertTrue(command(op, "signal" + args) > 0, "/signal without its optional note failed");
             // An unknown dimension parses and is refused when the command runs, as vanilla's execute in does.
             for (String bad : List.of(" msm_sample_mobs:no_such_place 2d ff8800 90 0 " + uuid + " #minecraft:planks minecraft:stone",
                     " minecraft:the_nether 2q ff8800 90 0 " + uuid + " #minecraft:planks minecraft:stone",
                     " minecraft:the_nether 2d orange 90 0 " + uuid + " #minecraft:planks minecraft:stone",
                     " minecraft:the_nether 2d ff8800 90 0 not-a-uuid #minecraft:planks minecraft:stone")) {
-                helper.assertValueEqual(command(op, "signal" + bad), 0, "/signal" + bad + " was accepted");
+                ParityChecks.equal(helper, 0, command(op, "signal" + bad), "/signal" + bad + " was accepted");
             }
-            helper.assertValueEqual(dialogs(ears.packets()), List.of(id("welcome").toString()), "dialogs after the second run");
+            ParityChecks.equal(helper, List.of(id("welcome").toString()), dialogs(ears.packets()), "dialogs after the second run");
         }
         helper.succeed();
     }
@@ -821,16 +821,16 @@ public class SampleMobsAndCommandsParityTest {
         Mob merchant = helper.spawnWithNoFreeWill(SampleMobsAndCommandsParityTest.<Mob>type(helper, "kind_merchant"), MERCHANT_AT);
         try (ParityEars ann = SampleVillagersParityTest.player(helper, MERCHANT_AT.east(2), "msm-mc-ann");
                 ParityEars bob = SampleVillagersParityTest.player(helper, MERCHANT_AT.west(2), "msm-mc-bob")) {
-            helper.assertValueEqual(costs(helper, ann.player, merchant), List.of(10, 20), "prices before the hit");
+            ParityChecks.equal(helper, List.of(10, 20), costs(helper, ann.player, merchant), "prices before the hit");
             ann.player.attack(merchant);
             helper.assertTrue(merchant.isAlive(), "the merchant died of one hit");
-            helper.assertValueEqual(costs(helper, ann.player, merchant), List.of(12, 25), "prices for the player who hit");
-            helper.assertValueEqual(costs(helper, bob.player, merchant), List.of(10, 20), "prices for another player");
+            ParityChecks.equal(helper, List.of(12, 25), costs(helper, ann.player, merchant), "prices for the player who hit");
+            ParityChecks.equal(helper, List.of(10, 20), costs(helper, bob.player, merchant), "prices for another player");
             SampleVillagersParityTest.use(ann.player, merchant, new ItemStack(Items.POPPY, 2), false);
             helper.assertFalse(ann.player.containerMenu instanceof MerchantMenu, "the gift opened the menu");
-            helper.assertValueEqual(ann.player.getMainHandItem().getCount(), 1, "poppies left after the gift");
+            ParityChecks.equal(helper, 1, ann.player.getMainHandItem().getCount(), "poppies left after the gift");
             ann.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            helper.assertValueEqual(costs(helper, ann.player, merchant), List.of(10, 20), "prices after the gift");
+            ParityChecks.equal(helper, List.of(10, 20), costs(helper, ann.player, merchant), "prices after the gift");
         }
         helper.succeed();
     }
@@ -851,7 +851,7 @@ public class SampleMobsAndCommandsParityTest {
             helper.assertFalse(SampleVillagersParityTest.saved(helper, blocked).getBooleanOr("Perched", false),
                     "the owl sat on a shoulder a parrot has");
             if (SampleVillagersParityTest.saved(helper, owl).getBooleanOr("Perched", false)) {
-                helper.assertValueEqual(SampleVillagersParityTest.saved(helper, owl).getStringOr("PerchSide", ""), "right", "the owl's side");
+                ParityChecks.equal(helper, "right", SampleVillagersParityTest.saved(helper, owl).getStringOr("PerchSide", ""), "the owl's side");
                 helper.assertTrue(owl.position().distanceTo(ears.player.position()) < 1.6, "the owl is not at the owner: " + owl.position());
                 other.player.setShoulderParrotRight(Optional.empty());
                 ears.close();
@@ -870,8 +870,8 @@ public class SampleMobsAndCommandsParityTest {
         helper.assertTrue(tab != null, "mobs_tab is not registered");
         tab.buildContents(new CreativeModeTab.ItemDisplayParameters(server.getWorldData().enabledFeatures(), true, server.registryAccess()));
         List<String> shown = tab.getDisplayItems().stream().map(ItemStack::getItem).map(i -> BuiltInRegistries.ITEM.getKey(i).toString()).toList();
-        helper.assertValueEqual(shown, List.of(id("pond_carp_bucket").toString(), id("maple_syrup_bottle").toString(),
-                id("larch_chest_boat").toString(), id("larch_boat").toString(), "minecraft:water_bucket", id("straw_mat").toString()),
+        ParityChecks.equal(helper, List.of(id("pond_carp_bucket").toString(), id("maple_syrup_bottle").toString(),
+                id("larch_chest_boat").toString(), id("larch_boat").toString(), "minecraft:water_bucket", id("straw_mat").toString()), shown,
                 "mobs_tab's items");
         helper.succeed();
     }

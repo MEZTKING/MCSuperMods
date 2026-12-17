@@ -44,7 +44,7 @@ public class SamplePlantsAndStorageRulesParityTest {
         tool(helper, player, Blocks.MUD, new ItemStack(Items.IRON_SHOVEL), Blocks.PACKED_MUD);
         SamplePlantsAndStorageParityTest.takeItems(helper, AT, Items.MOSS_CARPET);
         tool(helper, player, Blocks.MOSS_BLOCK, new ItemStack(Items.IRON_HOE), Blocks.DIRT);
-        helper.assertValueEqual(SamplePlantsAndStorageParityTest.takeItems(helper, AT, Items.MOSS_CARPET), 1, "moss carpets dropped");
+        ParityChecks.equal(helper, 1, SamplePlantsAndStorageParityTest.takeItems(helper, AT, Items.MOSS_CARPET), "moss carpets dropped");
         // Vanilla's own pairs are untouched.
         tool(helper, player, Blocks.DIRT, new ItemStack(Items.IRON_HOE), Blocks.FARMLAND);
         tool(helper, player, Blocks.OAK_LOG, new ItemStack(Items.IRON_AXE), Blocks.STRIPPED_OAK_LOG);
@@ -68,7 +68,7 @@ public class SamplePlantsAndStorageRulesParityTest {
                 helper.getBlockState(fire).tick(level, helper.absolutePos(fire), random);
             }
             boolean burnt = !helper.getBlockState(below).is(target);
-            helper.assertValueEqual(burnt, target == Blocks.BROWN_MUSHROOM_BLOCK, BuiltInRegistries.BLOCK.getKey(target) + " burnt after " + k
+            ParityChecks.equal(helper, target == Blocks.BROWN_MUSHROOM_BLOCK, burnt, BuiltInRegistries.BLOCK.getKey(target) + " burnt after " + k
                     + " fire ticks");
             helper.setBlock(fire, Blocks.AIR);
         }

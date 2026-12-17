@@ -267,15 +267,15 @@ public class SampleModBlockTypesParityTest {
         ServerPlayer player = player(helper, GameType.SURVIVAL);
         helper.assertTrue(useOnTop(helper, player, new ItemStack(slab), AT).consumesAction(), "placing a slab on a slab failed");
         assertIfBlock(helper, AT, NAMESPACE + ":maple_slab[type=double]");
-        helper.assertValueEqual(countDrops(drops(helper, helper.getBlockState(AT), new ItemStack(Items.IRON_AXE)), slab), 2,
+        ParityChecks.equal(helper, 2, countDrops(drops(helper, helper.getBlockState(AT), new ItemStack(Items.IRON_AXE)), slab),
                 "double maple slab drops");
-        helper.assertValueEqual(countDrops(drops(helper, block(helper, "maple_slab").defaultBlockState(), ItemStack.EMPTY), slab), 1,
+        ParityChecks.equal(helper, 1, countDrops(drops(helper, block(helper, "maple_slab").defaultBlockState(), ItemStack.EMPTY), slab),
                 "bottom maple slab drops");
 
         Item stoneSlab = item(helper, "ruby_bricks_slab");
         setblock(helper, AT, NAMESPACE + ":ruby_bricks_slab[type=double]");
         BlockState state = helper.getBlockState(AT);
-        helper.assertValueEqual(countDrops(drops(helper, state, new ItemStack(Items.STONE_PICKAXE)), stoneSlab), 2,
+        ParityChecks.equal(helper, 2, countDrops(drops(helper, state, new ItemStack(Items.STONE_PICKAXE)), stoneSlab),
                 "double ruby bricks slab drops");
         helper.assertTrue(state.requiresCorrectToolForDrops(), "ruby_bricks_slab drops by hand");
         helper.assertTrue(new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(state), "a stone pickaxe cannot mine ruby_bricks_slab");
@@ -304,7 +304,7 @@ public class SampleModBlockTypesParityTest {
         helper.runAfterDelay(3, () -> {
             helper.assertBlockPresent(Blocks.AIR, AT);
             helper.assertBlockPresent(Blocks.AIR, AT.above());
-            helper.assertValueEqual(itemEntities(helper, door), 1, "doors dropped");
+            ParityChecks.equal(helper, 1, itemEntities(helper, door), "doors dropped");
             helper.succeed();
         });
     }
@@ -383,7 +383,7 @@ public class SampleModBlockTypesParityTest {
         helper.runAfterDelay(1, () -> {
             assertIfBlock(helper, AT, NAMESPACE + ":stripped_maple_log[axis=x]");
             assertIfBlock(helper, wood, NAMESPACE + ":stripped_maple_wood[axis=z]");
-            helper.assertValueEqual(axe.getDamageValue(), 2, "axe damage after two strips");
+            ParityChecks.equal(helper, 2, axe.getDamageValue(), "axe damage after two strips");
             helper.succeed();
         });
     }
@@ -422,14 +422,14 @@ public class SampleModBlockTypesParityTest {
         BlockState ripe = helper.getBlockState(AT);
         for (int i = 0; i < 8; i++) {
             List<ItemStack> drops = drops(helper, ripe, ItemStack.EMPTY);
-            helper.assertValueEqual(countDrops(drops, produce), 1, "produce at age 7");
+            ParityChecks.equal(helper, 1, countDrops(drops, produce), "produce at age 7");
             int n = countDrops(drops, seeds);
             helper.assertTrue(n >= 1 && n <= 4, "seeds at age 7: " + n);
         }
         setblock(helper, AT, NAMESPACE + ":ruby_berries_crop[age=6]");
         List<ItemStack> young = drops(helper, helper.getBlockState(AT), ItemStack.EMPTY);
-        helper.assertValueEqual(countDrops(young, produce), 0, "produce at age 6");
-        helper.assertValueEqual(countDrops(young, seeds), 1, "seeds at age 6");
+        ParityChecks.equal(helper, 0, countDrops(young, produce), "produce at age 6");
+        ParityChecks.equal(helper, 1, countDrops(young, seeds), "seeds at age 6");
         helper.succeed();
     }
 
@@ -483,7 +483,7 @@ public class SampleModBlockTypesParityTest {
         setblock(helper, AT, NAMESPACE + ":maple_leaves[persistent=true,distance=1]");
         setblock(helper, kept.west(), NAMESPACE + ":maple_log");
         setblock(helper, kept, NAMESPACE + ":maple_leaves[persistent=false,distance=1]");
-        helper.assertValueEqual(countDrops(drops(helper, leaves.defaultBlockState(), new ItemStack(Items.SHEARS)), leaves.asItem()), 1,
+        ParityChecks.equal(helper, 1, countDrops(drops(helper, leaves.defaultBlockState(), new ItemStack(Items.SHEARS)), leaves.asItem()),
                 "maple_leaves sheared");
         helper.runAfterDelay(3, () -> {
             assertIfBlock(helper, AT, NAMESPACE + ":maple_leaves[distance=7]");

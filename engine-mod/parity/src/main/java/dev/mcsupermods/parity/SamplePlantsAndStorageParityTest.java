@@ -268,11 +268,11 @@ public class SamplePlantsAndStorageParityTest {
      */
     @GameTest
     public void blocksCompanionsItemsAndTagsAreRegistered(GameTestHelper helper) {
-        helper.assertValueEqual(BLOCKS.size(), 40, "blocks listed");
+        ParityChecks.equal(helper, 40, BLOCKS.size(), "blocks listed");
         for (String path : BLOCKS) {
             block(helper, path);
             boolean noItem = path.equals("glow_vine") || path.equals("clay_planter_grass");
-            helper.assertValueEqual(BuiltInRegistries.ITEM.containsKey(id(path)), !noItem, "item of " + path);
+            ParityChecks.equal(helper, !noItem, BuiltInRegistries.ITEM.containsKey(id(path)), "item of " + path);
         }
         for (String path : COMPANIONS) {
             block(helper, path);
@@ -305,7 +305,7 @@ public class SamplePlantsAndStorageParityTest {
         for (int i = 0; i < 2; i++) {
             helper.assertTrue(use(helper, player, new ItemStack(Items.BONE_MEAL), base, Direction.UP).consumesAction(), "bone meal " + i);
         }
-        helper.assertValueEqual(column(helper, base, Direction.UP, ribbon, strand), 3, "after two bone meal");
+        ParityChecks.equal(helper, 3, column(helper, base, Direction.UP, ribbon, strand), "after two bone meal");
         helper.assertTrue(helper.getBlockState(base).is(strand) && helper.getBlockState(base.above(2)).is(ribbon), "strand and tip: "
                 + helper.getBlockState(base) + " / " + helper.getBlockState(base.above(2)));
         helper.assertFalse(use(helper, player, new ItemStack(item(helper, "sea_ribbon")), new BlockPos(5, 0, 5), Direction.UP)
@@ -320,15 +320,15 @@ public class SamplePlantsAndStorageParityTest {
         BlockPos at = ceiling.below();
         helper.setBlock(ceiling, Blocks.STONE);
         helper.setBlock(at, block(helper, "glow_vine"));
-        helper.assertValueEqual(helper.getBlockState(at).getLightEmission(), 0, "light without berries");
+        ParityChecks.equal(helper, 0, helper.getBlockState(at).getLightEmission(), "light without berries");
         ServerPlayer player = player(helper, GameType.SURVIVAL);
         helper.assertTrue(use(helper, player, new ItemStack(Items.BONE_MEAL), at, Direction.DOWN).consumesAction(), "bone meal");
         assertIfBlock(helper, at, id("glow_vine") + "[berries=true]");
         helper.assertTrue(helper.getBlockState(at.below()).isAir(), "bone meal grew the vine");
-        helper.assertValueEqual(helper.getBlockState(at).getLightEmission(), 14, "light with berries");
+        ParityChecks.equal(helper, 14, helper.getBlockState(at).getLightEmission(), "light with berries");
         takeItems(helper, at, item(helper, "glow_vine_berries"));
         helper.assertTrue(use(helper, player, ItemStack.EMPTY, at, Direction.DOWN).consumesAction(), "picking");
-        helper.assertValueEqual(takeItems(helper, at, item(helper, "glow_vine_berries")), 1, "berries picked");
+        ParityChecks.equal(helper, 1, takeItems(helper, at, item(helper, "glow_vine_berries")), "berries picked");
         assertIfBlock(helper, at, id("glow_vine") + "[berries=false]");
         // Its tip grows down by random ticks, its own strand above it.
         RandomSource random = RandomSource.create(7);
@@ -364,7 +364,7 @@ public class SamplePlantsAndStorageParityTest {
         BlockPos base = new BlockPos(2, 1, 2);
         helper.assertTrue(reed.defaultBlockState().canSurvive(level, helper.absolutePos(base)), "reed on sand beside water");
         helper.setBlock(base, reed);
-        helper.assertValueEqual(growUp(helper, base, 400, RandomSource.create(3), reed), 3, "reed height");
+        ParityChecks.equal(helper, 3, growUp(helper, base, 400, RandomSource.create(3), reed), "reed height");
         helper.setBlock(new BlockPos(5, 0, 5), Blocks.SAND);
         helper.assertFalse(reed.defaultBlockState().canSurvive(level, helper.absolutePos(new BlockPos(5, 1, 5))), "reed on dry sand");
         helper.succeed();
@@ -379,7 +379,7 @@ public class SamplePlantsAndStorageParityTest {
         helper.setBlock(new BlockPos(1, 0, 1), Blocks.SAND);
         BlockPos base = new BlockPos(1, 1, 1);
         helper.setBlock(base, cactus);
-        helper.assertValueEqual(growUp(helper, base, 600, RandomSource.create(9), cactus), 4, "cactus height");
+        ParityChecks.equal(helper, 4, growUp(helper, base, 600, RandomSource.create(9), cactus), "cactus height");
         helper.setBlock(new BlockPos(5, 0, 5), Blocks.SAND);
         helper.setBlock(new BlockPos(5, 1, 6), Blocks.STONE);
         helper.assertFalse(cactus.defaultBlockState().canSurvive(level, helper.absolutePos(new BlockPos(5, 1, 5))), "cactus beside stone");
@@ -395,8 +395,8 @@ public class SamplePlantsAndStorageParityTest {
             hurt[i] = before - pig.getHealth();
             pig.discard();
         }
-        helper.assertValueEqual(hurt[0], 2.0f, "spine cactus damage");
-        helper.assertValueEqual(hurt[1], 1.0f, "vanilla cactus damage");
+        ParityChecks.equal(helper, 2.0f, hurt[0], "spine cactus damage");
+        ParityChecks.equal(helper, 1.0f, hurt[1], "vanilla cactus damage");
         helper.succeed();
     }
 
@@ -422,7 +422,7 @@ public class SamplePlantsAndStorageParityTest {
         floor(helper);
         BlockPos at = new BlockPos(3, 1, 3);
         setblock(helper, at, id("glow_moss") + "[down=true]");
-        helper.assertValueEqual(helper.getBlockState(at).getLightEmission(), 7, "light");
+        ParityChecks.equal(helper, 7, helper.getBlockState(at).getLightEmission(), "light");
         Block moss = block(helper, "glow_moss");
         helper.assertTrue(boneMeal(helper, at), "bone meal");
         int found = 0;
@@ -474,7 +474,7 @@ public class SamplePlantsAndStorageParityTest {
         ServerPlayer player = player(helper, GameType.SURVIVAL);
         helper.assertTrue(use(helper, player, new ItemStack(Items.DANDELION, 2), at, Direction.UP).consumesAction(), "potting");
         helper.assertTrue(helper.getBlockState(at).is(block(helper, "clay_planter_dandelion")), "potted " + helper.getBlockState(at));
-        helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "dandelions left");
+        ParityChecks.equal(helper, 1, player.getMainHandItem().getCount(), "dandelions left");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         use(helper, player, ItemStack.EMPTY, at, Direction.UP);
         helper.assertTrue(helper.getBlockState(at).is(block(helper, "clay_planter")), "after taking it out " + helper.getBlockState(at));
@@ -485,8 +485,8 @@ public class SamplePlantsAndStorageParityTest {
         helper.setBlock(potted, block(helper, "clay_planter_poppy"));
         List<ItemStack> drops = Block.getDrops(helper.getBlockState(potted), helper.getLevel(), helper.absolutePos(potted), null, null,
                 ItemStack.EMPTY);
-        helper.assertValueEqual(drops.stream().filter(s -> s.is(Items.POPPY)).mapToInt(ItemStack::getCount).sum(), 1, "poppy dropped");
-        helper.assertValueEqual(drops.stream().filter(s -> s.is(item(helper, "clay_planter"))).mapToInt(ItemStack::getCount).sum(), 1,
+        ParityChecks.equal(helper, 1, drops.stream().filter(s -> s.is(Items.POPPY)).mapToInt(ItemStack::getCount).sum(), "poppy dropped");
+        ParityChecks.equal(helper, 1, drops.stream().filter(s -> s.is(item(helper, "clay_planter"))).mapToInt(ItemStack::getCount).sum(),
                 "planter dropped");
         // Vanilla's own pot is untouched.
         BlockPos vanilla = new BlockPos(1, 1, 1);
@@ -589,20 +589,20 @@ public class SamplePlantsAndStorageParityTest {
         use(helper, player, ItemStack.EMPTY, a, Direction.UP);
         helper.assertTrue(player.containerMenu instanceof ChestMenu, "no chest menu: " + player.containerMenu);
         ChestMenu menu = (ChestMenu) player.containerMenu;
-        helper.assertValueEqual(menu.getRowCount(), 6, "rows");
+        ParityChecks.equal(helper, 6, menu.getRowCount(), "rows");
         menu.getContainer().setItem(1, new ItemStack(Items.GOLD_INGOT, 2));
         menu.getContainer().setItem(40, new ItemStack(Items.EMERALD, 5));
         player.closeContainer();
-        helper.assertValueEqual(container(helper, a).getContainerSize(), 27, "half size");
+        ParityChecks.equal(helper, 27, container(helper, a).getContainerSize(), "half size");
         int gold = count(container(helper, a), Items.GOLD_INGOT) + count(container(helper, b), Items.GOLD_INGOT);
         int emeralds = count(container(helper, a), Items.EMERALD) + count(container(helper, b), Items.EMERALD);
-        helper.assertValueEqual(gold * 10 + emeralds, 25, "items in the halves");
+        ParityChecks.equal(helper, 25, gold * 10 + emeralds, "items in the halves");
         BlockPos withEmeralds = count(container(helper, a), Items.EMERALD) > 0 ? a : b;
         BlockPos withGold = withEmeralds == a ? b : a;
-        helper.assertValueEqual(count(container(helper, withGold), Items.GOLD_INGOT), 2, "both stacks in one half");
+        ParityChecks.equal(helper, 2, count(container(helper, withGold), Items.GOLD_INGOT), "both stacks in one half");
         helper.getLevel().destroyBlock(helper.absolutePos(withEmeralds), true);
-        helper.assertValueEqual(takeItems(helper, withEmeralds, Items.EMERALD), 5, "emeralds dropped by the broken half");
-        helper.assertValueEqual(takeItems(helper, withEmeralds, Items.GOLD_INGOT), 0, "gold of the other half dropped");
+        ParityChecks.equal(helper, 5, takeItems(helper, withEmeralds, Items.EMERALD), "emeralds dropped by the broken half");
+        ParityChecks.equal(helper, 0, takeItems(helper, withEmeralds, Items.GOLD_INGOT), "gold of the other half dropped");
         assertIfBlock(helper, withGold, id("twin_crate") + "[type=single]");
         helper.succeed();
     }
@@ -623,8 +623,8 @@ public class SamplePlantsAndStorageParityTest {
             helper.getBlockState(a).randomTick(helper.getLevel(), helper.absolutePos(a), random);
         }
         helper.assertTrue(joined(helper, a, "exposed_bronze_chest"), "after ageing: " + helper.getBlockState(a) + " / " + helper.getBlockState(b));
-        helper.assertValueEqual(count(container(helper, a), Items.DIAMOND) + count(container(helper, b), Items.DIAMOND), 3, "diamonds kept");
-        helper.assertValueEqual(count(container(helper, a), Items.EMERALD) + count(container(helper, b), Items.EMERALD), 4, "emeralds kept");
+        ParityChecks.equal(helper, 3, count(container(helper, a), Items.DIAMOND) + count(container(helper, b), Items.DIAMOND), "diamonds kept");
+        ParityChecks.equal(helper, 4, count(container(helper, a), Items.EMERALD) + count(container(helper, b), Items.EMERALD), "emeralds kept");
         helper.succeed();
     }
 
@@ -636,10 +636,10 @@ public class SamplePlantsAndStorageParityTest {
         helper.setBlock(at, block(helper, "private_crate"));
         try (ParityEars ann = new ParityEars(helper, new BlockPos(3, 1, 5), GameType.SURVIVAL, "msm-sps-ann");
                 ParityEars ben = new ParityEars(helper, new BlockPos(4, 1, 5), GameType.SURVIVAL, "msm-sps-ben")) {
-            helper.assertValueEqual(openAndPut(helper, ann.player, at, new ItemStack(Items.DIAMOND, 4), 0), List.of(), "Ann first");
-            helper.assertValueEqual(openAndPut(helper, ben.player, at, new ItemStack(Items.EMERALD, 2), 3), List.of(), "Ben first");
-            helper.assertValueEqual(openAndPut(helper, ann.player, at, null, 0), List.of("0=4 diamond"), "Ann again");
-            helper.assertValueEqual(openAndPut(helper, ben.player, at, null, 0), List.of("3=2 emerald"), "Ben again");
+            ParityChecks.equal(helper, List.of(), openAndPut(helper, ann.player, at, new ItemStack(Items.DIAMOND, 4), 0), "Ann first");
+            ParityChecks.equal(helper, List.of(), openAndPut(helper, ben.player, at, new ItemStack(Items.EMERALD, 2), 3), "Ben first");
+            ParityChecks.equal(helper, List.of("0=4 diamond"), openAndPut(helper, ann.player, at, null, 0), "Ann again");
+            ParityChecks.equal(helper, List.of("3=2 emerald"), openAndPut(helper, ben.player, at, null, 0), "Ben again");
             Container own = container(helper, at);
             helper.assertTrue(own == null || own.isEmpty(), "the block itself holds items");
         }
@@ -699,7 +699,7 @@ public class SamplePlantsAndStorageParityTest {
             helper.assertTrue(use(helper, actor.player, new ItemStack(item(helper, "chime_stone")), new BlockPos(3, 0, 3), Direction.UP)
                     .consumesAction(), "placing");
             List<Identifier> heard = sounds(ears.packets());
-            helper.assertValueEqual(heard, List.of(Identifier.withDefaultNamespace("block.amethyst_block.place")), "placed sounds");
+            ParityChecks.equal(helper, List.of(Identifier.withDefaultNamespace("block.amethyst_block.place")), heard, "placed sounds");
         }
         helper.succeed();
     }
@@ -719,10 +719,10 @@ public class SamplePlantsAndStorageParityTest {
             ears.packets();
             use(helper, actor.player, ItemStack.EMPTY, at, Direction.SOUTH);
             assertIfBlock(helper, at, id("creaky_door") + "[open=true]");
-            helper.assertValueEqual(sounds(ears.packets()), List.of(Identifier.withDefaultNamespace("block.iron_door.open")), "open sound");
+            ParityChecks.equal(helper, List.of(Identifier.withDefaultNamespace("block.iron_door.open")), sounds(ears.packets()), "open sound");
             use(helper, actor.player, ItemStack.EMPTY, at, Direction.SOUTH);
             assertIfBlock(helper, at, id("creaky_door") + "[open=false]");
-            helper.assertValueEqual(sounds(ears.packets()), List.of(Identifier.withDefaultNamespace("block.chest.close")), "close sound");
+            ParityChecks.equal(helper, List.of(Identifier.withDefaultNamespace("block.chest.close")), sounds(ears.packets()), "close sound");
         }
         helper.succeed();
     }
@@ -742,7 +742,7 @@ public class SamplePlantsAndStorageParityTest {
         takeItems(helper, at, Items.STICK);
         use(helper, player, new ItemStack(Items.IRON_HOE), at, Direction.UP);
         helper.assertTrue(helper.getBlockState(at).is(block(helper, "loam_farmland")), "hoe: " + helper.getBlockState(at));
-        helper.assertValueEqual(takeItems(helper, at, Items.STICK), 1, "sticks dropped");
+        ParityChecks.equal(helper, 1, takeItems(helper, at, Items.STICK), "sticks dropped");
         helper.setBlock(at, block(helper, "loam"));
         helper.setBlock(at.above(), Blocks.STONE);
         use(helper, player, new ItemStack(Items.IRON_SHOVEL), at, Direction.UP);

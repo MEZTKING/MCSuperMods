@@ -7,9 +7,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 
@@ -88,5 +90,13 @@ final class ClientTestCalls {
     /** Lays the screen out again after a change of window or GUI scale. */
     static void resizeGui(Minecraft mc) {
         mc.resizeDisplay();
+    }
+
+    /**
+     * The chunk layer {@code state} is drawn in ({@code SOLID}, {@code CUTOUT} or {@code TRANSLUCENT}): 1.21.11 keeps one
+     * a block, in {@code ItemBlockRenderTypes} (ADR 0163 D4).
+     */
+    static String chunkLayer(Minecraft mc, BlockState state) {
+        return ItemBlockRenderTypes.getChunkRenderType(state).name();
     }
 }

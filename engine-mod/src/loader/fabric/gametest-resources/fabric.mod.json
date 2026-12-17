@@ -105,7 +105,8 @@
       "dev.mcsupermods.runtime.gametest.MsmScreenClientGameTest",
       "dev.mcsupermods.runtime.gametest.MsmDisplayClientGameTest",
       "dev.mcsupermods.runtime.gametest.MsmClientBatchClientGameTest",
-      "dev.mcsupermods.runtime.gametest.MsmCommandClientGameTest"
+      "dev.mcsupermods.runtime.gametest.MsmCommandClientGameTest",
+      "dev.mcsupermods.runtime.gametest.MsmBlockLayersClientGameTest"
     ]
   },
   "depends": {

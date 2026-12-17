@@ -231,7 +231,7 @@ public class SampleVehiclesParityTest {
             if (packet instanceof ClientboundCustomPayloadPacket custom && custom.payload().type().id().equals(HUD_V1)) {
                 RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
                 ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC.encode(buf, custom);
-                helper.assertValueEqual(buf.readIdentifier(), HUD_V1, "the HUD packet's channel");
+                ParityChecks.equal(helper, HUD_V1, buf.readIdentifier(), "the HUD packet's channel");
                 buf.readInt(); // the hash of the HUD id list
                 int values = buf.readVarInt();
                 for (int i = 0; i < values; i++) {
@@ -241,7 +241,7 @@ public class SampleVehiclesParityTest {
                     Optional<Boolean> visible = buf.readBoolean() ? Optional.of(buf.readBoolean()) : Optional.empty();
                     hud.add(new Hud(slot, number, text, visible, tick));
                 }
-                helper.assertValueEqual(buf.readableBytes(), 0, "bytes left in a HUD packet");
+                ParityChecks.equal(helper, 0, buf.readableBytes(), "bytes left in a HUD packet");
             } else if (other != null) {
                 other.add(packet);
             }
@@ -304,11 +304,11 @@ public class SampleVehiclesParityTest {
             Entity entity = type.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             helper.assertTrue(entity instanceof VehicleEntity, path + " is not a vehicle entity");
             helper.assertFalse(entity instanceof LivingEntity, path + " is a living entity");
-            helper.assertValueEqual(entity.getPickResult() == null ? "" : BuiltInRegistries.ITEM.getKey(entity.getPickResult().getItem()).toString(),
-                    id(path).toString(), path + " pick result");
+            ParityChecks.equal(helper, id(path).toString(),
+                    entity.getPickResult() == null ? "" : BuiltInRegistries.ITEM.getKey(entity.getPickResult().getItem()).toString(), path + " pick result");
         }
-        helper.assertValueEqual(new ItemStack(item(helper, "battle_tank_shell")).getMaxStackSize(), 16, "shell stack size");
-        helper.assertValueEqual(new ItemStack(item(helper, "repair_kit")).getMaxStackSize(), 16, "repair kit stack size");
+        ParityChecks.equal(helper, 16, new ItemStack(item(helper, "battle_tank_shell")).getMaxStackSize(), "shell stack size");
+        ParityChecks.equal(helper, 16, new ItemStack(item(helper, "repair_kit")).getMaxStackSize(), "repair kit stack size");
         helper.succeed();
     }
 
@@ -326,14 +326,14 @@ public class SampleVehiclesParityTest {
                 v -> v.getType() == type(helper, path));
         if (placed) {
             helper.assertTrue(result.consumesAction(), path + " was not placed at " + at + ": " + result);
-            helper.assertValueEqual(found.size(), 1, path + " placed");
+            ParityChecks.equal(helper, 1, found.size(), path + " placed");
             helper.assertTrue(player.getMainHandItem().isEmpty(), path + ": the item was not used up");
             VehicleEntity vehicle = found.getFirst();
             near(helper, Math.floorMod((int) Math.round(vehicle.getYRot()), 360), 90, 1e-6, path + " faces the player's look");
         } else {
             helper.assertFalse(result.consumesAction(), path + " was placed at " + at + ": " + result);
-            helper.assertValueEqual(found.size(), 0, path + " placed");
-            helper.assertValueEqual(player.getMainHandItem().getCount(), 1, path + ": the refused item stays");
+            ParityChecks.equal(helper, 0, found.size(), path + " placed");
+            ParityChecks.equal(helper, 1, player.getMainHandItem().getCount(), path + ": the refused item stays");
         }
         found.forEach(Entity::discard);
         return found;
@@ -397,29 +397,29 @@ public class SampleVehiclesParityTest {
         };
         long[] from = new long[2];
         try {
-            helper.assertValueEqual(fuel(helper, car), 0, "a new car's fuel");
+            ParityChecks.equal(helper, 0, fuel(helper, car), "a new car's fuel");
             driver.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 21));
             helper.assertTrue(use(driver.player, car).consumesAction(), "the first coal");
-            helper.assertValueEqual(fuel(helper, car), 1200, "fuel after one coal");
+            ParityChecks.equal(helper, 1200, fuel(helper, car), "fuel after one coal");
             for (int i = 1; i < 20; i++) {
                 use(driver.player, car);
             }
-            helper.assertValueEqual(fuel(helper, car), 24000, "fuel after twenty coal");
-            helper.assertValueEqual(count(driver.player, Items.COAL), 1, "coal left after filling up");
+            ParityChecks.equal(helper, 24000, fuel(helper, car), "fuel after twenty coal");
+            ParityChecks.equal(helper, 1, count(driver.player, Items.COAL), "coal left after filling up");
             use(driver.player, car);
-            helper.assertValueEqual(count(driver.player, Items.COAL), 1, "coal taken by a full tank");
-            helper.assertValueEqual(fuel(helper, car), 24000, "fuel above the capacity");
+            ParityChecks.equal(helper, 1, count(driver.player, Items.COAL), "coal taken by a full tank");
+            ParityChecks.equal(helper, 24000, fuel(helper, car), "fuel above the capacity");
             helper.assertTrue(driver.player.getVehicle() == car, "a full tank's coal did not let the player in");
 
             tanker.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COAL, 1));
             use(tanker.player, tank);
-            helper.assertValueEqual(fuel(helper, tank), 0, "the tank took coal");
-            helper.assertValueEqual(count(tanker.player, Items.COAL), 1, "the tank used up coal");
+            ParityChecks.equal(helper, 0, fuel(helper, tank), "the tank took coal");
+            ParityChecks.equal(helper, 1, count(tanker.player, Items.COAL), "the tank used up coal");
             tanker.player.stopRiding();
             tanker.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BLAZE_ROD, 1));
             use(tanker.player, tank);
-            helper.assertValueEqual(fuel(helper, tank), 2400, "the tank's fuel after a blaze rod");
-            helper.assertValueEqual(count(tanker.player, Items.BLAZE_ROD), 0, "the blaze rod was not used up");
+            ParityChecks.equal(helper, 2400, fuel(helper, tank), "the tank's fuel after a blaze rod");
+            ParityChecks.equal(helper, 0, count(tanker.player, Items.BLAZE_ROD), "the blaze rod was not used up");
         } catch (RuntimeException e) {
             close.run();
             throw e;
@@ -445,7 +445,7 @@ public class SampleVehiclesParityTest {
                 .thenExecute(() -> {
                     int now = fuel(helper, car);
                     close.run();
-                    helper.assertValueEqual((long) now, from[1], "fuel after standing still for 20 ticks");
+                    ParityChecks.equal(helper, from[1], (long) now, "fuel after standing still for 20 ticks");
                 })
                 .thenSucceed();
     }
@@ -467,15 +467,15 @@ public class SampleVehiclesParityTest {
             helper.assertTrue(use(player, car).consumesAction(), "a sneaking use of the car");
             helper.assertTrue(player.containerMenu instanceof ChestMenu, "no chest menu: " + player.containerMenu);
             ChestMenu boot = (ChestMenu) player.containerMenu;
-            helper.assertValueEqual(boot.getRowCount(), 1, "the boot's rows");
+            ParityChecks.equal(helper, 1, boot.getRowCount(), "the boot's rows");
             helper.assertTrue(boot.getType() == MenuType.GENERIC_9x1, "the boot's menu type");
-            helper.assertValueEqual(boot.getContainer().getContainerSize(), 9, "the boot's slots");
+            ParityChecks.equal(helper, 9, boot.getContainer().getContainerSize(), "the boot's slots");
             boot.getSlot(0).set(new ItemStack(Items.DIAMOND, 3));
             player.closeContainer();
             helper.assertFalse(player.getVehicle() == car, "a sneaking use got in");
 
             CompoundTag saved = saved(helper, car);
-            helper.assertValueEqual(saved.getListOrEmpty("Items").size(), 1, "stacks saved in the boot");
+            ParityChecks.equal(helper, 1, saved.getListOrEmpty("Items").size(), "stacks saved in the boot");
             use(player, car);
             helper.assertTrue(player.containerMenu instanceof ChestMenu c && c.getContainer().getItem(0).is(Items.DIAMOND)
                     && c.getContainer().getItem(0).getCount() == 3, "the diamonds are not in the boot again");
@@ -509,22 +509,22 @@ public class SampleVehiclesParityTest {
         VehicleEntity car = spawn(helper, "racing_car", new Vec3(5.5, 1, 5.5), 0);
         try (ParityEars ears = new ParityEars(helper, new BlockPos(3, 1, 5), GameType.SURVIVAL, "msm-vh-paint")) {
             ServerPlayer player = ears.player;
-            helper.assertValueEqual(paint(helper, car), "", "a new car's paint");
+            ParityChecks.equal(helper, "", paint(helper, car), "a new car's paint");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(vanilla("red_dye"), 2));
             helper.assertTrue(use(player, car).consumesAction(), "red dye");
-            helper.assertValueEqual(paint(helper, car), "red", "paint after red dye");
-            helper.assertValueEqual(count(player, vanilla("red_dye")), 1, "red dye left");
+            ParityChecks.equal(helper, "red", paint(helper, car), "paint after red dye");
+            ParityChecks.equal(helper, 1, count(player, vanilla("red_dye")), "red dye left");
             use(player, car);
-            helper.assertValueEqual(count(player, vanilla("red_dye")), 1, "a second red dye was used");
+            ParityChecks.equal(helper, 1, count(player, vanilla("red_dye")), "a second red dye was used");
             helper.assertTrue(player.getVehicle() == car, "the second red dye did not let the player in");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(vanilla("blue_dye"), 1));
             use(player, car);
-            helper.assertValueEqual(paint(helper, car), "blue", "paint after blue dye from the seat");
+            ParityChecks.equal(helper, "blue", paint(helper, car), "paint after blue dye from the seat");
             helper.assertTrue(player.getMainHandItem().isEmpty(), "the blue dye was not used up");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(vanilla("green_dye"), 1));
             use(player, car);
-            helper.assertValueEqual(paint(helper, car), "blue", "paint after green dye");
-            helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "green dye used");
+            ParityChecks.equal(helper, "blue", paint(helper, car), "paint after green dye");
+            ParityChecks.equal(helper, 1, player.getMainHandItem().getCount(), "green dye used");
             player.stopRiding();
             car.discard();
         }
@@ -555,12 +555,12 @@ public class SampleVehiclesParityTest {
             use(player, car);
             use(player, car);
             near(helper, car.getDamage(), 0, 1e-6, "the car's damage after three kits");
-            helper.assertValueEqual(count(player, kit), 2, "kits left after three uses");
+            ParityChecks.equal(helper, 2, count(player, kit), "kits left after three uses");
             use(player, tank);
             near(helper, tank.getDamage(), 10, 1e-6, "the tank's damage after one kit");
-            helper.assertValueEqual(count(player, kit), 1, "kits left after the tank");
+            ParityChecks.equal(helper, 1, count(player, kit), "kits left after the tank");
             use(player, car);
-            helper.assertValueEqual(count(player, kit), 1, "a kit used on an undamaged car");
+            ParityChecks.equal(helper, 1, count(player, kit), "a kit used on an undamaged car");
             player.stopRiding();
             car.discard();
             tank.discard();
@@ -581,18 +581,18 @@ public class SampleVehiclesParityTest {
         Item shell = item(helper, "battle_tank_shell");
         try (ParityEars ears = new ParityEars(helper, new BlockPos(2, 1, 5), GameType.SURVIVAL, "msm-vh-loader")) {
             ServerPlayer player = ears.player;
-            helper.assertValueEqual(ammo(helper, tank, "cannon"), 0, "a new tank's shells");
+            ParityChecks.equal(helper, 0, ammo(helper, tank, "cannon"), "a new tank's shells");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(shell, 5));
             helper.assertTrue(use(player, tank).consumesAction(), "loading five shells");
-            helper.assertValueEqual(ammo(helper, tank, "cannon"), 5, "shells after five");
+            ParityChecks.equal(helper, 5, ammo(helper, tank, "cannon"), "shells after five");
             helper.assertTrue(player.getMainHandItem().isEmpty(), "shells left of five");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(shell, 16));
             use(player, tank);
-            helper.assertValueEqual(ammo(helper, tank, "cannon"), 16, "shells after sixteen more");
-            helper.assertValueEqual(player.getMainHandItem().getCount(), 5, "shells left of sixteen");
+            ParityChecks.equal(helper, 16, ammo(helper, tank, "cannon"), "shells after sixteen more");
+            ParityChecks.equal(helper, 5, player.getMainHandItem().getCount(), "shells left of sixteen");
             helper.assertFalse(player.getVehicle() == tank, "loading got in");
             use(player, tank);
-            helper.assertValueEqual(player.getMainHandItem().getCount(), 5, "a full cannon took shells");
+            ParityChecks.equal(helper, 5, player.getMainHandItem().getCount(), "a full cannon took shells");
             helper.assertTrue(player.getVehicle() == tank, "a full cannon's shells did not let the player in");
             player.stopRiding();
             tank.discard();
@@ -624,7 +624,7 @@ public class SampleVehiclesParityTest {
             ServerPlayer player = gunner.player;
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(shell, 16));
             use(player, tank);
-            helper.assertValueEqual(ammo(helper, tank, "cannon"), 16, "shells loaded");
+            ParityChecks.equal(helper, 16, ammo(helper, tank, "cannon"), "shells loaded");
             use(player, tank);
             helper.assertTrue(player.getVehicle() == tank, "the gunner is not in the tank");
             player.setYRot(0);
@@ -633,14 +633,14 @@ public class SampleVehiclesParityTest {
             key(helper, player, FIRE, true);
             firedAt[0] = helper.getLevel().getGameTime();
             List<ThrowableItemProjectile> shells = takeShells(helper, tank.position());
-            helper.assertValueEqual(shells.size(), 1, "shells fired by one press");
+            ParityChecks.equal(helper, 1, shells.size(), "shells fired by one press");
             ThrowableItemProjectile fired = shells.getFirst();
             helper.assertTrue(fired.getOwner() == player, "the shell's owner is " + fired.getOwner());
             helper.assertTrue(fired.getItem().is(shell), "the projectile is " + fired.getItem());
             Vec3 v = fired.getDeltaMovement();
             helper.assertTrue(v.z > 2 && Math.abs(v.x) < 0.5, "the shell does not fly forwards at about 2.5: " + v);
             helper.assertTrue(fired.getY() - tank.getY() > 1, "the shell did not start at the barrel's height: " + (fired.getY() - tank.getY()));
-            helper.assertValueEqual(ammo(helper, tank, "cannon"), 15, "shells after a shot");
+            ParityChecks.equal(helper, 15, ammo(helper, tank, "cannon"), "shells after a shot");
             Vec3 push = tank.getDeltaMovement();
             helper.assertTrue(push.z < -0.09 && push.z > -0.11 && Math.abs(push.x) < 0.01, "the recoil: " + push);
             helper.assertTrue(sounds(listener.packets()).contains(EXPLODE), "the listener did not hear the cannon");
@@ -675,8 +675,8 @@ public class SampleVehiclesParityTest {
                     int shells = takeShells(helper, tank.position()).size();
                     int left = ammo(helper, tank, "cannon");
                     close.run();
-                    helper.assertValueEqual(shells, 1, "shells fired after the cooldown");
-                    helper.assertValueEqual(left, 14, "shells left after the second shot");
+                    ParityChecks.equal(helper, 1, shells, "shells fired after the cooldown");
+                    ParityChecks.equal(helper, 14, left, "shells left after the second shot");
                 })
                 .thenSucceed();
     }
@@ -726,7 +726,7 @@ public class SampleVehiclesParityTest {
             listener.packets();
             key(helper, gunner.player, SECOND, true);
             collect.run();
-            helper.assertValueEqual(arrows.size(), 1, "arrows right after the press");
+            ParityChecks.equal(helper, 1, arrows.size(), "arrows right after the press");
         } catch (RuntimeException e) {
             close.run();
             throw e;
@@ -745,8 +745,8 @@ public class SampleVehiclesParityTest {
                     close.run();
                     helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
                     helper.assertTrue(held[0] >= 5 && held[0] <= 6, held[0] + " arrows while held for 20 ticks (5 or 6 expected)");
-                    helper.assertValueEqual(arrows.size(), held[0], "arrows after the release");
-                    helper.assertValueEqual(heard[0], arrows.size(), "shooting sounds the listener heard");
+                    ParityChecks.equal(helper, held[0], arrows.size(), "arrows after the release");
+                    ParityChecks.equal(helper, arrows.size(), heard[0], "shooting sounds the listener heard");
                 })
                 .thenSucceed();
     }
@@ -799,7 +799,7 @@ public class SampleVehiclesParityTest {
                     booms.add(boom);
                 }
             }
-            helper.assertValueEqual(booms.size(), 1, "explosions sent");
+            ParityChecks.equal(helper, 1, booms.size(), "explosions sent");
             helper.assertTrue(booms.getFirst().center().distanceTo(at) < 0.01, "the explosion at " + booms.getFirst().center() + ", the tank at " + at);
             near(helper, booms.getFirst().radius(), 2, 1e-6, "the explosion's power");
             List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(3));
@@ -840,7 +840,7 @@ public class SampleVehiclesParityTest {
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item(helper, "battle_tank_shell"), 7));
             player.setShiftKeyDown(false);
             use(player, tank);
-            helper.assertValueEqual(ammo(helper, tank, "cannon"), 7, "shells loaded");
+            ParityChecks.equal(helper, 7, ammo(helper, tank, "cannon"), "shells loaded");
 
             Vec3 carAt = car.position();
             player.setShiftKeyDown(true);
@@ -849,9 +849,9 @@ public class SampleVehiclesParityTest {
             ItemStack carItem = find(player, item(helper, "racing_car")).copy();
             helper.assertFalse(carItem.isEmpty(), "the player did not get the car");
             CompoundTag state = carItem.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty("msm_vehicle");
-            helper.assertValueEqual(state.getIntOr("fuel", 0), 1200, "the item's kept fuel");
+            ParityChecks.equal(helper, 1200, state.getIntOr("fuel", 0), "the item's kept fuel");
             near(helper, state.getFloatOr("damage", 0), 5, 1e-6, "the item's kept damage");
-            helper.assertValueEqual(state.getStringOr("paint", ""), "red", "the item's kept paint");
+            ParityChecks.equal(helper, "red", state.getStringOr("paint", ""), "the item's kept paint");
             List<ItemEntity> drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(carAt, carAt).inflate(2));
             helper.assertTrue(drops.stream().anyMatch(d -> d.getItem().is(Items.DIAMOND) && d.getItem().getCount() == 3),
                     "the boot's diamonds did not drop");
@@ -861,17 +861,17 @@ public class SampleVehiclesParityTest {
             helper.assertTrue(tank.isRemoved(), "a sneaking hit did not pick the tank up");
             ItemStack tankItem = find(player, item(helper, "battle_tank")).copy();
             CompoundTag tankState = tankItem.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty("msm_vehicle");
-            helper.assertValueEqual(tankState.getCompoundOrEmpty("ammo").getIntOr("cannon", 0), 7, "the item's kept shells");
+            ParityChecks.equal(helper, 7, tankState.getCompoundOrEmpty("ammo").getIntOr("cannon", 0), "the item's kept shells");
 
             player.setShiftKeyDown(false);
             player.getInventory().clearContent();
             List<VehicleEntity> again = placeWith(helper, player, carItem, new Vec3(5.5, 1, 3.5), "racing_car");
-            helper.assertValueEqual(fuel(helper, again.getFirst()), 1200, "fuel after placing again");
+            ParityChecks.equal(helper, 1200, fuel(helper, again.getFirst()), "fuel after placing again");
             near(helper, again.getFirst().getDamage(), 5, 1e-6, "damage after placing again");
-            helper.assertValueEqual(paint(helper, again.getFirst()), "red", "paint after placing again");
-            helper.assertValueEqual(saved(helper, again.getFirst()).getListOrEmpty("Items").size(), 0, "the boot after placing again");
+            ParityChecks.equal(helper, "red", paint(helper, again.getFirst()), "paint after placing again");
+            ParityChecks.equal(helper, 0, saved(helper, again.getFirst()).getListOrEmpty("Items").size(), "the boot after placing again");
             List<VehicleEntity> tankAgain = placeWith(helper, player, tankItem, new Vec3(5.5, 1, 7.5), "battle_tank");
-            helper.assertValueEqual(ammo(helper, tankAgain.getFirst(), "cannon"), 7, "shells after placing again");
+            ParityChecks.equal(helper, 7, ammo(helper, tankAgain.getFirst(), "cannon"), "shells after placing again");
 
             VehicleEntity ridden = again.getFirst();
             use(rider.player, ridden);
@@ -900,7 +900,7 @@ public class SampleVehiclesParityTest {
         Vec3 abs = helper.absoluteVec(at);
         List<VehicleEntity> found = helper.getLevel().getEntitiesOfClass(VehicleEntity.class, new AABB(abs, abs).inflate(2),
                 v -> v.getType() == type(helper, path));
-        helper.assertValueEqual(found.size(), 1, path + " placed again");
+        ParityChecks.equal(helper, 1, found.size(), path + " placed again");
         return found;
     }
 
@@ -978,7 +978,7 @@ public class SampleVehiclesParityTest {
                 .thenExecute(() -> {
                     long n = flares.apply("after the cooldown");
                     close.run();
-                    helper.assertValueEqual(n, 1L, "flares after the cooldown");
+                    ParityChecks.equal(helper, 1L, n, "flares after the cooldown");
                 })
                 .thenSucceed();
     }
@@ -1036,7 +1036,7 @@ public class SampleVehiclesParityTest {
                     List<Hud> line = slot(hud, HUD_STATUS_LINE);
                     List<Hud> ghostLine = slot(ghostHud, HUD_STATUS_LINE);
                     close.run();
-                    helper.assertValueEqual(line.size(), 1, "status_line entries after the release: " + line);
+                    ParityChecks.equal(helper, 1, line.size(), "status_line entries after the release: " + line);
                     helper.assertTrue(line.getFirst().visible().equals(Optional.of(false)) && line.getFirst().text().isEmpty(),
                             "status_line after the release: " + line);
                     helper.assertTrue(ghostLine.isEmpty(), "a spectator's press changed status_line: " + ghostLine);

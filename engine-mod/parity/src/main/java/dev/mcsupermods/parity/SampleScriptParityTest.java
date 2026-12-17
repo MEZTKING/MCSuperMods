@@ -138,19 +138,19 @@ public class SampleScriptParityTest {
             helper.assertBlockPresent(Blocks.AIR, AT.above());
             helper.assertBlockPresent(Blocks.AIR, AT.above(2));
             helper.assertBlockPresent(block(helper, "warded_stone"), AT);
-            helper.assertValueEqual(ears.player.getMainHandItem().getCount(), 5, "doors held after the refused use");
+            ParityChecks.equal(helper, 5, ears.player.getMainHandItem().getCount(), "doors held after the refused use");
             List<String> expected = new ArrayList<>(List.of("inventory 0"));
             for (Direction d : Direction.values()) {
                 expected.add("block " + helper.absolutePos(AT.above()).relative(d).toShortString());
             }
-            helper.assertValueEqual(sorted(ears.resync()), sorted(expected), "resync after the cancelled use");
+            ParityChecks.equal(helper, sorted(expected), sorted(ears.resync()), "resync after the cancelled use");
 
             // Control: the same use of a vanilla block places the door and sends no resync.
             helper.setBlock(AT.east(2), Blocks.STONE);
             InteractionResult control = use(helper, ears.player, AT.east(2));
             helper.assertFalse(control instanceof InteractionResult.Fail, "control was refused: " + control);
             helper.assertBlockPresent(Blocks.OAK_DOOR, AT.east(2).above());
-            helper.assertValueEqual(ears.resync(), List.of(), "resync after an uncancelled use");
+            ParityChecks.equal(helper, List.of(), ears.resync(), "resync after an uncancelled use");
         }
         helper.succeed();
     }
@@ -182,7 +182,7 @@ public class SampleScriptParityTest {
         pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(ears.player), 1000.0f);
         helper.assertFalse(pig.isAlive(), "the pig survived");
         List<int[]> messages = killMessages(ears);
-        helper.assertValueEqual(messages.size(), 1, "kill counter messages after one kill");
+        ParityChecks.equal(helper, 1, messages.size(), "kill counter messages after one kill");
         return messages.getFirst();
     }
 
@@ -192,10 +192,10 @@ public class SampleScriptParityTest {
         ParityEars ears = new ParityEars(helper, AT.west(), GameType.SURVIVAL);
         try {
             int[] first = killAndRead(helper, ears, AT);
-            helper.assertValueEqual(first[0], 1, "kills after the first kill (a new player)");
+            ParityChecks.equal(helper, 1, first[0], "kills after the first kill (a new player)");
             int[] second = killAndRead(helper, ears, AT.east());
-            helper.assertValueEqual(second[0], 2, "kills read back on the second kill");
-            helper.assertValueEqual(second[1], first[1] + 1, "world total read back on the second kill");
+            ParityChecks.equal(helper, 2, second[0], "kills read back on the second kill");
+            ParityChecks.equal(helper, first[1] + 1, second[1], "world total read back on the second kill");
             CompletableFuture<Void> reload = server.reloadResources(server.getPackRepository().getSelectedIds());
             helper.startSequence()
                     .thenWaitUntil(() -> helper.assertTrue(reload.isDone(), "the reload has not finished"))
@@ -203,8 +203,8 @@ public class SampleScriptParityTest {
                         try {
                             helper.assertFalse(reload.isCompletedExceptionally(), "the reload failed");
                             int[] third = killAndRead(helper, ears, AT.east(2));
-                            helper.assertValueEqual(third[0], 3, "kills after /reload");
-                            helper.assertValueEqual(third[1], second[1] + 1, "world total after /reload");
+                            ParityChecks.equal(helper, 3, third[0], "kills after /reload");
+                            ParityChecks.equal(helper, second[1] + 1, third[1], "world total after /reload");
                         } finally {
                             ears.close();
                         }
@@ -290,10 +290,10 @@ public class SampleScriptParityTest {
         try (ParityEars sender = new ParityEars(helper, AT, GameType.SURVIVAL, "msm-chat-sender");
                 ParityEars listener = new ParityEars(helper, AT.east(2), GameType.SURVIVAL, "msm-chat-listener")) {
             sender.chat("hello sparks");
-            helper.assertValueEqual(only(listener.read(), "chat").size(), 1, "plain chat reaching the other player");
+            ParityChecks.equal(helper, 1, only(listener.read(), "chat").size(), "plain chat reaching the other player");
             sender.read();
             sender.chat("!help");
-            helper.assertValueEqual(only(listener.read(), "chat"), List.of(), "a command reached the other player");
+            ParityChecks.equal(helper, List.of(), only(listener.read(), "chat"), "a command reached the other player");
             List<String> answer = said(sender);
             helper.assertTrue(answer.stream().anyMatch(line -> line.startsWith("Sample commands: !help, !kit")),
                     "no command list for the sender: " + answer);
@@ -309,23 +309,23 @@ public class SampleScriptParityTest {
             player.getInventory().setItem(9, new ItemStack(Items.DIAMOND, 5));
             ears.read();
             ears.chat("!kit");
-            helper.assertValueEqual(said(ears), List.of("Kit: Spark Blade (1554/1561), named \"Spark Blade\"; paid 2 diamonds, 3 left, "
-                    + "the first in slot 9."), "kit answer");
+            ParityChecks.equal(helper, List.of("Kit: Spark Blade (1554/1561), named \"Spark Blade\"; paid 2 diamonds, 3 left, "
+                    + "the first in slot 9."), said(ears), "kit answer");
             ItemStack sword = player.getInventory().getItem(0);
             helper.assertTrue(sword.is(Items.DIAMOND_SWORD), "slot 0: " + sword);
-            helper.assertValueEqual(sword.getDamageValue(), 7, "sword damage");
+            ParityChecks.equal(helper, 7, sword.getDamageValue(), "sword damage");
             helper.assertTrue(sword.get(DataComponents.CUSTOM_NAME) != null
                     && sword.get(DataComponents.CUSTOM_NAME).getString().equals("Spark Blade"), "sword name: " + sword.getComponentsPatch());
             helper.assertTrue(player.getItemBySlot(EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET), "head: " + player.getItemBySlot(EquipmentSlot.HEAD));
             helper.assertTrue(player.getItemBySlot(EquipmentSlot.OFFHAND).is(Items.SHIELD), "off hand: " + player.getItemBySlot(EquipmentSlot.OFFHAND));
-            helper.assertValueEqual(player.getInventory().getItem(9).getCount(), 3, "diamonds left in slot 9");
+            ParityChecks.equal(helper, 3, player.getInventory().getItem(9).getCount(), "diamonds left in slot 9");
             ears.chat("!kit");
             ears.chat("!kit");
             List<String> later = said(ears);
-            helper.assertValueEqual(later.size(), 2, "answers to two more kits: " + later);
+            ParityChecks.equal(helper, 2, later.size(), "answers to two more kits: " + later);
             helper.assertTrue(later.get(0).contains("paid 2 diamonds, 1 left"), "second kit: " + later.get(0));
-            helper.assertValueEqual(later.get(1), "A kit costs two diamonds.", "third kit");
-            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 1, "diamonds after a refused kit");
+            ParityChecks.equal(helper, "A kit costs two diamonds.", later.get(1), "third kit");
+            ParityChecks.equal(helper, 1, player.getInventory().countItem(Items.DIAMOND), "diamonds after a refused kit");
         }
         helper.succeed();
     }
@@ -339,12 +339,12 @@ public class SampleScriptParityTest {
             ears.read();
             ParityEvents.useEntity(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, zombie,
                     new EntityHitResult(zombie));
-            helper.assertValueEqual(said(ears), List.of("This zombie holds minecraft:iron_sword and wears a new golden helmet."), "first use");
+            ParityChecks.equal(helper, List.of("This zombie holds minecraft:iron_sword and wears a new golden helmet."), said(ears), "first use");
             helper.assertTrue(zombie.getItemBySlot(EquipmentSlot.HEAD).is(Items.GOLDEN_HELMET), "zombie head: " + zombie.getItemBySlot(EquipmentSlot.HEAD));
             helper.assertTrue(zombie.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.IRON_SWORD), "the sword was taken");
             ParityEvents.useEntity(ears.player, helper.getLevel(), InteractionHand.MAIN_HAND, zombie,
                     new EntityHitResult(zombie));
-            helper.assertValueEqual(said(ears), List.of("This zombie holds minecraft:iron_sword and wears minecraft:golden_helmet."), "second use");
+            ParityChecks.equal(helper, List.of("This zombie holds minecraft:iron_sword and wears minecraft:golden_helmet."), said(ears), "second use");
         }
         zombie.discard();
         helper.succeed();
@@ -359,14 +359,14 @@ public class SampleScriptParityTest {
             ears.read();
             ears.chat("!train");
             List<String> now = ears.read();
-            helper.assertValueEqual(only(now, "game mode"), List.of("game mode " + GameType.ADVENTURE.getId()), "sent at once");
-            helper.assertValueEqual(only(now, "system "), List.of("system Trained: level 3, 5 points, food 10, saturation 2, adventure."),
+            ParityChecks.equal(helper, List.of("game mode " + GameType.ADVENTURE.getId()), only(now, "game mode"), "sent at once");
+            ParityChecks.equal(helper, List.of("system Trained: level 3, 5 points, food 10, saturation 2, adventure."), only(now, "system "),
                     "train answer");
-            helper.assertValueEqual(player.experienceLevel, 3, "server xp level");
-            helper.assertValueEqual(player.totalExperience, 5, "server total xp");
-            helper.assertValueEqual(player.getFoodData().getFoodLevel(), 10, "server food");
-            helper.assertValueEqual(player.getFoodData().getSaturationLevel(), 2f, "server saturation");
-            helper.assertValueEqual(player.gameMode(), GameType.ADVENTURE, "server game mode");
+            ParityChecks.equal(helper, 3, player.experienceLevel, "server xp level");
+            ParityChecks.equal(helper, 5, player.totalExperience, "server total xp");
+            ParityChecks.equal(helper, 10, player.getFoodData().getFoodLevel(), "server food");
+            ParityChecks.equal(helper, 2f, player.getFoodData().getSaturationLevel(), "server saturation");
+            ParityChecks.equal(helper, GameType.ADVENTURE, player.gameMode(), "server game mode");
             player.doTick(); // vanilla sends experience and food from the player's tick
             List<String> ticked = ears.read();
             helper.assertTrue(ticked.contains("xp level 3 total 5") && ticked.contains("food 10 saturation 2.0"), "sent on the next tick: " + ticked);
@@ -380,10 +380,10 @@ public class SampleScriptParityTest {
         try (ParityEars ears = new ParityEars(helper, AT, GameType.SURVIVAL, "msm-title")) {
             ears.read();
             ears.chat("!title");
-            helper.assertValueEqual(only(ears.read(), "times", "subtitle", "title", "actionbar", "clear"),
-                    List.of("times 5 40 10", "subtitle Sample script", "title Spark!", "actionbar Sparks: ready"), "title packets");
+            ParityChecks.equal(helper, List.of("times 5 40 10", "subtitle Sample script", "title Spark!", "actionbar Sparks: ready"),
+                    only(ears.read(), "times", "subtitle", "title", "actionbar", "clear"), "title packets");
             ears.chat("!clear");
-            helper.assertValueEqual(only(ears.read(), "times", "subtitle", "title", "actionbar", "clear"), List.of("clear false"), "clear packet");
+            ParityChecks.equal(helper, List.of("clear false"), only(ears.read(), "times", "subtitle", "title", "actionbar", "clear"), "clear packet");
         }
         helper.succeed();
     }
@@ -405,26 +405,26 @@ public class SampleScriptParityTest {
             try {
                 a.read();
                 a.chat("!bar");
-                helper.assertValueEqual(only(a.read(), "boss"), List.of("boss add Spark charge 0.0 yellow notched_10", "boss progress 0.25"),
+                ParityChecks.equal(helper, List.of("boss add Spark charge 0.0 yellow notched_10", "boss progress 0.25"), only(a.read(), "boss"),
                         "bar shown");
-                helper.assertValueEqual(barAnswer(b, "!bar who"), List.of("Spark charge: 1 player(s): msm-bar-a."), "who before the respawn");
+                ParityChecks.equal(helper, List.of("Spark charge: 1 player(s): msm-bar-a."), barAnswer(b, "!bar who"), "who before the respawn");
 
                 a.respawn();
                 List<String> afterRespawn = a.read();
-                helper.assertValueEqual(only(afterRespawn, "boss"), List.of("boss remove", "boss add Spark charge 0.25 yellow notched_10"),
+                ParityChecks.equal(helper, List.of("boss remove", "boss add Spark charge 0.25 yellow notched_10"), only(afterRespawn, "boss"),
                         "the respawned player is put on the bar again");
                 helper.assertTrue(afterRespawn.contains("system Welcome back, msm-bar-a."), "player.respawn: " + afterRespawn);
                 a.chat("!bar");
-                helper.assertValueEqual(only(a.read(), "boss"), List.of("boss progress 0.5"), "an update reaches the respawned player");
-                helper.assertValueEqual(barAnswer(b, "!bar who"), List.of("Spark charge: 1 player(s): msm-bar-a."), "who after the respawn");
+                ParityChecks.equal(helper, List.of("boss progress 0.5"), only(a.read(), "boss"), "an update reaches the respawned player");
+                ParityChecks.equal(helper, List.of("Spark charge: 1 player(s): msm-bar-a."), barAnswer(b, "!bar who"), "who after the respawn");
             } finally {
                 a.close();
             }
             List<String> left = said(b);
             helper.assertTrue(left.contains("msm-bar-a has left."), "player.leave: " + left);
-            helper.assertValueEqual(barAnswer(b, "!bar who"), List.of("Spark charge: 0 player(s)."), "who after the leave");
-            helper.assertValueEqual(barAnswer(b, "!bar off"), List.of("Spark charge removed."), "the last off removes the bar");
-            helper.assertValueEqual(barAnswer(b, "!bar who"), List.of("Spark charge: 0 player(s)."), "who after the removal");
+            ParityChecks.equal(helper, List.of("Spark charge: 0 player(s)."), barAnswer(b, "!bar who"), "who after the leave");
+            ParityChecks.equal(helper, List.of("Spark charge removed."), barAnswer(b, "!bar off"), "the last off removes the bar");
+            ParityChecks.equal(helper, List.of("Spark charge: 0 player(s)."), barAnswer(b, "!bar who"), "who after the removal");
         }
         helper.succeed();
     }
@@ -440,7 +440,7 @@ public class SampleScriptParityTest {
             stand(helper, ears, AT, -90f, 0f);
             ears.read();
             ears.chat("!look");
-            helper.assertValueEqual(said(ears), List.of("You look at minecraft:stone (west face), 2.5 blocks away."), "looking east");
+            ParityChecks.equal(helper, List.of("You look at minecraft:stone (west face), 2.5 blocks away."), said(ears), "looking east");
             stand(helper, ears, AT, 0f, 0f);
             ears.chat("!look");
             List<String> south = said(ears);
@@ -448,7 +448,7 @@ public class SampleScriptParityTest {
                     "looking south: " + south);
             stand(helper, ears, AT, 0f, -90f);
             ears.chat("!look");
-            helper.assertValueEqual(said(ears), List.of("You look at nothing within 16 blocks."), "looking up");
+            ParityChecks.equal(helper, List.of("You look at nothing within 16 blocks."), said(ears), "looking up");
         }
         zombie.discard();
         helper.succeed();
@@ -468,7 +468,7 @@ public class SampleScriptParityTest {
             stand(helper, ears, AT, 0f, -90f);
             ears.read();
             ears.chat("!smite");
-            helper.assertValueEqual(said(ears), List.of("Nothing to smite."), "smiting the sky");
+            ParityChecks.equal(helper, List.of("Nothing to smite."), said(ears), "smiting the sky");
             stand(helper, ears, AT, -90f, 0f);
             float health = breeze.getHealth();
             ears.chat("!smite");
@@ -479,7 +479,7 @@ public class SampleScriptParityTest {
             // entity.damaged also fires for the killing blow, once, with what the breeze had left, before entity.death.
             String took = "minecraft:breeze took " + BigDecimal.valueOf(Math.round(health * 100) / 100.0).stripTrailingZeros().toPlainString()
                     + " damage (minecraft:magic), 0 health left.";
-            helper.assertValueEqual(answer.stream().filter(line -> line.startsWith("minecraft:breeze took ")).toList(), List.of(took),
+            ParityChecks.equal(helper, List.of(took), answer.stream().filter(line -> line.startsWith("minecraft:breeze took ")).toList(),
                     "entity.damaged answers for the killing blow");
             helper.assertTrue(answer.indexOf(took) < kills, "entity.damaged after entity.death: " + answer);
             helper.assertFalse(breeze.isAlive(), "the breeze survived");
@@ -506,10 +506,10 @@ public class SampleScriptParityTest {
             ears.read();
             ears.chat("!nether");
             List<String> answer = said(ears);
-            helper.assertValueEqual(answer, List.of("You went from minecraft:overworld to minecraft:the_nether.",
-                    "Now in minecraft:the_nether with 1 cow(s), the first now in minecraft:the_nether."), "nether answers");
+            ParityChecks.equal(helper, List.of("You went from minecraft:overworld to minecraft:the_nether.",
+                    "Now in minecraft:the_nether with 1 cow(s), the first now in minecraft:the_nether."), answer, "nether answers");
             nether = (ServerLevel) ears.player.level();
-            helper.assertValueEqual(nether.dimension(), Level.NETHER, "player dimension");
+            ParityChecks.equal(helper, Level.NETHER, nether.dimension(), "player dimension");
             helper.assertTrue(nether.getBlockState(ears.player.blockPosition().below()).is(Blocks.OBSIDIAN), "no obsidian floor");
             helper.assertTrue(cow.isRemoved() && cow.getRemovalReason() == Entity.RemovalReason.CHANGED_DIMENSION,
                     "the cow did not change dimension: " + cow.getRemovalReason());
@@ -520,9 +520,9 @@ public class SampleScriptParityTest {
         BlockPos floor = ears.player.blockPosition();
         helper.succeedWhen(() -> {
             List<Mob> cows = nether.getEntitiesOfClass(Mob.class, new AABB(floor).inflate(3), m -> m.getType() == ParityEntityTypes.COW);
-            helper.assertValueEqual(cows.size(), 1, "cows beside the player in the Nether");
-            helper.assertValueEqual(cows.getFirst().getUUID(), cow.getUUID(), "the cow beside the player");
-            helper.assertValueEqual(cows.getFirst().blockPosition(), floor.east(), "the cow's position");
+            ParityChecks.equal(helper, 1, cows.size(), "cows beside the player in the Nether");
+            ParityChecks.equal(helper, cow.getUUID(), cows.getFirst().getUUID(), "the cow beside the player");
+            ParityChecks.equal(helper, floor.east(), cows.getFirst().blockPosition(), "the cow's position");
             cows.forEach(Entity::discard);
             ears.close();
         });
