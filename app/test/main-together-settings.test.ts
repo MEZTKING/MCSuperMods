@@ -290,13 +290,15 @@ describe('nothing online (ADR 0162 D-h, E11)', () => {
     await walk(join(appDir, 'test'));
     await walk(join(appDir, 'e2e'));
     const offenders: string[] = [];
-    // An ICE server address whose host is not under `.invalid` (which never resolves).
+    // An ICE server address whose host is not under `.invalid` (which never resolves) nor in
+    // IPv6's documentation range 2001:db8::/32 (RFC 3849, never routed).
     const iceUrl = /\b(?:stun|stuns|turn|turns):(?:\/\/)?([A-Za-z0-9.[\]:-]+)/g;
     for (const file of files) {
       const text = await readFile(file, 'utf8');
       for (const match of text.matchAll(iceUrl)) {
         const host = (match[1] as string).replace(/:\d+$/, '');
-        if (!host.endsWith('.invalid') && !host.startsWith('$')) {
+        const documentation = /^\[2001:db8:/i.test(host);
+        if (!host.endsWith('.invalid') && !host.startsWith('$') && !documentation) {
           offenders.push(`${relative(appDir, file)}: ${match[0]}`);
         }
       }

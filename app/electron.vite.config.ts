@@ -190,6 +190,9 @@ function packLargeData(): Plugin {
  * B1456 (ADR 0161 D4, D8): `templates-*.js`, My templates and the templates catalogue
  * (`platform/templates.ts` with `@msm/core/template`), loaded on first use
  * (`platform/templates-lazy.ts`).
+ * B1475 (ADR 0162 D8): `together-*.js`, working together's service in main
+ * (`together/service.ts`, named by `TOGETHER_SERVICE_ENTRY`), loaded on first use
+ * (`platform/together.ts`).
  * The targets' other lazy fact chunks (`preview-facts`, `tables`, `building-facts`,
  * `bedrock-addon-facts`, `conversion-facts`, `pack-history`, `load`, `names`) save 1.6 to
  * 16.3 KB each, under the 20 KB line, and stay as written. The rest of main (the entries and the
@@ -214,6 +217,7 @@ const MINIFIED_CHUNK_PREFIXES = [
   'plan',
   'neoforge-host',
   'templates',
+  'together',
 ] as const;
 
 function minifyLazyChunks(prefixes: readonly string[] = MINIFIED_CHUNK_PREFIXES): Plugin {
@@ -246,6 +250,9 @@ const AI_SDK_MODULE =
 
 /** Project history's service in main (B1276), loaded with `import()`. */
 const HISTORY_SERVICE_ENTRY = /[\\/]src[\\/]main[\\/]history[\\/]service\.ts$/;
+
+/** Working together's service in main (B1475), loaded with `import()`. */
+const TOGETHER_SERVICE_ENTRY = /[\\/]src[\\/]main[\\/]together[\\/]service\.ts$/;
 
 /** `@msm/interop`'s Bedrock block states between the editions (`bedrock/states.ts`). */
 const BEDROCK_STATES_MODULE = /[\\/]packages[\\/]interop[\\/]src[\\/]bedrock[\\/]states\.ts$/;
@@ -286,6 +293,9 @@ function mainChunkFileName(chunk: {
   }
   if (chunk.facadeModuleId !== null && HISTORY_SERVICE_ENTRY.test(chunk.facadeModuleId)) {
     return 'history-[hash].js';
+  }
+  if (chunk.facadeModuleId !== null && TOGETHER_SERVICE_ENTRY.test(chunk.facadeModuleId)) {
+    return 'together-[hash].js';
   }
   if (chunk.moduleIds.length > 0 && chunk.moduleIds.every((id) => AI_SDK_MODULE.test(id))) {
     return 'ai-client-[name]-[hash].js';
