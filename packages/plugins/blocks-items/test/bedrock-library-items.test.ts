@@ -3,40 +3,10 @@
  * lowering on its project's target: each is classified as going whole, going with changes or
  * left out, and none throws (ADR 0155 D6, B1306's exit criteria).
  */
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import type { Element } from '@msm/plugin-api';
-import { defaultTargetId } from '@msm/targets';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { lowerItem } from '../src/bedrock/items';
-import { addonFacts, contextFor } from './bedrock-support';
-
-const EXAMPLES = fileURLToPath(new URL('../../../../examples/', import.meta.url));
-
-/** Every folder under `root` that holds an `msm.project.json`. */
-async function projectFolders(root: string): Promise<string[]> {
-  const out: string[] = [];
-  const entries = await readdir(root, { withFileTypes: true });
-  if (entries.some((entry) => entry.isFile() && entry.name === 'msm.project.json')) out.push(root);
-  for (const entry of entries) {
-    if (entry.isDirectory() && entry.name !== 'content' && entry.name !== 'assets') {
-      out.push(...(await projectFolders(join(root, entry.name))));
-    }
-  }
-  return out;
-}
-
-/** Every element file under a project's `content/`. */
-async function elementsOf(folder: string): Promise<Element[]> {
-  const files = await readdir(join(folder, 'content'), { recursive: true, withFileTypes: true });
-  const out: Element[] = [];
-  for (const file of files) {
-    if (!file.isFile() || !file.name.endsWith('.json')) continue;
-    out.push(JSON.parse(await readFile(join(file.parentPath, file.name), 'utf8')) as Element);
-  }
-  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-}
+import { contextFor } from './bedrock-support';
+import { type LibraryProject, libraryProjects } from './library-projects';
 
 /** What became of the library's items. */
 interface Classified {
@@ -51,7 +21,7 @@ interface Classified {
 }
 
 /** Classifies every library item. */
-async function classifyLibraryItems(): Promise<Classified> {
+function classifyLibraryItems(projects: readonly LibraryProject[]): Classified {
   const out: Classified = {
     items: 0,
     goes: 0,
@@ -60,13 +30,7 @@ async function classifyLibraryItems(): Promise<Classified> {
     leftOutReasons: {},
     parts: {},
   };
-  for (const folder of await projectFolders(EXAMPLES)) {
-    const project = JSON.parse(await readFile(join(folder, 'msm.project.json'), 'utf8')) as {
-      targets: string[];
-    };
-    const targetId = project.targets[0] ?? defaultTargetId;
-    const facts = await addonFacts(targetId);
-    const elements = await elementsOf(folder);
+  for (const { targetId, facts, elements } of projects) {
     for (const item of elements.filter((one) => one.kind === 'msm:item')) {
       out.items++;
       const lowering = lowerItem(item, contextFor(facts, elements, item.id, targetId));
@@ -89,8 +53,14 @@ async function classifyLibraryItems(): Promise<Classified> {
 }
 
 describe("the library's items on Bedrock (B1306)", () => {
-  it('classifies every item of the examples, none throwing', async () => {
-    const classified = await classifyLibraryItems();
+  // Read once before the case, so the case times the lowering only (ADR 0158 F18, B1494).
+  let projects: LibraryProject[] = [];
+  beforeAll(async () => {
+    projects = await libraryProjects();
+  });
+
+  it('classifies every item of the examples, none throwing', () => {
+    const classified = classifyLibraryItems(projects);
     expect(classified.items).toBeGreaterThan(0);
     expect(classified.goes + classified.goesWithChanges + classified.leftOut).toBe(
       classified.items,

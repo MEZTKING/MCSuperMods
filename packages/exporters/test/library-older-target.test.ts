@@ -7,7 +7,7 @@
  * file against `fixtures/<target id>/library-counts.json`, so a change in what the library offers or what an older target takes shows as a count.
  *
  * Every reason is said to the user in words (a folder the version lacks, a part that cannot come
- * or is left out) or names the brief that waits on it. Since B1396 a starter or example made on
+ * or is left out); none waits on a brief since B1382 gave the older target Fabric. Since B1396 a starter or example made on
  * the older target is made as on the default target and moved down through the chain before it
  * opens (ADR 0158 A6, as New project does): the move's own "cannot come" lines count with the
  * rest, so 29 cases that the folders refused (`not in this version`) also say `cannot come`.
@@ -23,14 +23,12 @@ const offered = (
   target: (typeof builtInTargets)[number]['target'],
 ): boolean => entry.supports?.(target as never) ?? true;
 
-/** Each reason a case may give on an older target, and who answers for it. */
+/** Each reason a case may give on an older target. */
 const REASONS: readonly string[] = [
   // Said in words to the user (ADR 0158 D6, A5).
   'refused in words: not in this version',
   'refused in words: cannot come',
   'a part left out in words',
-  // Waiting on a brief, named.
-  'needs Fabric (B1382)',
 ];
 
 const older = builtInTargets.filter((bundle) => bundle.target.support === 'older');
@@ -53,7 +51,7 @@ describe('the library on an older target', () => {
     const cases = Object.entries(outcomes);
     const named = (word: string) => cases.filter(([name]) => name.includes(` > ${word} `));
 
-    it('gives every case only reasons said in words or waiting on a named brief', () => {
+    it('gives every case only reasons said in words', () => {
       for (const [name, reasons] of cases) {
         for (const reason of reasons) expect(REASONS, name).toContain(reason);
       }

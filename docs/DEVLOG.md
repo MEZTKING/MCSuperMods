@@ -25101,3 +25101,18 @@ Next
 
 **Next**
 - Run wave P1 (B1491 to B1495), then P2, P3, G and the close B1507; then the release. The user's open items (HANDOFF 36, 45, 65 to 69) are unchanged; this plan's nine questions are asked at its close.
+
+## 2026-12-17 — executor — B1494: Tests at their cause
+
+**What**
+- ADR 0158 F4: the dead `needs Fabric (B1382)` reason is gone from `packages/exporters/test/library.test.ts` (`NEEDS_FABRIC`, its branch in `reasonOf` and the "no Fabric facts" branch before the content jar) and from `library-older-target.test.ts`'s `REASONS`; a Fabric-less older target would now show its problem code, which `REASONS` refuses. Pinned counts unchanged (`fixtures/mc-1.21.11/library-counts.json`, 824 cases, 694 passing).
+- ADR 0158 F18, the two Bedrock library tests (`packages/plugins/blocks-items/test/bedrock-library-blocks.test.ts`, `bedrock-library-items.test.ts`): about half of each case was reading the `examples/` mirror (198 projects, 2,032 element files, one file at a time). New `test/library-projects.ts` reads it with the files in parallel, in a `beforeAll` hook; the cases time the lowering only. Ten runs each, both files under `--maxWorkers=2`: blocks median 1,285 ms, slowest 1,905 before; 479 and 638 after. Items 939 and 1,321 before; 183 and 305 after (limit 5,000).
+- ADR 0158 F18, the sample creatures' content jar hash (`packages/exporters/test/sample-creatures.golden.test.ts`): each of its two exports loaded the project from disk again; the project is now loaded once in the describe's `beforeAll`. Ten runs beside `sample-creatures.java.golden.test.ts` under `--maxWorkers=2`, 26.4: median 102 ms, slowest 173 before; 88 and 139 after. Alone and in the full suite it never came near 5 s here (88 ms in a full run); the one timeout seen at B1385 was the machine's load, not the case.
+- ADR 0161 F20: every e2e spec searched for `data-last-log`. Only `tryit-path.spec.ts` reads it (two places), each after the Grid or Quick world ground, where no game's per-second check writes lines; `games-path` was FX12's. No spec changed.
+
+**Decisions**
+- Set-up moved into hooks (the package's `hookTimeout` is 60 s) rather than any limit changed.
+
+**Next**
+- `command-names.test.ts` (mc-26.4, "gives no library command a vanilla name or alias") timed out at 5,517 ms once in the full exporters run under a load of 15 to 18 and passed alone; no finding names it (a reserve's candidate).
+- Checks: blocks-items 1,706 passed; exporters 4,707 passed with the one timeout above; `pnpm typecheck` green; `pnpm lint`'s Biome clean, but its check-deps reports `packages/search/src/rank/weights.ts:110` (a Bedrock or Chunker version word in a comment) on the base; not this brief's file.

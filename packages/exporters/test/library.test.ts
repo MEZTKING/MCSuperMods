@@ -1986,17 +1986,10 @@ async function expanded(project: Project, target: TargetFacts): Promise<Project>
  * it lowers and validates with zero problems as on the current targets, else each reason once,
  * sorted. Each problem's reason is the words' kind, not the words: a part the target refuses or
  * drops with a sentence (`older-target.refused`, `older-target.dropped`), a kind whose folder the
- * target's game does not read (`datapack.not-in-this-version`), a Fabric mod where the target has
- * no Fabric facts yet (B1382), or any other problem by its code.
+ * target's game does not read (`datapack.not-in-this-version`), or any other problem by its code.
  */
-function reasonOf(problem: { code: string; message: string }): string {
-  const { code, message } = problem;
-  if (
-    code === 'export.no-fabric-target' ||
-    (code === 'lowering.failed' && message.includes('has no Fabric facts'))
-  ) {
-    return NEEDS_FABRIC;
-  }
+function reasonOf(problem: { code: string }): string {
+  const { code } = problem;
   if (code === 'datapack.not-in-this-version') return 'refused in words: not in this version';
   if (code === 'older-target.refused') return 'refused in words: cannot come';
   if (code === 'older-target.dropped' || code === 'blocks-items.potion-brewing-older') {
@@ -2004,9 +1997,6 @@ function reasonOf(problem: { code: string; message: string }): string {
   }
   return code;
 }
-
-/** The reason of a project with `msm:` elements on a target without Fabric facts yet. */
-const NEEDS_FABRIC = 'needs Fabric (B1382)';
 
 /**
  * The pinned outcomes on the older targets, by test name (`fixtures/<target id>/library-outcomes.json`,
@@ -2173,9 +2163,7 @@ async function checkProject(
   }
   let jarFiles: string[] = [];
   let jarContents = new Map<string, Uint8Array>();
-  if (hasMsmElements(project) && older && bundle.target.fabric === undefined) {
-    reasons.push(NEEDS_FABRIC);
-  } else if (hasMsmElements(project)) {
+  if (hasMsmElements(project)) {
     const report = await exportProblems(
       bundle,
       context,

@@ -909,10 +909,14 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
   (_id, bundle) => {
     const { target } = bundle;
     let context: TargetContext;
+    // The project, loaded once from disk: every export reads it, so a case times the export
+    // alone (the hash case exports twice; ADR 0158 F18, B1494).
+    let sample: Project;
     const geckolib = target.geckolib;
 
     beforeAll(async () => {
-      context = await contextFor(bundle, await loadSample());
+      sample = await loadSample();
+      context = await contextFor(bundle, sample);
     }, 120_000);
 
     async function exportJar(
@@ -924,7 +928,7 @@ describe.each(builtInTargets.map((bundle) => [bundle.target.id, bundle] as const
     ): Promise<{ jar: Uint8Array; problems: Problem[] }> {
       const sink = createZipSink();
       const report = await runExport({
-        project: await loadSample(),
+        project: sample,
         registry,
         target: exportTarget,
         schemaIndex: context.schemaIndex,
