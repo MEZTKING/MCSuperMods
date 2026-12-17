@@ -17,6 +17,10 @@
  * Java project's first paint carries none of it. Plain buttons and a menu of its own (no tooltip
  * or menu library, no icons), so no first-paint module is split out for it.
  *
+ * In a mod made for Bedrock alone, File > **Play** and the game commands' **Play** and **Reload**
+ * reach the door through `runs` (ADR 0163 D7): on Windows they run Test in Bedrock and its
+ * Reload, elsewhere they say why.
+ *
  * @packageDocumentation
  */
 
@@ -36,6 +40,7 @@ import {
   type BedrockExportRequest,
 } from '../../../../shared/bedrock-export';
 import { type BedrockPlanSession, planSource } from '../../bedrock-project/plan-store';
+import type { BedrockRuns } from '../../bedrock-project/start';
 import { gatherRequest } from '../bedrock-export/gather';
 import { Button, primaryButtonClass } from '../ui/Button';
 import { DialogContent, DialogRoot } from '../ui/DialogContent';
@@ -60,6 +65,11 @@ export interface TestInBedrockProps {
   readonly platform?: BedrockDevPlatform | undefined;
   /** The `bedrockExport` channels the add-on is gathered with; the window's by default. */
   readonly exportPlatform?: BedrockExportPlatform | undefined;
+  /**
+   * Filled while mounted (ADR 0163 D7): `run` on Windows, else `why`, so the window's Play and
+   * Reload in a mod made for Bedrock alone go here.
+   */
+  readonly runs?: BedrockRuns | undefined;
 }
 
 /** What the result dialog shows. */
@@ -216,6 +226,27 @@ export function TestInBedrock(props: TestInBedrockProps) {
   );
 
   const door = platform === undefined ? 'export' : bedrockDoorOf(status);
+  const busy = shown.kind === 'working';
+
+  // The window's Play and Reload in a mod made for Bedrock alone (ADR 0163 D7).
+  const runs = props.runs;
+  useEffect(() => {
+    if (runs === undefined || door === 'checking') return;
+    if (door === 'test') {
+      runs.run = (how) => {
+        if (!busy) void run(how);
+      };
+      runs.why = undefined;
+    } else {
+      runs.run = undefined;
+      runs.why = WORDS.notWindows;
+    }
+    return () => {
+      runs.run = undefined;
+      runs.why = undefined;
+    };
+  }, [runs, door, busy, run]);
+
   if (door === 'checking') return null;
   const exportButton = (
     <Button
@@ -227,7 +258,6 @@ export function TestInBedrock(props: TestInBedrockProps) {
     </Button>
   );
   if (door === 'export') return exportButton;
-  const busy = shown.kind === 'working';
   const choose = (action: () => void) => () => {
     setMenuOpen(false);
     action();

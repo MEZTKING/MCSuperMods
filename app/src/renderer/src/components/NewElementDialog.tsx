@@ -1,7 +1,16 @@
 import { type Element, type Json, type ResourceLocation, spacesMeet } from '@msm/core';
 import type { JsonObject, MaybePromise, TargetFacts } from '@msm/plugin-api';
 import { Dialog } from 'radix-ui';
-import { type FormEvent, lazy, type ReactNode, Suspense, useId, useState } from 'react';
+import {
+  type FormEvent,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import type { TemplateListItem } from '../../../shared/templates';
 import { exactFirst, matchesLocally, useLocalWords } from '../search/local-match';
 import { useUiStore } from '../store/ui-store';
@@ -280,7 +289,9 @@ function useOpenElements(): readonly Element[] {
  * creating the element adds it (the session adds it in the same undo step). Without a template
  * default the namespace is {@link fallbackNamespace}, remembered in the UI store across opens.
  * In a mod made for Bedrock each template says what Bedrock makes of it, and the Java-only ones
- * sit under **Java only** at the bottom (ADR 0160 D3, the lazy `bedrock-marks/` chunk).
+ * sit under **Java only** at the bottom (ADR 0160 D3, the lazy `bedrock-marks/` chunk); the
+ * first template that goes to Bedrock is chosen once the marks are known, unless the user has
+ * chosen one already (ADR 0163 D7).
  */
 export function NewElementDialog(props: {
   namespaces: readonly string[];
@@ -349,7 +360,10 @@ export function NewElementDialog(props: {
         );
   const path = fixed ? autoPath : (idEdit ?? autoPath);
 
-  const choose = (next: ElementTemplate): void => {
+  /** Whether the user has chosen a template (the Bedrock choice then changes nothing). */
+  const chosenByUser = useRef(false);
+  const choose = (next: ElementTemplate, byUser = true): void => {
+    if (byUser) chosenByUser.current = true;
     if (next.defaultName !== undefined) {
       setName(next.defaultName);
       setIdEdit(null);
@@ -366,6 +380,28 @@ export function NewElementDialog(props: {
     setMine(null);
     setError(null);
   };
+
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
+  const firstOf = useRef({ templates: props.templates, target: props.target });
+  firstOf.current = { templates: props.templates, target: props.target };
+  useEffect(() => {
+    if (!bedrock) return;
+    let live = true;
+    const { templates, target } = firstOf.current;
+    import('./bedrock-marks/preselect')
+      .then((module) => module.firstForBedrock(templates, target))
+      .then(
+        (id) => {
+          const next = templates.find((entry) => entry.id === id);
+          if (live && !chosenByUser.current && next !== undefined) chooseRef.current(next, false);
+        },
+        () => undefined,
+      );
+    return () => {
+      live = false;
+    };
+  }, [bedrock]);
 
   const preview = idOf(path) ?? '';
   const view = (
@@ -523,7 +559,10 @@ export function NewElementDialog(props: {
               rowClass={choiceRowClass}
               inputClass={coverInputClass}
               chosen={mine}
-              onChoose={setMine}
+              onChoose={(entry) => {
+                chosenByUser.current = true;
+                setMine(entry);
+              }}
             />
           </Suspense>
           {bedrock ? (

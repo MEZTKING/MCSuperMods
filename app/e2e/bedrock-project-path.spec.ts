@@ -41,6 +41,12 @@
  *    your own.
  * 14. A mod for Java in a third launch shows none of it.
  *
+ * A mod made for Bedrock alone in the app (brief B1496, ADR 0163 D7):
+ *
+ * 15. New project for Bedrock in a folder named `minecraft` makes nothing and says why.
+ * 16. File > **Play** and the palette's **Reload** go to Test in Bedrock and its Reload.
+ * 17. **Move to another Minecraft version…** refuses a version that cannot make Bedrock add-ons.
+ *
  * Versions come from `@msm/targets` by their facts, never from literals here.
  */
 
@@ -83,6 +89,11 @@ test.afterEach(async () => {
 /** The built-in versions that can make Bedrock add-ons (their facts measured; ADR 0160 D-b). */
 const bedrockIds = builtInTargets
   .filter((entry) => entry.target.placeTemplate !== undefined)
+  .map((entry) => entry.target.id);
+
+/** The built-in versions that cannot make Bedrock add-ons (no add-on facts' hook). */
+const noBedrockIds = builtInTargets
+  .filter((entry) => entry.target.loadBedrockAddonFacts === undefined)
   .map((entry) => entry.target.id);
 
 /** The mod's settings as saved. */
@@ -656,4 +667,86 @@ test('a mod for Bedrock, whole: marks, notes, Things to fix, the count, Bedrock 
   await expect(javaWindow.locator('[data-testid^="element-java-only-"]')).toHaveCount(0);
   await expect(javaWindow.getByText(/Bedrock leaves/)).toHaveCount(0);
   await javaWindow.screenshot({ path: join(outputDir, 'bedrock-project-path-java.png') });
+});
+
+test('a mod for Bedrock alone: a namespace Bedrock keeps refused, Play and Reload to Test in Bedrock, no move without Bedrock', async () => {
+  test.setTimeout(300_000);
+  expect(noBedrockIds.length).toBeGreaterThan(0);
+  base = mkdtempSync(join(tmpdir(), 'msm-bedrock-alone-'));
+  const { appData, comMojang } = madeUpBedrock(base);
+  const outDir = join(base, 'out');
+  const msmHome = join(base, 'msm-home');
+
+  // 15. A folder named minecraft makes nothing. ----------------------------------------------
+  const refusedDir = join(base, 'minecraft');
+  const first = await launchWithBedrock(appData, {
+    reuse: { projectDir: refusedDir, outDir, msmHome },
+  });
+  launches.push(first);
+  await first.window.waitForLoadState('domcontentloaded');
+  await first.window.getByTestId('home-search-field').click();
+  const search = first.window.getByTestId('search-dialog');
+  const field = search.getByTestId('search-field');
+  const row = search.getByTestId('search-row-command:newBedrockProject').first();
+  await expect(async () => {
+    await field.fill('');
+    await field.fill('new bedrock project');
+    await expect(row).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
+  await first.window.keyboard.press('Enter');
+  const dialog = first.window.getByTestId('new-project-dialog');
+  await expect(dialog.getByTestId('edition-choice-bedrock')).toBeChecked();
+  await dialog.getByTestId('starter-picker').getByTestId('starter-function_starter').check();
+  await expect(dialog.getByTestId('edition-made-for')).toBeVisible({ timeout: 30_000 });
+  await dialog.getByTestId('new-project-dialog-submit').click();
+  await expect(dialog).toBeHidden();
+  await expect(first.window.getByTestId('status-toast-text')).toContainText(
+    "“minecraft” is Minecraft's own; pick another short name.",
+    { timeout: 30_000 },
+  );
+  expect(existsSync(join(refusedDir, 'msm.project.json'))).toBe(false);
+  await first.close();
+  launches.splice(0);
+
+  // 16. File > Play and the palette's Reload go to Test in Bedrock. --------------------------
+  const projectDir = join(base, 'ruby_bedrock');
+  const launched = await launchWithBedrock(appData, {
+    reuse: { projectDir, outDir, msmHome },
+  });
+  launches.push(launched);
+  const { window } = launched;
+  await window.waitForLoadState('domcontentloaded');
+  await newModFor(window, 'bedrock');
+  await expect(window.getByTestId('bedrock-door-test')).toBeVisible({ timeout: 60_000 });
+  await expect(window.getByTestId('play-controls')).toHaveCount(0);
+  await fileMenu(launched, 'Play');
+  const result = window.getByTestId('bedrock-test-dialog');
+  await expect(result.getByTestId('bedrock-test-done')).toBeVisible({ timeout: 60_000 });
+  expect(readFileSync(join(appData, 'opened-links.txt'), 'utf8')).toBe('minecraft://\n');
+  for (const folder of ['development_behavior_packs', 'development_resource_packs']) {
+    expect(
+      readdirSync(join(comMojang, folder)).filter((name) => !name.startsWith('.')),
+    ).toHaveLength(1);
+  }
+  await result.getByTestId('bedrock-test-close').click();
+  await expect(result).toBeHidden();
+  await runCommand(window, 'reload the mod in the running game', 'reloadGame');
+  await expect(result.getByTestId('bedrock-test-reloaded')).toBeVisible({ timeout: 60_000 });
+  await result.getByTestId('bedrock-test-close').click();
+  await expect(result).toBeHidden();
+
+  // 17. No move to a version that cannot make Bedrock add-ons. -------------------------------
+  await fileMenu(launched, 'Move to another Minecraft version…');
+  const move = window.getByTestId('upgrade-target-dialog');
+  await expect(move).toBeVisible();
+  await move.getByTestId(`upgrade-target-${noBedrockIds[0]}`).click();
+  await expect(move.getByTestId('upgrade-target-no-bedrock')).toHaveText(
+    'This version cannot make Bedrock add-ons, so a mod for Bedrock cannot move to it. Make it a Java mod first.',
+    { timeout: 30_000 },
+  );
+  await expect(move.getByTestId('upgrade-target-dialog-submit')).toBeDisabled();
+  await window.screenshot({ path: join(outputDir, 'bedrock-project-path-no-move.png') });
+  await move.getByTestId('upgrade-target-dialog-cancel').click();
+  await expect(move).toBeHidden();
+  expect(savedSettings(projectDir).settings['msm.edition']).toBe('bedrock');
 });

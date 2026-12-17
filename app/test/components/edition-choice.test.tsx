@@ -30,7 +30,8 @@ import {
   PackEdition,
 } from '../../src/renderer/src/components/wizard/EditionChoice';
 import {
-  BEDROCK_THING,
+  type BedrockVersions,
+  bedrockFactsByHook,
   CHOOSE_EDITION_LABEL,
   EDITION_CHOICES,
   EDITION_QUESTION,
@@ -38,11 +39,14 @@ import {
   editionOffered,
   editionTargetId,
   editionTargets,
+  findBedrockVersions,
+  type LoadBedrockFacts,
   makesBedrock,
   NO_BEDROCK_VERSION_LINE,
   offeredEdition,
+  reservedNamespaceLine,
+  reservedOf,
 } from '../../src/renderer/src/components/wizard/edition-choice';
-import { NOT_YET_THINGS } from '../../src/renderer/src/components/wizard/wizard-model';
 import {
   bedrockVersionName,
   madeForBedrockWords,
@@ -72,6 +76,20 @@ if (withBedrock.placeTemplate === undefined) {
 /** The paired Bedrock version, made up (the plan's invented test version). */
 const versionOf = async (targetId: string) => (targetId === withBedrock.id ? '90.0' : null);
 
+/** Made-up add-on facts' names: only what the refusals read. */
+const identifiers = {
+  pattern: '^[a-z0-9_]+$',
+  replaced: ['-', '.', '/'],
+  replacement: '_',
+  reserved: ['minecon', 'minecraft'],
+  maxLength: null,
+};
+/** The made-up versions' add-on facts: `mc-99.0` has them, `mc-98.0` has none. */
+const factsOf: LoadBedrockFacts = async (targetId) =>
+  targetId === withBedrock.id ? { identifiers } : null;
+/** The versions that can make Bedrock add-ons among the made-up ones. */
+const versions: BedrockVersions = new Map([[withBedrock.id, identifiers.reserved]]);
+
 describe('the edition words (ADR 0160 D2)', () => {
   it('asks the question with Java, Bedrock and Both, one line each', () => {
     expect(EDITION_QUESTION).toBe('Which Minecraft is it for?');
@@ -90,10 +108,6 @@ describe('the edition words (ADR 0160 D2)', () => {
     expect(madeForBedrockWords(null, '99.0')).toBe('Made with Minecraft Java 99.0');
   });
 
-  it('reads Bedrock by the version picker’s own line, so the two cannot drift', () => {
-    expect(NOT_YET_THINGS.some((entry) => entry.thing === BEDROCK_THING)).toBe(true);
-  });
-
   it('gives a Bedrock mod no loader question, a Both mod its Java side’s', () => {
     expect(editionHasLoaders('java')).toBe(true);
     expect(editionHasLoaders('both')).toBe(true);
@@ -101,36 +115,74 @@ describe('the edition words (ADR 0160 D2)', () => {
   });
 });
 
-describe('the versions by the presence of Bedrock facts (D-b)', () => {
+describe('the versions by their Bedrock add-on facts’ hook alone (D-b, ADR 0163 D7)', () => {
   it('offers only versions with Bedrock facts to a Bedrock or Both mod', () => {
     const offered = [withoutBedrock, withBedrock];
-    expect(makesBedrock(withBedrock)).toBe(true);
-    expect(makesBedrock(withoutBedrock)).toBe(false);
-    expect(editionTargets('java', offered).map((t) => t.id)).toEqual(['mc-98.0', 'mc-99.0']);
-    expect(editionTargets('bedrock', offered).map((t) => t.id)).toEqual(['mc-99.0']);
-    expect(editionTargetId('both', offered, withoutBedrock.id)).toBe(withBedrock.id);
-    expect(editionTargetId('java', offered, withoutBedrock.id)).toBe(withoutBedrock.id);
+    expect(makesBedrock(withBedrock, versions)).toBe(true);
+    expect(makesBedrock(withoutBedrock, versions)).toBe(false);
+    expect(editionTargets('java', offered, versions).map((t) => t.id)).toEqual([
+      'mc-98.0',
+      'mc-99.0',
+    ]);
+    expect(editionTargets('bedrock', offered, versions).map((t) => t.id)).toEqual(['mc-99.0']);
+    expect(editionTargetId('both', offered, withoutBedrock.id, versions)).toBe(withBedrock.id);
+    expect(editionTargetId('java', offered, withoutBedrock.id, versions)).toBe(withoutBedrock.id);
   });
 
   it('falls back to Java when no version can make Bedrock add-ons', () => {
-    expect(editionOffered('bedrock', [withoutBedrock])).toBe(false);
-    expect(editionOffered('java', [withoutBedrock])).toBe(true);
-    expect(offeredEdition('both', [withoutBedrock])).toBe('java');
+    const none: BedrockVersions = new Map();
+    expect(editionOffered('bedrock', [withoutBedrock], none)).toBe(false);
+    expect(editionOffered('java', [withoutBedrock], none)).toBe(true);
+    expect(offeredEdition('both', [withoutBedrock], none)).toBe('java');
   });
 
-  it('reads the built-in versions by their facts, never their ids', () => {
-    const bedrock = builtIn.filter((facts) => makesBedrock(facts));
-    expect(bedrock.length).toBeGreaterThan(0);
-    for (const facts of builtIn) {
-      expect(makesBedrock(facts), facts.id).toBe(
-        !NOT_YET_THINGS.filter((entry) => !entry.has(facts, undefined))
-          .map((entry) => entry.thing)
-          .includes(BEDROCK_THING),
-      );
-    }
-    // The default Bedrock version is the picker's own choice among them.
-    const chosen = editionTargetId('bedrock', builtIn, defaultTargetId);
-    expect(bedrock.map((facts) => facts.id)).toContain(chosen);
+  it('keeps Bedrock offered while the versions are not known, with none to make it on', () => {
+    expect(editionOffered('bedrock', [withBedrock], null)).toBe(true);
+    expect(editionTargets('bedrock', [withBedrock], null)).toEqual([]);
+    expect(makesBedrock(withBedrock, null)).toBe(false);
+  });
+
+  it('reads the hook, not another fact: measured facts without the hook make no add-ons', async () => {
+    const hook = vi.fn(async () => ({ identifiers }));
+    // `mc-98.0` has no `placeTemplate` but the hook; `mc-99.0` the fact but no hook.
+    const full = (id: string) => (id === withoutBedrock.id ? { loadBedrockAddonFacts: hook } : {});
+    const found = await findBedrockVersions(
+      [withoutBedrock.id, withBedrock.id],
+      bedrockFactsByHook(full as never, () => undefined),
+    );
+    expect([...found.keys()]).toEqual([withoutBedrock.id]);
+    expect(hook).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks main in the window, whose answer comes from the same hook', async () => {
+    const facts = vi.fn(async ({ targetId }: { targetId: string }) =>
+      targetId === withBedrock.id
+        ? { ok: true as const, facts: { identifiers } as never }
+        : { ok: false as const, code: 'no-facts' as const, message: 'None.' },
+    );
+    const load = bedrockFactsByHook(
+      () => undefined,
+      () => ({ facts }) as never,
+    );
+    const found = await findBedrockVersions([withoutBedrock.id, withBedrock.id], load);
+    expect([...found.entries()]).toEqual([[withBedrock.id, ['minecon', 'minecraft']]]);
+    expect(facts).toHaveBeenCalledTimes(2);
+  });
+
+  it('counts a version whose facts fail to load as one that cannot make add-ons', async () => {
+    const found = await findBedrockVersions(['mc-99.0'], async () => {
+      throw new Error('broken');
+    });
+    expect(found.size).toBe(0);
+  });
+
+  it('names the namespaces Bedrock keeps for itself, in the plan’s words', () => {
+    expect(reservedOf(versions, withBedrock.id, ['ruby', 'minecraft'])).toEqual(['minecraft']);
+    expect(reservedOf(versions, withoutBedrock.id, ['minecraft'])).toEqual([]);
+    expect(reservedOf(null, withBedrock.id, ['minecraft'])).toEqual([]);
+    expect(reservedNamespaceLine('minecraft')).toBe(
+      "“minecraft” is Minecraft's own; pick another short name.",
+    );
   });
 });
 
@@ -144,6 +196,13 @@ describe('EditionChoiceField', () => {
   });
 });
 
+/** Presses Create once it can be pressed (a Bedrock mod waits for its versions). */
+async function submit(user: ReturnType<typeof userEvent.setup>): Promise<void> {
+  const button = screen.getByTestId('new-project-dialog-submit') as HTMLButtonElement;
+  await waitFor(() => expect(button.disabled).toBe(false));
+  await user.click(button);
+}
+
 function renderNewProject(targets: readonly TargetFacts[], defaultId: string, edition?: 'bedrock') {
   const onCreate = vi.fn<(request: NewProjectRequest) => void>();
   render(
@@ -154,6 +213,7 @@ function renderNewProject(targets: readonly TargetFacts[], defaultId: string, ed
       onCreate={onCreate}
       onCancel={() => undefined}
       bedrockVersionOf={versionOf}
+      bedrockFacts={factsOf}
       {...(edition === undefined ? {} : { edition })}
     />,
   );
@@ -174,7 +234,7 @@ describe('New project', () => {
       'mc-99.0',
     ]);
     expect(screen.getByTestId('loader-choice')).toBeTruthy();
-    await user.click(screen.getByTestId('new-project-dialog-submit'));
+    await submit(user);
     const request = onCreate.mock.calls[0]?.[0];
     expect(request?.edition).toBeUndefined();
     expect(request?.targetId).toBe('mc-98.0');
@@ -191,7 +251,7 @@ describe('New project', () => {
     expect(screen.getByTestId('more-options-new-project-java-version')).toBeTruthy();
     // A Bedrock mod has no loader question.
     expect(screen.queryByTestId('loader-choice')).toBeNull();
-    await user.click(screen.getByTestId('new-project-dialog-submit'));
+    await submit(user);
     expect(onCreate.mock.calls[0]?.[0]).toMatchObject({ edition: 'bedrock', targetId: 'mc-99.0' });
     expect(onCreate.mock.calls[0]?.[0].loaders).toBeUndefined();
   });
@@ -200,23 +260,76 @@ describe('New project', () => {
     const { onCreate, user } = renderNewProject([withBedrock], withBedrock.id);
     await user.click(screen.getByTestId('edition-choice-both'));
     expect(screen.getByTestId('loader-choice')).toBeTruthy();
-    await user.click(screen.getByTestId('new-project-dialog-submit'));
+    await submit(user);
     expect(onCreate.mock.calls[0]?.[0]).toMatchObject({ edition: 'both', targetId: 'mc-99.0' });
   });
 
   it('opens with Bedrock chosen when asked (New project for Bedrock…)', async () => {
     const { onCreate, user } = renderNewProject([withBedrock], withBedrock.id, 'bedrock');
     expect((screen.getByTestId('edition-choice-bedrock') as HTMLInputElement).checked).toBe(true);
-    await user.click(screen.getByTestId('new-project-dialog-submit'));
+    await submit(user);
     expect(onCreate.mock.calls[0]?.[0].edition).toBe('bedrock');
   });
 
   it('greys Bedrock when no version offered can make Bedrock add-ons, and stays on Java', async () => {
     const { onCreate, user } = renderNewProject([withoutBedrock], withoutBedrock.id, 'bedrock');
-    expect((screen.getByTestId('edition-choice-bedrock') as HTMLInputElement).disabled).toBe(true);
+    await waitFor(() =>
+      expect((screen.getByTestId('edition-choice-bedrock') as HTMLInputElement).disabled).toBe(
+        true,
+      ),
+    );
     expect(screen.getByTestId('edition-choice-reason').textContent).toBe(NO_BEDROCK_VERSION_LINE);
-    await user.click(screen.getByTestId('new-project-dialog-submit'));
+    await submit(user);
     expect(onCreate.mock.calls[0]?.[0].edition).toBeUndefined();
+  });
+});
+
+describe('New project refuses a namespace Bedrock keeps for itself (ADR 0163 D7)', () => {
+  it('hands the host the chosen version’s refusal for a Bedrock mod, none for Java', async () => {
+    const { onCreate, user } = renderNewProject([withBedrock], withBedrock.id, 'bedrock');
+    await submit(user);
+    const refuse = onCreate.mock.calls[0]?.[0].refuseNamespace;
+    expect(refuse?.('minecraft')).toBe("“minecraft” is Minecraft's own; pick another short name.");
+    expect(refuse?.('minecon')).toBe("“minecon” is Minecraft's own; pick another short name.");
+    expect(refuse?.('ruby')).toBeUndefined();
+    cleanup();
+    const java = renderNewProject([withBedrock], withBedrock.id);
+    await java.user.click(screen.getByTestId('new-project-dialog-submit'));
+    expect(java.onCreate.mock.calls[0]?.[0].refuseNamespace).toBeUndefined();
+  });
+
+  it('asks a Java mod’s versions nothing', async () => {
+    const asked = vi.fn(factsOf);
+    const onCreate = vi.fn();
+    render(
+      <NewProjectDialog
+        starters={[fakeStarter as ProjectStarter]}
+        targets={[withBedrock]}
+        defaultTargetId={withBedrock.id}
+        onCreate={onCreate}
+        onCancel={() => undefined}
+        bedrockFacts={asked}
+      />,
+    );
+    await userEvent.setup().click(screen.getByTestId('new-project-dialog-submit'));
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('makes nothing in a folder whose name Bedrock keeps for itself', async () => {
+    const fs = createMemoryFileSystem();
+    const outcome = await newSession(fs).session.newProject({
+      targetId: defaultTargetId,
+      edition: 'bedrock',
+      folder: '/mods/Minecraft',
+      refuseNamespace: (namespace) =>
+        namespace === 'minecraft' ? reservedNamespaceLine(namespace) : undefined,
+    });
+    expect(outcome).toEqual({
+      ok: false,
+      reason: "“minecraft” is Minecraft's own; pick another short name.",
+    });
+    await expect(fs.readFile('msm.project.json')).rejects.toThrow();
   });
 });
 
@@ -338,7 +451,7 @@ describe("Pack settings' question", () => {
       <PackEdition
         project={mod({})}
         target={withoutBedrock}
-        bedrockOffered={makesBedrock(withoutBedrock)}
+        bedrockOffered={makesBedrock(withoutBedrock, versions)}
         reason="Minecraft 98.0 cannot make Bedrock add-ons yet"
       />,
     );
@@ -346,6 +459,76 @@ describe("Pack settings' question", () => {
     expect(screen.getByTestId('edition-choice-reason').textContent).toBe(
       'Minecraft 98.0 cannot make Bedrock add-ons yet',
     );
+  });
+
+  it('names a namespace Bedrock keeps for itself before a change, and cannot make the change', async () => {
+    const choose = vi.fn(async () => undefined);
+    render(
+      <PackEdition
+        project={mod({})}
+        target={withBedrock}
+        namespace="minecraft"
+        bedrockFacts={factsOf}
+        choose={choose}
+        leftOutOf={async () => []}
+      />,
+    );
+    await userEvent.setup().click(screen.getByTestId('edition-choice-bedrock'));
+    expect((await screen.findByTestId('pack-edition-reserved')).textContent).toBe(
+      "“minecraft” is Minecraft's own; pick another short name.",
+    );
+    expect(screen.getByTestId('pack-edition-left-out').textContent).toContain(
+      'Before your mod is made for Bedrock',
+    );
+    expect((screen.getByTestId('pack-edition-confirm') as HTMLButtonElement).disabled).toBe(true);
+    expect(choose).not.toHaveBeenCalled();
+  });
+
+  it('finds the version by its hook once Bedrock is asked for, and greys it without facts', async () => {
+    const asked = vi.fn(factsOf);
+    render(
+      <PackEdition
+        project={mod({})}
+        target={withoutBedrock}
+        namespace="ruby"
+        bedrockFacts={asked}
+        reason="Minecraft 98.0 cannot make Bedrock add-ons yet"
+        leftOutOf={async () => []}
+      />,
+    );
+    // A Java mod asks nothing until Bedrock is chosen.
+    expect(asked).not.toHaveBeenCalled();
+    await userEvent.setup().click(screen.getByTestId('edition-choice-bedrock'));
+    await waitFor(() =>
+      expect((screen.getByTestId('edition-choice-bedrock') as HTMLInputElement).disabled).toBe(
+        true,
+      ),
+    );
+    expect(asked).toHaveBeenCalledWith(withoutBedrock.id);
+    expect(screen.queryByTestId('pack-edition-left-out')).toBeNull();
+    expect(screen.getByTestId('edition-choice-reason').textContent).toBe(
+      'Minecraft 98.0 cannot make Bedrock add-ons yet',
+    );
+  });
+
+  it('lets a mod with its own namespace change once the version is found', async () => {
+    const choose = vi.fn(async () => undefined);
+    render(
+      <PackEdition
+        project={mod({})}
+        target={withBedrock}
+        namespace="ruby"
+        bedrockFacts={factsOf}
+        choose={choose}
+        leftOutOf={async () => []}
+      />,
+    );
+    await userEvent.setup().click(screen.getByTestId('edition-choice-both'));
+    const confirm = (await screen.findByTestId('pack-edition-confirm')) as HTMLButtonElement;
+    await waitFor(() => expect(confirm.disabled).toBe(false));
+    expect(screen.queryByTestId('pack-edition-reserved')).toBeNull();
+    await userEvent.setup().click(confirm);
+    expect(choose).toHaveBeenCalledWith({}, 'both');
   });
 
   it('writes the edition as one undo step, and nothing for Java on a mod without the setting', async () => {

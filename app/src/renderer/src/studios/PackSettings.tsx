@@ -28,11 +28,7 @@ import { LicenceLine } from '../components/bring-in/LicenceLine';
 import { Button } from '../components/ui/Button';
 import { MoreOptions } from '../components/ui/MoreOptions';
 import { BedrockVersionLine, PackEdition } from '../components/wizard/EditionChoice';
-import {
-  editionHasLoaders,
-  makesBedrock,
-  noBedrockOnVersionLine,
-} from '../components/wizard/edition-choice';
+import { editionHasLoaders, noBedrockOnVersionLine } from '../components/wizard/edition-choice';
 import { LoaderChoiceField } from '../components/wizard/LoaderChoice';
 import {
   choiceOfLoaders,
@@ -410,7 +406,7 @@ export function PackSettings({
           <PackEdition
             project={project}
             target={target}
-            bedrockOffered={makesBedrock(target)}
+            {...(element === undefined ? {} : { namespace: element.id.split(':')[0] ?? '' })}
             reason={noBedrockOnVersionLine(target.mcVersion)}
             canChoose={creditSession() !== null}
           />

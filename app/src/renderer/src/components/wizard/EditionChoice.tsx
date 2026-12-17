@@ -11,11 +11,14 @@
  *   lists what Bedrock will leave out (the export's own `bedrockExport:plan`, through the export
  *   dialog's lazy gatherer) and applies on the user's word; a change to Java, or between Bedrock
  *   and Both, applies at once. Each change is one undo step on `msm.edition`; no element changes.
+ *   Whether the mod's version can make Bedrock add-ons is found by its add-on facts' hook once
+ *   Bedrock or Both is asked for (ADR 0163 D7); a mod whose namespace Bedrock keeps for itself
+ *   (`minecraft`) is named in the list and cannot change.
  *
  * Test ids: `edition-choice` (the fieldset), `edition-choice-<java|bedrock|both>` (the radios),
  * `edition-choice-reason`, `edition-made-for` (the version line), `pack-edition`,
  * `pack-edition-left-out` (the list before a change), `pack-edition-left-out-row`,
- * `pack-edition-confirm`, `pack-edition-cancel`.
+ * `pack-edition-confirm`, `pack-edition-cancel`, `pack-edition-reserved`.
  *
  * @packageDocumentation
  */
@@ -23,6 +26,7 @@
 import type { Json, Project, ProjectEdition } from '@msm/core';
 import { EDITION_SETTING, editionSetting, projectEdition } from '@msm/core/edition';
 import type { TargetFacts } from '@msm/plugin-api';
+import { targetById } from '@msm/targets';
 import { useEffect, useId, useState } from 'react';
 import type { BedrockExportPlatform } from '../../../../shared/bedrock-export';
 import { creditSession } from '../../bring-in/credit';
@@ -31,12 +35,20 @@ import type { LeftOutRow } from '../bedrock-export/export-bedrock-model';
 import type { OnBedrockSession } from '../bedrock-export/OnBedrockTab';
 import { Button, primaryButtonClass } from '../ui/Button';
 import {
+  bedrockFactsByHook,
   CHOOSE_EDITION_LABEL,
   EDITION_CHANGE_WORDS,
   EDITION_CHOICES,
   EDITION_QUESTION,
+  type LoadBedrockFacts,
   NO_BEDROCK_VERSION_LINE,
+  reservedNamespaceLine,
+  reservedOf,
+  useBedrockVersions,
 } from './edition-choice';
+
+/** The mod's version's Bedrock add-on facts by its `loadBedrockAddonFacts` hook alone. */
+const bedrockFactsOf = bedrockFactsByHook((id) => targetById(id)?.target);
 
 /** Props of {@link EditionChoiceField}. */
 export interface EditionChoiceFieldProps {
@@ -203,8 +215,15 @@ export interface PackEditionProps {
   project: Project;
   /** The mod's version. */
   target: TargetFacts;
-  /** Whether the mod's version can make Bedrock add-ons. */
-  bedrockOffered: boolean;
+  /**
+   * Whether the mod's version can make Bedrock add-ons; by default found by its add-on facts'
+   * hook once Bedrock or Both is asked for ({@link bedrockFacts}).
+   */
+  bedrockOffered?: boolean;
+  /** The mod's namespace (its pack settings'); one Bedrock keeps for itself refuses a change. */
+  namespace?: string;
+  /** Test hook: a version's Bedrock add-on facts; by its hook (main's answer in the window). */
+  bedrockFacts?: LoadBedrockFacts;
   /** Why Bedrock and Both are greyed on this version. */
   reason?: string;
   /** Test hook: what Bedrock leaves out; the export's plan by default. */
@@ -222,8 +241,22 @@ const words = (cause: unknown): string => (cause instanceof Error ? cause.messag
 export function PackEdition(props: PackEditionProps) {
   const { project } = props;
   const current = projectEdition(project.settings);
-  const [pending, setPending] = useState<PendingEdition | null>(null);
+  const [asked, setPending] = useState<PendingEdition | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The version's add-on facts, asked for once Bedrock or Both is (a Java mod asks nothing).
+  const [askFacts, setAskFacts] = useState(false);
+  const versions = useBedrockVersions(
+    [props.target.id],
+    props.bedrockFacts ?? bedrockFactsOf,
+    props.bedrockOffered === undefined && (askFacts || current !== 'java'),
+  );
+  const offered = props.bedrockOffered ?? (versions === null || versions.has(props.target.id));
+  const pending = offered ? asked : null;
+  const reserved = reservedOf(
+    versions,
+    props.target.id,
+    props.namespace === undefined ? [] : [props.namespace],
+  );
   const apply = (edition: ProjectEdition): void => {
     setPending(null);
     setError(null);
@@ -237,6 +270,7 @@ export function PackEdition(props: PackEditionProps) {
     else if (to === 'java' || current !== 'java') apply(to);
     else {
       setError(null);
+      setAskFacts(true);
       const asked = { to };
       setPending(asked);
       const answer = (rows: readonly LeftOutRow[]) =>
@@ -253,7 +287,7 @@ export function PackEdition(props: PackEditionProps) {
       <EditionChoiceField
         value={pending?.to ?? current}
         onChange={onChange}
-        bedrockOffered={props.bedrockOffered || current !== 'java'}
+        bedrockOffered={offered || current !== 'java'}
         {...(props.reason === undefined ? {} : { reason: props.reason })}
         disabled={props.canChoose === false}
       />
@@ -265,6 +299,16 @@ export function PackEdition(props: PackEditionProps) {
           <p role="status" className="m-0">
             {rows === undefined ? EDITION_CHANGE_WORDS.counting : EDITION_CHANGE_WORDS.heading}
           </p>
+          {reserved.map((namespace) => (
+            <p
+              key={namespace}
+              role="alert"
+              className="m-0 text-error"
+              data-testid="pack-edition-reserved"
+            >
+              {reservedNamespaceLine(namespace)}
+            </p>
+          ))}
           {rows !== undefined && error === null && (
             <ul className="m-0 max-h-60 list-none overflow-auto p-0">
               {rows.length === 0 && <li>{EDITION_CHANGE_WORDS.none}</li>}
@@ -283,7 +327,11 @@ export function PackEdition(props: PackEditionProps) {
               type="button"
               className={primaryButtonClass}
               data-testid="pack-edition-confirm"
-              disabled={rows === undefined}
+              disabled={
+                rows === undefined ||
+                reserved.length > 0 ||
+                (props.bedrockOffered === undefined && versions === null)
+              }
               onClick={() => apply(pending.to)}
             >
               {pending.to === 'both'

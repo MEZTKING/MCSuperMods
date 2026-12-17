@@ -57,6 +57,8 @@ export const TEST_IN_BEDROCK_WORDS = {
   settingsUseFound: 'Use the one found',
   settingsChecking: 'Checking…',
   recordLabel: 'Note the Bedrock add-on',
+  notWindows:
+    'Test in Bedrock works on Windows. Export for Bedrock… makes an add-on that opens on any device where Bedrock can import it.',
 } as const;
 
 /** The door in the toolbar: Test in Bedrock on Windows, Export for Bedrock… elsewhere. */

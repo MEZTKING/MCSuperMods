@@ -34,6 +34,33 @@ export function madeForBedrock(project: Project | null | undefined): boolean {
 }
 
 /**
+ * Where the window's Play and Reload go in a mod made for Bedrock alone (ADR 0163 D7): Test in
+ * Bedrock's door fills `run` while shown on Windows (Test in Bedrock and its Reload), else `why`
+ * with the reason in words; both empty while no door is shown.
+ */
+export interface BedrockRuns {
+  run?: ((how: 'test' | 'reload') => void) | undefined;
+  why?: string | undefined;
+}
+
+/** Whether a project is made for Bedrock alone (Play and Reload then go to Test in Bedrock). */
+export function madeForBedrockOnly(project: Project | null | undefined): boolean {
+  return project?.settings?.[EDITION_SETTING] === 'bedrock';
+}
+
+/**
+ * Sends the window's Play (`test`) or Reload (`reload`) of a mod made for Bedrock alone to Test in
+ * Bedrock's door; `undefined` once sent, else why it cannot go, in words.
+ */
+export function playInBedrock(runs: BedrockRuns, how: 'test' | 'reload'): string | undefined {
+  if (runs.run === undefined) {
+    return runs.why ?? 'Your mod is made for Bedrock, and Test in Bedrock is not available here.';
+  }
+  runs.run(how);
+  return undefined;
+}
+
+/**
  * The session's project plan and the surfaces' chunk: `off` and none until a Bedrock or Both
  * project is open, then the store's state (`counting`, `ready` or `failed`) and the chunk.
  * `load` must keep one identity (a module's constant).

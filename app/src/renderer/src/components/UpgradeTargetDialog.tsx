@@ -18,6 +18,10 @@
  * cannot come** first: each part of the mod that older version has not got, in the words the
  * move gives it, taken out of part 3 so it is said once.
  *
+ * A mod made for Bedrock or for both (ADR 0163 D7) cannot move to a version that cannot make
+ * Bedrock add-ons (found by its add-on facts' hook, `edition-choice.ts`): choosing one says so,
+ * with "Make it a Java mod first.", and no dry run is asked for.
+ *
  * Plain words by default; the versions' ids, the things' ids, paths and the raw counts show
  * under the dialog's More options (ADR 0130 D3). Presentational: the host owns the session.
  *
@@ -25,6 +29,7 @@
  */
 
 import { openItems, type Problem, type Project, type UpgradeReport } from '@msm/core';
+import { projectEdition } from '@msm/core/edition';
 import type {
   MigrationReport,
   OutputFile,
@@ -32,6 +37,7 @@ import type {
   TargetChangeSet,
   TargetFacts,
 } from '@msm/plugin-api';
+import { targetById } from '@msm/targets';
 import { Dialog } from 'radix-ui';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { type PlainFix, problemThingName } from '../session/plain-problems';
@@ -41,7 +47,17 @@ import { DialogContent, DialogRoot } from './ui/DialogContent';
 import { MoreOptions, rememberedMoreOptions } from './ui/MoreOptions';
 import { dayOf, moveSummary, savedSummary } from './upgrade/sentences';
 import type { UpgradeReportViewProps } from './upgrade/UpgradeReportView';
+import {
+  bedrockFactsByHook,
+  type LoadBedrockFacts,
+  MAKE_IT_JAVA_FIRST,
+  NO_BEDROCK_MOVE_LINE,
+  useBedrockVersions,
+} from './wizard/edition-choice';
 import { targetLabel } from './wizard/wizard-model';
+
+/** The versions' Bedrock add-on facts by their hook (main's answer in the window). */
+const bedrockFactsOf = bedrockFactsByHook((id) => targetById(id)?.target);
 
 const UpgradeReportView = lazy(() => import('./upgrade/UpgradeReportView'));
 
@@ -246,6 +262,8 @@ export interface UpgradeTargetDialogProps {
     move: MoveReport,
     context: UpgradeExtrasContext,
   ): Pick<UpgradeReportViewProps, 'lead' | 'after' | 'doneExtra'>;
+  /** Test hook: a version's Bedrock add-on facts; by its hook (main's answer in the window). */
+  bedrockFacts?: LoadBedrockFacts;
 }
 
 type MoveState =
@@ -281,10 +299,20 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
   const [saved, setSaved] = useState<readonly SavedMove[] | null>(null);
   // The ids (versions and things) show only while More options is open (ADR 0130 D3).
   const [more, setMore] = useState(moreStartsOpen);
+  // A mod for Bedrock or both moves only to a version that can make Bedrock add-ons (D7).
+  const forBedrock = project !== null && projectEdition(project.settings) !== 'java';
+  const bedrockVersions = useBedrockVersions(
+    offered.map((target) => target.id),
+    props.bedrockFacts ?? bedrockFactsOf,
+    forBedrock,
+  );
+  const deciding = forBedrock && bedrockVersions === null;
+  const refused =
+    forBedrock && chosen !== null && bedrockVersions !== null && !bedrockVersions.has(chosen);
 
   // The dry run of the chosen version, asked for again whenever the project changes (D13).
   useEffect(() => {
-    if (chosen === null) return;
+    if (chosen === null || refused) return;
     const controller = new AbortController();
     let tries = 0;
     setState((previous) =>
@@ -314,7 +342,7 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
     ask();
     return () => controller.abort();
     // `project` is a dependency on purpose: a new project state asks again.
-  }, [chosen, askReport, project]);
+  }, [chosen, askReport, project, refused]);
 
   useEffect(() => {
     if (loadSaved === undefined) return;
@@ -363,7 +391,8 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
     chosenTarget === undefined
       ? 'Move my mod'
       : `Move my mod to Minecraft ${chosenTarget.mcVersion}`;
-  const canMove = view.kind === 'move' && ready !== null && !ready.checking;
+  const canMove =
+    view.kind === 'move' && ready !== null && !ready.checking && !refused && !deciding;
   const hostShown =
     ready === null ? null : (props.shownReport?.(ready.targetId, ready.move) ?? null);
   const cannotCome = ready === null ? [] : cannotComeOf(ready.move);
@@ -446,7 +475,16 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
                       ))}
                     </fieldset>
                   )}
-                  {chosen !== null && state.state === 'loading' && (
+                  {refused && (
+                    <p
+                      className="text-error text-sm"
+                      role="alert"
+                      data-testid="upgrade-target-no-bedrock"
+                    >
+                      {`${NO_BEDROCK_MOVE_LINE} ${MAKE_IT_JAVA_FIRST}`}
+                    </p>
+                  )}
+                  {!refused && chosen !== null && state.state === 'loading' && (
                     <p
                       className="text-muted text-sm"
                       role="status"
@@ -455,12 +493,12 @@ export function UpgradeTargetDialog(props: UpgradeTargetDialogProps) {
                       Checking your mod…
                     </p>
                   )}
-                  {state.state === 'failed' && state.targetId === chosen && (
+                  {!refused && state.state === 'failed' && state.targetId === chosen && (
                     <p className="whitespace-pre-line text-error text-sm" role="alert">
                       {`Could not work out what moving your mod would change: ${state.message}`}
                     </p>
                   )}
-                  {ready !== null && (
+                  {ready !== null && !refused && (
                     <section
                       aria-live="polite"
                       className="flex flex-col gap-2"

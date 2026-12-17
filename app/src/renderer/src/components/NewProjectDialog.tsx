@@ -45,10 +45,14 @@ import {
   EditionChoiceField,
 } from './wizard/EditionChoice';
 import {
+  bedrockFactsByHook,
   editionHasLoaders,
   editionOffered,
   editionTargets,
+  type LoadBedrockFacts,
   offeredEdition,
+  reservedNamespaceLine,
+  useBedrockVersions,
 } from './wizard/edition-choice';
 import { LoaderChoiceField } from './wizard/LoaderChoice';
 import LookPicture from './wizard/LookPicture';
@@ -91,6 +95,13 @@ export interface NewProjectRequest {
    * `msm.edition` setting; absent for Java, the default, which writes no setting.
    */
   edition?: ProjectEdition;
+  /**
+   * For a Bedrock or Both mod, why the namespace a folder's name gives cannot be the mod's, or
+   * `undefined` when it can: Bedrock keeps the chosen version's add-on facts'
+   * `identifiers.reserved` for itself (ADR 0163 D7). The host asks it once the folder is chosen
+   * and makes nothing when it answers. Absent for Java.
+   */
+  refuseNamespace?(namespace: string): string | undefined;
 }
 
 /** Props of {@link NewProjectDialog}. */
@@ -137,10 +148,23 @@ export interface NewProjectDialogProps {
   edition?: ProjectEdition | undefined;
   /** Test hook: the paired Bedrock version of a version, in words; asked of main by default. */
   bedrockVersionOf?: BedrockVersionOf;
+  /** Test hook: a version's Bedrock add-on facts; by its hook (main's answer in the window). */
+  bedrockFacts?: LoadBedrockFacts;
 }
 
 /** A version's hooks, for the lines its facts leave out (the built-in targets). */
 const fullTarget = (id: string) => targetById(id)?.target;
+
+/** The versions' Bedrock add-on facts by their `loadBedrockAddonFacts` hook alone. */
+const bedrockFactsOf = bedrockFactsByHook(fullTarget);
+
+/** Why a mod for Bedrock cannot take a namespace of `reserved`, as the request asks it. */
+export function namespaceRefusal(
+  reserved: readonly string[],
+): (namespace: string) => string | undefined {
+  return (namespace) =>
+    reserved.includes(namespace) ? reservedNamespaceLine(namespace) : undefined;
+}
 
 /** The id of the host's own blank entry, offered when no plugin contributes a blank starter. */
 export const HOST_BLANK_ID = 'blank';
@@ -228,9 +252,17 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
   const known = [...targets, ...loaded.filter((one) => !targets.some((t) => t.id === one.id))];
   const forStarter = targetsFor(starter, known);
   // A Bedrock or Both mod is made with a version that can make Bedrock add-ons (ADR 0160 D1):
-  // the picker offers only those, found by their facts, and no version not loaded yet.
-  const edition = offeredEdition(editionChoice, forStarter, fullTarget);
-  const offered = editionTargets(edition, forStarter, fullTarget);
+  // the picker offers only those, found by their add-on facts' hook once Bedrock or Both is
+  // chosen (ADR 0163 D7), and no version not loaded yet.
+  const versions = useBedrockVersions(
+    known.map((one) => one.id),
+    props.bedrockFacts ?? bedrockFactsOf,
+    editionChoice !== 'java',
+  );
+  const edition = offeredEdition(editionChoice, forStarter, versions);
+  const offered = editionTargets(edition, forStarter, versions);
+  // Create waits for the versions that can make Bedrock add-ons.
+  const waiting = loadingId !== null || (edition !== 'java' && versions === null);
   const pending =
     edition === 'java'
       ? (props.choices ?? []).filter((choice) => !known.some((t) => t.id === choice.id))
@@ -313,7 +345,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
   }, [startWith]);
 
   const create = (): void => {
-    if (loadingId !== null) return;
+    if (waiting) return;
     const chosenId = pickTargetId([...offered, ...pending], targetId);
     const loaders = hasLoaders
       ? newModLoaders(
@@ -327,7 +359,9 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
       targetId: chosenId,
       values: toValues(starter?.parameters, values),
       ...(loaders === undefined ? {} : { loaders }),
-      ...(edition === 'java' ? {} : { edition }),
+      ...(edition === 'java'
+        ? {}
+        : { edition, refuseNamespace: namespaceRefusal(versions?.get(chosenId) ?? []) }),
     };
     if (props.onCreate !== undefined) props.onCreate(request);
     else props.onSubmit?.(starter);
@@ -403,7 +437,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
               targetId={targetId}
               onTargetChange={chooseTarget}
               targetNote={targetNote}
-              busy={loadingId !== null}
+              busy={waiting}
               values={values}
               onValuesChange={(next) =>
                 setValuesByStarter((all) => ({ ...all, [selectedId]: next }))
@@ -493,7 +527,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                   <EditionChoiceField
                     value={edition}
                     onChange={setEdition}
-                    bedrockOffered={editionOffered('bedrock', forStarter, fullTarget)}
+                    bedrockOffered={editionOffered('bedrock', forStarter, versions)}
                   />
                 )}
                 {edition !== 'java' && chosenTarget !== undefined && (
@@ -527,7 +561,7 @@ export function NewProjectDialog(props: NewProjectDialogProps) {
                     <Button
                       type="submit"
                       data-testid="new-project-dialog-submit"
-                      disabled={loadingId !== null}
+                      disabled={waiting}
                     >
                       {CREATE_STEP_TITLE}
                     </Button>

@@ -50,7 +50,13 @@ import type {
 import { elementChipLabel } from './ai/context-blocks';
 import { SoundPlayerProvider, type SoundSources, SoundSourcesProvider } from './audio/provider';
 import { createVanillaSoundReader } from './audio/vanilla-sounds';
-import { type BedrockSurfaces, useProjectBedrockPlan } from './bedrock-project/start';
+import {
+  type BedrockRuns,
+  type BedrockSurfaces,
+  madeForBedrockOnly,
+  playInBedrock,
+  useProjectBedrockPlan,
+} from './bedrock-project/start';
 import { namespaceOfId } from './changeset/creator-sets';
 import {
   applyPluginChange,
@@ -1235,6 +1241,8 @@ export function App({
   const schema = useSchemaContext(session, project === null || target === null ? null : target.id);
   // The project's Bedrock plan (ADR 0160 D3, D7; B1437): its store started when a Bedrock or Both
   // project opens, which loads the ground in main; nothing in a Java project.
+  // Filled by Test in Bedrock's door while shown: where Play goes in a mod for Bedrock (D7).
+  const bedrockRuns = useRef<BedrockRuns>({});
   const bedrock = useProjectBedrockPlan(
     bridge.bedrockExport?.projectPlan === undefined ? null : session,
     project,
@@ -2696,7 +2704,18 @@ export function App({
     setDialog(null);
     useShowroomStore.getState().show(detail);
   };
+  // In a mod made for Bedrock alone, Play and Reload go to Test in Bedrock and its Reload
+  // where the toolbar's door has them, and say why elsewhere (ADR 0163 D7).
+  const bedrockOnly = madeForBedrockOnly(project);
+  const inBedrock = (how: 'test' | 'reload'): void => {
+    const why = playInBedrock(bedrockRuns.current, how);
+    if (why !== undefined) setMessage({ kind: 'info', text: why });
+  };
   const playNow = (): void => {
+    if (bedrockOnly) {
+      inBedrock('test');
+      return;
+    }
     if (usePlayStore.getState().host === null) {
       setMessage({ kind: 'error', text: 'Play is not available here.' });
       return;
@@ -2708,8 +2727,9 @@ export function App({
     void usePlayStore.getState().play();
   };
   const reloadGame = (): void => {
+    if (bedrockOnly) inBedrock('reload');
     // A no-op unless the game is in the test world (the store checks `canReload`).
-    if (project !== null) void usePlayStore.getState().reload();
+    else if (project !== null) void usePlayStore.getState().reload();
   };
   /** Very easy's New: a name only, in `<Documents>/MCSuperMods` (ADR 0083 D6). */
   const newMod = (): void => {
@@ -3853,8 +3873,8 @@ export function App({
     aiAskElement: aiController === null || selected === null ? null : () => askAiAbout(selected.id),
     creator: project === null ? null : handlers.creator,
     surpriseMe: handlers.surpriseMe,
-    play: project === null || !playConnected ? null : playNow,
-    reloadGame: project === null || !canReloadGame ? null : reloadGame,
+    play: project === null || (!playConnected && !bedrockOnly) ? null : playNow,
+    reloadGame: project === null || (!canReloadGame && !bedrockOnly) ? null : reloadGame,
     tryIt: project === null ? null : () => handlers.tryIt(),
     home: goHome,
     showcase: showShowcase,
@@ -5636,6 +5656,7 @@ export function App({
                       session,
                       exportForBedrock,
                       PlayControls,
+                      bedrockRuns.current,
                     )}
                     onTestInMinecraft={testInMinecraft}
                     onInstall={installResource}
@@ -5956,7 +5977,14 @@ export function App({
                               seeShowcaseExample,
                             ),
                         })}
-                    onCreate={({ starterId, targetId, values, loaders, edition }) => {
+                    onCreate={({
+                      starterId,
+                      targetId,
+                      values,
+                      loaders,
+                      edition,
+                      refuseNamespace,
+                    }) => {
                       // The dialog closes first; `newProject` then asks for the folder.
                       setDialog(null);
                       const starter =
@@ -5974,6 +6002,7 @@ export function App({
                             ...(targetId === '' ? {} : { targetId }),
                             ...(loaders === undefined ? {} : { loaders }),
                             edition,
+                            ...(refuseNamespace === undefined ? {} : { refuseNamespace }),
                           }),
                       );
                     }}

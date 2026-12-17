@@ -25184,3 +25184,21 @@ Next
 - E6's "at least 50 s shorter" is not met: the whole path went from 84 s to 36 to 60 s (the base's wait for the minute was about 40 s, as an earlier change had started the timer).
 - Load flakes in tests this brief did not touch, at load average 18 to 30: the link test's `no-addresses` (two of six runs; `CODE_TIMES.cap` 1.5 s with no STUN) and the runners test's 300 ms check (402 ms once). For B1505.
 - Pack settings' Credit says "Brought in on …" for a shared mod too; words of its own need `PackSettings.tsx`.
+## 2026-12-17 — executor — B1496: Bedrock projects in the app
+
+**What**
+- ADR 0160 F4 (b): the versions that make Bedrock add-ons are found by their `loadBedrockAddonFacts` hook alone, in one function both New project and Pack settings use (`components/wizard/edition-choice.ts`: `bedrockFactsByHook`, `findBedrockVersions`, `useBedrockVersions`). The window's bundle of the targets leaves that hook out (it runs in main), so in the window the function asks main over the existing `bedrockExport:facts` channel, whose answer comes from the same hook; in Node it calls the hook. A mod for Java asks nothing: the versions are looked for once Bedrock or Both is chosen.
+- ADR 0160 F4 (a): New project hands the host a refusal for a Bedrock or Both mod (`NewProjectRequest.refuseNamespace`, from the chosen version's facts' `identifiers.reserved`); `session.newProject` asks it once the folder is chosen and makes nothing when it answers: "“minecraft” is Minecraft's own; pick another short name." Pack settings' list before a change to Bedrock or Both names the mod's namespace (its pack settings') in the same words and **Make it for Bedrock** cannot be pressed.
+- ADR 0160 F5: **Move to another Minecraft version…** (File, the palette and the newer-version notice all open the one dialog, `UpgradeTargetDialog.tsx`) refuses, for a Bedrock or Both mod, a version without Bedrock facts: "This version cannot make Bedrock add-ons, so a mod for Bedrock cannot move to it. Make it a Java mod first." No dry run is asked for it and the move button stays off. A Java mod's move asks nothing new.
+- ADR 0160 F11's preselection: the Add dialog in a Bedrock or Both mod starts on the first template that goes to Bedrock (a lazy `bedrock-marks/preselect.ts` over the marks), unless the user has chosen one.
+- ADR 0160 F14: in a mod made for Bedrock alone, File > **Play** (F5), the palette's **Play** and **Reload** go to Test in Bedrock and its Reload through the toolbar door (`BedrockRuns` in `bedrock-project/start.ts`, filled by `TestInBedrock.tsx` while shown); on Mac and Linux they say "Test in Bedrock works on Windows. Export for Bedrock… makes an add-on that opens on any device where Bedrock can import it.", and with no door "Your mod is made for Bedrock, and Test in Bedrock is not available here." A Both mod keeps Java's Play first.
+- Sizes from an empty `app/out` on the same base: first paint 5,118,400 to 5,119,497 (+1,097 of 1,200), renderer 22,383,834 to 22,388,031 (+4,197 of 12 KB), main unchanged.
+- Tests: `app/test/components/bedrock-projects-polish.test.tsx` (11: the move's refusal, the preselection, the routing), `bedrock-versions-hook.test.ts` (the built-in versions by their hook in Node), `edition-choice.test.tsx` rewritten for the hook and the refusals; e2e `bedrock-project-path` gained a fourth test (steps 15 to 17).
+
+**Decisions**
+- New project's refusal is asked by the session after the folder is chosen, as the folder's name gives the namespace; the session takes a function, so it holds none of the words.
+- "Make it a Java mod first." is said, not a button: Pack settings' **Which Minecraft is it for?** is the way to do it.
+- `project-session.ts`, `bedrock-test/door.tsx`, `TestInBedrock.tsx`, `test-in-bedrock-words.ts` and `bedrock-project/start.ts` were touched outside the row, each by a few lines the routing and the refusal needed; `menu.ts` needed no change.
+
+**Next**
+- B1506: the new sentences' search words. Main's `bedrockExport:facts` loads the whole Bedrock ground, so New project's first Bedrock choice waits for it once (a lighter answer would be a new channel, B1500's files).

@@ -591,6 +591,11 @@ export interface NewProjectOptions {
    * project's `msm.edition` setting; absent or Java writes no setting.
    */
   edition?: ProjectEdition | undefined;
+  /**
+   * Why the namespace the folder's name gives cannot be the mod's, or `undefined` when it can
+   * (New project's answer for a mod made for Bedrock, ADR 0163 D7): nothing is made then.
+   */
+  refuseNamespace?(namespace: string): string | undefined;
 }
 
 /** Options of {@link ProjectSession.addBundle}. */
@@ -2407,6 +2412,8 @@ export class ProjectSession {
     if (path === null) return { ok: false, cancelled: true };
     const name = baseName(path);
     const namespace = namespaceFromFolderName(name);
+    const refused = options.refuseNamespace?.(namespace);
+    if (refused !== undefined) return { ok: false, reason: refused };
     const project = createEmptyProject(name, {
       targets: targetId === undefined ? [] : [targetId],
       plugins: this.#plugins
