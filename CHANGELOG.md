@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.44.
+
+## [1.5.44] - 2026-12-17
+
 A polish batch: loose ends of the last releases tied up, a faster start, and nothing new to learn.
 
 ### Added
