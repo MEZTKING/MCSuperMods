@@ -35,3 +35,13 @@ Thresholds are the `BUDGETS` constant in `index.ts` (binary units: 1 MB = 1024 Ã
 ## Installer budget
 
 The 150 MB budget applies to the Windows NSIS installer (`app/dist/*.exe`). It is checked in `.github/workflows/release.yml`, the only workflow that builds the installer.
+
+## Start time (B1491)
+
+`start-time.ts` times the window's start in the built app, as ADR 0163 D3 asks: it launches `app/out` with Playwright's Electron driver as the e2e fixtures do (fresh `MSM_HOME` and user-data folder each start, one uncounted start first) and prints each start's first contentful paint, the end of `DOMContentLoaded` and the time spent unpacking packed data, then the medians:
+
+```sh
+xvfb-run -a node tools/check-size/start-time.ts [--runs 10] [--label packed]
+```
+
+To compare, build with `MSM_PACK=off` (nothing packed) or `MSM_PACK=timing` (packed, with an `msm:unpack` performance measure around each unpacking, by module size). Both are measurement builds only, never a release; the normal build leaves the measures out.

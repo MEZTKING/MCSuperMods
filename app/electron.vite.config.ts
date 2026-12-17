@@ -17,9 +17,23 @@ import {
   PACKED_SOURCE_HINT,
   type PackedDataForm,
   packedDataModule,
+  packedLibFileMapSource,
   packedModuleSource,
 } from './packed-data';
 import { sharedVendoredFolder, vendoredAsset } from './vendored-assets';
+
+/**
+ * `MSM_PACK`, for measuring only (B1491, ADR 0163 D3; never set for a release): `off` builds the
+ * renderer and its workers with no data packed (no `packLargeData`, no packed TypeScript libs), so
+ * the window's start can be timed against the packed build; `timing` packs as usual and keeps the
+ * `msm:unpack` performance measures around each unpacking (`src/renderer/src/packed-data.ts`),
+ * which every other build leaves out. Unset (or anything else) is the normal build.
+ */
+const PACK_MODE =
+  process.env.MSM_PACK === 'off' || process.env.MSM_PACK === 'timing' ? process.env.MSM_PACK : 'on';
+if (PACK_MODE !== 'on') {
+  console.warn(`MSM_PACK=${PACK_MODE}: a measurement build, never a release (B1491).`);
+}
 
 // The renderer CSP keeps style-src 'unsafe-inline' in production: Monaco and Radix inject
 // runtime <style> elements without nonce support. Scripts stay 'self' only (DEVLOG 2026-11-04).
@@ -344,6 +358,27 @@ function dropHostTypeScriptLibs(): Plugin {
 }
 
 /**
+ * Worker-only: packs the TypeScript lib texts left in Monaco's `typescript/lib/lib.js` after
+ * {@link dropHostTypeScriptLibs} (B1491, ADR 0163 D3), as `packLargeData` packs the renderer's
+ * data modules: the `ts.worker` chunk then holds them deflated and in base64 and unpacks them when
+ * it evaluates the module, once a worker start (`packedLibFileMapSource` in `packed-data.ts`).
+ */
+function packTypeScriptLibs(): Plugin {
+  let unpackPath = '';
+  return {
+    name: 'msm:pack-typescript-libs',
+    apply: 'build',
+    configResolved(config) {
+      unpackPath = join(config.root, 'src', 'packed-data.ts');
+    },
+    transform(code, id) {
+      if (!MONACO_TS_LIB_MODULE.test(id)) return null;
+      return { code: packedLibFileMapSource(code, unpackPath), map: null };
+    },
+  };
+}
+
+/**
  * Renderer-only: drops the editor contributions MSM never uses from Monaco's
  * `internal/common/workers.js` (B867). That module gives the JSON and TypeScript languages
  * `createWebWorker` and also imports nearly every contribution, so they load with the first
@@ -504,8 +539,11 @@ export default defineConfig({
       minify: true,
       rolldownOptions: { treeshake: { moduleSideEffects: RENDERER_SIDE_EFFECTS } },
     },
+    // The unpacking's performance measures only in a `MSM_PACK=timing` build; elsewhere the
+    // minifier drops them.
+    define: { 'globalThis.__msmPackTiming': JSON.stringify(PACK_MODE === 'timing') },
     plugins: [
-      packLargeData(),
+      ...(PACK_MODE === 'off' ? [] : [packLargeData()]),
       dropVendoredDataFromRenderer(),
       dropUnusedMonacoContributions(),
       react(),
@@ -515,7 +553,10 @@ export default defineConfig({
     // as ES module workers.
     worker: {
       format: 'es',
-      plugins: () => [dropHostTypeScriptLibs()],
+      plugins: () => [
+        dropHostTypeScriptLibs(),
+        ...(PACK_MODE === 'off' ? [] : [packTypeScriptLibs()]),
+      ],
       rolldownOptions: { treeshake: { moduleSideEffects: DEEPSLATE_SIDE_EFFECTS } },
     },
   },

@@ -2,10 +2,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { dropTypeScriptLibs } from '../monaco-trims';
 import {
   PACKED_DATA_MODULES,
   PACKED_SOURCE_HINT,
   packedDataModule,
+  packedLibFileMapSource,
   packedModuleSource,
   packText,
 } from '../packed-data';
@@ -103,9 +105,73 @@ describe('packed data', () => {
       './runtime-sources.generated',
       './runtime-client-sources.generated',
       '../../../../CHANGELOG.md?raw',
+      './questions.json',
+      './keywords.json',
     ]) {
       expect(PACKED_SOURCE_HINT.test(specifier), specifier).toBe(true);
     }
     expect(PACKED_SOURCE_HINT.test('./target')).toBe(false);
+  });
+
+  it('packs the library search questions and keywords, whose modules keep their exports', async () => {
+    const search = join(ROOT, 'packages', 'plugins', 'library', 'src', 'search');
+    for (const name of ['questions', 'keywords']) {
+      const file = join(search, `${name}.json`);
+      expect(packedDataModule(file, '')?.form, name).toBe('json');
+    }
+    const questions = await import(join(search, 'questions.ts'));
+    const keywords = await import(join(search, 'keywords.ts'));
+    const questionsData = JSON.parse(readFileSync(join(search, 'questions.json'), 'utf8'));
+    const keywordsData = JSON.parse(readFileSync(join(search, 'keywords.json'), 'utf8'));
+    expect(questions.GAME_TYPE_QUESTIONS_2).toEqual(questionsData.gameTypes2);
+    expect(questions.QUESTIONS).toEqual({
+      ...questionsData.starters,
+      ...questionsData.gameTypes2,
+      ...questionsData.gameTypes3,
+    });
+    expect(keywords.REDSTONE_SHOWROOM_KEYWORDS).toEqual(keywordsData.redstoneShowroom);
+    expect(keywords.REDSTONE_CONTRAPTION_KEYWORDS).toEqual(keywordsData.redstoneContraptions);
+    expect(keywords.KEYWORDS).toEqual({
+      ...keywordsData.starters,
+      ...keywordsData.gameTypes2,
+      ...keywordsData.gameTypes3,
+    });
+  });
+
+  it('packs a TypeScript lib files module to the same libFileMap', () => {
+    const code = [
+      'const libFileMap = {};',
+      'libFileMap["lib.a.d.ts"] = \'interface A { b: "c" }\\nline \\\'two\\\'\';',
+      'libFileMap["lib.b.d.ts"] = `x\ny`;',
+      '',
+      'export { libFileMap };',
+      '',
+    ].join('\n');
+    const source = packedLibFileMapSource(code, '/p.ts');
+    expect(source).toContain('export const libFileMap = packed.libFileMap;');
+    expect(unpackJson(packedLiteral(source))).toEqual({
+      libFileMap: { 'lib.a.d.ts': 'interface A { b: "c" }\nline \'two\'', 'lib.b.d.ts': 'x\ny' },
+    });
+    expect(() => packedLibFileMapSource('const libFileMap = {};', '/p.ts')).toThrow(/end with/);
+    expect(() =>
+      packedLibFileMapSource('const libFileMap = { a: 1 };\nexport { libFileMap };', '/p.ts'),
+    ).toThrow(/not text/);
+  });
+
+  it("packs Monaco's TypeScript libs, after the host libs are dropped, to the same texts", async () => {
+    const file = join(
+      ROOT,
+      'app/node_modules/monaco-editor/esm/vs/languages/features/typescript/lib/lib.js',
+    );
+    const code = dropTypeScriptLibs(readFileSync(file, 'utf8'));
+    const { libFileMap } = (await import(file)) as { libFileMap: Record<string, string> };
+    const packed = unpackJson(packedLiteral(packedLibFileMapSource(code, '/p.ts'))) as {
+      libFileMap: Record<string, string>;
+    };
+    expect(Object.keys(packed.libFileMap).length).toBeGreaterThan(50);
+    for (const [name, text] of Object.entries(packed.libFileMap)) {
+      expect(text, name).toBe(libFileMap[name]);
+    }
+    expect(packed.libFileMap['lib.dom.d.ts']).toBeUndefined();
   });
 });

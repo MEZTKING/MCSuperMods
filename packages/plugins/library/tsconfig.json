@@ -5,7 +5,14 @@
     "outDir": "dist-types",
     "types": ["node"]
   },
-  "include": ["src", "src/bedrock-marks.json", "test", "vitest.config.ts"],
+  "include": [
+    "src",
+    "src/bedrock-marks.json",
+    "src/search/keywords.json",
+    "src/search/questions.json",
+    "test",
+    "vitest.config.ts"
+  ],
   "references": [
     { "path": "../../plugin-api" },
     { "path": "../../schemas" },

@@ -13,7 +13,10 @@ import { deflateRawSync } from 'node:zlib';
  *
  * The bytes beside each line (or pair) are the renderer's output and its first paint with it alone
  * packed against none packed, measured from an empty `app/out` on 2026-12-17 (the DEVLOG's
- * B1451 entry); all five together: renderer -1,123,608, first paint -610,819.
+ * B1451 entry); all five together: renderer -1,123,608, first paint -610,819. B1491 (ADR 0163
+ * D3) added the library's search questions and keywords, and Monaco's TypeScript lib texts in
+ * the `ts.worker` build ({@link packedLibFileMapSource}); its DEVLOG entry has their bytes and the
+ * window's start timed with the packing on and off (`MSM_PACK=off`, a measurement-only build).
  *
  * @packageDocumentation
  */
@@ -52,6 +55,18 @@ export const PACKED_DATA_MODULES: readonly PackedDataModule[] = Object.freeze([
   },
   // What's new's changelog (`whats-new.ts`, its own lazy chunk).
   { test: /[\\/]CHANGELOG\.md$/, form: 'raw' },
+  // The library's search questions (`@msm/plugin-library` `search/questions.ts`, B1491), lazy
+  // with the library's search data.
+  {
+    test: /[\\/]packages[\\/]plugins[\\/]library[\\/]src[\\/]search[\\/]questions\.json$/,
+    form: 'json',
+  },
+  // The library's search keywords (`search/keywords.ts`, B1491), in the first paint (the Redstone
+  // showroom's words are read there).
+  {
+    test: /[\\/]packages[\\/]plugins[\\/]library[\\/]src[\\/]search[\\/]keywords\.json$/,
+    form: 'json',
+  },
 ]);
 
 /** The prefix of a packed module's id in the renderer build. */
@@ -117,4 +132,34 @@ export function packedModuleSource(
  * like a packed module's file are resolved again by the plugin.
  */
 export const PACKED_SOURCE_HINT =
-  /(?:symbols|script-api-v1|generated|generated\.vanilla-files)\.json$|sources\.generated(?:\.ts)?$|CHANGELOG\.md\?raw$/;
+  /(?:symbols|script-api-v1|generated|generated\.vanilla-files|questions|keywords)\.json$|sources\.generated(?:\.ts)?$|CHANGELOG\.md\?raw$/;
+
+/** The statement that ends Monaco's `typescript/lib/lib.js`. */
+const LIB_FILE_MAP_EXPORT = 'export { libFileMap };';
+
+/**
+ * The source of Monaco's TypeScript lib files module (`typescript/lib/lib.js`, after
+ * `dropTypeScriptLibs` in `monaco-trims.ts`) with its lib texts packed (B1491, ADR 0163 D3): the
+ * same `libFileMap` export, unpacked by `unpackJson` imported from `unpackPath` when the
+ * `ts.worker` evaluates the module. `code` is evaluated here at build time; it holds only
+ * `libFileMap["<name>"] = '<text>';` statements.
+ *
+ * @throws When `code` does not end with the module's export, or a lib is not a string.
+ */
+export function packedLibFileMapSource(code: string, unpackPath: string): string {
+  const body = code.trimEnd();
+  if (!body.endsWith(LIB_FILE_MAP_EXPORT)) {
+    throw new Error(`Monaco's TypeScript libs no longer end with ${LIB_FILE_MAP_EXPORT}`);
+  }
+  const read = new Function(
+    `${body.slice(0, -LIB_FILE_MAP_EXPORT.length)}\nreturn libFileMap;`,
+  ) as () => unknown;
+  const libFileMap = read();
+  if (typeof libFileMap !== 'object' || libFileMap === null) {
+    throw new Error("Monaco's TypeScript libs hold no libFileMap");
+  }
+  for (const [name, text] of Object.entries(libFileMap)) {
+    if (typeof text !== 'string') throw new Error(`Monaco's TypeScript lib ${name} is not text`);
+  }
+  return packedModuleSource({ libFileMap }, unpackPath);
+}
