@@ -242,6 +242,8 @@ import {
   TextureLayerCache,
   transparentTextureProblems,
 } from './texture-layers';
+import type { TogetherHook } from './together/bridge';
+import type { TogetherOptions, TogetherSessionPort } from './together/port';
 import type { ChangeSets, DryRunFileSystem, DryRunSide, UpgradeDryRun } from './upgrade/dry-run';
 import type { SavedUpgrade } from './upgrade/saved-report';
 import {
@@ -640,6 +642,11 @@ export interface ApplyChangesetOptions {
    * pictures and sounds on disk before anything is written; a point that fails never stops it.
    */
   history?: { readonly before: string };
+  /**
+   * A big change without a point before it (ADR 0162 D-l): while working together, a guest's waits
+   * for the host's **Allow**. Every change with `history` is big already.
+   */
+  big?: true;
   /**
    * Project settings set in the same undo step (ADR 0151: Add to my open mod keeps the packs it
    * came from under `msm.source`); Undo puts the earlier values back.
@@ -1293,6 +1300,8 @@ export class ProjectSession {
   readonly #listeners = new Set<(snapshot: SessionSnapshot) => void>();
   readonly #schemaCache = new Map<string, Promise<SchemaContext>>();
   #stack: CommandStack | null = null;
+  /** Working together's bridge (ADR 0162, B1477), loaded the first time the mod is shared. */
+  #together: TogetherHook | null = null;
   #unsubscribeStack: (() => void) | null = null;
   #root: string | null = null;
   #manifest: SaveManifest | undefined;
@@ -2221,16 +2230,19 @@ export class ProjectSession {
     const dryRun = this.#dryRuns.get(targetId);
     const upgradeReport =
       options.upgradeReport ?? (dryRun?.state === before ? dryRun.settled?.report : undefined);
-    stack.execute({
-      id: 'app.upgrade-target',
-      label: undoLabel,
-      apply(draft) {
-        for (const part of parts) part.apply(draft);
-      },
-      ...(options.effects === undefined || options.effects.length === 0
-        ? {}
-        : { effects: [...options.effects] }),
-    });
+    // ADR 0162 D-l: a version move is a big change.
+    this.#big(undoLabel, () =>
+      stack.execute({
+        id: 'app.upgrade-target',
+        label: undoLabel,
+        apply(draft) {
+          for (const part of parts) part.apply(draft);
+        },
+        ...(options.effects === undefined || options.effects.length === 0
+          ? {}
+          : { effects: [...options.effects] }),
+      }),
+    );
     const outcome: { saved?: SavedUpgrade; saveError?: string } = {};
     if (options.keepCopy !== false && from.id !== next.id) {
       try {
@@ -2643,6 +2655,11 @@ export class ProjectSession {
    */
   async save(): Promise<void> {
     this.#requireStack();
+    // ADR 0162 D6: a guest's Save asks the host.
+    if (this.#together?.guest) {
+      await this.#together.save();
+      return this.#publish();
+    }
     // Typing an editor still holds back is part of what the user saves; wait until it is on
     // the stack (a Rules edit lands asynchronously), else the files miss it and the project
     // stays unsaved.
@@ -2768,7 +2785,7 @@ export class ProjectSession {
       host: RestoreHost,
       ...rest: RestoreArgs<K>
     ) => Promise<Awaited<ReturnType<RestoreJobs[K]>>>;
-    return run(host, ...args);
+    return job === 'goBack' ? this.#big('Go back', () => run(host, ...args)) : run(host, ...args);
   }
 
   /**
@@ -3005,11 +3022,14 @@ export class ProjectSession {
       ),
     ];
     try {
-      stack.execute(
-        commands.renameElement(oldId, newId, references, {
-          ...kindOption(options.kind),
-          spaces: this.#spaces,
-        }),
+      // ADR 0162 D-l: a rename with its references is a big change.
+      this.#big(`Rename ${oldId}`, () =>
+        stack.execute(
+          commands.renameElement(oldId, newId, references, {
+            ...kindOption(options.kind),
+            spaces: this.#spaces,
+          }),
+        ),
       );
       return { renamed: true, references: references.length };
     } catch (error) {
@@ -3234,10 +3254,20 @@ export class ProjectSession {
    * @throws Error If no project is open, or a write is not a valid asset file (nothing is
    *   applied then).
    */
-  async applyChangeset(
+  applyChangeset(
     items: readonly ChangeItem[],
     label: string = APPLY_CHANGESET_LABEL,
     options: ApplyChangesetOptions = {},
+  ): Promise<ApplyChangesetResult> {
+    const run = () => this.#applyChangeset(items, label, options);
+    // ADR 0162 D-l: ADR 0153 D3's list, the changes that make a point first, are big.
+    return options.history || options.big ? this.#big(label, run) : run();
+  }
+
+  async #applyChangeset(
+    items: readonly ChangeItem[],
+    label: string,
+    options: ApplyChangesetOptions,
   ): Promise<ApplyChangesetResult> {
     const stack = this.#requireStack();
     const writes = options.writes ?? [];
@@ -3356,14 +3386,52 @@ export class ProjectSession {
     return effects;
   }
 
-  /** Undoes the last command; returns `false` if there was none. */
+  /**
+   * Undoes the last command; returns `false` if there was none, or while working together if
+   * someone else has changed the same thing since (ADR 0162 D6).
+   */
   undo(): boolean {
-    return this.#stack?.undo() ?? false;
+    return this.#together?.move(true) ?? this.#stack?.undo() ?? false;
   }
 
-  /** Redoes the last undone command; returns `false` if there was none. */
+  /** Redoes the last undone command; returns `false` if there was none (or as {@link undo}). */
   redo(): boolean {
-    return this.#stack?.redo() ?? false;
+    return this.#together?.move(false) ?? this.#stack?.redo() ?? false;
+  }
+
+  /** The port of working together while the open mod is shared (ADR 0162), else `null`. */
+  get together(): TogetherSessionPort | null {
+    return this.#together?.port ?? null;
+  }
+
+  /**
+   * Starts working together on the open mod (ADR 0162, B1477): loads the bridge between the
+   * command stack and the runners and returns its port. Sharing again keeps the bridge.
+   *
+   * @throws Error If no project is open.
+   */
+  async shareTogether(options: TogetherOptions): Promise<TogetherSessionPort> {
+    this.#requireStack();
+    const { SessionBridge } = await import('./together/bridge');
+    this.#together ??= new SessionBridge(this.#requireStack(), {
+      fs: this.#fs,
+      history: this.#history,
+      registry: this.registry,
+      save: () => this.save(),
+      saved: (project) => this.#withPluginsInUse(project),
+      flush: () => this.flushAssetFiles(),
+    });
+    return this.#together.share(options);
+  }
+
+  /** Stops working together; undo stays translated until the mod is closed (ADR 0162 D-d). */
+  stopTogether(): void {
+    this.#together?.stop();
+  }
+
+  #big<T>(label: string, run: () => T): T {
+    const together = this.#together;
+    return together === null ? run() : together.big(label, run);
   }
 
   // Assets ------------------------------------------------------------------------------
@@ -5233,6 +5301,7 @@ export class ProjectSession {
         }
       }
     }
+    this.#together?.event(event, this.#lastState);
     this.#syncAssetFiles(this.#lastState, event.state);
     this.#replayAssetWrites(event);
     this.#replayModpackRepins(event);
@@ -5291,8 +5360,13 @@ export class ProjectSession {
    * warning. The code loads only when a command carries such an effect.
    */
   #replayModpackRepins(event: CommandEvent): void {
-    // `MODPACK_REPIN_EFFECT` of `../modpacks/upgrade`, kept out of the first paint.
-    if (!event.effects.some((effect) => effect.type === 'app.modpack-repin')) return;
+    // `MODPACK_REPIN_EFFECT` of `../modpacks/upgrade`, kept out of the first paint. A repin is
+    // the host's only: its folder is outside the mod (ADR 0162 D4 as found).
+    if (
+      event.type === 'remote' ||
+      !event.effects.some((effect) => effect.type === 'app.modpack-repin')
+    )
+      return;
     const modpacks = this.#platform.modpacks;
     const generation = this.#generation;
     this.#assetOps = this.#assetOps.then(async () => {
@@ -5318,6 +5392,8 @@ export class ProjectSession {
    * Performs the asset write effects of a command (ADR 0045): on execute and redo the stored
    * new bytes go to the live file, in order; on undo, in reverse order, the stored previous
    * bytes go back, or the file is removed when there was none. Queued with the trash moves.
+   * Someone else's change (`remote`, ADR 0162) writes forward: its bytes were staged by the
+   * working together bridge and its writes have no undo step here.
    */
   #replayAssetWrites(event: CommandEvent): void {
     const writes = event.effects.filter(isAssetWrite);
@@ -5635,6 +5711,8 @@ export class ProjectSession {
   }
 
   #reset(): void {
+    this.#together?.close();
+    this.#together = null;
     this.#generation += 1;
     if (this.#timer !== null) clearTimeout(this.#timer);
     this.#timer = null;

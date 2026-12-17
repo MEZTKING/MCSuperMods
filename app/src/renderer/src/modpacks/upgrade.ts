@@ -257,6 +257,8 @@ function isRepin(effect: CommandEffect): effect is CommandEffect & { data: Modpa
 /**
  * Performs the {@link MODPACK_REPIN_EFFECT} effects of a command event: on execute and redo
  * each pack's new file is written, in order; on undo, in reverse order, the old one goes back.
+ * A `remote` event (someone else's change while working together, ADR 0162) writes nothing: a
+ * re-pin is the host's only, since the modpack's folder is outside the mod (D4 as found).
  *
  * @returns A plain sentence for each pack that could not be written (empty when all were).
  */
@@ -265,7 +267,7 @@ export async function replayModpackRepins(
   write: (root: string, modpack: Modpack) => Promise<unknown>,
 ): Promise<string[]> {
   const repins = event.effects.filter(isRepin);
-  if (repins.length === 0 || event.type === 'reset') return [];
+  if (repins.length === 0 || event.type === 'reset' || event.type === 'remote') return [];
   const undo = event.type === 'undo';
   const failures: string[] = [];
   for (const { data } of undo ? [...repins].reverse() : repins) {

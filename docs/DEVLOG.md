@@ -24926,3 +24926,23 @@ Next
 
 **Next**
 - B1484: the words above for the guide and golden queries. Orchestrator: whether main's settings view should fill an empty name with the computer's user name (B1475's `service.ts`).
+
+## 2026-12-17 — executor — B1477: the session bridge
+
+**What**
+- New `app/src/renderer/src/session/together/`: `port.ts` (`TogetherSessionPort` and `TogetherOptions`, types only, for B1479 and B1480), `bridge.ts` (`SessionBridge`, the lazy chunk), `guest-mode.ts` (a guest's words and checks), `big-changes.ts` (D-l's running big changes).
+- `ProjectSession`: `shareTogether(options)` loads the bridge by `import()` and returns the port; `stopTogether()`; `together` (the port while shared); `undo()` and `redo()` go through the bridge once it exists; a guest's `save()` asks the host; `#onCommand` hands every event with the state before it to the bridge; `#replayModpackRepins` and `modpacks/upgrade.ts` `replayModpackRepins` write nothing for a `remote` event (a re-pin is the host's); `#replayAssetWrites` writes a `remote` event's staged bytes forward (said in its comment); closing the mod closes the bridge. Big changes (D-l): `applyChangeset` with `history.before` or the new `big: true`, the version move's command, going back and `renameElement`'s command run through the bridge's `big`; no caller of a rename needed a change (App, search and Bedrock's notes all use `renameElement`; the scratch stacks of Copy a model and Add to my open mod are not the session's).
+- The bridge: local changes addressed from the state before and after each execute, undo and redo (never the stack's patches) and sent in order; every write under `assets/` seen through the session's files sent as a change with no operations, labelled "Pictures or sounds changed" (D-n), remote bytes not echoed back; remote changes re-addressed (`patchesFor`) and applied by `applyRemote` with their bytes checked by SHA-256 and staged under `.msm/undo/together-<n>/` as ADR 0045 writes; for each local step its addressed forward, inverse and clash keys by the stack's step id (the steps stored before sharing from `steps()`), `touches` made once with `clashesWith`, undo and redo through `undo(recipe)` and `redo(recipe)`, a marked step refused in words; the translator kept after Stop sharing until the mod closes. A guest: Save asks the host ("Saved on Ann's computer at 14:02"), history off, a look-only guest's or a missing plugin's change refused at the stack's `execute` by a dry run on a throwaway stack. The host: saves by itself a minute after a change while anyone is joined.
+- `history-points.ts`: `authors` (a save's or named point's label ends "by Ann and Ben", `Intl.ListFormat('en-GB')`), `onWrite` (the bridge's view of writes; `watch` now always wraps, no change without a listener), `off`.
+- `app/tsconfig.node.json` lists the four new files (the node project includes `project-session.ts`).
+- Tests: `app/test/session/together-bridge.test.ts`, 16 cases. Whole app suite 911 files, 10,180 passed, 25 skipped; typecheck and lint green.
+- Sizes from an empty `app/out`: first paint 5,115,364 to 5,116,766 (+1,402 of the 1,500 share); renderer 22,795,582 to 22,811,165 (+15,583: the `bridge` chunk 13,928, of which about 6,500 is `@msm/core/together`'s addressing, files and limits under B1474's share and about 7,400 the bridge's own, within 10 KB). No main or preload change, so `app.asar` grows by the renderer's bytes only.
+
+**Decisions**
+- Bytes reach the session through `stageBytes(writes, read)`, a step before the synchronous `applyRemote`, so a runner can compute a guest's rebase on the state it applies to; the runner supplies `read` (main's bytes or the link's).
+- Big changes are flagged on the local change (`big: true`) and `onBig` tells the host's runner when one starts and ends; holding a guest's big change until **Allow** is the runner's (it must enter `GuestPending` at once, or a rebase in between would undo it on the copy).
+- Undo refusal reads "Ben has changed this since; undo would lose their change" (the plan wrote "her"; "their" fits any name); redo has its own words.
+- The app has no Immer of its own, so the bridge applies stored patches and makes its dry run on throwaway `CommandStack`s.
+
+**Next**
+- B1479: open the working folder through B1475's guest open, then `shareTogether({ role: 'guest', … })`; hold big changes until **Allow**; feed `stageBytes` from main or the link; call `setJoined`, `setSaveRequest` and `setCanChange`. B1481: Publish's door reads `PUBLISH_HOST_ONLY` when `session.together?.role === 'guest'`; Keep a copy must save the copy in memory into the new folder (the working folder holds the host's files at the join and the bytes since, not the element changes).
