@@ -6,13 +6,21 @@
 import type { Json } from '@msm/core';
 import type { SchemaNode } from '@msm/schemas';
 import { Tooltip } from 'radix-ui';
-import { type ReactElement, type Ref, useImperativeHandle, useMemo, useRef } from 'react';
+import {
+  type ReactElement,
+  type Ref,
+  useContext,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+} from 'react';
 import { usePlain } from '../components/ui/MoreOptions';
 import {
   type ChangeOptions,
   type CompletionSource,
   FormContext,
   type FormContextValue,
+  FormNotesContext,
   type FormProblem,
 } from './context';
 import { fieldWords } from './field-words';
@@ -93,6 +101,10 @@ export function SchemaForm({
     return map;
   }, [problems]);
 
+  // Bedrock's notes on the open element (ADR 0160 D3): this form says those under its value.
+  const formNotes = useContext(FormNotesContext);
+  const here = useMemo(() => formNotes?.under(value), [formNotes, value]);
+
   const context = useMemo<FormContextValue>(
     () => ({
       onChange: (pointer, next, options) => {
@@ -103,8 +115,9 @@ export function SchemaForm({
       hidden: new Set(hiddenPaths ?? []),
       completions,
       maxDepth,
+      notes: here?.fields,
     }),
-    [byPath, hiddenPaths, completions, maxDepth],
+    [byPath, hiddenPaths, completions, maxDepth, here],
   );
 
   useImperativeHandle(
@@ -151,6 +164,7 @@ export function SchemaForm({
         <fieldset
           ref={container}
           data-pointer=""
+          data-bedrock-base={here?.base}
           aria-label={rootName}
           className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-2"
         >

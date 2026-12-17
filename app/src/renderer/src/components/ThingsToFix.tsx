@@ -24,18 +24,26 @@
  * (`suggestions`) is listed as "<plugin> suggests …" with **Do it** and **No thanks**; it is never
  * applied by itself and is not counted as something to fix.
  *
+ * In a mod made for Bedrock or for both (ADR 0160 D3, B1436), a lazy feed (`bedrock-project/`)
+ * adds a warning for each part Bedrock leaves out or changes (`bedrock.left-out`, **Show me** to
+ * its field) and the names Bedrock does not take (`bedrock.identifier`, with **Fix it** through
+ * the rename with references where a name Bedrock takes is free). A Java mod loads nothing.
+ *
  * @packageDocumentation
  */
 
 import { type Problem, type Project, problemKey, type UpgradeTodoItem } from '@msm/core';
 import { CircleAlert, CircleArrowUp, Lightbulb } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, Suspense, useState } from 'react';
+import type { BedrockFix } from '../bedrock-project/FieldNote';
+import type { BedrockNotesSession } from '../bedrock-project/notes';
 import {
   PLAIN_FIX_LABELS,
   type PlainFix,
   type PlainProblem,
   plainProblem,
 } from '../session/plain-problems';
+import { BedrockNotes, bedrockOf } from './EditorArea';
 import { fixCounts, isToFix, uniqueProblems } from './fix-count';
 import { problemThingWords } from './kind-words';
 import { todoItemHint, todoItemText } from './upgrade/sentences';
@@ -98,6 +106,13 @@ export interface ThingsToFixProps {
   suggestions?: readonly PluginSuggestionRow[];
   /** **Do it** (`true`) or **No thanks** (`false`) on a suggestion. */
   onSuggestion?(id: string, doIt: boolean): void;
+  /**
+   * The project session, for Bedrock's lines in a mod made for Bedrock or for both (ADR 0160 D3);
+   * absent, or in a Java mod, there are none.
+   */
+  bedrock?: BedrockNotesSession | undefined;
+  /** Bedrock names' **Fix it**, by problem (given by the Bedrock lines' chunk). */
+  bedrockFixes?: ReadonlyMap<Problem, BedrockFix>;
 }
 
 /**
@@ -135,6 +150,8 @@ function Row(props: {
   onPluginFix?: ((problem: Problem) => void) | undefined;
   /** Words in place of the problem table's (the After moving group's own). */
   text?: string;
+  /** A Bedrock name's **Fix it** (ADR 0160 D3). */
+  bedrockFix?: BedrockFix | undefined;
   /** More under the row's line (a hint, a Done box). */
   children?: ReactNode;
 }) {
@@ -148,6 +165,14 @@ function Row(props: {
       : pluginFix !== undefined
         ? { text: `${pluginFix.sentence} (from ${pluginFix.pluginName})`, known: true }
         : table;
+  // One Fix it: a Bedrock name's (ADR 0160 D3), else the table's one step.
+  const plainFix = pluginFix === undefined && props.onFix ? plain.fix : undefined;
+  const fix: BedrockFix | undefined =
+    props.bedrockFix ??
+    (plainFix && {
+      label: PLAIN_FIX_LABELS[plainFix],
+      run: () => props.onFix?.(problem, plainFix),
+    });
   return (
     <li className="flex flex-col gap-0.5" data-testid={testId} data-code={problem.code}>
       <div className="flex flex-wrap items-center gap-1">
@@ -175,16 +200,15 @@ function Row(props: {
             Fix it: {pluginFix.button}
           </button>
         )}
-        {pluginFix === undefined && plain.fix !== undefined && props.onFix !== undefined && (
+        {fix !== undefined && (
           <button
             type="button"
             className={linkClass}
             data-testid={`${testId}-fix`}
-            onClick={() => {
-              if (plain.fix !== undefined) props.onFix?.(problem, plain.fix);
-            }}
+            title={fix.title}
+            onClick={fix.run}
           >
-            Fix it: {PLAIN_FIX_LABELS[plain.fix]}
+            Fix it: {fix.label}
           </button>
         )}
         {!plain.known && (
@@ -292,8 +316,22 @@ function AfterMoving(props: {
   );
 }
 
-/** The "Things to fix" strip. */
+/** The "Things to fix" strip; in a mod made for Bedrock, with Bedrock's lines. */
 export function ThingsToFix(props: ThingsToFixProps) {
+  // A mod made for Bedrock or for both (ADR 0160 D3): the band with Bedrock's lines, lazily.
+  const session = bedrockOf(props.bedrock, props.project);
+  const band = <ThingsToFixBand {...props} />;
+  return session ? (
+    <Suspense fallback={band}>
+      <BedrockNotes slot="things" session={session} band={ThingsToFixBand} props={props} />
+    </Suspense>
+  ) : (
+    band
+  );
+}
+
+/** The band itself, over the problems it is given. */
+export function ThingsToFixBand(props: ThingsToFixProps) {
   const group =
     props.afterMoving !== undefined &&
     props.afterMoving !== null &&
@@ -357,6 +395,7 @@ export function ThingsToFix(props: ThingsToFixProps) {
               onAsk={props.onAsk}
               pluginFix={props.pluginFixes?.get(problem.code)}
               onPluginFix={props.onPluginFix}
+              bedrockFix={props.bedrockFixes?.get(problem)}
             />
           ))}
         </ul>

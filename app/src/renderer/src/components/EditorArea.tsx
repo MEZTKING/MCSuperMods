@@ -1,7 +1,14 @@
-import type { Element, Json, ResourceLocation } from '@msm/core';
+import {
+  EDITION_SETTING,
+  type Element,
+  type Json,
+  type Project,
+  type ResourceLocation,
+} from '@msm/core';
 import { Eye, EyeOff, Pencil, Sparkles, WandSparkles, X } from 'lucide-react';
 import { ScrollArea } from 'radix-ui';
 import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
+import type { BedrockNotesSession } from '../bedrock-project/notes';
 import { displayNameOf } from '../session/plain-problems';
 import { useUiStore } from '../store/ui-store';
 import { plainNotes } from '../studios/plain-things';
@@ -69,6 +76,12 @@ export interface EditorAreaProps {
   filesOf?(id: ResourceLocation, kind: string): Promise<readonly string[]>;
   /** Opens another element (a Used by row); `kind` when another thing shares its id. */
   onOpenElement?(id: ResourceLocation, kind?: string): void;
+  /**
+   * The project session, for Bedrock's notes in a mod made for Bedrock or for both (ADR 0160 D3):
+   * at each field, at the Studio's head and at the Name section. Absent, or in a Java mod,
+   * nothing is said and nothing is loaded.
+   */
+  bedrock?: BedrockNotesSession | undefined;
 }
 
 /**
@@ -93,6 +106,18 @@ export function drawsOwnPreview(kind: string | undefined): boolean {
  */
 const FORM_AND_PREVIEW =
   'grid min-h-0 flex-1 grid-cols-[minmax(0,880px)_minmax(240px,1fr)] justify-center has-[[data-preview-empty]]:grid-cols-[minmax(0,880px)_minmax(0,320px)]';
+
+/**
+ * Bedrock's notes (ADR 0160 D3, B1436): one chunk for the editor and Things to fix, loaded only in
+ * a mod made for Bedrock.
+ */
+export const BedrockNotes = lazy(() => import('../bedrock-project/FieldNote'));
+
+/** `session` when `project` is a mod made for Bedrock or for both (ADR 0160 D3); else nothing. */
+export function bedrockOf<T>(session: T | undefined, project: Project | null | undefined) {
+  const edition = session && project?.settings?.[EDITION_SETTING];
+  return edition === 'bedrock' || edition === 'both' ? session : undefined;
+}
 
 /** The banner of a change to Minecraft (ADR 0150 D8, B1225): a chunk of its own. */
 const ChangeBanner = lazy(() => import('./minecraft-files/banner/ChangeBanner'));
@@ -127,6 +152,7 @@ export function EditorArea({
   usedBy,
   filesOf,
   onOpenElement,
+  bedrock,
 }: EditorAreaProps) {
   const previewDrop = useTextureDrop(element?.id ?? null, element?.kind);
   const changes = useUiStore((state) => state.snapshot?.minecraftChanges);
@@ -167,6 +193,9 @@ export function EditorArea({
       : undefined;
   const name = nameOf(element);
   const shownNotes = notes !== undefined && notes.trim() !== '';
+  const studio = form ?? <p className="text-muted">There is nothing to change here.</p>;
+  // A mod made for Bedrock or for both (ADR 0160 D3): the Studio with Bedrock's notes, lazily.
+  const notesOf = bedrockOf(bedrock, projectOf);
 
   return (
     <section aria-label="Editor" className="flex min-h-0 min-w-0 flex-col">
@@ -271,7 +300,15 @@ export function EditorArea({
                 fullNotes={shownNotes ? undefined : fullNotes}
               />
               <div data-testid="editor-studio">
-                {form ?? <p className="text-muted">There is nothing to change here.</p>}
+                {notesOf ? (
+                  <Suspense fallback={studio}>
+                    <BedrockNotes slot="studio" session={notesOf} element={element}>
+                      {studio}
+                    </BedrockNotes>
+                  </Suspense>
+                ) : (
+                  studio
+                )}
               </div>
               <WhereItGoes
                 element={element}

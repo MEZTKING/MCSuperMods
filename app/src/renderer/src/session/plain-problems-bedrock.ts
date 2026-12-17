@@ -5,7 +5,8 @@
  * host's sentence beside the lowering's own. No ids or paths: the thing is named by its display
  * name, and the problem's message stays under Show details. A chunk of its own, merged into
  * `PLAIN_PROBLEMS` by `plain-problems.ts` once that module loads, so it stays out of the first
- * paint (ADR 0126 D4).
+ * paint (ADR 0126 D4). With them, the words of a mod made for Bedrock's own two codes (ADR 0160
+ * D3): `bedrock.left-out` and `bedrock.identifier`, whose messages are already plain sentences.
  *
  * @packageDocumentation
  */
@@ -38,6 +39,13 @@ export const BEDROCK_PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>>
     (t) =>
       `Nothing in ${t} goes to Bedrock yet, so the add-on holds only its two empty packs. Left out says why for each thing.`,
   ),
+  // A mod made for Bedrock (ADR 0160 D3, B1436): the message is the sentence, made by
+  // `bedrock-project/notes.ts` from the plan's own words.
+  'bedrock.left-out': { own: true, words: (t) => `Bedrock leaves out part of ${t}.` },
+  'bedrock.identifier': {
+    own: true,
+    words: (t) => `The name of ${t} does not keep to Bedrock's rules.`,
+  },
 };
 
 /** One sentence for each reason something is left out of the add-on or changed on the way. */

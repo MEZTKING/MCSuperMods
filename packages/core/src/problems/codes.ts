@@ -18,6 +18,18 @@ export const ProblemCodes = {
    * D1). The mod is read as made for Java.
    */
   projectEditionUnknown: 'project.edition-unknown',
+  /**
+   * In a mod made for Bedrock or for both, a part of an element Bedrock leaves out or changes
+   * (ADR 0160 D3): a warning, one a part, at the element's field (`path`) when the part names
+   * one. Reported by the app from the project's Bedrock plan, never by a load.
+   */
+  bedrockLeftOut: 'bedrock.left-out',
+  /**
+   * In a mod made for Bedrock or for both, a name that breaks Bedrock's identifier rules or is
+   * the same on Bedrock as another's, or a namespace Bedrock refuses or keeps for itself (ADR 0160
+   * D3): an error in a mod made for Bedrock, a warning in one made for both.
+   */
+  bedrockIdentifier: 'bedrock.identifier',
   /** A namespace directory exists on disk but is not listed in `msm.project.json`. */
   projectUnlistedNamespace: 'project.unlisted-namespace',
   /** An element's kind is not registered. The element is still loaded and saved unchanged. */

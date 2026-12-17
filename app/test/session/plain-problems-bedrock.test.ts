@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { ProblemCodes } from '@msm/core';
 import { ExportProblemCodes } from '@msm/exporters';
 import type { Problem } from '@msm/plugin-api';
 import { describe, expect, it } from 'vitest';
@@ -17,6 +18,9 @@ import {
 const BEDROCK_CODES = Object.values(ExportProblemCodes).filter((code) =>
   code.startsWith('bedrock.'),
 );
+
+/** A mod made for Bedrock's own codes (ADR 0160 D3, B1436): their messages are the sentence. */
+const PROJECT_CODES = [ProblemCodes.bedrockLeftOut, ProblemCodes.bedrockIdentifier];
 
 /** The closed list of reasons, read from the plugin API's union so a new member needs words. */
 function reasonsOfApi(): string[] {
@@ -39,7 +43,9 @@ function expectPlain(text: string): void {
 describe('the Bedrock export in plain words', () => {
   it('words every bedrock.* problem code of the exporter, merged once the chunk loads', async () => {
     expect(BEDROCK_CODES.length).toBeGreaterThan(0);
-    expect(Object.keys(BEDROCK_PLAIN_PROBLEMS).sort()).toEqual([...BEDROCK_CODES].sort());
+    expect(Object.keys(BEDROCK_PLAIN_PROBLEMS).sort()).toEqual(
+      [...BEDROCK_CODES, ...PROJECT_CODES].sort(),
+    );
     await bedrockPlainProblemsLoaded;
     for (const code of BEDROCK_CODES) {
       const problem: Problem = {
@@ -79,5 +85,15 @@ describe('the Bedrock export in plain words', () => {
     expect(bedrockLeftOutWords({ reason: 'too-large', words: ' ' })).toBe(
       'It is bigger than Bedrock allows.',
     );
+  });
+
+  it("says a mod made for Bedrock's own lines by their message, a sentence already", async () => {
+    await bedrockPlainProblemsLoaded;
+    for (const code of PROJECT_CODES) {
+      const message =
+        'Ruby lamp: Bedrock leaves out its ageing. Bedrock has no setting that does this.';
+      const words = plainProblem({ severity: 'warning', code, message }, 'Ruby lamp');
+      expect(words).toEqual({ text: message, known: true });
+    }
   });
 });

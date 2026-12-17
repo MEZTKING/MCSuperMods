@@ -24265,3 +24265,25 @@ Next
 **Next**
 - Sizes from an empty `app/out` (base `4f422a49` against this): first paint 5,711,358 to 5,712,609 (+1,251, share 1,300: `index.js` +939, `ElementSidebar.js` +312); renderer 23,708,867 to 23,714,151 (+5,284, share 6 KB); main unchanged (11,777,925).
 - B1434 now has `App.tsx` and the IPC files free. Notes for the plan: `app/CLAUDE.md` could name `bedrock-project/start.ts` and `StatusCount.tsx`.
+## 2026-12-17 — executor — B1436: field notes and Things to fix for Bedrock
+
+**What**
+
+- New `app/src/renderer/src/bedrock-project/notes.ts` (pure) and `FieldNote.tsx` (one lazy chunk, `BedrockNotes` in `EditorArea.tsx`, also used by `ThingsToFix.tsx`), over B1432's plan store. In a mod made for Bedrock or for both, each part of the open thing's plan lines is said where it belongs: at its field by `at` ("Bedrock leaves this out: …", "Bedrock changes this: …", through `forms/context.ts`'s `FormNotesContext`, so every `SchemaForm` says the notes under its own value and `useProblems` shows them with the field's problems); once at a group's or list's head when every child is noted ("Bedrock leaves all of this out: …"); at a section's head by `section` (`bedrock-section-<id>`); `section: 'name'` parts at the Name field with **Fix it: Give it a name Bedrock takes** and, under More options, **Id on Bedrock**, an id field that keeps to Bedrock's rules as you type (`IdInput`'s new `keep`, the rules from the target's `BedrockIdentifierFacts`); anything else, and anything whose field is not on the screen, in the Studio's head box **On Bedrock**.
+- Things to fix: `bedrock.left-out` warnings, one a part, **Show me** to its field; `bedrock.identifier` for names Bedrock does not take or that clash once changed (an error in a Bedrock mod, a warning in Both), **Fix it** through `session.renameElement` with references (one undo step) where a free Bedrock-safe id exists; a namespace that breaks the rule or belongs to Minecraft as `bedrock.identifier` on Pack settings. Codes in `packages/core/src/problems/codes.ts`, words in `session/plain-problems-bedrock.ts`.
+- A Java mod, or no `bedrock` prop: nothing loaded, nothing said (a test per surface).
+- Tests: `app/test/components/bedrock-project/notes.test.ts`, `field-notes.test.tsx`, `rename-fix.test.ts`, `app/test/bedrock-field-note-timing.test.ts` (297 elements, 54 with field notes: an edit to its notes 48 to 85 ms, limit 300), `plain-problems-bedrock.test.ts`. 111 app test files (1,705 tests) and core's 408 green; lint, check-deps and typecheck clean.
+- Sizes from an empty `app/out`: first paint 5,712,652 bytes (+1,294, share 1,300), renderer 23,724,615 (+15,748, share 16 KB), main unchanged.
+
+**Decisions**
+
+- `App.tsx` is B1437's: `EditorArea` and `ThingsToFix` take an optional `bedrock` (the project session); the wiring (`bedrock={session}` on both) is left to the plan. Until then nothing shows in the app, and the status bar's count does not include Bedrock's lines.
+- Names as you type are in the Name section's **Id on Bedrock** field, not in the Add dialog (B1435's `NewElementDialog`) or Change id (App's dialog).
+- Section-head notes go into a Studio's `Section` by its test id; `MoreOptions.tsx` is unchanged. Custom Studios get field notes by `data-pointer` or by `FieldNote({ at })`; otherwise their notes go to the Studio's head.
+- User-facing sentences new here: "Bedrock leaves this out: …", "Bedrock changes this: …", "Bedrock leaves all of this out: …", "Bedrock changes all of this: …", "Bedrock leaves out or changes all of this.", "On Bedrock", "Fix it: Give it a name Bedrock takes", "Its id becomes X; everything that uses it changes too.", "Id on Bedrock", "It keeps to Bedrock's rules as you type: lower-case letters, digits and _. Everything that uses it changes too.", "The name of X does not keep to Bedrock's rules: …", "The name of X is not its own on Bedrock: …", "X: Bedrock leaves out <part>. …", "Bedrock leaves out X: …", "The namespace N belongs to Minecraft, so Bedrock refuses the new things in it. Give your mod a namespace of its own in Pack settings.", "The namespace N does not keep to Bedrock's rules: Bedrock names take only lower-case letters, digits and _. Change it in Pack settings.", "Another thing in your mod already has that name.", "Bedrock leaves out part of X.", "The name of X does not keep to Bedrock's rules."
+
+**Next**
+
+- `App.tsx`: pass `bedrock={session}` to `EditorArea` and `ThingsToFix`; count Bedrock's lines in the status bar (B1437).
+- The block, item and mob Studios (B1438): `data-pointer` on their fields or `FieldNote` where a note should sit.
+- e2e in B1442.

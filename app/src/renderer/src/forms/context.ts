@@ -41,7 +41,30 @@ export interface FormContextValue {
   hidden: ReadonlySet<string>;
   completions: CompletionSource | undefined;
   maxDepth: number;
+  /** Bedrock's notes by pointer into this form's value (ADR 0160 D3), shown with the problems. */
+  notes?: ReadonlyMap<string, readonly FormProblem[]> | undefined;
 }
+
+/** The notes a form says: where its value sits in the element's data, and each by pointer from it. */
+export interface FormNotesHere {
+  readonly base: string;
+  readonly fields: ReadonlyMap<string, readonly FormProblem[]>;
+}
+
+/**
+ * Bedrock's notes on the open element (ADR 0160 D3; B1436), given by the editor in a mod made for
+ * Bedrock (worked out in the field notes' lazy chunk): a form whose value is the element's data,
+ * or a part of it, says each at its field.
+ */
+export interface FormNotes {
+  /** Each note by its RFC 6901 pointer into the element's data. */
+  readonly fields: ReadonlyMap<string, readonly FormProblem[]>;
+  /** The notes of a form whose value is `value`, found by identity; `undefined` for none. */
+  under(value: Json | undefined): FormNotesHere | undefined;
+}
+
+/** The open element's Bedrock notes; `null` (nothing said) everywhere but in a Bedrock mod. */
+export const FormNotesContext = createContext<FormNotes | null>(null);
 
 export const FormContext = createContext<FormContextValue | null>(null);
 
@@ -59,7 +82,10 @@ export function typingKey(pointer: string): string {
 
 const NO_PROBLEMS: readonly FormProblem[] = [];
 
-/** Problems addressed exactly at `pointer`. */
+/** Problems addressed exactly at `pointer`, then Bedrock's notes there (ADR 0160 D3). */
 export function useProblems(pointer: string): readonly FormProblem[] {
-  return useForm().problems.get(pointer) ?? NO_PROBLEMS;
+  const form = useForm();
+  const own = form.problems.get(pointer) ?? NO_PROBLEMS;
+  const notes = form.notes?.get(pointer);
+  return notes ? [...own, ...notes] : own;
 }

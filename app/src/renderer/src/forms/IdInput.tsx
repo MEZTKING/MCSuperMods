@@ -41,6 +41,8 @@ export interface IdInputProps {
   invalid?: boolean;
   placeholder?: string;
   className?: string;
+  /** Keeps the text to a rule as it is typed (a Bedrock name's characters, ADR 0160 D3). */
+  keep?: ((text: string) => string) | undefined;
 }
 
 export function IdInput({
@@ -52,6 +54,7 @@ export function IdInput({
   invalid,
   placeholder,
   className,
+  keep,
 }: IdInputProps) {
   const [text, setText] = useState(value);
   // A new `value` resets the text during render, not in an effect: a mount effect resetting it
@@ -79,7 +82,7 @@ export function IdInput({
         spellCheck={false}
         list={options.length > 0 ? listId : undefined}
         value={text}
-        onChange={(event) => setText(event.target.value)}
+        onChange={({ target }) => setText(keep ? keep(target.value) : target.value)}
         onBlur={commit}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
