@@ -1,0 +1,174 @@
+{
+  "examples": 324,
+  "addFailures": 0,
+  "library": {
+    "commands": 322,
+    "multiElement": 171,
+    "withElementOrNamespaceArrayOps": 321,
+    "withWholeElementReplaceByShift": 314,
+    "withArrayOpsInsideData": 0,
+    "maxOps": 1453,
+    "maxBytes": 1551212,
+    "maxAddressedBytes": 123224,
+    "p95Bytes": 1105708,
+    "p95AddressedBytes": 15328,
+    "maxElements": 112,
+    "biggest": [
+      {
+        "label": "Copy example Functions project",
+        "ops": 1166,
+        "bytes": 1551212,
+        "addressedBytes": 2064,
+        "elements": 4,
+        "elementArray": 1166,
+        "namespaceArray": 0,
+        "deepArray": 0,
+        "wholeElementReplace": 1162
+      },
+      {
+        "label": "Copy example Custom biome project",
+        "ops": 1168,
+        "bytes": 1545831,
+        "addressedBytes": 3330,
+        "elements": 4,
+        "elementArray": 1168,
+        "namespaceArray": 0,
+        "deepArray": 0,
+        "wholeElementReplace": 1166
+      },
+      {
+        "label": "Copy example Amber realm",
+        "ops": 1419,
+        "bytes": 1522800,
+        "addressedBytes": 26790,
+        "elements": 27,
+        "elementArray": 1067,
+        "namespaceArray": 0,
+        "deepArray": 0,
+        "wholeElementReplace": 1040
+      }
+    ]
+  },
+  "bigProjectElements": 1260,
+  "bigProjectAssets": 403,
+  "studioPool": {
+    "elements": 357,
+    "kinds": [
+      "msm:block",
+      "msm:entity",
+      "msm:game",
+      "msm:game_rule",
+      "msm:item",
+      "msm:kit",
+      "msm:main_lobby",
+      "msm:rules",
+      "msm:story",
+      "msm:vehicle",
+      "msm:world_design"
+    ]
+  },
+  "studioEdits": {
+    "commands": 2040,
+    "multiElement": 20,
+    "withElementOrNamespaceArrayOps": 20,
+    "withWholeElementReplaceByShift": 20,
+    "withArrayOpsInsideData": 405,
+    "maxOps": 4,
+    "maxBytes": 1534433,
+    "maxAddressedBytes": 28547,
+    "p95Bytes": 132,
+    "p95AddressedBytes": 182,
+    "maxElements": 3,
+    "biggest": [
+      {
+        "label": "Remove spike:repairs_jade_tools",
+        "ops": 3,
+        "bytes": 1534433,
+        "addressedBytes": 100,
+        "elements": 1,
+        "elementArray": 0,
+        "namespaceArray": 0,
+        "deepArray": 0,
+        "wholeElementReplace": 0
+      },
+      {
+        "label": "Remove spike:redstone/button_iron_door",
+        "ops": 3,
+        "bytes": 1533529,
+        "addressedBytes": 117,
+        "elements": 1,
+        "elementArray": 0,
+        "namespaceArray": 0,
+        "deepArray": 0,
+        "wholeElementReplace": 0
+      },
+      {
+        "label": "Remove spike:shale_slab_from_shale",
+        "ops": 3,
+        "bytes": 1533178,
+        "addressedBytes": 101,
+        "elements": 1,
+        "elementArray": 0,
+        "namespaceArray": 0,
+        "deepArray": 0,
+        "wholeElementReplace": 0
+      }
+    ]
+  },
+  "roundTrip": {
+    "ok": 2040,
+    "fail": 0,
+    "failures": []
+  },
+  "timingElements": 300,
+  "timing": {
+    "addressOneChangeMs": {
+      "median": 1.235381364999921,
+      "p95": 1.32120284500008
+    },
+    "reAddressOneChangeMs": {
+      "median": 0.4767254800000228,
+      "p95": 0.6633640349999769
+    },
+    "clashOneAgainst50Ms": {
+      "median": 0.054948526666654895,
+      "p95": 0.09213234666734933
+    },
+    "referenceIndex300Ms": {
+      "median": 16.94085399992764,
+      "p95": 35.92892099998426
+    },
+    "referenceIndexBigMs": {
+      "median": 77.13719800009858,
+      "p95": 85.59348199993838,
+      "elements": 1240
+    }
+  },
+  "neighbourClashRate": {
+    "pairs": 199,
+    "clashes": 0
+  },
+  "immerAddInMiddle": {
+    "listLength": 20,
+    "insertedAt": 6,
+    "forwardOps": 14,
+    "forwardOpKinds": [
+      "replace 4",
+      "add 4"
+    ]
+  },
+  "undoAfterRemote": {
+    "inverseOps": 14,
+    "inverseOpKinds": [
+      "replace 4",
+      "remove 4"
+    ],
+    "remoteEditKeptByStoredInverse": false,
+    "remoteEditKeptByTranslatedUndo": true,
+    "storedInverseTouchesRemotePath": true
+  },
+  "repathInElementEdit": {
+    "undoneCleanly": true,
+    "remoteAddKept": true
+  }
+}

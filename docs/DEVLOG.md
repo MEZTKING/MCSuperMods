@@ -24824,3 +24824,19 @@ Next
 
 **Next**
 - B1477 handles `remote` in the session's subscribers: `project-session.ts` `#onCommand` (with `#replayAssetWrites`, which treats any type but `undo` as forward) and `modpacks/upgrade.ts` `replayModpackRepins` (likewise; skips only `reset`).
+## 2026-12-17 — executor — B1471: the spike: working together
+
+**What**
+- `docs/reference/spikes/b1471/`: ADR 0162's TQ1 to TQ13 answered with numbers (`README.md`), the scratch code (`spike-src/`: an Electron app with the app's CSP and permission handler, the two-instance Playwright spec, the addressing prototype and its measurement over the library, the first-paint hooks) and the runs' results (`results/`). Nothing else in the repository changed; the scratch test, spec and hooks were run in place and removed, the builds deleted.
+- Links with no ICE servers on one machine (one window, two windows, two processes, the real app twice): 64 KB frames move 20 MB in about 0.5 s, a 1 KB round trip under 3 ms, `maxMessageSize` 262,144, a 16 MiB send queue; mDNS names connect without a switch; codes of about 300 characters; a restart with derived credentials and no message works on kept connections, not on new ones.
+- Over all 324 library examples and 2,040 seeded Studio edits: Immer's patches name shifted indices (up to 1.55 MB for one add); changes addressed from two states are small (95th percentile 15 KB and 182 bytes) and round-trip 2,040 of 2,040 on a copy in another order; addressing 1.24 ms, re-addressing 0.48 ms, the clash check 0.055 ms, the reference index 17 ms for 300 elements.
+- First paint of six of the seven hook groups +4,228 bytes (the stack +907 over its 700, Settings' catalogue +744 over its 700).
+
+**Decisions**
+- Undo while together is best translated at undo from an addressed inverse: a stored add step's inverse lost someone else's later edit. Re-pathing is safe only for edits inside one element.
+- Three check words only with a commitment after the link opens: without it 30 and 40 bits both fall to a certificate search within the code's 30 minutes.
+- No same-network listing (reserve B1487) and no Chromium switch.
+- TQ2's providers' pages were not read (loopback only in this brief): the default STUN address stays "(verify at implementation)" and becomes a question for the user.
+
+**Next**
+- B1473 folds the README's recommendations and the moved briefs into ADR 0162 and the plan. Notes for the plan: the spikes' index (`docs/reference/spikes/README.md`) gains a B1471 line; `RTCDataChannel` could join `WORKER_STRIPPED_GLOBALS`.

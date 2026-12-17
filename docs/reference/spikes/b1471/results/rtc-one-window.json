@@ -1,0 +1,130 @@
+{
+  "one": {
+    "userAgent": "Mozilla/5.0 (...) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.80 Electron/45.2.2 Safari/537.36",
+    "gatheringMsNoServers": 30001,
+    "gatheringTimeline": [
+      "4 state gathering",
+      "12 host udp mdns-name"
+    ],
+    "candidates": [
+      {
+        "protocol": "udp",
+        "type": "host",
+        "addr": "mdns-name"
+      }
+    ],
+    "connectMsFullSdp": 8014,
+    "maxMessageSize": {
+      "a": 262144,
+      "b": 262144
+    },
+    "selectedPair": {
+      "local": "host udp none",
+      "remote": "host udp none"
+    },
+    "throughput": [
+      {
+        "chunkKB": 16,
+        "ms": 920,
+        "MBps": 21.7,
+        "maxBufferedKB": 8208
+      },
+      {
+        "chunkKB": 64,
+        "ms": 541,
+        "MBps": 37,
+        "maxBufferedKB": 8256
+      },
+      {
+        "chunkKB": 256,
+        "ms": 549,
+        "MBps": 36.4,
+        "maxBufferedKB": 8448
+      }
+    ],
+    "latency": {
+      "runs": 300,
+      "rttMedianMs": 0.3,
+      "rttP95Ms": 0.4,
+      "rttMaxMs": 1
+    },
+    "oversize": "TypeError: Failed to execute 'send' on 'RTCDataChannel': Trying to send message larger than max-message-size",
+    "oversizeChannelState": "open",
+    "noBackPressure": {
+      "error": "OperationError: Failed to execute 'send' on 'RTCDataChannel': RTCDataChannel send queue is full at 16777216 bytes, bufferedAmount 16777216",
+      "channelState": "open"
+    },
+    "restartOverChannel": {
+      "ms": 6,
+      "state": "connected",
+      "newCredentials": true,
+      "channelStillOpen": true
+    },
+    "codes": {
+      "connectMs": 8015,
+      "offerSdp": 587,
+      "answerSdp": 586,
+      "inviteJson": 254,
+      "inviteCode": 291,
+      "answerJson": 209,
+      "answerCode": 247,
+      "offerCandidates": 1,
+      "answerCandidates": 1
+    },
+    "codesThroughput64": {
+      "chunkKB": 64,
+      "ms": 896,
+      "MBps": 22.3,
+      "maxBufferedKB": 8256
+    },
+    "restartDerived": {
+      "hostPortsKept": false,
+      "state": "connected",
+      "ms": 5,
+      "channelOpen": true,
+      "messageAfter": "after restart",
+      "selectedPair": {
+        "local": "host udp none",
+        "remote": "host udp none"
+      }
+    },
+    "rejoinWithoutCodes": {
+      "mungedUfragAccepted": true,
+      "result": "timeout guest:checking host:new",
+      "ms": 23010,
+      "hostCandidatesUsed": 1
+    },
+    "worker": {
+      "pc": "undefined",
+      "dc": "function",
+      "sd": "undefined",
+      "ws": "function"
+    },
+    "relay": {
+      "getConfiguration": {
+        "iceTransportPolicy": "relay",
+        "servers": [
+          {
+            "urls": [
+              "turn:127.0.0.1:3478?transport=udp",
+              "turns:127.0.0.1:5349?transport=tcp"
+            ],
+            "hasUsername": true,
+            "credentialReadable": true
+          }
+        ]
+      },
+      "gatheringMs": 20001,
+      "candidatesWithRelayPolicy": 0,
+      "stateAfter": "timeout:new",
+      "untilMs": 68011,
+      "turnWithoutCredential": "InvalidAccessError: Failed to construct 'RTCPeerConnection': Both username and credential are required when the URL scheme is \"turn\" or \"turns\".",
+      "stunWithCredential": "accepted"
+    }
+  },
+  "permissionLog": [
+    "check media"
+  ],
+  "electron": "45.2.2",
+  "chrome": "156.0.8078.80"
+}

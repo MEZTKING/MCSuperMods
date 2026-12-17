@@ -1,0 +1,7 @@
+base {"firstPaint":5114592,"renderer":22794731,"firstPaintFiles":146,"asar":null}
+stack {"firstPaint":5115499,"renderer":22795638,"firstPaintFiles":146,"asar":null}
+session {"firstPaint":5116222,"renderer":22796484,"firstPaintFiles":146,"asar":null}
+presence {"firstPaint":5116846,"renderer":22797360,"firstPaintFiles":146,"asar":null}
+toolbar {"firstPaint":5117404,"renderer":22797919,"firstPaintFiles":146,"asar":null}
+settings {"firstPaint":5118148,"renderer":22798663,"firstPaintFiles":146,"asar":null}
+palette {"firstPaint":5118820,"renderer":22799335,"firstPaintFiles":146,"asar":null}

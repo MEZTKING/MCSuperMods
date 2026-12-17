@@ -1,0 +1,27 @@
+{
+  "one": {
+    "userAgent": "Mozilla/5.0 (...) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.80 Electron/45.2.2 Safari/537.36",
+    "gatheringMsNoServers": 30000,
+    "gatheringTimeline": [
+      "3 state gathering",
+      "5 host udp ipv4-other"
+    ],
+    "candidates": [
+      {
+        "protocol": "udp",
+        "type": "host",
+        "addr": "ipv4-other"
+      }
+    ],
+    "selectedPair": {
+      "local": "host udp ipv4-other",
+      "remote": "host udp ipv4-other"
+    },
+    "connectMsFullSdp": 1017
+  },
+  "permissionLog": [
+    "check media"
+  ],
+  "electron": "45.2.2",
+  "chrome": "156.0.8078.80"
+}

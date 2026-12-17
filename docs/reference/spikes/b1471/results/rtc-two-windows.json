@@ -1,0 +1,47 @@
+{
+  "guest": {
+    "role": "guest",
+    "connectMs": 1026,
+    "selectedPair": {
+      "local": "host udp none",
+      "remote": "host udp none"
+    }
+  },
+  "host": {
+    "role": "host",
+    "inviteCode": 284,
+    "answerCode": 242,
+    "connectMs": 1031,
+    "selectedPair": {
+      "local": "host udp none",
+      "remote": "host udp none"
+    },
+    "throughput": [
+      {
+        "chunkKB": 16,
+        "ms": 3984,
+        "MBps": 5
+      },
+      {
+        "chunkKB": 64,
+        "ms": 450,
+        "MBps": 44.5
+      },
+      {
+        "chunkKB": 256,
+        "ms": 462,
+        "MBps": 43.3
+      }
+    ],
+    "latency": {
+      "rttMedianMs": 0.4,
+      "rttP95Ms": 0.8,
+      "rttMaxMs": 1.9
+    }
+  },
+  "permissionLog": [
+    "check media"
+  ],
+  "electron": "45.2.2",
+  "chrome": "156.0.8078.80"
+}
