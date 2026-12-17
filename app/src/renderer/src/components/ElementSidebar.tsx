@@ -71,6 +71,8 @@ const GAME_KIND = 'msm:game';
 export const GROUP_LABELS: Readonly<Record<string, string>> = {
   'msm:item': 'Items',
   'msm:block': 'Blocks',
+  'msm:bedrock_extras': 'Bedrock only settings',
+  'msm:bedrock_file': 'Bedrock files of your own',
   'msm:effect': 'Status effects',
   'msm:potion': 'Potions',
   'msm:particle': 'Particles',
