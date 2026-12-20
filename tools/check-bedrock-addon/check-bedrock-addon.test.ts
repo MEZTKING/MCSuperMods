@@ -179,6 +179,22 @@ describe.each(TARGETS)('the sample on %s', (id) => {
     );
   });
 
+  it('fails on an unlock list holding a context, which Bedrock Dedicated Server refuses (B1445)', async () => {
+    const addon = await sampleAddon(id);
+    const path = `recipes/${NS}/ruby_apple_from_apple.json`;
+    const recipe = json(addon, 'behaviour', path);
+    const body = recipe['minecraft:recipe_shapeless'] as Record<string, unknown>;
+    expect(body.unlock).toEqual({ context: 'AlwaysUnlocked' });
+    body.unlock = [{ context: 'AlwaysUnlocked' }];
+    put(addon, 'behaviour', path, recipe);
+    const facts = (await targetAddon(id)).facts;
+    const check = await checkAddon(addon, id, facts);
+    expect(check.findings.map((finding) => [finding.check, finding.path])).toContainEqual([
+      'schema',
+      path,
+    ]);
+  });
+
   it('fails on a JSON file no schema covers', async () => {
     const addon = await sampleAddon(id);
     put(addon, 'behaviour', `recipes/${NS}/trim.json`, {

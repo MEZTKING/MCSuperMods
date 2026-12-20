@@ -25435,3 +25435,21 @@ Next
 
 **Next**
 - Each fluid its own fluid type on NeoForge 1.21.11 stays a follow-up (route (a)).
+
+## 2026-12-20 — executor — B1445: MSM's add-ons on a Bedrock Dedicated Server
+
+**What**
+- The reserve B1445 of ADR 0160, after the user agreed to Mojang's terms on 2026-12-20: Bedrock Dedicated Server for Linux 1.26.71.1 (newer than the paired 1.26.60) downloaded and run in the session's scratchpad only, never in the repository, a cache or CI.
+- `tools/check-bedrock-addon --server <folder> [--sample] [--library]` (`server.ts`, `server-addons.ts`): the sample and the 83 library entries with nothing left out exported as pack folders with UUIDs and namespaces of their own, twenty a start in a fresh world with both pack lists written by `@msm/interop`'s `writeBedrockWorldPacks`, the content log read and each warning and error given to its add-on (an add-on with a line runs again alone). It never downloads anything and refuses to run without the folder. Tests with made-up log lines and a made-up world (`server.test.ts`).
+- Two lowering fixes the server asked for: a recipe's `unlock` as one `{ "context": "AlwaysUnlocked" }` (the list form was refused on every shaped and shapeless recipe; MSM's own recipe schemas in both targets follow, a tool test fails on the old form) and an item's `minecraft:damage` as a whole number (a fraction refused the whole item). Sample goldens updated (four recipe files).
+- Counts a target: 64 of 84 clean and 20 with errors before; 82 clean, one with a warning (the frost blade's recipe beside the diamond sword's), one with an error (the sample's furnace recipe with the input of Minecraft's) after. The floor and the marks unchanged.
+- ADR 0160 "B1445 (2026-12-20)" with F22 to F25, F19 and the status line, HANDOFF item 67, CHANGELOG `[Unreleased]` (two fixes), the tool's README, `docs/reference/spikes/b1445/README.md`.
+
+**Decisions**
+- A fractional attack damage goes as the nearest whole number with no left-out line, so no library entry's mark moves; the rounding is said in the lowering and the report.
+- The sample's furnace recipe stays as it is: its Java side is pinned by other goldens, and the conflict is Bedrock's rule, not a wrong shape. `--server --sample` exits 1 on it until F22.
+- The server answers BPQ10 for itself: the behaviour list alone switches a pack on; it never reads resource packs.
+
+**Next**
+- F22: a table of Minecraft's own Bedrock recipes in the facts and a left-out line for a recipe with one of their inputs, on the main session's word.
+- The user's Windows check (`bedrock-projects-check.md`) still covers the game's reading of the lists, the development folders and everything drawn.

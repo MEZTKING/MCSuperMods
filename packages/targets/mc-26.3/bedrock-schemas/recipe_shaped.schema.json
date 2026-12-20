@@ -104,28 +104,32 @@
       "type": "array"
     },
     "unlock": {
-      "items": {
-        "oneOf": [
-          {
-            "additionalProperties": false,
-            "properties": {
-              "context": {
-                "enum": ["AlwaysUnlocked", "None", "PlayerHasManyItems", "PlayerInWater"]
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "context": {
+              "enum": ["AlwaysUnlocked", "None", "PlayerHasManyItems", "PlayerInWater"]
+            }
+          },
+          "required": ["context"],
+          "type": "object"
+        },
+        {
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/definitions/itemObject"
+              },
+              {
+                "$ref": "#/definitions/tagObject"
               }
-            },
-            "required": ["context"],
-            "type": "object"
+            ]
           },
-          {
-            "$ref": "#/definitions/itemObject"
-          },
-          {
-            "$ref": "#/definitions/tagObject"
-          }
-        ]
-      },
-      "minItems": 1,
-      "type": "array"
+          "minItems": 1,
+          "type": "array"
+        }
+      ]
     }
   },
   "description": "MSM's own schema for this recipe type, written from Microsoft's Recipe documentation (CC BY 4.0; see SOURCE.md). The same bytes in every target's bedrock-schemas folder.",

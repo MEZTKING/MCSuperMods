@@ -174,6 +174,11 @@ export interface GatherOptions {
   output?: BedrockAddonOutput;
   msmVersion?: string;
   record?: BedrockAddonRecord;
+  /**
+   * The UUIDs the add-on takes instead of {@link CHECK_UUIDS}: the server check (`--server`)
+   * puts several add-ons in one world, so each needs its own.
+   */
+  uuids?: BedrockAddonRecord['uuids'];
 }
 
 /** A project's elements through their kinds' Bedrock lowerings, as the exporter's input. */
@@ -229,7 +234,7 @@ export async function gather(
       elements,
       assets: project.assets,
       output: options.output ?? 'mcaddon',
-      uuids: CHECK_UUIDS,
+      uuids: options.uuids ?? CHECK_UUIDS,
       writeMcstructure: mcstructureWriter(addon),
       ...(packPicture !== undefined ? { packPicture: packPicture.bytes } : {}),
       ...(options.record !== undefined ? { record: options.record } : {}),

@@ -38,11 +38,12 @@ async function built(
   title: string,
   entry: ProjectStarter | ExampleProject,
   addon: TargetAddon,
+  namespace: string,
 ): Promise<LibraryEntry> {
   const parameters = 'parameters' in entry ? (entry.parameters ?? []) : [];
   const values = Object.fromEntries(parameters.map((one) => [one.id, one.default]));
   const bundle = await entry.build({
-    namespace: LIBRARY_NAMESPACE,
+    namespace,
     projectName: title,
     target: addon.targetFacts,
     values,
@@ -61,15 +62,26 @@ async function built(
   };
 }
 
-/** Every starter and every example the target offers, built. */
-export async function libraryEntries(addon: TargetAddon): Promise<LibraryEntry[]> {
+/**
+ * Every starter and every example the target offers, built. Each is built in
+ * {@link LIBRARY_NAMESPACE} unless `namespaceOf` names one an entry (the server check puts
+ * several entries in one world, so each needs its own namespace).
+ */
+export async function libraryEntries(
+  addon: TargetAddon,
+  namespaceOf: (index: number) => string = () => LIBRARY_NAMESPACE,
+): Promise<LibraryEntry[]> {
   const out: LibraryEntry[] = [];
   for (const starter of libraryStarters) {
-    out.push(await built(`starter:${starter.id}`, starter.title, starter, addon));
+    out.push(
+      await built(`starter:${starter.id}`, starter.title, starter, addon, namespaceOf(out.length)),
+    );
   }
   for (const example of libraryExamples) {
     if (example.supports !== undefined && !example.supports(addon.targetFacts)) continue;
-    out.push(await built(`example:${example.id}`, example.title, example, addon));
+    out.push(
+      await built(`example:${example.id}`, example.title, example, addon, namespaceOf(out.length)),
+    );
   }
   return out;
 }

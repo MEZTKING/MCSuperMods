@@ -175,6 +175,7 @@ describe('items on Bedrock (ADR 0155 D6 and A4, B1306)', () => {
   });
 
   it('writes a pickaxe of its own material, repaired with cobweb resolved to minecraft:web', () => {
+    // Its damage of 3.5 goes as the nearest whole number: Bedrock refuses a fraction (B1445).
     const lowering = lower('demo:pick', {
       model: 'demo:item/tool',
       components: { 'msm:tool': { type: 'pickaxe', tier: CUSTOM_TOOL } },
@@ -182,7 +183,7 @@ describe('items on Bedrock (ADR 0155 D6 and A4, B1306)', () => {
     const { item, refused } = itemOf(lowering);
     expect(refused).toEqual([]);
     expect(item.components).toMatchObject({
-      'minecraft:damage': 3.5,
+      'minecraft:damage': 4,
       'minecraft:durability': { max_durability: 1000 },
       'minecraft:enchantable': { slot: 'pickaxe', value: 15 },
       'minecraft:repairable': {

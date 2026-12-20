@@ -9,7 +9,27 @@ node tools/check-bedrock-addon/index.ts [add-on files or folders...] [--sample] 
 - **An add-on**: a `.mcaddon`, two `.mcpack` files, two pack folders, or a folder holding any of these (an export's folder). Each pack is known by its manifest's module type. Without `--target` it is checked against the default target's facts (both built-in targets pair with the same Bedrock version).
 - `--sample` exports `fixtures/sample-bedrock-addon` on each target with the real exporter and the real `.mcstructure` writer, checks it, and compares every file but the structures with the goldens `@msm/exporters` keeps in `fixtures/sample-bedrock-addon/addon/<target id>/` (`packages/exporters/test/bedrock-addon/sample.golden.test.ts`; the structures are pinned there as jobs).
 - `--library` builds every starter (each question at its default) and every example the target offers, exports each with the real exporter twice (the bytes must match), checks each, and counts the entries that export with **nothing left out** (whole, or with changes) and those that go **whole**. Both counts must stay at or above `floor.json`; `--write-floor` writes the counts measured. It also compares the **Works on Bedrock** marks (below) with what it measured and fails when they differ; `--write-marks` writes them.
+- `--server <folder>` loads the sample and the library on a real **Bedrock Dedicated Server** instead (B1445; below). It takes `--sample`, `--library`, `--target` and `--json` only.
 - `--json` prints one JSON report. The exit code is 0 when everything passed, 1 when something failed or the library fell below its floor, 2 for bad arguments.
+
+## On a Bedrock Dedicated Server (`--server`, local only)
+
+```sh
+node tools/check-bedrock-addon/index.ts --server <Bedrock Dedicated Server folder> [--sample] [--library] [--target <target id>|all] [--json]
+```
+
+**It needs your own agreement to Mojang's terms.** Bedrock Dedicated Server is Mojang's software, downloaded from minecraft.net under the Minecraft End User License Agreement and Privacy Policy. Only you can agree to them: download and unpack the server yourself into a folder of your own, outside the repository. This tool never downloads anything, refuses to run without the folder, and is **never run in CI**; no file of the server, its logs or Mojang's packs is ever committed, cached or put in a workflow. B1445 ran it in a session's scratchpad on 2026-12-20 after the user agreed (`docs/reference/spikes/b1445/README.md`).
+
+What it does, a target at a time (`server.ts`, `server-addons.ts`):
+
+1. Exports the sample (`--sample`) and every library entry the floor counts (`--library`: those with nothing left out) with the real exporter as pack folders. Each add-on gets four UUIDs made from its key, and each library entry is built in a namespace of its own (`msm_l<n>`), so several share one world.
+2. Sets three lines of the folder's `server.properties` (`level-name=msm-check`, `content-log-console-output-enabled=true`, `content-log-level=info`) and puts the file back as it was afterwards.
+3. Starts the server once with an empty world, to learn the warnings and errors the server gives of its own; then, twenty add-ons a start, makes the world `worlds/msm-check/` afresh with each add-on's packs in `behavior_packs/<ns>_bp` and `resource_packs/<ns>_rp` and the world's two lists written by `@msm/interop`'s `writeBedrockWorldPacks` (the lists **Put it in a Bedrock world…** writes), starts the server (`LD_LIBRARY_PATH` set to the folder), sends `stop` once it says "Server started." and reads everything it printed. The world is removed at the end.
+4. Gives each warning and error to the add-on whose namespace (`ns:` or `/ns/`), pack folder or UUID it names, and checks each behaviour pack is in the server's `Pack Stack` line. An add-on with a line, or a start with a line naming no add-on (such as Bedrock's "Failed to parse field" after an item's error), runs again alone, and that run is its answer.
+
+It prints each add-on with a warning or an error and its lines, then a count a target (loaded clean, with warnings, with errors). The exit code is 1 when the server gave any add-on an error or left a behaviour pack out of its pack stack, 2 for bad arguments or a folder without `bedrock_server` and `server.properties`.
+
+What the server cannot show: it does not read a resource pack's files (it only hands the pack to players who join), so pictures, models, client entities, sounds and words are checked offline only; nothing is drawn; and it says nothing of the Windows game's development folders or the `minecraft://` link. Those stay the user's Windows check (`docs/guide/bedrock-projects-check.md`).
 
 ## What it checks
 

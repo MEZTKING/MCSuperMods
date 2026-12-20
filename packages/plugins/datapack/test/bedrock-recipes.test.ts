@@ -54,7 +54,7 @@ describe('recipes on Bedrock (B1307)', () => {
         group: 'rubies',
         pattern: ['RR', 'RC'],
         key: { C: { item: 'minecraft:web' }, R: { item: 'ruby_mod:ruby' } },
-        unlock: [{ context: 'AlwaysUnlocked' }],
+        unlock: { context: 'AlwaysUnlocked' },
         result: { item: 'ruby_mod:ruby_block', count: 2 },
       },
     });
@@ -77,7 +77,7 @@ describe('recipes on Bedrock (B1307)', () => {
         { tag: 'minecraft:iron_tier' },
         { item: 'minecraft:stick' },
       ],
-      unlock: [{ context: 'AlwaysUnlocked' }],
+      unlock: { context: 'AlwaysUnlocked' },
       result: { item: 'minecraft:stone' },
     });
   });

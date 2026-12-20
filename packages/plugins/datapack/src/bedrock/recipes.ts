@@ -13,8 +13,9 @@
  *   expanded into its members, since Bedrock knows a project tag only from item files that
  *   declare it. Java's choices (a list, a project tag) become one recipe per choice, up to
  *   {@link MOST_RECIPES}, because Bedrock takes one item or one tag in each place.
- * - `unlock` by the facts' `AlwaysUnlocked` context: a data pack recipe is craftable in Java
- *   without being unlocked.
+ * - `unlock` by the facts' `AlwaysUnlocked` context, as one object (`{ "context": ... }`): a data
+ *   pack recipe is craftable in Java without being unlocked. Bedrock Dedicated Server 1.26.71.1
+ *   refuses the context inside a list (B1445: "has an invalid unlock ingredient").
  *
  * An item tag element writes nothing of its own: it goes with the recipes that use it.
  */
@@ -225,7 +226,7 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
   const colon = context.bedrockId.indexOf(':');
   const namespace = context.bedrockId.slice(0, colon);
   const base = context.bedrockId.slice(colon + 1);
-  const unlock = facts.recipes.unlockContexts.includes(ALWAYS) ? [{ context: ALWAYS }] : undefined;
+  const unlock = facts.recipes.unlockContexts.includes(ALWAYS) ? { context: ALWAYS } : undefined;
   const files: BedrockFile[] = variants.map((choices, index) => {
     const suffix = index === 0 ? '' : `_${index + 1}`;
     const body: JsonObject = {

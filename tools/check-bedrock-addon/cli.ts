@@ -26,6 +26,7 @@ import {
   writeMarks,
 } from './run.ts';
 import { checkSample } from './sample.ts';
+import type { LogEntry } from './server.ts';
 
 /**
  * Every built-in target id that exports for Bedrock: an older target leaves Export for Bedrock out
@@ -45,10 +46,16 @@ export interface CliArgs {
   writeFloor: boolean;
   /** Writes the **Works on Bedrock** marks measured (`--write-marks`, ADR 0160 D2). */
   writeMarks: boolean;
+  /**
+   * The folder of a Bedrock Dedicated Server the user downloaded themselves (`--server`, B1445):
+   * the sample and the library are loaded on it instead of checked offline.
+   */
+  server?: string;
 }
 
 const USAGE =
-  'Usage: node tools/check-bedrock-addon/index.ts [add-on files or folders...] [--sample] [--library] [--target <target id>|all] [--json] [--write-floor] [--write-marks]';
+  'Usage: node tools/check-bedrock-addon/index.ts [add-on files or folders...] [--sample] [--library] [--target <target id>|all] [--json] [--write-floor] [--write-marks]\n' +
+  '       node tools/check-bedrock-addon/index.ts --server <Bedrock Dedicated Server folder> [--sample] [--library] [--target <target id>|all] [--json]';
 
 /**
  * Parses the arguments. With add-on paths and no `--target`, the add-on is checked against the
@@ -65,6 +72,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
   let json = false;
   let writeFloor = false;
   let writeMarks = false;
+  let server: string | undefined;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index] as string;
     if (arg === '--sample') sample = true;
@@ -72,7 +80,14 @@ export function parseArgs(argv: readonly string[]): CliArgs {
     else if (arg === '--json') json = true;
     else if (arg === '--write-floor') writeFloor = true;
     else if (arg === '--write-marks') writeMarks = true;
-    else if (arg === '--target' || arg.startsWith('--target=')) {
+    else if (arg === '--server' || arg.startsWith('--server=')) {
+      if (arg === '--server') index += 1;
+      const value = arg === '--server' ? argv[index] : arg.slice('--server='.length);
+      if (value === undefined || value === '' || value.startsWith('--')) {
+        throw new Error(`--server needs the folder of a Bedrock Dedicated Server.\n${USAGE}`);
+      }
+      server = value;
+    } else if (arg === '--target' || arg.startsWith('--target=')) {
       if (arg === '--target') index += 1;
       const value = arg === '--target' ? argv[index] : arg.slice('--target='.length);
       if (value === undefined || value === '') throw new Error(`--target needs a value.\n${USAGE}`);
@@ -87,6 +102,12 @@ export function parseArgs(argv: readonly string[]): CliArgs {
   }
   if (paths.length === 0 && !sample && !library) {
     throw new Error(`Name an add-on, or give --sample or --library.\n${USAGE}`);
+  }
+  if (server !== undefined) {
+    if (paths.length > 0) throw new Error(`--server takes --sample and --library only.\n${USAGE}`);
+    if (writeFloor || writeMarks) {
+      throw new Error(`--server does not write the floor or the marks.\n${USAGE}`);
+    }
   }
   if (writeFloor && !library) throw new Error(`--write-floor needs --library.\n${USAGE}`);
   if (writeMarks && !library) throw new Error(`--write-marks needs --library.\n${USAGE}`);
@@ -104,6 +125,7 @@ export function parseArgs(argv: readonly string[]): CliArgs {
     json,
     writeFloor,
     writeMarks,
+    ...(server !== undefined ? { server } : {}),
   };
 }
 
@@ -130,6 +152,7 @@ export async function main(argv: readonly string[]): Promise<number> {
     console.error((error as Error).message);
     return 2;
   }
+  if (args.server !== undefined) return serverMain(args, args.server);
   const lines: string[] = [];
   const out: Record<string, unknown> = {};
   let ok = true;
@@ -206,6 +229,69 @@ export async function main(argv: readonly string[]): Promise<number> {
       await writeMarks(nextMarks);
       lines.push('packages/plugins/library/src/bedrock-marks.json written');
     }
+  }
+  if (args.json) console.log(JSON.stringify({ ok, ...out }, null, 2));
+  else console.log(lines.join('\n'));
+  return ok ? 0 : 1;
+}
+
+/** One server message in one line. */
+function formatEntry(entry: LogEntry): string {
+  return `${entry.level}: ${entry.text}`;
+}
+
+/**
+ * `--server`: the sample and the library entries the floor counts loaded on the user's own
+ * Bedrock Dedicated Server, a target at a time; each add-on's warnings and errors printed. Exit
+ * 1 when the server gave any add-on an error or left a behaviour pack out of its pack stack.
+ */
+async function serverMain(args: CliArgs, folder: string): Promise<number> {
+  const { checkOnServer, checkServerFolder } = await import('./server.ts');
+  const { serverAddons } = await import('./server-addons.ts');
+  const root = resolve(folder);
+  try {
+    await checkServerFolder(root);
+  } catch (error) {
+    console.error((error as Error).message);
+    return 2;
+  }
+  const lines: string[] = [];
+  const out: Record<string, unknown> = {};
+  let ok = true;
+  for (const targetId of args.targets) {
+    const addons = await serverAddons(targetId, { sample: args.sample, library: args.library });
+    const check = await checkOnServer(root, addons, {
+      log: (line) => {
+        if (!args.json) console.error(`${targetId}: ${line}`);
+      },
+    });
+    let clean = 0;
+    let warned = 0;
+    let failed = 0;
+    for (const result of check.results) {
+      const bad = result.errors.length > 0 || !result.inStack;
+      if (bad) failed++;
+      else if (result.warnings.length > 0) warned++;
+      else clean++;
+      if (!bad && result.warnings.length === 0) continue;
+      lines.push(`${bad ? 'FAIL' : 'WARN'} ${result.key} on ${targetId}`);
+      if (!result.inStack) lines.push("  the behaviour pack was not in the server's pack stack");
+      for (const entry of [...result.errors, ...result.warnings]) {
+        lines.push(`  ${formatEntry(entry)}`);
+      }
+    }
+    ok = ok && failed === 0;
+    lines.push(
+      `${failed === 0 ? 'PASS' : 'FAIL'} ${addons.length} add-ons on Bedrock Dedicated Server for ${targetId}: ` +
+        `${clean} loaded clean, ${warned} with warnings, ${failed} with errors (${check.starts} server starts)`,
+    );
+    out[`server ${targetId}`] = {
+      clean,
+      warned,
+      failed,
+      starts: check.starts,
+      results: check.results,
+    };
   }
   if (args.json) console.log(JSON.stringify({ ok, ...out }, null, 2));
   else console.log(lines.join('\n'));

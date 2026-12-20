@@ -285,7 +285,10 @@ export function lowerItem(element: Element, context: BedrockLowerContext): Bedro
       numberOf(custom, 'attack_damage_bonus') ??
       (stats === undefined ? 0 : stats.attackDamage - 1 - base);
     const damage = (numberOf(tool, 'attack_damage') ?? base) + bonus;
-    if (damage > 0) out[names.damage] = Math.round(damage * 100) / 100;
+    // Bedrock's `minecraft:damage` takes a whole number: Bedrock Dedicated Server 1.26.71.1
+    // refuses the item for a fraction (B1445: "invalid numeric value"), so the nearest one goes.
+    const whole = Math.round(damage);
+    if (whole > 0) out[names.damage] = whole;
     durability ??= numberOf(custom, 'durability') ?? stats?.durability;
     enchant = [ENCHANT_SLOTS[type], numberOf(custom, 'enchantment_value') ?? stats?.enchantability];
     enchantAt = `${TOOL_AT}/type`;
