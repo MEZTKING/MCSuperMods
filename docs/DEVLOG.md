@@ -25408,3 +25408,16 @@ Next
 
 **Next**
 - Cut the release **1.5.44** once CI is green (F21: every commit `[skip ci]`; a docs-only head needs `workflow_dispatch`), then ask the user item 70. With this close the six plans of the user's "do all of them" (ADRs 0158 to 0163) are done; what remains is the user's checks and questions (items 36, 45, 65 to 70), the follow-ups in ROADMAP and the reserves, each on the user's or the main session's word.
+
+## 2026-12-20 — main session — The user's answers: "do all the recommended"
+
+**What**
+- The user answered every open question with "do all the recommended". HANDOFF items 63 and 65 to 70 record it; ADR 0162 (question 10) and ADR 0163 carry the answers.
+- Item 69 question 10: Cloudflare's STUN server stays the default. Its documentation was read on 2026-12-20 (developers.cloudflare.com/realtime/turn/faq/: "free and unlimited"; the TURN page lists STUN over UDP on 3478) and the reading is dated in `app/src/main/platform/together-facts.ts` in place of "(verify at implementation)". No account, key, STUN-only terms or rule against an application's default use is named; the FAQ's data sentence is written for TURN.
+- Item 70 question 1: the 30 ms rule is about the start; the packed data stays as built. Question 11: route (b), FX14 (a NeoForge note in the export for a project fluid on 1.21.11, plugin API 1.57.0).
+
+**Decisions**
+- Mojang's terms for Bedrock Dedicated Server (B1445) are a legal agreement only the user can accept by name; "do all the recommended" is not read as accepting them.
+
+**Next**
+- Merge FX14, then cut 1.5.45 when CI is green.

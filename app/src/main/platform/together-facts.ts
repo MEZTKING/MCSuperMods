@@ -14,12 +14,15 @@ import {
 /**
  * The default STUN server (ADR 0162 D2 as found, vetoable default 10): Cloudflare's free STUN
  * service, which tells each computer its public address and port and sees nothing of the mod.
- * Cloudflare documents it for its realtime product; the page with its terms and the day it was
- * read: (verify at implementation). B1475's session could reach no host but its own machine, so
- * the page was not read and no date is given. Used only when the user invites or joins with
- * **STUN** on the
- * default; never in a test, a spec or a seam (E11). On the user's "no" this becomes **None** or
- * another provider they name.
+ * Cloudflare documents it for its realtime product: read on 2026-12-20, the FAQ of
+ * developers.cloudflare.com/realtime/turn/faq/ says "Cloudflare's STUN service at
+ * `stun.cloudflare.com` is free and unlimited", and developers.cloudflare.com/realtime/turn/ lists
+ * it as STUN over UDP on port 3478. Neither page names an account, a key, STUN-only terms or a rule
+ * against an application using it by default; the FAQ's data sentence (client addresses, ports and
+ * session times) is written for TURN. The user kept it as the default on 2026-12-20 ("do all the
+ * recommended", ADR 0162 question 10). Used only when the user invites or joins with **STUN** on
+ * the default; never in a test, a spec or a seam (E11). Should the user say no later, this becomes
+ * **None** or another provider they name.
  */
 export const TOGETHER_STUN_DEFAULT = 'stun:stun.cloudflare.com:3478';
 
