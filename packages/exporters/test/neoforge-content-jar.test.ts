@@ -34,6 +34,7 @@ import {
   type NeoForgeContentJarOptions,
   type NeoForgeLeftOut,
   neoforgeLeftOut,
+  neoforgeNotes,
 } from '../src/neoforge-content-jar/index';
 import {
   GECKOLIB_GROUP,
@@ -160,9 +161,28 @@ const neverKind: ElementKind = {
   },
 };
 
+/**
+ * A made-up liquid kind with a NeoForge note where the target's NeoForge facts say a water-like
+ * liquid looks like Minecraft's water (FX14); its element still goes in the jar.
+ */
+const pondKind: ElementKind = {
+  id: 'test:pond',
+  schema: '::test::Pond',
+  folder: 'pond',
+  neoforgeNote: (pond, _facts, neoforge) =>
+    neoforge.vanillaFluidLooks === true && (pond.data as { like?: string }).like === 'water'
+      ? "On NeoForge for this version this made-up liquid looks like Minecraft's water."
+      : undefined,
+  lower(pond) {
+    return [{ path: `msm/ruby/pond/${pond.id.split(':')[1]}.json`, contents: {}, layer: 'msm' }];
+  },
+};
+
 function leftOutRegistry(): ElementKindRegistry {
   const registry = new ElementKindRegistry();
-  for (const kind of [modelKind, langKind, rawKind, glowKind, neverKind]) registry.register(kind);
+  for (const kind of [modelKind, langKind, rawKind, glowKind, neverKind, pondKind]) {
+    registry.register(kind);
+  }
   return registry;
 }
 
@@ -571,6 +591,60 @@ describe.each(targetsWith((target) => target.neoforge).map((b) => [b.target.id, 
           message: entry.sentence,
         })),
       );
+    });
+
+    it('gives a kind’s note on an element it still carries, as info, the bytes unchanged (FX14)', async () => {
+      facts ??= await (target.loadNeoForgeFacts as () => Promise<NeoForgeFacts>)();
+      const pond = element('test:pond', 'ruby:pond', { like: 'water' });
+      const still = element('test:pond', 'ruby:still', { like: 'none' });
+      const elements = [definition, pond, still];
+      const notes = await neoforgeNotes({
+        project: project(elements),
+        kinds: leftOutRegistry(),
+        target,
+      });
+      const sentence =
+        "On NeoForge for this version this made-up liquid looks like Minecraft's water.";
+      expect(notes).toEqual(
+        facts.vanillaFluidLooks === true
+          ? [{ elementId: 'ruby:pond', elementKind: 'test:pond', sentence }]
+          : [],
+      );
+      // Only the older target's NeoForge draws a water-like project liquid with Minecraft's look.
+      expect(facts.vanillaFluidLooks === true).toBe(target.support === 'older');
+      const settings = { registry: leftOutRegistry() };
+      const plain = await exportJar(
+        elements,
+        { loadRuntimeJar: async () => runtimeJar },
+        {},
+        settings,
+      );
+      const noted = await exportJar(
+        elements,
+        {
+          loadRuntimeJar: async () => runtimeJar,
+          notes: [{ elementId: 'ruby:pond', elementKind: 'test:pond', sentence }],
+        },
+        {},
+        settings,
+      );
+      expect(noted.report.ok).toBe(true);
+      expect(noted.entries['msm/ruby/pond/pond.json']).toBeDefined();
+      expect(sha256(noted.bytes)).toBe(sha256(plain.bytes));
+      expect(
+        noted.report.problems.filter((problem) => problem.code === 'export.neoforge.note'),
+      ).toEqual([
+        {
+          severity: 'info',
+          code: ExportProblemCodes.neoforgeNote,
+          elementId: 'ruby:pond',
+          elementKind: 'test:pond',
+          message: sentence,
+        },
+      ]);
+      expect(
+        plain.report.problems.filter((problem) => problem.code === 'export.neoforge.note'),
+      ).toEqual([]);
     });
 
     it("writes NeoForge's villager types data map for the project's types, the NeoForge jar's one own data file", async () => {

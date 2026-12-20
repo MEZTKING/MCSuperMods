@@ -25421,3 +25421,17 @@ Next
 
 **Next**
 - Merge FX14, then cut 1.5.45 when CI is green.
+## 2026-12-20 — executor — FX14: NeoForge's fluid note on 1.21.11
+
+**What**
+- The user's answer to HANDOFF item 70's question 11, route (b): on NeoForge for Minecraft 1.21.11 a water- or lava-like project liquid looks like Minecraft's water or lava, and the export now says so in words, leaving nothing out.
+- Plugin API 1.57.0 (`@experimental`): `ElementKind.neoforgeNote?` (a sentence, or a function of the element, the target's facts and its NeoForge facts) beside `neoforgeLeftOut`, and `NeoForgeFacts.vanillaFluidLooks?`, set only in `mc-1.21.11`'s NeoForge facts.
+- `msm:fluid` gives the note ("On NeoForge for this version your liquid looks like Minecraft's water in the game, not its own pictures and colour; it still flows and works as you made it."; lava likewise; nothing for a liquid that behaves like neither). `@msm/exporters/neoforge-content-jar` gains `neoforgeNotes()` and the option `notes`, reported as `export.neoforge.note` of severity `info`; the jar's bytes do not change (tested on all three targets). **Export as a mod…**'s NeoForge row shows "Note: …" beside its "Left out:" lines; the note's plain words entry is in the NeoForge chunk.
+- Guide `neoforge.md`, CHANGELOG `[Unreleased]`, ADR 0159 F13's dated line, the root and plugin API `CLAUDE.md`.
+- Checks: plugin-api 245 tests, blocks-items 1710, exporters 4727, targets all and mc-1.21.11, core's registry test, the app's dialog, plain-problems and AI prompt truth tests; `pnpm lint`; typecheck. First paint 5,121,671 to 5,121,956 bytes (+285; the sentence shortened to stay under +300), renderer 22,406,934.
+
+**Decisions**
+- The fact sits on the loaded `NeoForgeFacts`, not `TargetFacts`, so the note function takes them as a third argument; `neoforgeNotes()` loads them only when some kind has a note.
+
+**Next**
+- Each fluid its own fluid type on NeoForge 1.21.11 stays a follow-up (route (a)).

@@ -200,6 +200,13 @@ export const ExportProblemCodes = {
    */
   neoforgeLeftOut: 'export.neoforge.left-out',
   /**
+   * NeoForge content jar (ADR 0159 F13, answered in ADR 0163; FX14): a note in words on an element
+   * the jar still carries whole (`ElementKind.neoforgeNote`), such as a liquid drawn with
+   * Minecraft's own pictures on one NeoForge version. Info, one an element; nothing is left out
+   * and the jar's files do not change.
+   */
+  neoforgeNote: 'export.neoforge.note',
+  /**
    * Bedrock add-on (ADR 0155 D4, D8): the target gives no add-on facts or no measured tables
    * (`Target.loadBedrockAddonFacts`, `BedrockFacts.loadItemTables`), so no add-on can be made for
    * it. Raised by the host before the assembler runs. Nothing is written.

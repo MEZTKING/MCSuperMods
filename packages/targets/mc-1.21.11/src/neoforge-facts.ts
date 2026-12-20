@@ -9,7 +9,10 @@
  * its own Maven metadata; FancyModLoader from the build's POM; the launchers from Prism's,
  * MultiMC's and PolyMC's metadata; all read 2026-12-16 (B1417, after the spike B1400's NQ13). No
  * `geckolib`: the runtime carries no GeckoLib bridge on 1.21.11 on either loader (ADR 0158 A7,
- * reserve B1397).
+ * reserve B1397). `vanillaFluidLooks`: a project liquid that behaves like water or lava takes
+ * NeoForge's own water or lava fluid type on this version, whose look is NeoForge's, so it is drawn
+ * with Minecraft's water or lava pictures (ADR 0159 F13; the runtime's `FluidRendering` warns in the
+ * log); said in the export's words by the fluid kind's `neoforgeNote` (ADR 0163, FX14).
  */
 
 import type { NeoForgeFacts } from '@msm/plugin-api';
@@ -41,6 +44,7 @@ export const neoforgeFacts: NeoForgeFacts = {
     },
   },
   fml: '10.0.36',
+  vanillaFluidLooks: true,
 };
 
 /** The facts, as the hook gives them. */

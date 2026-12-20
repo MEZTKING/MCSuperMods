@@ -27,6 +27,7 @@ import {
 import {
   createNeoForgeContentJarExporter,
   neoforgeLeftOut,
+  neoforgeNotes,
 } from '@msm/exporters/neoforge-content-jar';
 import type { Exporter, Json, OutputSink, Problem, Project, Target } from '@msm/plugin-api';
 import { unzipSync } from 'fflate';
@@ -107,11 +108,11 @@ export function modExportedLine(loaders: readonly ProjectLoader[]): string {
 const NEOFORGE_MODS_TOML = 'META-INF/neoforge.mods.toml';
 
 /**
- * The dialog's **Left out** lines come from here too, so the NeoForge exporter is reached by one
+ * The dialog's **Left out** and **Note** lines come from here too, so the NeoForge exporter is reached by one
  * `import()` only (this module), and its chunk never splits the Fabric jar's code out of the first
  * paint (B1412).
  */
-export { neoforgeLeftOut };
+export { neoforgeLeftOut, neoforgeNotes };
 
 /** The words the save dialog uses for a loader's jar. */
 const SAVE_WORDS: Readonly<Record<ProjectLoader, { title: string; name: string }>> = {
@@ -167,7 +168,8 @@ function fabricVersionOf(data: Uint8Array | undefined): string | undefined {
 /**
  * Builds the open mod's NeoForge mod jar in memory: the exporter by `import()`, the runtime and
  * GeckoLib's NeoForge jar from main (a host without them leaves the exporter to say so in words),
- * and the elements whose kind says NeoForge cannot carry them left out (`neoforgeLeftOut`).
+ * and the elements whose kind says NeoForge cannot carry them left out (`neoforgeLeftOut`), with
+ * the kinds' notes on the rest (`neoforgeNotes`, FX14).
  *
  * @param host - What the session lends.
  * @param options - The export options (`separateRuntime`).
@@ -194,6 +196,7 @@ export async function buildNeoForgeJar(
           kinds: host.registry,
           target,
         }),
+        notes: await neoforgeNotes({ project: lowered, kinds: host.registry, target }),
       }),
   );
   const report: ExportReport = {

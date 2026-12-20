@@ -23,8 +23,10 @@ import {
  */
 
 describe('1.56.0 additions (ADR 0160 D6)', () => {
-  it('is version 1.56.0', () => {
-    expect(API_VERSION).toBe('1.56.0');
+  it('is version 1.56.0 or a later minor of 1', () => {
+    const [major, minor] = API_VERSION.split('.').map(Number);
+    expect(major).toBe(1);
+    expect(minor).toBeGreaterThanOrEqual(56);
   });
 
   it("keeps a reference's place, still a plain JSON reference", () => {

@@ -71,6 +71,19 @@ export interface NeoForgeLeftOut {
   files: readonly { layer: OutputLayer; path: string }[];
 }
 
+/**
+ * One note a NeoForge jar gives on an element it still carries whole, as {@link neoforgeNotes}
+ * finds it (ADR 0159 F13, answered in ADR 0163; FX14).
+ */
+export interface NeoForgeNote {
+  /** The element. */
+  elementId: ResourceLocation;
+  /** Its kind. */
+  elementKind: string;
+  /** The kind's sentence for it (`ElementKind.neoforgeNote`). */
+  sentence: string;
+}
+
 /** Factory options of {@link createNeoForgeContentJarExporter}. */
 export interface NeoForgeContentJarOptions extends FabricContentJarOptions {
   /**
@@ -91,6 +104,12 @@ export interface NeoForgeContentJarOptions extends FabricContentJarOptions {
    * warning with its kind's sentence.
    */
   leftOut?: readonly NeoForgeLeftOut[];
+  /**
+   * The notes on elements the jar still carries ({@link neoforgeNotes}, computed by the host from
+   * the project): each gives one `export.neoforge.note` problem of severity `info` with its
+   * kind's sentence; nothing is left out and the jar's files do not change.
+   */
+  notes?: readonly NeoForgeNote[];
 }
 
 /** Anything that gives a kind by its id, such as `@msm/core`'s `ElementKindRegistry`. */
@@ -133,6 +152,36 @@ export async function neoforgeLeftOut(input: {
         .filter((file) => file.merge === undefined)
         .map((file) => ({ layer: file.layer, path: file.path })),
     });
+  }
+  return out;
+}
+
+/**
+ * The notes a NeoForge jar for `target` gives on the project's elements (ADR 0159 F13, answered in
+ * ADR 0163; FX14): those whose kind's `neoforgeNote` gives a sentence (a fixed one, or one from the
+ * element, the target's facts and its NeoForge facts). Empty when the target has no NeoForge facts
+ * or no kind says anything. Lowers nothing.
+ *
+ * @param input - The project, the kinds and the target.
+ */
+export async function neoforgeNotes(input: {
+  project: Project;
+  kinds: KindLookup;
+  target: Target;
+}): Promise<NeoForgeNote[]> {
+  const elements: Element[] = input.project.namespaces.flatMap((namespace) => namespace.elements);
+  const ruled = elements.flatMap((element) => {
+    const kind = input.kinds.get(element.kind);
+    return kind?.neoforgeNote === undefined ? [] : [{ element, rule: kind.neoforgeNote }];
+  });
+  if (ruled.length === 0) return [];
+  const found = await neoforgeFactsOf(input.target);
+  if ('reason' in found) return [];
+  const out: NeoForgeNote[] = [];
+  for (const { element, rule } of ruled) {
+    const sentence = typeof rule === 'string' ? rule : rule(element, input.target, found.facts);
+    if (!sentence) continue;
+    out.push({ elementId: element.id, elementKind: element.kind, sentence });
   }
   return out;
 }
@@ -192,7 +241,8 @@ type Geckolib = NonNullable<NeoForgeFacts['geckolib']> & { fileName: string };
  * `export.neoforge.runtime-missing`, `export.neoforge.bad-mod-id`, and the Fabric jar's
  * (`export.geckolib-missing`, `export.no-geckolib-target`, the assembly's). Elements in
  * {@link NeoForgeContentJarOptions.leftOut} are left out, each with an `export.neoforge.left-out`
- * warning.
+ * warning; each of {@link NeoForgeContentJarOptions.notes} gives an `export.neoforge.note` of
+ * severity `info`, the files unchanged.
  *
  * @param options - Where the jars come from, the runtime version and what is left out.
  */
@@ -224,6 +274,16 @@ export function createNeoForgeContentJarExporter(
         input.problems.report({
           severity: 'warning',
           code: ExportProblemCodes.neoforgeLeftOut,
+          elementId: entry.elementId,
+          elementKind: entry.elementKind,
+          message: entry.sentence,
+        });
+      }
+      // What the kinds say of an element the jar still carries whole: a note, the files unchanged.
+      for (const entry of options.notes ?? []) {
+        input.problems.report({
+          severity: 'info',
+          code: ExportProblemCodes.neoforgeNote,
           elementId: entry.elementId,
           elementKind: entry.elementKind,
           message: entry.sentence,

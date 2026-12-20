@@ -228,5 +228,38 @@ describe('ExportModDialog: one row a mod loader (ADR 0159 D6, B1412)', () => {
     expect((await screen.findByTestId('mod-loader-left-out')).textContent).toBe(
       'Left out: Its glow needs a part NeoForge does not have.',
     );
+    expect(screen.queryByTestId('mod-loader-note')).toBeNull();
+  });
+
+  it('gives the kind’s NeoForge note as a note, not as left out (FX14)', async () => {
+    const kind = {
+      id: 'test:glow',
+      neoforgeNote: (
+        _element: unknown,
+        _facts: unknown,
+        neoforge: { vanillaFluidLooks?: boolean },
+      ) =>
+        neoforge.vanillaFluidLooks === true ? 'It looks like Minecraft’s water here.' : undefined,
+      lower: async () => [],
+    } as unknown as ElementKind;
+    const target = {
+      ...withNeoForge,
+      loadNeoForgeFacts: async () => ({ vanillaFluidLooks: true }),
+    } as unknown as Target;
+    render(
+      <ExportModDialog
+        options={options}
+        project={modWith(['fabric', 'neoforge'])}
+        target={withNeoForge}
+        leftOut={{ kinds: { get: (id) => (id === 'test:glow' ? kind : undefined) }, target }}
+        onExport={vi.fn()}
+        onExportMod={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect((await screen.findByTestId('mod-loader-note')).textContent).toBe(
+      'Note: It looks like Minecraft’s water here.',
+    );
+    expect(screen.queryByTestId('mod-loader-left-out')).toBeNull();
   });
 });

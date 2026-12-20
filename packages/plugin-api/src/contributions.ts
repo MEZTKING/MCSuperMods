@@ -21,7 +21,7 @@ import type { Asset, Element } from './model';
 import type { OutputFile, OutputLayer, OutputSink } from './output';
 import type { Problem, ProblemReporter } from './problems';
 import type { PluginSearchData, validateSearchContributions } from './search';
-import type { Target, TargetFacts } from './target';
+import type { NeoForgeFacts, Target, TargetFacts } from './target';
 
 /**
  * A kind of element, such as `minecraft:recipe` or `msm:block`.
@@ -199,6 +199,28 @@ export interface ElementKind<D extends Json = Json> {
    * @experimental
    */
   neoforgeLeftOut?: string | ((element: Element<D>, facts: TargetFacts) => string | undefined);
+  /**
+   * A note a NeoForge jar gives on elements of this kind that it still carries whole (ADR 0159
+   * F13, answered in ADR 0163): one plain sentence for every element of the kind on every NeoForge
+   * version, or a function of the element, the target's facts and the target's NeoForge facts
+   * (`Target.loadNeoForgeFacts`) giving the sentence for that element on that target, or
+   * `undefined` when there is nothing to say. Unlike {@link ElementKind.neoforgeLeftOut} nothing
+   * is left out and the jar's files do not change: the export shows the sentence as a note. British
+   * English, no ids. Absent means no note. Since 1.57.0.
+   *
+   * @example
+   * ```ts
+   * neoforgeNote: (element, _facts, neoforge) =>
+   *   neoforge.vanillaFluidLooks === true && element.data.glows === true
+   *     ? 'On NeoForge for this version it does not glow in the game; it still works as you made it.'
+   *     : undefined,
+   * ```
+   *
+   * @experimental
+   */
+  neoforgeNote?:
+    | string
+    | ((element: Element<D>, facts: TargetFacts, neoforge: NeoForgeFacts) => string | undefined);
 }
 
 /**

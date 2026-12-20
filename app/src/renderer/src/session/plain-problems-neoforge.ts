@@ -1,7 +1,7 @@
 /**
  * The plain words of **Export as a mod…** on NeoForge (ADR 0159 D5, D6; B1412): one entry for each
- * `export.neoforge.*` code of `@msm/exporters` (B1409). The no-build, mod id and left-out messages
- * are already plain (they name the version, the id to use or the kind's own sentence), so they
+ * `export.neoforge.*` code of `@msm/exporters` (B1409). The no-build, mod id, left-out and note
+ * messages are already plain (they name the version, the id to use or the kind's own sentence), so they
  * are shown as they are; the missing runtime is said as the Fabric one is. Merged into
  * `PLAIN_PROBLEMS` by `export-mod.ts` when it loads, before any NeoForge jar is built, so it stays
  * out of the first paint (ADR 0126 D4).
@@ -27,4 +27,5 @@ export const NEOFORGE_PLAIN_PROBLEMS: Readonly<Record<string, PlainProblemEntry>
     (t) => `NeoForge does not take the mod id of ${t}. Change the mod id.`,
   ),
   'export.neoforge.left-out': own((t) => `${t} is left out of the NeoForge jar.`),
+  'export.neoforge.note': own((t) => `${t} works on NeoForge with a difference.`),
 };

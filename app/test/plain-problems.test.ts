@@ -327,6 +327,7 @@ describe('plain-language problems', () => {
       ExportProblemCodes.neoforgeRuntimeMissing,
       ExportProblemCodes.neoforgeBadModId,
       ExportProblemCodes.neoforgeLeftOut,
+      ExportProblemCodes.neoforgeNote,
     ];
     expect(codes.filter((code) => PLAIN_PROBLEMS[code] === undefined)).toEqual([]);
     expect(plainProblem(problem(ExportProblemCodes.neoforgeRuntimeMissing), 'your mod').text).toBe(

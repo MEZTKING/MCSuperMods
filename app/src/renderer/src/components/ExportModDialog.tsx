@@ -53,7 +53,8 @@ export interface ExportModDialogProps {
   /** The mod's version: whether it has NeoForge, and its test build (`Target.neoforge`). */
   target?: Pick<Target, 'mcVersion' | 'neoforge'> | null;
   /**
-   * The kinds, for what a NeoForge jar leaves out (`ElementKind.neoforgeLeftOut`); with the
+   * The kinds, for what a NeoForge jar leaves out (`ElementKind.neoforgeLeftOut`) and its notes
+   * (`ElementKind.neoforgeNote`, FX14); with the
    * lowering's target, so the sentences are the export's own.
    */
   leftOut?: { kinds: { get(kindId: string): ElementKind | undefined }; target: Target };
@@ -160,22 +161,29 @@ export function loaderRows(
   }));
 }
 
-/** The NeoForge jar's left-out sentences, read once the exporter loads. */
+/** The NeoForge jar's left-out sentences and notes (FX14), read once the exporter loads. */
 function useLeftOut(
   project: Project | null | undefined,
   leftOut: ExportModDialogProps['leftOut'],
   wanted: boolean,
-): readonly string[] {
-  const [sentences, setSentences] = useState<readonly string[]>([]);
+): { leftOut: readonly string[]; notes: readonly string[] } {
+  const [sentences, setSentences] = useState<{
+    leftOut: readonly string[];
+    notes: readonly string[];
+  }>({ leftOut: [], notes: [] });
   useEffect(() => {
     if (!wanted || project === null || project === undefined || leftOut === undefined) return;
     let live = true;
     void import('../session/export-mod')
-      .then((neoforge) =>
-        neoforge.neoforgeLeftOut({ project, kinds: leftOut.kinds, target: leftOut.target }),
-      )
-      .then((found) => {
-        if (live) setSentences([...new Set(found.map((entry) => entry.sentence))]);
+      .then(async (neoforge) => {
+        const input = { project, kinds: leftOut.kinds, target: leftOut.target };
+        return Promise.all([neoforge.neoforgeLeftOut(input), neoforge.neoforgeNotes(input)]);
+      })
+      .then(([found, notes]) => {
+        const unique = (entries: readonly { sentence: string }[]) => [
+          ...new Set(entries.map((entry) => entry.sentence)),
+        ];
+        if (live) setSentences({ leftOut: unique(found), notes: unique(notes) });
       })
       .catch(() => undefined);
     return () => {
@@ -209,7 +217,7 @@ export function ExportModDialog({
   const chosen = rows
     .filter((row) => row.reason === null && ticked.has(row.loader))
     .map((row) => row.loader);
-  const leftOutSentences = useLeftOut(project, leftOut, chosen.includes('neoforge'));
+  const neoforgeWords = useLeftOut(project, leftOut, chosen.includes('neoforge'));
   const all = (): Record<string, Json> => ({ ...defaultOptionValues(options), ...values });
   return (
     <Modal
@@ -267,13 +275,24 @@ export function ExportModDialog({
                   )}
                   {row.loader === 'neoforge' &&
                     row.reason === null &&
-                    leftOutSentences.map((sentence) => (
+                    neoforgeWords.leftOut.map((sentence) => (
                       <span
                         key={sentence}
                         className="text-muted text-xs"
                         data-testid="mod-loader-left-out"
                       >
                         Left out: {sentence}
+                      </span>
+                    ))}
+                  {row.loader === 'neoforge' &&
+                    row.reason === null &&
+                    neoforgeWords.notes.map((sentence) => (
+                      <span
+                        key={sentence}
+                        className="text-muted text-xs"
+                        data-testid="mod-loader-note"
+                      >
+                        Note: {sentence}
                       </span>
                     ))}
                 </span>

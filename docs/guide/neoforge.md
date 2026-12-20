@@ -41,6 +41,8 @@ File names: a mod made for one loader keeps today's name, the mod id (`ruby_ore.
 
 **A NeoForge file leaves nothing out.** Everything a Fabric file carries, a NeoForge file carries too. If a later kind of thing could not go into a NeoForge file, its row would say "Left out:" with the reason.
 
+**Liquids on NeoForge for 1.21.11.** On Minecraft 1.21.11, NeoForge draws a liquid of yours that behaves like water or lava with Minecraft's own water or lava pictures, not your liquid's pictures and colour: NeoForge 1.21.11 counts a liquid as water (or lava) only when it takes NeoForge's own water (or lava) kind, and that kind brings its look with it. The liquid still goes in the file whole and flows and works as you made it; only its look in the game differs. The NeoForge row then says, for example, "Note: On NeoForge for this version your liquid looks like Minecraft's water in the game, not its own pictures and colour; it still flows and works as you made it." A liquid that behaves like neither keeps its own look, and on 26.3 and 26.4 every liquid keeps its own look on NeoForge too.
+
 **Share my mod** on the toolbar saves what **Export as a mod…** would with its usual settings, without the dialog: the NeoForge file for a mod made for NeoForge, and both files, with the names above, for a mod made for Both (it asks where to save each). It then says "Your mod is saved as two files, one for Fabric and one for NeoForge. Friends put the one for their mod loader in their mods folder." On a version without NeoForge, a mod made for NeoForge alone is not saved ("Your mod could not be made: NeoForge has no build for Minecraft <version> yet."), and a mod made for Both saves only the Fabric file and says why.
 
 ## Play and Test in Minecraft on NeoForge

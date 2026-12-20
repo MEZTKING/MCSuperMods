@@ -2,6 +2,13 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.57.0 — 2026-12-20
+
+NeoForge notes (ADR 0159 F13, answered in ADR 0163 by the user's route (b) on 2026-12-20; fix FX14). `API_VERSION` is `1.57.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. No migration note: nothing breaks, and no jar's files change.
+
+- `ElementKind.neoforgeNote?: string | ((element, facts: TargetFacts, neoforge: NeoForgeFacts) => string | undefined)`: a note in words a NeoForge jar gives on an element it still carries whole, beside `neoforgeLeftOut` (which leaves an element out). The export shows it as a note, never a refusal. `msm:fluid` sets it.
+- `NeoForgeFacts.vanillaFluidLooks?: boolean`: `true` when NeoForge for the version draws a project liquid that behaves like water or lava with Minecraft's own water or lava pictures (it takes NeoForge's water or lava fluid type there). Set by the older target only; absent on the two current targets.
+
 ## 1.56.0 — 2026-12-16
 
 Bedrock projects (ADR 0160 D6 with its amendment after the spike B1426; plan brief B1429, wave P1; the plan is folded into ADR 0160 at its close B1444). `API_VERSION` is `1.56.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. No migration note: nothing breaks. No built-in kind sets `bedrockSupport`, `at` or `section` yet (B1431 does) and no host reads the edition, the components or the behaviour files yet (B1432 to B1438), so no output changes; both current built-in targets give `components` and `behaviourFiles`, the older target gives no Bedrock facts.

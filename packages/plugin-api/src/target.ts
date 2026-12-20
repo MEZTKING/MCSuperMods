@@ -3691,6 +3691,16 @@ export interface NeoForgeFacts {
    */
   geckolib?: NeoForgeGeckolibFacts;
   /**
+   * `true` when NeoForge for the version draws a project liquid that behaves like water or lava
+   * with Minecraft's own water or lava pictures, not the liquid's own pictures and colour (it
+   * takes NeoForge's water or lava fluid type there, whose look is NeoForge's); absent or `false`
+   * when every project liquid keeps its own look. A liquid that behaves like neither keeps its
+   * own look either way. A fluid kind says so with {@link ElementKind.neoforgeNote}. Since 1.57.0.
+   *
+   * @experimental
+   */
+  vanillaFluidLooks?: boolean;
+  /**
    * The FancyModLoader version under the pinned build, for the record (nothing reads it).
    *
    * @experimental

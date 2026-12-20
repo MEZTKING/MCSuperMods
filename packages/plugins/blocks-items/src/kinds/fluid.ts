@@ -8,7 +8,7 @@
 import type { ElementKind } from '@msm/plugin-api';
 import { MSM_SCHEMA_REFS } from '@msm/schemas';
 import { BEDROCK_NOT_MADE } from '../bedrock-hook';
-import { lowerFluid } from '../lowering/fluid';
+import { fluidBehaviourOf, lowerFluid } from '../lowering/fluid';
 import { FLUID_SPACES } from './id-spaces';
 
 export {
@@ -59,6 +59,22 @@ export const FLUID_KIND = 'msm:fluid';
 export const FLUID_REGISTRY = 'fluid';
 
 /**
+ * The NeoForge note of a fluid (ADR 0159 F13, answered in ADR 0163; FX14): where the target's
+ * NeoForge facts say NeoForge draws a water- or lava-like project liquid with Minecraft's own
+ * pictures (`vanillaFluidLooks`), the export says so; the jar still carries the liquid whole.
+ */
+export const fluidNeoForgeNote: NonNullable<Exclude<ElementKind['neoforgeNote'], string>> = (
+  element,
+  _facts,
+  neoforge,
+) => {
+  if (neoforge.vanillaFluidLooks !== true) return undefined;
+  const behaviour = fluidBehaviourOf(element.data);
+  if (behaviour === 'none') return undefined;
+  return `On NeoForge for this version your liquid looks like Minecraft's ${behaviour} in the game, not its own pictures and colour; it still flows and works as you made it.`;
+};
+
+/**
  * Fluids (ADR 0099 D1). The default behaves like water, with vanilla water's pictures (named,
  * never bundled) tinted vanilla water's blue, so a new fluid looks and flows like water until
  * it is given its own pictures and numbers.
@@ -84,5 +100,6 @@ export const fluidKind: ElementKind = {
   hiddenPaths: ['/format'],
   bedrockLeftOut: BEDROCK_NOT_MADE,
   bedrockSupport: 'none',
+  neoforgeNote: fluidNeoForgeNote,
   lower: lowerFluid,
 };
