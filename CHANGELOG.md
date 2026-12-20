@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.46.
+
+## [1.5.46] - 2026-12-20
+
+MCSuperMods' Bedrock add-ons checked on a real Bedrock Dedicated Server for the first time, with the user's agreement to Mojang's terms.
+
 ### Fixed
 
 - **Export for Bedrock…**: shaped and shapeless recipes now load in Bedrock without errors. Bedrock refused the way the add-on said a recipe needs no unlocking and reported an error for each such recipe; it now gives the form Bedrock reads.
