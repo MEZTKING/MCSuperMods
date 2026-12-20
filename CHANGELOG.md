@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+Nothing yet since 1.5.45.
+
+## [1.5.45] - 2026-12-20
+
+The user's answers to the questions left by the last six plans ("do all the recommended"), and one export note.
+
 ### Changed
 
 - **Export as a mod…** on NeoForge for Minecraft 1.21.11 says when a liquid that behaves like water or lava will look like Minecraft's water or lava in the game: "Note: On NeoForge for this version your liquid looks like Minecraft's water in the game, not its own pictures and colour; it still flows and works as you made it." Nothing is left out and the file is the same. Plugin API 1.57.0 adds `ElementKind.neoforgeNote` and `NeoForgeFacts.vanillaFluidLooks` for it.
