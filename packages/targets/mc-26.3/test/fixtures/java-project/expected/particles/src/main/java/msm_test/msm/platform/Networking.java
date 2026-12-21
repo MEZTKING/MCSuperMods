@@ -1,4 +1,4 @@
-// Copied by MCSuperMods from its runtime (msm_runtime 1.5.47; MIT licence, see LICENSE-NOTES.md).
+// Copied by MCSuperMods from its runtime (msm_runtime 1.5.48; MIT licence, see LICENSE-NOTES.md).
 package msm_test.msm.platform;
 
 import java.util.Collection;

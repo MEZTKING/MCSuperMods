@@ -10,7 +10,7 @@
 export const RHINO_VERSION = '1.9.2';
 
 /** The runtime's `mod_version` the copied sources come from. */
-export const RUNTIME_VERSION = '1.5.47';
+export const RUNTIME_VERSION = '1.5.48';
 
 /** MCSuperMods' licence, which the copied runtime sources carry. */
 export const RUNTIME_LICENCE = `MIT License
