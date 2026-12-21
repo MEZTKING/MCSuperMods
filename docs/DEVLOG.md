@@ -25492,3 +25492,11 @@ Next
 **Next**
 - F26: measure Bedrock's own loot functions and conditions from the server's vanilla packs, if wanted.
 - The user's Windows check (g) now includes a recipe at the stonecutter.
+
+## 2026-12-21 — main session — The working together link test's clock waits for WebCrypto
+
+What: CI for the 1.5.48 release commit failed on `app/test/components/together-link/link.test.ts` ("Nothing more happened."). The test's `ManualClock.until` gave up after 100 idle rounds of real time, but the link's `crypto.subtle` calls (`digest`, `importKey`, `sign`) run on Node's thread pool outside the manual clock and can take longer on a busy runner. Reproduced by making `sign` 400 ms slower: the old helper failed 11 of 13 tests. `fake-rtc.ts` now tracks every WebCrypto call in flight and waits for them before counting a round as idle (`quiet()`); with the same slow `sign` 12 of 13 pass (the last only meets the 15 s test limit under the exaggerated delay). Ten runs of the folder green, 41 of 41.
+
+Decisions: fixed at the cause, no limit raised, no test skipped.
+
+Next: re-run CI on this commit and publish 1.5.48 when green.

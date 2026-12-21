@@ -14,6 +14,39 @@ import type {
   PeerLike,
 } from '../../../src/renderer/src/session/together/link/link';
 
+/**
+ * The link's WebCrypto calls (`digest`, `importKey`, `sign`) run on Node's thread pool, outside the
+ * manual clock, and on a busy machine one can take longer than {@link settle}'s rounds. Each call is
+ * tracked here, so the clock waits for them before deciding that nothing more can happen, rather than
+ * counting rounds of real time (the cause of a CI failure of 2026-12-21).
+ */
+const inFlight = new Set<Promise<unknown>>();
+{
+  const subtle = globalThis.crypto.subtle;
+  for (const name of ['digest', 'importKey', 'sign', 'verify'] as const) {
+    const real = subtle[name].bind(subtle) as (...args: unknown[]) => Promise<unknown>;
+    Object.defineProperty(subtle, name, {
+      configurable: true,
+      value: (...args: unknown[]) => {
+        const call = real(...args);
+        inFlight.add(call);
+        const done = () => inFlight.delete(call);
+        call.then(done, done);
+        return call;
+      },
+    });
+  }
+}
+
+/** Waits for every WebCrypto call in flight, then lets promises settle; repeats until none is left. */
+async function quiet(): Promise<void> {
+  await settle();
+  while (inFlight.size > 0) {
+    await Promise.allSettled([...inFlight]);
+    await settle();
+  }
+}
+
 /** A manual clock: timers run only when the test advances it. */
 export class ManualClock implements LinkClock {
   #t = 1_800_000_000_000;
@@ -38,7 +71,7 @@ export class ManualClock implements LinkClock {
   async advance(ms: number): Promise<void> {
     const end = this.#t + ms;
     for (;;) {
-      await settle();
+      await quiet();
       let due: [number, { at: number; run: () => void }] | undefined;
       for (const entry of this.#timers) {
         if (entry[1].at <= end && (due === undefined || entry[1].at < due[1].at)) due = entry;
@@ -49,7 +82,7 @@ export class ManualClock implements LinkClock {
       due[1].run();
     }
     this.#t = end;
-    await settle();
+    await quiet();
   }
 
   /**
@@ -60,7 +93,7 @@ export class ManualClock implements LinkClock {
   async until(done: () => boolean, limitMs = 60_000): Promise<void> {
     const end = this.#t + limitMs;
     for (let idle = 0; !done(); ) {
-      await settle();
+      await quiet();
       if (done()) break;
       let due: [number, { at: number; run: () => void }] | undefined;
       for (const entry of this.#timers) {
