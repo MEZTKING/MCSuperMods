@@ -36,8 +36,18 @@ export function projectElementIds(project: Project): Set<string> {
 
 const BEDROCK_EXTRAS = 'msm:bedrock_extras';
 
+/** The registry of the thing each extras file type adds to; a mob's files are `entity_type`. */
+const EXTRAS_REGISTRY: Readonly<Record<string, string>> = {
+  block: 'block',
+  item: 'item',
+  recipe: 'recipe',
+  loot_table: 'loot_table',
+  function: 'function',
+};
+
 /**
- * The block, item or mob a Bedrock extras element adds to (ADR 0160 D4, B1438), as a typed
+ * The block, item, mob, recipe, loot table or function a Bedrock extras element adds to (ADR 0160
+ * D4, B1438; the last three B1446), as a typed
  * reference at `/for` in the registry of the kind its `file` belongs to, so renaming the thing
  * renames what its Bedrock only settings name, in the same undo step.
  */
@@ -51,7 +61,10 @@ function extrasReference(element: Element): Reference[] {
       from: element.id,
       fromKind: element.kind,
       path: '/for',
-      registry: file === 'block' || file === 'item' ? file : 'entity_type',
+      registry:
+        typeof file === 'string' && Object.hasOwn(EXTRAS_REGISTRY, file)
+          ? (EXTRAS_REGISTRY[file] as string)
+          : 'entity_type',
       to: normaliseReferenceId(to),
     },
   ];

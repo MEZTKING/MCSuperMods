@@ -4,9 +4,10 @@
  * to the Bedrock add-on's assembler, which merges or writes them after its own checks (the
  * exporter's `extras.ts` and `own-files.ts`).
  *
- * - `msm:bedrock_extras`: Bedrock components and values added to one block's, item's or mob's
- *   Bedrock file: `for` (the element's id), `file` (which of its Bedrock files) and `merge` (the
- *   JSON merged into it). Java's element schemas stay as they are.
+ * - `msm:bedrock_extras`: Bedrock components and values added to one block's, item's, mob's,
+ *   recipe's, loot table's or function's Bedrock file: `for` (the element's id), `file` (which of
+ *   its Bedrock files), `merge` (the JSON merged into it) and, for a function, `append` (lines
+ *   added at its end, B1446). Java's element schemas stay as they are.
  * - `msm:bedrock_file`: a behaviour or resource pack file of the user's own, by `pack` and
  *   `path`, its whole `text` exported as written (so a brought-in file goes back byte for byte).
  *
@@ -32,7 +33,7 @@ export const bedrockExtrasKind: ElementKind = {
   id: BEDROCK_EXTRAS_KIND,
   schema: MSM_SCHEMA_REFS.bedrockExtras,
   folder: 'bedrock_extras',
-  // No game id: it may share its id with the block, item or mob it adds to.
+  // No game id: it may share its id with the thing it adds to.
   idSpaces: [BEDROCK_EXTRAS_KIND],
   defaultData: { file: 'block', for: '', merge: {} },
   lower,

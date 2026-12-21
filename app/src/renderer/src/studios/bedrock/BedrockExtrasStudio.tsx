@@ -1,7 +1,7 @@
 /**
  * The Bedrock extras Studio for `msm:bedrock_extras` opened on its own (ADR 0160 D4, B1438): the
  * thing it adds to and which of its Bedrock files, then the same editor as the **Bedrock only**
- * section of that thing's Studio. Its live view is the On Bedrock tab of the thing it adds to,
+ * section of that thing's Studio (a function's lines, a recipe's stations and priority, B1446). Its live view is the On Bedrock tab of the thing it adds to,
  * with the extras merged.
  *
  * @packageDocumentation
@@ -14,14 +14,21 @@ import type { StudioProps } from '../types';
 import { WordsSelect } from '../words-select';
 import { ExtrasEditor } from './ExtrasEditor';
 import {
+  allStations,
+  appendOf,
   EXTRAS_KIND,
   type ExtrasFile,
+  extrasSubject,
   FILE_WORDS,
   isExtrasFile,
   isObject,
   KIND_OF_FILE,
   mergeOf,
+  recipeRoot,
+  recipeStations,
+  spawnConditions,
 } from './extras-model';
+import { FunctionLines } from './FunctionLines';
 import { type FactsReader, useAddonFacts, windowFacts, windowSession } from './window';
 
 const defaultFacts = windowFacts();
@@ -36,6 +43,9 @@ export function BedrockExtrasStudio(props: StudioProps & { readFacts?: FactsRead
   const facts = useAddonFacts(props.target.id, props.readFacts ?? defaultFacts);
   const session = useMemo(() => windowSession(), []);
   const plan = useBedrockPlan(props.readFacts === undefined ? session : null);
+  const merge = mergeOf(element);
+  const subject = extrasSubject(props.project, element);
+  const lines = planLines(plan, { id: element.id, kind: EXTRAS_KIND });
   return (
     <section
       aria-label="Bedrock only settings Studio"
@@ -44,8 +54,9 @@ export function BedrockExtrasStudio(props: StudioProps & { readFacts?: FactsRead
     >
       <ProblemsAt problems={problems} pointer="" />
       <p className="text-muted text-xs">
-        Bedrock components and values added to a block, item or mob of this mod. Java ignores them.
-        You can also change them in that thing’s Studio, under More options, Bedrock only.
+        Bedrock settings added to a block, item, mob, recipe, loot table or function of this mod.
+        Java ignores them. You can also change them in that thing’s Studio, under More options,
+        Bedrock only.
       </p>
       <div data-pointer="/for" className="flex flex-col gap-1">
         <TextField
@@ -67,18 +78,38 @@ export function BedrockExtrasStudio(props: StudioProps & { readFacts?: FactsRead
         />
         <ProblemsAt problems={problems} pointer="/file" />
       </div>
-      <div data-pointer="/merge">
-        <ExtrasEditor
-          key={file}
-          file={file}
-          merge={mergeOf(element)}
-          facts={facts === undefined || facts === null ? facts : (facts.components ?? null)}
-          lines={planLines(plan, { id: element.id, kind: EXTRAS_KIND })}
-          onMerge={(next, coalesce) =>
-            onChange('/merge', next, coalesce === undefined ? undefined : { coalesce })
-          }
-        />
-      </div>
+      {file === 'function' ? (
+        <div data-pointer="/append">
+          <FunctionLines
+            lines={appendOf(element)}
+            notes={lines}
+            onLines={(next, coalesce) => onChange('/append', next, { coalesce })}
+          />
+        </div>
+      ) : (
+        <div data-pointer="/merge">
+          <ExtrasEditor
+            key={file}
+            file={file}
+            merge={merge}
+            facts={facts === undefined || facts === null ? facts : (facts.components ?? null)}
+            conditions={spawnConditions(facts)}
+            {...(file === 'recipe'
+              ? {
+                  recipe: {
+                    root: recipeRoot(merge, subject?.data, facts),
+                    stations: allStations(facts),
+                    made: recipeStations(subject?.data, facts),
+                  },
+                }
+              : {})}
+            lines={lines}
+            onMerge={(next, coalesce) =>
+              onChange('/merge', next, coalesce === undefined ? undefined : { coalesce })
+            }
+          />
+        </div>
+      )}
     </section>
   );
 }

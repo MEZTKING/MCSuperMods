@@ -1,0 +1,21 @@
+{
+  "data": {
+    "file": "recipe",
+    "for": "msm_sample_bedrock:ruby_apple_from_apple",
+    "merge": {
+      "minecraft:recipe_shapeless": {
+        "priority": 1,
+        "tags": [
+          "crafting_table",
+          "stonecutter"
+        ]
+      }
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_apple_recipe_extras",
+  "kind": "msm:bedrock_extras",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

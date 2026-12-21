@@ -18,7 +18,9 @@
  * - **A structure** of Minecraft's blocks.
  * - **Bedrock only settings** (`msm:bedrock_extras`, B1433): a map colour added to the ruby
  *   block's Bedrock file, and **a Bedrock file of its own** (`msm:bedrock_file`), a trade table
- *   exported as written; Java ignores both.
+ *   exported as written; Java ignores both. Since B1446 also the stonecutter and a priority on
+ *   the shapeless recipe, Bedrock's `set_data` in the lamp's loot table, a brighter light for the
+ *   boar's spawn rule and a line added at the end of `greet`.
  *
  * Checked here:
  *
@@ -419,6 +421,36 @@ async function sampleElements(): Promise<ContentBundleElement[]> {
       for: id('ruby_block'),
       merge: { 'minecraft:block': { components: { 'minecraft:map_color': '#9b111e' } } },
     }),
+    // Bedrock only settings of a recipe, a loot table, a spawn rule and a function (B1446).
+    el('msm:bedrock_extras', 'ruby_apple_recipe_extras', {
+      file: 'recipe',
+      for: id('ruby_apple_from_apple'),
+      merge: {
+        'minecraft:recipe_shapeless': { priority: 1, tags: ['crafting_table', 'stonecutter'] },
+      },
+    }),
+    el('msm:bedrock_extras', 'ruby_lamp_loot_extras', {
+      file: 'loot_table',
+      for: id('blocks/ruby_lamp'),
+      merge: { pools: [{ entries: [{ functions: [{ data: 0, function: 'set_data' }] }] }] },
+    }),
+    el('msm:bedrock_extras', 'moss_boar_spawn_extras', {
+      file: 'spawn_rules',
+      for: id('moss_boar'),
+      merge: {
+        'minecraft:spawn_rules': {
+          conditions: [
+            { 'minecraft:brightness_filter': { adjust_for_weather: false, max: 15, min: 9 } },
+          ],
+        },
+      },
+    }),
+    el('msm:bedrock_extras', 'greet_extras', {
+      append: ['say The moss boars are out.'],
+      file: 'function',
+      for: id('greet'),
+      merge: {},
+    }),
     el('msm:bedrock_file', 'ruby_trades', {
       pack: 'behaviour',
       path: `trading/${NS}/ruby_trades.json`,
@@ -619,7 +651,11 @@ async function inputOf(
 
 /** Each element's id and how it fares, `kind id status`. */
 const EXPECTED_STATUS = [
+  'msm:bedrock_extras msm_sample_bedrock:greet_extras goes',
+  'msm:bedrock_extras msm_sample_bedrock:moss_boar_spawn_extras goes',
+  'msm:bedrock_extras msm_sample_bedrock:ruby_apple_recipe_extras goes',
   'msm:bedrock_extras msm_sample_bedrock:ruby_block_extras goes',
+  'msm:bedrock_extras msm_sample_bedrock:ruby_lamp_loot_extras changes',
   'msm:bedrock_file msm_sample_bedrock:ruby_trades goes',
   'minecraft:function msm_sample_bedrock:greet goes',
   'minecraft:function msm_sample_bedrock:java_only left-out',
@@ -676,7 +712,7 @@ describe("MSM's Bedrock sample (fixtures/sample-bedrock-addon, ADR 0155 D14)", (
         project.namespaces
           .flatMap((one) => one.elements)
           .filter((one) => bedrockKinds.has(one.kind)),
-      ).toHaveLength(2);
+      ).toHaveLength(6);
       const { schemaIndex, registries } = await indexesFor(bundle);
       const meta = { msmVersion: MSM_VERSION, plugins: project.plugins };
       const exportWith = async (from: Project) => {
@@ -759,7 +795,7 @@ describe("MSM's Bedrock sample (fixtures/sample-bedrock-addon, ADR 0155 D14)", (
         severity: 'info',
         code: 'export.bedrock-only',
         message:
-          'Bedrock only, so not in this export (Export for Bedrock takes them): 1 Bedrock only setting (msm_sample_bedrock:ruby_block_extras), 1 Bedrock file of your own (msm_sample_bedrock:ruby_trades), 1 kept Bedrock file.',
+          'Bedrock only, so not in this export (Export for Bedrock takes them): 5 Bedrock only settings (msm_sample_bedrock:greet_extras, msm_sample_bedrock:moss_boar_spawn_extras, msm_sample_bedrock:ruby_apple_recipe_extras, msm_sample_bedrock:ruby_block_extras, msm_sample_bedrock:ruby_lamp_loot_extras), 1 Bedrock file of your own (msm_sample_bedrock:ruby_trades), 1 kept Bedrock file.',
       },
     ]);
     expect(

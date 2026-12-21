@@ -34,7 +34,8 @@
  *    warning with **Show me** and the name's error put right by **Fix it** (one rename).
  * 11. **On Bedrock** the first preview tab; More options > **Bedrock only** adds a component to
  *    the block's Bedrock file, shown merged in the tab; **A Bedrock file of your own** in its
- *    Studio and the tab.
+ *    Studio and the tab; a recipe's **Bedrock only** ticks the stonecutter, shown merged in the
+ *    tab (B1446).
  * 12. Pack settings to **Both**: Play first and **Test in Bedrock** beside it, which writes the
  *    packs into `MSM_E2E_BEDROCK_DEV_DIR`'s made-up Bedrock.
  * 13. Bring in of the sample's add-on into the open mod: its files come back as Bedrock files of
@@ -569,8 +570,34 @@ test('a mod for Bedrock, whole: marks, notes, Things to fix, the count, Bedrock 
   await expect(fileStudio).toBeVisible({ timeout: 30_000 });
   await expect(fileStudio.getByTestId('bedrock-file-text')).toBeVisible();
   await expect(window.getByTestId('on-bedrock')).toContainText('tiers', { timeout: 30_000 });
+  // 11b. A recipe's Bedrock only setting (B1446): made at the stonecutter too, seen On Bedrock.
+  const recipeId = `${ns}:slate_bricks_from_stone`;
+  await window.getByTestId(`element-row-${recipeId}`).click();
+  await expect(window.getByTestId('recipe-studio')).toBeVisible({ timeout: 30_000 });
+  const recipeOnly = window.getByTestId('bedrock-only');
+  await expect(recipeOnly).toBeVisible({ timeout: 30_000 });
+  const recipeMore = recipeOnly.getByTestId('more-options-bedrock-only');
+  if ((await recipeMore.getAttribute('aria-expanded')) !== 'true') await recipeMore.click();
+  const stonecutter = recipeOnly.locator(
+    '[data-testid="bedrock-recipe-station"][data-station="stonecutter"]',
+  );
+  await expect(stonecutter).toBeVisible({ timeout: 30_000 });
+  await expect(stonecutter).not.toBeChecked();
+  await stonecutter.check();
+  await expect(window.getByTestId(`element-row-${recipeId}_bedrock`)).toBeVisible({
+    timeout: 30_000,
+  });
+  await window.getByTestId('preview-tab-bedrock').click();
+  await expect(window.getByTestId('on-bedrock-merged')).toContainText('stonecutter', {
+    timeout: 30_000,
+  });
+  await window.screenshot({ path: join(outputDir, 'bedrock-project-path-recipe-only.png') });
+
   await saveMod(window);
-  expect(savedThings(projectDir, ns, 'bedrock_extras')).toEqual(['slate_bricks_bedrock.json']);
+  expect(savedThings(projectDir, ns, 'bedrock_extras')).toEqual([
+    'slate_bricks_bedrock.json',
+    'slate_bricks_from_stone_bedrock.json',
+  ]);
   expect(savedThings(projectDir, ns, 'bedrock_file')).toEqual(['ruby_trades.json']);
 
   // 12. Pack settings to Both; Play first, then Test in Bedrock. -----------------------------

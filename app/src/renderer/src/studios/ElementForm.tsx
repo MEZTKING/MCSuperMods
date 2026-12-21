@@ -20,6 +20,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { MoreOptions } from '../components/ui/MoreOptions';
 import { type ChangeOptions, type FormProblem, SchemaForm, type SchemaFormHandle } from '../forms';
 import { literalChoices, resolveNode, structShape } from '../forms/schema-utils';
+import { BedrockOnlyOf } from './bedrock/studios';
 import { createCompletionSource } from './completions';
 import {
   type CompleteFunction,
@@ -341,6 +342,19 @@ const FLOW_WORLD_KINDS: ReadonlySet<string> = new Set([
 /** The plugins' data sections (ADR 0137 D2 `studioSections`, B850), from a chunk of their own. */
 const PluginSections = lazy(() => import('./plugin/LayoutSection'));
 
+/**
+ * The kinds whose Studio (or schema form) ends with **More options > Bedrock only** in a mod made
+ * for Bedrock or for both (ADR 0160 D4, B1446); the block, item and mob Studios draw their own.
+ */
+const BEDROCK_ONLY_KINDS: ReadonlySet<string> = new Set([
+  'minecraft:recipe',
+  'minecraft:loot_table',
+  'minecraft:function',
+]);
+
+/** No section in the main area: Bedrock only stands folded under its More options. */
+const NO_COMMON_SECTIONS: ReadonlySet<string> = new Set();
+
 /** The built-in Studios, then the discovered area Studios. */
 const ALL_STUDIOS: readonly StudioEntry[] = mergeStudios(BUILT_IN_STUDIOS, DISCOVERED_STUDIOS);
 
@@ -484,6 +498,11 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
     );
 
   const target = schema.context.target;
+  const bedrockOnly = BEDROCK_ONLY_KINDS.has(element.kind) ? (
+    <CommonSectionsContext.Provider value={NO_COMMON_SECTIONS}>
+      <BedrockOnlyOf project={project} element={element} targetId={target.id} />
+    </CommonSectionsContext.Provider>
+  ) : null;
   const flowBanner =
     FLOW_WORLD_KINDS.has(element.kind) && target.worldgen?.designer !== undefined ? (
       <Suspense fallback={null}>
@@ -497,6 +516,7 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
       <PlainThingsContext.Provider value={plainThings}>
         {flowBanner}
         <div data-testid="schema-form">{form}</div>
+        {bedrockOnly}
         {pluginSections}
       </PlainThingsContext.Provider>
     );
@@ -554,6 +574,7 @@ export function ElementForm(props: ElementFormProps & { studios?: readonly Studi
           onFocused={onFocused}
           complete={props.complete}
         />
+        {bedrockOnly}
         {pluginSections}
         {everySetting}
       </PlainThingsContext.Provider>

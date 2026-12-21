@@ -1,8 +1,10 @@
 /**
  * What the **Bedrock only** section and the Bedrock extras Studio know (ADR 0160 D4, B1438):
- * which Bedrock files a block, an item or a mob has, the `msm:bedrock_extras` element that adds
- * to one of them, the components inside its `merge` and the words for a component's value shape.
- * Pure: no React, no window.
+ * which Bedrock files a block, an item, a mob, a recipe, a loot table or a function has (the last
+ * three since B1446), the `msm:bedrock_extras` element that adds to one of them, the components
+ * (or a spawn rule's conditions) inside its `merge`, a recipe's stations and priority, a
+ * function's lines (`append`) and the words for a component's value shape. Pure: no React, no
+ * window.
  *
  * An extras element's `merge` is the part of the Bedrock file it changes, laid out as the file is
  * (`{ "minecraft:block": { "components": { "minecraft:map_color": "#ff0000" } } }`), so the
@@ -13,6 +15,7 @@
 
 import type { Element, Json, JsonObject, Project, ResourceLocation } from '@msm/core';
 import type {
+  BedrockAddonFacts,
   BedrockComponentFacts,
   BedrockComponentShape,
   BedrockComponentValueShape,
@@ -24,13 +27,24 @@ export const EXTRAS_KIND = 'msm:bedrock_extras';
 export const FILE_KIND = 'msm:bedrock_file';
 
 /** Which of an element's Bedrock files extras go into. */
-export type ExtrasFile = 'block' | 'item' | 'entity' | 'spawn_rules' | 'client_entity';
+export type ExtrasFile =
+  | 'block'
+  | 'item'
+  | 'entity'
+  | 'spawn_rules'
+  | 'client_entity'
+  | 'recipe'
+  | 'loot_table'
+  | 'function';
 
 /** The Bedrock files of each kind that has them, the first its main file. */
 export const FILES_OF_KIND: Readonly<Record<string, readonly ExtrasFile[]>> = {
   'msm:block': ['block'],
   'msm:item': ['item'],
   'msm:entity': ['entity', 'spawn_rules', 'client_entity'],
+  'minecraft:recipe': ['recipe'],
+  'minecraft:loot_table': ['loot_table'],
+  'minecraft:function': ['function'],
 };
 
 /** The kind whose Bedrock file each file type is. */
@@ -40,6 +54,9 @@ export const KIND_OF_FILE: Readonly<Record<ExtrasFile, string>> = {
   entity: 'msm:entity',
   spawn_rules: 'msm:entity',
   client_entity: 'msm:entity',
+  recipe: 'minecraft:recipe',
+  loot_table: 'minecraft:loot_table',
+  function: 'minecraft:function',
 };
 
 /** Each file type in words. */
@@ -49,16 +66,134 @@ export const FILE_WORDS: Readonly<Record<ExtrasFile, string>> = {
   entity: 'Mob file',
   spawn_rules: 'Spawn rules',
   client_entity: 'Look on Bedrock',
+  recipe: 'Recipe',
+  loot_table: 'Loot table',
+  function: 'Function',
 };
 
-/** The document key of each file type's body. */
+/**
+ * The document key of each file type's body: none for a loot table (the file is its body) and a
+ * function (lines); a recipe's is its Bedrock type's ({@link recipeRoot}), any `minecraft:recipe_*`
+ * key merging into it (B1446).
+ */
 export const ROOT_OF_FILE: Readonly<Record<ExtrasFile, string>> = {
   block: 'minecraft:block',
   item: 'minecraft:item',
   entity: 'minecraft:entity',
   spawn_rules: 'minecraft:spawn_rules',
   client_entity: 'minecraft:client_entity',
+  recipe: 'minecraft:recipe_shaped',
+  loot_table: '',
+  function: '',
 };
+
+/** The section's why for each file type (B1446). */
+export const WHY_OF_FILE: Readonly<Partial<Record<ExtrasFile, string>>> = {
+  recipe:
+    'Bedrock settings added to its Bedrock recipe, such as where it is made. Java ignores them.',
+  loot_table:
+    'Bedrock functions and conditions added to its Bedrock loot table. Java ignores them.',
+  function: 'Lines added at the end of its Bedrock function. Java ignores them.',
+};
+
+/**
+ * Whether a file of the On Bedrock tab's answer is one of `file`'s type: by its body's key, a
+ * recipe by any recipe key, a loot table by its folder, a function by its ending.
+ */
+export function showsFile(file: ExtrasFile, path: string, json: Json | undefined): boolean {
+  if (file === 'function') return path.endsWith('.mcfunction');
+  if (file === 'loot_table') return path.startsWith('loot_tables/') && isObject(json);
+  if (!isObject(json)) return false;
+  if (file === 'recipe')
+    return Object.keys(json).some((key) => key.startsWith('minecraft:recipe_'));
+  return Object.hasOwn(json, ROOT_OF_FILE[file]);
+}
+
+/** A recipe body's key in a merge: `minecraft:recipe` or `minecraft:recipe_<type>`. */
+const isRecipeKey = (key: string): boolean =>
+  key === 'minecraft:recipe' || key.startsWith('minecraft:recipe_');
+
+/** A Java recipe type with `minecraft:`. */
+function fullType(type: Json | undefined): string {
+  const raw = typeof type === 'string' ? type : '';
+  return raw.includes(':') ? raw : `minecraft:${raw}`;
+}
+
+/**
+ * The key a recipe's Bedrock only settings are written under: the merge's own, else the Bedrock
+ * type of the recipe's Java type by the facts, else a shaped recipe's (any merges into the
+ * recipe's own type at export).
+ */
+export function recipeRoot(
+  merge: JsonObject,
+  recipe: Json | undefined,
+  facts: BedrockAddonFacts | null | undefined,
+): string {
+  const own = Object.keys(merge).find(isRecipeKey);
+  if (own !== undefined) return own;
+  const type = isObject(recipe) ? fullType(recipe.type) : '';
+  return facts?.recipes?.types[type]?.definition ?? ROOT_OF_FILE.recipe;
+}
+
+/** The stations Minecraft makes a recipe of this Java type at, by the facts (none unknown). */
+export function recipeStations(
+  recipe: Json | undefined,
+  facts: BedrockAddonFacts | null | undefined,
+): readonly string[] {
+  const type = isObject(recipe) ? fullType(recipe.type) : '';
+  return facts?.recipes?.types[type]?.tags ?? [];
+}
+
+/** Every station tag of the facts' recipe types, sorted. */
+export function allStations(facts: BedrockAddonFacts | null | undefined): string[] {
+  const tags = new Set<string>();
+  for (const type of Object.values(facts?.recipes?.types ?? {})) {
+    for (const tag of type.tags) tags.add(tag);
+  }
+  return [...tags].sort();
+}
+
+/** The merge with one field of the recipe's body set (`undefined` takes it out). */
+export function withRecipeField(
+  merge: JsonObject,
+  root: string,
+  field: string,
+  value: Json | undefined,
+): JsonObject {
+  const body: JsonObject = isObject(merge[root]) ? { ...(merge[root] as JsonObject) } : {};
+  if (value === undefined) delete body[field];
+  else body[field] = value;
+  const next: JsonObject = { ...merge };
+  if (Object.keys(body).length === 0) delete next[root];
+  else next[root] = sorted(body);
+  return sorted(next);
+}
+
+/** A recipe body's field in the merge. */
+export function recipeField(merge: JsonObject, root: string, field: string): Json | undefined {
+  const body = merge[root];
+  return isObject(body) ? body[field] : undefined;
+}
+
+/** A function's lines to add at its end, from an extras element (B1446). */
+export function appendOf(extras: Element | undefined): string[] {
+  const append = extras !== undefined && isObject(extras.data) ? extras.data.append : undefined;
+  return Array.isArray(append)
+    ? append.filter((line): line is string => typeof line === 'string')
+    : [];
+}
+
+/**
+ * The spawn condition names the facts give, full keys, sorted: `undefined` while the facts come,
+ * `null` without them.
+ */
+export function spawnConditions(
+  facts: BedrockAddonFacts | null | undefined,
+): string[] | null | undefined {
+  if (facts === null || facts === undefined) return facts;
+  const conditions = facts.spawnRules?.conditions;
+  return conditions === undefined ? null : [...new Set(Object.values(conditions))].sort();
+}
 
 /** The facts' list of components for each file type that has one. */
 export const COMPONENT_LIST: Readonly<Partial<Record<ExtrasFile, keyof BedrockComponentFacts>>> = {
@@ -133,9 +268,16 @@ export function freeExtrasId(project: Project, id: string, file: ExtrasFile): Re
   }
 }
 
-/** The data of new extras of `file` for the thing `id`, holding `merge`. */
-export function newExtrasData(id: string, file: ExtrasFile, merge: JsonObject): JsonObject {
-  return { file, for: id, merge };
+/** The data of new extras of `file` for the thing `id`, holding `merge` (and a function's lines). */
+export function newExtrasData(
+  id: string,
+  file: ExtrasFile,
+  merge: JsonObject,
+  append?: readonly string[],
+): JsonObject {
+  return append === undefined
+    ? { file, for: id, merge }
+    : { append: [...append], file, for: id, merge };
 }
 
 /** An extras element's merge, `{}` when it holds none. */
@@ -145,9 +287,16 @@ export function mergeOf(extras: Element | undefined): JsonObject {
     : {};
 }
 
-/** The components a merge adds to the file's body, by their names as written. */
+/**
+ * The components a merge adds to the file's body, by their names as written; for spawn rules the
+ * conditions added to its first condition (B1446).
+ */
 export function componentsOf(merge: JsonObject, file: ExtrasFile): JsonObject {
   const body = merge[ROOT_OF_FILE[file]];
+  if (file === 'spawn_rules') {
+    const first = isObject(body) && Array.isArray(body.conditions) ? body.conditions[0] : undefined;
+    return isObject(first) ? first : {};
+  }
   return isObject(body) && isObject(body.components) ? body.components : {};
 }
 
@@ -170,10 +319,16 @@ export function withComponent(
 ): JsonObject {
   const root = ROOT_OF_FILE[file];
   const body: JsonObject = isObject(merge[root]) ? { ...(merge[root] as JsonObject) } : {};
-  const components: JsonObject = isObject(body.components) ? { ...body.components } : {};
+  const components: JsonObject = { ...componentsOf(merge, file) };
   if (value === undefined) delete components[key];
   else components[key] = value;
-  if (Object.keys(components).length === 0) delete body.components;
+  if (file === 'spawn_rules') {
+    // The first condition, MSM's own: the merge goes item by item (B1446).
+    const rest = Array.isArray(body.conditions) ? body.conditions.slice(1) : [];
+    const first = sorted(components);
+    if (Object.keys(first).length === 0 && rest.length === 0) delete body.conditions;
+    else body.conditions = [first, ...rest];
+  } else if (Object.keys(components).length === 0) delete body.components;
   else body.components = sorted(components);
   const next: JsonObject = { ...merge };
   if (Object.keys(body).length === 0) delete next[root];

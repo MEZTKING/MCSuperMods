@@ -1,9 +1,10 @@
 /**
  * The editor of one Bedrock extras' `merge` (ADR 0160 D4, B1438), shared by the **Bedrock only**
- * section of the block, item and mob Studios and the Bedrock extras Studio: the components added
- * to the file, each picked by name from the paired Bedrock version's list (asked of main) with
- * the words of its value's shape, its value as JSON, and everything the extras change as JSON.
- * A name the list does not hold is a warning, never a refusal: it goes as written. What the
+ * section of the block, item, mob, recipe and loot table Studios and the Bedrock extras Studio:
+ * the components added to the file (a spawn rule's conditions, B1446), each picked by name from
+ * the paired Bedrock version's list (asked of main) with the words of its value's shape, its
+ * value as JSON; a recipe's stations and priority (B1446); and everything the extras change as
+ * JSON. A name the list does not hold is a warning, never a refusal: it goes as written. What the
  * Bedrock check says of the extras (the project's plan) is listed under them.
  *
  * @packageDocumentation
@@ -31,6 +32,7 @@ import {
   withComponent,
 } from './extras-model';
 import { JsonText } from './JsonText';
+import { type RecipeChoice, RecipeFields } from './RecipeFields';
 
 /** Props of {@link ExtrasEditor}. */
 export interface ExtrasEditorProps {
@@ -40,6 +42,10 @@ export interface ExtrasEditorProps {
   facts: BedrockComponentFacts | null | undefined;
   /** What the Bedrock check says of the extras. */
   lines: readonly BedrockProjectLine[];
+  /** Spawn rules: the facts' condition names (`undefined` while they come, `null` without). */
+  conditions?: readonly string[] | null | undefined;
+  /** A recipe: its body's key and stations (B1446). */
+  recipe?: RecipeChoice;
   /** Hands on the new merge; edits with one `coalesce` key are one undo step. */
   onMerge(next: JsonObject, coalesce?: string): void;
 }
@@ -125,12 +131,29 @@ export function ExtrasEditor(props: ExtrasEditorProps) {
   const listId = useId();
   const nameId = useId();
   const [name, setName] = useState('');
-  const hasList = COMPONENT_LIST[file] !== undefined;
+  const spawn = file === 'spawn_rules';
+  const hasList = COMPONENT_LIST[file] !== undefined || spawn;
   const components = componentsOf(merge, file);
-  const names = componentNames(facts ?? undefined, file);
+  const conditions = props.conditions;
+  const names = spawn ? (conditions ?? []).map(bareName) : componentNames(facts ?? undefined, file);
   const key = name.trim() === '' ? '' : componentKey(name);
-  const shapeOf = (component: string) =>
-    facts === null || facts === undefined ? null : componentShape(facts, file, component);
+  const shapeOf = (component: string) => {
+    if (spawn) return conditions == null || conditions.includes(component) ? null : undefined;
+    return facts === null || facts === undefined ? null : componentShape(facts, file, component);
+  };
+  const wordsOf = (component: string) => {
+    const shape = shapeOf(component);
+    return spawn && shape === undefined
+      ? "Bedrock's list of spawn conditions does not name it, so it goes as you wrote it."
+      : shapeWords(shape);
+  };
+  const list = spawn
+    ? conditions === undefined
+      ? undefined
+      : conditions === null
+        ? null
+        : 1
+    : facts;
   const add = () => {
     if (key === '' || Object.hasOwn(components, key)) return;
     props.onMerge(withComponent(merge, file, key, startValue(shapeOf(key))));
@@ -140,7 +163,7 @@ export function ExtrasEditor(props: ExtrasEditorProps) {
     <div className="flex flex-col gap-3" data-testid="bedrock-extras-editor">
       {hasList && (
         <div className="flex flex-col gap-2">
-          <h4 className="font-medium text-xs">Components</h4>
+          <h4 className="font-medium text-xs">{spawn ? 'Conditions' : 'Components'}</h4>
           {Object.keys(components).length === 0 ? (
             <p className="text-muted text-xs" data-testid="bedrock-components-none">
               None yet. Pick one below.
@@ -154,7 +177,7 @@ export function ExtrasEditor(props: ExtrasEditorProps) {
                     key={component}
                     name={component}
                     value={value}
-                    words={shapeWords(shape)}
+                    words={wordsOf(component)}
                     known={shape !== undefined}
                     onValue={(next, coalesce) =>
                       props.onMerge(withComponent(merge, file, component, next), coalesce)
@@ -168,14 +191,20 @@ export function ExtrasEditor(props: ExtrasEditorProps) {
           <div className="flex items-end gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-xs">
               <label htmlFor={nameId} className="text-muted">
-                Add a component by its name
+                {spawn ? 'Add a condition by its name' : 'Add a component by its name'}
               </label>
               <input
                 id={nameId}
                 className={inputClass}
                 list={listId}
                 value={name}
-                placeholder={facts === undefined ? 'Reading Bedrock’s list…' : 'map_color'}
+                placeholder={
+                  list === undefined
+                    ? 'Reading Bedrock’s list…'
+                    : spawn
+                      ? 'brightness_filter'
+                      : 'map_color'
+                }
                 data-testid="bedrock-component-name"
                 onChange={(event) => setName(event.target.value)}
                 onKeyDown={(event) => {
@@ -199,18 +228,34 @@ export function ExtrasEditor(props: ExtrasEditorProps) {
           </div>
           {key !== '' && !Object.hasOwn(components, key) && (
             <p className="text-muted text-xs" data-testid="bedrock-component-name-shape">
-              {shapeWords(shapeOf(key))}
+              {wordsOf(key)}
             </p>
           )}
-          {facts === null && (
+          {list === null && (
             <p className="text-muted text-xs" data-testid="bedrock-components-no-list">
-              Bedrock’s list of components could not be read, so names are not checked here.
+              Bedrock’s list of {spawn ? 'spawn conditions' : 'components'} could not be read, so
+              names are not checked here.
             </p>
           )}
         </div>
       )}
+      {props.recipe !== undefined && (
+        <RecipeFields merge={merge} choice={props.recipe} onMerge={props.onMerge} />
+      )}
+      {file === 'loot_table' && (
+        <p className="text-muted text-xs" data-testid="bedrock-loot-words">
+          Write it as the Bedrock loot table is laid out, for example a function in the first entry
+          of the first pool:{' '}
+          {'{"pools": [{"entries": [{"functions": [{"function": "set_data", "data": 1}]}]}]}'}. A
+          list goes in item by item, so {'{}'} keeps MCSuperMods’ own item at that place.
+        </p>
+      )}
       <JsonText
-        label={hasList ? 'Everything it changes, as JSON' : 'What it changes, as JSON'}
+        label={
+          hasList || props.recipe !== undefined
+            ? 'Everything it changes, as JSON'
+            : 'What it changes, as JSON'
+        }
         value={jsonText(merge)}
         testId="bedrock-extras-json"
         onText={(_text, json) => {

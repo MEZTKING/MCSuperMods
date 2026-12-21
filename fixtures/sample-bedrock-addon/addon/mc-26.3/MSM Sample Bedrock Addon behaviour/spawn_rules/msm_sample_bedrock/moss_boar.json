@@ -22,7 +22,7 @@
         "minecraft:brightness_filter": {
           "adjust_for_weather": false,
           "max": 15,
-          "min": 7
+          "min": 9
         },
         "minecraft:herd": {
           "max_size": 4,

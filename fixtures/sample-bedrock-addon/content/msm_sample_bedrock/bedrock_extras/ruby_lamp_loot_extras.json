@@ -1,0 +1,28 @@
+{
+  "data": {
+    "file": "loot_table",
+    "for": "msm_sample_bedrock:blocks/ruby_lamp",
+    "merge": {
+      "pools": [
+        {
+          "entries": [
+            {
+              "functions": [
+                {
+                  "data": 0,
+                  "function": "set_data"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:ruby_lamp_loot_extras",
+  "kind": "msm:bedrock_extras",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

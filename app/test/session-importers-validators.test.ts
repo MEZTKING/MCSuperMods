@@ -323,9 +323,11 @@ describe('ProjectSession validators', () => {
     const all = collectValidators([...builtInPlugins, testPlugin]);
     expect(all.some((entry) => entry.validator.id === 'test.no-bad-functions')).toBe(true);
     // The games plugin's world setup validator reads functions too: it refuses a project
-    // function under the generated `<ns>:msm_games/` folder (ADR 0113 D9, B551).
+    // function under the generated `<ns>:msm_games/` folder (ADR 0113 D9, B551). The Bedrock
+    // plugin's checks read them since a function may have Bedrock extras (ADR 0160, B1446).
     expect(validatorsFor(all, new Set(['minecraft:function'])).map((e) => e.pluginId)).toEqual([
       'msm.games',
+      'msm.bedrock',
       'test.fakes',
     ]);
     expect(changedKinds(null, null)).toEqual(new Set());

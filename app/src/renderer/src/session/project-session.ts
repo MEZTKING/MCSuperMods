@@ -1103,20 +1103,44 @@ function kindOption(kind: string | undefined): { kind?: string } {
 /**
  * After a thing is removed, its Bedrock extras (`msm:bedrock_extras` naming its id in `for`, ADR
  * 0160 D4) go too when no other thing has that id (ids are unique within an id space, ADR 0156),
- * in the same undo step (FX11). Read by kind: the Bedrock plugin is not loaded for it.
+ * in the same undo step (FX11); since B1446 by kind, so a recipe's extras go with the recipe and
+ * a block's with the block when the two share an id. Read by kind: the Bedrock plugin is not loaded for it.
  */
 function removeExtrasOf(draft: Parameters<ProjectCommand['apply']>[0], id: string): void {
   // Bedrock's own kinds (`msm:bedrock_extras`, `msm:bedrock_file`) are no thing extras add to.
-  const left = (one: { id: string; kind: string }) =>
-    one.id === id && !one.kind.startsWith('msm:bedrock_');
-  if (draft.namespaces.some((namespace) => namespace.elements.some(left))) return;
+  const left = draft.namespaces
+    .flatMap((namespace) => namespace.elements)
+    .filter((one) => one.id === id && !one.kind.startsWith('msm:bedrock_'))
+    .map((one) => one.kind);
+  // Extras stay while a thing of a kind that has their file is left (B1446: by kind, so a recipe
+  // and a block of one id each keep their own).
+  const stays = (file: unknown): boolean => {
+    const kinds =
+      typeof file === 'string' && Object.hasOwn(EXTRAS_FILE_KINDS, file)
+        ? EXTRAS_FILE_KINDS[file]
+        : undefined;
+    return kinds === undefined ? left.length > 0 : left.some((kind) => kinds.includes(kind));
+  };
   for (const namespace of draft.namespaces) {
-    namespace.elements = namespace.elements.filter(
-      (one) =>
-        one.kind !== 'msm:bedrock_extras' || (one.data as { for?: unknown } | null)?.for !== id,
-    );
+    namespace.elements = namespace.elements.filter((one) => {
+      if (one.kind !== 'msm:bedrock_extras') return true;
+      const data = one.data as { for?: unknown; file?: unknown } | null;
+      return data?.for !== id || stays(data?.file);
+    });
   }
 }
+
+/** The kinds whose Bedrock file each extras file type is (an item file may be a block's item). */
+const EXTRAS_FILE_KINDS: Readonly<Record<string, readonly string[]>> = {
+  block: ['msm:block'],
+  item: ['msm:item', 'msm:block'],
+  entity: ['msm:entity'],
+  spawn_rules: ['msm:entity'],
+  client_entity: ['msm:entity'],
+  recipe: ['minecraft:recipe'],
+  loot_table: ['minecraft:loot_table'],
+  function: ['minecraft:function'],
+};
 
 /** The element data commands' options from the session's: a coalescing key and a kind. */
 function editOptions(options: { coalesce?: string; kind?: string }): {

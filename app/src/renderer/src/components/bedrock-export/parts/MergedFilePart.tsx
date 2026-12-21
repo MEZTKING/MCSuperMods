@@ -1,13 +1,14 @@
 /**
  * The file with the Bedrock only settings merged (ADR 0160 D4 and D8, B1438): under a block's,
- * item's or mob's view on the **On Bedrock** tab, each of its Bedrock files that has Bedrock
- * extras, as the add-on holds it, so the tab follows an edit to the extras by itself. Shown only
- * when the thing has extras, so the tab is unchanged otherwise.
+ * item's, mob's, recipe's, loot table's or function's view on the **On Bedrock** tab (the last
+ * three since B1446), each of its Bedrock files that has Bedrock extras, as the add-on holds it
+ * (a function's text with its lines added), so the tab follows an edit to the extras by itself.
+ * Shown only when the thing has extras, so the tab is unchanged otherwise.
  *
  * @packageDocumentation
  */
 
-import { filesWithExtras, ROOT_OF_FILE } from '../../../studios/bedrock/extras-model';
+import { filesWithExtras, showsFile } from '../../../studios/bedrock/extras-model';
 import { fileJson } from '../on-bedrock-model';
 import { PartHeading, type PartProps } from './shared';
 
@@ -17,19 +18,11 @@ const SHOWN = 8000;
 /** The merged files, or nothing when the thing has no Bedrock only settings. */
 export default function MergedFilePart(props: PartProps) {
   const { project, element, answer } = props;
-  const roots = filesWithExtras(project, element.id, element.kind).map(
-    (file) => ROOT_OF_FILE[file],
+  const types = filesWithExtras(project, element.id, element.kind);
+  if (types.length === 0) return null;
+  const files = answer.files.filter((file) =>
+    types.some((type) => showsFile(type, file.path, fileJson(file))),
   );
-  if (roots.length === 0) return null;
-  const files = answer.files.filter((file) => {
-    const json = fileJson(file);
-    return (
-      json !== null &&
-      typeof json === 'object' &&
-      !Array.isArray(json) &&
-      roots.some((root) => Object.hasOwn(json, root))
-    );
-  });
   return (
     <div className="flex flex-col gap-2" data-testid="on-bedrock-merged">
       <PartHeading>With your Bedrock only settings</PartHeading>

@@ -167,22 +167,34 @@ describe('Bedrock extras', () => {
         element(EXTRAS, 'ruby_mod:b', extras('ruby_mod:nothing', 'block', {})),
         element(EXTRAS, 'ruby_mod:c', extras('ruby_mod:gone', 'block', {})),
         element(EXTRAS, 'ruby_mod:d', extras('ruby_mod:lamp', 'spawn_rules', {})),
-        element(EXTRAS, 'ruby_mod:e', extras('ruby_mod:lamp', 'recipe', {})),
+        element(EXTRAS, 'ruby_mod:e', extras('ruby_mod:lamp', 'advancement', {})),
         element(EXTRAS, 'ruby_mod:f', extras('ruby_mod:lamp', 'block', [1, 2])),
+        element(EXTRAS, 'ruby_mod:g', extras('ruby_mod:lamp', 'recipe', {})),
       ]),
     );
     const lines =
       plan === undefined ? [] : result.leftOut.filter((line) => line.element.kind === EXTRAS);
     expect(lines.map((line) => [line.element.id, line.part, line.words, line.at])).toEqual([
-      ['ruby_mod:a', undefined, 'It names no block, item or mob to add to.', '/for'],
+      [
+        'ruby_mod:a',
+        undefined,
+        'It names no block, item, mob, recipe, loot table or function to add to.',
+        '/for',
+      ],
       ['ruby_mod:b', undefined, 'The project has nothing called ruby_mod:nothing.', '/for'],
       ['ruby_mod:c', undefined, 'What it adds to does not go to Bedrock.', '/for'],
       ['ruby_mod:d', undefined, 'ruby_mod:lamp has no Bedrock spawn rules.', '/file'],
-      ['ruby_mod:e', undefined, 'It names no Bedrock file that a block, item or mob has.', '/file'],
+      [
+        'ruby_mod:e',
+        undefined,
+        'It names no Bedrock file that a block, item, mob, recipe, loot table or function has.',
+        '/file',
+      ],
       ['ruby_mod:f', undefined, 'What it adds is not a set of fields.', '/merge'],
+      ['ruby_mod:g', undefined, 'The project has no recipe called ruby_mod:lamp.', '/for'],
     ]);
     expect(statuses(result).filter((line) => line.startsWith(EXTRAS))).toEqual(
-      ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => `${EXTRAS} ruby_mod:${id} left-out`),
+      ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => `${EXTRAS} ruby_mod:${id} left-out`),
     );
   });
 });

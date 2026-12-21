@@ -1,0 +1,25 @@
+{
+  "data": {
+    "file": "spawn_rules",
+    "for": "msm_sample_bedrock:moss_boar",
+    "merge": {
+      "minecraft:spawn_rules": {
+        "conditions": [
+          {
+            "minecraft:brightness_filter": {
+              "adjust_for_weather": false,
+              "max": 15,
+              "min": 9
+            }
+          }
+        ]
+      }
+    }
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:moss_boar_spawn_extras",
+  "kind": "msm:bedrock_extras",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

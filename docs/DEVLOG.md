@@ -25473,3 +25473,22 @@ Next
 
 **Next**
 - Rerun the tool when a target's paired Bedrock version moves, with a server of that version where one is offered.
+
+## 2026-12-21 — executor — B1446: Bedrock extras for recipes, loot tables, spawn rules and functions (ADR 0160)
+
+**What**
+- `msm:bedrock_extras` takes `file` `recipe`, `loot_table` and `function` (`bedrock.mcdoc`, `symbols.json` regenerated) and, for a function, `append` (lines added at its end). `@msm/plugin-bedrock` passes `append` on; its fact-free validator names the new kinds in words and warns with `bedrock.extras-lines` of fields given to a function or lines given to anything else.
+- The assembler (`@msm/exporters` `bedrock-addon/extras.ts`, `assemble.ts`): a recipe's, loot table's or function's extras add only to an element of that kind; a recipe's body under any `minecraft:recipe_*` key merges into its own Bedrock type in every file it goes as, its `tags` (stations), `priority` and `unlock` checked, a cooking station FX15 left out never added back, and extras for a left-out recipe left out in words; loot tables and spawn rules merge their lists item by item (`{}` keeps MSM's item), their loot functions, conditions and spawn conditions checked against the facts; a function's lines are added after its own as written (a leading `/` dropped, each command's root checked). New test file `extras-b1446.test.ts`; `own-things.test.ts` follows the new words.
+- The app: **More options > Bedrock only** under the Recipe Studio, the Function editor and a loot table's schema form (`ElementForm` through `BedrockOnlyOf`, folded, Bedrock and Both mods only), with **Where it is made** and **Priority** (`RecipeFields.tsx`), a loot table's words on its layout, **Lines added at its end on Bedrock** (`FunctionLines.tsx`) and a mob's spawn **Conditions** by name; the Bedrock extras Studio takes the same; the On Bedrock tab's merged file shows recipes, loot tables and a function's text (`showsFile`). Removing a thing removes its extras by kind; renaming a recipe, loot table or function renames what its extras name. Nine new tests in `bedrock-studios.test.tsx`; e2e `bedrock-project-path` ticks a recipe's stonecutter and sees it On Bedrock.
+- The sample gains four extras (the shapeless recipe at the stonecutter with priority 1, `set_data` in the lamp's loot, a brightness filter for the boar, a line at the end of `greet`), goldens on both targets; the Java export's **Bedrock only** line names five.
+- Checks: `check-bedrock-addon --sample --library` PASS (floor 83, 11, 44 unchanged); `--server <scratchpad BDS> --sample --target all` exit 0, the sample clean on both targets. First paint +986 bytes, renderer +9,123.
+- Docs: ADR 0160 "B1446 (2026-12-21)" with F26 to F33 and the reserves line; DESIGN section 29 (one sentence, and the stale "waits for the user's agreement" of B1445); `bedrock-projects.md`; `LIVE-VIEW-AUDIT.md` (two rows); CHANGELOG `[Unreleased]` Added; HANDOFF item 67.
+
+**Decisions**
+- A function's extras are `append` lines, not JSON; `merge` stays in the schema (required, `{}`) so older extras and the kind's default are unchanged.
+- Lists merge item by item only in loot tables and spawn rules, so no extras made before B1446 change their meaning.
+- No plugin API change: Bedrock's own loot names are not in the facts, so they are warnings (F26).
+
+**Next**
+- F26: measure Bedrock's own loot functions and conditions from the server's vanilla packs, if wanted.
+- The user's Windows check (g) now includes a recipe at the stonecutter.

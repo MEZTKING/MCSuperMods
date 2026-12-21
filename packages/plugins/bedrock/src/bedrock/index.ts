@@ -7,9 +7,10 @@
  * - A Bedrock file of your own gives one file, `{ pack, path, contents: { text } }`, its text as
  *   written. A pack that is neither of the two is left out here, since the assembler can place
  *   no file in it.
- * - Bedrock extras give one file whose JSON is `{ for, file, merge }` (its path is never
- *   written): the assembler finds the element `for` names, merges `merge` into its `file` and
- *   names what it cannot.
+ * - Bedrock extras give one file whose JSON is `{ for, file, merge }`, with `append` when the
+ *   element holds lines for a function (B1446; its path is never written): the assembler finds
+ *   the element `for` names, merges `merge` into its `file` (or adds the lines at the end of its
+ *   function) and names what it cannot.
  */
 import type {
   BedrockLowerContext,
@@ -68,14 +69,10 @@ export function lowerBedrock(element: Element, _context: BedrockLowerContext): B
     };
   }
   const file = text(data.file);
+  const json: JsonObject = { file, for: text(data.for), merge: data.merge ?? null };
+  if (data.append !== undefined) json.append = data.append;
   return {
-    files: [
-      {
-        pack: extrasPack(file),
-        path: EXTRAS_PATH,
-        contents: { json: { file, for: text(data.for), merge: data.merge ?? null } },
-      },
-    ],
+    files: [{ pack: extrasPack(file), path: EXTRAS_PATH, contents: { json } }],
     entries: [],
     leftOut: [],
   };

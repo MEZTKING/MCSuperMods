@@ -12,11 +12,13 @@
         "item": "msm_sample_bedrock:ruby"
       }
     ],
+    "priority": 1,
     "result": {
       "item": "msm_sample_bedrock:ruby_apple"
     },
     "tags": [
-      "crafting_table"
+      "crafting_table",
+      "stonecutter"
     ],
     "unlock": {
       "context": "AlwaysUnlocked"

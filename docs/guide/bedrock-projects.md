@@ -75,12 +75,19 @@ Names matter more: Bedrock names take only lower case letters, digits and `_`. A
 
 ## Bedrock only
 
-Bedrock has settings Java has not. In a mod made for Bedrock or both, the block, item and mob Studios have **More options**, **Bedrock only**: "Bedrock components and values added to its Bedrock file. Java ignores them."
+Bedrock has settings Java has not. In a mod made for Bedrock or both, the block, item, mob, recipe, loot table and function Studios have **More options**, **Bedrock only**: "Bedrock components and values added to its Bedrock file. Java ignores them."
 
 - **Add a component by its name** from the list of components of the Bedrock version your mod is made for. Each says what value it takes ("It takes …. Its fields: …"); write its value as Bedrock reads it. A name the list does not hold is a warning ("Bedrock's list of components does not name it, so it goes as you wrote it."), never a refusal.
 - A mob chooses **Which Bedrock file**: **Mob file**, **Spawn rules** or **Look on Bedrock**.
 - **Everything it changes, as JSON** opens the same values in the JSON editor.
 - **Take these out** removes them.
+
+Recipes, loot tables, spawn rules and functions:
+
+- A **recipe** has **Where it is made**: a tick for each of Minecraft's stations (the crafting table, the stonecutter, the furnaces and the rest), starting from where the recipe is made now, and **A crafting table of your own (its tag)** for a table of your own. **Priority** is the whole number Bedrock picks by when two recipes take the same things. A station that is not Minecraft's is a warning ("Minecraft's own stations do not include it, so it goes as you wrote it, for a crafting table of your own with this tag."). A cooking station where Minecraft's own recipes already cook the same thing is never added back, and a recipe Bedrock leaves out takes nothing ("This recipe does not go to Bedrock (its own line under Left out says why), so nothing is added to it.").
+- A **loot table** is written as the Bedrock loot table is laid out, for example a function in the first entry of the first pool. A list goes in item by item, so `{}` keeps MCSuperMods' own item at that place and the next one is added after it. Functions and conditions Java has too are checked by name; one only Bedrock has goes as you wrote it, with a warning.
+- A mob's **Spawn rules** list **Conditions** (**Add a condition by its name**: `brightness_filter`, `biome_filter`, `density_limit`, `herd` and the rest), added to its own condition; a name Bedrock's list does not hold is a warning.
+- A **function** has **Lines added at its end on Bedrock**: Bedrock commands, one a line, written after the function's own lines. A command Bedrock's list does not name is a warning.
 
 They are kept beside the thing as **Bedrock only settings**, renamed with it and deleted with it. The On Bedrock tab shows the thing's Bedrock file with them added (**With your Bedrock only settings**). MCSuperMods writes the name and the format version of the file itself, so a change to those is not used.
 
@@ -141,7 +148,7 @@ An add-on MCSuperMods exported itself comes back the same way, as Bedrock files 
 - **Block types that need code on Bedrock** (doors, beds, stairs, crops and the rest), particles, world generation and the Java-only kinds stay Java's, each with its sentence ([What goes](export-for-bedrock.md#what-goes)).
 - **Java only** things stay addable and stay in your mod: the Java side of a mod made for both, or a part kept for later.
 
-Later versions may add Bedrock only settings for recipes, loot tables and spawn rules, components as forms, a Bedrock world's packs brought in, mods made for Bedrock on the older version, and Bedrock's scripts, particles and world generation.
+Later versions may add components as forms, a Bedrock world's packs brought in, mods made for Bedrock on the older version, and Bedrock's scripts, particles and world generation.
 
 ## Asking the AI helper
 

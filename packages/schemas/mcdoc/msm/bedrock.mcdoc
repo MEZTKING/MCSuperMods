@@ -8,17 +8,20 @@
 // byte, so the types carry no doc comments. What each field means:
 //
 // - `Extras` (`msm:bedrock_extras`): Bedrock components and values added to one element's
-//   Bedrock file. `for` is the id of the block, item or mob; `file` which of its Bedrock files
-//   (`block`, `item`, `entity`, `spawn_rules`, or `client_entity`, its look in the resource
-//   pack); `merge` the JSON merged into that file, objects field by field, anything else in place
-//   of what MSM writes.
+//   Bedrock file. `for` is the id of the block, item, mob, recipe, loot table or function; `file`
+//   which of its Bedrock files (`block`, `item`, `entity`, `spawn_rules`, `client_entity` (a mob's
+//   look in the resource pack), `recipe`, `loot_table` or `function`); `merge` the JSON merged
+//   into that file, objects field by field, anything else in place of what MSM writes (in a loot
+//   table and spawn rules a list of objects item by item, B1446); `append` the lines added at the
+//   end of a function's `.mcfunction` file, as written (B1446).
 // - `File` (`msm:bedrock_file`): a behaviour or resource pack file of the user's own, written as
 //   it stands: `pack`, its `path` inside the pack, and its whole `text`.
 
 struct Extras {
 	for: string,
-	file: ("block" | "item" | "entity" | "spawn_rules" | "client_entity"),
+	file: ("block" | "item" | "entity" | "spawn_rules" | "client_entity" | "recipe" | "loot_table" | "function"),
 	merge: struct { [string]: any },
+	append?: [string],
 }
 
 struct File {

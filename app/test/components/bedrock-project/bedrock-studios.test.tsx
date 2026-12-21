@@ -31,7 +31,7 @@ import {
   startValue,
   withComponent,
 } from '../../../src/renderer/src/studios/bedrock/extras-model';
-import { BedrockOnly } from '../../../src/renderer/src/studios/bedrock/studios';
+import { BedrockOnly, BedrockOnlyOf } from '../../../src/renderer/src/studios/bedrock/studios';
 import { type ExtrasWriter, sessionWriter } from '../../../src/renderer/src/studios/bedrock/window';
 import type { StudioProps } from '../../../src/renderer/src/studios/types';
 import { newSession } from '../../session-fixture';
@@ -426,5 +426,334 @@ describe('the merged file on the On Bedrock tab', () => {
   it('shows nothing for a thing without extras, as in a Java mod', () => {
     const { container } = render(<MergedFilePart {...part(mod(undefined, [BLOCK]), '#ff0000')} />);
     expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('Bedrock only for a recipe, a loot table, spawn rules and a function (B1446)', () => {
+  const RECIPE = element('ruby:ruby_block', 'minecraft:recipe', {
+    type: 'minecraft:crafting_shaped',
+  });
+  const LOOT = element('ruby:blocks/lamp', 'minecraft:loot_table', { pools: [] });
+  const GREET = element('ruby:greet', 'minecraft:function', { lines: ['say hi'] });
+  const FULL = {
+    ...FACTS,
+    recipes: {
+      types: {
+        'minecraft:crafting_shaped': {
+          definition: 'minecraft:recipe_shaped',
+          tags: ['crafting_table'],
+        },
+        'minecraft:stonecutting': {
+          definition: 'minecraft:recipe_shapeless',
+          tags: ['stonecutter'],
+        },
+      },
+      ingredientTags: [],
+      unlockContexts: ['AlwaysUnlocked'],
+    },
+    spawnRules: {
+      populations: {},
+      conditions: {
+        biomeFilter: 'minecraft:biome_filter',
+        brightnessFilter: 'minecraft:brightness_filter',
+        spawnsOnSurface: 'minecraft:spawns_on_surface',
+        spawnsUnderground: 'minecraft:spawns_underground',
+        weight: 'minecraft:weight',
+        herd: 'minecraft:herd',
+        densityLimit: 'minecraft:density_limit',
+        heightFilter: 'minecraft:height_filter',
+        difficultyFilter: 'minecraft:difficulty_filter',
+      },
+      biomeTest: 'has_biome_tag',
+    },
+  } as unknown as BedrockAddonFacts;
+  const readFull = () => Promise.resolve(FULL);
+
+  it("ticks a recipe's stations and sets its priority under its own Bedrock type", async () => {
+    const writer = recorder();
+    render(
+      <BedrockOnlySection
+        project={mod('bedrock', [RECIPE])}
+        element={RECIPE}
+        targetId="mc-26.4"
+        writer={writer}
+        readFacts={readFull}
+      />,
+    );
+    expect(screen.getByTestId('bedrock-only-why').textContent).toBe(
+      'Bedrock settings added to its Bedrock recipe, such as where it is made. Java ignores them.',
+    );
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByTestId('bedrock-recipe-station')
+          .map((box) => [box.getAttribute('data-station'), (box as HTMLInputElement).checked]),
+      ).toEqual([
+        ['crafting_table', true],
+        ['stonecutter', false],
+      ]),
+    );
+    fireEvent.click(
+      screen
+        .getAllByTestId('bedrock-recipe-station')
+        .find((box) => box.getAttribute('data-station') === 'stonecutter') as HTMLElement,
+    );
+    expect(writer.calls).toEqual([
+      [
+        'add',
+        'ruby:ruby_block_bedrock',
+        {
+          file: 'recipe',
+          for: 'ruby:ruby_block',
+          merge: { 'minecraft:recipe_shaped': { tags: ['crafting_table', 'stonecutter'] } },
+        },
+      ],
+    ]);
+  });
+
+  it('edits the priority and a table of your own on recipe extras it has', async () => {
+    const writer = recorder();
+    const extras = element('ruby:ruby_block_bedrock', 'msm:bedrock_extras', {
+      file: 'recipe',
+      for: 'ruby:ruby_block',
+      merge: { 'minecraft:recipe_shaped': { tags: ['stonecutter'] } },
+    });
+    render(
+      <BedrockOnlySection
+        project={mod('both', [RECIPE, extras])}
+        element={RECIPE}
+        targetId="mc-26.4"
+        writer={writer}
+        readFacts={readFull}
+      />,
+    );
+    await waitFor(() => expect(screen.getAllByTestId('bedrock-recipe-station')).toHaveLength(2));
+    fireEvent.change(screen.getByTestId('bedrock-recipe-priority'), { target: { value: '3' } });
+    fireEvent.change(screen.getByTestId('bedrock-recipe-own-station'), {
+      target: { value: 'ruby_bench' },
+    });
+    fireEvent.keyDown(screen.getByTestId('bedrock-recipe-own-station'), { key: 'Enter' });
+    expect(writer.calls).toEqual([
+      [
+        'set',
+        'ruby:ruby_block_bedrock',
+        '/merge',
+        { 'minecraft:recipe_shaped': { priority: 3, tags: ['stonecutter'] } },
+        'bedrock-recipe-priority',
+      ],
+      [
+        'set',
+        'ruby:ruby_block_bedrock',
+        '/merge',
+        { 'minecraft:recipe_shaped': { tags: ['stonecutter', 'ruby_bench'] } },
+        undefined,
+      ],
+    ]);
+  });
+
+  it("adds a spawn condition to a mob's first condition, an unknown one a warning", async () => {
+    const fox = element('ruby:fox', 'msm:entity');
+    const writer = recorder();
+    const extras = element('ruby:fox_bedrock_spawn_rules', 'msm:bedrock_extras', {
+      file: 'spawn_rules',
+      for: 'ruby:fox',
+      merge: {
+        'minecraft:spawn_rules': { conditions: [{ 'minecraft:made_up_filter': {} }] },
+      },
+    });
+    render(
+      <BedrockOnlySection
+        project={mod('bedrock', [fox, extras])}
+        element={fox}
+        targetId="mc-26.4"
+        writer={writer}
+        readFacts={readFull}
+      />,
+    );
+    expect(screen.getByText('Conditions')).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByTestId('bedrock-component-shape').textContent).toBe(
+        "Bedrock's list of spawn conditions does not name it, so it goes as you wrote it.",
+      ),
+    );
+    fireEvent.change(screen.getByTestId('bedrock-component-name'), {
+      target: { value: 'brightness_filter' },
+    });
+    expect(screen.getByTestId('bedrock-component-name-shape').textContent).toBe(
+      'Bedrock names it; write its value as Bedrock reads it.',
+    );
+    fireEvent.click(screen.getByTestId('bedrock-component-add'));
+    expect(writer.calls).toEqual([
+      [
+        'set',
+        'ruby:fox_bedrock_spawn_rules',
+        '/merge',
+        {
+          'minecraft:spawn_rules': {
+            conditions: [{ 'minecraft:brightness_filter': {}, 'minecraft:made_up_filter': {} }],
+          },
+        },
+        undefined,
+      ],
+    ]);
+  });
+
+  it("takes a function's lines and makes its extras on the first line", async () => {
+    const writer = recorder();
+    render(
+      <BedrockOnlySection
+        project={mod('bedrock', [GREET])}
+        element={GREET}
+        targetId="mc-26.4"
+        writer={writer}
+        readFacts={readFull}
+      />,
+    );
+    expect(screen.queryByTestId('bedrock-extras-json')).toBeNull();
+    fireEvent.change(screen.getByTestId('bedrock-function-lines-text'), {
+      target: { value: 'say one\n\nsay two  ' },
+    });
+    expect(writer.calls).toEqual([
+      [
+        'add',
+        'ruby:greet_bedrock',
+        { append: ['say one', 'say two'], file: 'function', for: 'ruby:greet', merge: {} },
+      ],
+    ]);
+  });
+
+  it('edits the lines of function extras it has', () => {
+    const writer = recorder();
+    const extras = element('ruby:greet_bedrock', 'msm:bedrock_extras', {
+      append: ['say one'],
+      file: 'function',
+      for: 'ruby:greet',
+      merge: {},
+    });
+    render(
+      <BedrockOnlySection
+        project={mod('bedrock', [GREET, extras])}
+        element={GREET}
+        targetId="mc-26.4"
+        writer={writer}
+        readFacts={readFull}
+      />,
+    );
+    const text = screen.getByTestId('bedrock-function-lines-text') as HTMLTextAreaElement;
+    expect(text.value).toBe('say one');
+    fireEvent.change(text, { target: { value: 'say one\nsay three' } });
+    expect(writer.calls).toEqual([
+      ['set', 'ruby:greet_bedrock', '/append', ['say one', 'say three'], 'bedrock-function-lines'],
+    ]);
+  });
+
+  it('says how a loot table is laid out and edits it as JSON', () => {
+    render(
+      <BedrockOnlySection
+        project={mod('bedrock', [LOOT])}
+        element={LOOT}
+        targetId="mc-26.4"
+        writer={recorder()}
+        readFacts={readFull}
+      />,
+    );
+    expect(screen.getByTestId('bedrock-loot-words').textContent).toContain('item by item');
+    expect(screen.getByTestId('bedrock-extras-json')).toBeTruthy();
+    expect(screen.queryByTestId('bedrock-components')).toBeNull();
+  });
+
+  it('shows nothing in a Java mod', () => {
+    const { container } = render(
+      <BedrockOnlyOf project={mod(undefined, [GREET])} element={GREET} targetId="mc-26.4" />,
+    );
+    expect(container.innerHTML).toBe('');
+  });
+
+  it("renames a recipe's extras with it, and removes them with it but not with a block of its id", async () => {
+    const id = (text: string) => text as ResourceLocation;
+    const { session } = newSession(createMemoryFileSystem());
+    expect(await session.newProject()).toEqual({ ok: true });
+    session.addElement({ id: id('demo:ruby'), kind: 'msm:block' });
+    session.addElement({
+      id: id('demo:ruby'),
+      kind: 'minecraft:recipe',
+      data: {
+        type: 'minecraft:crafting_shapeless',
+        ingredients: ['minecraft:apple'],
+        result: { id: 'minecraft:apple' },
+      },
+    });
+    const writer = sessionWriter(session);
+    writer.add(id('demo:ruby_recipe_bedrock'), {
+      file: 'recipe',
+      for: 'demo:ruby',
+      merge: { 'minecraft:recipe_shapeless': { tags: ['stonecutter'] } },
+    });
+    writer.add(id('demo:ruby_bedrock'), { file: 'block', for: 'demo:ruby', merge: {} });
+    const kinds = () =>
+      (session.snapshot.project?.namespaces.flatMap((namespace) => namespace.elements) ?? [])
+        .filter((one) => one.kind !== 'minecraft:pack_mcmeta')
+        .map((one) => `${one.kind} ${one.id}`)
+        .sort();
+    session.removeElement(id('demo:ruby'), { kind: 'msm:block' });
+    expect(kinds()).toEqual([
+      'minecraft:recipe demo:ruby',
+      'msm:bedrock_extras demo:ruby_recipe_bedrock',
+    ]);
+    expect(session.undo()).toBe(true);
+    session.removeElement(id('demo:ruby'), { kind: 'minecraft:recipe' });
+    expect(kinds()).toEqual(['msm:bedrock_extras demo:ruby_bedrock', 'msm:block demo:ruby']);
+    expect(session.undo()).toBe(true);
+    session.addElement({ id: id('demo:greet'), kind: 'minecraft:function', data: { lines: [] } });
+    writer.add(id('demo:greet_bedrock'), {
+      append: ['say hi'],
+      file: 'function',
+      for: 'demo:greet',
+      merge: {},
+    });
+    expect(
+      session.renameElement(id('demo:greet'), id('demo:hello'), { kind: 'minecraft:function' }),
+    ).toMatchObject({ renamed: true });
+    const renamed = findElement(
+      session.snapshot.project as Project,
+      id('demo:greet_bedrock'),
+    ) as Element;
+    expect((renamed.data as { for: string }).for).toBe('demo:hello');
+    session.removeElement(id('demo:hello'));
+    expect(kinds().filter((one) => one.includes('greet') || one.includes('hello'))).toEqual([]);
+  });
+
+  it('shows a function with its lines added on the On Bedrock tab', () => {
+    const extras = element('ruby:greet_bedrock', 'msm:bedrock_extras', {
+      append: ['say Bedrock'],
+      file: 'function',
+      for: 'ruby:greet',
+      merge: {},
+    });
+    render(
+      <MergedFilePart
+        {...({
+          project: mod('bedrock', [GREET, extras]),
+          element: GREET,
+          answer: {
+            ok: true,
+            element: null,
+            leftOut: [],
+            files: [
+              {
+                pack: 'behaviour',
+                path: 'functions/ruby/greet.mcfunction',
+                text: 'say hi\nsay Bedrock\n',
+              },
+            ],
+          },
+          lowering: undefined,
+          readProjectAsset: () => Promise.resolve(null),
+          folders: {},
+          webgl: false,
+        } as unknown as PartProps)}
+      />,
+    );
+    expect(screen.getByTestId('on-bedrock-merged-text').textContent).toBe('say hi\nsay Bedrock\n');
   });
 });

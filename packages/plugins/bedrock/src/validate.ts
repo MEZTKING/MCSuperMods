@@ -13,6 +13,7 @@ const BEDROCK_FILE_KIND = 'msm:bedrock_file';
 export const BEDROCK_PROBLEM_CODES = [
   'bedrock.extras-for',
   'bedrock.extras-file',
+  'bedrock.extras-lines',
   'bedrock.file-path',
   'bedrock.file-json',
 ] as const;
@@ -22,6 +23,9 @@ const record = (value: Json | undefined): JsonObject =>
 
 const text = (value: Json | undefined): string => (typeof value === 'string' ? value : '');
 
+const emptyObject = (value: Json): boolean =>
+  value !== null && typeof value === 'object' && Object.keys(value).length === 0;
+
 /** The kind of element whose Bedrock file each `file` of an extras element is. */
 const KIND_OF_FILE: Readonly<Record<string, string>> = {
   block: 'msm:block',
@@ -29,6 +33,9 @@ const KIND_OF_FILE: Readonly<Record<string, string>> = {
   entity: 'msm:entity',
   spawn_rules: 'msm:entity',
   client_entity: 'msm:entity',
+  recipe: 'minecraft:recipe',
+  loot_table: 'minecraft:loot_table',
+  function: 'minecraft:function',
 };
 
 /** `file` in words, for a sentence. */
@@ -38,6 +45,9 @@ const FILE_WORDS: Readonly<Record<string, string>> = {
   entity: 'mob file',
   spawn_rules: 'spawn rules',
   client_entity: 'look on Bedrock',
+  recipe: 'recipe',
+  loot_table: 'loot table',
+  function: 'function',
 };
 
 /** A kind in words. */
@@ -45,7 +55,13 @@ const KIND_WORDS: Readonly<Record<string, string>> = {
   'msm:block': 'a block',
   'msm:item': 'an item',
   'msm:entity': 'a mob',
+  'minecraft:recipe': 'a recipe',
+  'minecraft:loot_table': 'a loot table',
+  'minecraft:function': 'a function',
 };
+
+/** What extras may add to, in words. */
+const THINGS = 'block, item, mob, recipe, loot table or function';
 
 /**
  * JSON as Bedrock reads it: `//` and `/* *\/` comments outside strings are allowed. `undefined`
@@ -113,9 +129,7 @@ export function validate(input: ValidationInput): Problem[] {
       const id = text(data.for);
       const file = text(data.file);
       if (id === '') {
-        problems.push(
-          problem(element, 'bedrock.extras-for', 'It names no block, item or mob.', '/for'),
-        );
+        problems.push(problem(element, 'bedrock.extras-for', `It names no ${THINGS}.`, '/for'));
         continue;
       }
       const found = input.elements.filter(
@@ -123,12 +137,7 @@ export function validate(input: ValidationInput): Problem[] {
       );
       if (found.length === 0) {
         problems.push(
-          problem(
-            element,
-            'bedrock.extras-for',
-            `This mod has no block, item or mob called ${id}.`,
-            '/for',
-          ),
+          problem(element, 'bedrock.extras-for', `This mod has no ${THINGS} called ${id}.`, '/for'),
         );
         continue;
       }
@@ -141,6 +150,24 @@ export function validate(input: ValidationInput): Problem[] {
             'bedrock.extras-file',
             `${id} is ${KIND_WORDS[kind]}, which has no Bedrock ${FILE_WORDS[file]}.`,
             '/file',
+          ),
+        );
+      } else if (file === 'function' && data.merge !== undefined && !emptyObject(data.merge)) {
+        problems.push(
+          problem(
+            element,
+            'bedrock.extras-lines',
+            'A function is lines, not fields: what it changes as fields is not used. Give the lines to add at its end instead.',
+            '/merge',
+          ),
+        );
+      } else if (file !== 'function' && Array.isArray(data.append) && data.append.length > 0) {
+        problems.push(
+          problem(
+            element,
+            'bedrock.extras-lines',
+            'Only a function takes lines added at its end, so these lines are not used.',
+            '/append',
           ),
         );
       }

@@ -1541,6 +1541,27 @@
                   "kind": "string",
                   "value": "client_entity"
                 }
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "recipe"
+                }
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "loot_table"
+                }
+              },
+              {
+                "kind": "literal",
+                "value": {
+                  "kind": "string",
+                  "value": "function"
+                }
               }
             ]
           }
@@ -1561,6 +1582,17 @@
               }
             ],
             "kind": "struct"
+          }
+        },
+        {
+          "key": "append",
+          "kind": "pair",
+          "optional": true,
+          "type": {
+            "item": {
+              "kind": "string"
+            },
+            "kind": "list"
           }
         }
       ],
@@ -41164,5 +41196,5 @@
       }
     }
   },
-  "ref": "msm-mcdoc:sha256:9eabf679074357436b0a07ab7f44e086b97c1c5fd7c6671ea82f0123479c068a"
+  "ref": "msm-mcdoc:sha256:1f221e4531d491fb6c94744c15d7940f1d625af27593e6b88e025b91415e9549"
 }

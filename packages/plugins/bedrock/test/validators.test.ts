@@ -48,6 +48,7 @@ describe('msm.bedrock.own', () => {
     expect(BEDROCK_PROBLEM_CODES).toEqual([
       'bedrock.extras-for',
       'bedrock.extras-file',
+      'bedrock.extras-lines',
       'bedrock.file-path',
       'bedrock.file-json',
     ]);
@@ -91,14 +92,15 @@ describe('msm.bedrock.own', () => {
         id: 'demo:a',
         path: '/for',
         severity: 'warning',
-        message: 'It names no block, item or mob.',
+        message: 'It names no block, item, mob, recipe, loot table or function.',
       },
       {
         code: 'bedrock.extras-for',
         id: 'demo:b',
         path: '/for',
         severity: 'warning',
-        message: 'This mod has no block, item or mob called demo:nothing.',
+        message:
+          'This mod has no block, item, mob, recipe, loot table or function called demo:nothing.',
       },
       {
         code: 'bedrock.extras-file',
@@ -106,6 +108,86 @@ describe('msm.bedrock.own', () => {
         path: '/file',
         severity: 'warning',
         message: 'demo:lamp is a block, which has no Bedrock spawn rules.',
+      },
+    ]);
+  });
+
+  it('takes a recipe, a loot table and a function (B1446), and warns of fields or lines given wrongly', async () => {
+    const recipe = element('minecraft:recipe', 'demo:ruby', { type: 'minecraft:crafting_shaped' });
+    const loot = element('minecraft:loot_table', 'demo:blocks/lamp', { pools: [] });
+    const greet = element('minecraft:function', 'demo:greet', { lines: ['say hi'] });
+    expect(
+      await check([
+        recipe,
+        loot,
+        greet,
+        lamp,
+        element(BEDROCK_EXTRAS_KIND, 'demo:r', {
+          for: 'demo:ruby',
+          file: 'recipe',
+          merge: { 'minecraft:recipe_shaped': { tags: ['stonecutter'] } },
+        }),
+        element(BEDROCK_EXTRAS_KIND, 'demo:l', {
+          for: 'demo:blocks/lamp',
+          file: 'loot_table',
+          merge: {},
+        }),
+        element(BEDROCK_EXTRAS_KIND, 'demo:f', {
+          for: 'demo:greet',
+          file: 'function',
+          merge: {},
+          append: ['say Bedrock'],
+        }),
+      ]),
+    ).toEqual([]);
+    expect(
+      await check([
+        recipe,
+        greet,
+        lamp,
+        element(BEDROCK_EXTRAS_KIND, 'demo:a', { for: 'demo:ruby', file: 'loot_table', merge: {} }),
+        element(BEDROCK_EXTRAS_KIND, 'demo:b', { for: 'demo:lamp', file: 'recipe', merge: {} }),
+        element(BEDROCK_EXTRAS_KIND, 'demo:c', {
+          for: 'demo:greet',
+          file: 'function',
+          merge: { a: 1 },
+        }),
+        element(BEDROCK_EXTRAS_KIND, 'demo:d', {
+          for: 'demo:ruby',
+          file: 'recipe',
+          merge: {},
+          append: ['say hi'],
+        }),
+      ]),
+    ).toEqual([
+      {
+        code: 'bedrock.extras-file',
+        id: 'demo:a',
+        path: '/file',
+        severity: 'warning',
+        message: 'demo:ruby is a recipe, which has no Bedrock loot table.',
+      },
+      {
+        code: 'bedrock.extras-file',
+        id: 'demo:b',
+        path: '/file',
+        severity: 'warning',
+        message: 'demo:lamp is a block, which has no Bedrock recipe.',
+      },
+      {
+        code: 'bedrock.extras-lines',
+        id: 'demo:c',
+        path: '/merge',
+        severity: 'warning',
+        message:
+          'A function is lines, not fields: what it changes as fields is not used. Give the lines to add at its end instead.',
+      },
+      {
+        code: 'bedrock.extras-lines',
+        id: 'demo:d',
+        path: '/append',
+        severity: 'warning',
+        message: 'Only a function takes lines added at its end, so these lines are not used.',
       },
     ]);
   });

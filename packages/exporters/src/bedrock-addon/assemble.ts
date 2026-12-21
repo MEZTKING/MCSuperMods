@@ -39,8 +39,11 @@ import type {
 import { ExportProblemCodes } from '../problem-codes';
 import { comparePaths, createZipBytes } from '../zip';
 import {
+  appendLines,
   BEDROCK_EXTRAS_KIND,
+  EXTRAS_FILE_KINDS,
   EXTRAS_FILE_WORDS,
+  EXTRAS_THING_WORDS,
   extrasFolder,
   mergeExtras,
   readExtras,
@@ -964,6 +967,9 @@ class Run {
   /**
    * Step 5a (ADR 0160 D4, B1433): each Bedrock extras element merged into its element's file, in
    * id order; one whose element does not go, or has no such file, is left out with the field.
+   * Since B1446 a recipe's, loot table's or function's extras add only to an element of that
+   * kind: a recipe's into every file it goes as, a function's lines at its end; a cooking station
+   * a recipe was kept from (FX15) is not added back.
    */
   extras(): void {
     for (const element of this.candidates()) {
@@ -973,7 +979,7 @@ class Run {
       if (extras === undefined || extras.for === '') {
         this.leave(element, {
           reason: 'missing-name',
-          words: 'It names no block, item or mob to add to.',
+          words: 'It names no block, item, mob, recipe, loot table or function to add to.',
           at: '/for',
         });
         continue;
@@ -982,12 +988,14 @@ class Run {
       if (place === undefined) {
         this.leave(element, {
           reason: 'not-checked',
-          words: 'It names no Bedrock file that a block, item or mob has.',
+          words:
+            'It names no Bedrock file that a block, item, mob, recipe, loot table or function has.',
           at: '/file',
         });
         continue;
       }
-      if (!isObject(extras.merge)) {
+      const lines = extras.file === 'function';
+      if (!lines && !isObject(extras.merge)) {
         this.leave(element, {
           reason: 'not-checked',
           words: 'What it adds is not a set of fields.',
@@ -995,24 +1003,32 @@ class Run {
         });
         continue;
       }
+      const kind = EXTRAS_FILE_KINDS[extras.file];
       const holders = this.working.filter(
-        (other) => other.ref.id === extras.for && !isOwnKind(other.ref.kind),
+        (other) =>
+          other.ref.id === extras.for &&
+          !isOwnKind(other.ref.kind) &&
+          (kind === undefined || other.ref.kind === kind),
       );
       const going = holders.filter((other) => other.status === 'candidate');
-      const file = going
-        .flatMap((other) => other.files)
-        .find(
-          (one) =>
-            one.pack === place.pack &&
-            one.path.startsWith(`${place.folder}/`) &&
-            one.json !== undefined,
-        );
+      const fits = (one: ReadyFile): boolean =>
+        one.pack === place.pack &&
+        one.path.startsWith(`${place.folder}/`) &&
+        (lines
+          ? one.text !== undefined && one.path.endsWith(this.facts.paths.extensions.function)
+          : one.json !== undefined);
+      const files = going.flatMap((other) => other.files.filter(fits));
+      const file = files[0];
       if (file === undefined) {
         const words =
           holders.length === 0
-            ? `The project has nothing called ${extras.for}.`
+            ? kind === undefined
+              ? `The project has nothing called ${extras.for}.`
+              : `The project has no ${EXTRAS_FILE_WORDS[extras.file]} called ${extras.for}.`
             : going.length === 0
-              ? 'What it adds to does not go to Bedrock.'
+              ? EXTRAS_THING_WORDS[extras.file] !== undefined
+                ? `${EXTRAS_THING_WORDS[extras.file]} does not go to Bedrock (its own line under Left out says why), so nothing is added to it.`
+                : 'What it adds to does not go to Bedrock.'
               : `${extras.for} has no Bedrock ${EXTRAS_FILE_WORDS[extras.file] ?? 'file'}.`;
         this.leave(element, {
           reason: 'missing-name',
@@ -1021,9 +1037,51 @@ class Run {
         });
         continue;
       }
-      const merged = mergeExtras(file.json as Json, extras.merge, this.facts);
-      file.json = merged.json;
-      for (const line of merged.lines) element.round.push({ element: element.ref, ...line });
+      const push = (line: Omit<BedrockLeftOut, 'element'>): void => {
+        const all = element.round;
+        if (all.some((one) => one.part === line.part && one.at === line.at)) return;
+        all.push({ element: element.ref, ...line });
+      };
+      if (lines) {
+        if (isObject(extras.merge) && Object.keys(extras.merge).length > 0) {
+          push({
+            part: 'its fields',
+            reason: 'not-checked',
+            words: 'A function is lines, not fields, so what it changes as fields is not used.',
+            at: '/merge',
+          });
+        }
+        const added = appendLines(file.text ?? '', extras.append, this.facts);
+        file.text = added.text;
+        for (const line of added.lines) push(line);
+        continue;
+      }
+      if (extras.append !== undefined) {
+        push({
+          part: 'its lines',
+          reason: 'not-checked',
+          words: 'Only a function takes lines added at its end, so these lines are not used.',
+          at: '/append',
+        });
+      }
+      const stationsLeftOut =
+        extras.file === 'recipe' &&
+        going.some((other) =>
+          [...other.base, ...other.round].some((line) => line.reason === 'minecraft-content'),
+        );
+      for (const one of extras.file === 'recipe' ? files : [file]) {
+        const merged = mergeExtras(
+          one.json as Json,
+          extras.merge as { [key: string]: Json },
+          this.facts,
+          {
+            file: extras.file,
+            stationsLeftOut,
+          },
+        );
+        one.json = merged.json;
+        for (const line of merged.lines) push(line);
+      }
     }
   }
 

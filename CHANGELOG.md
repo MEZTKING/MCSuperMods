@@ -6,7 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.47.
+### Added
+
+- **Bedrock only** settings for recipes, loot tables, spawn rules and functions, in a mod made for Bedrock or for both: under **More options** in their Studios, a recipe can be made at the stonecutter or a crafting table of your own and given a priority, a loot table can take Bedrock's own functions and conditions, a mob's spawn rules can take more conditions such as a light level, and a function can take lines added at its end that only Bedrock runs. The On Bedrock tab shows the file with them added, and a Java export lists them under **Bedrock only**.
 
 ## [1.5.47] - 2026-12-21
 

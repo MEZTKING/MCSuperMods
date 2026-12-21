@@ -1,9 +1,9 @@
 MSM Bedrock report
 
 MSM Sample Bedrock Addon: add-on version 1.0.0 for Bedrock 26.60 or newer.
-19 go to Bedrock, 7 go with changes, 2 are left out.
+22 go to Bedrock, 8 go with changes, 2 are left out.
 
-Goes (19)
+Goes (22)
   Blocks (6)
     msm_sample_bedrock:ruby_block
     msm_sample_bedrock:ruby_flower
@@ -27,11 +27,14 @@ Goes (19)
     msm_sample_bedrock:tick
   Structures (1)
     msm_sample_bedrock:ruby_hut
-  Other things (2)
+  Other things (5)
+    msm_sample_bedrock:greet_extras
+    msm_sample_bedrock:moss_boar_spawn_extras
+    msm_sample_bedrock:ruby_apple_recipe_extras
     msm_sample_bedrock:ruby_block_extras
     msm_sample_bedrock:ruby_trades
 
-Goes with changes (7)
+Goes with changes (8)
   Blocks (1)
     msm_sample_bedrock:ruby_slab
       - its double slab: Two halves do not join into a double slab on Bedrock.
@@ -56,6 +59,9 @@ Goes with changes (7)
       - its sit animation: Export to Bedrock does not write it yet.
       - its swim animation: Export to Bedrock does not write it yet.
       - spawning only on grass: Bedrock is not given it.
+  Other things (1)
+    msm_sample_bedrock:ruby_lamp_loot_extras
+      - the loot function set_data: MCSuperMods knows Bedrock's loot functions that Java has too, and not this one, so it goes as you wrote it.
 
 Left out (2)
   Recipes (1)

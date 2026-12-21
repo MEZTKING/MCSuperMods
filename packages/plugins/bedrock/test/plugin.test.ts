@@ -131,8 +131,29 @@ describe('the schemas (bedrock.mcdoc)', () => {
       errors(index, bedrockFileKind.schema, { pack: 'world', path: 'a.json', text: '' }),
     ).not.toEqual([]);
     expect(
-      errors(index, bedrockExtrasKind.schema, { file: 'recipe', for: 'demo:a', merge: {} }),
+      errors(index, bedrockExtrasKind.schema, { file: 'advancement', for: 'demo:a', merge: {} }),
     ).not.toEqual([]);
+    expect(
+      errors(index, bedrockExtrasKind.schema, {
+        file: 'function',
+        for: 'demo:a',
+        merge: {},
+        append: ['say hi'],
+      }),
+    ).toEqual([]);
+    expect(
+      errors(index, bedrockExtrasKind.schema, {
+        file: 'function',
+        for: 'demo:a',
+        merge: {},
+        append: [1],
+      }),
+    ).not.toEqual([]);
+    for (const file of ['recipe', 'loot_table']) {
+      expect(errors(index, bedrockExtrasKind.schema, { file, for: 'demo:a', merge: {} })).toEqual(
+        [],
+      );
+    }
     expect(
       errors(index, bedrockExtrasKind.schema, { file: 'block', for: 'demo:a', merge: [] }),
     ).not.toEqual([]);
@@ -195,6 +216,27 @@ describe('the Bedrock lowering (passed to the assembler)', () => {
       context,
     );
     expect(look?.files[0]?.pack).toBe('resources');
+  });
+
+  it("passes a function's lines as append (B1446)", async () => {
+    const lowering = await bedrockExtrasKind.lowerBedrock?.(
+      element(BEDROCK_EXTRAS_KIND, {
+        for: 'demo:greet',
+        file: 'function',
+        merge: {},
+        append: ['say Bedrock'],
+      }),
+      context,
+    );
+    expect(lowering?.files).toEqual([
+      {
+        pack: 'behaviour',
+        path: 'extras.json',
+        contents: {
+          json: { append: ['say Bedrock'], file: 'function', for: 'demo:greet', merge: {} },
+        },
+      },
+    ]);
   });
 });
 

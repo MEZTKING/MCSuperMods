@@ -1,0 +1,16 @@
+{
+  "data": {
+    "append": [
+      "say The moss boars are out."
+    ],
+    "file": "function",
+    "for": "msm_sample_bedrock:greet",
+    "merge": {}
+  },
+  "formatVersion": 1,
+  "id": "msm_sample_bedrock:greet_extras",
+  "kind": "msm:bedrock_extras",
+  "meta": {
+    "createdAt": "2026-12-11T00:00:00.000Z"
+  }
+}

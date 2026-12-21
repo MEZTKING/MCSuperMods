@@ -198,7 +198,8 @@ export default function OnBedrockView(props: OnBedrockViewProps) {
   if (subject === undefined) {
     return (
       <p role="status" className="text-sm text-muted" data-testid="on-bedrock-extras-none">
-        They add to no block, item or mob of this mod yet, so nothing on Bedrock changes.
+        They add to no block, item, mob, recipe, loot table or function of this mod yet, so nothing
+        on Bedrock changes.
       </p>
     );
   }
