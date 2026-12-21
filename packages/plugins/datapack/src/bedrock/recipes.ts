@@ -17,6 +17,13 @@
  *   pack recipe is craftable in Java without being unlocked. Bedrock Dedicated Server 1.26.71.1
  *   refuses the context inside a list (B1445: "has an invalid unlock ingredient").
  *
+ * - A furnace, blast furnace, smoker or campfire recipe whose input Minecraft's own Bedrock
+ *   recipes already cook at that station (the facts' `cookedByMinecraft`, measured on a Bedrock
+ *   Dedicated Server) is left out: Bedrock keeps one furnace recipe for each input at a station
+ *   and logs the other as a skipped duplicate (ADR 0160 F22, FX15). A campfire recipe whose input
+ *   clashes at only one of its two campfires goes to the other. A crafting recipe with the same
+ *   ingredients as one of Minecraft's is kept: Bedrock adds both, with a warning.
+ *
  * An item tag element writes nothing of its own: it goes with the recipes that use it.
  */
 import {
@@ -38,6 +45,20 @@ export const MOST_RECIPES = 16;
 const ALWAYS = 'AlwaysUnlocked';
 
 const NONE: BedrockLowering = { files: [], entries: [], leftOut: [] };
+
+/** A furnace station tag in words, with its article. */
+const STATIONS: Readonly<Record<string, string>> = {
+  blast_furnace: 'a blast furnace',
+  campfire: 'a campfire',
+  furnace: 'a furnace',
+  smoker: 'a smoker',
+  soul_campfire: 'a soul campfire',
+};
+
+/** A station tag in words. */
+function stationWords(tag: string): string {
+  return STATIONS[tag] ?? `a ${tag.replaceAll('_', ' ')}`;
+}
 
 /** Whether a value is a JSON object. */
 export function isRecord(value: unknown): value is JsonObject {
@@ -223,6 +244,37 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
       return true;
     });
   }
+  // A furnace recipe goes only to the stations where Minecraft's own does not cook its input.
+  const furnace = !shaped && !shapeless && !smithing;
+  const cooked = furnace ? facts.recipes.cookedByMinecraft : undefined;
+  const stationsOf = (choices: readonly string[]): string[] =>
+    twin.tags.filter((tag) => !(cooked?.[tag] ?? []).includes(choices[0] ?? ''));
+  const clashes = variants.filter((one) => stationsOf(one).length < twin.tags.length);
+  let droppedChoices = 0;
+  if (clashes.length > 0) {
+    const kept = variants.filter((one) => stationsOf(one).length > 0);
+    const first = clashes[0] ?? [];
+    const where = stationWords(twin.tags.find((tag) => !stationsOf(first).includes(tag)) ?? '');
+    const lead =
+      `Bedrock keeps one recipe for each thing ${where} cooks, and Minecraft's own ` +
+      `recipes already cook ${clashes.length === 1 ? 'this' : 'these'} in ${where}`;
+    if (kept.length === 0) {
+      return {
+        files: [],
+        entries: [],
+        leftOut: [
+          {
+            element: { id: element.id, kind: element.kind },
+            reason: 'minecraft-content',
+            words: `${lead}, so yours is left out. Pick another thing to cook to make it on Bedrock.`,
+            ...(places[0] === undefined ? {} : { at: places[0] }),
+          },
+        ],
+      };
+    }
+    droppedChoices = variants.length - kept.length;
+    variants = kept;
+  }
   const colon = context.bedrockId.indexOf(':');
   const namespace = context.bedrockId.slice(0, colon);
   const base = context.bedrockId.slice(colon + 1);
@@ -231,7 +283,7 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
     const suffix = index === 0 ? '' : `_${index + 1}`;
     const body: JsonObject = {
       description: { identifier: `${namespace}:${base}${suffix}` },
-      tags: [...twin.tags],
+      tags: furnace ? stationsOf(choices) : [...twin.tags],
     };
     if (shaped || shapeless) {
       if (typeof data.group === 'string' && data.group !== '') body.group = data.group;
@@ -262,11 +314,16 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
     };
   });
   const leftOut: BedrockLeftOut[] = [];
-  const note = (part: string, words: string, at: string | undefined): void => {
+  const note = (
+    part: string,
+    words: string,
+    at: string | undefined,
+    reason: BedrockLeftOutReason = 'no-component',
+  ): void => {
     leftOut.push({
       element: { id: element.id, kind: element.kind },
       part,
-      reason: 'no-component',
+      reason,
       words,
       ...(at === undefined ? {} : { at }),
     });
@@ -276,6 +333,32 @@ export function lowerRecipe(element: Element, context: BedrockLowerContext): Bed
       'its choices of item',
       `Bedrock takes one item or tag in each place, so it goes as ${files.length} recipes, one for each choice.`,
       places[slots.findIndex((one) => one.length > 1)],
+    );
+  }
+  if (droppedChoices > 0) {
+    const which =
+      droppedChoices === 1
+        ? 'one of its choices there, so that one is'
+        : `${droppedChoices} of its choices there, so those are`;
+    note(
+      'some of its choices',
+      `Bedrock keeps one recipe for each thing ${stationWords(twin.tags[0] ?? '')} cooks, and ` +
+        `Minecraft's own recipes already cook ${which} left out.`,
+      places[0],
+      'minecraft-content',
+    );
+  }
+  const narrowed = variants.find((one) => stationsOf(one).length < twin.tags.length);
+  if (narrowed !== undefined) {
+    const left = twin.tags.filter((tag) => !stationsOf(narrowed).includes(tag));
+    const goes = stationsOf(narrowed);
+    note(
+      'where it cooks',
+      `Minecraft's own recipes already cook this in ${left.map(stationWords).join(' and ')}, and ` +
+        `Bedrock keeps one recipe for each thing it cooks, so yours goes only to ` +
+        `${goes.map(stationWords).join(' and ')}.`,
+      places[0],
+      'minecraft-content',
     );
   }
   if (!shaped && !shapeless && result.count > 1) {

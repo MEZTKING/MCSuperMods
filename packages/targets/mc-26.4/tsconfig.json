@@ -12,6 +12,7 @@
     "vendor/worldgen/feature-order.json",
     "src/changes/generated.json",
     "src/changes/generated.vanilla-files.json",
+    "src/bedrock-addon-facts/cooked-by-minecraft.json",
     "vendor/mcmeta/versions.json"
   ],
   "references": [

@@ -25453,3 +25453,23 @@ Next
 **Next**
 - F22: a table of Minecraft's own Bedrock recipes in the facts and a left-out line for a recipe with one of their inputs, on the main session's word.
 - The user's Windows check (`bedrock-projects-check.md`) still covers the game's reading of the lists, the development folders and everything drawn.
+
+## 2026-12-21 — executor — FX15: Bedrock recipes that clash with Minecraft's own (ADR 0160 F22)
+
+**What**
+- `tools/measure-bedrock-recipes` (new; `index.ts`, `cli.ts`, `read.ts`, `README.md`, 7 tests over made-up archives): reads an unpacked Bedrock Dedicated Server's vanilla behaviour packs (`__brarchive/recipes.brarchive`, stacked `vanilla` then `vanilla_<version>` up to each target's paired Bedrock version, a later pack's recipe replacing an older one), turns each furnace recipe's input into the Java item through the target's measured `toJava` table, and writes `packages/targets/<id>/src/bedrock-addon-facts/cooked-by-minecraft.json` (item names only, the server's version, the packs read). Local only, never in CI; it never downloads or starts the server. Run on the scratchpad's 1.26.71.1 copy (newer than the paired 1.26.60): furnace 133, blast furnace 62, smoker, campfire and soul campfire 9 each, the same on both targets; four of Bedrock's older names read by a hand-written list (`fish`, `muttonRaw`, two horse armours), the furnace's one tag (`logs_that_burn`) not expanded.
+- Plugin API 1.58.0: `BedrockRecipeFacts.cookedByMinecraft?` (`@experimental`), loaded by both targets' `bedrock-addon-facts/index.ts`; the targets' test checks the stations, sorting, registry names and that the JSON is the same file in both.
+- `@msm/plugin-datapack`'s recipe lowering: a furnace-type recipe whose input is on its station's list is left out whole with words and `at: '/ingredient'` (`minecraft-content`); a project tag's clashing choices or a campfire recipe's clashing campfire are left out as parts. Three new tests; crafting recipes untouched.
+- The sample's smelting of redstone ore is now left out on Bedrock: its goldens in `fixtures/sample-bedrock-addon/addon/` (report, one recipe file gone) and the golden test's expected statuses. No library entry changed (no library furnace recipe cooks one of Minecraft's inputs).
+- `check-bedrock-addon --sample --library` offline green (floor 83 and 11, 44 with changes, unchanged); `--server <scratchpad BDS> --sample --library` exits 0 on both targets: 83 of 84 clean, one warning (the frost blade's crafting recipe), no errors.
+- `biome.json` ignores the generated JSON (as it does the targets' generated change sets), so the tool's output stays byte for byte; both targets' `tsconfig.json` include it.
+- Tests that counted the sample's left-out things follow: `tools/check-bedrock-addon`'s sample test and e2e `export-bedrock-path` ("2 are left out.", two whole rows, "Left out (2)"; run green, as is `bedrock-project-path`). Typecheck and lint green; the tests of `@msm/plugin-api`, `@msm/plugin-datapack`, `@msm/plugin-library`, the three target packages, `@msm/exporters`, `@msm/core`'s registry and the tools touched pass. First paint unchanged (4.9 MB); the facts' JSON (8.8 KB) rides in the lazy Bedrock chunks.
+- ADR 0160 F22 answered, HANDOFF's 2026-12-20 state line, CHANGELOG `[Unreleased]` "Changed", `docs/guide/export-for-bedrock.md` (the Recipes row and a reason line), `tools/README.md`, `packages/plugin-api` CHANGELOG and CLAUDE.md.
+
+**Decisions**
+- The facts hold Java ids (through the measured item tables), since the lowering sees Java ids and the host resolves Bedrock names later; the Bedrock names are only read.
+- The words do not claim which recipe Bedrock keeps (the log does not say), only that it keeps one.
+- A crafting recipe that duplicates one of Minecraft's gets nothing: the server warns and loads both.
+
+**Next**
+- Rerun the tool when a target's paired Bedrock version moves, with a server of that version where one is offered.

@@ -91,7 +91,7 @@ describe('the Bedrock add-on facts of the built-in targets (ADR 0155 D5, A2, A3)
   });
 
   it('keeps the shared modules the same files in every target', async () => {
-    for (const file of ['shared.ts', 'commands.ts', 'components.ts']) {
+    for (const file of ['shared.ts', 'commands.ts', 'components.ts', 'cooked-by-minecraft.json']) {
       const sources = await Promise.all(
         targets.map((target) =>
           readFile(
@@ -139,6 +139,37 @@ describe('the Bedrock add-on facts of the built-in targets (ADR 0155 D5, A2, A3)
       const paths = facts.commands.rows.map((row) => row.java);
       expect(paths).toEqual(sorted(paths));
       expect(new Set(paths).size).toBe(paths.length);
+    }
+  });
+
+  it("names what Minecraft's own Bedrock furnace recipes cook, by station (ADR 0160 F22, FX15)", async () => {
+    for (const target of targets) {
+      const { recipes } = await factsOf(target);
+      const cooked = recipes.cookedByMinecraft;
+      expect(cooked, target.id).toBeDefined();
+      const stations = [
+        ...new Set(
+          Object.values(recipes.types)
+            .filter((twin) => twin.definition === 'minecraft:recipe_furnace')
+            .flatMap((twin) => twin.tags),
+        ),
+      ].sort();
+      expect(Object.keys(cooked ?? {}).sort()).toEqual(stations);
+      const registries = (await vendoredOf(target.id, 'mcmetaRegistries')) as Record<
+        string,
+        string[]
+      >;
+      const items = new Set((registries.item ?? []).map((id) => `minecraft:${id}`));
+      for (const [station, list] of Object.entries(cooked ?? {})) {
+        expect(list.length, station).toBeGreaterThan(0);
+        expect(new Set(list).size, station).toBe(list.length);
+        for (const id of list) expect(items.has(id), `${station} ${id}`).toBe(true);
+      }
+      // The furnace cooks every ore the blast furnace does, and the smoker's food.
+      for (const id of [...(cooked?.blast_furnace ?? []), ...(cooked?.smoker ?? [])]) {
+        expect(cooked?.furnace, id).toContain(id);
+      }
+      expect(cooked?.furnace).toContain('minecraft:redstone_ore');
     }
   });
 

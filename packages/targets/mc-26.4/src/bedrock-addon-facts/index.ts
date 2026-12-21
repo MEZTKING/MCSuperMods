@@ -3,16 +3,17 @@
  * `BedrockAddonFacts`), loaded on first use through `Target.loadBedrockAddonFacts` so they stay
  * out of every start-up bundle.
  *
- * `shared.ts`, `commands.ts` and `components.ts` hold what both built-in targets share and are the
- * same files in each; this module adds this target's own: the 23 blocks and 24 items of this target
- * that Bedrock has by the same name only from 1.26.70 (`@minecraft/vanilla-data`, B1300's
- * `counts.json`), left out by name while the add-on is for the paired version (ADR 0155 A2, EL17).
- * Convert a world stands in for them (ADR 0146 A4); the add-on never does. Moving the pair to
- * 1.26.70 empties the lists.
+ * `shared.ts`, `commands.ts`, `components.ts` and `cooked-by-minecraft.json` hold what both
+ * built-in targets share and are the same files in each; this module adds this target's own: the
+ * 23 blocks and 24 items of this target that Bedrock has by the same name only from 1.26.70
+ * (`@minecraft/vanilla-data`, B1300's `counts.json`), left out by name while the add-on is for the
+ * paired version (ADR 0155 A2, EL17). Convert a world stands in for them (ADR 0146 A4); the add-on
+ * never does. Moving the pair to 1.26.70 empties the lists.
  */
 import type { BedrockAddonFacts } from '@msm/plugin-api';
 import { COMMANDS } from './commands';
 import { COMPONENTS } from './components';
+import COOKED from './cooked-by-minecraft.json' with { type: 'json' };
 import { SHARED } from './shared';
 
 /** The blocks of the calcite, ice and snow sets; their items, and the new music disc. */
@@ -48,6 +49,9 @@ const FACTS: BedrockAddonFacts = {
   ...SHARED,
   commands: COMMANDS,
   components: COMPONENTS,
+  // Minecraft's own furnace recipes on Bedrock, measured by `tools/measure-bedrock-recipes` on a
+  // Bedrock Dedicated Server (the file says which; ADR 0160 F22, FX15).
+  recipes: { ...SHARED.recipes, cookedByMinecraft: COOKED.stations },
   notInPairedVersion: { version: '1.26.70', blocks: BLOCKS, items: ITEMS },
 };
 

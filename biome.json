@@ -16,6 +16,7 @@
       "!**/test/fixtures",
       "!fixtures/**/*.json",
       "!packages/targets/*/src/changes/generated*.json",
+      "!packages/targets/*/src/bedrock-addon-facts/cooked-by-minecraft.json",
       "!pnpm-lock.yaml",
       "!engine-mod",
       "!docs/reference/spikes",

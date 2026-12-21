@@ -6,7 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
-Nothing yet since 1.5.46.
+### Changed
+
+- **Export for Bedrock…**: a furnace, blast furnace, smoker or campfire recipe that cooks something Minecraft's own Bedrock recipes already cook there is now left out, with a line saying so on **Left out** and in the report. Bedrock keeps only one such recipe for each thing it cooks, so the add-on's would have been skipped with an error. A crafting recipe with the same ingredients as one of Minecraft's still goes: Bedrock adds both.
 
 ## [1.5.46] - 2026-12-20
 

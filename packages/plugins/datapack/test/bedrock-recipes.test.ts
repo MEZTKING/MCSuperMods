@@ -294,6 +294,120 @@ describe('recipes on Bedrock (B1307)', () => {
     expect(lowering.leftOut[0]?.reason).toBe('no-component');
   });
 
+  it("leaves out a furnace recipe whose input Minecraft's own Bedrock recipes cook (F22)", () => {
+    expect(facts.recipes.cookedByMinecraft?.furnace).toContain('minecraft:redstone_ore');
+    const lowering = lower(
+      recipe('ruby_mod:ruby', {
+        type: 'minecraft:smelting',
+        ingredient: 'minecraft:redstone_ore',
+        result: { id: 'ruby_mod:ruby' },
+      }),
+    );
+    expect(lowering).toEqual({
+      files: [],
+      entries: [],
+      leftOut: [
+        {
+          element: { id: 'ruby_mod:ruby', kind: 'minecraft:recipe' },
+          reason: 'minecraft-content',
+          words:
+            "Bedrock keeps one recipe for each thing a furnace cooks, and Minecraft's own recipes " +
+            'already cook this in a furnace, so yours is left out. Pick another thing to cook to ' +
+            'make it on Bedrock.',
+          at: '/ingredient',
+        },
+      ],
+    });
+    // Without the measured list nothing is left out on this account.
+    const unmeasured: BedrockAddonFacts = {
+      ...facts,
+      recipes: {
+        types: facts.recipes.types,
+        ingredientTags: facts.recipes.ingredientTags,
+        unlockContexts: facts.recipes.unlockContexts,
+      },
+    };
+    const one = recipe('ruby_mod:ruby', {
+      type: 'minecraft:smelting',
+      ingredient: 'minecraft:redstone_ore',
+      result: { id: 'ruby_mod:ruby' },
+    });
+    expect(lowerRecipe(one, contextFor(unmeasured, [one], one.id)).files).toHaveLength(1);
+  });
+
+  it('keeps the choices and the stations Minecraft does not cook at (F22)', () => {
+    const ores = element('minecraft:tag/item', 'ruby_mod:ores', {
+      values: ['minecraft:redstone_ore', 'minecraft:cobweb'],
+    });
+    const mixed = lower(
+      recipe('ruby_mod:mixed', {
+        type: 'minecraft:blasting',
+        ingredient: '#ruby_mod:ores',
+        result: { id: 'minecraft:string' },
+      }),
+      [ores],
+    );
+    expect(mixed.files.map((file) => resolveFile(file, tables, facts).json)).toEqual([
+      {
+        format_version: facts.formatVersions.recipe,
+        'minecraft:recipe_furnace': {
+          description: { identifier: 'ruby_mod:mixed' },
+          tags: ['blast_furnace'],
+          input: 'minecraft:web',
+          output: 'minecraft:string',
+        },
+      },
+    ]);
+    expect(mixed.leftOut).toEqual([
+      {
+        element: { id: 'ruby_mod:mixed', kind: 'minecraft:recipe' },
+        part: 'some of its choices',
+        reason: 'minecraft-content',
+        words:
+          "Bedrock keeps one recipe for each thing a blast furnace cooks, and Minecraft's own " +
+          'recipes already cook one of its choices there, so that one is left out.',
+        at: '/ingredient',
+      },
+    ]);
+    // One campfire of two: the recipe goes to the other.
+    const oneCampfire: BedrockAddonFacts = {
+      ...facts,
+      recipes: {
+        ...facts.recipes,
+        cookedByMinecraft: { campfire: ['minecraft:cobweb'], soul_campfire: [] },
+      },
+    };
+    const fire = recipe('ruby_mod:fire', {
+      type: 'minecraft:campfire_cooking',
+      ingredient: 'minecraft:cobweb',
+      result: { id: 'minecraft:string' },
+    });
+    const lowering = lowerRecipe(fire, contextFor(oneCampfire, [fire], fire.id));
+    expect(jsonOf(lowering.files[0])['minecraft:recipe_furnace']).toMatchObject({
+      tags: ['soul_campfire'],
+    });
+    expect(lowering.leftOut.map((line) => [line.part, line.words])).toEqual([
+      [
+        'where it cooks',
+        "Minecraft's own recipes already cook this in a campfire, and Bedrock keeps one recipe " +
+          'for each thing it cooks, so yours goes only to a soul campfire.',
+      ],
+    ]);
+  });
+
+  it("keeps a crafting recipe with the ingredients of one of Minecraft's (F22: a warning)", () => {
+    const lowering = lower(
+      recipe('ruby_mod:frost_blade', {
+        type: 'minecraft:crafting_shaped',
+        pattern: ['D', 'D', 'S'],
+        key: { D: 'minecraft:diamond', S: 'minecraft:stick' },
+        result: { id: 'ruby_mod:frost_blade' },
+      }),
+    );
+    expect(lowering.files).toHaveLength(1);
+    expect(lowering.leftOut).toEqual([]);
+  });
+
   it('gives an item tag nothing of its own: it goes with the recipes', () => {
     const tag = element('minecraft:tag/item', 'ruby_mod:gems', { values: ['ruby_mod:ruby'] });
     expect(lowerRecipe(tag, contextFor(facts, [tag], tag.id))).toEqual({

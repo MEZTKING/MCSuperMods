@@ -716,6 +716,18 @@ export interface BedrockRecipeFacts {
   ingredientTags: readonly string[];
   /** The `unlock` contexts, sorted. */
   unlockContexts: readonly string[];
+  /**
+   * The Java items whose Bedrock twin one of Minecraft's own Bedrock recipes already cooks, by the
+   * furnace station tag of {@link BedrockRecipeFacts.types} (`furnace`, `blast_furnace`, `smoker`,
+   * `campfire`, `soul_campfire`), each list sorted. Bedrock keeps one furnace recipe for each
+   * input at a station, so a project recipe that cooks one of these there is left out. Measured
+   * from a Bedrock Dedicated Server's own recipes, item names only; an item tag Minecraft's recipe
+   * takes as its input is not expanded. Absent: not measured, nothing is left out on this
+   * account. Since 1.58.0.
+   *
+   * @experimental
+   */
+  cookedByMinecraft?: Readonly<Record<string, readonly string[]>>;
 }
 
 /**

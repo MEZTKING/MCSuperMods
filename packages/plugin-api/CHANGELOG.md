@@ -2,6 +2,12 @@
 
 All changes to the `@msm/plugin-api` surface. The package follows semver; every breaking change is a major bump with a migration note.
 
+## 1.58.0 — 2026-12-21
+
+Bedrock recipes that clash with Minecraft's own (ADR 0160 F22, answered by fix FX15). `API_VERSION` is `1.58.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. No migration note: nothing breaks.
+
+- `BedrockRecipeFacts.cookedByMinecraft?: Readonly<Record<string, readonly string[]>>`: by furnace station tag (`furnace`, `blast_furnace`, `smoker`, `campfire`, `soul_campfire`), the Java items whose Bedrock twin one of Minecraft's own Bedrock recipes already cooks there, sorted. Bedrock keeps one furnace recipe for each input at a station, so `@msm/plugin-datapack` leaves out a project recipe that cooks one of them. Both current built-in targets give it, measured by `tools/measure-bedrock-recipes` from a Bedrock Dedicated Server's own recipes (item names only); the older target gives no Bedrock facts.
+
 ## 1.57.0 — 2026-12-20
 
 NeoForge notes (ADR 0159 F13, answered in ADR 0163 by the user's route (b) on 2026-12-20; fix FX14). `API_VERSION` is `1.57.0`. Additive and `@experimental`: plugins declaring `^1.0.0` load unchanged and built-in plugins keep declaring `^1.0.0`. No migration note: nothing breaks, and no jar's files change.

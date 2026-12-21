@@ -6,7 +6,9 @@
  *   facing kiln, a slab, a cross-drawn flower, a table of boxes (a geometry file) and a lamp that
  *   gives light and drops by its own loot table.
  * - **Items**: a plain ruby, a sword with a tier and durability, and food.
- * - **Recipes**: shaped, shapeless and smelting (a furnace recipe on Bedrock).
+ * - **Recipes**: shaped, shapeless and smelting. The smelting of redstone ore is left out on
+ *   Bedrock, as Minecraft's own Bedrock recipes already cook redstone ore in a furnace (ADR 0160
+ *   F22, FX15); its Java side stays.
  * - **Loot**: the lamp's block table and the mob's drops.
  * - **Words** in English and German, and **a sound** of MSM's own (`grunt.ogg`, a 220 Hz tone
  *   made with ffmpeg, see the fixture's README), played by the mob.
@@ -23,7 +25,7 @@
  * - The fixture's project equals the one built here; `UPDATE_GOLDENS=1` rewrites it (the README
  *   and the tone are written by hand).
  * - On every built-in target, how each element fares (everything goes but the function that
- *   cannot), and every file of the add-on (folders, the report among them) equals
+ *   cannot and the smelting of redstone ore), and every file of the add-on (folders, the report among them) equals
  *   `addon/<target id>/`. A structure's `.mcstructure` is written by main's adapter over
  *   `@msm/interop`, which this package cannot reach: here a stand-in writer gives the job, and
  *   `addon/<target id>/structure-jobs.json` pins each job. `tools/check-bedrock-addon` exports the
@@ -781,6 +783,7 @@ describe("MSM's Bedrock sample (fixtures/sample-bedrock-addon, ADR 0155 D14)", (
       const statuses = result.plan.elements.map((one) => `${one.kind} ${one.id} ${one.status}`);
       expect(statuses.filter((line) => line.endsWith(' left-out'))).toEqual([
         'minecraft:function msm_sample_bedrock:java_only left-out',
+        'minecraft:recipe msm_sample_bedrock:ruby_from_redstone_ore left-out',
       ]);
       for (const line of EXPECTED_STATUS) expect(statuses).toContain(line);
       expect(result.problems.filter((problem) => problem.severity === 'error')).toEqual([]);

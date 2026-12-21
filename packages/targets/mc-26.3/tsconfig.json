@@ -10,7 +10,8 @@
     "test",
     "vitest.config.ts",
     "vendor/worldgen/feature-order.json",
-    "vendor/mcmeta/versions.json"
+    "vendor/mcmeta/versions.json",
+    "src/bedrock-addon-facts/cooked-by-minecraft.json"
   ],
   "references": [
     { "path": "../../plugin-api" },

@@ -8,7 +8,8 @@
  *    out**, its first line marked as the one that does not carry; on `greet`: Java's and
  *    Bedrock's lines side by side.
  * 2. File > Export > **Export for Bedrock…**: the card **What Bedrock gets** with its counts, the
- *    version line and **Left out** naming `java_only`; **Export…** writes the `.mcaddon` (the save
+ *    version line and **Left out** naming `java_only` and the smelting of redstone ore (ADR 0160
+ *    F22); **Export…** writes the `.mcaddon` (the save
  *    dialog answered by `MSM_E2E_OUT_DIR`) and `MSM Bedrock report.txt` beside it. The add-on
  *    holds both packs' manifests (the behaviour pack depending on the resource pack), the blocks,
  *    items, recipes, the mob and the functions that carry, never `java_only`.
@@ -212,11 +213,16 @@ test('Export for Bedrock: the On Bedrock tab, the card, the .mcaddon and its rep
   await expect(dialog.getByTestId('bedrock-count-items')).toHaveText('3 items');
   await expect(dialog.getByTestId('bedrock-count-mobs')).toBeVisible();
   await expect(dialog.getByTestId('bedrock-count-functions')).toBeVisible();
-  await expect(dialog.getByTestId('bedrock-card-summary')).toContainText('1 is left out.');
+  // `java_only`, and the smelting of redstone ore, which Minecraft's own Bedrock recipes cook
+  // (ADR 0160 F22).
+  await expect(dialog.getByTestId('bedrock-card-summary')).toContainText('2 are left out.');
   await expect(dialog.getByTestId('bedrock-version')).toContainText('Add-on version 1.0.0');
   const wholeRows = dialog.locator('[data-testid="bedrock-left-out-row"][data-whole="true"]');
-  await expect(wholeRows).toHaveCount(1);
-  await expect(wholeRows.first()).toContainText(/java.only/i);
+  await expect(wholeRows).toHaveCount(2);
+  await expect(wholeRows.filter({ hasText: /java.only/i })).toHaveCount(1);
+  await expect(wholeRows.filter({ hasText: /Minecraft's own recipes already cook/ })).toHaveCount(
+    1,
+  );
   await expect(dialog.getByTestId('bedrock-save-as-words')).toHaveText(
     'One .mcaddon file, which Bedrock opens and imports with both packs.',
   );
@@ -251,11 +257,11 @@ test('Export for Bedrock: the On Bedrock tab, the card, the .mcaddon and its rep
 
   const report = readFileSync(join(folders.outDir, REPORT), 'utf8');
   expect(report).toContain('add-on version 1.0.0');
-  expect(report).toContain('Left out (1)');
+  expect(report).toContain('Left out (2)');
   expect(report).toContain(
     'Java only: A line of it has no Bedrock form, so the whole function is left out.',
   );
-  await expect(dialog.getByTestId('bedrock-report')).toContainText('Left out (1)');
+  await expect(dialog.getByTestId('bedrock-report')).toContainText('Left out (2)');
   await dialog.getByTestId('bedrock-close').click();
   await expect(dialog).toBeHidden();
 

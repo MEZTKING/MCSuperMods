@@ -79,10 +79,12 @@ describe.each(TARGETS)('the sample on %s', (id) => {
     expect(check.validated.msm).toBeGreaterThan(0);
   });
 
-  it('holds every covered part and one function left out', () => {
+  it('holds every covered part, one function and one furnace recipe left out', () => {
     const plan = sample(id).result.plan;
+    // The smelting of redstone ore, which Minecraft's own Bedrock recipes cook (ADR 0160 F22).
     expect(plan.elements.filter((one) => one.status === 'left-out').map((one) => one.id)).toEqual([
       `${NS}:java_only`,
+      `${NS}:ruby_from_redstone_ore`,
     ]);
     for (const part of [
       'blocks',

@@ -31,8 +31,10 @@ const neoforge: NeoForgeFacts = {
 };
 
 describe('1.57.0 additions (ADR 0163, FX14)', () => {
-  it('is version 1.57.0', () => {
-    expect(API_VERSION).toBe('1.57.0');
+  it('is version 1.57.0 or a later minor of 1', () => {
+    const [major, minor] = API_VERSION.split('.').map(Number);
+    expect(major).toBe(1);
+    expect(minor).toBeGreaterThanOrEqual(57);
   });
 
   it('types the note and the fact', () => {

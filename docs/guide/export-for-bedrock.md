@@ -27,7 +27,7 @@ Then **Save as** says how it is saved, and **Export…** asks where. Afterwards 
 |---|---|---|
 | Blocks | Plain cubes, columns and logs (they turn with how they are placed), blocks that face you, slabs (as half a block), and any block whose model is made of boxes, with its pictures, hardness, light, friction, how it burns, its map colour and its drops | Block types that need code on Bedrock: doors, beds, signs, crops and saplings that grow, containers, machines, redstone parts, portals and fluids; stairs, walls, fences and panes; your block events and scripts |
 | Items | Plain items, tools and weapons, food, block items, and armour you can wear with its protection | Throwables, bags and bundles, how worn armour looks, item events |
-| Recipes | Shaped, shapeless, smelting, blasting, smoking, campfire, stonecutting and smithing recipes | Armour trim recipes, special recipes, recipes naming something Bedrock lacks |
+| Recipes | Shaped, shapeless, smelting, blasting, smoking, campfire, stonecutting and smithing recipes | Armour trim recipes, special recipes, recipes naming something Bedrock lacks, and a furnace, blast furnace, smoker or campfire recipe for something Minecraft already cooks there |
 | Loot tables | Pools, entries and every function and condition Bedrock has a twin for | A pool with a function or condition Bedrock lacks (Fortune, table bonus, block state and mob property checks) is left out pool by pool |
 | Pictures | Every picture a thing that goes uses; a moving picture plays as a flipbook | Pictures nothing that goes uses |
 | Sounds | Your own sound events and sound files, block and mob sounds | Sound events that only name Minecraft's own sound files |
@@ -50,6 +50,7 @@ Each line on **Left out** gives its reason in a sentence. The reasons are:
 - **It names a block, item, picture or sound that Bedrock does not have**, or **MCSuperMods has not checked this name on Bedrock yet.**
 - **Bedrock has this only in a newer version than the one the add-on is made for.**
 - **It changes Minecraft's own things, which a Bedrock add-on cannot do**, or **It uses one of Minecraft's own mob bodies, which an add-on cannot borrow.**
+- **Bedrock keeps one recipe for each thing a furnace cooks, and Minecraft's own recipes already cook this in a furnace, so yours is left out.** The same for a blast furnace, a smoker and a campfire: Bedrock keeps only one of two such recipes, so yours goes only where Minecraft does not cook the same thing (raw iron, redstone ore and raw beef, for example, are taken). Pick another thing to cook. A crafting recipe with the same ingredients as one of Minecraft's still goes, as Bedrock keeps both.
 - **Its name on Bedrock is the same as another thing's or one of Bedrock's own. Give it another name.**
 - **MCSuperMods cannot make this for Bedrock yet.** Parts that later versions of MCSuperMods may add.
 
